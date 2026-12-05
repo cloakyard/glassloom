@@ -1,0 +1,10 @@
+[package]
+name = "gpui-liquidglass"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Experimental backdrop-sampling surfaces for native GPUI applications"
+publish = false
+
+[dependencies]
+gpui = { path = "../../.deps/gpui", features = ["runtime_shaders"] }

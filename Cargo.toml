@@ -3,8 +3,15 @@ name = "gpui-glass-probe"
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "MIT"
+
+[workspace]
+members = ["crates/gpui-liquidglass"]
+exclude = [".deps/gpui"]
+resolver = "3"
 
 [dependencies]
+gpui-liquidglass = { path = "crates/gpui-liquidglass" }
 gpui = { path = ".deps/gpui", features = ["runtime_shaders"] }
 
 [profile.dev]

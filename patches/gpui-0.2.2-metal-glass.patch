@@ -264,24 +264,23 @@
              order: 0,
              bounds: quad.bounds.scale(scale_factor),
              content_mask: content_mask.scale(scale_factor),
-@@ -2851,6 +2859,32 @@
-             corner_radii: quad.corner_radii.scale(scale_factor),
+@@ -2852,6 +2860,46 @@
              border_widths: quad.border_widths.scale(scale_factor),
              border_style: quad.border_style,
-+        });
+         });
 +    }
 +
 +    /// Samples the opaque in-window scene behind a rounded rectangle.
 +    /// Frost is the sample spacing and bend is the maximum rim displacement, in points.
 +    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
-+    pub fn paint_glass(
++    pub fn try_paint_glass(
 +        &mut self,
 +        bounds: Bounds<Pixels>,
 +        radius: Pixels,
 +        frost: Pixels,
 +        bend: Pixels,
 +        regular: bool,
-+    ) {
++    ) -> bool {
 +        self.invalidator.debug_assert_paint();
 +        let scale = self.scale_factor();
 +        self.next_frame.scene.insert_primitive(Quad {
@@ -294,6 +293,21 @@
 +            glass_bend: f32::from(bend.max(Pixels::ZERO)) * scale,
 +            glass_regular: u32::from(regular),
 +            ..Default::default()
-         });
++        });
++        true
++    }
++
++    /// Other backends can draw an application-provided fallback at this paint position.
++    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    pub fn try_paint_glass(
++        &mut self,
++        _bounds: Bounds<Pixels>,
++        _radius: Pixels,
++        _frost: Pixels,
++        _bend: Pixels,
++        _regular: bool,
++    ) -> bool {
++        false
      }
  
+     /// Paint the given `Path` into the scene for the next frame at the current z-index.

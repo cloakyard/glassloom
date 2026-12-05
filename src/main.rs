@@ -6,6 +6,7 @@ use gpui::{
     TitlebarOptions, Window, WindowBounds, WindowOptions, canvas, div, fill, point, prelude::*, px,
     rgb, rgba, size,
 };
+use gpui_liquidglass::{GlassMaterial, GlassSurface};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
@@ -192,32 +193,16 @@ impl Render for Probe {
                                     |_, _, _| (),
                                     move |b, _, w, _| {
                                         #[cfg(target_os = "macos")]
-                                        {
-                                            mac::place_native(w, b, mode, regular);
-                                            if matches!(mode, Mode::Glass | Mode::Flat) {
-                                                let bend =
-                                                    if mode == Mode::Glass { 45. } else { 0. };
-                                                let frost = if regular {
-                                                    8.0
-                                                } else if w.is_window_active() {
-                                                    0.45
-                                                } else {
-                                                    4.5
-                                                };
-                                                w.paint_glass(
-                                                    b,
-                                                    px(38.),
-                                                    px(frost),
-                                                    px(bend),
-                                                    regular,
-                                                );
-                                            }
-                                        }
-                                        #[cfg(not(target_os = "macos"))]
+                                        mac::place_native(w, b, mode, regular);
                                         if matches!(mode, Mode::Glass | Mode::Flat) {
-                                            w.paint_quad(
-                                                fill(b, rgb(0x214e58)).corner_radii(px(38.)),
-                                            );
+                                            let material = if regular {
+                                                GlassMaterial::Regular
+                                            } else {
+                                                GlassMaterial::Clear
+                                            };
+                                            GlassSurface::new(material, px(38.))
+                                                .refraction(mode == Mode::Glass)
+                                                .paint(b, w);
                                         }
                                     },
                                 )
@@ -228,11 +213,7 @@ impl Render for Probe {
                             .when(matches!(mode, Mode::Flat | Mode::Glass), |el| {
                                 el.child(
                                     div()
-                                        .text_color(rgb(if cfg!(target_os = "macos") {
-                                            0x000000
-                                        } else {
-                                            0xffffff
-                                        }))
+                                        .text_color(rgb(0x000000))
                                         .text_size(px(20.))
                                         .font_weight(FontWeight::SEMIBOLD)
                                         .child("Soundings"),
