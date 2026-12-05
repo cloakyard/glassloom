@@ -6,6 +6,7 @@ import sys
 import numpy as np
 from PIL import Image
 import wgpu
+from ordered_scene import check_ordered_scene
 from fixture import STRENGTHS, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
@@ -26,9 +27,30 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def render(source, cy, strength):
+def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None, scale=None):
+    w = output.width
+    scale = w / 700 if scale is None else scale
+    frost = np.interp(strength, [0, 0.5, 1], [0.45, 8.0, 30.0])
+    parameters = struct.pack("9f3I", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
+                             45*scale, frost*scale, strength, 0, 0, 0)
+    uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
+    bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
+        {"binding": 0, "resource": texture.create_view()},
+        {"binding": 1, "resource": sampler},
+        {"binding": 2, "resource": {"buffer": uniform}},
+    ])
+    render_pass = commands.begin_render_pass(color_attachments=[{"view": output.create_view(),
+        "load_op": load_op, "store_op": "store", "clear_value": (0, 0, 0, 0)}])
+    render_pass.set_pipeline(pipeline)
+    render_pass.set_bind_group(0, bindings)
+    if clip is not None:
+        render_pass.set_scissor_rect(*clip)
+    render_pass.draw(3)
+    render_pass.end()
+
+
+def render(source, cy, strength, *, scale=None):
     w, h = source.size
-    scale = w / 700
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
     levels = min(max(w, h).bit_length(), 5)
@@ -44,22 +66,8 @@ def render(source, cy, strength):
             mip = mip.resize((max(mw // 2, 1), max(mh // 2, 1)), Image.Resampling.BOX)
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
-    frost = np.interp(strength, [0, 0.5, 1], [0.45, 8.0, 30.0])
-    parameters = struct.pack("9f3I", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
-                             45*scale, frost*scale, strength, 0, 0, 0)
-    uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
-    bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
-        {"binding": 0, "resource": texture.create_view()},
-        {"binding": 1, "resource": sampler},
-        {"binding": 2, "resource": {"buffer": uniform}},
-    ])
     commands = device.create_command_encoder()
-    render_pass = commands.begin_render_pass(color_attachments=[{"view": output.create_view(),
-        "load_op": "clear", "store_op": "store", "clear_value": (0, 0, 0, 0)}])
-    render_pass.set_pipeline(pipeline)
-    render_pass.set_bind_group(0, bindings)
-    render_pass.draw(3)
-    render_pass.end()
+    encode_glass(commands, texture, output, cy, strength, scale=scale)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
@@ -134,3 +142,5 @@ for bare, clear, regular, swift_clear, swift_regular in fixtures:
         error = np.abs(actual - target)[mask].mean()
         print(f"{bare} Frosted vs SwiftUI composite: {error:.2f}/255")
         assert error < 8.0, "portable Frosted diverged from the SwiftUI composite"
+
+check_ordered_scene(device, shader, sampler, encode_glass, render)
