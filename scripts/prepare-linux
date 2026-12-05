@@ -1,0 +1,37 @@
+#!/bin/sh
+# Prepare the pinned modern Zed workspace for the isolated Linux window port.
+set -eu
+cd "$(dirname "$0")/.."
+rev=36c5ebed81ffafb8593696b29364ec3daaf1ade5
+sha=f84f22c328be635cd5e737f2b07effce0a3dcd9b4098661d905e3143c53178eb
+dest="$PWD/.deps/zed-linux"
+patchfile="$PWD/patches/zed-linux-wgpu-glass.patch"
+mkdir -p .deps
+stage=$(mktemp -d "$PWD/.deps/linux-prepare.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+install_payload() {
+    cp ports/linux/renderer/copy.wgsl ports/linux/renderer/liquid_glass.rs shaders/glass.wgsl "$1/crates/gpui_wgpu/src/"
+}
+if [ -d "$dest" ]; then
+    test "$(cat "$dest/.liquid-glass-revision")" = "$rev"
+    (cd "$dest" && patch -s -f -F0 --dry-run -R -p1 < "$patchfile")
+    install_payload "$dest"
+else
+    archive=${GLASS_ZED_ARCHIVE:-"$stage/zed.tar.gz"}
+    if [ -z "${GLASS_ZED_ARCHIVE:-}" ]; then
+        curl --fail --location --retry 3 "https://codeload.github.com/zed-industries/zed/tar.gz/$rev" -o "$archive"
+    fi
+    if command -v sha256sum >/dev/null; then
+        actual=$(sha256sum < "$archive" | cut -d' ' -f1)
+    else
+        actual=$(shasum -a 256 < "$archive" | cut -d' ' -f1)
+    fi
+    [ "$actual" = "$sha" ] || { echo "Zed archive checksum mismatch" >&2; exit 1; }
+    mkdir "$stage/source"
+    tar -xzf "$archive" --strip-components=1 -C "$stage/source"
+    (cd "$stage/source" && patch -s -f -F0 -p1 < "$patchfile")
+    install_payload "$stage/source"
+    echo "$rev" > "$stage/source/.liquid-glass-revision"
+    mv "$stage/source" "$dest"
+fi
+echo "Linux GPUI prepared at $rev"

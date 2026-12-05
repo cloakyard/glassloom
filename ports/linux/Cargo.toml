@@ -1,0 +1,21 @@
+[package]
+name = "gpui-liquidglass"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[lib]
+path = "../../crates/gpui-liquidglass/src/lib.rs"
+
+[dependencies]
+gpui = { path = "../../.deps/zed-linux/crates/gpui" }
+
+[dev-dependencies]
+gpui_linux = { path = "../../.deps/zed-linux/crates/gpui_linux" }
+env_logger = "0.11"
+
+[profile.dev]
+debug = 0

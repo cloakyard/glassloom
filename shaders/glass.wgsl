@@ -1,4 +1,4 @@
-// Offscreen portability probe. Geometry and lengths are in device pixels.
+// Shared by the Linux window renderer and the offscreen portability probe. Geometry and lengths are in device pixels.
 struct Material {
     center: vec2f,
     half_size: vec2f,
@@ -60,5 +60,5 @@ struct Material {
     }
     color *= 1 - 0.06 * (1 - facing) * line;
     color = mix(color, vec3f(1), strength * facing * max(line, glow));
-    return vec4f(mix(original.rgb, color, saturate(0.5 - distance)), 1);
+    return mix(original, vec4f(color, 1), saturate(0.5 - distance));
 }
