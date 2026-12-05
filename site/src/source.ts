@@ -10,6 +10,7 @@ export const sources = [
   { path: "reference/appkit.m", file: "appkit.m", label: "AppKit reference" },
   { path: "docs/research.md", file: "research.md", label: "Feasibility study and sources" },
   { path: "evidence/macos/activation/results.json", file: "activation", label: "Metal and SwiftUI window-focus measurements" },
+  { path: "evidence/macos/app-switch/results.json", file: "app-switch", label: "Metal and SwiftUI app-switch measurements" },
   { path: "evidence/macos/conditions.json", file: "conditions.json", label: "Capture conditions" },
   { path: "evidence/linux/windows/dark/results.json", file: "linux-dark-windows", label: "Dark Linux window measurements" },
   { path: "scripts/fit-dark.py", file: "fit-dark.py", label: "Dark Aqua material fit" },

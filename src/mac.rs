@@ -8,6 +8,9 @@ use gpui::{Bounds, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 unsafe extern "C" {
+    fn probe_run_focus_peer();
+    fn probe_start_focus_peer() -> bool;
+    fn probe_set_application_focus(foreground: bool);
     fn probe_set_capture_appearance(view: *mut c_void, dark: bool);
     fn probe_set_capture_key(view: *mut c_void, key: bool);
     fn probe_has_appkit_glass() -> bool;
@@ -27,6 +30,21 @@ unsafe extern "C" {
         context: *mut c_void,
         finished: extern "C" fn(*mut c_void, bool),
     );
+}
+
+pub fn run_focus_peer() {
+    unsafe { probe_run_focus_peer() }
+}
+
+pub fn start_focus_peer() {
+    assert!(
+        unsafe { probe_start_focus_peer() },
+        "could not start the focus companion"
+    );
+}
+
+pub fn set_application_focus(foreground: bool) {
+    unsafe { probe_set_application_focus(foreground) }
 }
 
 fn host(window: &Window) -> *mut c_void {

@@ -128,3 +128,5 @@ PYTHON=target/glass-python/bin/python ./scripts/compare-native --activation
 ```
 
 The suite scores Clear, Regular and the Frosted composition on the chart and tonal steps, checks the return to key pixels and exercises all 21 inactive strength stops. Its `verified/` directory contains numerical results, labeled comparisons and the original SwiftUI tonal-step windows. The Linux window suite also transfers focus to a second client and compares with these fixtures. Pass `--activation-native PATH/verified/dark` (or `light`) to `ports/linux/verify.py` when using your own matching native run.
+
+To test switching apps, run `PYTHON=target/glass-python/bin/python ./scripts/compare-native --app-switch` and let the two fixture processes exchange focus until the command exits. Each specimen stays mounted through both a same-app window switch and a handoff to the companion app. The verifier checks the foreground process, compares every pixel inside the capsule between the two cases, and grades recovery against the initial key-window capture.

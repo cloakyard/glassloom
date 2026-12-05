@@ -158,9 +158,15 @@ SwiftUI softened Clear sharply on losing focus and removed most of its bright ed
 | Dark Aqua Regular | 7.98 | 3.08 | 8.23 |
 | Dark Aqua Frosted composition | 5.88 | 3.29 | 6.07 |
 
-Errors are mean absolute RGB channel differences out of 255. The material mask excludes the foreground label and outer rim. The Clear rim remains the largest error on these tonal steps. The experiment covers an inactive window of the foreground app. Whole-app deactivation and display accessibility settings need their own native references. [Aqua captures](../evidence/macos/activation/light.png) · [Dark Aqua captures](../evidence/macos/activation/dark.png) · [Full results](../evidence/macos/activation/results.json)
+Errors are mean absolute RGB channel differences out of 255. The material mask excludes the foreground label and outer rim. The Clear rim remains the largest error on these tonal steps. [Aqua captures](../evidence/macos/activation/light.png) · [Dark Aqua captures](../evidence/macos/activation/dark.png) · [Full results](../evidence/macos/activation/results.json)
 
 The macOS suite recorded 67 frames per appearance, including all 21 strengths while the window was inactive. GPUI restored its key material in both masks across every preset and scene. The Linux suite transferred actual keyboard focus between the GPUI and GTK clients under X11 and Wayland. The 96 light and 104 dark captures matched across compositors at each scale. All 152 previously recorded client frames retained their RGB hashes. At 2×, inactive Dark Clear scored 4.88/255 in the interior and 13.50/255 at the rim on Mesa software Vulkan. Physical Vulkan hardware remains a separate measurement. [Linux light results](../evidence/linux/windows/results.json) · [Linux dark results](../evidence/linux/windows/dark/results.json)
+
+### Switching to another app
+
+We kept each specimen mounted while the probe gave focus to a sibling window, took it back, yielded foreground activation to a separate AppKit process and took it back again. ScreenCaptureKit recorded only the probe window. Every frame records which process owned the foreground alongside the AppKit key, main and application-active flags. The foreground companion exited with the probe. [AppKit cooperative activation](https://developer.apple.com/documentation/appkit/nsapplication/yieldactivation(to:))
+
+On the M2 Max at 2×, all 182 Aqua and Dark Aqua frames passed. Within each renderer, every RGB channel in the settled capsule, including its label and rim, was identical for the two ways of losing focus. This held for Clear, Regular and the Frosted composition over both the chart and the tonal steps. Returning to the foreground restored the key-window interior and rim exactly. All 21 strengths remained distinct while the probe was in the background. The existing inactive treatment covers both transitions on the measured build. [Aqua comparison](../evidence/macos/app-switch/light.png) · [Dark Aqua comparison](../evidence/macos/app-switch/dark.png) · [Measurements and focus conditions](../evidence/macos/app-switch/results.json)
 
 ## Framework plan and decision gates
 

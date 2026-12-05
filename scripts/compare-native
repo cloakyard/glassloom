@@ -1,14 +1,17 @@
 #!/bin/sh
-# Usage: scripts/compare-native [--activation] [already-built-probe]
+# Usage: scripts/compare-native [--activation|--app-switch] [already-built-probe]
 set -eu
 cd "$(dirname "$0")/.."
 mode=--capture
 if [ "${1:-}" = --activation ]; then
     mode=--capture-activation
     shift
+elif [ "${1:-}" = --app-switch ]; then
+    mode=--capture-app-switch
+    shift
 fi
 if [ "$#" -gt 1 ]; then
-    echo "Usage: scripts/compare-native [--activation] [already-built-probe]" >&2
+    echo "Usage: scripts/compare-native [--activation|--app-switch] [already-built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 0 ]; then
@@ -23,6 +26,8 @@ run=$(mktemp -d "$PWD/target/native-comparison.XXXXXX")
 "$binary" "$mode" "$run"
 if [ "$mode" = --capture-activation ]; then
     "${PYTHON:-python3}" scripts/verify-activation.py "$run" --save "$run/verified"
+elif [ "$mode" = --capture-app-switch ]; then
+    "${PYTHON:-python3}" scripts/verify-activation.py "$run" --app-switch --save "$run/verified"
 else
     "${PYTHON:-python3}" scripts/verify.py "$run" --require-strength --comparison "$run/comparison.png"
 fi

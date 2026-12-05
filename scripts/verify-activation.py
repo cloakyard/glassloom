@@ -1,4 +1,4 @@
-"""Measure a Metal/SwiftUI key-window round trip produced by --capture-activation."""
+"""Measure real Metal/SwiftUI window and application focus transitions."""
 import argparse
 import json
 import shutil
@@ -19,22 +19,31 @@ def score(a, b, mask):
     return round(float(np.abs(a[mask] - b[mask]).mean()), 3)
 
 
-def inspect(directory, theme):
+def inspect(directory, theme, app_switch=False):
     records = json.loads((directory / "conditions.json").read_text())
     presets = ["clear", "regular", "frosted"]
     specimens = ["backdrop", *(f"{engine}-{style}" for engine in ("gpui", "swiftui") for style in presets)]
-    names = {f"{scene}-{specimen}-{state}.png" for scene in ("chart", "steps")
-             for specimen in specimens for state in ("key", "inactive", "restored")}
-    names.update(f"ramp-{specimen}-inactive.png" for specimen in ["backdrop", *("swiftui-" + style for style in presets)])
-    names.update(f"strength-{level:03}-inactive.png" for level in STRENGTHS)
+    focus_states = ["key", "inactive", "restored"]
+    unfocused = "background" if app_switch else "inactive"
+    names = {f"strength-{level:03}-{unfocused}.png" for level in STRENGTHS}
+    if app_switch:
+        focus_states.extend(["before-switch", "background"])
+    else:
+        names.update(f"ramp-{specimen}-inactive.png" for specimen in ["backdrop", *("swiftui-" + style for style in presets)])
+    names.update(f"{scene}-{specimen}-{state}.png" for scene in ("chart", "steps")
+                 for specimen in specimens for state in focus_states)
     assert records.keys() == names, "incomplete or mixed activation capture"
     common = records["chart-backdrop-key.png"]
     expected = "NSAppearanceNameAqua" if theme == "light" else "NSAppearanceNameDarkAqua"
     assert common["appearance"] == expected and common["scale"] == 2
     assert not common["reduceTransparency"] and not common["increaseContrast"], "standard contrast/transparency required"
     for filename, state in records.items():
-        key = not filename.endswith("-inactive.png")
-        assert state == {**common, "keyWindow": key, "mainWindow": key, "applicationActive": True}, filename
+        foreground = not filename.endswith("-background.png")
+        key = foreground and not filename.endswith("-inactive.png")
+        expected_state = {**common, "keyWindow": key, "mainWindow": key, "applicationActive": foreground}
+        if app_switch:
+            expected_state["foregroundOwner"] = "probe" if foreground else "companion"
+        assert state == expected_state, (filename, state)
 
     bare = read(directory, "chart", "backdrop", "key")
     cy = center_y(bare, read(directory, "chart", "gpui-clear", "key"))
@@ -50,11 +59,15 @@ def inspect(directory, theme):
     rows = []
     for scene in ["chart", "steps"]:
         background = read(directory, scene, "backdrop", "key")
+        for state in focus_states:
+            bare_state = read(directory, scene, "backdrop", state)
+            assert bare_state.shape == background.shape
+            assert score(bare_state, background, distance <= 0) < .5, (scene, state)
         for style in presets:
             states = {}
             for engine in ["gpui", "swiftui"]:
                 frames = {}
-                for state in ["key", "inactive", "restored"]:
+                for state in focus_states:
                     name = f"{scene}-{engine}-{style}-{state}.png"
                     assert name in records, f"missing conditions for {name}"
                     frame = read(directory, scene, f"{engine}-{style}", state)
@@ -75,37 +88,57 @@ def inspect(directory, theme):
                     "gpui_restore": score(rust["restored"], rust["key"], mask),
                 }
                 assert row[region]["gpui_restore"] < 1 and row[region]["swiftui_restore"] < 1, row
+                if app_switch:
+                    row[region]["background_error"] = score(rust["background"], native["background"], mask)
+            if app_switch:
+                # A direct paired comparison of the same mounted specimen, including its label.
+                row["window_vs_app_switch"] = {}
+                for engine, frames in states.items():
+                    assert score(frames["before-switch"], frames["key"], distance <= 0) < 1, (engine, row)
+                    delta = np.abs(frames["background"] - frames["inactive"])[distance <= 0]
+                    row["window_vs_app_switch"][engine] = {
+                        "capsule_mae": round(float(delta.mean()), 4),
+                        "max_channel_difference": int(delta.max()),
+                    }
+                    if common["os"] == "Version 27.2.1 (Build 26B131)":
+                        assert delta.mean() < .5, (engine, row)
             if common["os"] == "Version 27.2.1 (Build 26B131)":
                 assert row["material"]["inactive_error"] < 7 and row["rim"]["inactive_error"] < 17, row
                 assert row["material"]["gpui_change"] > 1, row
+                if app_switch:
+                    assert row["material"]["background_error"] < 7 and row["rim"]["background_error"] < 17, row
             rows.append(row)
     previous = None
     steps = []
     anchors = {0: "clear", 50: "regular", 100: "frosted"}
-    background = read(directory, "chart", "backdrop", "inactive")
+    background = read(directory, "chart", "backdrop", unfocused)
     for level in STRENGTHS:
-        with Image.open(directory / f"strength-{level:03}-inactive.png") as img:
+        with Image.open(directory / f"strength-{level:03}-{unfocused}.png") as img:
             frame = np.asarray(img.convert("RGB"), dtype=np.int16)
         assert score(frame, background, exterior) < .5, level
         if level in anchors:
-            anchor = read(directory, "chart", "gpui-" + anchors[level], "inactive")
+            anchor = read(directory, "chart", "gpui-" + anchors[level], unfocused)
             assert score(frame, anchor, masks["material"]) < 1, level
         if previous is not None:
             steps.append(score(previous, frame, masks["material"]))
         previous = frame
     assert min(steps) > .05 and max(steps) < 15, steps
-    return {"conditions": common, "frames": len(records), "comparisons": rows,
-            "inactive_adjacent_strength_mae": steps}, cy
+    result = {"conditions": common, "frames": len(records), "comparisons": rows,
+              f"{unfocused}_adjacent_strength_mae": steps}
+    if app_switch:
+        result["focus_conditions"] = {s: records[f"chart-backdrop-{s}.png"] for s in focus_states}
+    return result, cy
 
 
-def contact_sheet(directory, cy, destination):
-    states = [("swiftui", "key"), ("gpui", "key"), ("swiftui", "inactive"), ("gpui", "inactive")]
+def contact_sheet(directory, cy, destination, app_switch):
+    states = [("inactive", "Other window"), ("background", "Other app")] if app_switch else [("key", "Key"), ("inactive", "Inactive")]
+    columns = [(engine, state, label) for state, label in states for engine in ("swiftui", "gpui")]
     presets = ["clear", "regular", "frosted"]
     sheet = Image.new("RGB", (1048, 318), "#fafbfc")
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.load_default(size=15)
-    for col, (engine, state) in enumerate(states):
-        title = ("SwiftUI" if engine == "swiftui" else "GPUI") + (" · Key" if state == "key" else " · Inactive")
+    for col, (engine, state, label) in enumerate(columns):
+        title = ("SwiftUI" if engine == "swiftui" else "GPUI") + " · " + label
         draw.text((91 + 240*col, 8), title, fill="#202329", font=font)
         for row, preset in enumerate(presets):
             with Image.open(directory / f"steps-{engine}-{preset}-{state}.png") as img:
@@ -120,27 +153,29 @@ def contact_sheet(directory, cy, destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--app-switch", action="store_true", help="require a separate foreground process and compare with same-app focus loss")
     parser.add_argument("--save", type=Path, help="write scores and labeled tonal-step comparisons")
     args = parser.parse_args()
     report = {}
     centers = {}
     for theme in ["light", "dark"]:
-        result, cy = inspect(args.directory / theme, theme)
+        result, cy = inspect(args.directory / theme, theme, args.app_switch)
         report[theme] = result
         centers[theme] = cy
         for row in result["comparisons"]:
-            print(f'{theme:5} {row["scene"]:6} {row["style"]:8} inactive MAE: '
-                  f'{row["material"]["inactive_error"]:.2f} interior, {row["rim"]["inactive_error"]:.2f} rim')
+            state = "background" if args.app_switch else "inactive"
+            print(f'{theme:5} {row["scene"]:6} {row["style"]:8} {state} MAE: '
+                  f'{row["material"][state+"_error"]:.2f} interior, {row["rim"][state+"_error"]:.2f} rim')
     if args.save:
         for theme, cy in centers.items():
             source = args.directory / theme
             target = args.save / theme
             target.mkdir(exist_ok=True, parents=True)
-            contact_sheet(source, cy, args.save / f"{theme}.png")
-            # Keep the original SwiftUI windows used to grade the separate Linux suite.
+            contact_sheet(source, cy, args.save / f"{theme}.png", args.app_switch)
             records = json.loads((source / "conditions.json").read_text())
-            names = ["steps-backdrop-inactive.png", *(f"steps-swiftui-{style}-inactive.png"
-                     for style in ("clear", "regular", "frosted"))]
+            capture_state = "background" if args.app_switch else "inactive"
+            names = [f"steps-{specimen}-{capture_state}.png" for specimen in
+                     ("backdrop", "swiftui-clear", "swiftui-regular", "swiftui-frosted")]
             for name in names:
                 shutil.copyfile(source / name, target / name)
             (target / "conditions.json").write_text(json.dumps({n: records[n] for n in names}, indent=2) + "\n")

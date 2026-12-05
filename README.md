@@ -20,7 +20,7 @@ GPUI Liquid Glass lets a Rust app bend and frost the content already painted in 
 
 ## Features
 
-- Follow window focus on Metal and Linux wgpu. On held-out Dark Aqua tonal steps, inactive Clear’s interior error against SwiftUI fell from 40.19 to 4.81 out of 255. [Window-focus comparisons](docs/research.md#window-activation)
+- Follow window focus on Metal and Linux wgpu. On macOS, switching apps and focusing another window produced identical inactive capsule pixels within each renderer for all three presets. [Window-focus comparisons](docs/research.md#window-activation) · [App-switch study](docs/research.md#switching-to-another-app)
 - Follow the window's light or dark appearance on Metal and Linux wgpu. On held-out Dark Aqua tonal steps, the calibrated Metal material scored 3.59/255 for Regular and 3.26/255 for Frosted against SwiftUI. [Dark comparisons and measurements](docs/research.md#dark-aqua-calibration)
 
 - Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular, Frosted or any strength in between. Reduced transparency can select an opaque treatment.

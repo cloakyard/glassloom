@@ -236,9 +236,18 @@ impl Render for Probe {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let activation_study = args
+    #[cfg(target_os = "macos")]
+    if args == ["--focus-peer"] {
+        mac::run_focus_peer();
+        return;
+    }
+    let app_switch = args
         .first()
-        .is_some_and(|arg| arg == "--capture-activation");
+        .is_some_and(|arg| arg == "--capture-app-switch");
+    let activation_study = app_switch
+        || args
+            .first()
+            .is_some_and(|arg| arg == "--capture-activation");
     let capture = match args.as_slice() {
         [flag, dir] if flag == "--capture" || activation_study => {
             Some(std::path::PathBuf::from(dir))
@@ -252,7 +261,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --capture-activation DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: gpui-glass-probe [--capture DIR | --capture-activation DIR | --capture-app-switch DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }
@@ -321,7 +330,7 @@ fn main() {
                     "activation capture requires native SwiftUI glass"
                 );
                 cx.spawn(async move |cx| {
-                    activation::capture(handle, cx, &dir).await;
+                    activation::capture(handle, cx, &dir, app_switch).await;
                     cx.update(|cx| cx.quit()).unwrap();
                 })
                 .detach();

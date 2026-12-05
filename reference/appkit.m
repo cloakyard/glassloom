@@ -1,11 +1,74 @@
 #import <AppKit/AppKit.h>
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
+#include <stdio.h>
+#include <unistd.h>
 
 // The reference specimen always belongs to the GPUI fixture window.
 extern void *probe_make_swiftui(uint8_t strength);
 static NSView *specimen;
 static int specimenKind;
 static uint8_t specimenStrength;
+static NSTask *focusPeer;
+static NSFileHandle *focusCommands;
+
+// A second process with an independent AppKit event loop, owned by the probe.
+// Closing the command pipe also closes the helper if the probe exits early.
+void probe_run_focus_peer(void) {
+    @autoreleasepool {
+        NSApplication *app = NSApplication.sharedApplication;
+        [app setActivationPolicy:NSApplicationActivationPolicyRegular];
+        NSRunningApplication *parent = [NSRunningApplication runningApplicationWithProcessIdentifier:getppid()];
+        NSRect screen = NSScreen.mainScreen.visibleFrame;
+        NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(NSMinX(screen)+8, NSMinY(screen)+8, 180, 36)
+            styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+        window.title = @"Glass focus companion";
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            int command;
+            while ((command = getchar()) != EOF) {
+                int request = command;
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (@available(macOS 14.0, *)) {
+                        if (request == 'b') {
+                            [window makeKeyAndOrderFront:nil];
+                            [NSRunningApplication.currentApplication activateFromApplication:parent options:0];
+                        } else if (request == 'f') {
+                            [app yieldActivationToApplication:parent];
+                            [parent activateFromApplication:NSRunningApplication.currentApplication options:0];
+                        }
+                    }
+                });
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{ [app terminate:nil]; });
+        });
+        [app run];
+    }
+}
+
+bool probe_start_focus_peer(void) {
+    focusPeer = [NSTask new];
+    focusPeer.executableURL = NSBundle.mainBundle.executableURL;
+    focusPeer.arguments = @[@"--focus-peer"];
+    NSPipe *pipe = [NSPipe pipe];
+    focusPeer.standardInput = pipe;
+    NSError *error = nil;
+    if (![focusPeer launchAndReturnError:&error]) {
+        NSLog(@"Could not start focus companion: %@", error);
+        return false;
+    }
+    focusCommands = pipe.fileHandleForWriting;
+    return true;
+}
+
+void probe_set_application_focus(bool foreground) {
+    if (@available(macOS 14.0, *)) {
+        if (!foreground) {
+            NSRunningApplication *peer = [NSRunningApplication runningApplicationWithProcessIdentifier:focusPeer.processIdentifier];
+            if (peer) [NSApp yieldActivationToApplication:peer];
+        }
+        char command = foreground ? 'f' : 'b';
+        [focusCommands writeData:[NSData dataWithBytes:&command length:1]];
+    }
+}
 
 void probe_set_capture_appearance(void *view, bool dark) {
     NSView *host = (__bridge NSView *)view;
@@ -99,14 +162,20 @@ void probe_capture(void *view, const char *path, void *context, CaptureFinished 
     NSData *existing = [NSData dataWithContentsOfFile:record];
     if (existing) [records addEntriesFromDictionary:[NSJSONSerialization JSONObjectWithData:existing options:0 error:NULL]];
     NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
-    records[filename.lastPathComponent] = @{
+    NSMutableDictionary *conditions = [@{
         @"os": NSProcessInfo.processInfo.operatingSystemVersionString, @"scale": @(scale),
         @"appearance": window.effectiveAppearance.name, @"keyWindow": @(window.isKeyWindow),
         @"mainWindow": @(window.isMainWindow), @"applicationActive": @(NSApp.isActive),
         @"reduceTransparency": @(workspace.accessibilityDisplayShouldReduceTransparency),
         @"increaseContrast": @(workspace.accessibilityDisplayShouldIncreaseContrast),
         @"reduceMotion": @(workspace.accessibilityDisplayShouldReduceMotion)
-    };
+    } mutableCopy];
+    if (focusPeer) {
+        pid_t pid = workspace.frontmostApplication.processIdentifier;
+        conditions[@"foregroundOwner"] = pid == NSProcessInfo.processInfo.processIdentifier ? @"probe" :
+                                        pid == focusPeer.processIdentifier ? @"companion" : @"other";
+    }
+    records[filename.lastPathComponent] = conditions;
     NSData *json = [NSJSONSerialization dataWithJSONObject:records options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:NULL];
     if (![json writeToFile:record atomically:YES]) { finished(context, false); return; }
     if (@available(macOS 14.4, *)) {
