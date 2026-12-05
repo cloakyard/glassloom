@@ -21,6 +21,11 @@ def check(directory):
     # Fixed initial content is 700 x 364 pt with a 64 pt footer. The titlebar is OS-sized.
     scale = width / 700
     title = height / scale - 364
+    if np.array_equal(bare, glass):
+        raise ValueError(
+            "Backdrop and GPUI captures are identical. Check that the probe window is visible "
+            "and can redraw, then rerun the comparison."
+        )
     center = center_y(bare, glass) / scale
     y, x = (np.indices((height, width)) + 0.5) / scale
     dx, dy = x - 350, y - center
@@ -77,6 +82,8 @@ def check(directory):
             state = conditions[reference_name + ".png"]
             standard = (state["keyWindow"] and state["appearance"] == "NSAppearanceNameAqua"
                         and not state["reduceTransparency"] and not state["increaseContrast"])
+            if not standard:
+                print("  Informational score: this capture is outside the key-window Aqua regression configuration.")
             if standard:
                 assert mae < (9 if style == "clear" else 12), f"{scene} {style} material regression"
                 assert rim_mae < (36 if style == "clear" else 24), f"{scene} {style} rim regression"
@@ -121,6 +128,6 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--comparison", type=Path, help="save a labeled comparison of both native SwiftUI styles")
     args = parser.parse_args()
+    check(args.directory)
     if args.comparison:
         comparison(args.directory, args.comparison)
-    check(args.directory)

@@ -65,4 +65,6 @@ PYTHON=target/glass-python/bin/python ./scripts/compare-native
 target/glass-python/bin/python scripts/check_wgsl.py
 ```
 
+Keep the fixture window visible during capture. If the verifier reports identical Backdrop and GPUI frames, run the comparison again when the window can redraw. Out-of-configuration captures report informational scores.
+
 Review the unchanged foreground, the bent line, material error and the separate rim error for Clear and Regular. The numeric regression limits apply to the documented key-window Aqua configuration. The offscreen test uses that recorded configuration. To test a backend port, capture the same scene from a real GPUI window on the target OS.

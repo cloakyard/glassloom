@@ -137,6 +137,40 @@ impl Render for Probe {
         let shifted = self.shifted;
         let regular = self.regular;
         let neutral = self.neutral;
+        let capsule = div()
+            .relative()
+            .w(px(248.))
+            .h(px(76.))
+            .flex()
+            .items_center()
+            .justify_center();
+        #[cfg(target_os = "macos")]
+        let capsule = capsule.child(
+            canvas(
+                |_, _, _| (),
+                move |bounds, _, window, _| {
+                    mac::place_native(window, bounds, mode, regular);
+                },
+            )
+            .absolute()
+            .inset_0()
+            .size_full(),
+        );
+        let capsule = capsule.when(matches!(mode, Mode::Glass | Mode::Flat), |host| {
+            let material = if regular {
+                GlassMaterial::Regular
+            } else {
+                GlassMaterial::Clear
+            };
+            host.child(GlassSurface::new(material, px(38.)).refraction(mode == Mode::Glass))
+                .child(
+                    div()
+                        .text_color(rgb(0x000000))
+                        .text_size(px(20.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child("Soundings"),
+                )
+        });
         let chart = div()
             .relative()
             .w_full()
@@ -180,46 +214,7 @@ impl Render for Probe {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(
-                        div()
-                            .relative()
-                            .w(px(248.))
-                            .h(px(76.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(
-                                canvas(
-                                    |_, _, _| (),
-                                    move |b, _, w, _| {
-                                        #[cfg(target_os = "macos")]
-                                        mac::place_native(w, b, mode, regular);
-                                        if matches!(mode, Mode::Glass | Mode::Flat) {
-                                            let material = if regular {
-                                                GlassMaterial::Regular
-                                            } else {
-                                                GlassMaterial::Clear
-                                            };
-                                            GlassSurface::new(material, px(38.))
-                                                .refraction(mode == Mode::Glass)
-                                                .paint(b, w);
-                                        }
-                                    },
-                                )
-                                .absolute()
-                                .inset_0()
-                                .size_full(),
-                            )
-                            .when(matches!(mode, Mode::Flat | Mode::Glass), |el| {
-                                el.child(
-                                    div()
-                                        .text_color(rgb(0x000000))
-                                        .text_size(px(20.))
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .child("Soundings"),
-                                )
-                            }),
-                    ),
+                    .child(capsule),
             );
         let mut controls = div().flex().items_center().gap(px(4.));
         for item in [
