@@ -19,7 +19,7 @@ def score(a, b, mask):
     return round(float(np.abs(a[mask] - b[mask]).mean()), 3)
 
 
-def inspect(directory, theme, app_switch=False):
+def inspect(directory, theme, app_switch=False, increased_contrast=False):
     records = json.loads((directory / "conditions.json").read_text())
     presets = ["clear", "regular", "frosted"]
     specimens = ["backdrop", *(f"{engine}-{style}" for engine in ("gpui", "swiftui") for style in presets)]
@@ -36,11 +36,15 @@ def inspect(directory, theme, app_switch=False):
     common = records["chart-backdrop-key.png"]
     expected = "NSAppearanceNameAqua" if theme == "light" else "NSAppearanceNameDarkAqua"
     assert common["appearance"] == expected and common["scale"] == 2
-    assert not common["reduceTransparency"] and not common["increaseContrast"], "standard contrast/transparency required"
+    assert not common["reduceTransparency"] and common["increaseContrast"] == increased_contrast
+    if increased_contrast:
+        assert common["gpuiColorScheme"] == theme
     for filename, state in records.items():
         foreground = not filename.endswith("-background.png")
         key = foreground and not filename.endswith("-inactive.png")
         expected_state = {**common, "keyWindow": key, "mainWindow": key, "applicationActive": foreground}
+        if "gpuiColorScheme" in common and "swiftui-" in filename:
+            expected_state["swiftuiContrast"] = "increased" if increased_contrast else "standard"
         if app_switch:
             expected_state["foregroundOwner"] = "probe" if foreground else "companion"
         assert state == expected_state, (filename, state)
@@ -103,10 +107,14 @@ def inspect(directory, theme, app_switch=False):
                     if common["os"] == "Version 27.2.1 (Build 26B131)":
                         assert delta.mean() < .5, (engine, row)
             if common["os"] == "Version 27.2.1 (Build 26B131)":
-                assert row["material"]["inactive_error"] < 7 and row["rim"]["inactive_error"] < 17, row
-                assert row["material"]["gpui_change"] > 1, row
+                assert row["material"]["inactive_error"] < (10 if increased_contrast else 7), row
+                assert row["rim"]["inactive_error"] < 17, row
+                if increased_contrast:
+                    assert abs(row["material"]["gpui_change"] - row["material"]["swiftui_change"]) < 9, row
+                else:
+                    assert row["material"]["gpui_change"] > 1, row
                 if app_switch:
-                    assert row["material"]["background_error"] < 7 and row["rim"]["background_error"] < 17, row
+                    assert row["material"]["background_error"] < (10 if increased_contrast else 7) and row["rim"]["background_error"] < 17, row
             rows.append(row)
     previous = None
     steps = []
@@ -142,12 +150,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--app-switch", action="store_true", help="require a separate foreground process and compare with same-app focus loss")
+    parser.add_argument("--increased-contrast", action="store_true", help="require the macOS preference and increased contrast in each SwiftUI specimen")
     parser.add_argument("--save", type=Path, help="write scores and labeled tonal-step comparisons")
     args = parser.parse_args()
     report = {}
     centers = {}
     for theme in ["light", "dark"]:
-        result, cy = inspect(args.directory / theme, theme, args.app_switch)
+        result, cy = inspect(args.directory / theme, theme, args.app_switch, args.increased_contrast)
         report[theme] = result
         centers[theme] = cy
         for row in result["comparisons"]:

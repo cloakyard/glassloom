@@ -130,3 +130,48 @@ async fn save(handle: WindowHandle<Probe>, cx: &mut AsyncApp, path: &Path, key: 
         std::process::exit(1);
     }
 }
+
+/// Observe a real display preference transition without invalidating the idle view.
+pub async fn contrast_transition(handle: WindowHandle<Probe>, cx: &mut AsyncApp, directory: &Path) {
+    handle
+        .update(cx, |view, _, cx| {
+            view.mode = Mode::Glass;
+            view.percent = 50;
+            cx.notify();
+        })
+        .unwrap();
+    cx.background_executor().timer(Duration::from_secs(1)).await;
+    let focus = handle
+        .update(cx, |_, window, cx| {
+            cx.observe_window_activation(window, |_, window, _| {
+                if !window.is_window_active() {
+                    eprintln!("The contrast transition fixture lost focus");
+                    std::process::exit(1);
+                }
+            })
+        })
+        .unwrap();
+    let initial = mac::check_contrast(true);
+    let name = |increased| {
+        if increased {
+            "increased.png"
+        } else {
+            "standard.png"
+        }
+    };
+    save(handle, cx, &directory.join(name(initial)), true).await;
+    println!("Waiting for the macOS Increase Contrast preference to change");
+    let deadline = std::time::Instant::now() + Duration::from_secs(90);
+    while mac::check_contrast(initial) {
+        if std::time::Instant::now() >= deadline {
+            eprintln!("The macOS Increase Contrast preference did not change");
+            std::process::exit(1);
+        }
+        cx.background_executor()
+            .timer(Duration::from_millis(100))
+            .await;
+    }
+    cx.background_executor().timer(Duration::from_secs(1)).await;
+    save(handle, cx, &directory.join(name(!initial)), true).await;
+    drop(focus);
+}

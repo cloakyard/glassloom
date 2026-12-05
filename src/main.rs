@@ -244,12 +244,15 @@ fn main() {
     let app_switch = args
         .first()
         .is_some_and(|arg| arg == "--capture-app-switch");
+    let contrast_transition = args
+        .first()
+        .is_some_and(|arg| arg == "--capture-contrast-transition");
     let activation_study = app_switch
         || args
             .first()
             .is_some_and(|arg| arg == "--capture-activation");
     let capture = match args.as_slice() {
-        [flag, dir] if flag == "--capture" || activation_study => {
+        [flag, dir] if flag == "--capture" || activation_study || contrast_transition => {
             Some(std::path::PathBuf::from(dir))
         }
         _ => None,
@@ -261,7 +264,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --capture-activation DIR | --capture-app-switch DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: gpui-glass-probe [--capture DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }
@@ -361,6 +364,14 @@ fn main() {
                     .unwrap();
             }
             std::fs::create_dir_all(&dir).unwrap();
+            if contrast_transition {
+                cx.spawn(async move |cx| {
+                    activation::contrast_transition(handle, cx, &dir).await;
+                    cx.update(|cx| cx.quit()).unwrap();
+                })
+                .detach();
+                return;
+            }
             cx.spawn(async move |cx| {
                 let fixtures = [
                     ("backdrop", Mode::Bare, false, 0),

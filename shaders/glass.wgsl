@@ -9,6 +9,7 @@ struct Material {
     strength: f32,
     dark: f32,
     inactive: f32,
+    increased_contrast: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -61,6 +62,13 @@ struct Material {
         }
         color = mix(mix(saturate(clear), saturate(regular), saturate(2.0 * material.strength)),
                     saturate(frosted), saturate(2.0 * material.strength - 1.0));
+        if material.increased_contrast > 0.5 {
+            let regular_fit = select(vec2f(0.3527, 156.43/255.0), vec2f(0.3263, -1.38/255.0), material.dark > 0.5);
+            let frosted_fit = select(vec2f(0.1696, 198.99/255.0), vec2f(0.1520, 20.33/255.0), material.dark > 0.5);
+            let fit = mix(mix(vec2f(1, 0), regular_fit, saturate(2.0 * material.strength)),
+                          frosted_fit, saturate(2.0 * material.strength - 1.0));
+            color = saturate(color * fit.x + fit.y);
+        }
         return mix(original, vec4f(color, 1), saturate(0.5 - distance));
     }
     let line = saturate(2.8 * (1.12 + distance / material.scale));
@@ -95,5 +103,17 @@ struct Material {
     }
     color *= 1 - 0.06 * (1 - facing) * line;
     color = mix(color, vec3f(1), strength * facing * max(line, glow));
-    return mix(original, vec4f(color, 1), saturate(0.5 - distance));
+    var coverage = saturate(0.5 - distance);
+    if material.increased_contrast > 0.5 {
+        let regular_fit = select(vec2f(0.38221, 152.344/255.0), vec2f(0.33419, -2.472/255.0), material.dark > 0.5);
+        let frosted_fit = select(vec2f(0.18936, 195.239/255.0), vec2f(0.17025, 19.152/255.0), material.dark > 0.5);
+        let fit = mix(mix(vec2f(0.41967, -7.288/255.0), regular_fit, regular_mix), frosted_fit, frosted_mix);
+        color = saturate(color * fit.x + fit.y);
+        let regular_edge = select(vec3f(1, 0.685, 0.012), vec3f(0.304, 0.671, 0.027), material.dark > 0.5);
+        let frosted_edge = select(vec3f(1, 1.56, 0), vec3f(0.317, 0.709, 0), material.dark > 0.5);
+        let edge = mix(mix(vec3f(0.294, 0.247, 0.086), regular_edge, regular_mix), frosted_edge, frosted_mix);
+        color = mix(color, vec3f(1), edge.x * facing * exp(min(distance, 0.0) / (material.scale * edge.y)));
+        coverage = saturate(0.5 - distance - edge.z * material.scale);
+    }
+    return mix(original, vec4f(color, 1), coverage);
 }

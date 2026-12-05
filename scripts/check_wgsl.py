@@ -1,19 +1,24 @@
 """Compare offscreen WGSL against captured GPUI Metal and native SwiftUI surfaces."""
 from pathlib import Path
+import argparse
 import json
 import struct
-import sys
 
 import numpy as np
 from PIL import Image
 import wgpu
 from ordered_scene import check_ordered_scene
-from fixture import STRENGTHS, center_y, strength_crop, tile_position
+from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
-directory = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "evidence/macos"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("directory", nargs="?", type=Path, default=root / "evidence/macos")
+parser.add_argument("--inactive", type=Path, help="matching raw focus capture for this appearance")
+args = parser.parse_args()
+directory = args.directory
 conditions = json.loads((directory / "conditions.json").read_text())
 dark = conditions["glass.png"]["appearance"] == "NSAppearanceNameDarkAqua"
+increased_contrast = conditions["glass.png"]["increaseContrast"]
 adapter = wgpu.gpu.request_adapter_sync(power_preference="high-performance")
 device = adapter.request_device_sync()
 shader = device.create_shader_module(code=(root / "shaders/glass.wgsl").read_text())
@@ -30,12 +35,12 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None, scale=None):
+def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None, scale=None, inactive=False):
     w = output.width
     scale = w / 700 if scale is None else scale
-    frost = np.interp(strength, [0, 0.5, 1], [0.45, 8.0, 30.0])
-    parameters = struct.pack("11fI", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
-                             45*scale, frost*scale, strength, float(dark), 0., 0)
+    frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
+    parameters = struct.pack("12f", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
+                             0. if inactive else 45*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast))
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},
@@ -52,7 +57,7 @@ def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", cl
     render_pass.end()
 
 
-def render(source, cy, strength, *, scale=None):
+def render(source, cy, strength, *, scale=None, inactive=False):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -70,7 +75,7 @@ def render(source, cy, strength, *, scale=None):
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
-    encode_glass(commands, texture, output, cy, strength, scale=scale)
+    encode_glass(commands, texture, output, cy, strength, scale=scale, inactive=inactive)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
@@ -78,7 +83,9 @@ def render(source, cy, strength, *, scale=None):
 
 def transect(pixels, row, scale):
     r, g, b = pixels[row, round(226*scale):round(474*scale), :3].T
-    hits = np.flatnonzero((r-g > 12) & (r-b > 32))
+    # Clear attenuates the orange stripe's channel differences at increased contrast.
+    gain = 0.41967 if increased_contrast else 1.
+    hits = np.flatnonzero((r-g > 12*gain) & (r-b > 32*gain))
     assert hits.size > 4, "missing chart transect"
     return hits.mean()
 
@@ -147,3 +154,24 @@ for bare, clear, regular, swift_clear, swift_regular in fixtures:
         assert error < 8.0, "portable Frosted diverged from the SwiftUI composite"
 
 check_ordered_scene(device, shader, sampler, encode_glass, render)
+
+if args.inactive:
+    focus_records = json.loads((args.inactive / "conditions.json").read_text())
+    for scene in ("chart", "steps"):
+        with Image.open(args.inactive / f"{scene}-backdrop-inactive.png") as image:
+            source = image.convert("RGBA")
+        for style, level in (("clear", 0.), ("regular", .5), ("frosted", 1.)):
+            name = f"{scene}-gpui-{style}-inactive.png"
+            state = focus_records[name]
+            assert state["appearance"] == conditions["glass.png"]["appearance"]
+            assert state["increaseContrast"] == increased_contrast and state["scale"] == source.width / 700
+            assert not state["keyWindow"] and not state["mainWindow"]
+            with Image.open(args.inactive / name) as image:
+                metal = np.array(image.convert("RGB"), dtype=float)
+            # Use the key specimen to locate the lens independent of the inactive material.
+            center = center_y(np.asarray(source), read_rgb("glass" if scene == "chart" else "steps-gpui-clear"))
+            _, masks = capsule_masks(np.asarray(source), center)
+            delta = np.abs(render(source, center, level, inactive=True) - metal)
+            errors = [delta[mask].mean() for mask in masks.values()]
+            print(f"{name}: inactive WGSL vs Metal {errors[0]:.2f} interior, {errors[1]:.2f} rim / 255")
+            assert max(errors) < 4, (name, errors)

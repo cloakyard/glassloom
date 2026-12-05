@@ -1,0 +1,219 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1288,6 +1288,14 @@
+     }
+     color = mix(mix(saturate(clear), saturate(regular), saturate(2.0 * q.glass_strength)),
+                 saturate(frosted), saturate(2.0 * q.glass_strength - 1.0));
++    if (q.glass_increased_contrast != 0) {
++      // Inactive Clear keeps the standard diffuse native response.
++      float2 regularFit = q.glass_dark ? float2(0.3263, -1.38/255.0) : float2(0.3527, 156.43/255.0);
++      float2 frostedFit = q.glass_dark ? float2(0.1520, 20.33/255.0) : float2(0.1696, 198.99/255.0);
++      float2 fit = mix(mix(float2(1, 0), regularFit, saturate(2.0 * q.glass_strength)),
++                       frostedFit, saturate(2.0 * q.glass_strength - 1.0));
++      color = saturate(color * fit.x + fit.y);
++    }
+     return float4(color, coverage * q.background.solid.a);
+   }
+   // Both long horizontal edges catch a bright line on the native capsule.
+@@ -1321,6 +1329,18 @@
+     color = clear;
+   }
+   color *= 1.0 - 0.06 * (1.0 - facing) * line;
+-  return float4(mix(color, float3(1.0), strength * facing * max(line, glow)),
+-                coverage * q.background.solid.a);
+-}
++  color = mix(color, float3(1.0), strength * facing * max(line, glow));
++  if (q.glass_increased_contrast != 0) {
++    float2 regularFit = q.glass_dark ? float2(0.33419, -2.472/255.0) : float2(0.38221, 152.344/255.0);
++    float2 frostedFit = q.glass_dark ? float2(0.17025, 19.152/255.0) : float2(0.18936, 195.239/255.0);
++    float2 fit = mix(mix(float2(0.41967, -7.288/255.0), regularFit, regularMix), frostedFit, frostedMix);
++    color = saturate(color * fit.x + fit.y);
++    // Highlight amplitude, decay length and inset of the antialiased edge in points.
++    float3 regularEdge = q.glass_dark ? float3(0.304, 0.671, 0.027) : float3(1, 0.685, 0.012);
++    float3 frostedEdge = q.glass_dark ? float3(0.317, 0.709, 0) : float3(1, 1.56, 0);
++    float3 edge = mix(mix(float3(0.294, 0.247, 0.086), regularEdge, regularMix), frostedEdge, frostedMix);
++    color = mix(color, float3(1), edge.x * facing * exp(min(distance, 0.0) / (q.glass_scale * edge.y)));
++    coverage = saturate(0.5 - distance - edge.z * q.glass_scale);
++  }
++  return float4(color, coverage * q.background.solid.a);
++}
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -51,6 +51,11 @@
+     time::Duration,
+ };
+ use util::ResultExt;
++
++#[link(name = "AppKit", kind = "framework")]
++unsafe extern "C" {
++    static NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification: id;
++}
+ 
+ const WINDOW_STATE_IVAR: &str = "windowState";
+ 
+@@ -401,6 +406,7 @@
+     should_close_callback: Option<Box<dyn FnMut() -> bool>>,
+     close_callback: Option<Box<dyn FnOnce()>>,
+     appearance_changed_callback: Option<Box<dyn FnMut()>>,
++    display_options_observer: id,
+     input_handler: Option<PlatformInputHandler>,
+     last_key_equivalent: Option<KeyDownEvent>,
+     synthetic_drag_counter: usize,
+@@ -704,6 +710,7 @@
+                 should_close_callback: None,
+                 close_callback: None,
+                 appearance_changed_callback: None,
++                display_options_observer: nil,
+                 input_handler: None,
+                 last_key_equivalent: None,
+                 synthetic_drag_counter: 0,
+@@ -732,6 +739,21 @@
+                 Arc::into_raw(window.0.clone()) as *const c_void,
+             );
+             native_window.setDelegate_(native_window);
++
++            // AppKit can keep the same appearance name while the contrast preference changes.
++            let weak = Arc::downgrade(&window.0);
++            let changed = ConcreteBlock::new(move |_: id| {
++                if let Some(state) = weak.upgrade() {
++                    notify_appearance_changed(&state);
++                }
++            })
++            .copy();
++            let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
++            let center: id = msg_send![workspace, notificationCenter];
++            let queue: id = msg_send![class!(NSOperationQueue), mainQueue];
++            let observer: id = msg_send![center, addObserverForName: NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification
++                object: nil queue: queue usingBlock: &*changed];
++            window.0.lock().display_options_observer = observer;
+             (*native_view).set_ivar(
+                 WINDOW_STATE_IVAR,
+                 Arc::into_raw(window.0.clone()) as *const c_void,
+@@ -936,6 +958,9 @@
+         let window = this.native_window;
+         this.display_link.take();
+         unsafe {
++            let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
++            let center: id = msg_send![workspace, notificationCenter];
++            let _: () = msg_send![center, removeObserver: this.display_options_observer];
+             this.native_window.setDelegate_(nil);
+         }
+         this.input_handler.take();
+@@ -1043,6 +1068,14 @@
+ 
+     fn scale_factor(&self) -> f32 {
+         self.0.as_ref().lock().scale_factor()
++    }
++
++    fn increased_contrast(&self) -> bool {
++        unsafe {
++            let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
++            let increased: BOOL = msg_send![workspace, accessibilityDisplayShouldIncreaseContrast];
++            increased == YES
++        }
+     }
+ 
+     fn appearance(&self) -> WindowAppearance {
+@@ -2326,14 +2359,16 @@
+ }
+ 
+ extern "C" fn view_did_change_effective_appearance(this: &Object, _: Sel) {
+-    unsafe {
+-        let state = get_window_state(this);
+-        let mut lock = state.as_ref().lock();
+-        if let Some(mut callback) = lock.appearance_changed_callback.take() {
+-            drop(lock);
+-            callback();
+-            state.lock().appearance_changed_callback = Some(callback);
+-        }
++    let state = unsafe { get_window_state(this) };
++    notify_appearance_changed(&state);
++}
++
++fn notify_appearance_changed(state: &Mutex<MacWindowState>) {
++    let mut lock = state.lock();
++    if let Some(mut callback) = lock.appearance_changed_callback.take() {
++        drop(lock);
++        callback();
++        state.lock().appearance_changed_callback = Some(callback);
+     }
+ }
+ 
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -465,6 +465,9 @@
+     fn resize(&mut self, size: Size<Pixels>);
+     fn scale_factor(&self) -> f32;
+     fn appearance(&self) -> WindowAppearance;
++    fn increased_contrast(&self) -> bool {
++        false
++    }
+     fn display(&self) -> Option<Rc<dyn PlatformDisplay>>;
+     fn mouse_position(&self) -> Point<Pixels>;
+     fn modifiers(&self) -> Modifiers;
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -464,6 +464,8 @@
+     pub glass_dark: u32,
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+     pub glass_inactive: u32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_increased_contrast: u32,
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+     pub bounds: Bounds<ScaledPixels>,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -858,6 +858,7 @@
+     scale_factor: f32,
+     pub(crate) bounds_observers: SubscriberSet<(), AnyObserver>,
+     appearance: WindowAppearance,
++    increased_contrast: bool,
+     pub(crate) appearance_observers: SubscriberSet<(), AnyObserver>,
+     active: Rc<Cell<bool>>,
+     hovered: Rc<Cell<bool>>,
+@@ -985,6 +986,7 @@
+         let content_size = platform_window.content_size();
+         let scale_factor = platform_window.scale_factor();
+         let appearance = platform_window.appearance();
++        let increased_contrast = platform_window.increased_contrast();
+         let text_system = Arc::new(WindowTextSystem::new(cx.text_system().clone()));
+         let invalidator = WindowInvalidator::new();
+         let active = Rc::new(Cell::new(platform_window.is_active()));
+@@ -1241,6 +1243,7 @@
+             scale_factor,
+             bounds_observers: SubscriberSet::new(),
+             appearance,
++            increased_contrast,
+             appearance_observers: SubscriberSet::new(),
+             active,
+             hovered,
+@@ -1701,8 +1704,10 @@
+ 
+     pub(crate) fn appearance_changed(&mut self, cx: &mut App) {
+         let new_appearance = self.platform_window.appearance();
+-        if self.appearance != new_appearance {
++        let increased_contrast = self.platform_window.increased_contrast();
++        if self.appearance != new_appearance || self.increased_contrast != increased_contrast {
+             self.appearance = new_appearance;
++            self.increased_contrast = increased_contrast;
+             self.refresh();
+         }
+ 
+@@ -2859,6 +2864,8 @@
+             glass_dark: 0,
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+             glass_inactive: 0,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_increased_contrast: 0,
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+             content_mask: content_mask.scale(scale_factor),
+@@ -2905,6 +2912,7 @@
+             glass_bend: f32::from(bend.max(Pixels::ZERO)) * scale,
+             glass_strength: strength.clamp(0., 1.),
+             glass_inactive: u32::from(!self.is_window_active()),
++            glass_increased_contrast: u32::from(self.increased_contrast),
+             glass_dark: u32::from(matches!(
+                 self.appearance(),
+                 WindowAppearance::Dark | WindowAppearance::VibrantDark
