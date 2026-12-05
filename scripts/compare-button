@@ -14,7 +14,7 @@ mkdir -p target
 run=$(mktemp -d "$PWD/target/button-comparison.XXXXXX")
 export GLASS_BUTTON_AX_CLIENT="$run/ax"
 xcrun swiftc reference/interaction/ButtonAX.swift -o "$GLASS_BUTTON_AX_CLIENT"
-xcrun swiftc reference/interaction/{ButtonReplay,ButtonReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+xcrun swiftc reference/interaction/{ControlRecording,ButtonReplay,ButtonReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 
 if [ "$toggle" = yes ]; then
     control="$run/navigation"

@@ -3,7 +3,7 @@ use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
     WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
 };
-use gpui_liquidglass::GlassButton;
+use gpui_liquidglass::{GlassButton, GlassSegmentedPicker};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
     ffi::{CString, c_char, c_void},
@@ -13,6 +13,8 @@ use std::{
 struct Specimen {
     focus: FocusHandle,
     actions: i32,
+    picker: bool,
+    selection: usize,
     disabled: bool,
     alternate: bool,
     removed: bool,
@@ -21,6 +23,31 @@ struct Specimen {
 impl Render for Specimen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
+        if self.picker {
+            return div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+                .child(
+                    GlassSegmentedPicker::new(
+                        "specimen",
+                        "Range",
+                        ["Near", "Mid", "Far"],
+                        self.selection,
+                        move |index, _, cx| {
+                            let _ = view.update(cx, |view, cx| {
+                                view.selection = index;
+                                view.actions += 1;
+                                cx.notify();
+                            });
+                        },
+                    )
+                    .track_focus(&self.focus)
+                    .disabled(self.disabled),
+                );
+        }
         div()
             .size_full()
             .relative()
@@ -48,6 +75,12 @@ impl Render for Specimen {
 }
 
 unsafe extern "C" {
+    fn probe_start_picker_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
     fn probe_start_button_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -76,6 +109,8 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     v.alternate = true;
                 }
                 4 => v.removed = true,
+                5 => return v.actions,
+                _ if v.picker => return v.selection as i32,
                 _ => return v.actions,
             }
             cx.notify();
@@ -84,7 +119,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
         .unwrap_or(-1)
 }
 
-pub fn run(directory: PathBuf, dark: bool) {
+pub fn run(directory: PathBuf, dark: bool, picker: bool) {
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
@@ -99,6 +134,8 @@ pub fn run(directory: PathBuf, dark: bool) {
                     cx.new(|cx| Specimen {
                         focus: cx.focus_handle(),
                         actions: 0,
+                        picker,
+                        selection: 0,
                         disabled: false,
                         alternate: false,
                         removed: false,
@@ -118,7 +155,12 @@ pub fn run(directory: PathBuf, dark: bool) {
                 };
                 let path = CString::new(directory.as_os_str().as_encoded_bytes()).unwrap();
                 unsafe {
-                    probe_start_button_replay(
+                    let start = if picker {
+                        probe_start_picker_replay
+                    } else {
+                        probe_start_button_replay
+                    };
+                    start(
                         host.ns_view.as_ptr(),
                         path.as_ptr(),
                         Box::into_raw(context).cast(),

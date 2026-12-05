@@ -23,3 +23,7 @@ debug = 0
 [[example]]
 name = "button"
 path = "../../crates/gpui-liquidglass/examples/button.rs"
+
+[[example]]
+name = "picker"
+path = "../../crates/gpui-liquidglass/examples/picker.rs"

@@ -2,41 +2,11 @@
 """Invoke the example's button over AT-SPI and read back its action counter."""
 import argparse
 import json
-import time
-
-import gi
-
-gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi
-
-
-def descendants(node):
-    yield node
-    for i in range(node.get_child_count()):
-        child = node.get_child_at_index(i)
-        if child:
-            yield from descendants(child)
-
-
-def eventually(read, description):
-    for _ in range(60):
-        value = read()
-        if value:
-            return value
-        time.sleep(0.2)
-    raise RuntimeError(description)
+from atspi_fixture import Atspi, descendants, eventually, example_application
 
 
 def verify(pid):
-    desktop = Atspi.get_desktop(0)
-
-    def app():
-        for i in range(desktop.get_child_count()):
-            candidate = desktop.get_child_at_index(i)
-            if candidate and candidate.get_process_id() == pid:
-                return candidate
-
-    window_app = eventually(app, "Example missing from desktop accessibility tree")
+    window_app = example_application(pid)
 
     def button():
         return next((node for node in descendants(window_app)

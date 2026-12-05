@@ -4,6 +4,10 @@
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
+mod picker;
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+mod picker_access;
+pub use picker::GlassSegmentedPicker;
 mod slider;
 pub use button::GlassButton;
 pub use gpui;

@@ -121,37 +121,27 @@ impl Probe {
             } else {
                 "Glass strength"
             });
-        for (name, percent) in [("Clear", 0), ("Regular", 50), ("Frosted", 100)] {
-            if self.mode == Mode::Native && percent == 100 {
-                continue;
-            }
-            let select = move |view: &mut Probe, cx: &mut Context<Probe>| {
-                view.percent = percent;
-                view.save_strength();
-                cx.notify();
-            };
-            row = row.child(
-                div()
-                    .id(name)
-                    .tab_stop(true)
-                    .focusable()
-                    .cursor_pointer()
-                    .rounded_full()
-                    .px(px(7.))
-                    .py(px(2.))
-                    .when(percent == selected, |el| {
-                        el.bg(rgb(0x194c53)).text_color(rgb(0xffffff))
-                    })
-                    .on_click(cx.listener(move |view, _, _, cx| select(view, cx)))
-                    .on_key_down(cx.listener(move |view, event: &gpui::KeyDownEvent, _, cx| {
-                        if matches!(event.keystroke.key.as_str(), "enter" | "space") {
-                            select(view, cx);
-                            cx.stop_propagation();
-                        }
-                    }))
-                    .child(name),
-            );
-        }
+        let options = ["Clear", "Regular", "Frosted"];
+        let count = if self.mode == Mode::Native { 2 } else { 3 };
+        let view = cx.weak_entity();
+        row = row.child(gpui_liquidglass::GlassSegmentedPicker::new(
+            "glass-presets",
+            "Glass material",
+            options[..count].iter().copied(),
+            match selected {
+                0 => 0,
+                50 => 1,
+                100 => 2,
+                _ => usize::MAX,
+            },
+            move |index, _, cx| {
+                let _ = view.update(cx, |view, cx| {
+                    view.percent = (index * 50) as u8;
+                    view.save_strength();
+                    cx.notify();
+                });
+            },
+        ));
         if native {
             return row;
         }
