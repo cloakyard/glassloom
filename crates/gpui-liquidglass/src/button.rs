@@ -41,6 +41,8 @@ pub struct GlassButton {
     disabled: bool,
     opaque: bool,
     strength: Option<f32>,
+    shared_size: Option<gpui::Size<gpui::Pixels>>,
+    content: Option<gpui::AnyElement>,
 }
 
 impl GlassButton {
@@ -57,7 +59,21 @@ impl GlassButton {
             disabled: false,
             opaque: false,
             strength: None,
+            shared_size: None,
+            content: None,
         }
+    }
+
+    /// Use an existing glass backplate. The button owns only its hit area, feedback and content.
+    pub fn on_shared_surface(mut self, size: gpui::Size<gpui::Pixels>) -> Self {
+        self.shared_size = Some(size);
+        self
+    }
+
+    /// Replace the visible label, e.g. with a toolbar icon. The accessible name is preserved.
+    pub fn content(mut self, content: impl IntoElement) -> Self {
+        self.content = Some(content.into_any_element());
+        self
     }
 
     /// Supply a stable handle when the host needs to focus the button programmatically.
@@ -119,6 +135,7 @@ impl RenderOnce for GlassButton {
             px(1000.),
         )
         .opaque(self.opaque);
+        let shared_size = self.shared_size;
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let face = canvas(
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
@@ -133,7 +150,14 @@ impl RenderOnce for GlassButton {
                     } else {
                         0.
                     };
-                    face_material.paint_with_brightness(bounds, brightness, window);
+                    if shared_size.is_none() {
+                        face_material.paint_with_brightness(bounds, brightness, window);
+                    } else if pressed {
+                        let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
+                        window.paint_quad(
+                            gpui::fill(bounds, shade).corner_radii(bounds.size.height * 0.5),
+                        );
+                    }
                     if focused {
                         window.paint_quad(
                             gpui::outline(
@@ -202,11 +226,17 @@ impl RenderOnce for GlassButton {
             .justify_center()
             .h(px(28.))
             .px(px(14.))
+            .when_some(shared_size, |el, size| {
+                el.w(size.width).h(size.height).px_0()
+            })
             .rounded_full()
             .text_size(px(13.))
             .text_color(rgba(color))
             .child(face)
-            .child(self.label.clone());
+            .child(
+                self.content
+                    .unwrap_or_else(|| self.label.clone().into_any_element()),
+            );
 
         #[cfg(gpui_accesskit)]
         let button = button

@@ -11,6 +11,8 @@ struct Material {
     inactive: f32,
     increased_contrast: f32,
     brightness: f32,
+    center_offset: f32,
+    spacing: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -21,17 +23,36 @@ struct Material {
     return vec4f(corners[index], 0, 1);
 }
 
+// xy is the outward normal, z is signed distance from this member.
+fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
+    let q = abs(local) - half_size + radius;
+    let arc = max(q, vec2f(0));
+    var normal = select(vec2f(0, 1), vec2f(1, 0), q.x > q.y);
+    if dot(arc, arc) > 1e-6 { normal = normalize(arc); }
+    return vec3f(normal * sign(local), length(arc) + min(max(q.x, q.y), 0) - radius);
+}
+
 @fragment fn fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
     let uv_scale = vec2f(textureDimensions(backdrop));
     let original = textureSampleLevel(backdrop, filtering, position.xy / uv_scale, 0.0);
     let local = position.xy - material.center;
-    let q = abs(local) - material.half_size + material.radius;
-    let arc = max(q, vec2f(0));
-    let distance = length(arc) + min(max(q.x, q.y), 0) - material.radius;
+    let offset = vec2f(material.center_offset, 0);
+    let member_half = material.half_size - offset;
+    let member = glass_member(local + offset, member_half, material.radius);
+    var distance = member.z;
+    var normal = member.xy;
+    if material.center_offset > 0.0 {
+        let other = glass_member(local - offset, member_half, material.radius);
+        let spacing = material.spacing;
+        let h = saturate(1.0 - abs(member.z - other.z) / max(spacing, 1e-5));
+        let facing = saturate(0.5 - 0.5 * dot(member.xy, other.xy));
+        distance = min(member.z, other.z) - 0.25 * spacing * h * h * facing;
+        let gradient = vec2f(dpdx(distance), dpdy(distance));
+        normal = select(vec2f(0, 1), normalize(gradient), dot(gradient, gradient) > 1e-6);
+        // Restore a pixel-wide antialiased contour near the saddle between members.
+        distance /= clamp(length(gradient), 0.15, 1.0);
+    }
     if distance > 0.5 { return original; }
-    var normal = select(vec2f(0, 1), vec2f(1, 0), q.x > q.y);
-    if dot(arc, arc) > 1e-6 { normal = normalize(arc); }
-    normal *= sign(local);
     let depth = saturate(-distance / max(0.55 * material.radius, material.scale));
     let reach = 1 - sqrt(depth * (2 - depth));
     let sample_at = position.xy - normal * material.bend * reach;

@@ -11,7 +11,7 @@ stage=$(mktemp -d "$PWD/.deps/linux-prepare.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 apply_patches() {
     python3 scripts/renderer-patches.py "$1" "$patchfile" "$PWD/patches/zed-linux-glass-appearance.patch" \
-        "$PWD/patches/zed-linux-glass-activation.patch" "$PWD/patches/zed-linux-glass-button.patch" "$PWD/patches/zed-linux-button-accessibility.patch"
+        "$PWD/patches/zed-linux-glass-activation.patch" "$PWD/patches/zed-linux-glass-button.patch" "$PWD/patches/zed-linux-button-accessibility.patch" "$PWD/patches/zed-linux-glass-pair.patch"
 }
 install_payload() {
     for src in ports/linux/renderer/copy.wgsl ports/linux/renderer/liquid_glass.rs shaders/glass.wgsl; do

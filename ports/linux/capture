@@ -4,6 +4,8 @@ set -euo pipefail
 backend=${1:?expected x11 or wayland}
 out=${2:?expected an output directory}
 binary=${3:-/build/debug/examples/linux_glass}
+title='GPUI Linux Glass'
+if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then title='Glass toolbar'; fi
 scale=${GLASS_SCALE:-1}
 [[ $scale == 1 || $scale == 2 ]]
 width=$((1024 * scale))
@@ -47,7 +49,7 @@ output * resolution ${width}x${height} scale $scale
 xwayland disable
 seat seat0 fallback true
 default_border none
-for_window [title="GPUI Linux Glass"] floating enable, border none
+for_window [title="$title"] floating enable, border none
 SWAY
     sway --unsupported-gpu -c "$XDG_RUNTIME_DIR/sway.conf" >"$out/display.log" 2>&1 &
     display_pid=$!
@@ -62,8 +64,8 @@ SWAY
     wtype -s 120000 &
     manager_pid=$!
     sleep .3
-    rect() { swaymsg -t get_tree | jq -cer '.. | objects | select(.name? == "GPUI Linux Glass") | .rect'; }
-    focus_fixture() { swaymsg '[title="^GPUI Linux Glass$"]' focus >/dev/null; }
+    rect() { swaymsg -t get_tree | jq -cer --arg title "$title" '.. | objects | select(.name? == $title) | .rect'; }
+    focus_fixture() { swaymsg "[title=\"^$title$\"]" focus >/dev/null; }
     focus_companion() { swaymsg '[title="^Glass focus fixture$"]' focus >/dev/null; }
     position_companion() {
         for _ in {1..100}; do
@@ -81,7 +83,7 @@ SWAY
         geometry=$(rect | jq -r '"\(.x),\(.y) \(.width)x\(.height)"')
         grim -g "$geometry" "$out/$1.png"
     }
-    resize() { swaymsg '[title="GPUI Linux Glass"]' resize set width "$1" px height "$2" px >/dev/null; }
+    resize() { swaymsg "[title=\"$title\"]" resize set width "$1" px height "$2" px >/dev/null; }
 else
     echo 'expected x11 or wayland' >&2
     exit 2
@@ -105,13 +107,19 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-set_appearance light
+if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then
+    set_appearance "$appearance"
+    gsettings set org.gnome.desktop.interface toolkit-accessibility true
+    gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
+else
+    set_appearance light
+fi
 GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" >"$out/window.log" 2>&1 &
 app_pid=$!
 for _ in {1..200}; do
     kill -0 "$app_pid" || { cat "$out/window.log" >&2; exit 1; }
     if [[ $backend == x11 ]]; then
-        wid=$(xdotool search --onlyvisible --name '^GPUI Linux Glass$' 2>/dev/null | head -1) || true
+        wid=$(xdotool search --onlyvisible --name "^$title$" 2>/dev/null | head -1) || true
         [[ -n $wid ]] && break
     elif rect >/dev/null 2>&1; then
         break
@@ -119,6 +127,19 @@ for _ in {1..200}; do
     sleep .1
 done
 focus_fixture
+if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then
+    resize 320 200
+    sleep 1
+    capture joined
+    python3 /study/ports/linux/press-toolbar.py "$app_pid" Increase
+    sleep .35
+    capture apart
+    python3 /study/ports/linux/press-toolbar.py "$app_pid" Decrease
+    sleep .35
+    capture restored
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
 resize 700 364
 sleep 1
 record() {

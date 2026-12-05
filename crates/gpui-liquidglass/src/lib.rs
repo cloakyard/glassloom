@@ -40,6 +40,7 @@ pub struct GlassSurface {
     radius: Pixels,
     opaque: bool,
     refracts: bool,
+    pair: Option<(Pixels, Pixels)>,
 }
 
 impl GlassSurface {
@@ -60,12 +61,28 @@ impl GlassSurface {
             radius,
             opaque: false,
             refracts: true,
+            pair: None,
         }
     }
 
     /// Select a solid background matching the window appearance, for example for reduced transparency.
     pub fn opaque(mut self, enabled: bool) -> Self {
         self.opaque = enabled;
+        self
+    }
+
+    /// Fill a horizontal pair of equal members inside the host bounds, sampling the backdrop once.
+    /// `gap` is the edge-to-edge layout distance (negative values overlap). `spacing` is the
+    /// blending range. The host positions its two controls independently over this background.
+    pub fn horizontal_pair(mut self, gap: Pixels, spacing: Pixels) -> Self {
+        let finite = |value: Pixels| {
+            if f32::from(value).is_finite() {
+                value
+            } else {
+                Pixels::ZERO
+            }
+        };
+        self.pair = Some((finite(gap), finite(spacing).max(Pixels::ZERO)));
         self
     }
 
@@ -86,7 +103,18 @@ impl GlassSurface {
         brightness: f32,
         window: &mut Window,
     ) {
-        let short_side = bounds.size.width.min(bounds.size.height);
+        let width = bounds.size.width;
+        if width <= Pixels::ZERO || bounds.size.height <= Pixels::ZERO {
+            return;
+        }
+        let (member_width, offset, spacing) = match self.pair {
+            Some((gap, spacing)) => {
+                let gap = gap.clamp(-width, width);
+                ((width - gap) * 0.5, (width + gap) * 0.25, spacing)
+            }
+            None => (width, Pixels::ZERO, Pixels::ZERO),
+        };
+        let short_side = member_width.min(bounds.size.height);
         if short_side <= Pixels::ZERO {
             return;
         }
@@ -104,13 +132,15 @@ impl GlassSurface {
         };
         let bend = if self.refracts && active { 45. } else { 0. };
         if self.opaque
-            || !window.try_paint_glass_with_brightness(
+            || !window.try_paint_glass_pair(
                 bounds,
                 radius,
                 px(frost),
                 px(bend),
                 self.strength,
                 brightness,
+                offset,
+                spacing,
             )
         {
             let dark = matches!(
@@ -122,7 +152,13 @@ impl GlassSurface {
             for channel in [&mut color.r, &mut color.g, &mut color.b] {
                 *channel = (*channel + brightness).clamp(0., 1.);
             }
-            window.paint_quad(fill(bounds, color).corner_radii(radius));
+            let mut member = bounds;
+            member.size.width = member_width;
+            window.paint_quad(fill(member, color).corner_radii(radius));
+            if offset > Pixels::ZERO {
+                member.origin.x += offset * 2.;
+                window.paint_quad(fill(member, color).corner_radii(radius));
+            }
         }
     }
 }

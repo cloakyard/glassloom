@@ -1,0 +1,140 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2868,6 +2868,10 @@
+             glass_increased_contrast: 0,
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+             glass_brightness: 0.,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_center_offset: 0.,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_spacing: 0.,
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+             content_mask: content_mask.scale(scale_factor),
+@@ -2915,6 +2919,32 @@
+         bend: Pixels,
+         strength: f32,
+         brightness: f32,
++    ) -> bool {
++        self.try_paint_glass_pair(
++            bounds,
++            radius,
++            frost,
++            bend,
++            strength,
++            brightness,
++            Pixels::ZERO,
++            Pixels::ZERO,
++        )
++    }
++
++    /// Paint one ordered backdrop snapshot through two horizontally aligned rounded shapes.
++    /// A zero center offset draws the original single surface.
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub fn try_paint_glass_pair(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
++        center_offset: Pixels,
++        spacing: Pixels,
+     ) -> bool {
+         self.invalidator.debug_assert_paint();
+         let scale = self.scale_factor();
+@@ -2928,6 +2958,8 @@
+             glass_bend: f32::from(bend.max(Pixels::ZERO)) * scale,
+             glass_strength: strength.clamp(0., 1.),
+             glass_brightness: brightness,
++            glass_center_offset: f32::from(center_offset) * scale,
++            glass_spacing: f32::from(spacing) * scale,
+             glass_inactive: u32::from(!self.is_window_active()),
+             glass_increased_contrast: u32::from(self.increased_contrast),
+             glass_dark: u32::from(matches!(
+@@ -2962,6 +2994,22 @@
+         _bend: Pixels,
+         _strength: f32,
+         _brightness: f32,
++    ) -> bool {
++        false
++    }
++
++    /// Fallback backends let the host paint solid members.
++    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    pub fn try_paint_glass_pair(
++        &mut self,
++        _bounds: Bounds<Pixels>,
++        _radius: Pixels,
++        _frost: Pixels,
++        _bend: Pixels,
++        _strength: f32,
++        _brightness: f32,
++        _center_offset: Pixels,
++        _spacing: Pixels,
+     ) -> bool {
+         false
+     }
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -468,6 +468,10 @@
+     pub glass_increased_contrast: u32,
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+     pub glass_brightness: f32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_center_offset: f32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_spacing: f32,
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+     pub bounds: Bounds<ScaledPixels>,
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1238,6 +1238,15 @@
+   return color;
+ }
+ 
++// xy is the outward normal, z is signed distance from this member.
++static float3 glass_member(float2 local, float2 halfSize, float radius) {
++  float2 corner = abs(local) - halfSize + radius;
++  float2 arc = max(corner, 0.0);
++  float2 normal = dot(arc, arc) > 1e-6 ? normalize(arc)
++      : (corner.x > corner.y ? float2(1, 0) : float2(0, 1));
++  return float3(normal * sign(local), length(arc) + min(max(corner.x, corner.y), 0.0) - radius);
++}
++
+ // In-window material probe. The texture is the GPUI scene up to this quad.
+ fragment float4 glass_fragment(QuadFragmentInput input [[stage_in]],
+                                constant Quad *quads [[buffer(QuadInputIndex_Quads)]],
+@@ -1247,15 +1256,23 @@
+   float2 halfSize = float2(q.bounds.size.width, q.bounds.size.height) * 0.5;
+   float2 local = input.position.xy - float2(q.bounds.origin.x, q.bounds.origin.y) - halfSize;
+   float radius = min(q.corner_radii.top_left, min(halfSize.x, halfSize.y));
+-  float2 corner = abs(local) - halfSize + radius;
+-  float distance = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - radius;
++  float2 memberHalf = halfSize - float2(q.glass_center_offset, 0);
++  float3 member = glass_member(local + float2(q.glass_center_offset, 0), memberHalf, radius);
++  float distance = member.z;
++  float2 normal = member.xy;
++  if (q.glass_center_offset > 0.0) {
++    float3 other = glass_member(local - float2(q.glass_center_offset, 0), memberHalf, radius);
++    float spacing = q.glass_spacing;
++    float h = saturate(1.0 - abs(member.z - other.z) / max(spacing, 1e-5));
++    float facing = saturate(0.5 - 0.5 * dot(member.xy, other.xy));
++    distance = min(member.z, other.z) - 0.25 * spacing * h * h * facing;
++    float2 gradient = float2(dfdx(distance), dfdy(distance));
++    normal = dot(gradient, gradient) > 1e-6 ? normalize(gradient) : float2(0, 1);
++    // Restore a pixel-wide antialiased contour near the saddle between members.
++    distance /= clamp(length(gradient), 0.15, 1.0);
++  }
+   float coverage = saturate(0.5 - distance);
+   if (coverage == 0.0) discard_fragment();
+-
+-  float2 normal = max(corner, 0.0);
+-  normal = dot(normal, normal) > 1e-6 ? normalize(normal)
+-           : (corner.x > corner.y ? float2(1, 0) : float2(0, 1));
+-  normal *= sign(local);
+   // Fitted to the displacement of a diagonal transect across the native capsule.
+   float depth = saturate(-distance / max(0.55 * radius, q.glass_scale));
+   float reach = 1.0 - sqrt(depth * (2.0 - depth));

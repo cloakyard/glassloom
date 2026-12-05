@@ -1,0 +1,47 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -5993,6 +5993,24 @@
+         strength: f32,
+         brightness: f32,
+     ) -> bool {
++        self.try_paint_glass_pair(
++            bounds, radius, frost, bend, strength, brightness, Pixels::ZERO, Pixels::ZERO,
++        )
++    }
++
++    /// Paint one ordered backdrop snapshot through two horizontally aligned rounded shapes.
++    /// A zero center offset draws the original single surface.
++    pub fn try_paint_glass_pair(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
++        center_offset: Pixels,
++        spacing: Pixels,
++    ) -> bool {
+         if !cfg!(target_os = "linux") {
+             return false;
+         }
+@@ -6014,6 +6032,8 @@
+                     bend: f32::from(bend) * scale,
+                     strength,
+                     brightness,
++                    center_offset: f32::from(center_offset) * scale,
++                    spacing: f32::from(spacing) * scale,
+                     inactive: !self.is_window_active(),
+                     dark: matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark),
+                     opacity: self.element_opacity(),
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1232,6 +1232,8 @@
+     pub frost: f32,
+     pub strength: f32,
+     pub brightness: f32,
++    pub center_offset: f32,
++    pub spacing: f32,
+     pub dark: bool,
+     pub inactive: bool,
+     pub opacity: f32,

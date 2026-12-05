@@ -27,3 +27,7 @@ path = "../../crates/gpui-liquidglass/examples/button.rs"
 [[example]]
 name = "picker"
 path = "../../crates/gpui-liquidglass/examples/picker.rs"
+
+[[example]]
+name = "toolbar"
+path = "../../crates/gpui-liquidglass/examples/toolbar.rs"
