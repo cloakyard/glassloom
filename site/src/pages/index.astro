@@ -19,6 +19,8 @@ import lightContrast from "../../../evidence/macos/contrast/metal/light-contrast
 import darkContrast from "../../../evidence/macos/contrast/metal/dark-contrast.png?url";
 import contrastResults from "../../../evidence/macos/contrast/metal/results.json";
 import pointerStudy from "../../../evidence/interaction/macos/comparison.png?url";
+import toolbarLight from "../../../evidence/interaction/groups/light.png?url";
+import toolbarDark from "../../../evidence/interaction/groups/dark.png?url";
 import pickerLight from "../../../evidence/interaction/picker/light.png?url";
 import pickerDark from "../../../evidence/interaction/picker/dark.png?url";
 import buttonLight from "../../../evidence/interaction/button/light.png?url";
@@ -160,6 +162,18 @@ const references = [
               <img src={image} width="970" height="152" loading="lazy" alt={`SwiftUI above GPUI in ${label}. The pressed shade crosses Mid and Far, returns to Mid, and the blue selection follows on release.`} />
             </a>
             <figcaption>The blue selection stays on Near during the drag. Releasing on Mid selects it once in both apps. <a href="/source/picker-interaction.txt">View selection, focus and color measurements</a></figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="toolbar-groups" class="air-contents measurement-study">
+        <summary>Compare two toolbar buttons merging <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? toolbarLight : toolbarDark;
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Toolbar gap comparison in ${label}, full size`}>
+              <img src={image} width="710" height="170" loading="lazy" alt={`SwiftUI above GPUI in ${label}. Two circular buttons draw closer from a 20 pt gap to contact, forming a widening bridge.`} />
+            </a>
+            <figcaption>Two 44 pt tools form a 24 pt bridge at an 8 pt gap in both apps. Clicking the bridge activates neither tool. <a href="/source/toolbar-groups.txt">View the gap measurements</a></figcaption>
           </figure>;
         })}
       </details>

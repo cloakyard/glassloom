@@ -23,6 +23,8 @@ For focus changes, run `./scripts/compare-native --activation` for same-app wind
 
 ## Check control behavior
 
+Run `./scripts/compare-groups` for a horizontal toolbar pair. Match the layout gap, container spacing, member diameter and appearance independently. Grade the central bridge, full silhouettes, displaced backdrop and separate click counters. Run `./scripts/compare-linux --toolbar` in light and dark for AT-SPI actions and real X11 and Wayland captures. The current evidence grades settled gap changes.
+
 Run `./scripts/compare-picker` for segmented selection. Check the pressed segment, committed value, callback count and keyboard focus ring independently. An outside release and reselecting the same option both preserve the value. Keep the macOS pointer captures alongside the iPhone touch measurements. Use `ports/linux/verify-picker.py PID` on X11 and Wayland to exercise the radio group in a running example.
 
 Run `./scripts/compare-button` for the desktop push button. Compare the two appearances on both backdrops and inspect the external accessibility client's action counts. For the focused SwiftUI keyboard comparison, use a session with Keyboard Navigation on. The optional `--keyboard-navigation` flag changes a desktop-wide preference and restores it on exit. For Linux input changes, run `ports/linux/verify-button.py` against a freshly opened example on both X11 and Wayland.

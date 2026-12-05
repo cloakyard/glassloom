@@ -113,6 +113,47 @@ cargo build --locked --manifest-path ports/linux/Cargo.toml --example button
 python3 ports/linux/verify-button.py "$!"
 ```
 
+## Group two toolbar buttons
+
+Give the pair a relative container. Set its width to twice the button diameter plus the layout gap. Paint the shared surface first, then place each button over its member. Pass the same gap to the flex layout and to `horizontal_pair`. The second argument controls how far the glass blends as the members approach. All distances are in logical pixels.
+
+```rust
+use gpui_liquidglass::{
+    gpui::{div, prelude::*, px, size, App, Window},
+    GlassButton, GlassMaterial, GlassSurface,
+};
+
+fn toolbar(
+    gap: f32,
+    decrease: impl Fn(&mut Window, &mut App) + 'static,
+    increase: impl Fn(&mut Window, &mut App) + 'static,
+) -> impl IntoElement {
+    let button = size(px(44.), px(44.));
+    div().id("zoom-tools").relative().flex_none().flex().items_center()
+        .w(px(88. + gap)).h(px(44.)).gap(px(gap))
+        .child(GlassSurface::new(GlassMaterial::Regular, px(22.))
+            .horizontal_pair(px(gap), px(32.)))
+        .child(GlassButton::new("zoom-out", "Zoom out", decrease)
+            .on_shared_surface(button).content("−"))
+        .child(GlassButton::new("zoom-in", "Zoom in", increase)
+            .on_shared_surface(button).content("+"))
+}
+```
+
+The colored bridge belongs to the surface. The two controls retain their names, focus and actions. To honor an app preference, use `GlassSurface::at_strength(value, px(22.))` or set `.opaque(true)` on the shared surface for reduced transparency. The opaque path draws two solid members. The SwiftUI comparison covers Regular glass on two equal, horizontal circles. [Runnable example](../crates/gpui-liquidglass/examples/toolbar.rs) · [Pair layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [Measured gaps](research.md#toolbar-controls-merging-and-separating)
+
+```sh
+# macOS
+./scripts/prepare
+cargo run --locked -p gpui-liquidglass --example toolbar
+
+# Linux, in an X11 or Wayland session
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example toolbar
+```
+
+The example starts at an 8 pt gap. Use its minus and plus buttons to change the gap by 4 pt. Replay both native appearances with `./scripts/compare-groups` in a graphical macOS session at 2× with standard contrast, motion and transparency. For the Linux window replay, run `./scripts/compare-linux --toolbar` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --toolbar` with Docker running.
+
 ## Add a segmented picker
 
 `GlassSegmentedPicker` shows one choice from a list of text labels. Give it a stable ID, an accessible group name, the options in display order, and the selected index. Store the index in your view. The callback receives the new index once per change.
