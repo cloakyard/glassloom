@@ -1,0 +1,125 @@
+import assert from "node:assert/strict";
+import { chromium, firefox, webkit } from "playwright";
+
+const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
+const pages = ["/", "/guide/", "/roadmap/", "/source/", "/privacy/"];
+
+async function checkShell(page, route, width, textSize) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(new URL(route, origin).href);
+  await page.evaluate(size => { document.documentElement.style.fontSize = size + "px"; }, textSize);
+  assert.equal(await page.locator("h1").count(), 1);
+  assert.deepEqual((await page.locator("footer nav a").allTextContents()).map(s => s.trim()),
+    ["Privacy", "Source", "MIT license", "Cloakyard", "Buy me a coffee"]);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
+  const menu = page.locator(".mobile-nav");
+  if (width <= 640) {
+    const summary = menu.locator("summary");
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    assert(await menu.evaluate(el => el.open));
+    assert.equal(await menu.locator("nav a").count(), 4);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
+    await page.keyboard.press("Escape");
+    assert(await summary.evaluate(el => !el.parentElement.open && el === document.activeElement));
+  }
+  if (route === "/") {
+    const type = await page.locator("h1").evaluate(el => {
+      const style = getComputedStyle(el);
+      return { size: parseFloat(style.fontSize), weight: style.fontWeight };
+    });
+    const expected = Math.min(4.5 * textSize, Math.max(2.5 * textSize, width * 0.055));
+    assert(Math.abs(type.size - expected) < 0.05);
+    assert.equal(type.weight, "400");
+    const wordsFit = await page.locator(".air-segment span").evaluateAll(labels =>
+      labels.every(label => label.offsetHeight < parseFloat(getComputedStyle(label).lineHeight) * 1.5));
+    assert(wordsFit, "Material or appearance label broke inside a word");
+  } else {
+    const targets = await page.locator(".air-contents a").evaluateAll(links => links.map(a =>
+      document.getElementById(a.hash.slice(1))?.getAttribute("tabindex")));
+    assert(targets.length && targets.every(value => value === "-1"), route);
+  }
+}
+
+async function checkCaptures(page) {
+  await page.goto(origin);
+  const strength = page.locator("#strength");
+  const amount = page.locator("#strength-value");
+  const split = page.locator("#split");
+  const atlases = new Set();
+  for (const appearance of ["light", "dark"]) {
+    const frames = new Set();
+    await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    await strength.focus();
+    await page.keyboard.press("Home");
+    for (let level = 0; level <= 100; level += 5) {
+      if (level) await page.keyboard.press("ArrowRight");
+      assert.equal(await amount.inputValue(), String(level));
+      frames.add(await page.locator(".filmstrip").evaluate(el => getComputedStyle(el).backgroundPosition));
+      const preset = level % 50 === 0;
+      assert.equal(await split.isVisible(), preset);
+      const image = page.locator(`.pair:visible img.capture-${appearance}`);
+      assert.equal(await image.count(), preset ? 1 : 0);
+      if (preset) await image.evaluate(img => img.decode());
+    }
+    assert.equal(frames.size, 21);
+    const atlas = await page.locator(".filmstrip").evaluate(el => getComputedStyle(el).backgroundImage);
+    assert(atlas.startsWith("url("));
+    atlases.add(atlas);
+    assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+  }
+  assert.equal(atlases.size, 2);
+  await split.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await split.getAttribute("aria-valuetext"), "1% GPUI");
+  await amount.fill("35");
+  assert.equal(await strength.inputValue(), "35");
+  for (const draft of ["37", "101", ""]) {
+    await amount.fill(draft);
+    await amount.press("Tab");
+    assert(await page.locator("#strength-error").isVisible());
+    assert.equal(await strength.inputValue(), "35");
+    assert.equal(await amount.inputValue(), draft);
+  }
+  await page.reload();
+  assert.equal(await strength.inputValue(), "35");
+  await page.locator('input[name=material][value="50"]').check();
+  assert.equal(await amount.inputValue(), "50");
+  assert(await split.isVisible());
+}
+
+for (const engine of [chromium, webkit, firefox]) {
+  const browser = await engine.launch({ timeout: 25000 });
+  try {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    page.setDefaultTimeout(10000);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    for (const theme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme: theme });
+      for (const [width, textSize] of [[1440, 16], [390, 16], [320, 32]]) {
+        for (const route of pages) await checkShell(page, route, width, textSize);
+      }
+    }
+    const missing = await page.goto(new URL("/missing-glass-example/", origin).href);
+    assert.equal(missing.status(), 404);
+    assert.equal(await page.locator("main h1").innerText(), "Page not found");
+    assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
+    await checkCaptures(page);
+    const fallback = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, hasTouch: true });
+    await fallback.goto(origin);
+    assert(await fallback.locator(".air-segment").evaluateAll(labels =>
+      labels.every(label => label.getBoundingClientRect().height >= 44)));
+    await fallback.locator(".mobile-nav summary").click();
+    assert(await fallback.locator(".mobile-nav a").first().isVisible());
+    await fallback.locator('input[name=material][value="50"]').check();
+    await fallback.locator('input[name=appearance][value="dark"]').check();
+    assert(await fallback.locator(".regular img.capture-dark").isVisible());
+    assert(!(await fallback.locator("#split").isVisible()));
+    assert.deepEqual(errors, []);
+    console.log(engine.name() + " passed the layout, keyboard, capture and no-script checks.");
+  } finally {
+    await browser.close();
+  }
+}

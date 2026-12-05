@@ -14,5 +14,6 @@ export const sources = [
   { path: "ports/linux/renderer/liquid_glass.rs", file: "linux-renderer.rs", label: "Linux wgpu backdrop renderer" },
   { path: "evidence/linux/wgsl-results.txt", file: "linux-vulkan", label: "Linux software Vulkan measurements" },
   { path: "LICENSE", file: "LICENSE", label: "MIT license" },
+  { path: "licenses/Lucide.txt", file: "Lucide", label: "Showcase icon licenses" },
   { path: "licenses/GPUI-APACHE-2.0.txt", file: "GPUI-APACHE-2.0", label: "Upstream GPUI license" },
 ];

@@ -63,7 +63,7 @@ pnpm --dir site dev
 
 ## Design and assets
 
-The showcase uses the Cloakyard mark, Air color and typography tokens, light and dark appearances, and real project captures. The orange survey transect makes refraction visible against a reproducible backdrop. [Family design source](https://github.com/cloakyard/cloakyard/tree/bf99d8e/design/air)
+The showcase follows Cloakyard Air 1.8.13. The illustrated contour map introduces refraction. The comparison below it uses recorded GPUI and SwiftUI windows. The site build verifies the pinned family stylesheet, contract and marks. [Showcase design and browser checks](site/DESIGN.md)
 
 ## Project structure
 

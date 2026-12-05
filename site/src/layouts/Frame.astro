@@ -2,7 +2,7 @@
 import "../styles/air.css";
 import "../styles/site.css";
 import Icon from "../components/Icon.astro";
-const { title = "GPUI Liquid Glass", description = "Glass surfaces for Rust apps, measured against native SwiftUI on the same backdrop." } = Astro.props;
+const { noindex = false, title = "GPUI Liquid Glass", description = "Glass surfaces for Rust apps, measured against native SwiftUI on the same backdrop." } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const repository = import.meta.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "");
 const source = repository || "/source/";
@@ -15,6 +15,7 @@ const current = (href: string) => path === (href.replace(/\/$/, "") || "/") ? "p
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafbfc" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101216" />
     <link rel="icon" href="/cloakyard-mark.svg" type="image/svg+xml" />

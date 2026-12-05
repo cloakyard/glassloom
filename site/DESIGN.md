@@ -1,0 +1,38 @@
+# GPUI Liquid Glass showcase
+
+The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks all four files before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/design/air)
+
+## Public surfaces
+
+| Surface | Product-specific behavior |
+| --- | --- |
+| Landing | A glass block refracts the lines on a folded contour map. This static illustration introduces the same optical effect studied in the captures. The primary action opens the Rust integration guide. |
+| Comparison | Presets select paired window captures. The slider and percentage field share 21 GPUI strength stops. Intermediate stops show GPUI alone. Frosted pairs with the documented SwiftUI thick-material composition. The Light and Dark controls choose the capture appearance. |
+| Measurements and platforms | Results identify the measurement, units and test conditions. The platform table image comes from the verified Linux windows, and its caption links to the measurements for the selected appearance. |
+| Integration, roadmap, source and privacy | Use the shared reading layout, native contents disclosure, focusable headings and a 65ch prose measure. Guide and roadmap sections come directly from the project Markdown. Wide code samples and tables scroll inside the reading column. |
+| Missing page | The recovery page uses the public shell and links directly to the showcase and guide. Configure a static host to serve `404.html` with HTTP 404 for unknown URLs. |
+
+The system appearance drives the page and its family mark. The recorded image pixels and decorative map retain their own colors. Product composition belongs in `src/styles/site.css`. The frame, buttons, segments and reading pages consume the shared classes in `src/styles/air.css`.
+
+This preview serves local copies of the implementation and MIT license. When publishing from a public GitHub repository, set `PUBLIC_REPOSITORY_URL` at build time to point the header and footer to the repository and its main-branch license.
+
+## Verify a visual change
+
+From the repository root, build the site and start a static preview.
+
+```sh
+pnpm --dir site install --frozen-lockfile
+pnpm --dir site build
+pnpm --dir site preview --host 127.0.0.1 --port 4357
+```
+
+Install the test browsers once. Run the checks against the preview.
+
+```sh
+pnpm --dir site exec playwright install chromium webkit firefox
+SITE_URL=http://127.0.0.1:4357 pnpm --dir site test:showcase
+```
+
+The browser checks cover both appearances, desktop and compact navigation, enlarged text, keyboard entry, saved strength, preset comparisons and operation without JavaScript. Inspect the resting hero and actual captures visually in both appearances after changing the artwork or crop. Refresh family assets together from one source revision, update the manifest, and rerun the checks.
+
+The December 5, 2026 review exercised the built site in Chromium, WebKit and Firefox. The upstream link audit covered the five public destinations and the missing-page response at 11 viewport sizes, with both appearances, keyboard focus, open menus and enlarged text. It recorded 664 layout and link-state checks, 236 keyboard checks and zero page errors. [Upstream link audit](https://github.com/cloakyard/cloakyard/blob/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/scripts/test-air-links.mjs)

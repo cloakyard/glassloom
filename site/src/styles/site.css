@@ -75,7 +75,9 @@
   margin-block-start: var(--air-space-16);
 }
 .strength-value { display: flex; align-items: center; gap: 4px; font-size: var(--air-text-body); }
-.strength-value .air-field { width: 6ch; min-height: 32px; padding: 4px 8px; font-variant-numeric: tabular-nums; text-align: end; }
+.strength-value .air-field { appearance: textfield; width: 6ch; min-height: 32px; padding: 4px 8px; font-variant-numeric: tabular-nums; text-align: end; }
+.strength-value .air-field::-webkit-inner-spin-button,
+.strength-value .air-field::-webkit-outer-spin-button { appearance: none; }
 .strength-value span { min-width: 20px; color: var(--air-ink-secondary); }
 .strength-control .air-help { grid-column: 1 / -1; }
 .strength-control input[type=range] { grid-column: 1 / -1; inline-size: 100%; min-block-size: 32px; margin: 0; accent-color: var(--air-action); }
