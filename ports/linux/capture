@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Run under dbus-run-session as an unprivileged user in the Linux test image.
+set -euo pipefail
+backend=${1:?expected x11 or wayland}
+out=${2:?expected an output directory}
+binary=${3:-/build/debug/examples/linux_glass}
+scale=${GLASS_SCALE:-1}
+[[ $scale == 1 || $scale == 2 ]]
+width=$((1024 * scale))
+height=$((720 * scale))
+mkdir -p "$out"
+export XDG_RUNTIME_DIR
+XDG_RUNTIME_DIR=$(mktemp -d)
+display_pid= manager_pid= app_pid=
+cleanup() {
+    for pid in "$app_pid" "$manager_pid" "$display_pid"; do
+        if [[ -n $pid ]]; then kill "$pid" 2>/dev/null || true; fi
+    done
+    rm -rf "$XDG_RUNTIME_DIR"
+}
+trap cleanup EXIT
+if [[ $backend == x11 ]]; then
+    unset WAYLAND_DISPLAY
+    export DISPLAY=:87 XDG_SESSION_TYPE=x11 GPUI_X11_SCALE_FACTOR=$scale
+    Xvfb "$DISPLAY" -screen 0 "${width}x${height}x24" -nolisten tcp >"$out/display.log" 2>&1 &
+    display_pid=$!
+    for _ in {1..100}; do xdotool getdisplaygeometry >/dev/null 2>&1 && break; sleep .1; done
+    openbox >"$out/wm.log" 2>&1 &
+    manager_pid=$!
+    key() { xdotool key "$1"; }
+    capture() { import -window "$wid" +repage -define png:exclude-chunk=time "$out/$1.png"; }
+    resize() { xdotool windowsize "$wid" "$((scale*$1))" "$((scale*$2))"; }
+elif [[ $backend == wayland ]]; then
+    unset DISPLAY
+    export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 XDG_SESSION_TYPE=wayland
+    cat > "$XDG_RUNTIME_DIR/sway.conf" <<SWAY
+output * resolution ${width}x${height} scale $scale
+xwayland disable
+seat seat0 fallback true
+default_border none
+for_window [title="GPUI Linux Glass"] floating enable, border none
+SWAY
+    sway --unsupported-gpu -c "$XDG_RUNTIME_DIR/sway.conf" >"$out/display.log" 2>&1 &
+    display_pid=$!
+    for _ in {1..100}; do
+        [[ -S "$XDG_RUNTIME_DIR/wayland-1" ]] && break
+        sleep .1
+    done
+    export WAYLAND_DISPLAY=wayland-1
+    SWAYSOCK=$(echo "$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
+    export SWAYSOCK
+    # Keep seat keyboard focus when a short-lived wtype command disconnects.
+    wtype -s 120000 &
+    manager_pid=$!
+    sleep .3
+    rect() { swaymsg -t get_tree | jq -cer '.. | objects | select(.name? == "GPUI Linux Glass") | .rect'; }
+    key() { wtype -s 200 -P "$1" -s 70 -p "$1" -s 100; }
+    capture() {
+        local geometry
+        geometry=$(rect | jq -r '"\(.x),\(.y) \(.width)x\(.height)"')
+        grim -g "$geometry" "$out/$1.png"
+    }
+    resize() { swaymsg '[title="GPUI Linux Glass"]' resize set width "$1" px height "$2" px >/dev/null; }
+else
+    echo 'expected x11 or wayland' >&2
+    exit 2
+fi
+GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" >"$out/window.log" 2>&1 &
+app_pid=$!
+for _ in {1..200}; do
+    kill -0 "$app_pid" || { cat "$out/window.log" >&2; exit 1; }
+    if [[ $backend == x11 ]]; then
+        wid=$(xdotool search --onlyvisible --name '^GPUI Linux Glass$' 2>/dev/null | head -1) || true
+        [[ -n $wid ]] && break
+    elif rect >/dev/null 2>&1; then
+        break
+    fi
+    sleep .1
+done
+if [[ $backend == x11 ]]; then
+    xdotool windowactivate --sync "$wid"
+else
+    swaymsg '[title="GPUI Linux Glass"]' focus >/dev/null
+fi
+resize 700 364
+sleep 1
+record() {
+    local name=$1
+    shift
+    for k in "$@"; do key "$k"; done
+    sleep .35
+    capture "$name"
+}
+record chart-regular
+record chart-shifted s
+record steps-bare s t b l
+record steps-clear 1
+record steps-25 2
+record steps-regular 3
+record steps-49 Left
+key Right
+record steps-75 4
+record steps-frosted 5
+record steps-clipped 3 c
+record steps-marker c f
+record steps-overlap f o
+record steps-second b
+key b
+resize 804 404
+sleep .5
+record resized
+resize 700 364
+sleep .5
+record restored
+record labeled-clear o l 1
+record labeled-regular 3
+record labeled-frosted 5
+vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null

@@ -1,0 +1,33 @@
+#!/bin/sh
+# Build the pinned Linux port and retain each compositor's actual window captures.
+set -eu
+cd "$(dirname "$0")/.."
+./scripts/prepare-linux
+out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/gpui-linux-glass.XXXXXX")}
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+image=gpui-glass-linux-window
+docker build -t "$image" ports/linux
+docker run --rm -v "$PWD:/study:ro" \
+    -v gpui-glass-linux-cargo:/usr/local/cargo/registry -v gpui-glass-linux-git:/usr/local/cargo/git \
+    -v gpui-glass-linux-target:/build -w /study/ports/linux \
+    -e CARGO_TARGET_DIR=/build -e CARGO_BUILD_JOBS=6 -e CARGO_NET_GIT_FETCH_WITH_CLI=true \
+    "$image" cargo build --locked --example linux_glass
+for backend in x11 wayland; do
+    for scale in 1 2; do
+        dir="$out/$backend-$scale"
+        mkdir -p "$dir"
+        docker run --rm -v "$PWD:/study:ro" -v "$dir:/out" -v gpui-glass-linux-target:/build:ro \
+            -e GLASS_SCALE="$scale" "$image" sh -eu -c '
+                status=0
+                runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured || status=$?
+                find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
+                    -o "$(stat -c %u /out)" -g "$(stat -c %g /out)" -t /out {} +
+                exit "$status"
+            ' capture "$backend"
+    done
+done
+mkdir -p "$out/verified"
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" \
+    "$image" python3 /study/ports/linux/verify.py /out --save /out/verified
+echo "Captures and comparisons: $out"

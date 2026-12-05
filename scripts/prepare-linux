@@ -10,7 +10,13 @@ mkdir -p .deps
 stage=$(mktemp -d "$PWD/.deps/linux-prepare.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 install_payload() {
-    cp ports/linux/renderer/copy.wgsl ports/linux/renderer/liquid_glass.rs shaders/glass.wgsl "$1/crates/gpui_wgpu/src/"
+    for src in ports/linux/renderer/copy.wgsl ports/linux/renderer/liquid_glass.rs shaders/glass.wgsl; do
+        target="$1/crates/gpui_wgpu/src/$(basename "$src")"
+        if ! cmp -s "$src" "$target"; then
+            cp "$src" "$stage/payload"
+            mv -f "$stage/payload" "$target"
+        fi
+    done
 }
 if [ -d "$dest" ]; then
     test "$(cat "$dest/.liquid-glass-revision")" = "$rev"
@@ -32,6 +38,20 @@ else
     (cd "$stage/source" && patch -s -f -F0 -p1 < "$patchfile")
     install_payload "$stage/source"
     echo "$rev" > "$stage/source/.liquid-glass-revision"
-    mv "$stage/source" "$dest"
+    python3 - "$stage/source" "$dest" <<'PYTHON'
+import errno
+import os
+import sys
+from pathlib import Path
+source, destination = map(Path, sys.argv[1:])
+try:
+    os.rename(source, destination)
+except OSError as error:
+    # Another preparation may have installed the same complete directory first.
+    marker = ".liquid-glass-revision"
+    if (error.errno not in (errno.EEXIST, errno.ENOTEMPTY)
+            or (source / marker).read_bytes() != (destination / marker).read_bytes()):
+        raise
+PYTHON
 fi
 echo "Linux GPUI prepared at $rev"

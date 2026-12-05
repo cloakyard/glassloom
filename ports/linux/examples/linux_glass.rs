@@ -2,9 +2,9 @@
 mod chart;
 
 use gpui::{
-    App, Application, Bounds, ContentMask, Context, FocusHandle, KeyDownEvent, Render, Window,
-    WindowBounds, WindowDecorations, WindowOptions, canvas, div, fill, point, prelude::*, px, rgb,
-    size,
+    App, Application, Bounds, ContentMask, Context, FocusHandle, FontWeight, KeyDownEvent, Render,
+    Window, WindowBounds, WindowDecorations, WindowOptions, canvas, div, fill, point, prelude::*,
+    px, rgb, size,
 };
 use gpui_liquidglass::GlassSurface;
 
@@ -17,6 +17,7 @@ struct Fixture {
     clipped: bool,
     overlap: bool,
     marker: bool,
+    labels: bool,
 }
 
 struct Lab {
@@ -36,10 +37,9 @@ impl Render for Lab {
                 state.bare
             );
         }
-        let chart = canvas(
+        let material = canvas(
             |_, _, _| (),
             move |b, _, w, _| {
-                chart::draw_chart(b, state.shifted, state.steps, w);
                 let center = b.center();
                 let lens = Bounds::new(center - point(px(124.), px(38.)), size(px(248.), px(76.)));
                 if !state.bare {
@@ -64,13 +64,58 @@ impl Render for Lab {
                 }
             },
         )
-        .w_full()
-        .flex_1();
+        .absolute()
+        .inset_0()
+        .size_full();
+        let chart = div()
+            .font_family("Nimbus Sans")
+            .relative()
+            .w_full()
+            .flex_1()
+            .overflow_hidden()
+            .child(
+                canvas(
+                    |_, _, _| (),
+                    move |bounds, _, window, _| {
+                        chart::draw_chart(bounds, state.shifted, state.steps, window)
+                    },
+                )
+                .absolute()
+                .inset_0()
+                .size_full(),
+            )
+            .when(state.labels, |chart| {
+                chart.child(
+                    div()
+                        .absolute()
+                        .left(px(if state.shifted { 263. } else { 224. }))
+                        .top(px(123.))
+                        .text_size(px(12.))
+                        .text_color(rgb(0x123d47))
+                        .child("−120 m"),
+                )
+            })
+            .child(material)
+            .when(state.labels && !state.bare, |chart| {
+                chart.child(
+                    div()
+                        .absolute()
+                        .size_full()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .text_size(px(20.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(0))
+                        .child("Soundings"),
+                )
+            });
+
         div().size_full().flex().flex_col().bg(rgb(0x122e34)).text_color(rgb(0xffffff))
             .font_family("DejaVu Sans")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|lab, key: &KeyDownEvent, _, cx| {
-                    let state = &mut lab.fixture;
+                let state = &mut lab.fixture;
                 match key.keystroke.key.as_str() {
                     k @ ("1" | "2" | "3" | "4" | "5") => {
                         state.percent = (k.as_bytes()[0] - b'1') * 25;
@@ -86,6 +131,7 @@ impl Render for Lab {
                     }
                     "b" => state.bare = !state.bare,
                     "t" => state.steps = !state.steps,
+                    "l" => state.labels = !state.labels,
                     "s" => state.shifted = !state.shifted,
                     "c" => state.clipped = !state.clipped,
                     "o" => state.overlap = !state.overlap,
@@ -97,7 +143,7 @@ impl Render for Lab {
             .child(chart)
             .child(div().h(px(64.)).p(px(8.)).text_size(px(13.))
                 .child(if state.bare { "Backdrop".to_owned() } else { format!("Glass   {}%",state.percent) })
-                .child(div().child("1–5 Presets   ← → Strength   B Backdrop   T Steps   S Shift   C Clip   O Overlap   F Foreground")))
+                .child(div().child("1–5 Presets   ← → Strength   B Backdrop   T Steps   S Shift   C Clip   O Overlap   F Marker   L Labels")))
     }
 }
 
@@ -126,6 +172,7 @@ fn main() {
                             clipped: false,
                             overlap: false,
                             marker: false,
+                            labels: true,
                         },
                     }
                 })

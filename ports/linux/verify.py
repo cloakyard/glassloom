@@ -1,0 +1,148 @@
+"""Verify real Linux windows against each other and the stored macOS SwiftUI originals."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from fixture import center_y
+
+NATIVE = ROOT / "evidence/macos"
+PRESETS = {
+    "clear": "steps-swiftui-clear",
+    "regular": "steps-swiftui-regular",
+    "frosted": "strength/steps-swiftui-frosted",
+}
+FRAMES = ["chart-regular", "chart-shifted", "steps-bare", "steps-clear", "steps-25",
+          "steps-regular", "steps-49", "steps-75", "steps-frosted", "steps-clipped",
+          "steps-marker", "steps-overlap", "steps-second", "resized", "restored",
+          "labeled-clear", "labeled-regular", "labeled-frosted"]
+
+
+def image(path):
+    with Image.open(path) as im:
+        return im.convert("RGB")
+
+
+def reference(name, scale, native_dir):
+    # Register the native capsule center without assuming a particular titlebar height.
+    bare = "steps-backdrop" if "steps" in name else (
+        "backdrop-shifted" if "shifted" in name else "backdrop")
+    path = native_dir / f"{name}.png"
+    if not path.exists() and path.parent.name == "strength":
+        path = native_dir / path.name  # compare-native writes the full suite into one directory.
+    conditions = json.loads((path.parent / "conditions.json").read_text())[path.name]
+    assert conditions["appearance"] == "NSAppearanceNameAqua" and conditions["keyWindow"], conditions
+    assert conditions["scale"] == 2 and not (conditions["reduceTransparency"] or conditions["increaseContrast"]), conditions
+    native = image(path)
+    cy = center_y(np.asarray(image(native_dir / f"{bare}.png")), np.asarray(native))
+    native_scale = native.width / 700
+    top = round(cy - 150 * native_scale)
+    return native.crop((0, top, native.width, top + round(300 * native_scale))).resize(
+        (700 * scale, 300 * scale), Image.Resampling.BOX)
+
+
+def check(directory, scale, native_dir):
+    pixels = {name: np.asarray(image(directory / f"{name}.png")) for name in FRAMES}
+    for name, frame in pixels.items():
+        w, h = (804, 404) if name == "resized" else (700, 364)
+        assert frame.shape == (h * scale, w * scale, 3), (directory, name, frame.shape)
+    chart = {name: im[:300 * scale].astype(np.int16) for name, im in pixels.items()}
+    y, x = (np.indices((300 * scale, 700 * scale)) + .5) / scale
+    dx, dy = x - 350, y - 150
+    distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
+    material = (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12))
+    rim = (distance <= 0) & (distance >= -2)
+    bare, regular = chart["steps-bare"], chart["steps-regular"]
+
+    for name in ("steps-clear", "steps-25", "steps-regular", "steps-75", "steps-frosted"):
+        assert np.array_equal(chart[name][distance > 2], bare[distance > 2]), name
+    levels = ("clear", "25", "49", "regular", "75", "frosted")
+    for prev, nxt in zip(levels, levels[1:]):
+        assert not np.array_equal(chart[f"steps-{prev}"][material], chart[f"steps-{nxt}"][material]), (prev, nxt)
+    clipped = chart["steps-clipped"]
+    assert np.array_equal(clipped[x < 350], regular[x < 350])
+    assert np.array_equal(clipped[x >= 350], bare[x >= 350])
+    marker = (abs(dx) < 5) & (abs(dy) < 50)
+    assert (chart["steps-marker"][marker] == [245, 36, 96]).all()
+    assert np.array_equal(chart["steps-marker"][~marker], regular[~marker])
+    overlap = chart["steps-overlap"]
+    assert np.array_equal(overlap[x < 383], regular[x < 383])
+    # In the common interior, lens two reads the already rendered first lens.
+    common = (x > 405) & (x < 432) & (abs(dy) < 10)
+    for other in (regular, chart["steps-second"]):
+        assert np.abs(overlap[common] - other[common]).mean() > 2
+    assert np.array_equal(pixels["restored"], pixels["steps-overlap"])
+    assert np.abs(chart["chart-regular"] - chart["chart-shifted"])[material].mean() > 10
+
+    comparisons = {f"labeled-{style}": name for style, name in PRESETS.items()}
+    comparisons.update({"chart-regular": "swiftui-regular", "chart-shifted": "swiftui-regular-shifted"})
+    scores = {}
+    for name, native in comparisons.items():
+        delta = abs(chart[name] - np.asarray(reference(native, scale, native_dir)))
+        inside, edge = (float(delta[mask].mean()) for mask in (material, rim))
+        limits = (9, 36) if name == "labeled-clear" else (8, 20) if name == "labeled-frosted" else (12, 24)
+        assert inside < limits[0] and edge < limits[1], (directory, name, inside, edge)
+        scores[name] = {"material_mae_255": round(inside, 3), "rim_mae_255": round(edge, 3)}
+    log = (directory / "window.log").read_text()
+    selected = next(line.split("Selected GPU adapter: ")[1] for line in log.splitlines()
+                    if "Selected GPU adapter: " in line)
+    assert "Vulkan" in selected
+    for percent in (0, 25, 49, 50, 75, 100):
+        assert f"fixture strength={percent} active=true scale={scale} bare=false" in log
+    driver = next(line.split("=", 1)[1].strip() for line in (directory / "vulkan.txt").read_text().splitlines()
+                  if line.strip().startswith("driverInfo"))
+    return {"adapter": selected, "driver": driver, "device_scale": scale, "swiftui": scores,
+            "rgb_sha256": {k: hashlib.sha256(v.tobytes()).hexdigest() for k, v in pixels.items()}}
+
+
+def sheet(root, output, native_dir):
+    result = Image.new("RGB", (898, 334), "#f5f5f2")
+    pen = ImageDraw.Draw(result)
+    font = ImageFont.load_default()
+    rows = ["SwiftUI", "X11", "Wayland"]
+    for i, style in enumerate(PRESETS):
+        left = 84 + 270 * i
+        pen.text((left + 6, 12), style.capitalize(), font=font, fill="#222")
+        for j, label in enumerate(rows):
+            top = 38 + j * 97
+            if i == 0:
+                pen.text((12, top + 39), label, font=font, fill="#222")
+            img = reference(PRESETS[style], 2, native_dir) if j == 0 else image(
+                root / (label.lower() + "-2") / f"labeled-{style}.png")
+            specimen = img.crop((434, 210, 966, 390)).resize((266, 90), Image.Resampling.LANCZOS)
+            result.paste(specimen, (left, top))
+    result.save(output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("captures", type=Path)
+    parser.add_argument("--save", type=Path, help="write the evidence summary and specimen sheet")
+    parser.add_argument("--native", type=Path, default=NATIVE, help="Aqua capture directory from compare-native")
+    args = parser.parse_args()
+    results = {}
+    for scale in (1, 2):
+        for backend in ("x11", "wayland"):
+            label = f"{backend}-{scale}"
+            results[label] = check(args.captures / label, scale, args.native)
+        for name in FRAMES:
+            # The entire client area includes text and the status footer.
+            assert results[f"x11-{scale}"]["rgb_sha256"][name] == results[f"wayland-{scale}"]["rgb_sha256"][name], (scale, name)
+    report = {"capture_count": len(results) * len(FRAMES), "runs": results}
+    print(json.dumps({k: v["swiftui"] for k, v in results.items()}, indent=2))
+    if args.save:
+        args.save.mkdir(exist_ok=True, parents=True)
+        (args.save / "results.json").write_text(json.dumps(report, indent=2) + "\n")
+        sheet(args.captures, args.save / "native-comparison.png", args.native)
+        image(args.captures / "wayland-1/chart-regular.png").save(args.save / "wayland-chart.png")
+        image(args.captures / "x11-1/steps-marker.png").save(args.save / "x11-foreground.png")
+
+
+if __name__ == "__main__":
+    main()
