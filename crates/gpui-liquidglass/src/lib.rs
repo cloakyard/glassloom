@@ -53,7 +53,7 @@ impl GlassSurface {
         }
     }
 
-    /// Select the solid light background, for example for reduced transparency.
+    /// Select a solid background matching the window appearance, for example for reduced transparency.
     pub fn opaque(mut self, enabled: bool) -> Self {
         self.opaque = enabled;
         self
@@ -82,7 +82,12 @@ impl GlassSurface {
         if self.opaque
             || !window.try_paint_glass_strength(bounds, radius, px(frost), px(bend), self.strength)
         {
-            window.paint_quad(fill(bounds, rgb(0xe5e9eb)).corner_radii(radius));
+            let dark = matches!(
+                window.appearance(),
+                gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+            );
+            let solid = if dark { 0x303034 } else { 0xe5e9eb };
+            window.paint_quad(fill(bounds, rgb(solid)).corner_radii(radius));
         }
     }
 }

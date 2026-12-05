@@ -41,6 +41,7 @@ struct Probe {
     dragging_strength: bool,
     preference_path: Option<std::path::PathBuf>,
     neutral: bool,
+    calibration_ramp: bool,
     has_native: bool,
     timing_frame: Option<u32>,
 }
@@ -61,7 +62,12 @@ impl Render for Probe {
         let percent = self.percent;
         #[cfg(target_os = "macos")]
         let reference_percent = self.reference_percent();
+        let dark = matches!(
+            window.appearance(),
+            gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+        );
         let neutral = self.neutral;
+        let ramp = self.calibration_ramp;
         let capsule = div()
             .relative()
             .w(px(248.))
@@ -88,7 +94,7 @@ impl Render for Probe {
             )
             .child(
                 div()
-                    .text_color(rgb(0x000000))
+                    .text_color(rgb(if dark { 0xffffff } else { 0x000000 }))
                     .text_size(px(20.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child("Soundings"),
@@ -102,7 +108,23 @@ impl Render for Probe {
             .child(
                 canvas(
                     |_, _, _| (),
-                    move |b, _, w, _| draw_chart(b, shifted, neutral, w),
+                    move |b, _, w, _| {
+                        if ramp {
+                            for i in 0..f32::from(b.size.width).ceil() as u32 {
+                                let v = ((i as f32 - f32::from(b.size.width) / 2.) / 225. + 0.5)
+                                    .clamp(0., 1.);
+                                w.paint_quad(gpui::fill(
+                                    Bounds::new(
+                                        b.origin + gpui::point(px(i as f32), px(0.)),
+                                        size(px(1.), b.size.height),
+                                    ),
+                                    rgb((v * 255.).round() as u32 * 0x010101),
+                                ));
+                            }
+                        } else {
+                            draw_chart(b, shifted, neutral, w);
+                        }
+                    },
                 )
                 .absolute()
                 .inset_0()
@@ -270,6 +292,7 @@ fn main() {
                         dragging_strength: false,
                         preference_path,
                         neutral: false,
+                        calibration_ramp: false,
                         has_native,
                         timing_frame: timing.map(|_| 0),
                     })
@@ -319,6 +342,9 @@ fn main() {
                     ("swiftui-frosted", Mode::SwiftUI, false, 100),
                     ("steps-swiftui-frosted", Mode::SwiftUI, false, 100),
                     ("steps-gpui-frosted", Mode::Glass, false, 100),
+                    ("ramp-backdrop", Mode::Bare, false, 0),
+                    ("ramp-swiftui-regular", Mode::SwiftUI, false, 50),
+                    ("ramp-swiftui-frosted", Mode::SwiftUI, false, 100),
                 ];
                 let sweep = (0..=100).step_by(5).map(|percent| {
                     (
@@ -344,6 +370,7 @@ fn main() {
                                 view.percent = percent;
                             }
                             view.neutral = name.starts_with("steps-");
+                            view.calibration_ramp = name.starts_with("ramp-");
                             cx.notify();
                         })
                         .unwrap();

@@ -1,0 +1,33 @@
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1231,6 +1231,7 @@
+     pub bend: f32,
+     pub frost: f32,
+     pub strength: f32,
++    pub dark: bool,
+     pub opacity: f32,
+ }
+ 
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -3528,7 +3528,11 @@
+     }
+ 
+     pub(crate) fn appearance_changed(&mut self, cx: &mut App) {
+-        self.appearance = self.platform_window.appearance();
++        let new_appearance = self.platform_window.appearance();
++        if self.appearance != new_appearance {
++            self.appearance = new_appearance;
++            self.refresh();
++        }
+ 
+         self.appearance_observers
+             .clone()
+@@ -5996,6 +6000,7 @@
+                     frost: f32::from(frost) * scale,
+                     bend: f32::from(bend) * scale,
+                     strength,
++                    dark: matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark),
+                     opacity: self.element_opacity(),
+                 });
+         }

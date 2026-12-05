@@ -232,7 +232,7 @@ impl GlassTarget {
             lens.bend,
             lens.frost,
             lens.strength,
-            0.,
+            if lens.dark { 1. } else { 0. },
             0.,
             0.,
         ];

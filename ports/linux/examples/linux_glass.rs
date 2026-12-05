@@ -28,9 +28,13 @@ struct Lab {
 impl Render for Lab {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.fixture;
+        let dark = matches!(
+            window.appearance(),
+            gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+        );
         if std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
             eprintln!(
-                "fixture strength={} active={} scale={} bare={}",
+                "fixture strength={} active={} scale={} bare={} dark={dark}",
                 state.percent,
                 window.is_window_active(),
                 window.scale_factor(),
@@ -106,7 +110,7 @@ impl Render for Lab {
                         .justify_center()
                         .text_size(px(20.))
                         .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(0))
+                        .text_color(rgb(if dark { 0xffffff } else { 0 }))
                         .child("Soundings"),
                 )
             });

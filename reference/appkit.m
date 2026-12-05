@@ -9,7 +9,10 @@ static uint8_t specimenStrength;
 
 void probe_set_capture_appearance(void *view, bool dark) {
     NSView *host = (__bridge NSView *)view;
-    host.window.appearance = [NSAppearance appearanceNamed:dark ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
+    // Let GPUI release its window update before AppKit synchronously notifies the view.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        host.window.appearance = [NSAppearance appearanceNamed:dark ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
+    });
 }
 
 bool probe_has_appkit_glass(void) {

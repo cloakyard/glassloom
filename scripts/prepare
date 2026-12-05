@@ -8,27 +8,16 @@ strength_patch="$PWD/patches/gpui-0.2.2-glass-strength.patch"
 mkdir -p .deps
 stage=$(mktemp -d "$PWD/.deps/stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
+apply_patches() {
+    python3 scripts/renderer-patches.py "$1" "$patchfile" "$strength_patch" "$PWD/patches/gpui-0.2.2-glass-appearance.patch"
+}
 if [ -d "$destination" ]; then
-    # Check patches in reverse order on disposable copies of the affected sources.
-    sed -n 's,^+++ b/,,p' "$patchfile" | while IFS= read -r file; do
-        mkdir -p "$stage/$(dirname "$file")"
-        cp "$destination/$file" "$stage/$file"
-    done
-    if (cd "$stage" && patch -s -f -F0 --dry-run -R -p1 < "$strength_patch") >/dev/null 2>&1; then
-        (cd "$stage" && patch -s -f -F0 -R -p1 < "$strength_patch" &&
-            patch -s -f -F0 --dry-run -R -p1 < "$patchfile")
-    elif (cd "$stage" && patch -s -f -F0 --dry-run -R -p1 < "$patchfile" &&
-        patch -s -f -F0 --dry-run -p1 < "$strength_patch"); then
-        (cd "$destination" && patch -s -f -F0 -p1 < "$strength_patch")
-    else
-        echo "Existing .deps/gpui differs from the supported patches. Move it aside to prepare a fresh copy." >&2
-        exit 1
-    fi
+    apply_patches "$destination"
     exit 0
 fi
 curl --fail --location --retry 2 --silent --show-error \
     https://static.crates.io/crates/gpui/gpui-0.2.2.crate -o "$stage/gpui.crate"
 (cd "$stage" && echo '979b45cfa6ec723b6f42330915a1b3769b930d02b2d505f9697f8ca602bee707  gpui.crate' | shasum -a 256 -c -)
 tar -xzf "$stage/gpui.crate" -C "$stage"
-(cd "$stage/gpui-0.2.2" && patch -s -f -p1 < "$patchfile" && patch -s -f -p1 < "$strength_patch")
+apply_patches "$stage/gpui-0.2.2"
 mv "$stage/gpui-0.2.2" "$destination"

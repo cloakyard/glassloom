@@ -7,6 +7,7 @@ struct Material {
     bend: f32,
     frost: f32,
     strength: f32,
+    dark: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -45,15 +46,27 @@ struct Material {
     let facing = pow(abs(normal.y), 2.4);
     let regular_mix = saturate(2.0 * material.strength);
     let frosted_mix = saturate(2.0 * material.strength - 1.0);
-    let strength = mix(1., 0.58 - 0.06 * normal.y, regular_mix);
+    var strength = mix(1., 0.58 - 0.06 * normal.y, regular_mix);
     let luma = vec3f(0.2126, 0.7152, 0.0722);
     let clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
     if regular_mix > 0. {
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, 0.5).rgb;
-        let regular = saturate(0.41 * detail + 0.62 * color
-                              - 0.14 * dot(detail, luma) - 0.29 * dot(color, luma) + 0.421);
-        let frosted = saturate(0.177 * detail + 0.514 * color
-                              - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
+        var regular: vec3f;
+        var frosted: vec3f;
+        if material.dark > 0.5 {
+            let wide_luma = dot(color, luma);
+            let detail_luma = dot(detail, luma);
+            regular = saturate(0.217 * detail + 0.882 * color - 0.083 * detail_luma
+                               + 0.124 - (0.047 + 0.417 * wide_luma) * wide_luma);
+            frosted = saturate(0.054 * detail + 0.745 * color - 0.006 * detail_luma
+                               + 0.161 - (0.379 + 0.165 * wide_luma) * wide_luma);
+            strength = mix(1.0, mix(0.249 - 0.034 * normal.y, 0.206 - 0.011 * normal.y, frosted_mix), regular_mix);
+        } else {
+            regular = saturate(0.41 * detail + 0.62 * color
+                                  - 0.14 * dot(detail, luma) - 0.29 * dot(color, luma) + 0.421);
+            frosted = saturate(0.177 * detail + 0.514 * color
+                                  - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
+        }
         color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);
     } else {
         color = clear;
