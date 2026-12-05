@@ -5,9 +5,9 @@ import shutil
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
-from fixture import STRENGTHS, center_y
+from fixture import STRENGTHS, center_y, preset_sheet
 
 
 def read(directory, scene, specimen, state):
@@ -132,22 +132,10 @@ def inspect(directory, theme, app_switch=False):
 
 def contact_sheet(directory, cy, destination, app_switch):
     states = [("inactive", "Other window"), ("background", "Other app")] if app_switch else [("key", "Key"), ("inactive", "Inactive")]
-    columns = [(engine, state, label) for state, label in states for engine in ("swiftui", "gpui")]
-    presets = ["clear", "regular", "frosted"]
-    sheet = Image.new("RGB", (1048, 318), "#fafbfc")
-    draw = ImageDraw.Draw(sheet)
-    font = ImageFont.load_default(size=15)
-    for col, (engine, state, label) in enumerate(columns):
-        title = ("SwiftUI" if engine == "swiftui" else "GPUI") + " · " + label
-        draw.text((91 + 240*col, 8), title, fill="#202329", font=font)
-        for row, preset in enumerate(presets):
-            with Image.open(directory / f"steps-{engine}-{preset}-{state}.png") as img:
-                crop = img.crop((440, round(cy) - 92, 960, round(cy) + 92)).convert("RGB")
-                sheet.paste(crop.resize((232, 82), Image.Resampling.LANCZOS), (88 + 240*col, 34 + row*94))
-                profile = img.info.get("icc_profile")
-            if col == 0:
-                draw.text((8, 65 + row*94), preset.capitalize(), fill="#202329", font=font)
-    sheet.save(destination, icc_profile=profile)
+    columns = [(("SwiftUI" if engine == "swiftui" else "GPUI") + " · " + label,
+                [directory / f"steps-{engine}-{preset}-{state}.png" for preset in ("clear", "regular", "frosted")])
+               for state, label in states for engine in ("swiftui", "gpui")]
+    preset_sheet(columns, cy, destination)
 
 
 if __name__ == "__main__":

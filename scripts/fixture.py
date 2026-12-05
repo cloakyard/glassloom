@@ -1,5 +1,6 @@
 """Locate the specimen in a captured window independently of its titlebar layout."""
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 
 def center_y(bare, glass):
@@ -13,6 +14,23 @@ def center_y(bare, glass):
     if len(rows) < 65 * scale:
         raise ValueError("could not locate the 76 pt glass specimen")
     return start + (int(rows[0]) + int(rows[-1]) + 1) / 2
+
+
+def read_rgb(directory, name):
+    with Image.open(directory / f"{name}.png") as image:
+        return np.asarray(image.convert("RGB"), dtype=np.int16)
+
+
+def capsule_masks(bare, center):
+    height, width = bare.shape[:2]
+    scale = width / 700
+    y, x = np.indices((height, width)) + .5
+    dx, dy = (x - width / 2) / scale, (y - center) / scale
+    distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
+    return distance <= 0, {
+        "interior": (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12)),
+        "rim": (distance <= 0) & (distance >= -2),
+    }
 
 
 STRENGTHS = range(0, 101, 5)
@@ -30,3 +48,23 @@ def strength_crop(width, cy):
 
 def tile_position(index, width, height):
     return (index % ATLAS_COLUMNS * width, index // ATLAS_COLUMNS * height)
+
+
+def preset_sheet(columns, cy, destination):
+    """Compare matched capsule crops. Each column supplies a label and three preset paths."""
+    sheet = Image.new("RGB", (88 + 240 * len(columns), 318), "#fafbfc")
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=15)
+    for col, (title, paths) in enumerate(columns):
+        draw.text((91 + 240*col, 8), title, fill="#202329", font=font)
+        for row, (preset, path) in enumerate(zip(("Clear", "Regular", "Frosted"), paths, strict=True)):
+            with Image.open(path) as img:
+                # Native window coordinates in points, converted to capture pixels.
+                scale = img.width / 700
+                box = (round(220 * scale), round(cy - 46 * scale), round(480 * scale), round(cy + 46 * scale))
+                crop = img.crop(box).convert("RGB")
+                sheet.paste(crop.resize((232, 82), Image.Resampling.LANCZOS), (88 + 240*col, 34 + row*94))
+                profile = img.info.get("icc_profile")
+            if col == 0:
+                draw.text((8, 65 + row*94), preset, fill="#202329", font=font)
+    sheet.save(destination, icc_profile=profile)

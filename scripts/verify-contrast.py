@@ -4,15 +4,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
-
-from fixture import STRENGTHS, center_y
+from fixture import STRENGTHS, capsule_masks, center_y, preset_sheet, read_rgb
 from verify import check, comparison
-
-
-def read(directory, name):
-    with Image.open(directory / f"{name}.png") as image:
-        return np.asarray(image.convert("RGB"), dtype=np.int16)
 
 
 def conditions(directory, theme, contrast):
@@ -38,16 +31,10 @@ def conditions(directory, theme, contrast):
 
 def inspect(directory, theme, contrast, baseline):
     common, count = conditions(directory, theme, contrast)
-    bare = read(directory, "backdrop")
-    cy = center_y(bare, read(directory, "glass"))
-    height, width = bare.shape[:2]
-    scale = width / 700
-    assert scale == common["scale"]
-    y, x = np.indices((height, width)) + .5
-    dx, dy = (x - width / 2) / scale, (y - cy) / scale
-    distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
-    masks = {"interior": (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12)),
-             "rim": (distance <= 0) & (distance >= -2)}
+    bare = read_rgb(directory, "backdrop")
+    cy = center_y(bare, read_rgb(directory, "glass"))
+    assert bare.shape[1] / 700 == common["scale"]
+    capsule, masks = capsule_masks(bare, cy)
 
     def scores(a, b):
         assert a.shape == b.shape == bare.shape
@@ -58,25 +45,27 @@ def inspect(directory, theme, contrast, baseline):
         previous, _ = conditions(baseline, theme, "standard")
         for field in ("os", "scale", "reduceMotion", "reduceTransparency", "gpuiColorScheme"):
             assert common[field] == previous[field], f"unmatched {field} in reference run"
-        assert cy == center_y(read(baseline, "backdrop"), read(baseline, "glass"))
+        assert cy == center_y(read_rgb(baseline, "backdrop"), read_rgb(baseline, "glass"))
 
     chart_presets = {"clear": "glass", "regular": "gpui-regular", "frosted": "strength-100"}
     rows = []
     for scene in ("chart", "steps"):
         prefix = "steps-" if scene == "steps" else ""
-        backdrop = read(directory, prefix + "backdrop")
+        backdrop = read_rgb(directory, prefix + "backdrop")
         if baseline:
-            assert scores(backdrop, read(baseline, prefix + "backdrop"))["interior"] < .5, "backdrop differs"
+            assert scores(backdrop, read_rgb(baseline, prefix + "backdrop"))["interior"] < .5, "backdrop differs"
         for style in ("clear", "regular", "frosted"):
             gpui = "steps-gpui-" + style if prefix else chart_presets[style]
             swiftui = prefix + "swiftui-" + style
-            actual, reference = read(directory, gpui), read(directory, swiftui)
+            actual, reference = read_rgb(directory, gpui), read_rgb(directory, swiftui)
             for frame in (actual, reference):
                 assert scores(frame, backdrop)["interior"] > 2, (scene, style, "missing material")
             row = {"scene": scene, "style": style, "gpui_vs_swiftui": scores(actual, reference)}
             if baseline:
-                row["swiftui_change_from_standard"] = scores(reference, read(baseline, swiftui))
-                row["gpui_change_from_standard"] = scores(actual, read(baseline, gpui))
+                row["swiftui_change_from_standard"] = scores(reference, read_rgb(baseline, swiftui))
+                standard_gpui = read_rgb(baseline, gpui)
+                row["gpui_change_from_standard"] = scores(actual, standard_gpui)
+                row["gpui_peak_capsule_change"] = int(np.abs(actual - standard_gpui)[capsule].max())
             rows.append(row)
     return {"conditions": common, "swiftui_contrast": contrast, "frames": count, "comparisons": rows}
 
@@ -92,9 +81,18 @@ if __name__ == "__main__":
     report = {}
     for theme in ("light", "dark"):
         source = args.directory / theme
-        report[theme] = inspect(source, theme, args.contrast, args.standard_run / theme if args.standard_run else None)
+        baseline = args.standard_run / theme if args.standard_run else None
+        report[theme] = inspect(source, theme, args.contrast, baseline)
         if args.contrast == "standard" and not report[theme]["conditions"]["reduceTransparency"]:
             check(source, require_strength=True)
         comparison(source, output / f"{theme}.png")
+        if baseline:
+            columns = []
+            for directory, label in ((baseline, "Standard"), (source, args.contrast.capitalize())):
+                for engine in ("SwiftUI", "GPUI"):
+                    paths = [directory / f"steps-{engine.lower()}-{preset}.png" for preset in ("clear", "regular", "frosted")]
+                    columns.append((f"{engine} · {label}", paths))
+            cy = center_y(read_rgb(source, "backdrop"), read_rgb(source, "glass"))
+            preset_sheet(columns, cy, output / f"{theme}-contrast.png")
         print(f"{theme}: {report[theme]['frames']} frames, SwiftUI and macOS both reported {args.contrast} contrast")
     (output / "results.json").write_text(json.dumps(report, indent=2) + "\n")
