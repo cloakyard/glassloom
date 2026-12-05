@@ -9,6 +9,6 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   vite: {
-    server: { fs: { allow: [local("."), local("../docs"), local("../evidence/macos"), local("../evidence/linux/windows")] } },
+    server: { fs: { allow: [local("."), local("../docs"), local("../evidence/macos"), local("../evidence/linux/windows"), local("../evidence/interaction")] } },
   },
 });

@@ -136,6 +136,7 @@
 .measurement-study figure { margin: var(--air-space-12) 0 var(--air-space-16); }
 .measurement-study figure > a, .measurement-study img { display: block; }
 .measurement-study img { inline-size: 100%; block-size: auto; }
+.measurement-study video { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
 .measurement-study figcaption { margin-block-start: var(--air-space-12); font-size: var(--air-text-body); color: var(--air-ink-secondary); }
 .measurement-study figcaption a { text-underline-offset: 3px; }
 main .capture-dark { display: none; }

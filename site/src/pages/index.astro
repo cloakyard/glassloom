@@ -18,6 +18,11 @@ import focusResults from "../../../evidence/macos/activation/results.json";
 import lightContrast from "../../../evidence/macos/contrast/metal/light-contrast.png?url";
 import darkContrast from "../../../evidence/macos/contrast/metal/dark-contrast.png?url";
 import contrastResults from "../../../evidence/macos/contrast/metal/results.json";
+import pointerStudy from "../../../evidence/interaction/macos/comparison.png?url";
+import touchPoster from "../../../evidence/interaction/ios/standard/poster.png?url";
+import touchMovie from "../../../evidence/interaction/ios/standard/gestures.mp4?url";
+import reducedMovie from "../../../evidence/interaction/ios/reduced/gestures.mp4?url";
+import touchStudy from "../../../evidence/interaction/ios/comparison.png?url";
 const appearances = [
   { appearance: "light", label: "Aqua", focus: lightFocus, contrast: lightContrast },
   { appearance: "dark", label: "Dark Aqua", focus: darkFocus, contrast: darkContrast },
@@ -127,6 +132,21 @@ const references = [
             <figcaption>{caption} <a href={scores}>View all measurements</a></figcaption>
           </figure>)}
       </details>)}
+      <details id="press-and-drag" class="air-contents measurement-study">
+        <summary>Compare press and drag feedback <Icon name="chevron" size={18} /></summary>
+        <figure>
+          <video controls playsinline preload="none" poster={touchPoster} width="616" height="464" aria-label="Native SwiftUI button, selection and slider responding to touch">
+            <source src={touchMovie} type="video/mp4" />
+          </video>
+          <figcaption>On iPhone, the glass button grows on press and the selection widens under the finger. The slider thumb stretches as it moves. Captured on an iPhone 17 Pro simulator.
+            <a href={reducedMovie}>Watch with Reduce Motion</a> · <a href={touchStudy}>Inspect the touch frames</a>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href={pointerStudy}><img src={pointerStudy} width="1176" height="373" loading="lazy" alt="Mac SwiftUI and GPUI captures at rest, on hold, while moving, at the destination and after release" /></a>
+          <figcaption>On Mac, the button darkens at a steady width. The GPUI slider thumb tracked SwiftUI within 1.5 pt across these five phases. <a href="/source/pointer-interaction.txt">Read the measurements</a></figcaption>
+        </figure>
+      </details>
     </div>
   </section>
 

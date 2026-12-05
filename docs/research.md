@@ -203,6 +203,41 @@ These are mean RGB channel errors out of 255 against SwiftUI on macOS 27.2.1, M2
 
 The live comparison used 90 increased-contrast captures and 134 key-to-inactive focus captures. All 21 strength stops produced distinct interiors in both appearances and focus states. Turning Increase Contrast on in an idle Aqua window and off in an idle Dark Aqua window produced identical capsule pixels to freshly opened Regular fixtures at each setting. Each transition fixture kept keyboard focus and received no input. A second 90-frame standard run reproduced all 58 previous GPUI capsule samples exactly. The WGSL counterpart passed active and inactive measurements offscreen on the same Mac. The integrated Linux port still uses standard contrast. [Metal transition and strength results](../evidence/macos/contrast/metal/results.json) · [Aqua WGSL results](../evidence/macos/contrast/metal/light/wgsl.txt) · [Dark Aqua WGSL results](../evidence/macos/contrast/metal/dark/wgsl.txt)
 
+## Press, drag and release
+
+The same SwiftUI glass button, segmented picker and continuous slider were exercised with AppKit pointer events on macOS 27.2.1 (M2 Max, Aqua, 2×) and XCTest touch gestures on an iPhone 17 Pro simulator running iOS 26.2 (3×). The GPUI column comes from the working Rust strength slider on Metal. The picker and button use Apple's standard control styles. [Fixture](../reference/interaction/Controls.swift) · [macOS filmstrip](../evidence/interaction/macos/comparison.png) · [Touch and Reduce Motion filmstrip](../evidence/interaction/ios/comparison.png)
+
+| Control and input | Rest | Held | Moving | Held at destination | Released |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI button, Mac pointer | 87 | 87 | 87 | 87 | 87 |
+| SwiftUI selection, Mac pointer | 53 | 53 | 53 | 53 | 53 |
+| SwiftUI slider, Mac pointer | 19 | 26 | 28 | 24 | 19 |
+| GPUI slider, Mac pointer | 18.5 | 24.5 | 27 | 24.5 | 18.5 |
+| SwiftUI button, iPhone touch | 118 | 134 | 134 | 134 | 118.7 |
+| SwiftUI selection, iPhone touch | 75.3 | 101.3 | 103 | 99.7 | 75.3 |
+| SwiftUI slider, iPhone touch | 35 | 55.7 | 58.7 | 55.7 | 35.3 |
+
+Widths are horizontal cross-sections in logical points. The scanline sits 8 pt above center for the button, 7 pt for the picker and 4 pt for the slider. Desktop thumb widths use an outer silhouette threshold of 15 RGB levels against the local backdrop. Other rows use the rim gradient on each side, excluding lettering. The iOS movie carries a colored marker outside the controls for delivered down, move and up. Samples use actual presentation timestamps. Desktop captures use an independent window snapshot at each stage. Desktop and touch gestures have different velocities and control sizes. These checks grade the visible shape at five phases. Spring constants, frame latency, thumb optics and perceived feel on physical touch hardware still need independent measurements. [Pointer scores](../evidence/interaction/macos/results.json) · [Touch scores](../evidence/interaction/ios/results.json) · [Gesture timestamps](../evidence/interaction/ios/standard/timeline.json)
+
+The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker moved its blue selection to the last segment at the same measured width. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
+
+### Reduce Motion
+
+The disposable iOS simulator reported Reduce Motion through UIKit before each replay. With it enabled, the button measured 118 pt throughout. The picker kept its 75.3 pt resting highlight on press. During the drag it faded the selection, leaving no clear traveling rim to grade in the two sampled moving states. The slider still enlarged from 35 to 56 pt on press and returned to 35.3 pt on release. GPUI's thumb accepts a host-supplied motion preference and skips velocity-driven stretch at reduced motion. The 460 pt/s saturation speed and 120 ms decay window are implementation choices. These five samples constrain the visible widths but do not uniquely determine the timing curve. The probe reads the live macOS preference. Desktop Reduce Motion captures and physical touch tests remain open. [Reduced-motion replay](../evidence/interaction/ios/reduced/gestures.mp4) · [UIKit conditions](../evidence/interaction/ios/reduced/conditions.json)
+
+### Liquid Glass behavior coverage
+
+| Property | Evidence in this project | Further comparison |
+| --- | --- | --- |
+| Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset | Photos, different surface sizes, additional GPUs and scale factors |
+| Press illumination and elasticity | Native button, picker and slider sequences above. The GPUI thumb enlarges, shows glass, stretches horizontally during movement and settles when held | GPUI button and picker, pointer-local illumination, drag reversals, cancellation and release trajectories |
+| Materialization, merging and morphing | Apple describes grouped glass and animated identities | Shared capture, merge distance, menu and popover transitions, interruption and reversal |
+| Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
+| Placement and hierarchy | Paint-order and clipping fixtures keep foreground content sharp | Concentric geometry, scroll-edge legibility and transitions between toolbar, sidebar, sheet and content |
+| Accessibility and input | Native Reduce Motion touch replay, GPUI pointer and keyboard strength input, macOS contrast and focus transitions | VoiceOver roles/actions for controls, Reduce Transparency, desktop motion captures and platform-specific keyboard and touch behavior |
+
+Apple's design sessions describe how light, shadows, motion and size depend on the control and its surroundings. Use each platform's system component as its reference when advancing an item in this table. [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) · [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) · [SwiftUI custom views and morphing](https://developer.apple.com/documentation/SwiftUI/Applying-Liquid-Glass-to-custom-views) · [UIKit control behavior](https://developer.apple.com/videos/play/wwdc2025/284/)
+
 ## Framework plan and decision gates
 
 1. **Introduce one ordered backdrop operation in current GPUI.** Give it a source region, a clip, device scale and a group identity. Split painting into regions of paint order, including the opaque-quad prepass. A later opaque widget must never appear in an earlier capture. Capture the padded union of a group's lenses once, reuse its textures across frames, and handle partial clipping, scroll, overlap, resize and device loss. Keep native desktop wallpaper sampling optional.

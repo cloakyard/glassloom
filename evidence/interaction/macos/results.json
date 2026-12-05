@@ -1,0 +1,126 @@
+{
+  "swiftui": {
+    "button": {
+      "rest": {
+        "width": 87.0,
+        "centerX": 180.0,
+        "fillRGB": [
+          121,
+          191,
+          214
+        ]
+      },
+      "held": {
+        "width": 87.0,
+        "centerX": 180.0,
+        "fillRGB": [
+          101,
+          171,
+          194
+        ]
+      },
+      "mid": {
+        "width": 87.0,
+        "centerX": 180.0,
+        "fillRGB": [
+          101,
+          171,
+          194
+        ]
+      },
+      "dragged": {
+        "width": 87.0,
+        "centerX": 180.0,
+        "fillRGB": [
+          101,
+          171,
+          194
+        ]
+      },
+      "released": {
+        "width": 87.0,
+        "centerX": 180.0,
+        "fillRGB": [
+          121,
+          191,
+          214
+        ]
+      }
+    },
+    "selection": {
+      "rest": {
+        "width": 53.0,
+        "centerX": 127.0
+      },
+      "held": {
+        "width": 53.0,
+        "centerX": 127.0
+      },
+      "mid": {
+        "width": 53.0,
+        "centerX": 180.0
+      },
+      "dragged": {
+        "width": 53.0,
+        "centerX": 233.0
+      },
+      "released": {
+        "width": 53.0,
+        "centerX": 233.0
+      }
+    },
+    "slider": {
+      "rest": {
+        "width": 19.0,
+        "centerX": 122.0
+      },
+      "held": {
+        "width": 26.0,
+        "centerX": 122.0
+      },
+      "mid": {
+        "width": 28.0,
+        "centerX": 182.0
+      },
+      "dragged": {
+        "width": 24.0,
+        "centerX": 245.0
+      },
+      "released": {
+        "width": 19.0,
+        "centerX": 244.0
+      }
+    }
+  },
+  "gpui": {
+    "slider": {
+      "rest": {
+        "width": 18.5,
+        "centerX": 381.25
+      },
+      "held": {
+        "width": 24.5,
+        "centerX": 381.25
+      },
+      "mid": {
+        "width": 27.0,
+        "centerX": 461.5
+      },
+      "dragged": {
+        "width": 24.5,
+        "centerX": 541.75
+      },
+      "released": {
+        "width": 18.5,
+        "centerX": 541.75
+      }
+    }
+  },
+  "sliderWidthErrorPt": {
+    "rest": 0.5,
+    "held": 1.5,
+    "mid": 1.0,
+    "dragged": 0.5,
+    "released": 0.5
+  }
+}

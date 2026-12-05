@@ -1,0 +1,190 @@
+{
+  "standard": {
+    "button": {
+      "rest": {
+        "width": 118.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          167,
+          210,
+          221
+        ]
+      },
+      "held": {
+        "width": 134.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          175,
+          226,
+          238
+        ]
+      },
+      "mid": {
+        "width": 134.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          180,
+          228,
+          242
+        ]
+      },
+      "dragged": {
+        "width": 134.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          180,
+          228,
+          242
+        ]
+      },
+      "released": {
+        "width": 118.67,
+        "centerX": 160.0,
+        "fillRGB": [
+          175,
+          224,
+          236
+        ]
+      }
+    },
+    "selection": {
+      "rest": {
+        "width": 75.33,
+        "centerX": 76.0
+      },
+      "held": {
+        "width": 101.33,
+        "centerX": 76.0
+      },
+      "mid": {
+        "width": 103.0,
+        "centerX": 156.83
+      },
+      "dragged": {
+        "width": 99.67,
+        "centerX": 244.5
+      },
+      "released": {
+        "width": 75.33,
+        "centerX": 244.0
+      }
+    },
+    "slider": {
+      "rest": {
+        "width": 35.0,
+        "centerX": 106.5
+      },
+      "held": {
+        "width": 55.67,
+        "centerX": 106.17
+      },
+      "mid": {
+        "width": 58.67,
+        "centerX": 153.0
+      },
+      "dragged": {
+        "width": 55.67,
+        "centerX": 205.5
+      },
+      "released": {
+        "width": 35.33,
+        "centerX": 205.33
+      }
+    }
+  },
+  "reduced": {
+    "button": {
+      "rest": {
+        "width": 118.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          167,
+          210,
+          221
+        ]
+      },
+      "held": {
+        "width": 118.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          181,
+          225,
+          238
+        ]
+      },
+      "mid": {
+        "width": 118.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          181,
+          225,
+          238
+        ]
+      },
+      "dragged": {
+        "width": 118.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          182,
+          226,
+          239
+        ]
+      },
+      "released": {
+        "width": 118.0,
+        "centerX": 160.0,
+        "fillRGB": [
+          175,
+          224,
+          236
+        ]
+      }
+    },
+    "selection": {
+      "rest": {
+        "width": 75.33,
+        "centerX": 76.0
+      },
+      "held": {
+        "width": 75.33,
+        "centerX": 76.0
+      },
+      "mid": {
+        "width": null,
+        "centerX": null,
+        "observation": "No traveling rim scored"
+      },
+      "dragged": {
+        "width": null,
+        "centerX": null,
+        "observation": "No traveling rim scored"
+      },
+      "released": {
+        "width": 75.33,
+        "centerX": 244.0
+      }
+    },
+    "slider": {
+      "rest": {
+        "width": 35.0,
+        "centerX": 106.5
+      },
+      "held": {
+        "width": 56.0,
+        "centerX": 106.0
+      },
+      "mid": {
+        "width": 56.67,
+        "centerX": 156.33
+      },
+      "dragged": {
+        "width": 56.33,
+        "centerX": 205.5
+      },
+      "released": {
+        "width": 35.33,
+        "centerX": 205.33
+      }
+    }
+  }
+}

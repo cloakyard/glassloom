@@ -7,7 +7,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 | 0 · Feasibility — complete for the baseline | Render one live surface, isolate refraction, compare both materials with SwiftUI and AppKit. | Eighteen matched macOS captures, six material comparisons against SwiftUI, two line-position tests and timings for one capsule. |
 | 1 · Developer preview — available | Share the calibrated Rust surface, a consuming example, integration instructions, contributor skill and an Astro showcase of the genuine captures. | Clean checkout builds, example consumes the same GPUI, and the extracted API reproduces the native comparison scores. |
 | 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Next, exercise hardware Vulkan and surface recovery, share snapshots for groups, and integrate Windows D3D11. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
-| 3 · Controls and system behavior — planned | Implement a semantic button and toolbar group first. Follow with switch, slider, segmented selection, menus and sheets. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
+| 3 · Controls and system behavior — in progress | SwiftUI button, picker and slider press/drag fixtures run on Mac and iPhone simulator. The GPUI strength slider uses the measured Mac thumb response. Next, verify spring settling and add the semantic button, toolbar group, switch, segmented selection, menus and sheets. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
 | 4 · Public release — planned | Stabilize the API and dependency distribution. Publish the supported configurations with reproducible visual and performance results. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
 
 ## The parity test
@@ -19,6 +19,8 @@ For every optical or control change, pair the GPUI sample with a native SwiftUI 
 - **Motion.** Sample matched timestamps for lift, delay, spring settling and group merging. Repeat in Reduce Motion. Record interactive input sequences so another backend can replay them.
 - **Accessibility.** Exercise keyboard and assistive technology, active and inactive windows, dark appearance, Increase Contrast and Reduce Transparency. Check both the semantic tree and the resulting image.
 - **Performance.** Compare the same scene with glass on and off. Separate GPU command buffer timing from end-to-end frame latency. Record device, adapter, driver, resolution and sample counts.
+
+Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to track optics, motion, system controls and accessibility separately.
 
 ## Platform evidence
 

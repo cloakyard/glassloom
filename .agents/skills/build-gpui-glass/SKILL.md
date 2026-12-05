@@ -21,6 +21,10 @@ Place the material after the backdrop primitives and before its foreground child
 
 For focus changes, run `./scripts/compare-native --activation` for same-app windows and `--app-switch` for a separate foreground process. For contrast changes, run `--contrast standard` or `--contrast increased` in a matching macOS session. Check the SwiftUI environment and the system preference in the recorded conditions. For Metal contrast changes, grade both idle transitions and the increased-contrast focus suite. Compare the shared WGSL against the active and inactive live frames with `scripts/check_wgsl.py INCREASED_RUN/light --inactive FOCUS_RUN/light` and repeat for dark. The [integration guide](../../../docs/integration.md#measure-increase-contrast) covers paired runs on the same Mac.
 
+## Check control behavior
+
+Run `./scripts/compare-pointer` for SwiftUI pointer and GPUI thumb captures. Use `./scripts/compare-touch` for XCTest drags on a disposable iPhone simulator with Reduce Motion off and on. Match control type, input, gesture phase, value and artwork separately. Preserve the host hit area and keyboard path while animating the glass. Update the [behavior coverage](../../../docs/research.md#liquid-glass-behavior-coverage) with measured properties and open comparisons.
+
 ## Update the showcase
 
 Use matched files under `evidence/macos/` and `evidence/macos/dark/` for visual comparisons. Fit dark optics with the chart and gray ramp. Preserve the shifted chart and tonal steps for validation. Generate the 21-frame strength atlas with `scripts/pack_strength.py` from a verified capture. Clear and Regular have direct SwiftUI equivalents. Frosted uses the native composition in `reference/SwiftUIGlass.swift`; intermediate percentages use GPUI capture pixels. Keep the same crop and embedded color profile across paired images. Rebuild with `pnpm --dir site build`; check all strength stops, preset comparisons, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.

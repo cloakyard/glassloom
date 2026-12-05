@@ -62,6 +62,8 @@ def sample(movie, output):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", movie, "-t", str(duration),
                     "-vf", f"crop={width}:{height},scale=616:464,setsar=1,fps=60", "-an", "-c:v", "libx264",
                     "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", output / "gestures.mp4"], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(timeline["selection"]["frames"]["mid"]-start),
+                    "-i", output / "gestures.mp4", "-frames:v", "1", output / "poster.png"], check=True)
     (output / "timeline.json").write_text(json.dumps({"scale": scale, "movieSeconds": timeline}, indent=2)+"\n")
 
 

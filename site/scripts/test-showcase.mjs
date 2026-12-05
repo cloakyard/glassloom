@@ -51,6 +51,17 @@ async function checkCaptures(page) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
+  const interaction = page.locator("#press-and-drag");
+  await interaction.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  const video = interaction.locator("video");
+  assert(await video.isVisible());
+  assert(await video.evaluate(el => el.controls && !el.autoplay && el.paused));
+  for (const asset of [await video.getAttribute("poster"), await video.locator("source").getAttribute("src"),
+      await interaction.getByText("Watch with Reduce Motion").getAttribute("href")]) {
+    const response = await page.request.head(new URL(asset, origin).href);
+    assert(response.ok(), asset);
+  }
   const atlases = new Set();
   for (const appearance of ["light", "dark"]) {
     const frames = new Set();

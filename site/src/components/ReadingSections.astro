@@ -1,7 +1,10 @@
 ---
 // Group the rendered repository Markdown into the same sections as the policy.
 // The input is trusted, build-time content from the integration guide and roadmap.
-const html = await Astro.slots.render("default");
+const html = (await Astro.slots.render("default"))
+  .replaceAll('href="../src/strength.rs"', 'href="/source/strength.rs.txt"')
+  .replaceAll('href="research.md#press-drag-and-release"', 'href="/#press-and-drag"')
+  .replaceAll('href="research.md#liquid-glass-behavior-coverage"', 'href="/source/research.md.txt"');
 const sections = html.split(/(?=<h2\b)/).map(part => {
   const heading = part.match(/^<h2\b[^>]*\bid="([^"]+)"/);
   if (!heading) return part;

@@ -75,6 +75,30 @@ fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
 
+## Add slider drag feedback
+
+Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `press(event.position.x)` on primary pointer down and `move_to(event.position.x)` during tracking. Update the slider's value from the fixed track each time and notify the view. Call `release()` on pointer up, cancellation or window deactivation. Continue drawing the track, handling keyboard input and exposing the slider's accessible value through its host.
+
+Paint the thumb after the track. `center` is the value’s logical position on that track. Reserve 15 pt on either end for the widest thumb. The host supplies its accessibility preferences. The thumb schedules redraws while its stretch relaxes.
+
+```rust
+thumb.paint(
+    center,
+    gpui::rgb(0xffffff).into(),
+    GlassSurface::new(GlassMaterial::Clear, gpui::px(16.)).opaque(reduce_transparency),
+    reduce_motion,
+    window,
+);
+```
+
+The probe uses this helper in its strength slider. The measured desktop behavior belongs to the horizontal thumb. Buttons and segmented pickers have their own native profiles. [Working host](../src/strength.rs) · [Measured behavior](research.md#press-drag-and-release)
+
+### Replay the interaction study
+
+Run `./scripts/compare-pointer` on a Mac running macOS 26 or newer with the matching Xcode SDK, a graphical session, standard contrast, Reduce Motion off and Reduce Transparency off. The command captures only the fixture windows. It checks button actions, final selection and thumb geometry. To select a Python environment with NumPy and Pillow, set `PYTHON` as in the material comparison below.
+
+Run `./scripts/compare-touch` with XcodeGen, FFmpeg (including ffprobe), the same Python dependencies and the iOS 26.2 simulator runtime installed. It creates a disposable iPhone 17 Pro, runs the SwiftUI gestures with standard and reduced motion, and deletes that simulator when finished. Each command prints the location of the screenshots and measured results. The touch run also retains cropped movies, the XCTest result bundles and sampled timestamps.
+
 ## Give users an appearance setting
 
 Bind an app-owned slider to `GlassSurface::at_strength`. Store the preference once for the app and pass the same value to surfaces that should follow it. This example accepts a percentage from a settings control.
