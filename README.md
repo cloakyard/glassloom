@@ -16,14 +16,14 @@
 
 ## Overview
 
-GPUI Liquid Glass lets a Rust app bend and frost the content already painted in its window. This Cloakyard project starts with a reusable surface with adjustable glass strength and a native macOS reference app. The first integration runs on a pinned GPUI 0.2.2 Metal renderer. Windows and Linux renderer integration is a later phase. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
+GPUI Liquid Glass lets a Rust app bend and frost the content already painted in its window. This Cloakyard project starts with a reusable surface with adjustable glass strength and a native macOS reference app. The macOS preview uses Metal. An experimental Linux port runs the same surface API in Wayland and X11 windows using wgpu. Windows currently uses the opaque treatment. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
 
 ## Features
 
 - Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular, Frosted or any strength in between. Reduced transparency can select an opaque treatment.
 - Switch between custom Metal, native SwiftUI and native AppKit in the same window. Move the backdrop to inspect live refraction while the label stays sharp.
 - Rerun the image and geometry checks for each material change. On the original chart the mean interior RGB error against SwiftUI was **5.18/255 for Clear and 6.10/255 for Regular**. The outer rim has its own score. [Native evidence](evidence/macos)
-- Run the portable WGSL on Linux software Vulkan. The 21-position sweep passes against the recorded GPUI Metal output. An ordered GPU scene also checks a moving backdrop, clipping and a later foreground at two scales. [Linux adapter results](evidence/linux/wgsl-results.txt)
+- Render live glass on Linux. The window tests compare Wayland and X11 pixels at 1× and 2× against each other and against SwiftUI fixtures. The measured adapter is Mesa software Vulkan. [Linux window comparisons](evidence/linux/windows/native-comparison.png) · [Measurements](evidence/linux/windows/results.json)
 - Drag through 21 real GPUI captures in the Astro showcase. Compare Clear and Regular against the corresponding SwiftUI styles and Frosted against our thick-material SwiftUI composition. [Showcase source](site)
 
 ## Privacy
@@ -37,6 +37,13 @@ From the repository root on macOS with Rust and Xcode installed, run the example
 ```sh
 ./scripts/prepare
 cargo run --locked -p gpui-liquidglass --example surface
+```
+
+On a Linux desktop with the system libraries listed in the integration guide, run the window lab.
+
+```sh
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example linux_glass
 ```
 
 For an existing Rust app, the guide covers the local Cargo dependency, paint order, fallback and a complete integration example. [Integration guide](docs/integration.md) · [Example application](crates/gpui-liquidglass/examples/surface.rs)
@@ -60,6 +67,7 @@ The showcase uses the Cloakyard mark, Air color and typography tokens, light and
 
 | Path | Contents |
 | --- | --- |
+| [ports/linux](ports/linux) | Linux wgpu integration, interactive fixture and compositor capture tools |
 | [crates/gpui-liquidglass](crates/gpui-liquidglass) | Rust surface API and consuming example |
 | [src](src) and [reference](reference) | GPUI fixture, SwiftUI and AppKit implementations |
 | [patches](patches) and [shaders](shaders) | Pinned GPUI Metal changes and portable WGSL |

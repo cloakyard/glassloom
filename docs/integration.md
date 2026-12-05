@@ -1,4 +1,4 @@
-## Prepare the renderer
+## Prepare the macOS Metal preview
 
 Use an up-to-date stable Rust toolchain with Cargo. The verified macOS build used Rust 1.100.1 and Xcode 27.2. Use the default GPUI Metal backend to see refraction. Building the SwiftUI comparison also requires an Xcode SDK for macOS 26 or newer and a Mac running macOS 26 or newer to capture it.
 
@@ -21,6 +21,29 @@ gpui-liquidglass = { path = "../gpui-liquidglass/crates/gpui-liquidglass" }
 ```
 
 Import GPUI through `gpui_liquidglass::gpui`. An existing application that imports GPUI directly must point its direct dependency to the same `../gpui-liquidglass/.deps/gpui` path. For transitive crates that depend on GPUI 0.2.2 from crates.io, add `[patch.crates-io]` with `gpui = { path = "../gpui-liquidglass/.deps/gpui" }` at the consuming workspace root. Git dependencies on another GPUI revision need to be aligned separately. Check `cargo tree -d` for duplicate GPUI sources if element types fail to match. Distribution is currently by local checkout.
+
+## Use the Linux wgpu port
+
+The Linux preview compiles the same Rust surface against the GPUI and wgpu crates from Zed revision `36c5ebed81ffafb8593696b29364ec3daaf1ade5`. Its separate manifest keeps each app on one compatible GPUI version. The root Metal manifest still selects the opaque fallback when built on Linux.
+
+On a Linux desktop, install Rust 1.100.1 or a compatible newer stable toolchain, Python 3, curl, patch, a C/C++ toolchain and the development libraries in `ports/linux/Dockerfile`. These include X11/XCB, Wayland, xkbcommon, Fontconfig, ALSA and Vulkan. Run these commands from the repository root in an X11 or Wayland session with a Vulkan driver.
+
+```sh
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example linux_glass
+```
+
+Press **1**, **3** and **5** for Clear, Regular and Frosted. The arrow keys adjust strength in 1% increments. Press **S** to move the chart, **T** to show tonal steps, **C** to clip the lens and **O** to add an overlapping lens.
+
+For a consuming Linux app beside this checkout, use these dependencies. Import the UI types from `gpui_liquidglass::gpui` and initialize the application with `Application::with_platform(gpui_linux::current_platform(false))`. The window lab in `ports/linux/examples/linux_glass.rs` shows the full startup and paint order.
+
+```toml
+[dependencies]
+gpui-liquidglass = { path = "../gpui-liquidglass/ports/linux" }
+gpui_linux = { path = "../gpui-liquidglass/.deps/zed-linux/crates/gpui_linux" }
+```
+
+To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux`. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
 
 ## Put glass behind content
 
@@ -90,6 +113,6 @@ PYTHON=target/glass-python/bin/python ./scripts/compare-native
 target/glass-python/bin/python scripts/check_wgsl.py
 ```
 
-Keep the fixture window visible during capture. If the verifier reports identical Backdrop and GPUI frames, run the comparison again when the window can redraw. Out-of-configuration captures report informational scores.
+Use `GPUI_GLASS_REFERENCE_APPEARANCE=light ./scripts/compare-native` for the Aqua baseline, or set the value to `dark` to measure Dark Aqua. This override applies to the capture window. Leaving it unset follows the desktop appearance. Keep the fixture window visible during capture. If the verifier reports identical Backdrop and GPUI frames, run the comparison again when the window can redraw. Out-of-configuration captures report informational scores.
 
 Review the unchanged foreground, the bent line, material error and the separate rim error for Clear and Regular. The numeric regression limits apply to the documented key-window Aqua configuration. The suite also checks 21 keyboard-selected strength positions and two Frosted comparisons. The offscreen test uses the recorded configuration. To test a backend port, capture the same scene from a real GPUI window on the target OS.

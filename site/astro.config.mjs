@@ -6,6 +6,6 @@ export default defineConfig({
   output: "static",
   devToolbar: { enabled: false },
   vite: {
-    server: { fs: { allow: [local("."), local("../docs"), local("../evidence/macos")] } },
+    server: { fs: { allow: [local("."), local("../docs"), local("../evidence/macos"), local("../evidence/linux/windows")] } },
   },
 });

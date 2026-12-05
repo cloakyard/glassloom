@@ -16,7 +16,8 @@ Place the material after the backdrop primitives and before its foreground child
 1. Pair it with the equivalent SwiftUI fixture. Keep frame, shape, label, backdrop, scale, key state, appearance and accessibility settings aligned. Use distinct chart positions and the held-out tonal steps.
 2. Run `./scripts/compare-native` in a graphical macOS session. Inspect the original captures, the interior and rim metrics, and the foreground and displacement checks. Use `PYTHON` to select the environment documented in the integration guide. Keep existing evidence when adding a distinct OS or setting.
 3. Keep the portable WGSL and Metal formulas aligned. Run `python3 scripts/check_wgsl.py` with the measurement dependencies. For timing changes, run `python3 scripts/measure.py <path-to-probe>`. Record adapter, backend and measurement conditions.
-4. For a new backend, exercise a real GPUI window on the target OS. Test ordering, clipping, resize and recovery. Distinguish offscreen shader results, opaque fallback and integrated glass in the roadmap.
+4. For Linux window work, run `./scripts/prepare-linux` and build `ports/linux/Cargo.toml`. Use `./scripts/compare-linux` to exercise X11 and Wayland at 1× and 2×. Read the adapter log and compare active-window material and rim scores for the three labeled SwiftUI fixtures. To compare fresh Aqua captures, run the native probe with `GPUI_GLASS_REFERENCE_APPEARANCE=light`, then pass its output directory to `ports/linux/verify.py --native` alongside the Linux captures.
+5. For a new backend, exercise a real GPUI window on the target OS. Test ordering, clipping, resize and recovery. Distinguish offscreen shader results, opaque fallback and integrated glass in the roadmap.
 
 ## Update the showcase
 

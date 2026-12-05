@@ -107,12 +107,36 @@ docker run --rm --network none \
 
 The portable test also draws a moving color stripe into a GPU render target, ends that pass, copies a snapshot and builds four mip levels on the GPU. The glass pass loads the existing target and clips through the lens. A later opaque rectangle crosses its center. The test checks the unchanged pixels outside the clip, exact foreground color, and the visible lens against an independent upload of the expected backdrop. Five strengths ran at each of 1× and 1.5×. Worst mean error was 0.03/255 on M2 Max Metal and 0.06/255 on Linux software Vulkan. Integration with the GPUI window renderer, shared group capture and device recovery remain open. [Ordering fixture](../scripts/ordered_scene.py) · [Linux results](../evidence/linux/wgsl-results.txt)
 
+### Live Linux GPUI windows
+
+The pinned Zed workspace now accepts an ordered backdrop primitive. A frame with glass renders into a reusable color texture. At each lens the renderer finishes all earlier paints, copies the color texture to a snapshot, generates its mip levels on the GPU and draws through the current content mask. Later elements then draw into the same color target. Restricting the opaque-quad depth prepass to each interval keeps a later opaque sibling out of the sampled backdrop. A frame without glass draws directly to the presentation view.
+
+The test uses the Rust chart shared with the macOS probe. Each compositor runs one interactive window through a moving chart, a held-out tonal pattern, strength changes, a half-clipped lens, a solid foreground stripe, two overlapping lenses and a round-trip resize. It also draws the same 20 pt foreground label and the depth annotation beneath the glass for comparisons with SwiftUI. The foreground uses Nimbus Sans on Linux and the system font on macOS.
+
+At 1× and 2×, the X11 and Wayland captures matched over the entire client area for each of the 18 states. Clear depends on activation. During bring-up, removing the only virtual keyboard between keypresses made Clear appear more diffuse on Wayland. Keeping the seat's keyboard attached reproduced the active SwiftUI capture conditions and resolved the discrepancy without changing the material.
+
+The comparison aligns the capsule centers, excludes the central text region from the material score and reports the outer two logical pixels separately. At 1× it downsamples the recorded 2× SwiftUI fixture. Frosted uses the project's SwiftUI thick-material composition over Regular. The headless display servers presented real windows through Mesa llvmpipe on Linux ARM64. Hardware frame time, compositor effects outside the app window and device-loss recovery remain open. [Specimen sheet](../evidence/linux/windows/native-comparison.png) · [Per-frame hashes and measurements](../evidence/linux/windows/results.json)
+
+On the labeled tonal steps at matched 2× scale, the live Linux windows scored as follows. Values are mean absolute error per RGB channel from 0 to 255.
+
+| Appearance | Material | Outer 2 pt rim |
+| --- | ---: | ---: |
+| Clear | 5.63 | 31.16 |
+| Regular | 4.44 | 16.86 |
+| Frosted composition | 3.00 | 11.42 |
+
+The Clear rim is the largest optical discrepancy on this fixture. On the two contour chart positions, Regular's material error rises to 10.46 and 9.58. The native control uses platform typography. Additional controls need independent comparisons.
+
+### Dark Aqua reference
+
+A separate capture on the same Mac with its window in Dark Aqua found held-out material errors of 4.65 for Clear, 66.99 for Regular and 133.03 for Frosted. The GPUI material still applies the light transfer function when SwiftUI darkens the regular and thick materials. Appearance-aware calibration is open. The capture override in the probe can reproduce each appearance without changing the system preference. [Recorded Frosted pair and conditions](../evidence/macos/dark)
+
 ## Framework plan and decision gates
 
 1. **Introduce one ordered backdrop operation in current GPUI.** Give it a source region, a clip, device scale and a group identity. Split painting into regions of paint order, including the opaque-quad prepass. A later opaque widget must never appear in an earlier capture. Capture the padded union of a group's lenses once, reuse its textures across frames, and handle partial clipping, scroll, overlap, resize and device loss. Keep native desktop wallpaper sampling optional.
-2. **Bring up Linux, then Windows with the same fixture.** Start with Linux's WGSL path so the first port can use the tested optical kernel. Add the D3D11 pixel shader and input bindings. Capture the stripe positions against the native SwiftUI baseline at 1×, 1.5× and 2×. Require correct ordering, sharp foreground text and clean recovery after a resize before building the widget library.
+2. **Qualify Linux hardware and bring up Windows with the same fixture.** Run the existing Linux window lab on hardware Vulkan. Add the D3D11 pixel shader and input bindings. Capture the stripe positions against the native SwiftUI baseline at 1×, 1.5× and 2×. Require correct ordering, sharp foreground text and clean recovery after a resize before building the widget library.
 3. **Define the public Rust controls around a shared material.** Start with a button and a toolbar group, then a draggable switch, slider and segmented selection. Give each control keyboard focus, an accessible role/value/action, a cancellation path and a disabled state. Use an opaque high-contrast treatment for reduced transparency and a stationary transition for reduced motion. On current GPUI, build on the existing AccessKit integration. [GPUI element accessibility](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/elements/div.rs)
 4. **Keep SwiftUI as the visual reference for every component change.** Add matched size and radius fixtures, light and dark appearances, active and inactive windows, text, photos and scrolling high-contrast edges. Capture press, drag, release, merge and separation at matched timestamps. Check the rim, center frost, tint, shadow and foreground separately. Record the OS build, scale, appearance and accessibility settings with each baseline. Re-capture when macOS changes.
 5. **Decide on framework release after integrated measurements.** Profile one, eight and 24 visible controls with shared and independent groups on integrated GPUs. Measure warm GPU time, full-frame p95, missed refresh deadlines and idle redraws at 1080p and 4K. A proposed initial target is 60 Hz within 16.7 ms end to end, and 120 Hz within 8.3 ms on hardware that supports it. These are acceptance targets. The present benchmark covers one capsule on one Mac.
 
-The repository now includes an experimental `GlassSurface` backed by the tested renderer. The next investment is an ordered group operation and a second working backend. The [implementation roadmap](roadmap.md) tracks the gates for adding groups and semantic controls.
+The repository now includes an experimental `GlassSurface` backed by the tested renderer. The next Linux gates are hardware Vulkan characterization, recovery and shared capture for groups. Windows D3D11 is the next renderer port. The [implementation roadmap](roadmap.md) tracks the gates for adding groups and semantic controls.

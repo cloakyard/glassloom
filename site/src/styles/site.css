@@ -111,3 +111,7 @@ footer strong { color: var(--air-ink); }
   footer nav { gap: 0 18px; }
   .reading th, .reading td { font-size: .85rem; padding-right: 8px; }
 }
+
+.linux-specimens { margin: 24px 0 0; }
+.linux-specimens img { display: block; width: min(100%, 898px); height: auto; }
+.linux-specimens figcaption { margin-top: 8px; font-size: .9rem; }

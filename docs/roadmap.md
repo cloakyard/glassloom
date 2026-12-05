@@ -1,12 +1,12 @@
 ## Where the project stands
 
-Applications can use one experimental surface today on the patched GPUI 0.2.2 macOS Metal renderer. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
+Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
 
 | Phase | Work | Evidence required to advance |
 | --- | --- | --- |
 | 0 · Feasibility — complete for the baseline | Render one live surface, isolate refraction, compare both materials with SwiftUI and AppKit. | Eighteen matched macOS captures, six material comparisons against SwiftUI, two line-position tests and timings for one capsule. |
 | 1 · Developer preview — available | Share the calibrated Rust surface, a consuming example, integration instructions, contributor skill and an Astro showcase of the genuine captures. | Clean checkout builds, example consumes the same GPUI, and the extracted API reproduces the native comparison scores. |
-| 2 · Renderer portability — next | Port ordered backdrop sampling to a pinned modern GPUI revision. Capture the padded union for a group once. Add Metal, Linux wgpu, then D3D11. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
+| 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Next, exercise hardware Vulkan and surface recovery, share snapshots for groups, and integrate Windows D3D11. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
 | 3 · Controls and system behavior — planned | Implement a semantic button and toolbar group first. Follow with switch, slider, segmented selection, menus and sheets. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
 | 4 · Public release — planned | Stabilize the API and dependency distribution. Publish the supported configurations with reproducible visual and performance results. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
 
@@ -24,6 +24,6 @@ For every optical or control change, pair the GPUI sample with a native SwiftUI 
 
 | Platform | Verified | Next measurement |
 | --- | --- | --- |
-| macOS | M2 Max, Metal, GPUI 0.2.2. Static Clear and Regular, a 21-position strength sweep and a composed Frosted reference in a key Aqua window at 2×. | Repeat the control matrix on another GPU, appearance and OS build. Test shared capture and overlapping controls. |
-| Linux | All 21 WGSL strengths pass against recorded GPUI Metal pixels on Linux ARM64 through Mesa software Vulkan. A separately GPU-drawn moving scene passes clip and foreground ordering checks at 1× and 1.5×. The crate selects an opaque fallback in Linux windows. | Integrate wgpu on modern GPUI and capture a real Linux Vulkan window under Wayland and X11. |
+| macOS | M2 Max, Metal, GPUI 0.2.2. Static Clear and Regular, a 21-position strength sweep and a composed Frosted reference in a key Aqua window at 2×. | Calibrate Regular and Frosted against the recorded Dark Aqua mismatch and repeat on another GPU and OS build. Test shared capture and overlapping controls. |
+| Linux | Wayland and X11 GPUI windows rendered 18 states each at 1× and 2× on Mesa llvmpipe Vulkan. Paint order, clipping, overlapping lenses, backdrop motion, fine strength adjustment and resize were checked. | Measure on hardware Vulkan, including fractional desktop scaling, suspend/resume or device loss, scroll and grouped-surface cost. |
 | Windows | The shader translated to shader-model-5 HLSL in the study. The crate selects an opaque fallback for Windows. | Build for the GPUI D3D11 shader target and inspect a running Windows app on hardware. |
