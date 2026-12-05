@@ -9,6 +9,7 @@ use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 unsafe extern "C" {
     fn probe_has_appkit_glass() -> bool;
+    fn probe_strength_pointer(view: *mut c_void, phase: u8, x: f64, y: f64);
     fn probe_native_glass(
         view: *mut c_void,
         kind: i32,
@@ -54,6 +55,17 @@ pub fn place_native(window: &Window, bounds: Bounds<Pixels>, mode: super::Mode, 
             scalar(bounds.origin.y),
             scalar(bounds.size.width),
             scalar(bounds.size.height),
+        )
+    }
+}
+
+pub fn strength_pointer(window: &Window, phase: u8, point: gpui::Point<Pixels>) {
+    unsafe {
+        probe_strength_pointer(
+            host(window),
+            phase,
+            f32::from(point.x).into(),
+            f32::from(point.y).into(),
         )
     }
 }

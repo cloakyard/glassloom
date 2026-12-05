@@ -438,6 +438,7 @@ fn main() {
                     }
                     println!("Captured {}", path.display());
                 }
+                strength::check_drag_for_capture(handle, cx).await;
                 cx.update(|cx| cx.quit()).unwrap();
             })
             .detach();

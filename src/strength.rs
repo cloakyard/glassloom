@@ -247,3 +247,56 @@ pub fn adjust_for_capture(handle: gpui::WindowHandle<Probe>, cx: &mut gpui::Asyn
         "keyboard strength"
     );
 }
+
+#[cfg(target_os = "macos")]
+pub async fn check_drag_for_capture(handle: gpui::WindowHandle<Probe>, cx: &mut gpui::AsyncApp) {
+    // Check an in-between value while the mouse is still held, then release.
+    for (phase, percent) in [(0, 100), (1, 37), (2, 37)] {
+        handle
+            .update(cx, |view, window, _| {
+                let bounds = view.strength_bounds.expect("strength track geometry");
+                let x = bounds.left()
+                    + px(7.)
+                    + (bounds.size.width - px(14.)) * (f32::from(percent) / 100.);
+                crate::mac::strength_pointer(window, phase, point(x, bounds.center().y));
+            })
+            .unwrap();
+        let expected = (percent, phase != 2);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        loop {
+            let actual = handle
+                .read_with(cx, |v, _| (v.percent, v.dragging_strength))
+                .unwrap();
+            if actual == expected {
+                break;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "pointer phase {phase}: expected {expected:?}, observed {actual:?}"
+            );
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(20))
+                .await;
+        }
+    }
+    println!("Pointer drag updated glass to 37% before release");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn preference_round_trip_and_invalid_input() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("probe").join("strength");
+        assert_eq!(load(&path), None);
+        save(&path, 37).unwrap();
+        assert_eq!(load(&path), Some(37));
+        save(&path, 100).unwrap();
+        assert_eq!(load(&path), Some(100));
+        for invalid in ["", "-10", "101", "nan"] {
+            std::fs::write(&path, invalid).unwrap();
+            assert_eq!(load(&path), None);
+        }
+    }
+}

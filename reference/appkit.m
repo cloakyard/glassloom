@@ -45,6 +45,19 @@ void probe_native_glass(void *view, int kind, uint8_t strength, double x, double
     }
 }
 
+// Exercise pointer handling in this probe's own event queue during capture checks.
+void probe_strength_pointer(void *view, uint8_t phase, double x, double y) {
+    NSView *host = (__bridge NSView *)view;
+    NSWindow *window = host.window;
+    NSEventType types[] = {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseDragged, NSEventTypeLeftMouseUp};
+    if (phase >= 3) return;
+    NSPoint point = NSMakePoint(x, NSHeight(window.contentView.bounds) - y);
+    NSEvent *event = [NSEvent mouseEventWithType:types[phase] location:point modifierFlags:0
+        timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:window.windowNumber
+        context:nil eventNumber:0 clickCount:1 pressure:phase == 2 ? 0 : 1];
+    [NSApp postEvent:event atStart:NO];
+}
+
 // Capture this process's own window by ID. This also captures AppKit's compositor pass.
 typedef void (*CaptureFinished)(void *, bool);
 void probe_capture(void *view, const char *path, void *context, CaptureFinished finished) {
