@@ -1,0 +1,164 @@
+{
+  "appkit-shifted.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "appkit.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "backdrop-shifted.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "backdrop.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "flat.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "glass.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "gpui-regular-shifted.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "gpui-regular.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "shifted.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "steps-backdrop.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "steps-gpui-clear.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "steps-gpui-regular.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "steps-swiftui-clear.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "steps-swiftui-regular.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "swiftui-clear-shifted.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "swiftui-clear.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "swiftui-regular-shifted.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "swiftui-regular.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  }
+}

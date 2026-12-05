@@ -1,0 +1,299 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -105,6 +105,9 @@
+     path_sprites_pipeline_state: metal::RenderPipelineState,
+     shadows_pipeline_state: metal::RenderPipelineState,
+     quads_pipeline_state: metal::RenderPipelineState,
++    report_gpu_time: bool,
++    glass_pipeline: metal::RenderPipelineState,
++    glass_backdrop: Option<metal::Texture>,
+     underlines_pipeline_state: metal::RenderPipelineState,
+     monochrome_sprites_pipeline_state: metal::RenderPipelineState,
+     polychrome_sprites_pipeline_state: metal::RenderPipelineState,
+@@ -143,6 +146,8 @@
+         layer.set_device(&device);
+         layer.set_pixel_format(MTLPixelFormat::BGRA8Unorm);
+         layer.set_opaque(false);
++        // The feasibility probe blits its own drawable at a glass paint boundary.
++        layer.set_framebuffer_only(false);
+         layer.set_maximum_drawable_count(3);
+         unsafe {
+             let _: () = msg_send![&*layer, setAllowsNextDrawableTimeout: NO];
+@@ -216,6 +221,14 @@
+             "quad_fragment",
+             MTLPixelFormat::BGRA8Unorm,
+         );
++        let glass_pipeline = build_pipeline_state(
++            &device,
++            &library,
++            "glass",
++            "quad_vertex",
++            "glass_fragment",
++            MTLPixelFormat::BGRA8Unorm,
++        );
+         let underlines_pipeline_state = build_pipeline_state(
+             &device,
+             &library,
+@@ -263,6 +276,9 @@
+             path_sprites_pipeline_state,
+             shadows_pipeline_state,
+             quads_pipeline_state,
++            report_gpu_time: std::env::var_os("GPUI_GLASS_GPU_TIMING").is_some(),
++            glass_pipeline,
++            glass_backdrop: None,
+             underlines_pipeline_state,
+             monochrome_sprites_pipeline_state,
+             polychrome_sprites_pipeline_state,
+@@ -377,7 +393,14 @@
+                 Ok(command_buffer) => {
+                     let instance_buffer_pool = self.instance_buffer_pool.clone();
+                     let instance_buffer = Cell::new(Some(instance_buffer));
+-                    let block = ConcreteBlock::new(move |_| {
++                    let report = self.report_gpu_time;
++                    let block = ConcreteBlock::new(move |buffer: &metal::CommandBufferRef| {
++                        if report {
++                            // Both properties are defined after the GPU completes the command buffer.
++                            let start: f64 = unsafe { msg_send![buffer, GPUStartTime] };
++                            let end: f64 = unsafe { msg_send![buffer, GPUEndTime] };
++                            eprintln!("gpu_ms {:.6}", (end - start) * 1000.0);
++                        }
+                         if let Some(instance_buffer) = instance_buffer.take() {
+                             instance_buffer_pool.lock().release(instance_buffer);
+                         }
+@@ -447,13 +470,41 @@
+                     viewport_size,
+                     command_encoder,
+                 ),
+-                PrimitiveBatch::Quads(quads) => self.draw_quads(
+-                    quads,
+-                    instance_buffer,
+-                    &mut instance_offset,
+-                    viewport_size,
+-                    command_encoder,
+-                ),
++                PrimitiveBatch::Quads(mut quads) => {
++                    let mut ok = true;
++                    while !quads.is_empty() && ok {
++                        let count = if quads[0].glass_scale > 0. {
++                            command_encoder.end_encoding();
++                            let source = drawable.texture();
++                            let backdrop = self.snapshot_backdrop(source, command_buffer);
++                            command_encoder = new_command_encoder(
++                                command_buffer,
++                                drawable,
++                                viewport_size,
++                                |attachment| {
++                                    attachment.set_load_action(metal::MTLLoadAction::Load);
++                                },
++                            );
++                            command_encoder.set_fragment_texture(0, Some(backdrop));
++                            1
++                        } else {
++                            quads
++                                .iter()
++                                .position(|q| q.glass_scale > 0.)
++                                .unwrap_or(quads.len())
++                        };
++                        let (run, remaining) = quads.split_at(count);
++                        ok = self.draw_quads(
++                            run,
++                            instance_buffer,
++                            &mut instance_offset,
++                            viewport_size,
++                            command_encoder,
++                        );
++                        quads = remaining;
++                    }
++                    ok
++                }
+                 PrimitiveBatch::Paths(paths) => {
+                     command_encoder.end_encoding();
+ 
+@@ -696,6 +747,46 @@
+         true
+     }
+ 
++    fn snapshot_backdrop(
++        &mut self,
++        source: &metal::TextureRef,
++        commands: &metal::CommandBufferRef,
++    ) -> &metal::TextureRef {
++        let (width, height) = (source.width(), source.height());
++        if self
++            .glass_backdrop
++            .as_ref()
++            .is_none_or(|t| t.width() != width || t.height() != height)
++        {
++            let descriptor = metal::TextureDescriptor::new();
++            descriptor.set_width(width);
++            descriptor.set_height(height);
++            descriptor.set_pixel_format(source.pixel_format());
++            // Up to the 1/16-resolution level, clamped for very small drawables.
++            descriptor.set_mipmap_level_count(u64::from(width.max(height).ilog2().min(4)) + 1);
++            descriptor.set_storage_mode(metal::MTLStorageMode::Private);
++            descriptor.set_usage(metal::MTLTextureUsage::ShaderRead);
++            self.glass_backdrop = Some(self.device.new_texture(&descriptor));
++        }
++        let backdrop = self.glass_backdrop.as_ref().unwrap();
++        let blit = commands.new_blit_command_encoder();
++        let origin = metal::MTLOrigin::default();
++        blit.copy_from_texture(
++            source,
++            0,
++            0,
++            origin,
++            metal::MTLSize::new(width, height, 1),
++            backdrop,
++            0,
++            0,
++            origin,
++        );
++        blit.generate_mipmaps(backdrop);
++        blit.end_encoding();
++        backdrop
++    }
++
+     fn draw_quads(
+         &self,
+         quads: &[Quad],
+@@ -709,7 +800,11 @@
+         }
+         align_offset(instance_offset);
+ 
+-        command_encoder.set_render_pipeline_state(&self.quads_pipeline_state);
++        command_encoder.set_render_pipeline_state(if quads[0].glass_scale > 0. {
++            &self.glass_pipeline
++        } else {
++            &self.quads_pipeline_state
++        });
+         command_encoder.set_vertex_buffer(
+             QuadInputIndex::Vertices as u64,
+             Some(&self.unit_vertices),
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1237,3 +1237,57 @@
+ 
+   return color;
+ }
++
++// In-window material probe. The texture is the GPUI scene up to this quad.
++fragment float4 glass_fragment(QuadFragmentInput input [[stage_in]],
++                               constant Quad *quads [[buffer(QuadInputIndex_Quads)]],
++                               texture2d<float> backdrop [[texture(0)]]) {
++  constexpr sampler linear(coord::normalized, address::clamp_to_edge, filter::linear, mip_filter::linear);
++  Quad q = quads[input.quad_id];
++  float2 halfSize = float2(q.bounds.size.width, q.bounds.size.height) * 0.5;
++  float2 local = input.position.xy - float2(q.bounds.origin.x, q.bounds.origin.y) - halfSize;
++  float radius = min(q.corner_radii.top_left, min(halfSize.x, halfSize.y));
++  float2 corner = abs(local) - halfSize + radius;
++  float distance = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - radius;
++  float coverage = saturate(0.5 - distance);
++  if (coverage == 0.0) discard_fragment();
++
++  float2 normal = max(corner, 0.0);
++  normal = dot(normal, normal) > 1e-6 ? normalize(normal)
++           : (corner.x > corner.y ? float2(1, 0) : float2(0, 1));
++  normal *= sign(local);
++  // Fitted to the displacement of a diagonal transect across the native capsule.
++  float depth = saturate(-distance / max(0.55 * radius, q.glass_scale));
++  float reach = 1.0 - sqrt(depth * (2.0 - depth));
++  float2 sampleAt = input.position.xy - normal * (q.glass_bend * reach);
++
++  // Integrate an area at each tap to suppress aliasing on fine contour lines.
++  float2 textureSize = float2(backdrop.get_width(), backdrop.get_height());
++  float lod = log2(max(q.glass_frost, 1.0));
++  float3 color = 0.0;
++  for (int y = -1; y <= 1; y++) {
++    for (int x = -1; x <= 1; x++) {
++      float w = (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0) / 16.0;
++      float2 uv = (sampleAt + float2(x, y) * q.glass_frost) / textureSize;
++      color += w * backdrop.sample(linear, uv, level(lod)).rgb;
++    }
++  }
++  // Both long horizontal edges catch a bright line on the native capsule.
++  float line = saturate(2.8 * (1.12 + distance / q.glass_scale));
++  float glow = 0.66 * exp(min(distance, 0.0) / (2.0 * q.glass_scale));
++  float facing = pow(abs(normal.y), 2.4);
++  float strength = q.glass_regular != 0 ? 0.58 - 0.06 * normal.y : 1.0;
++  // Regular glass retains a refracted detail layer over a lower-contrast,
++  // wider frost. Fit both styles against the native SwiftUI specimen.
++  constexpr float3 luma(0.2126, 0.7152, 0.0722);
++  if (q.glass_regular != 0) {
++    float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(0.5)).rgb;
++    color = saturate(0.41 * detail + 0.62 * color
++                     - 0.14 * dot(detail, luma) - 0.29 * dot(color, luma) + 0.421);
++  } else {
++    color = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
++  }
++  color *= 1.0 - 0.06 * (1.0 - facing) * line;
++  return float4(mix(color, float3(1.0), strength * facing * max(line, glow)),
++                coverage * q.background.solid.a);
++}
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -451,6 +451,15 @@
+ #[derive(Default, Debug, Clone)]
+ #[repr(C)]
+ pub(crate) struct Quad {
++    // Glass parameters are part of the CPU/Metal instance layout only.
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_scale: f32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_frost: f32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_bend: f32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_regular: u32,
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+     pub bounds: Bounds<ScaledPixels>,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2843,6 +2843,14 @@
+         let content_mask = self.content_mask();
+         let opacity = self.element_opacity();
+         self.next_frame.scene.insert_primitive(Quad {
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_scale: 0.,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_frost: 0.,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_bend: 0.,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_regular: 0,
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+             content_mask: content_mask.scale(scale_factor),
+@@ -2851,6 +2859,32 @@
+             corner_radii: quad.corner_radii.scale(scale_factor),
+             border_widths: quad.border_widths.scale(scale_factor),
+             border_style: quad.border_style,
++        });
++    }
++
++    /// Samples the opaque in-window scene behind a rounded rectangle.
++    /// Frost is the sample spacing and bend is the maximum rim displacement, in points.
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub fn paint_glass(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        regular: bool,
++    ) {
++        self.invalidator.debug_assert_paint();
++        let scale = self.scale_factor();
++        self.next_frame.scene.insert_primitive(Quad {
++            bounds: bounds.scale(scale),
++            content_mask: self.content_mask().scale(scale),
++            corner_radii: Corners::all(radius.scale(scale)),
++            background: crate::white().opacity(self.element_opacity()).into(),
++            glass_scale: scale,
++            glass_frost: f32::from(frost.max(Pixels::ZERO)) * scale,
++            glass_bend: f32::from(bend.max(Pixels::ZERO)) * scale,
++            glass_regular: u32::from(regular),
++            ..Default::default()
+         });
+     }
+ 

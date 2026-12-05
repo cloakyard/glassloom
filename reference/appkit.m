@@ -1,0 +1,97 @@
+#import <AppKit/AppKit.h>
+#import <ScreenCaptureKit/ScreenCaptureKit.h>
+
+// Only one window and one specimen are used by the probe.
+extern void *probe_make_swiftui(bool regular);
+static NSView *specimen;
+static int specimenKind;
+static bool specimenRegular;
+
+bool probe_has_appkit_glass(void) {
+    if (@available(macOS 26.0, *)) return true;
+    return false;
+}
+
+void probe_native_glass(void *view, int kind, bool regular, double x, double y, double w, double h) {
+    if (@available(macOS 26.0, *)) {
+        NSView *host = (__bridge NSView *)view;
+        if (kind != specimenKind || regular != specimenRegular) {
+            [specimen removeFromSuperview];
+            specimen = nil;
+            specimenKind = kind;
+            specimenRegular = regular;
+        }
+        if (kind == 0) return;
+        if (!specimen && kind == 1) {
+            NSGlassEffectView *glass = [NSGlassEffectView new];
+            glass.style = regular ? NSGlassEffectViewStyleRegular : NSGlassEffectViewStyleClear;
+            NSView *content = [NSView new];
+            NSTextField *label = [NSTextField labelWithString:@"Soundings"];
+            label.font = [NSFont systemFontOfSize:20 weight:NSFontWeightSemibold];
+            label.translatesAutoresizingMaskIntoConstraints = NO;
+            [content addSubview:label];
+            [NSLayoutConstraint activateConstraints:@[
+                [label.centerXAnchor constraintEqualToAnchor:content.centerXAnchor],
+                [label.centerYAnchor constraintEqualToAnchor:content.centerYAnchor],
+            ]];
+            glass.contentView = content;
+            glass.cornerRadius = h / 2;
+            specimen = glass;
+        } else if (!specimen && kind == 2) {
+            specimen = CFBridgingRelease(probe_make_swiftui(regular));
+        }
+        if (specimen.superview != host) [host addSubview:specimen];
+        specimen.frame = NSMakeRect(x, host.isFlipped ? y : NSHeight(host.bounds) - y - h, w, h);
+    }
+}
+
+// Capture this process's own window by ID. This also captures AppKit's compositor pass.
+typedef void (*CaptureFinished)(void *, bool);
+void probe_capture(void *view, const char *path, void *context, CaptureFinished finished) {
+    NSWindow *window = [(__bridge NSView *)view window];
+    CGWindowID windowID = (CGWindowID)window.windowNumber;
+    CGFloat scale = window.backingScaleFactor;
+    NSString *filename = [NSString stringWithUTF8String:path];
+    NSString *record = [[filename stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"conditions.json"];
+    NSMutableDictionary *records = [NSMutableDictionary dictionary];
+    NSData *existing = [NSData dataWithContentsOfFile:record];
+    if (existing) [records addEntriesFromDictionary:[NSJSONSerialization JSONObjectWithData:existing options:0 error:NULL]];
+    NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
+    records[filename.lastPathComponent] = @{
+        @"os": NSProcessInfo.processInfo.operatingSystemVersionString, @"scale": @(scale),
+        @"appearance": window.effectiveAppearance.name, @"keyWindow": @(window.isKeyWindow),
+        @"reduceTransparency": @(workspace.accessibilityDisplayShouldReduceTransparency),
+        @"increaseContrast": @(workspace.accessibilityDisplayShouldIncreaseContrast),
+        @"reduceMotion": @(workspace.accessibilityDisplayShouldReduceMotion)
+    };
+    NSData *json = [NSJSONSerialization dataWithJSONObject:records options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:NULL];
+    if (![json writeToFile:record atomically:YES]) { finished(context, false); return; }
+    if (@available(macOS 14.4, *)) {
+        [SCShareableContent getCurrentProcessShareableContentWithCompletionHandler:^(SCShareableContent *content, NSError *error) {
+            for (SCWindow *candidate in content.windows) {
+                if (candidate.windowID != windowID) continue;
+                SCContentFilter *filter = [[SCContentFilter alloc] initWithDesktopIndependentWindow:candidate];
+                SCStreamConfiguration *config = [SCStreamConfiguration new];
+                config.width = lround(candidate.frame.size.width * scale);
+                config.height = lround(candidate.frame.size.height * scale);
+                config.showsCursor = NO;
+                config.ignoreShadowsSingleWindow = YES;
+                [SCScreenshotManager captureImageWithFilter:filter configuration:config completionHandler:^(CGImageRef image, NSError *captureError) {
+                    if (!image) {
+                        NSLog(@"Window capture failed: %@", captureError);
+                        finished(context, false);
+                        return;
+                    }
+                    NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithCGImage:image];
+                    NSData *png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+                    finished(context, [png writeToFile:filename atomically:YES]);
+                }];
+                return;
+            }
+            NSLog(@"Could not find the probe window: %@", error);
+            finished(context, false);
+        }];
+    } else {
+        finished(context, false);
+    }
+}

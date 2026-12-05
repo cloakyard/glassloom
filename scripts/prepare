@@ -1,0 +1,22 @@
+#!/bin/sh
+# Materialize the exact published GPUI source in a local build directory.
+set -eu
+cd "$(dirname "$0")/.."
+patchfile="$PWD/patches/gpui-0.2.2-metal-glass.patch"
+destination="$PWD/.deps/gpui"
+if [ -d "$destination" ]; then
+    (cd "$destination" && patch -s -f --dry-run -R -p1 < "$patchfile") || {
+        echo "Existing .deps/gpui differs from the pinned patch. Move it aside to prepare a fresh copy." >&2
+        exit 1
+    }
+    exit 0
+fi
+mkdir -p .deps
+stage=$(mktemp -d "$PWD/.deps/stage.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+curl --fail --location --retry 2 --silent --show-error \
+    https://static.crates.io/crates/gpui/gpui-0.2.2.crate -o "$stage/gpui.crate"
+(cd "$stage" && echo '979b45cfa6ec723b6f42330915a1b3769b930d02b2d505f9697f8ca602bee707  gpui.crate' | shasum -a 256 -c -)
+tar -xzf "$stage/gpui.crate" -C "$stage"
+(cd "$stage/gpui-0.2.2" && patch -s -f -p1 < "$patchfile")
+mv "$stage/gpui-0.2.2" "$destination"

@@ -1,0 +1,47 @@
+fn main() {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rerun-if-changed=reference/appkit.m");
+        cc::Build::new()
+            .file("reference/appkit.m")
+            .flag("-fobjc-arc")
+            .flag("-fblocks")
+            .compile("appkit_probe");
+        println!("cargo:rerun-if-changed=reference/SwiftUIGlass.swift");
+        let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+        let arch = match std::env::var("CARGO_CFG_TARGET_ARCH").unwrap().as_str() {
+            "aarch64" => "arm64",
+            "x86_64" => "x86_64",
+            other => panic!("unsupported macOS architecture {other}"),
+        };
+        let compiler = std::process::Command::new("xcrun")
+            .args(["--find", "swiftc"])
+            .output()
+            .unwrap();
+        assert!(compiler.status.success(), "Xcode Swift compiler required");
+        let compiler = std::path::Path::new(std::str::from_utf8(&compiler.stdout).unwrap().trim());
+        let built = std::process::Command::new("xcrun")
+            .args(["--sdk", "macosx", "swiftc"])
+            .args([
+                "-parse-as-library",
+                "-O",
+                "-target",
+                &format!("{arch}-apple-macosx13.0"),
+                "-emit-library",
+                "-static",
+                "reference/SwiftUIGlass.swift",
+                "-o",
+            ])
+            .arg(out.join("libswiftui_probe.a"))
+            .status()
+            .unwrap();
+        assert!(built.success(), "building the SwiftUI reference");
+        let runtime = compiler.parent().unwrap().join("../lib/swift/macosx");
+        println!("cargo:rustc-link-search=native={}", runtime.display());
+        println!("cargo:rustc-link-search=native=/usr/lib/swift");
+        println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
+        println!("cargo:rustc-link-lib=static=swiftui_probe");
+        for framework in ["AppKit", "SwiftUI", "ScreenCaptureKit"] {
+            println!("cargo:rustc-link-lib=framework={framework}");
+        }
+    }
+}

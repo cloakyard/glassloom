@@ -1,0 +1,16 @@
+#!/bin/sh
+# Usage: scripts/compare-native [already-built-probe]
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -eq 0 ]; then
+    ./scripts/prepare
+    cargo build --locked
+    binary="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+else
+    binary=$1
+fi
+mkdir -p target
+run=$(mktemp -d "$PWD/target/native-comparison.XXXXXX")
+"$binary" --capture "$run"
+"${PYTHON:-python3}" scripts/verify.py "$run" --comparison "$run/comparison.png"
+echo "Comparison and original captures: $run"
