@@ -34,8 +34,8 @@ def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", cl
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [0.45, 8.0, 30.0])
-    parameters = struct.pack("10f2I", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
-                             45*scale, frost*scale, strength, float(dark), 0, 0)
+    parameters = struct.pack("11fI", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
+                             45*scale, frost*scale, strength, float(dark), 0., 0)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},

@@ -1,0 +1,57 @@
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -462,6 +462,8 @@
+     pub glass_strength: f32,
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+     pub glass_dark: u32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_inactive: u32,
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+     pub bounds: Bounds<ScaledPixels>,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2857,6 +2857,8 @@
+             glass_strength: 0.,
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+             glass_dark: 0,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_inactive: 0,
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+             content_mask: content_mask.scale(scale_factor),
+@@ -2902,6 +2904,7 @@
+             glass_frost: f32::from(frost.max(Pixels::ZERO)) * scale,
+             glass_bend: f32::from(bend.max(Pixels::ZERO)) * scale,
+             glass_strength: strength.clamp(0., 1.),
++            glass_inactive: u32::from(!self.is_window_active()),
+             glass_dark: u32::from(matches!(
+                 self.appearance(),
+                 WindowAppearance::Dark | WindowAppearance::VibrantDark
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1272,6 +1272,24 @@
+       color += w * backdrop.sample(linear, uv, level(lod)).rgb;
+     }
+   }
++  if (q.glass_inactive != 0) {
++    constexpr float3 luma(0.2126, 0.7152, 0.0722);
++    float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(log2(max(4.0 * q.glass_scale, 1.0)))).rgb;
++    float w = dot(color, luma), d = dot(detail, luma);
++    float3 clear, regular, frosted;
++    if (q.glass_dark != 0) {
++      clear = 0.935 * color - 0.259 * w + 0.110;
++      regular = 0.074 * detail + 1.013 * color + 0.026 * d - (0.125 + 0.421 * w) * w + 0.090;
++      frosted = 0.078 * detail + 0.712 * color - 0.018 * d - (0.358 + 0.160 * w) * w + 0.146;
++    } else {
++      clear = 0.888 * color - 0.246 * w + 0.292;
++      regular = 0.357 * detail + 0.781 * color - 0.222 * d - (0.358 + 0.046 * w) * w + 0.405;
++      frosted = 0.161 * detail + 0.557 * color - 0.087 * d - (0.388 + 0.022 * w) * w + 0.678;
++    }
++    color = mix(mix(saturate(clear), saturate(regular), saturate(2.0 * q.glass_strength)),
++                saturate(frosted), saturate(2.0 * q.glass_strength - 1.0));
++    return float4(color, coverage * q.background.solid.a);
++  }
+   // Both long horizontal edges catch a bright line on the native capsule.
+   float line = saturate(2.8 * (1.12 + distance / q.glass_scale));
+   float glow = 0.66 * exp(min(distance, 0.0) / (2.0 * q.glass_scale));

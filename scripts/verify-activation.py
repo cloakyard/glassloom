@@ -1,12 +1,13 @@
 """Measure a Metal/SwiftUI key-window round trip produced by --capture-activation."""
 import argparse
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from fixture import center_y
+from fixture import STRENGTHS, center_y
 
 
 def read(directory, scene, specimen, state):
@@ -20,6 +21,13 @@ def score(a, b, mask):
 
 def inspect(directory, theme):
     records = json.loads((directory / "conditions.json").read_text())
+    presets = ["clear", "regular", "frosted"]
+    specimens = ["backdrop", *(f"{engine}-{style}" for engine in ("gpui", "swiftui") for style in presets)]
+    names = {f"{scene}-{specimen}-{state}.png" for scene in ("chart", "steps")
+             for specimen in specimens for state in ("key", "inactive", "restored")}
+    names.update(f"ramp-{specimen}-inactive.png" for specimen in ["backdrop", *("swiftui-" + style for style in presets)])
+    names.update(f"strength-{level:03}-inactive.png" for level in STRENGTHS)
+    assert records.keys() == names, "incomplete or mixed activation capture"
     common = records["chart-backdrop-key.png"]
     expected = "NSAppearanceNameAqua" if theme == "light" else "NSAppearanceNameDarkAqua"
     assert common["appearance"] == expected and common["scale"] == 2
@@ -42,7 +50,7 @@ def inspect(directory, theme):
     rows = []
     for scene in ["chart", "steps"]:
         background = read(directory, scene, "backdrop", "key")
-        for style in ["clear", "regular", "frosted"]:
+        for style in presets:
             states = {}
             for engine in ["gpui", "swiftui"]:
                 frames = {}
@@ -67,8 +75,27 @@ def inspect(directory, theme):
                     "gpui_restore": score(rust["restored"], rust["key"], mask),
                 }
                 assert row[region]["gpui_restore"] < 1 and row[region]["swiftui_restore"] < 1, row
+            if common["os"] == "Version 27.2.1 (Build 26B131)":
+                assert row["material"]["inactive_error"] < 7 and row["rim"]["inactive_error"] < 17, row
+                assert row["material"]["gpui_change"] > 1, row
             rows.append(row)
-    return {"conditions": common, "frames": len(records), "comparisons": rows}, cy
+    previous = None
+    steps = []
+    anchors = {0: "clear", 50: "regular", 100: "frosted"}
+    background = read(directory, "chart", "backdrop", "inactive")
+    for level in STRENGTHS:
+        with Image.open(directory / f"strength-{level:03}-inactive.png") as img:
+            frame = np.asarray(img.convert("RGB"), dtype=np.int16)
+        assert score(frame, background, exterior) < .5, level
+        if level in anchors:
+            anchor = read(directory, "chart", "gpui-" + anchors[level], "inactive")
+            assert score(frame, anchor, masks["material"]) < 1, level
+        if previous is not None:
+            steps.append(score(previous, frame, masks["material"]))
+        previous = frame
+    assert min(steps) > .05 and max(steps) < 15, steps
+    return {"conditions": common, "frames": len(records), "comparisons": rows,
+            "inactive_adjacent_strength_mae": steps}, cy
 
 
 def contact_sheet(directory, cy, destination):
@@ -96,14 +123,25 @@ if __name__ == "__main__":
     parser.add_argument("--save", type=Path, help="write scores and labeled tonal-step comparisons")
     args = parser.parse_args()
     report = {}
+    centers = {}
     for theme in ["light", "dark"]:
         result, cy = inspect(args.directory / theme, theme)
         report[theme] = result
+        centers[theme] = cy
         for row in result["comparisons"]:
             print(f'{theme:5} {row["scene"]:6} {row["style"]:8} inactive MAE: '
                   f'{row["material"]["inactive_error"]:.2f} interior, {row["rim"]["inactive_error"]:.2f} rim')
-        if args.save:
-            args.save.mkdir(exist_ok=True, parents=True)
-            contact_sheet(args.directory / theme, cy, args.save / f"{theme}.png")
     if args.save:
+        for theme, cy in centers.items():
+            source = args.directory / theme
+            target = args.save / theme
+            target.mkdir(exist_ok=True, parents=True)
+            contact_sheet(source, cy, args.save / f"{theme}.png")
+            # Keep the original SwiftUI windows used to grade the separate Linux suite.
+            records = json.loads((source / "conditions.json").read_text())
+            names = ["steps-backdrop-inactive.png", *(f"steps-swiftui-{style}-inactive.png"
+                     for style in ("clear", "regular", "frosted"))]
+            for name in names:
+                shutil.copyfile(source / name, target / name)
+            (target / "conditions.json").write_text(json.dumps({n: records[n] for n in names}, indent=2) + "\n")
         (args.save / "results.json").write_text(json.dumps(report, indent=2) + "\n")

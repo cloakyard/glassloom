@@ -59,7 +59,7 @@ impl GlassSurface {
         self
     }
 
-    /// Toggle edge displacement independently of frosting and color.
+    /// Toggle edge displacement in active windows. Inactive glass uses an unbent backdrop.
     pub fn refraction(mut self, enabled: bool) -> Self {
         self.refracts = enabled;
         self
@@ -72,13 +72,18 @@ impl GlassSurface {
             return;
         }
         let radius = self.radius.clamp(Pixels::ZERO, short_side * 0.5);
-        let clear_frost = if window.is_window_active() { 0.45 } else { 4.5 };
-        let frost = if self.strength <= 0.5 {
-            clear_frost + (8. - clear_frost) * (self.strength * 2.)
+        let active = window.is_window_active();
+        let [clear_frost, regular_frost, frosted_frost] = if active {
+            [0.45, 8., 30.]
         } else {
-            8. + (30. - 8.) * (self.strength * 2. - 1.)
+            [18., 12., 32.]
         };
-        let bend = if self.refracts { 45. } else { 0. };
+        let frost = if self.strength <= 0.5 {
+            clear_frost + (regular_frost - clear_frost) * (self.strength * 2.)
+        } else {
+            regular_frost + (frosted_frost - regular_frost) * (self.strength * 2. - 1.)
+        };
+        let bend = if self.refracts && active { 45. } else { 0. };
         if self.opaque
             || !window.try_paint_glass_strength(bounds, radius, px(frost), px(bend), self.strength)
         {

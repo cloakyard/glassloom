@@ -29,15 +29,19 @@ def image(path):
         return im.convert("RGB")
 
 
-def reference(name, scale, native_dir):
+def reference(name, scale, native_dir, *, key=True):
     # Register the native capsule center without assuming a particular titlebar height.
     bare = "steps-backdrop" if "steps" in name else (
         "backdrop-shifted" if "shifted" in name else "backdrop")
+    if not key:
+        bare = "steps-backdrop-inactive"
     path = native_dir / f"{name}.png"
     if not path.exists() and path.parent.name == "strength":
         path = native_dir / path.name  # compare-native writes the full suite into one directory.
     conditions = json.loads((path.parent / "conditions.json").read_text())[path.name]
-    assert conditions["appearance"] in ("NSAppearanceNameAqua", "NSAppearanceNameDarkAqua") and conditions["keyWindow"], conditions
+    assert conditions["appearance"] in ("NSAppearanceNameAqua", "NSAppearanceNameDarkAqua") and conditions["keyWindow"] == key, conditions
+    if not key:
+        assert conditions["applicationActive"] and not conditions["mainWindow"], conditions
     assert conditions["scale"] == 2 and not (conditions["reduceTransparency"] or conditions["increaseContrast"]), conditions
     native = image(path)
     cy = center_y(np.asarray(image(native_dir / f"{bare}.png")), np.asarray(native))
@@ -47,10 +51,12 @@ def reference(name, scale, native_dir):
         (700 * scale, 300 * scale), Image.Resampling.BOX)
 
 
-def check(directory, scale, native_dir):
+def check(directory, scale, native_dir, activation_dir=None):
     native_appearance = json.loads((native_dir / "conditions.json").read_text())["glass.png"]["appearance"]
     dark = native_appearance == "NSAppearanceNameDarkAqua"
     frames = FRAMES + (["transition-light", "transition-restored"] if dark else [])
+    if activation_dir:
+        frames += [f"{state}-{style}" for style in PRESETS for state in ("inactive", "reactivated")]
     pixels = {name: np.asarray(image(directory / f"{name}.png")) for name in frames}
     if dark:
         assert np.array_equal(pixels["transition-light"], pixels["transition-restored"]), "light restoration"
@@ -96,6 +102,19 @@ def check(directory, scale, native_dir):
         limits = (9, 36) if name == "labeled-clear" else (8, 20) if name == "labeled-frosted" else (12, 24)
         assert inside < limits[0] and edge < limits[1], (directory, name, inside, edge)
         scores[name] = {"material_mae_255": round(inside, 3), "rim_mae_255": round(edge, 3)}
+    if activation_dir:
+        for style in PRESETS:
+            name = f"inactive-{style}"
+            native = f"steps-swiftui-{style}-inactive"
+            record = json.loads((activation_dir / "conditions.json").read_text())[native + ".png"]
+            assert record["appearance"] == native_appearance, record
+            delta = abs(chart[name] - np.asarray(reference(native, scale, activation_dir, key=False)))
+            inside, edge = (float(delta[mask].mean()) for mask in (material, rim))
+            assert inside < 9 and edge < 21, (directory, name, inside, edge)
+            assert np.array_equal(pixels[f"reactivated-{style}"], pixels[f"labeled-{style}"]), name
+            assert np.array_equal(chart[name][distance > 2], chart[f"labeled-{style}"][distance > 2]), name
+            assert abs(chart[name] - chart[f"labeled-{style}"])[material].mean() > 1, name
+            scores[name] = {"material_mae_255": round(inside, 3), "rim_mae_255": round(edge, 3)}
     log = (directory / "window.log").read_text()
     selected = next(line.split("Selected GPU adapter: ")[1] for line in log.splitlines()
                     if "Selected GPU adapter: " in line)
@@ -134,12 +153,13 @@ def main():
     parser.add_argument("captures", type=Path)
     parser.add_argument("--save", type=Path, help="write the evidence summary and specimen sheet")
     parser.add_argument("--native", type=Path, default=NATIVE, help="matching Aqua or Dark Aqua capture directory")
+    parser.add_argument("--activation-native", type=Path, help="matching --capture-activation light or dark directory")
     args = parser.parse_args()
     results = {}
     for scale in (1, 2):
         for backend in ("x11", "wayland"):
             label = f"{backend}-{scale}"
-            results[label] = check(args.captures / label, scale, args.native)
+            results[label] = check(args.captures / label, scale, args.native, args.activation_native)
         for name in results[f"x11-{scale}"]["rgb_sha256"]:
             # The entire client area includes text and the status footer.
             assert results[f"x11-{scale}"]["rgb_sha256"][name] == results[f"wayland-{scale}"]["rgb_sha256"][name], (scale, name)

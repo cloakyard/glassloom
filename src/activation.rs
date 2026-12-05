@@ -46,25 +46,55 @@ pub async fn capture(handle: WindowHandle<Probe>, cx: &mut AsyncApp, directory: 
                         continue;
                     }
                     let path = output.join(format!("{scene}-{specimen}-{state}.png"));
-                    let written = handle
-                        .update(cx, |_, w, _| {
-                            assert_eq!(
-                                w.is_window_active(),
-                                key,
-                                "GPUI activation at {}",
-                                path.display()
-                            );
-                            mac::capture(w, &path)
-                        })
-                        .unwrap();
-                    assert!(
-                        written.await.unwrap_or(false),
-                        "capture failed at {}",
-                        path.display()
-                    );
+                    save(handle, cx, &path, key).await;
                 }
                 println!("Captured {appearance} {scene} {specimen}");
             }
         }
+        // Keep the fixture inactive while changing the app-owned strength.
+        handle
+            .update(cx, |view, w, cx| {
+                view.mode = Mode::Glass;
+                view.neutral = false;
+                view.calibration_ramp = false;
+                mac::set_capture_key(w, false);
+                cx.notify();
+            })
+            .unwrap();
+        for percent in (0..=100).step_by(5) {
+            handle
+                .update(cx, |view, _, cx| {
+                    view.percent = percent;
+                    cx.notify();
+                })
+                .unwrap();
+            cx.background_executor()
+                .timer(Duration::from_millis(650))
+                .await;
+            save(
+                handle,
+                cx,
+                &output.join(format!("strength-{percent:03}-inactive.png")),
+                false,
+            )
+            .await;
+        }
+        handle
+            .update(cx, |_, w, _| mac::set_capture_key(w, true))
+            .unwrap();
+    }
+}
+
+async fn save(handle: WindowHandle<Probe>, cx: &mut AsyncApp, path: &Path, key: bool) {
+    let written = handle.update(cx, |_, window, _| {
+        if window.is_window_active() != key {
+            eprintln!("Window focus changed before {}. Keep the probe application active during capture.", path.display());
+            std::process::exit(1);
+        }
+        mac::capture(window, path)
+    }).unwrap();
+    if !written.await.unwrap_or(false) {
+        eprintln!("Could not capture {}", path.display());
+        std::process::exit(1);
     }
 }

@@ -1,0 +1,46 @@
+{
+  "steps-backdrop-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "increaseContrast": false,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2
+  },
+  "steps-swiftui-clear-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "increaseContrast": false,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2
+  },
+  "steps-swiftui-regular-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "increaseContrast": false,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2
+  },
+  "steps-swiftui-frosted-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "increaseContrast": false,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2
+  }
+}

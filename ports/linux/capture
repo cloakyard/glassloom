@@ -13,9 +13,9 @@ appearance=${GLASS_APPEARANCE:-light}
 mkdir -p "$out"
 export XDG_RUNTIME_DIR
 XDG_RUNTIME_DIR=$(mktemp -d)
-display_pid= manager_pid= app_pid=
+display_pid= manager_pid= app_pid= companion_pid=
 cleanup() {
-    for pid in "$app_pid" "$manager_pid" "$display_pid"; do
+    for pid in "$companion_pid" "$app_pid" "$manager_pid" "$display_pid"; do
         if [[ -n $pid ]]; then kill "$pid" 2>/dev/null || true; fi
     done
     rm -rf "$XDG_RUNTIME_DIR"
@@ -29,6 +29,13 @@ if [[ $backend == x11 ]]; then
     for _ in {1..100}; do xdotool getdisplaygeometry >/dev/null 2>&1 && break; sleep .1; done
     openbox >"$out/wm.log" 2>&1 &
     manager_pid=$!
+    focus_fixture() { xdotool windowactivate --sync "$wid"; }
+    focus_companion() { xdotool windowactivate --sync "$other"; }
+    position_companion() {
+        other=$(timeout 12 xdotool search --sync --onlyvisible --name '^Glass focus fixture$' | head -1)
+        xdotool windowsize --sync "$other" "$((120*scale))" "$((80*scale))"
+        xdotool windowmove "$other" 0 0
+    }
     key() { xdotool key "$1"; }
     capture() { import -window "$wid" +repage -define png:exclude-chunk=time "$out/$1.png"; }
     resize() { xdotool windowsize "$wid" "$((scale*$1))" "$((scale*$2))"; }
@@ -56,6 +63,18 @@ SWAY
     manager_pid=$!
     sleep .3
     rect() { swaymsg -t get_tree | jq -cer '.. | objects | select(.name? == "GPUI Linux Glass") | .rect'; }
+    focus_fixture() { swaymsg '[title="^GPUI Linux Glass$"]' focus >/dev/null; }
+    focus_companion() { swaymsg '[title="^Glass focus fixture$"]' focus >/dev/null; }
+    position_companion() {
+        for _ in {1..100}; do
+            if swaymsg -t get_tree | jq -e '.. | objects | select(.name? == "Glass focus fixture")' >/dev/null; then
+                swaymsg '[title="^Glass focus fixture$"]' floating enable, resize set width 120 px height 80 px, move position 0 0 >/dev/null
+                return
+            fi
+            sleep .1
+        done
+        return 1
+    }
     key() { wtype -s 200 -P "$1" -s 70 -p "$1" -s 100; }
     capture() {
         local geometry
@@ -99,11 +118,7 @@ for _ in {1..200}; do
     fi
     sleep .1
 done
-if [[ $backend == x11 ]]; then
-    xdotool windowactivate --sync "$wid"
-else
-    swaymsg '[title="GPUI Linux Glass"]' focus >/dev/null
-fi
+focus_fixture
 resize 700 364
 sleep 1
 record() {
@@ -146,6 +161,42 @@ record restored
 record labeled-clear o l 1
 record labeled-regular 3
 record labeled-frosted 5
+# A second desktop client takes keyboard focus without covering the captured lens.
+python3 - >"$out/companion.log" 2>&1 <<'PYTHON' &
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+window = Gtk.Window(title="Glass focus fixture")
+window.set_default_size(120, 80)
+window.show_all()
+Gtk.main()
+PYTHON
+companion_pid=$!
+position_companion
+await_focus() {
+    for _ in {1..60}; do
+        if grep '^fixture strength=' "$out/window.log" | tail -1 | grep -q "active=$1 "; then
+            return
+        fi
+        sleep .1
+    done
+    echo "Fixture failed to redraw with active=$1" >&2
+    return 1
+}
+for style in clear regular frosted; do
+    focus_fixture
+    await_focus true
+    case "$style" in clear) key 1 ;; regular) key 3 ;; frosted) key 5 ;; esac
+    sleep .35
+    focus_companion
+    await_focus false
+    sleep .35
+    capture "inactive-$style"
+    focus_fixture
+    await_focus true
+    sleep .35
+    capture "reactivated-$style"
+done
 if [[ $appearance == dark ]]; then
     key t
     key 3

@@ -8,6 +8,7 @@ struct Material {
     frost: f32,
     strength: f32,
     dark: f32,
+    inactive: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -40,6 +41,27 @@ struct Material {
             let uv = (sample_at + vec2f(f32(x), f32(y)) * material.frost) / uv_scale;
             color += weight * textureSampleLevel(backdrop, filtering, uv, lod).rgb;
         }
+    }
+    if material.inactive > 0.5 {
+        let luma = vec3f(0.2126, 0.7152, 0.0722);
+        let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, log2(max(4.0 * material.scale, 1.0))).rgb;
+        let w = dot(color, luma);
+        let d = dot(detail, luma);
+        var clear: vec3f;
+        var regular: vec3f;
+        var frosted: vec3f;
+        if material.dark > 0.5 {
+            clear = 0.935 * color - 0.259 * w + 0.110;
+            regular = 0.074 * detail + 1.013 * color + 0.026 * d - (0.125 + 0.421 * w) * w + 0.090;
+            frosted = 0.078 * detail + 0.712 * color - 0.018 * d - (0.358 + 0.160 * w) * w + 0.146;
+        } else {
+            clear = 0.888 * color - 0.246 * w + 0.292;
+            regular = 0.357 * detail + 0.781 * color - 0.222 * d - (0.358 + 0.046 * w) * w + 0.405;
+            frosted = 0.161 * detail + 0.557 * color - 0.087 * d - (0.388 + 0.022 * w) * w + 0.678;
+        }
+        color = mix(mix(saturate(clear), saturate(regular), saturate(2.0 * material.strength)),
+                    saturate(frosted), saturate(2.0 * material.strength - 1.0));
+        return mix(original, vec4f(color, 1), saturate(0.5 - distance));
     }
     let line = saturate(2.8 * (1.12 + distance / material.scale));
     let glow = 0.66 * exp(min(distance, 0) / (2 * material.scale));

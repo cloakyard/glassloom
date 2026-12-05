@@ -35,5 +35,6 @@ for backend in x11 wayland; do
 done
 mkdir -p "$out/verified"
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" \
-    "$image" python3 /study/ports/linux/verify.py /out --native "$reference" --save /out/verified
+    "$image" python3 /study/ports/linux/verify.py /out --native "$reference" \
+        --activation-native "/study/evidence/macos/activation/$appearance" --save /out/verified
 echo "Captures and comparisons: $out"

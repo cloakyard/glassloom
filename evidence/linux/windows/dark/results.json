@@ -1,5 +1,5 @@
 {
-  "capture_count": 80,
+  "capture_count": 104,
   "runs": {
     "x11-1": {
       "native_appearance": "NSAppearanceNameDarkAqua",
@@ -26,6 +26,18 @@
         "chart-shifted": {
           "material_mae_255": 11.198,
           "rim_mae_255": 13.49
+        },
+        "inactive-clear": {
+          "material_mae_255": 5.78,
+          "rim_mae_255": 14.224
+        },
+        "inactive-regular": {
+          "material_mae_255": 4.293,
+          "rim_mae_255": 9.202
+        },
+        "inactive-frosted": {
+          "material_mae_255": 3.624,
+          "rim_mae_255": 6.556
         }
       },
       "rgb_sha256": {
@@ -48,7 +60,13 @@
         "labeled-regular": "592b5dacadf6c9bcf59a2670dbdbaf62dfda50a4c9d0399f54bea36c733c2d09",
         "labeled-frosted": "122e9b58c57ecbf8b255860deae1bdefc36def9b67c65e14b9cd5cc8fb8a48cd",
         "transition-light": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f",
-        "transition-restored": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f"
+        "transition-restored": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f",
+        "inactive-clear": "a3950e1fb196b1efa729586ec7323f8d6ae528a2763f3384fe6eb3a8a45668f0",
+        "reactivated-clear": "cb93ff11f3714c8c2465ec607a95ca3adf83656bebc2fb32fc66dde2fdd80a7b",
+        "inactive-regular": "d0527971d7d0f03edfee1fdc9a86019137c232d94f2dfc29f9be5060ad0803bc",
+        "reactivated-regular": "592b5dacadf6c9bcf59a2670dbdbaf62dfda50a4c9d0399f54bea36c733c2d09",
+        "inactive-frosted": "9eb5fba04597f682a50139ec7566817c123fca68f3d8ca9af496606ed48dff50",
+        "reactivated-frosted": "122e9b58c57ecbf8b255860deae1bdefc36def9b67c65e14b9cd5cc8fb8a48cd"
       }
     },
     "wayland-1": {
@@ -76,6 +94,18 @@
         "chart-shifted": {
           "material_mae_255": 11.198,
           "rim_mae_255": 13.49
+        },
+        "inactive-clear": {
+          "material_mae_255": 5.78,
+          "rim_mae_255": 14.224
+        },
+        "inactive-regular": {
+          "material_mae_255": 4.293,
+          "rim_mae_255": 9.202
+        },
+        "inactive-frosted": {
+          "material_mae_255": 3.624,
+          "rim_mae_255": 6.556
         }
       },
       "rgb_sha256": {
@@ -98,7 +128,13 @@
         "labeled-regular": "592b5dacadf6c9bcf59a2670dbdbaf62dfda50a4c9d0399f54bea36c733c2d09",
         "labeled-frosted": "122e9b58c57ecbf8b255860deae1bdefc36def9b67c65e14b9cd5cc8fb8a48cd",
         "transition-light": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f",
-        "transition-restored": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f"
+        "transition-restored": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f",
+        "inactive-clear": "a3950e1fb196b1efa729586ec7323f8d6ae528a2763f3384fe6eb3a8a45668f0",
+        "reactivated-clear": "cb93ff11f3714c8c2465ec607a95ca3adf83656bebc2fb32fc66dde2fdd80a7b",
+        "inactive-regular": "d0527971d7d0f03edfee1fdc9a86019137c232d94f2dfc29f9be5060ad0803bc",
+        "reactivated-regular": "592b5dacadf6c9bcf59a2670dbdbaf62dfda50a4c9d0399f54bea36c733c2d09",
+        "inactive-frosted": "9eb5fba04597f682a50139ec7566817c123fca68f3d8ca9af496606ed48dff50",
+        "reactivated-frosted": "122e9b58c57ecbf8b255860deae1bdefc36def9b67c65e14b9cd5cc8fb8a48cd"
       }
     },
     "x11-2": {
@@ -126,6 +162,18 @@
         "chart-shifted": {
           "material_mae_255": 11.224,
           "rim_mae_255": 14.633
+        },
+        "inactive-clear": {
+          "material_mae_255": 4.88,
+          "rim_mae_255": 13.501
+        },
+        "inactive-regular": {
+          "material_mae_255": 3.581,
+          "rim_mae_255": 8.616
+        },
+        "inactive-frosted": {
+          "material_mae_255": 3.617,
+          "rim_mae_255": 6.29
         }
       },
       "rgb_sha256": {
@@ -148,7 +196,13 @@
         "labeled-regular": "9e4a0adce659e7a97a40f9edcd5d09aecfc5f7472a4931ffd28f3c7494be8b80",
         "labeled-frosted": "558364196add6b2fb0d78afde0193b33940633d3c135416c656bd20eb6f824f7",
         "transition-light": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64",
-        "transition-restored": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64"
+        "transition-restored": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64",
+        "inactive-clear": "f4e21c8ba54889037035e5647d37f8e3e654f17db71e41c64ce0f9d93f4555a5",
+        "reactivated-clear": "7c3e108f5263397980ade7b1b76806441456d6a0cad1376ccccb10a22c196bb3",
+        "inactive-regular": "607a81699981eddc460eaee924b1e46b4ea058fbf3daa30f1c40449ec099c388",
+        "reactivated-regular": "9e4a0adce659e7a97a40f9edcd5d09aecfc5f7472a4931ffd28f3c7494be8b80",
+        "inactive-frosted": "29d527de21a9ee6a5f10ff501f465bb1535f1215531e522335416fea7e37720e",
+        "reactivated-frosted": "558364196add6b2fb0d78afde0193b33940633d3c135416c656bd20eb6f824f7"
       }
     },
     "wayland-2": {
@@ -176,6 +230,18 @@
         "chart-shifted": {
           "material_mae_255": 11.224,
           "rim_mae_255": 14.633
+        },
+        "inactive-clear": {
+          "material_mae_255": 4.88,
+          "rim_mae_255": 13.501
+        },
+        "inactive-regular": {
+          "material_mae_255": 3.581,
+          "rim_mae_255": 8.616
+        },
+        "inactive-frosted": {
+          "material_mae_255": 3.617,
+          "rim_mae_255": 6.29
         }
       },
       "rgb_sha256": {
@@ -198,7 +264,13 @@
         "labeled-regular": "9e4a0adce659e7a97a40f9edcd5d09aecfc5f7472a4931ffd28f3c7494be8b80",
         "labeled-frosted": "558364196add6b2fb0d78afde0193b33940633d3c135416c656bd20eb6f824f7",
         "transition-light": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64",
-        "transition-restored": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64"
+        "transition-restored": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64",
+        "inactive-clear": "f4e21c8ba54889037035e5647d37f8e3e654f17db71e41c64ce0f9d93f4555a5",
+        "reactivated-clear": "7c3e108f5263397980ade7b1b76806441456d6a0cad1376ccccb10a22c196bb3",
+        "inactive-regular": "607a81699981eddc460eaee924b1e46b4ea058fbf3daa30f1c40449ec099c388",
+        "reactivated-regular": "9e4a0adce659e7a97a40f9edcd5d09aecfc5f7472a4931ffd28f3c7494be8b80",
+        "inactive-frosted": "29d527de21a9ee6a5f10ff501f465bb1535f1215531e522335416fea7e37720e",
+        "reactivated-frosted": "558364196add6b2fb0d78afde0193b33940633d3c135416c656bd20eb6f824f7"
       }
     }
   }

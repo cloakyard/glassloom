@@ -6,6 +6,6 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     xvfb xauth openbox xdotool imagemagick sway grim wtype jq dbus-x11 fonts-dejavu-core python3 python3-numpy python3-pil lld \
     && rm -rf /var/lib/apt/lists/*
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    xdg-desktop-portal-gtk gsettings-desktop-schemas dconf-gsettings-backend \
+    xdg-desktop-portal-gtk gsettings-desktop-schemas dconf-gsettings-backend python3-gi gir1.2-gtk-3.0 \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home runner

@@ -233,7 +233,7 @@ impl GlassTarget {
             lens.frost,
             lens.strength,
             if lens.dark { 1. } else { 0. },
-            0.,
+            if lens.inactive { 1. } else { 0. },
             0.,
         ];
         let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
