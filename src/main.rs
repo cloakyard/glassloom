@@ -1,3 +1,5 @@
+#[cfg(target_os = "macos")]
+mod activation;
 mod chart;
 use chart::draw_chart;
 #[cfg(target_os = "macos")]
@@ -234,8 +236,13 @@ impl Render for Probe {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let activation_study = args
+        .first()
+        .is_some_and(|arg| arg == "--capture-activation");
     let capture = match args.as_slice() {
-        [flag, dir] if flag == "--capture" => Some(std::path::PathBuf::from(dir)),
+        [flag, dir] if flag == "--capture" || activation_study => {
+            Some(std::path::PathBuf::from(dir))
+        }
         _ => None,
     };
     let timing = match args.as_slice() {
@@ -245,7 +252,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: gpui-glass-probe [--capture DIR | --capture-activation DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }
@@ -308,6 +315,18 @@ fn main() {
         cx.activate(true);
         #[cfg(target_os = "macos")]
         if let Some(dir) = capture {
+            if activation_study {
+                assert!(
+                    has_native,
+                    "activation capture requires native SwiftUI glass"
+                );
+                cx.spawn(async move |cx| {
+                    activation::capture(handle, cx, &dir).await;
+                    cx.update(|cx| cx.quit()).unwrap();
+                })
+                .detach();
+                return;
+            }
             if let Ok(appearance) = std::env::var("GPUI_GLASS_REFERENCE_APPEARANCE") {
                 let dark = match appearance.as_str() {
                     "light" => false,

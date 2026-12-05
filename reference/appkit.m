@@ -1,7 +1,7 @@
 #import <AppKit/AppKit.h>
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 
-// Only one window and one specimen are used by the probe.
+// The reference specimen always belongs to the GPUI fixture window.
 extern void *probe_make_swiftui(uint8_t strength);
 static NSView *specimen;
 static int specimenKind;
@@ -12,6 +12,27 @@ void probe_set_capture_appearance(void *view, bool dark) {
     // Let GPUI release its window update before AppKit synchronously notifies the view.
     dispatch_async(dispatch_get_main_queue(), ^{
         host.window.appearance = [NSAppearance appearanceNamed:dark ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
+    });
+}
+
+// Change the real key/main window inside this process, without changing desktop settings.
+void probe_set_capture_key(void *view, bool key) {
+    NSWindow *fixture = [(__bridge NSView *)view window];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        static NSWindow *companion;
+        if (key) {
+            [fixture makeKeyAndOrderFront:nil];
+            [companion orderOut:nil];
+            return;
+        }
+        if (!companion) {
+            NSRect frame = NSMakeRect(NSMinX(fixture.screen.visibleFrame) + 8,
+                                      NSMinY(fixture.screen.visibleFrame) + 8, 160, 36);
+            companion = [[NSWindow alloc] initWithContentRect:frame styleMask:NSWindowStyleMaskTitled
+                                         backing:NSBackingStoreBuffered defer:NO];
+            companion.title = @"Glass focus fixture";
+        }
+        [companion makeKeyAndOrderFront:nil];
     });
 }
 
@@ -81,6 +102,7 @@ void probe_capture(void *view, const char *path, void *context, CaptureFinished 
     records[filename.lastPathComponent] = @{
         @"os": NSProcessInfo.processInfo.operatingSystemVersionString, @"scale": @(scale),
         @"appearance": window.effectiveAppearance.name, @"keyWindow": @(window.isKeyWindow),
+        @"mainWindow": @(window.isMainWindow), @"applicationActive": @(NSApp.isActive),
         @"reduceTransparency": @(workspace.accessibilityDisplayShouldReduceTransparency),
         @"increaseContrast": @(workspace.accessibilityDisplayShouldIncreaseContrast),
         @"reduceMotion": @(workspace.accessibilityDisplayShouldReduceMotion)
