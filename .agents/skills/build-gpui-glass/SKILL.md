@@ -23,6 +23,8 @@ For focus changes, run `./scripts/compare-native --activation` for same-app wind
 
 ## Check control behavior
 
+Run `./scripts/compare-button` for the desktop push button. Compare the two appearances on both backdrops and inspect the external accessibility client's action counts. For the focused SwiftUI keyboard comparison, use a session with Keyboard Navigation on. The optional `--keyboard-navigation` flag changes a desktop-wide preference and restores it on exit. For Linux input changes, run `ports/linux/verify-button.py` against a freshly opened example on both X11 and Wayland.
+
 Run `./scripts/compare-pointer` for SwiftUI pointer and GPUI thumb captures. Use `./scripts/compare-touch` for XCTest drags on a disposable iPhone simulator with Reduce Motion off and on. Match control type, input, gesture phase, value and artwork separately. Preserve the host hit area and keyboard path while animating the glass. Update the [behavior coverage](../../../docs/research.md#liquid-glass-behavior-coverage) with measured properties and open comparisons.
 
 ## Update the showcase

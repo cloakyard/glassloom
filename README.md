@@ -20,6 +20,7 @@ GPUI Liquid Glass lets a Rust app bend and frost the content already painted in 
 
 ## Features
 
+- Use `GlassButton` for desktop actions. It tracks drag-out and re-entry, supports keyboard and accessibility activation, and accepts your app's glass strength. Its measured width stayed within 1 pt of SwiftUI in Aqua and Dark Aqua. [Button guide](docs/integration.md#add-a-glass-button) · [Native comparison](docs/research.md#desktop-glass-button)
 - Follow macOS Increase Contrast automatically on Metal, including in an idle window. Clear’s mean interior error against SwiftUI on held-out tonal steps fell from 99.18 to 3.50 out of 255. [Measured contrast response](docs/research.md#live-metal-contrast)
 - Drag the strength slider to see the thumb lift into glass and stretch. Its measured width stayed within 1.5 pt of the SwiftUI slider across five pointer phases on macOS. [Pointer and touch comparisons](docs/research.md#press-drag-and-release)
 - Follow window focus on Metal and Linux wgpu. On macOS, switching apps and focusing another window produced identical inactive capsule pixels within each renderer for all three presets. [Window-focus comparisons](docs/research.md#window-activation) · [App-switch study](docs/research.md#switching-to-another-app)

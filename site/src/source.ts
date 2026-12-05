@@ -17,6 +17,8 @@ export const sources = [
   { path: "evidence/macos/conditions.json", file: "conditions.json", label: "Capture conditions" },
   { path: "evidence/linux/windows/dark/results.json", file: "linux-dark-windows", label: "Dark Linux window measurements" },
   { path: "src/strength.rs", file: "strength.rs", label: "Interactive GPUI strength slider" },
+  { path: "evidence/interaction/button/results.json", file: "button-interaction", label: "Desktop glass button measurements and action counts" },
+  { path: "crates/gpui-liquidglass/examples/button.rs", file: "button.rs", label: "Glass button example application" },
   { path: "crates/gpui-liquidglass/src/slider.rs", file: "slider.rs", label: "Liquid slider thumb feedback" },
   { path: "evidence/interaction/macos/results.json", file: "pointer-interaction", label: "Mac SwiftUI and GPUI pointer measurements" },
   { path: "evidence/interaction/ios/results.json", file: "touch-interaction", label: "SwiftUI touch and Reduce Motion measurements" },

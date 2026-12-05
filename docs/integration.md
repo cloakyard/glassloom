@@ -75,6 +75,44 @@ fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
 
+## Add a glass button
+
+Use `GlassButton` for an ordinary desktop action. Give it a stable ID unique among its siblings and a label that describes the action. In a GPUI view's `render` method, capture a weak reference to the view so the same callback can handle pointer, keyboard and accessibility activation.
+
+```rust
+use gpui_liquidglass::{gpui::{div, prelude::*}, GlassButton};
+
+let view = cx.weak_entity();
+let button = GlassButton::new("soundings", "Soundings", move |_, cx| {
+    let _ = view.update(cx, |view, cx| {
+        view.count += 1;
+        cx.notify();
+    });
+});
+div().child(button)
+```
+
+The default face follows the measured SwiftUI glass button in light and dark appearances. To follow your app's appearance slider, call `.strength(percent as f32 / 100.)`. Use `.opaque(reduce_transparency)` for solid glass and `.disabled(is_disabled)` to suppress activation. Supply `.track_focus(&self.focus)` when the host needs to move keyboard focus to the button.
+
+An inside release fires once, including after dragging out and back in. Releasing outside cancels. While focused, Space fires on key-down and on repeats. Return stays available to the window’s default action. On macOS the button exposes its label, enabled state, focus and press action through AppKit. [Complete example](../crates/gpui-liquidglass/examples/button.rs) · [SwiftUI comparison](research.md#desktop-glass-button)
+
+Run the example from the prepared checkout on either platform.
+
+```sh
+# macOS
+cargo run --locked -p gpui-liquidglass --example button
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example button
+```
+
+On a Linux desktop with AT-SPI active, the following checks the accessible role, label and action through a separate process. It reads the example's counter before and after the click. Install Python GObject bindings and the AT-SPI introspection package (`python3-gi` and `gir1.2-atspi-2.0` on Debian).
+
+```sh
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example button
+"${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/button" &
+python3 ports/linux/verify-button.py "$!"
+```
+
 ## Add slider drag feedback
 
 Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `press(event.position.x)` on primary pointer down and `move_to(event.position.x)` during tracking. Update the slider's value from the fixed track each time and notify the view. Call `release()` on pointer up, cancellation or window deactivation. Continue drawing the track, handling keyboard input and exposing the slider's accessible value through its host.
@@ -94,6 +132,10 @@ thumb.paint(
 The probe uses this helper in its strength slider. The measured desktop behavior belongs to the horizontal thumb. Buttons and segmented pickers have their own native profiles. [Working host](../src/strength.rs) · [Measured behavior](research.md#press-drag-and-release)
 
 ### Replay the interaction study
+
+Run `./scripts/compare-button` for a paired SwiftUI and GPUI button replay at 2× in standard contrast, with Reduce Motion and Reduce Transparency off. Use a graphical macOS session with Accessibility permission for input and window capture access. Set `PYTHON` to an environment with NumPy and Pillow. The runner records the current Keyboard Navigation setting and checks the action counts for the focus state each application reports.
+
+For the focused native Space and repeat comparison, enable Keyboard Navigation before running. Alternatively, `./scripts/compare-button --keyboard-navigation` temporarily operates the switch in the English System Settings Keyboard pane and restores its initial value when the run exits.
 
 Run `./scripts/compare-pointer` on a Mac running macOS 26 or newer with the matching Xcode SDK, a graphical session, standard contrast, Reduce Motion off and Reduce Transparency off. The command captures only the fixture windows. It checks button actions, final selection and thumb geometry. To select a Python environment with NumPy and Pillow, set `PYTHON` as in the material comparison below.
 

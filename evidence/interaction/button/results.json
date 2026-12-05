@@ -1,0 +1,518 @@
+{
+  "light": {
+    "source": {
+      "swiftui": {
+        "rest": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            125.0,
+            197.5,
+            221.5
+          ]
+        },
+        "held": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            104.5,
+            177.5,
+            201.5
+          ]
+        },
+        "drag-inside": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            104.5,
+            177.5,
+            201.5
+          ]
+        },
+        "drag-out": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            125.0,
+            197.5,
+            221.5
+          ]
+        },
+        "reentered": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            104.5,
+            177.5,
+            201.5
+          ]
+        },
+        "released": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            125.0,
+            197.5,
+            221.5
+          ]
+        },
+        "cancelled": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            125.0,
+            197.5,
+            221.5
+          ]
+        },
+        "alternate-rest": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            223.0,
+            158.5,
+            185.0
+          ]
+        },
+        "alternate-held": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            203.5,
+            138.5,
+            164.5
+          ]
+        },
+        "alternate-released": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            223.0,
+            158.5,
+            185.0
+          ]
+        }
+      },
+      "gpui": {
+        "rest": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            133.5,
+            194.5,
+            213.0
+          ]
+        },
+        "held": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            114.5,
+            174.5,
+            192.5
+          ]
+        },
+        "drag-inside": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            114.5,
+            174.5,
+            192.5
+          ]
+        },
+        "drag-out": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            133.5,
+            194.5,
+            213.0
+          ]
+        },
+        "reentered": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            114.5,
+            174.5,
+            192.5
+          ]
+        },
+        "released": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            133.5,
+            194.5,
+            213.0
+          ]
+        },
+        "cancelled": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            133.5,
+            194.5,
+            213.0
+          ]
+        },
+        "alternate-rest": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            211.0,
+            160.5,
+            179.5
+          ]
+        },
+        "alternate-held": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            191.0,
+            140.5,
+            159.5
+          ]
+        },
+        "alternate-released": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            211.0,
+            160.5,
+            179.5
+          ]
+        }
+      }
+    },
+    "error": {
+      "rest": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 6.67
+      },
+      "held": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 7.33
+      },
+      "drag-inside": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 7.33
+      },
+      "drag-out": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 6.67
+      },
+      "reentered": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 7.33
+      },
+      "released": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 6.67
+      },
+      "cancelled": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 6.67
+      },
+      "alternate-rest": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 6.5
+      },
+      "alternate-held": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 6.5
+      },
+      "alternate-released": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 6.5
+      }
+    },
+    "actions": {
+      "swiftui": {
+        "alternate-held": 5,
+        "alternate-released": 6,
+        "alternate-rest": 5,
+        "ax-press": 4,
+        "cancelled": 1,
+        "disabled": 4,
+        "disabled-ax": 4,
+        "disabled-input": 5,
+        "disabled-pointer": 4,
+        "drag-inside": 0,
+        "drag-out": 0,
+        "focused": 1,
+        "held": 0,
+        "reentered": 0,
+        "released": 1,
+        "removed": 6,
+        "rest": 0,
+        "return": 3,
+        "space-down": 2,
+        "space-repeat": 3,
+        "space-up": 3
+      },
+      "gpui": {
+        "alternate-held": 4,
+        "alternate-released": 5,
+        "alternate-rest": 4,
+        "ax-press": 4,
+        "cancelled": 1,
+        "disabled": 4,
+        "disabled-ax": 4,
+        "disabled-input": 4,
+        "disabled-pointer": 4,
+        "drag-inside": 0,
+        "drag-out": 0,
+        "focused": 1,
+        "held": 0,
+        "reentered": 0,
+        "released": 1,
+        "removed": 5,
+        "rest": 0,
+        "return": 3,
+        "space-down": 2,
+        "space-repeat": 3,
+        "space-up": 3
+      }
+    }
+  },
+  "dark": {
+    "source": {
+      "swiftui": {
+        "rest": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            82.5,
+            151.5,
+            173.0
+          ]
+        },
+        "held": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            102.5,
+            171.0,
+            193.0
+          ]
+        },
+        "drag-inside": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            102.5,
+            171.0,
+            193.0
+          ]
+        },
+        "drag-out": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            82.5,
+            151.5,
+            173.0
+          ]
+        },
+        "reentered": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            102.5,
+            171.0,
+            193.0
+          ]
+        },
+        "released": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            82.5,
+            151.5,
+            173.0
+          ]
+        },
+        "cancelled": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            82.5,
+            151.5,
+            173.0
+          ]
+        },
+        "alternate-rest": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            175.0,
+            113.0,
+            138.0
+          ]
+        },
+        "alternate-held": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            195.0,
+            133.0,
+            159.0
+          ]
+        },
+        "alternate-released": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            175.0,
+            113.0,
+            138.0
+          ]
+        }
+      },
+      "gpui": {
+        "rest": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            83.5,
+            147.5,
+            168.0
+          ]
+        },
+        "held": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            101.5,
+            167.5,
+            188.0
+          ]
+        },
+        "drag-inside": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            101.5,
+            167.5,
+            188.0
+          ]
+        },
+        "drag-out": {
+          "widthPt": 88.0,
+          "medianRGB": [
+            83.5,
+            147.5,
+            168.0
+          ]
+        },
+        "reentered": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            101.5,
+            167.5,
+            188.0
+          ]
+        },
+        "released": {
+          "widthPt": 88.0,
+          "medianRGB": [
+            83.5,
+            147.5,
+            168.0
+          ]
+        },
+        "cancelled": {
+          "widthPt": 88.0,
+          "medianRGB": [
+            83.5,
+            147.5,
+            168.0
+          ]
+        },
+        "alternate-rest": {
+          "widthPt": 88.0,
+          "medianRGB": [
+            167.5,
+            110.0,
+            133.0
+          ]
+        },
+        "alternate-held": {
+          "widthPt": 87.0,
+          "medianRGB": [
+            187.5,
+            130.0,
+            153.0
+          ]
+        },
+        "alternate-released": {
+          "widthPt": 88.0,
+          "medianRGB": [
+            167.5,
+            110.0,
+            133.0
+          ]
+        }
+      }
+    },
+    "error": {
+      "rest": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 3.33
+      },
+      "held": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 3.17
+      },
+      "drag-inside": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 3.17
+      },
+      "drag-out": {
+        "widthErrorPt": 1.0,
+        "faceMeanChannelError": 3.33
+      },
+      "reentered": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 3.17
+      },
+      "released": {
+        "widthErrorPt": 1.0,
+        "faceMeanChannelError": 3.33
+      },
+      "cancelled": {
+        "widthErrorPt": 1.0,
+        "faceMeanChannelError": 3.33
+      },
+      "alternate-rest": {
+        "widthErrorPt": 1.0,
+        "faceMeanChannelError": 5.17
+      },
+      "alternate-held": {
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 5.5
+      },
+      "alternate-released": {
+        "widthErrorPt": 1.0,
+        "faceMeanChannelError": 5.17
+      }
+    },
+    "actions": {
+      "swiftui": {
+        "alternate-held": 5,
+        "alternate-released": 6,
+        "alternate-rest": 5,
+        "ax-press": 4,
+        "cancelled": 1,
+        "disabled": 4,
+        "disabled-ax": 4,
+        "disabled-input": 5,
+        "disabled-pointer": 4,
+        "drag-inside": 0,
+        "drag-out": 0,
+        "focused": 1,
+        "held": 0,
+        "reentered": 0,
+        "released": 1,
+        "removed": 6,
+        "rest": 0,
+        "return": 3,
+        "space-down": 2,
+        "space-repeat": 3,
+        "space-up": 3
+      },
+      "gpui": {
+        "alternate-held": 4,
+        "alternate-released": 5,
+        "alternate-rest": 4,
+        "ax-press": 4,
+        "cancelled": 1,
+        "disabled": 4,
+        "disabled-ax": 4,
+        "disabled-input": 4,
+        "disabled-pointer": 4,
+        "drag-inside": 0,
+        "drag-out": 0,
+        "focused": 1,
+        "held": 0,
+        "reentered": 0,
+        "released": 1,
+        "removed": 5,
+        "rest": 0,
+        "return": 3,
+        "space-down": 2,
+        "space-repeat": 3,
+        "space-up": 3
+      }
+    }
+  }
+}

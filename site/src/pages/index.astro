@@ -19,6 +19,9 @@ import lightContrast from "../../../evidence/macos/contrast/metal/light-contrast
 import darkContrast from "../../../evidence/macos/contrast/metal/dark-contrast.png?url";
 import contrastResults from "../../../evidence/macos/contrast/metal/results.json";
 import pointerStudy from "../../../evidence/interaction/macos/comparison.png?url";
+import buttonLight from "../../../evidence/interaction/button/light.png?url";
+import buttonDark from "../../../evidence/interaction/button/dark.png?url";
+import buttonResults from "../../../evidence/interaction/button/results.json";
 import touchPoster from "../../../evidence/interaction/ios/standard/poster.png?url";
 import touchMovie from "../../../evidence/interaction/ios/standard/gestures.mp4?url";
 import reducedMovie from "../../../evidence/interaction/ios/reduced/gestures.mp4?url";
@@ -132,6 +135,20 @@ const references = [
             <figcaption>{caption} <a href={scores}>View all measurements</a></figcaption>
           </figure>)}
       </details>)}
+      <details id="glass-button" class="air-contents measurement-study">
+        <summary>Compare desktop glass buttons <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? buttonLight : buttonDark;
+          const response = appearance === "light" ? "darkens" : "brightens";
+          const error = Math.max(...Object.values(buttonResults[appearance].error).map(row => row.widthErrorPt));
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Desktop glass buttons in ${label}, full size`}>
+              <img src={image} width="816" height="180" loading="lazy" alt={`SwiftUI above GPUI in ${label}, at rest, pressed, dragged outside, back inside and released.`} />
+            </a>
+            <figcaption>In {label}, the face {response} while pressed inside. The largest width difference between GPUI and SwiftUI was {error} pt. <a href="/source/button-interaction.txt">View the measurements and action counts</a></figcaption>
+          </figure>;
+        })}
+      </details>
       <details id="press-and-drag" class="air-contents measurement-study">
         <summary>Compare press and drag feedback <Icon name="chevron" size={18} /></summary>
         <figure>
@@ -144,7 +161,7 @@ const references = [
         </figure>
         <figure>
           <a href={pointerStudy}><img src={pointerStudy} width="1176" height="373" loading="lazy" alt="Mac SwiftUI and GPUI captures at rest, on hold, while moving, at the destination and after release" /></a>
-          <figcaption>On Mac, the button darkens at a steady width. The GPUI slider thumb tracked SwiftUI within 1.5 pt across these five phases. <a href="/source/pointer-interaction.txt">Read the measurements</a></figcaption>
+          <figcaption>In Aqua, the Mac button darkens at a steady width. The GPUI slider thumb tracked SwiftUI within 1.5 pt across these five phases. <a href="/source/pointer-interaction.txt">Read the measurements</a></figcaption>
         </figure>
       </details>
     </div>
