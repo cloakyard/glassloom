@@ -20,7 +20,7 @@ GPUI Liquid Glass lets a Rust app bend and frost the content already painted in 
 
 ## Features
 
-- Inspect how macOS Increase Contrast changes each SwiftUI preset. The current Metal preview uses its standard material at both settings. [Paired captures and calibration study](docs/research.md#contrast-measurements)
+- Follow macOS Increase Contrast automatically on Metal, including in an idle window. Clear’s mean interior error against SwiftUI on held-out tonal steps fell from 99.18 to 3.50 out of 255. [Measured contrast response](docs/research.md#live-metal-contrast)
 - Follow window focus on Metal and Linux wgpu. On macOS, switching apps and focusing another window produced identical inactive capsule pixels within each renderer for all three presets. [Window-focus comparisons](docs/research.md#window-activation) · [App-switch study](docs/research.md#switching-to-another-app)
 - Follow the window's light or dark appearance on Metal and Linux wgpu. On held-out Dark Aqua tonal steps, the calibrated Metal material scored 3.59/255 for Regular and 3.26/255 for Frosted against SwiftUI. [Dark comparisons and measurements](docs/research.md#dark-aqua-calibration)
 

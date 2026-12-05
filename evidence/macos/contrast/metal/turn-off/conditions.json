@@ -1,0 +1,26 @@
+{
+  "increased.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "gpuiColorScheme" : "dark",
+    "increaseContrast" : true,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "standard.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "gpuiColorScheme" : "dark",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  }
+}

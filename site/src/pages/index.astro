@@ -15,9 +15,9 @@ import darkLinux from "../../../evidence/linux/windows/dark/native-comparison.pn
 import lightFocus from "../../../evidence/macos/activation/light.png?url";
 import darkFocus from "../../../evidence/macos/activation/dark.png?url";
 import focusResults from "../../../evidence/macos/activation/results.json";
-import lightContrast from "../../../evidence/macos/contrast/increased/light-contrast.png?url";
-import darkContrast from "../../../evidence/macos/contrast/increased/dark-contrast.png?url";
-import contrastResults from "../../../evidence/macos/contrast/increased/results.json";
+import lightContrast from "../../../evidence/macos/contrast/metal/light-contrast.png?url";
+import darkContrast from "../../../evidence/macos/contrast/metal/dark-contrast.png?url";
+import contrastResults from "../../../evidence/macos/contrast/metal/results.json";
 const appearances = [
   { appearance: "light", label: "Aqua", focus: lightFocus, contrast: lightContrast },
   { appearance: "dark", label: "Dark Aqua", focus: darkFocus, contrast: darkContrast },
@@ -34,7 +34,7 @@ const measurements = [{
   description: "Each row pairs SwiftUI and GPUI at standard contrast, then with Increase Contrast enabled.",
   captures: appearances.map(({appearance, label, contrast}) => {
     const clear = contrastResults[appearance].comparisons.find(row => row.style === "clear" && row.scene === "steps")!;
-    return {appearance, label, image: contrast, caption: `SwiftUI Clear darkened. Its mean interior RGB change was ${clear.swiftui_change_from_standard.interior.toFixed(2)} / 255. GPUI rendered the same pixels at both settings.`};
+    return {appearance, label, image: contrast, caption: `With Increase Contrast on, Clear’s mean RGB error against SwiftUI was ${clear.gpui_vs_swiftui.interior.toFixed(2)} / 255 inside the capsule and ${clear.gpui_vs_swiftui.rim.toFixed(2)} / 255 at the rim.`};
   }),
 }];
 const references = [

@@ -1,0 +1,77 @@
+{
+  "chart-gpui-clear-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "gpuiColorScheme": "dark",
+    "increaseContrast": true,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2
+  },
+  "chart-gpui-regular-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "gpuiColorScheme": "dark",
+    "increaseContrast": true,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2
+  },
+  "chart-gpui-frosted-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "gpuiColorScheme": "dark",
+    "increaseContrast": true,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2
+  },
+  "chart-swiftui-clear-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "gpuiColorScheme": "dark",
+    "increaseContrast": true,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2,
+    "swiftuiContrast": "increased"
+  },
+  "chart-swiftui-regular-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "gpuiColorScheme": "dark",
+    "increaseContrast": true,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2,
+    "swiftuiContrast": "increased"
+  },
+  "chart-swiftui-frosted-inactive.png": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "gpuiColorScheme": "dark",
+    "increaseContrast": true,
+    "keyWindow": false,
+    "mainWindow": false,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2,
+    "swiftuiContrast": "increased"
+  }
+}

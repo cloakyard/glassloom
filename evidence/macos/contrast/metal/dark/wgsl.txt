@@ -1,0 +1,19 @@
+Offscreen WGSL on Apple M2 Max through Metal
+glass: material MAE vs GPUI Metal 0.63, vs SwiftUI 3.56 / 255
+  median line position difference from live GPUI Metal 0.00 pt
+gpui-regular: material MAE vs GPUI Metal 0.81, vs SwiftUI 2.88 / 255
+Strength sweep vs live GPUI Metal: 21 positions, worst interior MAE 0.87/255
+backdrop Frosted vs SwiftUI composite: 0.84/255
+shifted: material MAE vs GPUI Metal 0.65, vs SwiftUI 3.63 / 255
+  median line position difference from live GPUI Metal 0.00 pt
+gpui-regular-shifted: material MAE vs GPUI Metal 0.80, vs SwiftUI 3.21 / 255
+steps-gpui-clear: material MAE vs GPUI Metal 0.07, vs SwiftUI 3.55 / 255
+steps-gpui-regular: material MAE vs GPUI Metal 0.43, vs SwiftUI 7.68 / 255
+steps-backdrop Frosted vs SwiftUI composite: 1.19/255
+Ordered GPU scene: 10 frames, moving stripe, clip and foreground passed at 1× and 1.5×; worst MAE 0.01/255
+chart-gpui-clear-inactive.png: inactive WGSL vs Metal 2.56 interior, 2.41 rim / 255
+chart-gpui-regular-inactive.png: inactive WGSL vs Metal 0.71 interior, 0.70 rim / 255
+chart-gpui-frosted-inactive.png: inactive WGSL vs Metal 0.45 interior, 0.43 rim / 255
+steps-gpui-clear-inactive.png: inactive WGSL vs Metal 1.33 interior, 1.41 rim / 255
+steps-gpui-regular-inactive.png: inactive WGSL vs Metal 0.44 interior, 0.45 rim / 255
+steps-gpui-frosted-inactive.png: inactive WGSL vs Metal 0.12 interior, 0.11 rim / 255

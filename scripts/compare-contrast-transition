@@ -1,0 +1,70 @@
+#!/bin/bash
+# Opt-in live macOS test. Changes Increase Contrast twice and restores the original preference.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-contrast-transition [built-probe]" >&2; exit 2; fi
+if [ "$#" -eq 1 ]; then
+    probe=$1
+else
+    ./scripts/prepare
+    cargo build --locked -p gpui-glass-probe
+    probe=${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe
+fi
+mkdir -p target
+run=$(mktemp -d "$PWD/target/contrast-transition.XXXXXX")
+control="$run/display-control"
+xcrun swiftc reference/DisplayContrast.swift -o "$control"
+initial=$("$control" contrast)
+transparency=$("$control" transparency)
+was_open=$("$control" settings-running)
+pane='x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Display'
+child=
+set_switch() {
+    local key=$1 value=$2
+    for ((attempt=0; attempt<15; attempt++)); do
+        "$control" "$key" "$value" 2>"$run/control-error.log" && [ "$("$control" "$key")" = "$value" ] && return 0
+        sleep .3
+    done
+    cat "$run/control-error.log" >&2
+    return 1
+}
+restore() {
+    local status=$?
+    trap - EXIT
+    set +e
+    if [ -n "$child" ]; then kill "$child" 2>/dev/null; wait "$child" 2>/dev/null; fi
+    if [ "$("$control" contrast)" != "$initial" ] || [ "$("$control" transparency)" != "$transparency" ]; then
+        open "$pane"
+        set_switch contrast "$initial" || status=1
+        set_switch transparency "$transparency" || status=1
+    fi
+    if [ "$("$control" contrast)" != "$initial" ] || [ "$("$control" transparency)" != "$transparency" ]; then
+        echo "Check Accessibility → Display. The test could not restore the original settings." >&2
+        exit 1
+    fi
+    if [ "$was_open" = no ]; then "$control" close-settings; fi
+    exit "$status"
+}
+trap restore EXIT
+trap 'exit 1' HUP INT TERM
+open "$pane"
+# Confirm the switch is reachable before starting a probe that must retain keyboard focus.
+set_switch contrast "$initial"
+for theme in light dark; do
+    from=$("$control" contrast)
+    to=standard
+    if [ "$from" = standard ]; then to=increased; fi
+    GPUI_GLASS_REFERENCE_APPEARANCE=$theme "$probe" --capture-contrast-transition "$run/$theme" &
+    child=$!
+    for ((attempt=0; attempt<100; attempt++)); do
+        [ -f "$run/$theme/$from.png" ] && break
+        kill -0 "$child" 2>/dev/null || break
+        sleep .1
+    done
+    [ -f "$run/$theme/$from.png" ] || { echo "Missing initial $theme frame" >&2; exit 1; }
+    set_switch contrast "$to"
+    wait "$child"
+    child=
+    [ -f "$run/$theme/$to.png" ]
+done
+echo "Idle transition captures: $run"

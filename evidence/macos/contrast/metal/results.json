@@ -1,0 +1,304 @@
+{
+  "light": {
+    "conditions": {
+      "appearance": "NSAppearanceNameAqua",
+      "applicationActive": true,
+      "gpuiColorScheme": "light",
+      "increaseContrast": true,
+      "keyWindow": true,
+      "mainWindow": true,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "scale": 2
+    },
+    "swiftui_contrast": "increased",
+    "frames": 45,
+    "comparisons": [
+      {
+        "scene": "chart",
+        "style": "clear",
+        "gpui_vs_swiftui": {
+          "interior": 3.417,
+          "rim": 12.913
+        },
+        "swiftui_change_from_standard": {
+          "interior": 93.935,
+          "rim": 108.017
+        },
+        "gpui_change_from_standard": {
+          "interior": 94.797,
+          "rim": 117.494
+        },
+        "gpui_peak_capsule_change": 155
+      },
+      {
+        "scene": "chart",
+        "style": "regular",
+        "gpui_vs_swiftui": {
+          "interior": 2.8,
+          "rim": 11.585
+        },
+        "swiftui_change_from_standard": {
+          "interior": 42.427,
+          "rim": 37.319
+        },
+        "gpui_change_from_standard": {
+          "interior": 41.525,
+          "rim": 33.501
+        },
+        "gpui_peak_capsule_change": 82
+      },
+      {
+        "scene": "chart",
+        "style": "frosted",
+        "gpui_vs_swiftui": {
+          "interior": 1.349,
+          "rim": 7.821
+        },
+        "swiftui_change_from_standard": {
+          "interior": 29.806,
+          "rim": 24.404
+        },
+        "gpui_change_from_standard": {
+          "interior": 27.432,
+          "rim": 24.04
+        },
+        "gpui_peak_capsule_change": 61
+      },
+      {
+        "scene": "steps",
+        "style": "clear",
+        "gpui_vs_swiftui": {
+          "interior": 3.5,
+          "rim": 16.102
+        },
+        "swiftui_change_from_standard": {
+          "interior": 96.641,
+          "rim": 92.51
+        },
+        "gpui_change_from_standard": {
+          "interior": 99.418,
+          "rim": 117.336
+        },
+        "gpui_peak_capsule_change": 156
+      },
+      {
+        "scene": "steps",
+        "style": "regular",
+        "gpui_vs_swiftui": {
+          "interior": 3.017,
+          "rim": 11.928
+        },
+        "swiftui_change_from_standard": {
+          "interior": 37.448,
+          "rim": 32.291
+        },
+        "gpui_change_from_standard": {
+          "interior": 37.707,
+          "rim": 31.521
+        },
+        "gpui_peak_capsule_change": 82
+      },
+      {
+        "scene": "steps",
+        "style": "frosted",
+        "gpui_vs_swiftui": {
+          "interior": 2.634,
+          "rim": 8.553
+        },
+        "swiftui_change_from_standard": {
+          "interior": 25.633,
+          "rim": 19.952
+        },
+        "gpui_change_from_standard": {
+          "interior": 22.86,
+          "rim": 21.278
+        },
+        "gpui_peak_capsule_change": 54
+      }
+    ],
+    "adjacent_strength_mae": [
+      16.508,
+      16.487,
+      16.505,
+      16.509,
+      16.47,
+      16.289,
+      16.495,
+      16.303,
+      16.524,
+      16.316,
+      2.075,
+      1.957,
+      1.843,
+      1.732,
+      1.624,
+      1.436,
+      1.262,
+      1.279,
+      1.128,
+      1.001
+    ],
+    "solid_foreground_pixels_checked": 2002,
+    "idle_transitions": [
+      {
+        "peak_channel_error_against_fresh_window": {
+          "standard": 0,
+          "increased": 0
+        }
+      }
+    ]
+  },
+  "dark": {
+    "conditions": {
+      "appearance": "NSAppearanceNameDarkAqua",
+      "applicationActive": true,
+      "gpuiColorScheme": "dark",
+      "increaseContrast": true,
+      "keyWindow": true,
+      "mainWindow": true,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "scale": 2
+    },
+    "swiftui_contrast": "increased",
+    "frames": 45,
+    "comparisons": [
+      {
+        "scene": "chart",
+        "style": "clear",
+        "gpui_vs_swiftui": {
+          "interior": 3.417,
+          "rim": 12.913
+        },
+        "swiftui_change_from_standard": {
+          "interior": 93.935,
+          "rim": 108.017
+        },
+        "gpui_change_from_standard": {
+          "interior": 94.797,
+          "rim": 117.494
+        },
+        "gpui_peak_capsule_change": 155
+      },
+      {
+        "scene": "chart",
+        "style": "regular",
+        "gpui_vs_swiftui": {
+          "interior": 2.787,
+          "rim": 6.508
+        },
+        "swiftui_change_from_standard": {
+          "interior": 82.788,
+          "rim": 77.523
+        },
+        "gpui_change_from_standard": {
+          "interior": 84.764,
+          "rim": 77.361
+        },
+        "gpui_peak_capsule_change": 134
+      },
+      {
+        "scene": "chart",
+        "style": "frosted",
+        "gpui_vs_swiftui": {
+          "interior": 0.959,
+          "rim": 4.863
+        },
+        "swiftui_change_from_standard": {
+          "interior": 45.797,
+          "rim": 43.869
+        },
+        "gpui_change_from_standard": {
+          "interior": 47.648,
+          "rim": 43.449
+        },
+        "gpui_peak_capsule_change": 70
+      },
+      {
+        "scene": "steps",
+        "style": "clear",
+        "gpui_vs_swiftui": {
+          "interior": 3.5,
+          "rim": 16.102
+        },
+        "swiftui_change_from_standard": {
+          "interior": 96.641,
+          "rim": 92.51
+        },
+        "gpui_change_from_standard": {
+          "interior": 99.418,
+          "rim": 117.336
+        },
+        "gpui_peak_capsule_change": 156
+      },
+      {
+        "scene": "steps",
+        "style": "regular",
+        "gpui_vs_swiftui": {
+          "interior": 7.735,
+          "rim": 9.256
+        },
+        "swiftui_change_from_standard": {
+          "interior": 78.877,
+          "rim": 75.524
+        },
+        "gpui_change_from_standard": {
+          "interior": 83.549,
+          "rim": 75.151
+        },
+        "gpui_peak_capsule_change": 132
+      },
+      {
+        "scene": "steps",
+        "style": "frosted",
+        "gpui_vs_swiftui": {
+          "interior": 1.161,
+          "rim": 5.549
+        },
+        "swiftui_change_from_standard": {
+          "interior": 46.745,
+          "rim": 45.621
+        },
+        "gpui_change_from_standard": {
+          "interior": 49.434,
+          "rim": 44.496
+        },
+        "gpui_peak_capsule_change": 82
+      }
+    ],
+    "adjacent_strength_mae": [
+      3.308,
+      2.144,
+      1.944,
+      1.809,
+      1.764,
+      1.785,
+      1.697,
+      1.634,
+      1.621,
+      1.482,
+      1.406,
+      1.296,
+      1.138,
+      1.009,
+      0.863,
+      0.695,
+      0.801,
+      0.556,
+      0.626,
+      0.409
+    ],
+    "solid_foreground_pixels_checked": 2000,
+    "idle_transitions": [
+      {
+        "peak_channel_error_against_fresh_window": {
+          "standard": 0,
+          "increased": 0
+        }
+      }
+    ]
+  }
+}

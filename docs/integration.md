@@ -138,11 +138,29 @@ Run the first command in a standard-contrast macOS session and the second in a s
 ```sh
 PYTHON=target/glass-python/bin/python ./scripts/compare-native --contrast standard
 PYTHON=target/glass-python/bin/python ./scripts/compare-native --contrast increased
-target/glass-python/bin/python scripts/verify-contrast.py INCREASED_RUN increased --standard-run STANDARD_RUN
+target/glass-python/bin/python scripts/verify-contrast.py INCREASED_RUN increased --require-calibrated --standard-run STANDARD_RUN
 ```
 
-Use the same Mac, display scale and OS build for the paired run. Keep Reduce Transparency and Reduce Motion matched. The verifier checks the foreground window, GPUI color scheme, macOS contrast preference and the contrast reported by each live SwiftUI specimen. The final command adds the interior and rim changes for each renderer to `INCREASED_RUN/verified/results.json`. Open the light and dark contrast sheets in the same directory to compare both settings on the tonal steps. The current Metal preview reproduces its standard glass at either contrast setting. The research capture includes the measured SwiftUI response and an offline fit for the material interior. To reproduce the fit from the checked-in specimens, run the following command.
+Use the same Mac, scale, and OS build for both runs, with Reduce Transparency off and Reduce Motion matched. The Metal preview reads Increase Contrast automatically at startup and when the setting changes. Existing `GlassSurface` calls pick up the material response at the app’s selected strength. The explicit `opaque(true)` setting continues to bypass the glass pass. The Linux window port currently supplies standard contrast.
+
+The verifier checks the macOS preference, the SwiftUI environment, the interior and rim, and the foreground text at all 21 strengths. Open `verified/light-contrast.png` and `verified/dark-contrast.png` after the paired run. To reproduce the key-to-inactive window comparison while Increase Contrast is enabled, run the following command.
 
 ```sh
-target/glass-python/bin/python scripts/fit-contrast.py evidence/macos/contrast/increased
+GPUI_GLASS_CAPTURE_CONTRAST=increased PYTHON=target/glass-python/bin/python ./scripts/compare-native --activation
+```
+
+The opt-in transition test temporarily changes Increase Contrast in System Settings. It uses macOS Accessibility access for the terminal running the test so that the probe can keep keyboard focus. It opens an idle Aqua window, switches contrast, then opens an idle Dark Aqua window and switches back. It restores the original preference on exit and prints a capture directory. Substitute that directory for `TRANSITION_RUN` below.
+
+```sh
+./scripts/compare-contrast-transition
+target/glass-python/bin/python scripts/verify-contrast.py INCREASED_RUN increased \
+    --require-calibrated --standard-run STANDARD_RUN \
+    --transition TRANSITION_RUN/light --transition TRANSITION_RUN/dark
+```
+
+Use the following command with NumPy, Pillow and SciPy installed to reproduce the original chart fits from the published pre-correction samples. The tonal steps and shifted chart are reserved for validation.
+
+```sh
+target/glass-python/bin/python scripts/fit-contrast.py evidence/macos/contrast/increased \
+    --focus evidence/macos/contrast/increased/inactive
 ```

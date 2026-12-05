@@ -1,0 +1,196 @@
+{
+  "light": {
+    "clear": {
+      "slope": 0.41967379,
+      "offset_rgb_255": -7.28834483,
+      "validation": {
+        "steps": {
+          "interior": {
+            "measured": 99.184,
+            "predicted": 3.537
+          },
+          "rim": {
+            "measured": 118.952,
+            "predicted": 19.101
+          }
+        },
+        "shifted": {
+          "interior": {
+            "measured": 93.207,
+            "predicted": 3.397
+          },
+          "rim": {
+            "measured": 118.498,
+            "predicted": 14.437
+          }
+        }
+      },
+      "active_rim": {
+        "highlight": 0.29395,
+        "decay_pt": 0.24736,
+        "inset_pt": 0.08589
+      },
+      "inactive_fit": {
+        "slope": 0.900728,
+        "offset_rgb_255": 18.284244
+      }
+    },
+    "regular": {
+      "slope": 0.38221001,
+      "offset_rgb_255": 152.34356183,
+      "validation": {
+        "steps": {
+          "interior": {
+            "measured": 36.783,
+            "predicted": 2.964
+          },
+          "rim": {
+            "measured": 34.089,
+            "predicted": 13.293
+          }
+        },
+        "shifted": {
+          "interior": {
+            "measured": 42.28,
+            "predicted": 2.826
+          },
+          "rim": {
+            "measured": 37.213,
+            "predicted": 13.51
+          }
+        }
+      },
+      "active_rim": {
+        "highlight": 1.0,
+        "decay_pt": 0.68543,
+        "inset_pt": 0.01159
+      },
+      "inactive_fit": {
+        "slope": 0.352714,
+        "offset_rgb_255": 156.427258
+      }
+    },
+    "frosted": {
+      "slope": 0.18936212,
+      "offset_rgb_255": 195.23902562,
+      "validation": {
+        "steps": {
+          "interior": {
+            "measured": 22.204,
+            "predicted": 2.597
+          },
+          "rim": {
+            "measured": 25.344,
+            "predicted": 13.018
+          }
+        }
+      },
+      "active_rim": {
+        "highlight": 1.0,
+        "decay_pt": 1.55996,
+        "inset_pt": 0.0
+      },
+      "inactive_fit": {
+        "slope": 0.169625,
+        "offset_rgb_255": 198.985136
+      }
+    }
+  },
+  "dark": {
+    "clear": {
+      "slope": 0.41967379,
+      "offset_rgb_255": -7.28834483,
+      "validation": {
+        "steps": {
+          "interior": {
+            "measured": 99.184,
+            "predicted": 3.537
+          },
+          "rim": {
+            "measured": 118.952,
+            "predicted": 19.101
+          }
+        },
+        "shifted": {
+          "interior": {
+            "measured": 93.207,
+            "predicted": 3.397
+          },
+          "rim": {
+            "measured": 118.498,
+            "predicted": 14.437
+          }
+        }
+      },
+      "active_rim": {
+        "highlight": 0.29395,
+        "decay_pt": 0.24736,
+        "inset_pt": 0.08589
+      },
+      "inactive_fit": {
+        "slope": 0.946909,
+        "offset_rgb_255": 8.607315
+      }
+    },
+    "regular": {
+      "slope": 0.33418841,
+      "offset_rgb_255": -2.47178974,
+      "validation": {
+        "steps": {
+          "interior": {
+            "measured": 80.847,
+            "predicted": 7.721
+          },
+          "rim": {
+            "measured": 72.748,
+            "predicted": 20.729
+          }
+        },
+        "shifted": {
+          "interior": {
+            "measured": 84.023,
+            "predicted": 3.067
+          },
+          "rim": {
+            "measured": 76.738,
+            "predicted": 17.644
+          }
+        }
+      },
+      "active_rim": {
+        "highlight": 0.30418,
+        "decay_pt": 0.67084,
+        "inset_pt": 0.02656
+      },
+      "inactive_fit": {
+        "slope": 0.326303,
+        "offset_rgb_255": -1.379572
+      }
+    },
+    "frosted": {
+      "slope": 0.1702546,
+      "offset_rgb_255": 19.15196646,
+      "validation": {
+        "steps": {
+          "interior": {
+            "measured": 49.299,
+            "predicted": 1.245
+          },
+          "rim": {
+            "measured": 45.479,
+            "predicted": 18.45
+          }
+        }
+      },
+      "active_rim": {
+        "highlight": 0.31724,
+        "decay_pt": 0.70893,
+        "inset_pt": 0.0
+      },
+      "inactive_fit": {
+        "slope": 0.152014,
+        "offset_rgb_255": 20.331714
+      }
+    }
+  }
+}

@@ -174,9 +174,9 @@ The macOS probe reads Increase Contrast from `NSWorkspace` and observes `colorSc
 
 The standard run passed 45 captures in each appearance on macOS 27.2.1 at 2×. Every SwiftUI specimen reported standard contrast, and GPUI selected the expected color scheme in both windows. On the Dark Aqua tonal steps, GPUI's interior error against SwiftUI was 4.65/255 for Clear, 3.59/255 for Regular and 3.26/255 for the Frosted composition. [Standard scores](../evidence/macos/contrast/standard/results.json) · [Aqua conditions](../evidence/macos/contrast/standard/light-conditions.json) · [Dark Aqua conditions](../evidence/macos/contrast/standard/dark-conditions.json)
 
-With Increase Contrast enabled in System Settings, the same M2 Max produced another 45 frames per appearance. Both macOS and the mounted SwiftUI views reported increased contrast. Reduce Transparency and Reduce Motion were off in both runs. The probe stayed in a key, frontmost window at 2×. GPUI selected the correct appearance in all frames. Comparing standard and increased captures within GPUI gave an exact match for every RGB channel inside every measured capsule. SwiftUI darkened Clear in both appearances. Regular and the Frosted composition became lighter in Aqua and darker in Dark Aqua. [Aqua comparison](../evidence/macos/contrast/increased/light-contrast.png) · [Dark Aqua comparison](../evidence/macos/contrast/increased/dark-contrast.png) · [Paired measurements](../evidence/macos/contrast/increased/results.json)
+With Increase Contrast enabled in System Settings, the same M2 Max produced another 45 frames per appearance. Both macOS and the mounted SwiftUI views reported increased contrast. Reduce Transparency and Reduce Motion were off in both runs. The probe stayed in a key, frontmost window at 2×. GPUI selected the correct appearance in all frames. Before the renderer correction, comparing standard and increased captures within GPUI gave an exact match for every RGB channel inside every measured capsule. SwiftUI darkened Clear in both appearances. Regular and the Frosted composition became lighter in Aqua and darker in Dark Aqua. [Aqua comparison](../evidence/macos/contrast/increased/light-contrast.png) · [Dark Aqua comparison](../evidence/macos/contrast/increased/dark-contrast.png) · [Paired measurements](../evidence/macos/contrast/increased/results.json)
 
-| Held-out tonal steps | SwiftUI interior change from standard | Current GPUI interior error against increased SwiftUI | Predicted interior error after color fit |
+| Held-out tonal steps | SwiftUI interior change from standard | Original GPUI interior error against increased SwiftUI | Predicted interior error after color fit |
 | --- | ---: | ---: | ---: |
 | Clear, either appearance | 96.64 | 99.18 | 3.54 |
 | Aqua Regular | 37.45 | 36.78 | 2.96 |
@@ -184,7 +184,24 @@ With Increase Contrast enabled in System Settings, the same M2 Max produced anot
 | Dark Aqua Regular | 78.88 | 80.85 | 7.72 |
 | Dark Aqua Frosted composition | 46.75 | 49.30 | 1.25 |
 
-Each value is a mean absolute RGB channel difference out of 255. The offline fit estimates a slope and offset from the interior of the original chart for each material and appearance. It then applies those coefficients to captured GPUI material pixels on the held-out steps and, for Clear and Regular, a shifted chart. Foreground text stays outside both the fit and its score. The Clear rim still scored 19.10/255 on the steps after the predicted correction. A live renderer implementation needs to apply the transform in the material pass, calibrate the rim, and check the full strength range and focus states with the preference enabled. [Fit script](../scripts/fit-contrast.py) · [Coefficients and held-out scores](../evidence/macos/contrast/increased/material-fit.json)
+Each value is a mean absolute RGB channel difference out of 255. The offline fit estimates a slope and offset from the interior of the original chart for each material and appearance. It then applies those coefficients to captured GPUI material pixels on the held-out steps and, for Clear and Regular, a shifted chart. Foreground text stays outside both the fit and its score. The Clear rim still scored 19.10/255 on the steps after the predicted correction. [Fit script](../scripts/fit-contrast.py) · [Coefficients and held-out scores](../evidence/macos/contrast/increased/material-fit.json)
+
+### Live Metal contrast
+
+Metal now applies the contrast correction inside the glass fragment pass. It interpolates the three calibrated presets at the requested strength, adds a directional edge highlight and sets coverage at the rounded boundary. The host draws its children afterwards. The window caches the macOS contrast preference and refreshes when AppKit reports a change, including one that keeps the same light or dark appearance. [Renderer patch](../patches/gpui-0.2.2-glass-contrast.patch) · [Chart-fitted coefficients](../evidence/macos/contrast/metal/renderer-fit.json) · [AppKit display options notification](https://developer.apple.com/documentation/appkit/nsworkspace/accessibilitydisplayoptionsdidchangenotification)
+
+| Held-out tonal steps with Increase Contrast | Key interior error | Key rim error | Inactive interior error | Inactive rim error |
+| --- | ---: | ---: | ---: | ---: |
+| Aqua Clear | 3.50 | 16.10 | 4.42 | 13.61 |
+| Aqua Regular | 3.02 | 11.93 | 4.00 | 10.13 |
+| Aqua Frosted composition | 2.63 | 8.55 | 2.63 | 7.29 |
+| Dark Aqua Clear | 3.50 | 16.10 | 4.81 | 13.62 |
+| Dark Aqua Regular | 7.74 | 9.26 | 8.14 | 7.81 |
+| Dark Aqua Frosted composition | 1.16 | 5.55 | 1.14 | 2.83 |
+
+These are mean RGB channel errors out of 255 against SwiftUI on macOS 27.2.1, M2 Max, at 2×. The material mask excludes the foreground label and the outer two points, which are scored separately. The largest remaining error on these steps is Clear’s key-window rim. Native inactive Clear retained its standard diffuse appearance. Inactive Regular and Frosted needed their own color corrections. [Aqua comparison](../evidence/macos/contrast/metal/light-contrast.png) · [Dark Aqua comparison](../evidence/macos/contrast/metal/dark-contrast.png) · [Focus results](../evidence/macos/contrast/metal/focus/results.json)
+
+The live comparison used 90 increased-contrast captures and 134 key-to-inactive focus captures. All 21 strength stops produced distinct interiors in both appearances and focus states. Turning Increase Contrast on in an idle Aqua window and off in an idle Dark Aqua window produced identical capsule pixels to freshly opened Regular fixtures at each setting. Each transition fixture kept keyboard focus and received no input. A second 90-frame standard run reproduced all 58 previous GPUI capsule samples exactly. The WGSL counterpart passed active and inactive measurements offscreen on the same Mac. The integrated Linux port still uses standard contrast. [Metal transition and strength results](../evidence/macos/contrast/metal/results.json) · [Aqua WGSL results](../evidence/macos/contrast/metal/light/wgsl.txt) · [Dark Aqua WGSL results](../evidence/macos/contrast/metal/dark/wgsl.txt)
 
 ## Framework plan and decision gates
 
