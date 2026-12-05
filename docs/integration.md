@@ -1,6 +1,6 @@
 ## Prepare the macOS Metal preview
 
-Use an up-to-date stable Rust toolchain with Cargo. The verified macOS build used Rust 1.100.1 and Xcode 27.2. Use the default GPUI Metal backend to see refraction. Building the SwiftUI comparison also requires an Xcode SDK for macOS 26 or newer and a Mac running macOS 26 or newer to capture it.
+Use a stable Rust toolchain with Cargo and Python 3 for the renderer preparation scripts. The verified macOS build used Rust 1.100.1 and Xcode 27.2. Use the default GPUI Metal backend to see refraction. Building the SwiftUI comparison also requires an Xcode SDK for macOS 26 or newer and a Mac running macOS 26 or newer to capture it.
 
 From the root of your `gpui-liquidglass` checkout, run the following commands.
 
@@ -43,7 +43,7 @@ gpui-liquidglass = { path = "../gpui-liquidglass/ports/linux" }
 gpui_linux = { path = "../gpui-liquidglass/.deps/zed-linux/crates/gpui_linux" }
 ```
 
-To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux`. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
+To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
 
 ## Put glass behind content
 
@@ -51,11 +51,15 @@ Add the surface as the first child of a sized, positioned container. Paint somet
 
 ```rust
 use gpui_liquidglass::{
-    gpui::{div, prelude::*, px, rgb},
+    gpui::{div, prelude::*, px, rgb, Window, WindowAppearance},
     GlassMaterial, GlassSurface,
 };
 
-fn capsule(reduce_transparency: bool) -> impl IntoElement {
+fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
+    let foreground = match window.appearance() {
+        WindowAppearance::Dark | WindowAppearance::VibrantDark => 0xffffff,
+        _ => 0x121820,
+    };
     div()
         .relative()
         .w(px(220.))
@@ -65,11 +69,11 @@ fn capsule(reduce_transparency: bool) -> impl IntoElement {
         .justify_center()
         .child(GlassSurface::new(GlassMaterial::Clear, px(38.))
             .opaque(reduce_transparency))
-        .child(div().text_color(rgb(0x121820)).child("Soundings"))
+        .child(div().text_color(rgb(foreground)).child("Soundings"))
 }
 ```
 
-Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `opaque(true)` draws a solid light surface. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
+Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. `opaque(true)` selects a solid fill for the same appearance. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
 
 ## Give users an appearance setting
 
@@ -115,4 +119,4 @@ target/glass-python/bin/python scripts/check_wgsl.py
 
 Use `GPUI_GLASS_REFERENCE_APPEARANCE=light ./scripts/compare-native` for the Aqua baseline, or set the value to `dark` to measure Dark Aqua. This override applies to the capture window. Leaving it unset follows the desktop appearance. Keep the fixture window visible during capture. If the verifier reports identical Backdrop and GPUI frames, run the comparison again when the window can redraw. Out-of-configuration captures report informational scores.
 
-Review the unchanged foreground, the bent line, material error and the separate rim error for Clear and Regular. The numeric regression limits apply to the documented key-window Aqua configuration. The suite also checks 21 keyboard-selected strength positions and two Frosted comparisons. The offscreen test uses the recorded configuration. To test a backend port, capture the same scene from a real GPUI window on the target OS.
+Review the unchanged foreground, the bent line, material error and the separate rim error for Clear and Regular. The numeric regression limits apply to the documented active Aqua and Dark Aqua configurations. The suite also checks 21 keyboard-selected strength positions and two Frosted comparisons. The offscreen test uses the recorded configuration. To test a backend port, capture the same scene from a real GPUI window on the target OS.

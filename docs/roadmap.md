@@ -24,6 +24,6 @@ For every optical or control change, pair the GPUI sample with a native SwiftUI 
 
 | Platform | Verified | Next measurement |
 | --- | --- | --- |
-| macOS | M2 Max, Metal, GPUI 0.2.2. Static Clear and Regular, a 21-position strength sweep and a composed Frosted reference in a key Aqua window at 2×. | Calibrate Regular and Frosted against the recorded Dark Aqua mismatch and repeat on another GPU and OS build. Test shared capture and overlapping controls. |
-| Linux | Wayland and X11 GPUI windows rendered 18 states each at 1× and 2× on Mesa llvmpipe Vulkan. Paint order, clipping, overlapping lenses, backdrop motion, fine strength adjustment and resize were checked. | Measure on hardware Vulkan, including fractional desktop scaling, suspend/resume or device loss, scroll and grouped-surface cost. |
+| macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, with 21 strength stops in active Aqua and Dark Aqua windows at 2×. | Measure inactive windows and Increase Contrast, refine the Clear rim, and repeat on another GPU and OS build. Test shared capture and overlapping controls. |
+| Linux | Wayland and X11 GPUI windows rendered the same 18 states in light and dark at 1× and 2× on Mesa llvmpipe Vulkan, including a separate idle-window theme round trip. Paint order, clipping, overlapping lenses, backdrop motion, fine strength adjustment and resize were checked. | Measure on hardware Vulkan, including fractional desktop scaling, suspend/resume or device loss, scroll and grouped-surface cost. |
 | Windows | The shader translated to shader-model-5 HLSL in the study. The crate selects an opaque fallback for Windows. | Build for the GPUI D3D11 shader target and inspect a running Windows app on hardware. |

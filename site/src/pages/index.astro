@@ -5,10 +5,15 @@ import swiftRegular from "../../../evidence/macos/swiftui-regular.png?url";
 import swiftFrosted from "../../../evidence/macos/strength/swiftui-frosted.png?url";
 import atlas from "../../../evidence/macos/strength/gpui-strength.webp?url";
 import linuxComparison from "../../../evidence/linux/windows/native-comparison.png?url";
+import darkClear from "../../../evidence/macos/dark/swiftui-clear.png?url";
+import darkRegular from "../../../evidence/macos/dark/swiftui-regular.png?url";
+import darkFrosted from "../../../evidence/macos/dark/strength/swiftui-frosted.png?url";
+import darkAtlas from "../../../evidence/macos/dark/strength/gpui-strength.webp?url";
+import darkLinux from "../../../evidence/linux/windows/dark/native-comparison.png?url";
 const references = [
-  { name: "Clear", level: 0, image: swiftClear },
-  { name: "Regular", level: 50, image: swiftRegular },
-  { name: "Frosted", level: 100, image: swiftFrosted },
+  { name: "Clear", level: 0, image: swiftClear, dark: darkClear },
+  { name: "Regular", level: 50, image: swiftRegular, dark: darkRegular },
+  { name: "Frosted", level: 100, image: swiftFrosted, dark: darkFrosted },
 ];
 ---
 <Frame>
@@ -25,9 +30,12 @@ const references = [
           {references.map(({ name, level }) => <label><input type="radio" name="material" value={level} checked={level === 0} /><span>{name}</span></label>)}
         </fieldset>
       </figcaption>
-      <div class="stage" style={`--atlas:url("${atlas}"); --split:50%`}>
-        {references.map(({ name, image }) => <div class={'pair ' + name.toLowerCase()}>
-          <div class="layer"><img src={image} alt={'SwiftUI ' + name + ' reference over depth contours'} width="1400" height="794" /></div>
+      <div class="stage" style={`--atlas-light:url("${atlas}"); --atlas-dark:url("${darkAtlas}"); --split:50%`}>
+        {references.map(({ name, image, dark }) => <div class={'pair ' + name.toLowerCase()}>
+          <div class="layer">
+            <img class="capture-light" src={image} alt={'SwiftUI ' + name + ' in Aqua over depth contours'} width="1400" height="794" />
+            <img class="capture-dark" src={dark} alt={'SwiftUI ' + name + ' in Dark Aqua over depth contours'} width="1400" height="794" />
+          </div>
         </div>)}
         <div class="layer rust filmstrip" role="img" aria-label="GPUI glass at the selected strength"></div>
         <div class="image-legend" aria-hidden="true"><span>GPUI</span><span class="native-label">SwiftUI<span class="composite-label"> composite</span></span></div>
@@ -39,7 +47,13 @@ const references = [
         <input id="strength" type="range" min="0" max="100" step="5" value="0" />
         <output for="strength">0%</output>
       </div>
-      <div class="specimen-foot"><span id="comparison-help">Drag to compare</span><span>macOS · 2× capture</span></div>
+      <div class="specimen-foot">
+        <span id="comparison-help">Drag to compare</span>
+        <fieldset class="picker"><legend class="visually-hidden">Capture appearance</legend>
+          <label><input type="radio" name="appearance" value="light" checked /><span>Light</span></label>
+          <label><input type="radio" name="appearance" value="dark" /><span>Dark</span></label>
+        </fieldset>
+      </div>
       <noscript><p>Choose Clear, Regular or Frosted to compare GPUI on the left with SwiftUI on the right. Frosted uses thick SwiftUI material over Regular glass.</p></noscript>
     </figure>
   </section>
@@ -60,8 +74,12 @@ const references = [
     <div><dt>Linux</dt><dd>Live GPUI glass in Wayland and X11 windows. Captures matched at 1× and 2× on Mesa software Vulkan.</dd></div>
     <div><dt>Windows</dt><dd>Opaque surface today. D3D11 integration and hardware tests are planned.</dd></div></dl>
     <figure class="linux-specimens">
-      <img src={linuxComparison} width="898" height="334" loading="lazy" alt="Three rows compare Clear, Regular and Frosted capsules in SwiftUI, X11 and Wayland on the same tonal steps." />
-      <figcaption>Active windows at 2×. Frosted uses the SwiftUI thick-material reference. <a href="/source/linux-windows.txt">View per-frame measurements →</a></figcaption>
+      <img class="capture-light" src={linuxComparison} width="898" height="334" loading="lazy" alt="Three rows compare Clear, Regular and Frosted capsules in SwiftUI, X11 and Wayland on the same tonal steps." />
+      <img class="capture-dark" src={darkLinux} width="898" height="334" loading="lazy" alt="Dark Aqua, X11 and Wayland capsules over the same tonal steps at Clear, Regular and Frosted." />
+      <figcaption>Active windows at 2×. Frosted uses the SwiftUI thick-material reference.
+        <a class="capture-light" href="/source/linux-windows.txt">Light measurements →</a>
+        <a class="capture-dark" href="/source/linux-dark-windows.txt">Dark measurements →</a>
+      </figcaption>
     </figure>
   </section>
 </Frame>

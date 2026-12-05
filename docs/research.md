@@ -127,9 +127,21 @@ On the labeled tonal steps at matched 2× scale, the live Linux windows scored a
 
 The Clear rim is the largest optical discrepancy on this fixture. On the two contour chart positions, Regular's material error rises to 10.46 and 9.58. The native control uses platform typography. Additional controls need independent comparisons.
 
-### Dark Aqua reference
+### Dark Aqua calibration
 
-A separate capture on the same Mac with its window in Dark Aqua found held-out material errors of 4.65 for Clear, 66.99 for Regular and 133.03 for Frosted. The GPUI material still applies the light transfer function when SwiftUI darkens the regular and thick materials. Appearance-aware calibration is open. The capture override in the probe can reproduce each appearance without changing the system preference. [Recorded Frosted pair and conditions](../evidence/macos/dark)
+The initial held-out tonal-step capture showed how much the fixed light formula missed in Dark Aqua. The follow-up used system SwiftUI Regular and the project's existing Frosted composition, in an active 2× window on the same M2 Max and macOS 27.2.1 build 26B131. The fit used the original contour chart and a new 225 pt black-to-white ramp. The shifted chart and six tonal steps remained independent checks. [Original mismatch](../evidence/macos/dark/before) · [Calibrated captures](../evidence/macos/dark)
+
+The ramp showed a curved brightness response. At one sample row, native Regular mapped input levels 8, 122 and 247 to approximately 42, 127 and 172. Frosted mapped the same inputs to 47, 81 and 103. The two shaders now combine blurred and sharp color with a quadratic term in blurred luminance. Each dark preset also has its own directional rim intensity. Clear keeps its measured optical response, and strength interpolates through all three anchors. The optional SciPy fitting script reproduces the coefficients with `python3 scripts/fit-dark.py evidence/macos/dark`. [Fit and sampling geometry](../scripts/fit-dark.py)
+
+| Dark 2× tonal steps, MAE / 255 | Metal material before | Metal material now | Metal outer rim now | Linux material now | Linux outer rim now |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clear | 4.65 | 4.65 | 31.10 | 5.63 | 31.16 |
+| Regular | 66.99 | 3.59 | 13.89 | 4.26 | 14.19 |
+| Frosted composition | 133.03 | 3.26 | 8.49 | 3.72 | 8.75 |
+
+Regular's material error on the shifted chart was 5.81 on Metal and 11.22 on software Vulkan at 2×. Clear's outer rim remains the largest error on the tonal steps. The macOS sweep exercised all 21 recorded strengths in both appearances. GPUI owns the glass background. The host control chooses the foreground color, as shown by the white specimen label in Dark Aqua. [Native verification](../evidence/macos/dark/native-results.txt) · [Linux comparison](../evidence/linux/windows/dark/native-comparison.png)
+
+Each Linux dark run starts with a light window, switches the real settings portal to dark, renders all 18 cases and restores light. The suite compares the round-trip pixels and requires identical Wayland and X11 frames at each scale. The 80 dark-suite captures include those transition frames. All 72 light-suite captures reproduced their previous client-area hashes on the measured Mesa software Vulkan adapter. Physical GPU timing, increased contrast and inactive-window dark materials remain separate gates. [Linux dark measurements](../evidence/linux/windows/dark/results.json)
 
 ## Framework plan and decision gates
 

@@ -39,7 +39,7 @@ h2 { font-size: clamp(1.8rem, 3.2vw, 3rem); font-weight: 610; letter-spacing: -.
 .layer, .pair, .stage input { position: absolute; inset: 0; }
 .layer img { position: absolute; width: 175%; max-width: none; height: auto; left: 50%; top: 50%; transform: translate(-50%, -45.97%); }
 .layer.rust { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
-.filmstrip { background-image: var(--atlas); background-size: 700% 300%; background-position: var(--frame-x, 0%) var(--frame-y, 0%); }
+.filmstrip { background-image: var(--atlas-light); background-size: 700% 300%; background-position: var(--frame-x, 0%) var(--frame-y, 0%); }
 .pair, .composite-label { display: none; }
 .specimen:has(input[name=material][value="0"]:checked) .clear,
 .specimen:has(input[name=material][value="50"]:checked) .regular,
@@ -115,3 +115,9 @@ footer strong { color: var(--air-ink); }
 .linux-specimens { margin: 24px 0 0; }
 .linux-specimens img { display: block; width: min(100%, 898px); height: auto; }
 .linux-specimens figcaption { margin-top: 8px; font-size: .9rem; }
+
+main .capture-dark { display: none; }
+main:has(input[name=appearance][value=dark]:checked) .capture-light { display: none; }
+main:has(input[name=appearance][value=dark]:checked) img.capture-dark { display: block; }
+main:has(input[name=appearance][value=dark]:checked) a.capture-dark { display: inline; }
+.specimen:has(input[name=appearance][value=dark]:checked) .filmstrip { background-image: var(--atlas-dark); }

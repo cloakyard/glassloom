@@ -8,6 +8,8 @@ export const sources = [
   { path: "reference/appkit.m", file: "appkit.m", label: "AppKit reference" },
   { path: "docs/research.md", file: "research.md", label: "Feasibility study and sources" },
   { path: "evidence/macos/conditions.json", file: "conditions.json", label: "Capture conditions" },
+  { path: "evidence/linux/windows/dark/results.json", file: "linux-dark-windows", label: "Dark Linux window measurements" },
+  { path: "scripts/fit-dark.py", file: "fit-dark.py", label: "Dark Aqua material fit" },
   { path: "evidence/linux/windows/results.json", file: "linux-windows", label: "Live Linux window measurements" },
   { path: "ports/linux/renderer/liquid_glass.rs", file: "linux-renderer.rs", label: "Linux wgpu backdrop renderer" },
   { path: "evidence/linux/wgsl-results.txt", file: "linux-vulkan", label: "Linux software Vulkan measurements" },
