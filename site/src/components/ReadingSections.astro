@@ -1,0 +1,15 @@
+---
+// Group the rendered repository Markdown into the same sections as the policy.
+// The input is trusted, build-time content from the integration guide and roadmap.
+const html = await Astro.slots.render("default");
+const sections = html.split(/(?=<h2\b)/).map(part => {
+  const heading = part.match(/^<h2\b[^>]*\bid="([^"]+)"/);
+  if (!heading) return part;
+  const label = `aria-labelledby="${heading[1]}"`;
+  const content = part.replace(/^<h2\b/, '<h2 tabindex="-1"')
+    .replace(/<table>/g, `<div class="table-scroll" role="region" ${label} tabindex="0"><table>`)
+    .replace(/<\/table>/g, "</table></div>");
+  return `<section ${label}>${content}</section>`;
+}).join("");
+---
+<Fragment set:html={sections} />

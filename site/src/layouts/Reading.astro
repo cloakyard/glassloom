@@ -1,0 +1,53 @@
+---
+import Frame from "./Frame.astro";
+import Icon from "../components/Icon.astro";
+interface Props {
+  title: string;
+  lead: string;
+  category?: string;
+  headings?: {slug: string; text: string}[];
+  date?: string;
+}
+const {title, lead, category, headings = [], date} = Astro.props;
+const displayDate = date && new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long", timeZone: "UTC",
+}).format(new Date(date));
+---
+<Frame title={title} description={lead}>
+  <div class="air-policy">
+    <a class="air-policy-back" href="/"><Icon name="back" size={16} />Back to GPUI Liquid Glass</a>
+    <header class="air-policy-intro">
+      {category && <p class="air-page-eyebrow">GPUI Liquid Glass · {category}</p>}
+      <h1>{title}</h1>
+      <p class="air-page-lede">{lead}</p>
+      {date && <p class="air-page-meta">Updated <time datetime={date}>{displayDate}</time></p>}
+    </header>
+    <div class="air-reading-layout">
+      <aside>
+        <details class="air-contents" open>
+          <summary>On this page <Icon name="chevron" size={18} /></summary>
+          <nav aria-label="On this page">{headings.map(({slug, text}) => <a href={'#' + slug}>{text}</a>)}</nav>
+        </details>
+      </aside>
+      <article class="air-prose reading-body"><slot /></article>
+    </div>
+  </div>
+</Frame>
+<script>
+  const index = document.querySelector<HTMLDetailsElement>(".air-contents")!;
+  const anchors = [...index.querySelectorAll("a")];
+  const update = () => {
+    for (const link of anchors) {
+      if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  update();
+  window.addEventListener("hashchange", update);
+  index.addEventListener("keydown", event => {
+    if (event.key === "Escape" && index.open) {
+      index.open = false;
+      index.querySelector("summary")?.focus();
+    }
+  });
+</script>

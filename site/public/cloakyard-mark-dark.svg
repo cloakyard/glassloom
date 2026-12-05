@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256" role="img" aria-labelledby="yard-name yard-description">
+  <title id="yard-name">Cloakyard</title>
+  <desc id="yard-description">Six blue glass blocks and a translucent seventh cell form the yard.</desc>
+  <style>
+    :root {
+      --field: #f0f2f6; --contour: #e1e5eb;
+      --milk: #eff5ff; --crown-edge: #b7cef9;
+      --lit: #cadeff; --lit-body: #83a9ee; --lit-depth: #5385d8;
+      --shade: #85a5e5; --shade-body: #577bc7; --shade-depth: #344e9a;
+      --seam: #6a83ac; --open-edge: #7a94bb;
+    }
+    .single { display: none }
+    .single:target { display: inline }
+    .single:target ~ .complete { display: none }
+    @media all {
+      :root {
+        --field: #232830; --contour: #363d48;
+        --milk: #e3f4ff; --crown-edge: #a9d2ed;
+        --lit: #c0e7ff; --lit-body: #83c0e8; --lit-depth: #5197c8;
+        --shade: #92bcda; --shade-body: #618bad; --shade-depth: #375c82;
+        --seam: #88a8b9; --open-edge: #b4c9df;
+      }
+    }
+  </style>
+  <defs>
+    <!-- The roof faces the light. Colour gathers gradually through the two upright walls. -->
+    <linearGradient id="roof-light" x1=".12" y1="0" x2=".78" y2="1">
+      <stop stop-color="var(--milk)"/><stop offset=".48" stop-color="var(--milk)"/>
+      <stop offset="1" stop-color="var(--crown-edge)"/>
+    </linearGradient>
+    <linearGradient id="lit-wall" gradientUnits="userSpaceOnUse" x1="-10.3" y1="-6.5" x2="-19.6" y2="12.2">
+      <stop stop-color="var(--lit)"/><stop offset=".47" stop-color="var(--lit-body)"/>
+      <stop offset=".95" stop-color="var(--lit-depth)"/>
+    </linearGradient>
+    <linearGradient id="shaded-wall" gradientUnits="userSpaceOnUse" x1="10.3" y1="-6.5" x2="19.6" y2="12.2">
+      <stop stop-color="var(--shade)"/><stop offset=".44" stop-color="var(--shade-body)"/>
+      <stop offset=".97" stop-color="var(--shade-depth)"/>
+    </linearGradient>
+    <!-- A diffuse caustic narrows along the lit arris of the milk glass. -->
+    <radialGradient id="transmitted-light" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse"
+                    gradientTransform="translate(-20.1 -.5) scale(4.6 20)">
+      <stop stop-color="#f3f9fa" stop-opacity=".74"/>
+      <stop offset=".32" stop-color="#e7f3f7" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#e7f3f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frost" x1=".12" y1="0" x2=".9" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".64"/>
+      <stop offset=".42" stop-color="#d4e6fb" stop-opacity=".26"/>
+      <stop offset=".82" stop-color="#bccef1" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#f3f8ff" stop-opacity=".72"/>
+    </linearGradient>
+    <path id="outline" d="M0-21.95 20.6-11.65V11.65L0 21.95-20.6 11.65v-23.3Z"/>
+    <path id="roof" d="M0-21.95 20.6-11.65 0-1.35-20.6-11.65Z"/>
+    <path id="left" d="m-20.6-11.65 20.6 10.3v23.3l-20.6-10.3Z"/>
+    <path id="right" d="m0-1.35 20.6-10.3v23.3L0 21.95Z"/>
+    <g id="cast" stroke-linejoin="round">
+      <use href="#outline" fill="var(--lit-body)" stroke="var(--seam)" stroke-opacity=".37" stroke-width=".66"/>
+      <use href="#roof" fill="url(#roof-light)"/>
+      <use href="#left" fill="url(#lit-wall)"/>
+      <use href="#left" fill="url(#transmitted-light)"/>
+      <use href="#right" fill="url(#shaded-wall)"/>
+    </g>
+    <g id="vacant" stroke-linejoin="round">
+      <!-- A single thin shell leaves the cube behind it visible through the open bay. -->
+      <use href="#outline" fill="url(#frost)"/>
+      <use href="#roof" fill="#f0f6ff" opacity=".29"/>
+      <use href="#left" fill="#c1d7e9" opacity=".29"/>
+      <use href="#right" fill="#9eb7e4" opacity=".22"/>
+      <use href="#outline" fill="none" stroke="var(--open-edge)" stroke-opacity=".82" stroke-width=".88"/>
+      <path d="M-20.6-11.65 0-1.35l20.6-10.3M0-1.35v23.3" fill="none" stroke="#f0f6f9" stroke-opacity=".75" stroke-width=".75"/>
+    </g>
+  </defs>
+  <!-- Fragment images keep SVG paint servers local in every rendering engine. -->
+  <g id="solo-0" class="single"><use id="cell-0" href="#cast" x="64" y="65.45"/></g>
+  <g id="solo-1" class="single"><use id="cell-1" href="#cast" x="42.8" y="76.05"/></g>
+  <g id="solo-2" class="single"><use id="cell-2" href="#cast" x="85.2" y="76.05"/></g>
+  <g id="solo-3" class="single"><use id="cell-3" href="#cast" x="64" y="86.65"/></g>
+  <g id="solo-4" class="single"><use id="cell-4" href="#cast" x="64" y="40.95"/></g>
+  <g id="solo-5" class="single"><use id="cell-5" href="#cast" x="42.8" y="51.55"/></g>
+  <g id="solo-open" class="single"><use id="cell-open" href="#vacant" x="85.2" y="51.55"/></g>
+  <g class="complete">
+    <circle cx="64" cy="64" r="63.58" fill="var(--field)" stroke="var(--contour)" stroke-width=".84"/>
+    <use href="#cell-0"/><use href="#cell-1"/><use href="#cell-2"/><use href="#cell-3"/>
+    <use href="#cell-4"/><use href="#cell-5"/><use href="#cell-open"/>
+  </g>
+</svg>

@@ -1,7 +1,10 @@
 ---
-import Frame from "../layouts/Frame.astro";
-import { Content as Guide } from "../../../docs/integration.md";
+import ReadingSections from "../components/ReadingSections.astro";
+import Reading from "../layouts/Reading.astro";
+import {Content, getHeadings} from "../../../docs/integration.md";
+const headings = getHeadings().filter(h => h.depth === 2);
 ---
-<Frame title="Integration guide" description="Add an experimental glass surface to a GPUI window and compare it with native SwiftUI.">
-  <article class="reading"><h1>Integration guide</h1><Guide /><p><a href="/source/surface.rs.txt">Read the complete Rust example →</a></p></article>
-</Frame>
+<Reading title="Integration guide" lead="Add a glass surface to a GPUI window, connect its appearance setting, and compare it with native SwiftUI." headings={headings}>
+  <ReadingSections><Content /></ReadingSections>
+  <p><a href="/source/surface.rs.txt">Read the complete Rust example</a></p>
+</Reading>

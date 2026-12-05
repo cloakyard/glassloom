@@ -1,9 +1,13 @@
 ---
-import "../styles/air-tokens.css";
+import "../styles/air.css";
 import "../styles/site.css";
-const { title = "GPUI Liquid Glass", description = "Compare a native Rust glass surface with Apple's SwiftUI implementation on the same backdrop." } = Astro.props;
+import Icon from "../components/Icon.astro";
+const { title = "GPUI Liquid Glass", description = "Glass surfaces for Rust apps, measured against native SwiftUI on the same backdrop." } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-const links = [["/", "Showcase"], ["/guide/", "Integration"], ["/roadmap/", "Roadmap"], ["/source/", "Source"]];
+const repository = import.meta.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "");
+const source = repository || "/source/";
+const links = [["/", "Showcase"], ["/guide/", "Integration"], ["/roadmap/", "Roadmap"], [source, "Source"]];
+const current = (href: string) => path === (href.replace(/\/$/, "") || "/") ? "page" : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -14,23 +18,54 @@ const links = [["/", "Showcase"], ["/guide/", "Integration"], ["/roadmap/", "Roa
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafbfc" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101216" />
     <link rel="icon" href="/cloakyard-mark.svg" type="image/svg+xml" />
+    <link rel="icon" media="(prefers-color-scheme: dark)" href="/cloakyard-mark-dark.svg" type="image/svg+xml" />
     <title>{title} · Cloakyard</title>
   </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header class="frame topbar">
-      <a class="identity" href="/"><img src="/cloakyard-mark.svg" width="36" height="36" alt="" />Cloakyard<span class="project-name"> / GPUI Liquid Glass</span></a>
-      <nav aria-label="Primary navigation">
-        {links.map(([href, name]) => <a href={href} aria-current={path === (href.replace(/\/$/, "") || "/") ? "page" : undefined}>{name}</a>)}
+  <body class="air-page">
+    <a class="air-page-skip air-button" href="#main">Skip to content</a>
+    <header class="air-page-header air-page-width site-header">
+      <a class="air-page-brand" href="/" aria-label="GPUI Liquid Glass home">
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/cloakyard-mark-dark.svg" /><img class="air-page-mark" src="/cloakyard-mark.svg" width="36" height="36" alt="" /></picture>
+        <span translate="no">GPUI Liquid Glass</span>
+      </a>
+      <nav class="air-page-nav desktop-nav" aria-label="Primary navigation">
+        {links.map(([href, name]) => <a href={href} aria-current={current(href)}>{name}{name === "Source" && <Icon name="link" size={16} />}</a>)}
       </nav>
+      <details class="mobile-nav">
+        <summary class="air-button air-button--quiet">Menu <Icon name="chevron" size={16} /></summary>
+        <nav class="air-page-nav" aria-label="Primary navigation">
+          {links.map(([href, name]) => <a href={href} aria-current={current(href)}>{name}{name === "Source" && <Icon name="link" size={16} />}</a>)}
+        </nav>
+      </details>
     </header>
-    <main id="main" class="frame"><slot /></main>
-    <footer class="frame">
-      <p><strong>GPUI Liquid Glass</strong><br />Built by <a href="https://github.com/sumitsahoo">Sumit Sahoo</a></p>
+    <main id="main" tabindex="-1" class="air-page-width"><slot /></main>
+    <footer class="air-page-footer air-page-width">
+      <p class="air-page-identity"><span translate="no">GPUI Liquid Glass</span><span>Built by <a href="https://github.com/sumitsahoo">Sumit Sahoo</a></span></p>
       <nav aria-label="Footer navigation">
-        <a href="/privacy/">Privacy</a><a href="/source/">Source</a><a href="/source/LICENSE.txt">MIT license</a>
-        <a href="https://cloakyard.com/">Cloakyard ↗</a><a href="https://ko-fi.com/sumitsahoo21" target="_blank" rel="noopener noreferrer">Buy me a coffee ↗</a>
+        <a href="/privacy/" aria-current={current("/privacy/")}>Privacy</a>
+        <a href={source}>Source <Icon name="link" size={16} /></a>
+        <a href={repository ? repository + "/blob/main/LICENSE" : "/source/LICENSE.txt"}>MIT license <Icon name="link" size={16} /></a>
+        <a href="https://cloakyard.com/">Cloakyard <Icon name="link" size={16} /></a>
+        <a href="https://ko-fi.com/sumitsahoo21" target="_blank" rel="noopener noreferrer">Buy me a coffee <Icon name="link" size={16} /></a>
       </nav>
     </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>(".mobile-nav")!;
+      function closeMenu(restoreFocus = false) {
+        if (!menu.open) return;
+        menu.open = false;
+        if (restoreFocus) menu.querySelector("summary")?.focus();
+      }
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeMenu(menu.contains(document.activeElement));
+      });
+      document.addEventListener("pointerdown", event => {
+        if (event.target instanceof Node && !menu.contains(event.target)) closeMenu();
+      });
+      menu.querySelector("nav")?.addEventListener("click", event => {
+        if (event.target instanceof Element && event.target.closest("a") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeMenu();
+      });
+      window.addEventListener("pageshow", () => closeMenu());
+    </script>
   </body>
 </html>

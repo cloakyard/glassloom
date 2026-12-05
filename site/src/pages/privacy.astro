@@ -1,9 +1,12 @@
 ---
-import Frame from "../layouts/Frame.astro";
+import Reading from "../layouts/Reading.astro";
+const headings = [{slug:"showcase",text:"In the showcase"}, {slug:"native",text:"In the native app"}];
 ---
-<Frame title="Privacy">
-  <article class="reading"><h1>Privacy</h1>
+<Reading title="Privacy policy" category="Privacy" lead="The showcase runs in your browser. The Rust renderer samples content inside its own window." date="2026-12-05" headings={headings}>
+  <section aria-labelledby="showcase"><h2 id="showcase" tabindex="-1">In the showcase</h2>
     <p>This static showcase serves the same recorded window captures used by the project’s image checks. The sliders run in your browser. This site remembers your chosen glass strength in local browser storage. The site uses no analytics, cookies or upload endpoints.</p>
+  </section>
+  <section aria-labelledby="native"><h2 id="native" tabindex="-1">In the native app</h2>
     <p>The Rust surface samples the app’s in-window render target on the GPU. Running the separate native comparison tool in capture mode saves images of the research window locally.</p>
-  </article>
-</Frame>
+  </section>
+</Reading>
