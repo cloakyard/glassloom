@@ -2059,10 +2059,12 @@ name = "gpui-glass-probe"
 version = "0.1.0"
 dependencies = [
  "cc",
+ "dirs 5.0.1",
  "futures-channel",
  "gpui",
  "gpui-liquidglass",
  "raw-window-handle",
+ "tempfile",
 ]
 
 [[package]]

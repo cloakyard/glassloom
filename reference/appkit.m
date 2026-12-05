@@ -2,29 +2,29 @@
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 
 // Only one window and one specimen are used by the probe.
-extern void *probe_make_swiftui(bool regular);
+extern void *probe_make_swiftui(uint8_t strength);
 static NSView *specimen;
 static int specimenKind;
-static bool specimenRegular;
+static uint8_t specimenStrength;
 
 bool probe_has_appkit_glass(void) {
     if (@available(macOS 26.0, *)) return true;
     return false;
 }
 
-void probe_native_glass(void *view, int kind, bool regular, double x, double y, double w, double h) {
+void probe_native_glass(void *view, int kind, uint8_t strength, double x, double y, double w, double h) {
     if (@available(macOS 26.0, *)) {
         NSView *host = (__bridge NSView *)view;
-        if (kind != specimenKind || regular != specimenRegular) {
+        if (kind != specimenKind || strength != specimenStrength) {
             [specimen removeFromSuperview];
             specimen = nil;
             specimenKind = kind;
-            specimenRegular = regular;
+            specimenStrength = strength;
         }
         if (kind == 0) return;
         if (!specimen && kind == 1) {
             NSGlassEffectView *glass = [NSGlassEffectView new];
-            glass.style = regular ? NSGlassEffectViewStyleRegular : NSGlassEffectViewStyleClear;
+            glass.style = strength == 50 ? NSGlassEffectViewStyleRegular : NSGlassEffectViewStyleClear;
             NSView *content = [NSView new];
             NSTextField *label = [NSTextField labelWithString:@"Soundings"];
             label.font = [NSFont systemFontOfSize:20 weight:NSFontWeightSemibold];
@@ -38,7 +38,7 @@ void probe_native_glass(void *view, int kind, bool regular, double x, double y, 
             glass.cornerRadius = h / 2;
             specimen = glass;
         } else if (!specimen && kind == 2) {
-            specimen = CFBridgingRelease(probe_make_swiftui(regular));
+            specimen = CFBridgingRelease(probe_make_swiftui(strength));
         }
         if (specimen.superview != host) [host addSubview:specimen];
         specimen.frame = NSMakeRect(x, host.isFlipped ? y : NSHeight(host.bounds) - y - h, w, h);

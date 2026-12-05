@@ -12,5 +12,5 @@ fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/native-comparison.XXXXXX")
 "$binary" --capture "$run"
-"${PYTHON:-python3}" scripts/verify.py "$run" --comparison "$run/comparison.png"
+"${PYTHON:-python3}" scripts/verify.py "$run" --require-strength --comparison "$run/comparison.png"
 echo "Comparison and original captures: $run"

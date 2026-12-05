@@ -1,14 +1,14 @@
 """Check actual window captures from --capture. Requires Pillow and NumPy."""
 import argparse
 import json
-from fixture import center_y
+from fixture import STRENGTHS, center_y
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 
-def check(directory):
+def check(directory, require_strength=False):
     def read(name):
         with Image.open(directory / f"{name}.png") as image:
             return np.asarray(image.convert("RGB")).astype(float)
@@ -98,6 +98,33 @@ def check(directory):
                 assert error < 1.5, f"{scene} refraction geometry regression"
 
 
+    if require_strength or (directory / "strength-000.png").exists():
+        previous = None
+        step_errors = []
+        for level in STRENGTHS:
+            name = f"strength-{level:03d}"
+            frame = read(name)
+            assert conditions[name + ".png"] == conditions["glass.png"], f"{name} capture conditions changed"
+            assert changed(frame, bare, outside) < .005, f"{name} affected the exterior"
+            assert (np.abs(frame - glass).max(axis=2)[ink] <= 8).mean() > .90, f"{name} obscured the label"
+            if level in (0, 50):
+                anchor = glass if level == 0 else read("gpui-regular")
+                assert np.abs(frame - anchor)[material].mean() < 1, f"{name} differs from preset"
+            if previous is not None:
+                step_errors.append(np.abs(frame - previous)[material].mean())
+            previous = frame
+        print(f"21 GPUI strengths: adjacent material differences {min(step_errors):.2f}–{max(step_errors):.2f}/255")
+        assert min(step_errors) > .1 and max(step_errors) < 15, "unchanged or discontinuous strength step"
+        for actual, target in [("strength-100", "swiftui-frosted"), ("steps-gpui-frosted", "steps-swiftui-frosted")]:
+            state = conditions[target + ".png"]
+            assert conditions[actual + ".png"] == state, "Frosted pair conditions differ"
+            error = np.abs(read(actual) - read(target))
+            interior_error, rim_error = error[material].mean(), error[near_edge].mean()
+            print(f"{actual}: vs SwiftUI thick material over regular glass: material {interior_error:.2f}, rim {rim_error:.2f}/255")
+            if state["keyWindow"] and state["appearance"] == "NSAppearanceNameAqua" and not (state["reduceTransparency"] or state["increaseContrast"]):
+                assert interior_error < 8 and rim_error < 20, f"{actual} Frosted regression"
+
+
 def comparison(directory, output):
     panels = [("glass", "GPUI  /  Clear"), ("swiftui-clear", "SwiftUI  /  Clear"),
               ("gpui-regular", "GPUI  /  Regular"), ("swiftui-regular", "SwiftUI  /  Regular")]
@@ -127,7 +154,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--comparison", type=Path, help="save a labeled comparison of both native SwiftUI styles")
+    parser.add_argument("--require-strength", action="store_true", help="require all 21 strength captures")
     args = parser.parse_args()
-    check(args.directory)
+    check(args.directory, require_strength=args.require_strength)
     if args.comparison:
         comparison(args.directory, args.comparison)

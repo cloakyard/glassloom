@@ -12,7 +12,7 @@ unsafe extern "C" {
     fn probe_native_glass(
         view: *mut c_void,
         kind: i32,
-        regular: bool,
+        strength: u8,
         x: f64,
         y: f64,
         w: f64,
@@ -38,7 +38,7 @@ pub fn has_native() -> bool {
     unsafe { probe_has_appkit_glass() }
 }
 
-pub fn place_native(window: &Window, bounds: Bounds<Pixels>, mode: super::Mode, regular: bool) {
+pub fn place_native(window: &Window, bounds: Bounds<Pixels>, mode: super::Mode, strength: u8) {
     let scalar = |value: Pixels| f64::from(f32::from(value));
     // GPUI owns the view for the duration of this main-thread paint call.
     unsafe {
@@ -49,7 +49,7 @@ pub fn place_native(window: &Window, bounds: Bounds<Pixels>, mode: super::Mode, 
                 super::Mode::SwiftUI => 2,
                 _ => 0,
             },
-            regular,
+            strength,
             scalar(bounds.origin.x),
             scalar(bounds.origin.y),
             scalar(bounds.size.width),

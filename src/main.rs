@@ -1,12 +1,13 @@
 #[cfg(target_os = "macos")]
 mod mac;
+mod strength;
 
 use gpui::{
     App, Application, Bounds, Context, FontWeight, PathBuilder, Pixels, Render, SharedString,
     TitlebarOptions, Window, WindowBounds, WindowOptions, canvas, div, fill, point, prelude::*, px,
     rgb, rgba, size,
 };
-use gpui_liquidglass::{GlassMaterial, GlassSurface};
+use gpui_liquidglass::GlassSurface;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
@@ -33,7 +34,11 @@ impl Mode {
 struct Probe {
     mode: Mode,
     shifted: bool,
-    regular: bool,
+    percent: u8,
+    strength_focus: gpui::FocusHandle,
+    strength_bounds: Option<Bounds<Pixels>>,
+    dragging_strength: bool,
+    preference_path: Option<std::path::PathBuf>,
     neutral: bool,
     has_native: bool,
     timing_frame: Option<u32>,
@@ -135,7 +140,9 @@ impl Render for Probe {
         }
         let mode = self.mode;
         let shifted = self.shifted;
-        let regular = self.regular;
+        let percent = self.percent;
+        #[cfg(target_os = "macos")]
+        let reference_percent = self.reference_percent();
         let neutral = self.neutral;
         let capsule = div()
             .relative()
@@ -149,7 +156,7 @@ impl Render for Probe {
             canvas(
                 |_, _, _| (),
                 move |bounds, _, window, _| {
-                    mac::place_native(window, bounds, mode, regular);
+                    mac::place_native(window, bounds, mode, reference_percent);
                 },
             )
             .absolute()
@@ -157,19 +164,17 @@ impl Render for Probe {
             .size_full(),
         );
         let capsule = capsule.when(matches!(mode, Mode::Glass | Mode::Flat), |host| {
-            let material = if regular {
-                GlassMaterial::Regular
-            } else {
-                GlassMaterial::Clear
-            };
-            host.child(GlassSurface::new(material, px(38.)).refraction(mode == Mode::Glass))
-                .child(
-                    div()
-                        .text_color(rgb(0x000000))
-                        .text_size(px(20.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child("Soundings"),
-                )
+            host.child(
+                GlassSurface::at_strength(f32::from(percent) / 100., px(38.))
+                    .refraction(mode == Mode::Glass),
+            )
+            .child(
+                div()
+                    .text_color(rgb(0x000000))
+                    .text_size(px(20.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("Soundings"),
+            )
         });
         let chart = div()
             .relative()
@@ -254,6 +259,7 @@ impl Render for Probe {
             .size_full()
             .bg(rgb(0xf3f7f2))
             .text_color(rgb(0x153e44))
+            .on_mouse_move(cx.listener(Self::drag_strength))
             .child(chart)
             .child(
                 div()
@@ -261,27 +267,10 @@ impl Render for Probe {
                     .items_center()
                     .justify_between()
                     .w_full()
-                    .h(px(64.))
+                    .h(px(32.))
                     .px(px(18.))
                     .text_size(px(14.))
                     .child(controls)
-                    .when(cfg!(target_os = "macos"), |bar| {
-                        bar.child(
-                            div()
-                                .id("material")
-                                .cursor_pointer()
-                                .px(px(10.))
-                                .py(px(7.))
-                                .rounded_full()
-                                .border_1()
-                                .border_color(rgb(0xabc4bd))
-                                .on_click(cx.listener(|view, _, _, cx| {
-                                    view.regular = !view.regular;
-                                    cx.notify();
-                                }))
-                                .child(if regular { "Regular ⇄" } else { "Clear ⇄" }),
-                        )
-                    })
                     .child(
                         div()
                             .id("shift")
@@ -299,6 +288,7 @@ impl Render for Probe {
                             .child("Shift contours"),
                     ),
             )
+            .child(self.strength_controls(window, cx))
     }
 }
 
@@ -332,6 +322,15 @@ fn main() {
                 false
             }
         };
+        let preference_path = if capture.is_none() && timing.is_none() {
+            strength::preference_path()
+        } else {
+            None
+        };
+        let initial_strength = preference_path
+            .as_deref()
+            .and_then(strength::load)
+            .unwrap_or(0);
         let handle = cx
             .open_window(
                 WindowOptions {
@@ -344,10 +343,14 @@ fn main() {
                     ..Default::default()
                 },
                 |_, cx| {
-                    cx.new(|_| Probe {
+                    cx.new(|cx| Probe {
                         mode: timing.unwrap_or(Mode::Glass),
                         shifted: false,
-                        regular: false,
+                        percent: initial_strength,
+                        strength_focus: cx.focus_handle(),
+                        strength_bounds: None,
+                        dragging_strength: false,
+                        preference_path,
                         neutral: false,
                         has_native,
                         timing_frame: timing.map(|_| 0),
@@ -366,26 +369,42 @@ fn main() {
         if let Some(dir) = capture {
             std::fs::create_dir_all(&dir).unwrap();
             cx.spawn(async move |cx| {
-                for (name, mode, shifted, regular) in [
-                    ("backdrop", Mode::Bare, false, false),
-                    ("flat", Mode::Flat, false, false),
-                    ("glass", Mode::Glass, false, false),
-                    ("shifted", Mode::Glass, true, false),
-                    ("backdrop-shifted", Mode::Bare, true, false),
-                    ("appkit", Mode::Native, false, false),
-                    ("appkit-shifted", Mode::Native, true, false),
-                    ("swiftui-clear", Mode::SwiftUI, false, false),
-                    ("swiftui-clear-shifted", Mode::SwiftUI, true, false),
-                    ("gpui-regular", Mode::Glass, false, true),
-                    ("gpui-regular-shifted", Mode::Glass, true, true),
-                    ("swiftui-regular", Mode::SwiftUI, false, true),
-                    ("swiftui-regular-shifted", Mode::SwiftUI, true, true),
-                    ("steps-backdrop", Mode::Bare, false, false),
-                    ("steps-gpui-clear", Mode::Glass, false, false),
-                    ("steps-swiftui-clear", Mode::SwiftUI, false, false),
-                    ("steps-gpui-regular", Mode::Glass, false, true),
-                    ("steps-swiftui-regular", Mode::SwiftUI, false, true),
-                ] {
+                let fixtures = [
+                    ("backdrop", Mode::Bare, false, 0),
+                    ("flat", Mode::Flat, false, 0),
+                    ("glass", Mode::Glass, false, 0),
+                    ("shifted", Mode::Glass, true, 0),
+                    ("backdrop-shifted", Mode::Bare, true, 0),
+                    ("appkit", Mode::Native, false, 0),
+                    ("appkit-shifted", Mode::Native, true, 0),
+                    ("swiftui-clear", Mode::SwiftUI, false, 0),
+                    ("swiftui-clear-shifted", Mode::SwiftUI, true, 0),
+                    ("gpui-regular", Mode::Glass, false, 50),
+                    ("gpui-regular-shifted", Mode::Glass, true, 50),
+                    ("swiftui-regular", Mode::SwiftUI, false, 50),
+                    ("swiftui-regular-shifted", Mode::SwiftUI, true, 50),
+                    ("steps-backdrop", Mode::Bare, false, 0),
+                    ("steps-gpui-clear", Mode::Glass, false, 0),
+                    ("steps-swiftui-clear", Mode::SwiftUI, false, 0),
+                    ("steps-gpui-regular", Mode::Glass, false, 50),
+                    ("steps-swiftui-regular", Mode::SwiftUI, false, 50),
+                    ("swiftui-frosted", Mode::SwiftUI, false, 100),
+                    ("steps-swiftui-frosted", Mode::SwiftUI, false, 100),
+                    ("steps-gpui-frosted", Mode::Glass, false, 100),
+                ];
+                let sweep = (0..=100).step_by(5).map(|percent| {
+                    (
+                        format!("strength-{percent:03}"),
+                        Mode::Glass,
+                        false,
+                        percent,
+                    )
+                });
+                for (name, mode, shifted, percent) in fixtures
+                    .into_iter()
+                    .map(|(name, mode, shifted, percent)| (name.to_owned(), mode, shifted, percent))
+                    .chain(sweep)
+                {
                     if matches!(mode, Mode::Native | Mode::SwiftUI) && !has_native {
                         continue;
                     }
@@ -393,11 +412,16 @@ fn main() {
                         .update(cx, |view, _, cx| {
                             view.mode = mode;
                             view.shifted = shifted;
-                            view.regular = regular;
+                            if !name.starts_with("strength-") {
+                                view.percent = percent;
+                            }
                             view.neutral = name.starts_with("steps-");
                             cx.notify();
                         })
                         .unwrap();
+                    if name.starts_with("strength-") {
+                        strength::adjust_for_capture(handle, cx, percent);
+                    }
                     cx.background_executor()
                         .timer(std::time::Duration::from_millis(650))
                         .await;

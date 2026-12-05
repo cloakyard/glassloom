@@ -6,7 +6,7 @@ import sys
 import numpy as np
 from PIL import Image
 import wgpu
-from fixture import center_y
+from fixture import STRENGTHS, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
 directory = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "evidence/macos"
@@ -101,3 +101,36 @@ for bare, clear, regular, swift_clear, swift_regular in fixtures:
             error = np.median([abs(transect(actual, row, scale) - transect(native, row, scale)) / scale for row in rows])
             print(f"  median line position difference from live GPUI Metal {error:.2f} pt")
             assert error < 1.0, "portable refraction diverged from GPUI Metal"
+
+    # A fresh capture contains full windows. The repository stores identical native
+    # crop pixels in a lossless atlas so the showcase and portability test share evidence.
+    archive = directory / "strength"
+    fresh = (directory / "strength-000.png").is_file()
+    if not fresh and not archive.exists():
+        continue
+    if bare == "backdrop":
+        left, top, right, bottom = strength_crop(w, cy)
+        region = np.s_[top:bottom, left:right]
+        cw, ch = right - left, bottom - top
+        atlas = None
+        if not fresh:
+            with Image.open(archive / "gpui-strength.webp") as packed:
+                atlas = np.asarray(packed.convert("RGB")).astype(float)
+        errors = []
+        for index, percent in enumerate(STRENGTHS):
+            frame = render(source, cy, percent / 100.)[region]
+            if fresh:
+                reference = read_rgb(f"strength-{percent:03d}")[region]
+            else:
+                tx, ty = tile_position(index, cw, ch)
+                reference = atlas[ty:ty + ch, tx:tx + cw]
+            errors.append(np.abs(frame - reference)[mask[region]].mean())
+        print(f"Strength sweep vs live GPUI Metal: {len(errors)} positions, worst interior MAE {max(errors):.2f}/255")
+        assert max(errors) < 4.0, "portable strength sweep diverged from Metal"
+    if bare in ("backdrop", "steps-backdrop"):
+        name = "swiftui-frosted" if bare == "backdrop" else "steps-swiftui-frosted"
+        target = read_rgb(name if fresh else "strength/" + name)
+        actual = render(source, cy, 1.)
+        error = np.abs(actual - target)[mask].mean()
+        print(f"{bare} Frosted vs SwiftUI composite: {error:.2f}/255")
+        assert error < 8.0, "portable Frosted diverged from the SwiftUI composite"
