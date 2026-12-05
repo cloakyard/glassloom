@@ -12,6 +12,13 @@ import darkRegular from "../../../evidence/macos/dark/swiftui-regular.png?url";
 import darkFrosted from "../../../evidence/macos/dark/strength/swiftui-frosted.png?url";
 import darkAtlas from "../../../evidence/macos/dark/strength/gpui-strength.webp?url";
 import darkLinux from "../../../evidence/linux/windows/dark/native-comparison.png?url";
+import lightFocus from "../../../evidence/macos/activation/light.png?url";
+import darkFocus from "../../../evidence/macos/activation/dark.png?url";
+import focusResults from "../../../evidence/macos/activation/results.json";
+const focusCaptures = [
+  { appearance: "light", label: "Aqua", image: lightFocus, results: focusResults.light },
+  { appearance: "dark", label: "Dark Aqua", image: darkFocus, results: focusResults.dark },
+];
 const references = [
   { name: "Clear", level: 0, image: swiftClear, dark: darkClear },
   { name: "Regular", level: 50, image: swiftRegular, dark: darkRegular },
@@ -92,6 +99,16 @@ const references = [
           <tr><th scope="row">Clear</th><td>Median line position</td><td>0.51 pt</td></tr>
         </tbody>
       </table>
+      <details class="air-contents focus-study">
+        <summary>Compare active and inactive windows <Icon name="chevron" size={18} /></summary>
+        {focusCaptures.map(({ appearance, label, image, results }) =>
+          <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Open the full-size ${label} window comparison`}>
+              <img src={image} width="1048" height="318" loading="lazy" alt={`${label} tonal steps. Rows show Clear, Regular and Frosted. Each row pairs SwiftUI and GPUI in a key window, then in an inactive window.`} />
+            </a>
+            <figcaption>Focus moved to another window in the same app. Inactive Clear’s mean interior RGB error was {results.comparisons.find(row => row.style === "clear" && row.scene === "steps")!.material.inactive_error.toFixed(2)} / 255. <a href="/source/activation.txt">View all measurements</a></figcaption>
+          </figure>)}
+      </details>
     </div>
   </section>
 

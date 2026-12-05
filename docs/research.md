@@ -141,7 +141,26 @@ The ramp showed a curved brightness response. At one sample row, native Regular 
 
 Regular's material error on the shifted chart was 5.81 on Metal and 11.22 on software Vulkan at 2×. Clear's outer rim remains the largest error on the tonal steps. The macOS sweep exercised all 21 recorded strengths in both appearances. GPUI owns the glass background. The host control chooses the foreground color, as shown by the white specimen label in Dark Aqua. [Native verification](../evidence/macos/dark/native-results.txt) · [Linux comparison](../evidence/linux/windows/dark/native-comparison.png)
 
-Each Linux dark run starts with a light window, switches the real settings portal to dark, renders all 18 cases and restores light. The suite compares the round-trip pixels and requires identical Wayland and X11 frames at each scale. The 80 dark-suite captures include those transition frames. All 72 light-suite captures reproduced their previous client-area hashes on the measured Mesa software Vulkan adapter. Physical GPU timing, increased contrast and inactive-window dark materials remain separate gates. [Linux dark measurements](../evidence/linux/windows/dark/results.json)
+Each Linux dark run starts with a light window, switches the real settings portal to dark, renders all 18 cases and restores light. The suite compares the round-trip pixels and requires identical Wayland and X11 frames at each scale. The 80 dark-suite captures include those transition frames. All 72 light-suite captures reproduced their previous client-area hashes on the measured Mesa software Vulkan adapter. Physical GPU timing and increased contrast remain separate gates. [Linux dark measurements](../evidence/linux/windows/dark/results.json)
+
+### Window activation
+
+On macOS 27.2.1 build 26B131, a second titled AppKit window took keyboard focus while the probe app stayed active. The original fixture lost both key and main status. ScreenCaptureKit captured only that fixture before, during and after the transition. The same SwiftUI hosting view stayed mounted through each triplet. Each frame records AppKit key/main status, app activation, appearance, scale and accessibility settings.
+
+SwiftUI softened Clear sharply on losing focus and removed most of its bright edge. Regular and the Frosted composition also changed. The former GPUI treatment retained the edge and left the center of Regular and Frosted unchanged. The new material samples the unbent backdrop with blur radii of 18, 12 and 32 pt at the three anchors. The original chart and grayscale ramp supplied the color fit. The separate tonal steps below test that fit. [Fitting script](../scripts/fit-inactive.py) · [Previous measurements](../evidence/macos/activation/before/results.json)
+
+| Inactive 2× tonal steps | Previous Metal interior MAE | Calibrated Metal interior MAE | Calibrated Metal outer 2 pt rim MAE |
+| --- | ---: | ---: | ---: |
+| Aqua Clear | 19.36 | 4.42 | 13.61 |
+| Aqua Regular | 11.87 | 2.93 | 8.41 |
+| Aqua Frosted composition | 8.10 | 2.47 | 7.04 |
+| Dark Aqua Clear | 40.19 | 4.81 | 13.62 |
+| Dark Aqua Regular | 7.98 | 3.08 | 8.23 |
+| Dark Aqua Frosted composition | 5.88 | 3.29 | 6.07 |
+
+Errors are mean absolute RGB channel differences out of 255. The material mask excludes the foreground label and outer rim. The Clear rim remains the largest error on these tonal steps. The experiment covers an inactive window of the foreground app. Whole-app deactivation and display accessibility settings need their own native references. [Aqua captures](../evidence/macos/activation/light.png) · [Dark Aqua captures](../evidence/macos/activation/dark.png) · [Full results](../evidence/macos/activation/results.json)
+
+The macOS suite recorded 67 frames per appearance, including all 21 strengths while the window was inactive. GPUI restored its key material in both masks across every preset and scene. The Linux suite transferred actual keyboard focus between the GPUI and GTK clients under X11 and Wayland. The 96 light and 104 dark captures matched across compositors at each scale. All 152 previously recorded client frames retained their RGB hashes. At 2×, inactive Dark Clear scored 4.88/255 in the interior and 13.50/255 at the rim on Mesa software Vulkan. Physical Vulkan hardware remains a separate measurement. [Linux light results](../evidence/linux/windows/results.json) · [Linux dark results](../evidence/linux/windows/dark/results.json)
 
 ## Framework plan and decision gates
 

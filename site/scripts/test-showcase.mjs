@@ -46,6 +46,9 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
+  const study = page.locator(".focus-study");
+  await study.locator("summary").focus();
+  await page.keyboard.press("Enter");
   const atlases = new Set();
   for (const appearance of ["light", "dark"]) {
     const frames = new Set();
@@ -67,6 +70,11 @@ async function checkCaptures(page) {
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
     assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+    const focusImage = study.locator(`.capture-${appearance} img`);
+    assert(await focusImage.isVisible());
+    await focusImage.scrollIntoViewIfNeeded();
+    await focusImage.evaluate(img => img.decode());
+    assert.equal(await study.locator("figure:visible").count(), 1);
   }
   assert.equal(atlases.size, 2);
   await split.focus();

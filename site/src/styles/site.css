@@ -131,9 +131,15 @@
 .platforms dt { font-weight: 500; }
 .platforms dd { margin: 0; color: var(--air-ink-secondary); }
 .linux-specimens figcaption a { text-underline-offset: 3px; }
+.focus-study { margin-block-start: var(--air-space-24); border-block: 1px solid var(--air-line); }
+.focus-study figure { margin: var(--air-space-12) 0 var(--air-space-16); }
+.focus-study figure > a, .focus-study img { display: block; }
+.focus-study img { inline-size: 100%; block-size: auto; }
+.focus-study figcaption { margin-block-start: var(--air-space-12); font-size: var(--air-text-body); color: var(--air-ink-secondary); }
+.focus-study figcaption a { text-underline-offset: 3px; }
 main .capture-dark { display: none; }
 main:has(input[name=appearance][value=dark]:checked) .capture-light { display: none; }
-main:has(input[name=appearance][value=dark]:checked) img.capture-dark { display: block; }
+main:has(input[name=appearance][value=dark]:checked) :is(img, figure).capture-dark { display: block; }
 main:has(input[name=appearance][value=dark]:checked) a.capture-dark { display: inline; }
 .specimen:has(input[name=appearance][value=dark]:checked) .filmstrip { background-image: var(--atlas-dark); }
 .closing { align-items: center; }

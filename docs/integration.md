@@ -73,7 +73,7 @@ fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
 }
 ```
 
-Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. `opaque(true)` selects a solid fill for the same appearance. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
+Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
 
 ## Give users an appearance setting
 
@@ -120,3 +120,11 @@ target/glass-python/bin/python scripts/check_wgsl.py
 Use `GPUI_GLASS_REFERENCE_APPEARANCE=light ./scripts/compare-native` for the Aqua baseline, or set the value to `dark` to measure Dark Aqua. This override applies to the capture window. Leaving it unset follows the desktop appearance. Keep the fixture window visible during capture. If the verifier reports identical Backdrop and GPUI frames, run the comparison again when the window can redraw. Out-of-configuration captures report informational scores.
 
 Review the unchanged foreground, the bent line, material error and the separate rim error for Clear and Regular. The numeric regression limits apply to the documented active Aqua and Dark Aqua configurations. The suite also checks 21 keyboard-selected strength positions and two Frosted comparisons. The offscreen test uses the recorded configuration. To test a backend port, capture the same scene from a real GPUI window on the target OS.
+
+To measure window activation, run the dedicated suite in the same graphical macOS session. A second window in the probe takes keyboard focus and returns it. Leave the probe application active until it exits. The command tests both window appearances and prints the output directory.
+
+```sh
+PYTHON=target/glass-python/bin/python ./scripts/compare-native --activation
+```
+
+The suite scores Clear, Regular and the Frosted composition on the chart and tonal steps, checks the return to key pixels and exercises all 21 inactive strength stops. Its `verified/` directory contains numerical results, labeled comparisons and the original SwiftUI tonal-step windows. The Linux window suite also transfers focus to a second client and compares with these fixtures. Pass `--activation-native PATH/verified/dark` (or `light`) to `ports/linux/verify.py` when using your own matching native run.
