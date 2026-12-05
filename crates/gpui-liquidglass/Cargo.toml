@@ -8,3 +8,9 @@ publish = false
 
 [dependencies]
 gpui = { path = "../../.deps/gpui", features = ["runtime_shaders"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+raw-window-handle = "0.6"
+
+[build-dependencies]
+cc = "1"

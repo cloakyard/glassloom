@@ -1,0 +1,40 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -5980,6 +5980,19 @@
+         bend: Pixels,
+         strength: f32,
+     ) -> bool {
++        self.try_paint_glass_with_brightness(bounds, radius, frost, bend, strength, 0.)
++    }
++
++    /// Apply a signed RGB offset to the sampled face, before coverage and foreground drawing.
++    pub fn try_paint_glass_with_brightness(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
++    ) -> bool {
+         if !cfg!(target_os = "linux") {
+             return false;
+         }
+@@ -6000,6 +6013,7 @@
+                     frost: f32::from(frost) * scale,
+                     bend: f32::from(bend) * scale,
+                     strength,
++                    brightness,
+                     inactive: !self.is_window_active(),
+                     dark: matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark),
+                     opacity: self.element_opacity(),
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1231,6 +1231,7 @@
+     pub bend: f32,
+     pub frost: f32,
+     pub strength: f32,
++    pub brightness: f32,
+     pub dark: bool,
+     pub inactive: bool,
+     pub opacity: f32,

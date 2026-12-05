@@ -35,12 +35,12 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None, scale=None, inactive=False):
+def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None, scale=None, inactive=False, brightness=0.):
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
-    parameters = struct.pack("12f", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
-                             0. if inactive else 45*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast))
+    parameters = struct.pack("14f", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
+                             0. if inactive else 45*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast), brightness, 0.)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},
@@ -57,7 +57,7 @@ def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", cl
     render_pass.end()
 
 
-def render(source, cy, strength, *, scale=None, inactive=False):
+def render(source, cy, strength, *, scale=None, inactive=False, brightness=0.):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -75,10 +75,21 @@ def render(source, cy, strength, *, scale=None, inactive=False):
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
-    encode_glass(commands, texture, output, cy, strength, scale=scale, inactive=inactive)
+    encode_glass(commands, texture, output, cy, strength, scale=scale, inactive=inactive, brightness=brightness)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
+
+
+# A signed press offset must affect only glass coverage, in both directions.
+sample = Image.new("RGBA", (320, 160), (106, 124, 145, 255))
+rest = render(sample, 80, 0.5, scale=1)
+for step in [-20, 20]:
+    pressed = render(sample, 80, 0.5, scale=1, brightness=step/255)
+    assert np.max(abs(pressed[65:95, 90:230, :3].astype(float) - rest[65:95, 90:230, :3] - step)) <= 1
+    assert np.array_equal(pressed[:30], rest[:30])
+print("WGSL button face: ±20 RGB levels inside the lens, exterior unchanged")
+
 
 
 def transect(pixels, row, scale):

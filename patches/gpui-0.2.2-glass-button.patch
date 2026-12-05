@@ -1,0 +1,91 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2866,6 +2866,8 @@
+             glass_inactive: 0,
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+             glass_increased_contrast: 0,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_brightness: 0.,
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+             content_mask: content_mask.scale(scale_factor),
+@@ -2899,6 +2901,20 @@
+         frost: Pixels,
+         bend: Pixels,
+         strength: f32,
++    ) -> bool {
++        self.try_paint_glass_with_brightness(bounds, radius, frost, bend, strength, 0.)
++    }
++
++    /// Apply a signed RGB offset to the sampled face, before coverage and foreground drawing.
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub fn try_paint_glass_with_brightness(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
+     ) -> bool {
+         self.invalidator.debug_assert_paint();
+         let scale = self.scale_factor();
+@@ -2911,6 +2927,7 @@
+             glass_frost: f32::from(frost.max(Pixels::ZERO)) * scale,
+             glass_bend: f32::from(bend.max(Pixels::ZERO)) * scale,
+             glass_strength: strength.clamp(0., 1.),
++            glass_brightness: brightness,
+             glass_inactive: u32::from(!self.is_window_active()),
+             glass_increased_contrast: u32::from(self.increased_contrast),
+             glass_dark: u32::from(matches!(
+@@ -2931,6 +2948,20 @@
+         _frost: Pixels,
+         _bend: Pixels,
+         _strength: f32,
++    ) -> bool {
++        false
++    }
++
++    /// Other backends can draw an application-provided fallback at this paint position.
++    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    pub fn try_paint_glass_with_brightness(
++        &mut self,
++        _bounds: Bounds<Pixels>,
++        _radius: Pixels,
++        _frost: Pixels,
++        _bend: Pixels,
++        _strength: f32,
++        _brightness: f32,
+     ) -> bool {
+         false
+     }
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -466,6 +466,8 @@
+     pub glass_inactive: u32,
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+     pub glass_increased_contrast: u32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_brightness: f32,
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+     pub bounds: Bounds<ScaledPixels>,
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1296,7 +1296,7 @@
+                        frostedFit, saturate(2.0 * q.glass_strength - 1.0));
+       color = saturate(color * fit.x + fit.y);
+     }
+-    return float4(color, coverage * q.background.solid.a);
++    return float4(saturate(color + q.glass_brightness), coverage * q.background.solid.a);
+   }
+   // Both long horizontal edges catch a bright line on the native capsule.
+   float line = saturate(2.8 * (1.12 + distance / q.glass_scale));
+@@ -1342,5 +1342,5 @@
+     color = mix(color, float3(1), edge.x * facing * exp(min(distance, 0.0) / (q.glass_scale * edge.y)));
+     coverage = saturate(0.5 - distance - edge.z * q.glass_scale);
+   }
+-  return float4(color, coverage * q.background.solid.a);
+-}
++  return float4(saturate(color + q.glass_brightness), coverage * q.background.solid.a);
++}

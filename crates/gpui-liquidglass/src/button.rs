@@ -1,0 +1,253 @@
+//! A desktop push button with a live glass face and one action shared by its input paths.
+use crate::GlassSurface;
+use gpui::{
+    App, Context, ElementId, FocusHandle, HitboxBehavior, KeyDownEvent, MouseButton,
+    MouseMoveEvent, SharedString, Window, WindowAppearance, canvas, div, prelude::*, px, rgba,
+};
+use std::rc::Rc;
+
+pub(crate) type PressAction = Rc<dyn Fn(&mut Window, &mut App)>;
+
+#[derive(Clone, Copy, PartialEq, Default)]
+enum Tracking {
+    #[default]
+    Idle,
+    Pointer {
+        inside: bool,
+    },
+}
+
+struct ButtonState {
+    focus: FocusHandle,
+    tracking: Tracking,
+}
+
+impl ButtonState {
+    fn track(&mut self, next: Tracking, cx: &mut Context<Self>) {
+        if self.tracking != next {
+            self.tracking = next;
+            cx.notify();
+        }
+    }
+}
+
+/// An ordinary desktop action button. Provide a stable ID unique among its siblings.
+#[derive(IntoElement)]
+pub struct GlassButton {
+    id: ElementId,
+    label: SharedString,
+    press: PressAction,
+    focus: Option<FocusHandle>,
+    disabled: bool,
+    opaque: bool,
+    strength: Option<f32>,
+}
+
+impl GlassButton {
+    pub fn new(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        press: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            press: Rc::new(press),
+            focus: None,
+            disabled: false,
+            opaque: false,
+            strength: None,
+        }
+    }
+
+    /// Supply a stable handle when the host needs to focus the button programmatically.
+    pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    pub fn opaque(mut self, opaque: bool) -> Self {
+        self.opaque = opaque;
+        self
+    }
+
+    /// Override the native-style face with the app's Clear–Regular–Frosted preference.
+    pub fn strength(mut self, strength: f32) -> Self {
+        self.strength = Some(strength);
+        self
+    }
+}
+
+impl RenderOnce for GlassButton {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let state = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
+            let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
+            cx.on_blur(&focus, window, |state: &mut ButtonState, _, cx| {
+                state.track(Tracking::Idle, cx)
+            })
+            .detach();
+            cx.observe_window_activation(window, |state: &mut ButtonState, window, cx| {
+                if !window.is_window_active() {
+                    state.track(Tracking::Idle, cx);
+                }
+            })
+            .detach();
+            ButtonState {
+                focus,
+                tracking: Tracking::Idle,
+            }
+        });
+        let disabled = self.disabled;
+        if disabled && state.read(cx).tracking != Tracking::Idle {
+            state.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+        }
+        let focus = state.read(cx).focus.clone();
+        let tracking = state.read(cx).tracking;
+        let pressed = matches!(tracking, Tracking::Pointer { inside: true });
+        let dark = matches!(
+            window.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
+        // The smaller Aqua face admits more of the backdrop than the broad Regular capsule.
+        let face_material = GlassSurface::at_strength(
+            self.strength.unwrap_or(if dark { 0.5 } else { 0.35 }),
+            px(1000.),
+        )
+        .opaque(self.opaque);
+        let focused = !disabled && focus.is_focused(window) && window.is_window_active();
+        let face = canvas(
+            |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
+            {
+                let state = state.clone();
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                let (label, action, focus) =
+                    (self.label.clone(), self.press.clone(), focus.clone());
+                move |bounds, hitbox: gpui::Hitbox, window, cx| {
+                    let brightness = if pressed {
+                        if dark { 20. / 255. } else { -20. / 255. }
+                    } else {
+                        0.
+                    };
+                    face_material.paint_with_brightness(bounds, brightness, window);
+                    if focused {
+                        window.paint_quad(
+                            gpui::outline(
+                                bounds.dilate(px(3.)),
+                                rgba(0x2484ff82),
+                                Default::default(),
+                            )
+                            .corner_radii(bounds.size.height * 0.5 + px(3.))
+                            .border_widths(px(3.)),
+                        );
+                    }
+                    if matches!(tracking, Tracking::Pointer { .. }) {
+                        window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
+                            if phase.capture() {
+                                let next = if event.pressed_button == Some(MouseButton::Left) {
+                                    Tracking::Pointer {
+                                        inside: hitbox.is_hovered(window),
+                                    }
+                                } else {
+                                    Tracking::Idle
+                                };
+                                state.update(cx, |s, cx| s.track(next, cx));
+                            }
+                        });
+                    }
+                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    {
+                        // Keyed to this painted child. Removing it also removes the native AX peer.
+                        let peer = window.use_keyed_state("glass-button-ax", cx, |w, cx| {
+                            crate::button_access::Peer::new(w, cx, focus.clone(), action.clone())
+                        });
+                        let visible = bounds.intersect(&window.content_mask().bounds);
+                        peer.update(cx, |peer, _| {
+                            if let Some(peer) = peer {
+                                peer.update(
+                                    &label,
+                                    visible,
+                                    !disabled,
+                                    focus.is_focused(window),
+                                    action,
+                                );
+                            }
+                        });
+                    }
+                    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+                    let _ = cx;
+                }
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full();
+
+        let color = match (dark, disabled) {
+            (false, false) => 0x000000ff,
+            (true, false) => 0xffffffff,
+            (false, true) => 0x00000055,
+            (true, true) => 0xffffff66,
+        };
+        let button = div()
+            .id(self.id)
+            .relative()
+            .flex_none()
+            .flex()
+            .items_center()
+            .justify_center()
+            .h(px(28.))
+            .px(px(14.))
+            .rounded_full()
+            .text_size(px(13.))
+            .text_color(rgba(color))
+            .child(face)
+            .child(self.label.clone());
+
+        #[cfg(gpui_accesskit)]
+        let button = button
+            .role(gpui::Role::Button)
+            .aria_label(self.label)
+            .aria_disabled(disabled)
+            .when(!disabled, |button| {
+                let press = self.press.clone();
+                button.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| press(w, cx))
+            });
+
+        button.when(!disabled, |button| {
+            let down = state.clone();
+            let up = state.clone();
+            let out = state.clone();
+
+            let press = self.press.clone();
+            button
+                .track_focus(&focus)
+                .tab_stop(true)
+                .on_mouse_down(MouseButton::Left, move |_, _, cx| {
+                    down.update(cx, |s, cx| s.track(Tracking::Pointer { inside: true }, cx));
+                })
+                .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
+                    out.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                })
+                .on_mouse_up(MouseButton::Left, move |_, window, cx| {
+                    let armed = matches!(up.read(cx).tracking, Tracking::Pointer { .. });
+                    up.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                    if armed {
+                        press(window, cx);
+                    }
+                })
+                .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                    if event.keystroke.key.as_str() == "space"
+                        && event.keystroke.modifiers == Default::default()
+                    {
+                        (self.press)(window, cx);
+                        cx.stop_propagation();
+                    }
+                })
+        })
+    }
+}

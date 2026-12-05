@@ -1,0 +1,131 @@
+//! Live comparison using the public Rust control and the SwiftUI fixture's event driver.
+use gpui::{
+    App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
+    WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
+};
+use gpui_liquidglass::GlassButton;
+use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use std::{
+    ffi::{CString, c_char, c_void},
+    path::PathBuf,
+};
+
+struct Specimen {
+    focus: FocusHandle,
+    actions: i32,
+    disabled: bool,
+    alternate: bool,
+    removed: bool,
+}
+
+impl Render for Specimen {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.weak_entity();
+        div()
+            .size_full()
+            .relative()
+            .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+            .when(!self.removed, |root| {
+                root.child(
+                    div()
+                        .absolute()
+                        .top(px(76.))
+                        .h(px(28.))
+                        .w_full()
+                        .flex()
+                        .justify_center()
+                        .items_center()
+                        .child(
+                            GlassButton::new("specimen", "Soundings", move |_, cx| {
+                                let _ = view.update(cx, |view, _| view.actions += 1);
+                            })
+                            .track_focus(&self.focus)
+                            .disabled(self.disabled),
+                        ),
+                )
+            })
+    }
+}
+
+unsafe extern "C" {
+    fn probe_start_button_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
+}
+
+extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
+    if op == 9 {
+        unsafe {
+            drop(Box::from_raw(
+                context.cast::<(WindowHandle<Specimen>, AsyncApp)>(),
+            ))
+        };
+        return 0;
+    }
+    let (handle, cx) = unsafe { &mut *context.cast::<(WindowHandle<Specimen>, AsyncApp)>() };
+    handle
+        .update(cx, |v, w, cx| {
+            match op {
+                1 => w.focus(&v.focus),
+                2 => v.disabled = true,
+                3 => {
+                    v.disabled = false;
+                    v.alternate = true;
+                }
+                4 => v.removed = true,
+                _ => return v.actions,
+            }
+            cx.notify();
+            v.actions
+        })
+        .unwrap_or(-1)
+}
+
+pub fn run(directory: PathBuf, dark: bool) {
+    std::fs::create_dir_all(&directory).unwrap();
+    Application::new().run(move |cx: &mut App| {
+        let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
+        let handle = cx
+            .open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    titlebar: None,
+                    ..Default::default()
+                },
+                |_, cx| {
+                    cx.new(|cx| Specimen {
+                        focus: cx.focus_handle(),
+                        actions: 0,
+                        disabled: false,
+                        alternate: false,
+                        removed: false,
+                    })
+                },
+            )
+            .unwrap();
+        cx.activate(true);
+        let context = Box::new((handle, cx.to_async()));
+        handle
+            .update(cx, |_, window, _| {
+                crate::mac::set_capture_appearance(window, dark);
+                let RawWindowHandle::AppKit(host) =
+                    HasWindowHandle::window_handle(window).unwrap().as_raw()
+                else {
+                    unreachable!()
+                };
+                let path = CString::new(directory.as_os_str().as_encoded_bytes()).unwrap();
+                unsafe {
+                    probe_start_button_replay(
+                        host.ns_view.as_ptr(),
+                        path.as_ptr(),
+                        Box::into_raw(context).cast(),
+                        command,
+                    )
+                };
+            })
+            .unwrap();
+    });
+}

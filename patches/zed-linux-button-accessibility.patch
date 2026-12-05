@@ -1,0 +1,33 @@
+--- a/crates/gpui/src/elements/div.rs
++++ b/crates/gpui/src/elements/div.rs
+@@ -1374,6 +1374,12 @@
+         self
+     }
+ 
++    /// Report a disabled control to the platform accessibility adapter.
++    fn aria_disabled(mut self, disabled: bool) -> Self {
++        self.interactivity().aria.disabled = disabled;
++        self
++    }
++
+     /// Set the accessible label for this element.
+     fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+         self.interactivity().aria.label = Some(label.into());
+@@ -2193,6 +2199,7 @@
+ 
+ #[derive(Default)]
+ pub(crate) struct AriaProperties {
++    pub(crate) disabled: bool,
+     pub(crate) author_id: Option<SharedString>,
+     pub(crate) label: Option<SharedString>,
+     pub(crate) description: Option<SharedString>,
+@@ -3652,6 +3659,9 @@
+     }
+ 
+     pub(crate) fn write_a11y_info(&self, node: &mut accesskit::Node) {
++        if self.aria.disabled {
++            node.set_disabled();
++        }
+         if let Some(id) = &self.aria.author_id {
+             node.set_author_id(id.to_string());
+         }

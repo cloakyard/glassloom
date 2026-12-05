@@ -1,0 +1,112 @@
+//! Main-thread AppKit accessibility peer for the pinned 0.2.2 GPUI view.
+use gpui::{App, AsyncWindowContext, Bounds, FocusHandle, Pixels, Window};
+use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use std::{ffi::c_void, ptr::NonNull};
+
+unsafe extern "C" {
+    fn gpg_button_peer_new(
+        host: *mut c_void,
+        context: *mut c_void,
+        action: extern "C" fn(*mut c_void, bool),
+    ) -> *mut c_void;
+    fn gpg_button_peer_update(
+        peer: *mut c_void,
+        label: *const u8,
+        length: usize,
+        x: f64,
+        y: f64,
+        w: f64,
+        h: f64,
+        enabled: bool,
+        focused: bool,
+    );
+    fn gpg_button_peer_drop(peer: *mut c_void);
+}
+
+struct Action {
+    window: AsyncWindowContext,
+    focus: FocusHandle,
+    press: super::button::PressAction,
+}
+
+extern "C" fn perform(context: *mut c_void, focus_only: bool) {
+    // Clone before entering GPUI. The callback may remove its own button.
+    let action = unsafe { &*(context.cast::<Action>()) };
+    let (mut window, focus, press) = (
+        action.window.clone(),
+        action.focus.clone(),
+        action.press.clone(),
+    );
+    let _ = window.update(|window, cx| {
+        if focus_only {
+            window.focus(&focus)
+        } else {
+            press(window, cx)
+        }
+    });
+}
+
+pub(super) struct Peer {
+    view: NonNull<c_void>,
+    action: Box<Action>,
+}
+
+impl Peer {
+    pub fn new(
+        window: &Window,
+        cx: &App,
+        focus: FocusHandle,
+        press: super::button::PressAction,
+    ) -> Option<Self> {
+        let RawWindowHandle::AppKit(host) = HasWindowHandle::window_handle(window).ok()?.as_raw()
+        else {
+            return None;
+        };
+        let mut action = Box::new(Action {
+            window: window.to_async(cx),
+            focus,
+            press,
+        });
+        let view = unsafe {
+            gpg_button_peer_new(
+                host.ns_view.as_ptr(),
+                (&mut *action as *mut Action).cast(),
+                perform,
+            )
+        };
+        Some(Self {
+            view: NonNull::new(view)?,
+            action,
+        })
+    }
+    pub fn update(
+        &mut self,
+        label: &str,
+        bounds: Bounds<Pixels>,
+        enabled: bool,
+        focused: bool,
+        press: super::button::PressAction,
+    ) {
+        self.action.press = press;
+        let number = |px: Pixels| f64::from(f32::from(px));
+        unsafe {
+            gpg_button_peer_update(
+                self.view.as_ptr(),
+                label.as_ptr(),
+                label.len(),
+                number(bounds.origin.x),
+                number(bounds.origin.y),
+                number(bounds.size.width),
+                number(bounds.size.height),
+                enabled,
+                focused,
+            )
+        }
+    }
+}
+
+impl Drop for Peer {
+    fn drop(&mut self) {
+        unsafe { gpg_button_peer_drop(self.view.as_ptr()) }
+    }
+}

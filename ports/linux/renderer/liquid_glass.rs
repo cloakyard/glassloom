@@ -235,6 +235,8 @@ impl GlassTarget {
             if lens.dark { 1. } else { 0. },
             if lens.inactive { 1. } else { 0. },
             0., // The Linux preview currently uses standard contrast.
+            lens.brightness,
+            0., // Align the uniform struct to vec2.
         ];
         let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
             label: Some("glass material"),

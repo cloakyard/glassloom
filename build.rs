@@ -7,6 +7,7 @@ fn main() {
             .flag("-fblocks")
             .compile("appkit_probe");
         println!("cargo:rerun-if-changed=reference/SwiftUIGlass.swift");
+        println!("cargo:rerun-if-changed=reference/interaction/ButtonReplay.swift");
         let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
         let arch = match std::env::var("CARGO_CFG_TARGET_ARCH").unwrap().as_str() {
             "aarch64" => "arm64",
@@ -29,6 +30,7 @@ fn main() {
                 "-emit-library",
                 "-static",
                 "reference/SwiftUIGlass.swift",
+                "reference/interaction/ButtonReplay.swift",
                 "-o",
             ])
             .arg(out.join("libswiftui_probe.a"))

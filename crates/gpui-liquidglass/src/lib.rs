@@ -1,7 +1,11 @@
 //! Liquid Glass surfaces for content painted in a GPUI window.
 //! Add the surface to a sized, relative container before its foreground children.
 
+mod button;
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+mod button_access;
 mod slider;
+pub use button::GlassButton;
 pub use gpui;
 use gpui::{Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 pub use slider::GlassSliderThumb;
@@ -69,6 +73,15 @@ impl GlassSurface {
 
     /// Draw at the current paint position, sampling the scene painted so far.
     pub fn paint(self, bounds: Bounds<Pixels>, window: &mut Window) {
+        self.paint_with_brightness(bounds, 0., window);
+    }
+
+    pub(crate) fn paint_with_brightness(
+        self,
+        bounds: Bounds<Pixels>,
+        brightness: f32,
+        window: &mut Window,
+    ) {
         let short_side = bounds.size.width.min(bounds.size.height);
         if short_side <= Pixels::ZERO {
             return;
@@ -87,14 +100,25 @@ impl GlassSurface {
         };
         let bend = if self.refracts && active { 45. } else { 0. };
         if self.opaque
-            || !window.try_paint_glass_strength(bounds, radius, px(frost), px(bend), self.strength)
+            || !window.try_paint_glass_with_brightness(
+                bounds,
+                radius,
+                px(frost),
+                px(bend),
+                self.strength,
+                brightness,
+            )
         {
             let dark = matches!(
                 window.appearance(),
                 gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
             );
             let solid = if dark { 0x303034 } else { 0xe5e9eb };
-            window.paint_quad(fill(bounds, rgb(solid)).corner_radii(radius));
+            let mut color = rgb(solid);
+            for channel in [&mut color.r, &mut color.g, &mut color.b] {
+                *channel = (*channel + brightness).clamp(0., 1.);
+            }
+            window.paint_quad(fill(bounds, color).corner_radii(radius));
         }
     }
 }

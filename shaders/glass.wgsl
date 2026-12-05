@@ -10,6 +10,7 @@ struct Material {
     dark: f32,
     inactive: f32,
     increased_contrast: f32,
+    brightness: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -69,7 +70,7 @@ struct Material {
                           frosted_fit, saturate(2.0 * material.strength - 1.0));
             color = saturate(color * fit.x + fit.y);
         }
-        return mix(original, vec4f(color, 1), saturate(0.5 - distance));
+        return mix(original, vec4f(saturate(color + material.brightness), 1), saturate(0.5 - distance));
     }
     let line = saturate(2.8 * (1.12 + distance / material.scale));
     let glow = 0.66 * exp(min(distance, 0) / (2 * material.scale));
@@ -115,5 +116,5 @@ struct Material {
         color = mix(color, vec3f(1), edge.x * facing * exp(min(distance, 0.0) / (material.scale * edge.y)));
         coverage = saturate(0.5 - distance - edge.z * material.scale);
     }
-    return mix(original, vec4f(color, 1), coverage);
+    return mix(original, vec4f(saturate(color + material.brightness), 1), coverage);
 }

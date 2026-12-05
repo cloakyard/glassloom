@@ -1,5 +1,7 @@
 #[cfg(target_os = "macos")]
 mod activation;
+#[cfg(target_os = "macos")]
+mod button_study;
 mod chart;
 use chart::draw_chart;
 #[cfg(target_os = "macos")]
@@ -215,20 +217,28 @@ impl Render for Probe {
                     .text_size(px(14.))
                     .child(controls)
                     .child(
-                        div()
-                            .id("shift")
-                            .cursor_pointer()
-                            .px(px(12.))
-                            .py(px(7.))
-                            .rounded_full()
-                            .border_1()
-                            .border_color(rgb(0xabc4bd))
-                            .hover(|el| el.bg(rgb(0xdceae5)))
-                            .on_click(cx.listener(|view, _, _, cx| {
-                                view.shifted = !view.shifted;
-                                cx.notify();
-                            }))
-                            .child("Shift contours"),
+                        gpui_liquidglass::GlassButton::new("shift", "Shift contours", {
+                            let view = cx.weak_entity();
+                            move |_, cx| {
+                                let _ = view.update(cx, |view, cx| {
+                                    view.shifted = !view.shifted;
+                                    cx.notify();
+                                });
+                            }
+                        })
+                        .strength(f32::from(percent) / 100.)
+                        .opaque(
+                            self.timing_frame.is_some() || {
+                                #[cfg(target_os = "macos")]
+                                {
+                                    mac::slider_preferences().1
+                                }
+                                #[cfg(not(target_os = "macos"))]
+                                {
+                                    false
+                                }
+                            },
+                        ),
                     ),
             )
             .child(self.strength_controls(window, cx))
@@ -240,6 +250,14 @@ fn main() {
     #[cfg(target_os = "macos")]
     if args == ["--focus-peer"] {
         mac::run_focus_peer();
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-button"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        button_study::run(path.into(), appearance == "dark");
         return;
     }
     let slider_capture = args.first().is_some_and(|arg| arg == "--capture-slider");
@@ -268,7 +286,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: gpui-glass-probe [--capture DIR | --capture-button DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }
