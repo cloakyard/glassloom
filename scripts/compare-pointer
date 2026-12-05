@@ -1,0 +1,19 @@
+#!/bin/sh
+# Compare the native SwiftUI controls with the GPUI preview's real strength slider.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-pointer [built-probe]" >&2; exit 2; fi
+if [ "$#" -eq 1 ]; then probe=$1; else
+    ./scripts/prepare
+    cargo build --locked -p gpui-glass-probe
+    probe="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+fi
+mkdir -p target
+run=$(mktemp -d "$PWD/target/pointer-comparison.XXXXXX")
+mkdir "$run/swiftui"
+xcrun swiftc reference/interaction/Controls.swift reference/interaction/PointerApp.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/pointer"
+"$run/pointer" "$run/swiftui"
+GPUI_GLASS_REFERENCE_APPEARANCE=light "$probe" --capture-slider "$run/gpui"
+"${PYTHON:-python3}" scripts/verify-interaction.py pointer "$run"
+echo "Native pointer and GPUI captures: $run"

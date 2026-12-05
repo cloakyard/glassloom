@@ -8,6 +8,7 @@ use gpui::{Bounds, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 unsafe extern "C" {
+    fn probe_reduce_motion() -> bool;
     fn probe_run_focus_peer();
     fn probe_start_focus_peer() -> bool;
     fn probe_set_application_focus(foreground: bool);
@@ -32,6 +33,10 @@ unsafe extern "C" {
         context: *mut c_void,
         finished: extern "C" fn(*mut c_void, bool),
     );
+}
+
+pub fn reduce_motion() -> bool {
+    unsafe { probe_reduce_motion() }
 }
 
 pub fn run_focus_peer() {

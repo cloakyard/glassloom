@@ -1,8 +1,10 @@
 //! Liquid Glass surfaces for content painted in a GPUI window.
 //! Add the surface to a sized, relative container before its foreground children.
 
+mod slider;
 pub use gpui;
 use gpui::{Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
+pub use slider::GlassSliderThumb;
 
 /// Named positions on the glass strength scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

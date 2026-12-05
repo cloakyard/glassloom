@@ -57,8 +57,8 @@ impl Probe {
 
     fn track_at(&mut self, x: Pixels, cx: &mut Context<Self>) {
         if let Some(bounds) = self.strength_bounds {
-            let start = bounds.origin.x + px(7.);
-            let travel = (bounds.size.width - px(14.)).max(px(1.));
+            let start = bounds.origin.x + px(15.);
+            let travel = (bounds.size.width - px(30.)).max(px(1.));
             let percent = (((x - start) / travel).clamp(0., 1.) * 100.).round() as u8;
             if percent != self.percent {
                 self.percent = percent;
@@ -73,21 +73,27 @@ impl Probe {
         _: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.dragging_strength {
+        if self.slider_thumb.is_pressed() {
             if event.pressed_button == Some(MouseButton::Left) {
+                self.slider_thumb.move_to(event.position.x);
                 self.track_at(event.position.x, cx);
+                cx.notify();
             } else {
-                self.dragging_strength = false;
-                self.save_strength();
+                self.end_strength_drag(cx);
             }
         }
     }
 
+    pub fn end_strength_drag(&mut self, cx: &mut Context<Self>) {
+        self.slider_thumb.release();
+        self.save_strength();
+        cx.notify();
+    }
+
     fn finish_drag(&mut self, event: &gpui::MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
-        if self.dragging_strength {
+        if self.slider_thumb.is_pressed() {
             self.track_at(event.position.x, cx);
-            self.dragging_strength = false;
-            self.save_strength();
+            self.end_strength_drag(cx);
         }
     }
 
@@ -151,22 +157,44 @@ impl Probe {
         }
         let percent = self.percent;
         let focused = self.strength_focus.is_focused(window);
+        let thumb = self.slider_thumb;
+        let comparison = self.slider_comparison;
         let track = canvas(
             |_, _, _| (),
             move |bounds, _, window, _| {
-                let start = bounds.origin.x + px(7.);
-                let length = (bounds.size.width - px(14.)).max(px(1.));
+                let start = bounds.origin.x + px(15.);
+                let length = (bounds.size.width - px(30.)).max(px(1.));
                 let mid = bounds.center().y;
                 let offset = length * (f32::from(percent) / 100.);
-                for (width, color) in [(length, 0xb8c7c3), (offset, 0x285d63)] {
-                    let bar = Bounds::new(point(start, mid - px(2.)), size(width, px(4.)));
+                let (track_color, filled_color, thickness) = if comparison {
+                    window.paint_quad(fill(bounds, rgb(0x388fa3)));
+                    (0x328093, 0x007aff, 6.)
+                } else {
+                    (0xb8c7c3, 0x285d63, 4.)
+                };
+                for (width, color) in [(length, track_color), (offset, filled_color)] {
+                    let bar = Bounds::new(
+                        point(start, mid - px(thickness / 2.)),
+                        size(width, px(thickness)),
+                    );
                     window.paint_quad(fill(bar, rgb(color)).corner_radii(px(2.)));
                 }
-                let thumb = Bounds::new(
-                    point(start + offset - px(6.), mid - px(6.)),
-                    size(px(12.), px(12.)),
-                );
-                window.paint_quad(fill(thumb, rgb(0x194c53)).corner_radii(px(6.)));
+                {
+                    #[cfg(target_os = "macos")]
+                    let reduce_motion = crate::mac::reduce_motion();
+                    #[cfg(not(target_os = "macos"))]
+                    let reduce_motion = true;
+                    thumb.paint(
+                        point(start + offset, mid),
+                        rgb(0xffffff).into(),
+                        gpui_liquidglass::GlassSurface::new(
+                            gpui_liquidglass::GlassMaterial::Clear,
+                            px(16.),
+                        ),
+                        reduce_motion,
+                        window,
+                    );
+                }
             },
         )
         .size_full();
@@ -174,7 +202,7 @@ impl Probe {
             div()
                 .flex_1()
                 .h(px(26.))
-                .min_w(px(30.))
+                .min_w(px(32.))
                 .child(track)
                 .on_children_prepainted({
                     let view = cx.entity().downgrade();
@@ -194,7 +222,8 @@ impl Probe {
                     MouseButton::Left,
                     cx.listener(|view, event: &gpui::MouseDownEvent, window, cx| {
                         window.focus(&view.strength_focus);
-                        view.dragging_strength = true;
+                        view.slider_thumb.press(event.position.x);
+                        cx.notify();
                         view.track_at(event.position.x, cx);
                     }),
                 )
@@ -256,8 +285,8 @@ pub async fn check_drag_for_capture(handle: gpui::WindowHandle<Probe>, cx: &mut 
             .update(cx, |view, window, _| {
                 let bounds = view.strength_bounds.expect("strength track geometry");
                 let x = bounds.left()
-                    + px(7.)
-                    + (bounds.size.width - px(14.)) * (f32::from(percent) / 100.);
+                    + px(15.)
+                    + (bounds.size.width - px(30.)) * (f32::from(percent) / 100.);
                 crate::mac::strength_pointer(window, phase, point(x, bounds.center().y));
             })
             .unwrap();
@@ -265,7 +294,7 @@ pub async fn check_drag_for_capture(handle: gpui::WindowHandle<Probe>, cx: &mut 
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
         loop {
             let actual = handle
-                .read_with(cx, |v, _| (v.percent, v.dragging_strength))
+                .read_with(cx, |v, _| (v.percent, v.slider_thumb.is_pressed()))
                 .unwrap();
             if actual == expected {
                 break;
@@ -298,5 +327,58 @@ mod tests {
             std::fs::write(&path, invalid).unwrap();
             assert_eq!(load(&path), None);
         }
+    }
+}
+
+/// Drive the same host and thumb used in the probe, including a pause before pointer up.
+#[cfg(target_os = "macos")]
+pub async fn capture_slider(
+    handle: gpui::WindowHandle<Probe>,
+    cx: &mut gpui::AsyncApp,
+    dir: &Path,
+) {
+    use std::time::Duration;
+    let delay = |ms| Duration::from_millis(ms);
+    cx.background_executor().timer(delay(600)).await;
+    adjust_for_capture(handle, cx, 25);
+    for (name, phase, percent, wait) in [
+        ("rest", None, 25, 180),
+        ("held", Some(0), 25, 180),
+        ("mid", Some(1), 50, 20),
+        ("dragged", Some(1), 75, 180),
+        ("released", Some(2), 75, 550),
+    ] {
+        let (center, top) = handle
+            .update(cx, |view, window, _| {
+                let bounds = view.strength_bounds.unwrap();
+                let x = bounds.left()
+                    + px(15.)
+                    + (bounds.size.width - px(30.)) * (percent as f32 / 100.);
+                if let Some(phase) = phase {
+                    crate::mac::strength_pointer(window, phase, point(x, bounds.center().y));
+                }
+                (
+                    f32::from(x),
+                    f32::from(window.viewport_size().height - bounds.center().y),
+                )
+            })
+            .unwrap();
+        cx.background_executor().timer(delay(wait)).await;
+        assert_eq!(
+            handle
+                .read_with(cx, |v, _| (v.percent, v.slider_thumb.is_pressed()))
+                .unwrap(),
+            (percent, matches!(phase, Some(0 | 1)))
+        );
+        let path = dir.join(format!("slider-{name}.png"));
+        let captured = handle
+            .update(cx, |_, window, _| crate::mac::capture(window, &path))
+            .unwrap();
+        assert!(captured.await.unwrap());
+        std::fs::write(
+            dir.join(format!("{name}.center")),
+            format!("{center} {top}\n"),
+        )
+        .unwrap();
     }
 }

@@ -40,7 +40,8 @@ struct Probe {
     percent: u8,
     strength_focus: gpui::FocusHandle,
     strength_bounds: Option<Bounds<Pixels>>,
-    dragging_strength: bool,
+    slider_thumb: gpui_liquidglass::GlassSliderThumb,
+    slider_comparison: bool,
     preference_path: Option<std::path::PathBuf>,
     neutral: bool,
     calibration_ramp: bool,
@@ -241,6 +242,7 @@ fn main() {
         mac::run_focus_peer();
         return;
     }
+    let slider_capture = args.first().is_some_and(|arg| arg == "--capture-slider");
     let app_switch = args
         .first()
         .is_some_and(|arg| arg == "--capture-app-switch");
@@ -252,7 +254,9 @@ fn main() {
             .first()
             .is_some_and(|arg| arg == "--capture-activation");
     let capture = match args.as_slice() {
-        [flag, dir] if flag == "--capture" || activation_study || contrast_transition => {
+        [flag, dir]
+            if flag == "--capture" || activation_study || contrast_transition || slider_capture =>
+        {
             Some(std::path::PathBuf::from(dir))
         }
         _ => None,
@@ -264,7 +268,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: gpui-glass-probe [--capture DIR | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }
@@ -315,19 +319,28 @@ fn main() {
                     window_min_size: Some(size(px(620.), px(300.))),
                     ..Default::default()
                 },
-                |_, cx| {
-                    cx.new(|cx| Probe {
-                        mode: timing.unwrap_or(Mode::Glass),
-                        shifted: false,
-                        percent: initial_strength,
-                        strength_focus: cx.focus_handle(),
-                        strength_bounds: None,
-                        dragging_strength: false,
-                        preference_path,
-                        neutral: false,
-                        calibration_ramp: false,
-                        has_native,
-                        timing_frame: timing.map(|_| 0),
+                |window, cx| {
+                    cx.new(|cx| {
+                        cx.observe_window_activation(window, |view: &mut Probe, window, cx| {
+                            if !window.is_window_active() && view.slider_thumb.is_pressed() {
+                                view.end_strength_drag(cx);
+                            }
+                        })
+                        .detach();
+                        Probe {
+                            mode: timing.unwrap_or(Mode::Glass),
+                            shifted: false,
+                            percent: initial_strength,
+                            strength_focus: cx.focus_handle(),
+                            strength_bounds: None,
+                            slider_thumb: Default::default(),
+                            slider_comparison: slider_capture,
+                            preference_path,
+                            neutral: false,
+                            calibration_ramp: false,
+                            has_native,
+                            timing_frame: timing.map(|_| 0),
+                        }
                     })
                 },
             )
@@ -364,6 +377,13 @@ fn main() {
                     .unwrap();
             }
             std::fs::create_dir_all(&dir).unwrap();
+            if slider_capture {
+                cx.spawn(async move |cx| {
+                    strength::capture_slider(handle, cx, &dir).await;
+                    cx.update(|cx| cx.quit()).unwrap();
+                }).detach();
+                return;
+            }
             if contrast_transition {
                 cx.spawn(async move |cx| {
                     activation::contrast_transition(handle, cx, &dir).await;

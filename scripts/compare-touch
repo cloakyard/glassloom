@@ -1,0 +1,42 @@
+#!/bin/bash
+# Run the SwiftUI touch fixtures on a disposable iPhone 17 Pro simulator.
+set -eu
+cd "$(dirname "$0")/.."
+root="$PWD"
+mkdir -p target
+run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
+device=$(xcrun simctl create "Glass touch fixture" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro \
+    "${GLASS_IOS_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-26-2}")
+record=
+cleanup() {
+    if [ -n "$record" ]; then kill -INT "$record" 2>/dev/null || true; wait "$record" || true; fi
+    xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
+    xcrun simctl delete "$device"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+cd "$run"
+cp "$root"/reference/interaction/{Controls.swift,TouchApp.swift,TouchTests.swift,project.yml} .
+xcrun simctl boot "$device"
+xcrun simctl bootstatus "$device" -b > boot.log
+xcodegen generate
+xcodebuild -quiet build-for-testing -scheme TouchFixture -destination "id=$device" -derivedDataPath build
+for mode in standard reduced; do
+    value=NO
+    [ "$mode" = standard ] || value=YES
+    xcrun simctl spawn "$device" defaults write com.apple.Accessibility ReduceMotionEnabled -bool "$value"
+    xcrun simctl io "$device" recordVideo --codec=h264 "$mode.mp4" > "$mode-recording.log" 2>&1 &
+    record=$!
+    xcodebuild test-without-building -scheme TouchFixture -destination "id=$device" -derivedDataPath build \
+        -parallel-testing-enabled NO -resultBundlePath "$mode.xcresult" > "$mode-tests.log"
+    kill -INT "$record"
+    wait "$record"
+    record=
+    "${PYTHON:-python3}" "$root/scripts/sample-touch.py" "$mode.mp4" "$mode"
+    data=$(xcrun simctl get_app_container "$device" org.cloakyard.glass.touchfixture data)
+    cp "$data/Documents/conditions.json" "$mode/"
+    python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["reduceMotion"] == (sys.argv[2]=="reduced")' \
+        "$mode/conditions.json" "$mode"
+done
+"${PYTHON:-python3}" "$root/scripts/verify-interaction.py" touch "$run"
+echo "Native touch captures: $run"
