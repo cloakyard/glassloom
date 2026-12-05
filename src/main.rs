@@ -278,6 +278,20 @@ fn main() {
                 false
             }
         };
+        #[cfg(target_os = "macos")]
+        if capture.is_some() {
+            if let Ok(expected) = std::env::var("GPUI_GLASS_CAPTURE_CONTRAST") {
+                let increased = match expected.as_str() {
+                    "standard" => false,
+                    "increased" => true,
+                    _ => panic!("GPUI_GLASS_CAPTURE_CONTRAST must be standard or increased"),
+                };
+                if !has_native || !mac::check_contrast(increased) {
+                    eprintln!("Contrast capture requires native SwiftUI glass and {expected} contrast in the current macOS session.");
+                    std::process::exit(1);
+                }
+            }
+        }
         let preference_path = if capture.is_none() && timing.is_none() {
             strength::preference_path()
         } else {

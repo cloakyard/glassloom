@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: scripts/compare-native [--activation|--app-switch] [already-built-probe]
+# Usage: scripts/compare-native [--activation|--app-switch|--contrast standard|increased] [already-built-probe]
 set -eu
 cd "$(dirname "$0")/.."
 mode=--capture
@@ -9,9 +9,16 @@ if [ "${1:-}" = --activation ]; then
 elif [ "${1:-}" = --app-switch ]; then
     mode=--capture-app-switch
     shift
+elif [ "${1:-}" = --contrast ]; then
+    mode=--contrast
+    case "${2:-}" in
+        standard|increased) contrast=$2 ;;
+        *) echo "--contrast requires standard or increased" >&2; exit 2 ;;
+    esac
+    shift 2
 fi
 if [ "$#" -gt 1 ]; then
-    echo "Usage: scripts/compare-native [--activation|--app-switch] [already-built-probe]" >&2
+    echo "Usage: scripts/compare-native [--activation|--app-switch|--contrast standard|increased] [already-built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 0 ]; then
@@ -23,12 +30,19 @@ else
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/native-comparison.XXXXXX")
-"$binary" "$mode" "$run"
+if [ "$mode" = --contrast ]; then
+    for theme in light dark; do
+        GPUI_GLASS_CAPTURE_CONTRAST=$contrast GPUI_GLASS_REFERENCE_APPEARANCE=$theme "$binary" --capture "$run/$theme"
+    done
+    "${PYTHON:-python3}" scripts/verify-contrast.py "$run" "$contrast"
+else
+    "$binary" "$mode" "$run"
+fi
 if [ "$mode" = --capture-activation ]; then
     "${PYTHON:-python3}" scripts/verify-activation.py "$run" --save "$run/verified"
 elif [ "$mode" = --capture-app-switch ]; then
     "${PYTHON:-python3}" scripts/verify-activation.py "$run" --app-switch --save "$run/verified"
-else
+elif [ "$mode" = --capture ]; then
     "${PYTHON:-python3}" scripts/verify.py "$run" --require-strength --comparison "$run/comparison.png"
 fi
 echo "Comparison and original captures: $run"

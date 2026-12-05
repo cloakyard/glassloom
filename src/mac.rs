@@ -11,6 +11,7 @@ unsafe extern "C" {
     fn probe_run_focus_peer();
     fn probe_start_focus_peer() -> bool;
     fn probe_set_application_focus(foreground: bool);
+    fn probe_check_contrast(increased: bool) -> bool;
     fn probe_set_capture_appearance(view: *mut c_void, dark: bool);
     fn probe_set_capture_key(view: *mut c_void, key: bool);
     fn probe_has_appkit_glass() -> bool;
@@ -27,6 +28,7 @@ unsafe extern "C" {
     fn probe_capture(
         view: *mut c_void,
         path: *const c_char,
+        dark: bool,
         context: *mut c_void,
         finished: extern "C" fn(*mut c_void, bool),
     );
@@ -45,6 +47,10 @@ pub fn start_focus_peer() {
 
 pub fn set_application_focus(foreground: bool) {
     unsafe { probe_set_application_focus(foreground) }
+}
+
+pub fn check_contrast(increased: bool) -> bool {
+    unsafe { probe_check_contrast(increased) }
 }
 
 fn host(window: &Window) -> *mut c_void {
@@ -111,6 +117,10 @@ pub fn capture(window: &Window, path: &Path) -> oneshot::Receiver<bool> {
         probe_capture(
             host(window),
             path.as_ptr(),
+            matches!(
+                window.appearance(),
+                gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+            ),
             Box::into_raw(Box::new(sender)).cast(),
             finished,
         )

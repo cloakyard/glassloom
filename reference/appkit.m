@@ -5,11 +5,18 @@
 
 // The reference specimen always belongs to the GPUI fixture window.
 extern void *probe_make_swiftui(uint8_t strength);
+extern int32_t probe_swiftui_contrast(void);
 static NSView *specimen;
 static int specimenKind;
 static uint8_t specimenStrength;
 static NSTask *focusPeer;
 static NSFileHandle *focusCommands;
+static bool recordContrast;
+
+bool probe_check_contrast(bool increased) {
+    recordContrast = true;
+    return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast == increased;
+}
 
 // A second process with an independent AppKit event loop, owned by the probe.
 // Closing the command pipe also closes the helper if the probe exits early.
@@ -152,7 +159,7 @@ void probe_strength_pointer(void *view, uint8_t phase, double x, double y) {
 
 // Capture this process's own window by ID. This also captures AppKit's compositor pass.
 typedef void (*CaptureFinished)(void *, bool);
-void probe_capture(void *view, const char *path, void *context, CaptureFinished finished) {
+void probe_capture(void *view, const char *path, bool dark, void *context, CaptureFinished finished) {
     NSWindow *window = [(__bridge NSView *)view window];
     CGWindowID windowID = (CGWindowID)window.windowNumber;
     CGFloat scale = window.backingScaleFactor;
@@ -174,6 +181,13 @@ void probe_capture(void *view, const char *path, void *context, CaptureFinished 
         pid_t pid = workspace.frontmostApplication.processIdentifier;
         conditions[@"foregroundOwner"] = pid == NSProcessInfo.processInfo.processIdentifier ? @"probe" :
                                         pid == focusPeer.processIdentifier ? @"companion" : @"other";
+    }
+    if (recordContrast) {
+        conditions[@"gpuiColorScheme"] = dark ? @"dark" : @"light";
+        if (specimenKind == 2) {
+            int32_t value = probe_swiftui_contrast();
+            conditions[@"swiftuiContrast"] = value < 0 ? @"unobserved" : value ? @"increased" : @"standard";
+        }
     }
     records[filename.lastPathComponent] = conditions;
     NSData *json = [NSJSONSerialization dataWithJSONObject:records options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:NULL];

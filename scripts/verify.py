@@ -34,7 +34,10 @@ def check(directory, require_strength=False):
     interior = (distance < -18) & (abs(dx) > 56)
     outside = (distance > 3) & (y > title + 4) & (y < title + 296)
     conditions = json.loads((directory / "conditions.json").read_text())
-    dark = conditions["glass.png"]["appearance"] == "NSAppearanceNameDarkAqua"
+    # The contrast study separately validates the environment of each mounted SwiftUI view.
+    for recorded in conditions.values():
+        recorded.pop("swiftuiContrast", None)
+    dark = conditions["glass.png"]["appearance"] in ("NSAppearanceNameDarkAqua", "NSAppearanceNameAccessibilityDarkAqua")
     ink_value = glass.min(axis=2) > 248 if dark else glass.max(axis=2) < 45
     ink = (abs(dx) < 54) & (abs(dy) < 15) & ink_value & (abs(glass - bare).max(axis=2) > 30)
 

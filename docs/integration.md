@@ -130,3 +130,15 @@ PYTHON=target/glass-python/bin/python ./scripts/compare-native --activation
 The suite scores Clear, Regular and the Frosted composition on the chart and tonal steps, checks the return to key pixels and exercises all 21 inactive strength stops. Its `verified/` directory contains numerical results, labeled comparisons and the original SwiftUI tonal-step windows. The Linux window suite also transfers focus to a second client and compares with these fixtures. Pass `--activation-native PATH/verified/dark` (or `light`) to `ports/linux/verify.py` when using your own matching native run.
 
 To test switching apps, run `PYTHON=target/glass-python/bin/python ./scripts/compare-native --app-switch` and let the two fixture processes exchange focus until the command exits. Each specimen stays mounted through both a same-app window switch and a handoff to the companion app. The verifier checks the foreground process, compares every pixel inside the capsule between the two cases, and grades recovery against the initial key-window capture.
+
+### Measure Increase Contrast
+
+Run the first command in a standard-contrast macOS session and the second in a session with **System Settings → Accessibility → Display → Increase contrast** enabled. Each command reads the current preference and captures Aqua and Dark Aqua. Keep the raw output directories if you want to compare the change within each renderer.
+
+```sh
+PYTHON=target/glass-python/bin/python ./scripts/compare-native --contrast standard
+PYTHON=target/glass-python/bin/python ./scripts/compare-native --contrast increased
+target/glass-python/bin/python scripts/verify-contrast.py INCREASED_RUN increased --standard-run STANDARD_RUN
+```
+
+Use the same Mac, display scale and OS build for the paired run. Keep Reduce Transparency and Reduce Motion matched. The verifier checks the foreground window, GPUI color scheme, macOS contrast preference and the contrast reported by each live SwiftUI specimen. The final command adds the interior and rim changes for each renderer to `INCREASED_RUN/verified/results.json`. Read the paired chart and tonal-step scores alongside the comparison images.
