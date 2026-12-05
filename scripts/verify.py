@@ -128,9 +128,12 @@ def check(directory, require_strength=False):
 def comparison(directory, output):
     panels = [("glass", "GPUI  /  Clear"), ("swiftui-clear", "SwiftUI  /  Clear"),
               ("gpui-regular", "GPUI  /  Regular"), ("swiftui-regular", "SwiftUI  /  Regular")]
+    if (directory / "strength-100.png").exists():
+        panels.extend([("strength-100", "GPUI  /  Frosted"), ("swiftui-frosted", "SwiftUI  /  Frosted composition")])
+    rows = len(panels) // 2
     width, height = 620, 234
     padding, label = 18, 46
-    image = Image.new("RGB", (2 * width + 3 * padding, 2 * (height + label) + 3 * padding), "#f4f7f2")
+    image = Image.new("RGB", (2 * width + 3 * padding, rows * (height + label) + (rows + 1) * padding), "#f4f7f2")
     draw = ImageDraw.Draw(image)
     try:
         font = ImageFont.truetype("Arial.ttf", 25)
@@ -153,7 +156,7 @@ def comparison(directory, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--comparison", type=Path, help="save a labeled comparison of both native SwiftUI styles")
+    parser.add_argument("--comparison", type=Path, help="save a labeled comparison of the captured material presets")
     parser.add_argument("--require-strength", action="store_true", help="require all 21 strength captures")
     args = parser.parse_args()
     check(args.directory, require_strength=args.require_strength)

@@ -1,6 +1,6 @@
 ## Where the project stands
 
-Applications can use one experimental surface today on the patched GPUI 0.2.2 macOS Metal renderer. It supports Clear, Regular and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
+Applications can use one experimental surface today on the patched GPUI 0.2.2 macOS Metal renderer. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
 
 | Phase | Work | Evidence required to advance |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Applications can use one experimental surface today on the patched GPUI 0.2.2 ma
 
 For every optical or control change, pair the GPUI sample with a native SwiftUI implementation at matching size, shape, foreground and backdrop. Record the OS build, scale, key-window state, appearance, contrast and transparency settings. Keep an independent scene out of the material fit. Compare both renderers before updating a baseline, and retain the previous evidence in Git.
 
-- **Optics.** Grade the material interior and outer 2 pt rim separately. Track the displaced orange line in logical points. Include uniform colors and gradients as well as text, photos and moving content. The largest measured gap is the clear rim on tonal steps, at 31.10 intensity levels out of 255.
+- **Optics.** Grade the material interior and outer 2 pt rim separately. Track the displaced orange line in logical points. Include uniform colors and gradients as well as text, photos and moving content. Capture macOS 27 system-slider positions under a controlled test profile to measure how the OS preference affects each SwiftUI style. The largest measured gap is the clear rim on tonal steps, at 31.10 intensity levels out of 255.
 - **Ordering.** Moving the backdrop must change the glass while foreground text remains sharp. Add clips, overlapping groups, fractional scale and a later opaque sibling to the ordering tests.
 - **Motion.** Sample matched timestamps for lift, delay, spring settling and group merging. Repeat in Reduce Motion. Record interactive input sequences so another backend can replay them.
 - **Accessibility.** Exercise keyboard and assistive technology, active and inactive windows, dark appearance, Increase Contrast and Reduce Transparency. Check both the semantic tree and the resulting image.
@@ -24,6 +24,6 @@ For every optical or control change, pair the GPUI sample with a native SwiftUI 
 
 | Platform | Verified | Next measurement |
 | --- | --- | --- |
-| macOS | M2 Max, Metal, GPUI 0.2.2. Static Clear and Regular over two chart positions and a held-out tonal fixture, in a key Aqua window at 2×. | Repeat the control matrix on another GPU, appearance and OS build. Test shared capture and overlapping controls. |
-| Linux | Both WGSL styles passed all six fixtures on Linux ARM64 through Mesa software Vulkan. The crate selects an opaque fallback in Linux windows. | Integrate wgpu on modern GPUI and capture a real Linux Vulkan window under Wayland and X11. |
+| macOS | M2 Max, Metal, GPUI 0.2.2. Static Clear and Regular, a 21-position strength sweep and a composed Frosted reference in a key Aqua window at 2×. | Repeat the control matrix on another GPU, appearance and OS build. Test shared capture and overlapping controls. |
+| Linux | All 21 WGSL strengths pass against recorded GPUI Metal pixels on Linux ARM64 through Mesa software Vulkan. A separately GPU-drawn moving scene passes clip and foreground ordering checks at 1× and 1.5×. The crate selects an opaque fallback in Linux windows. | Integrate wgpu on modern GPUI and capture a real Linux Vulkan window under Wayland and X11. |
 | Windows | The shader translated to shader-model-5 HLSL in the study. The crate selects an opaque fallback for Windows. | Build for the GPUI D3D11 shader target and inspect a running Windows app on hardware. |

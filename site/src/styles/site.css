@@ -39,10 +39,22 @@ h2 { font-size: clamp(1.8rem, 3.2vw, 3rem); font-weight: 610; letter-spacing: -.
 .layer, .pair, .stage input { position: absolute; inset: 0; }
 .layer img { position: absolute; width: 175%; max-width: none; height: auto; left: 50%; top: 50%; transform: translate(-50%, -45.97%); }
 .layer.rust { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
-.pair.regular, .specimen:has(input[value=regular]:checked) .clear { display: none; }
-.specimen:has(input[value=regular]:checked) .regular { display: block; }
+.filmstrip { background-image: var(--atlas); background-size: 700% 300%; background-position: var(--frame-x, 0%) var(--frame-y, 0%); }
+.pair, .composite-label { display: none; }
+.specimen:has(input[name=material][value="0"]:checked) .clear,
+.specimen:has(input[name=material][value="50"]:checked) .regular,
+.specimen:has(input[name=material][value="100"]:checked) .frosted { display: block; }
+.specimen:has(input[name=material][value="50"]:checked) { --frame-x: 50%; --frame-y: 50%; }
+.specimen:has(input[name=material][value="100"]:checked) { --frame-x: 100%; --frame-y: 100%; }
+.specimen:has(input[name=material][value="100"]:checked) .composite-label { display: inline; }
+.custom-level .rust { clip-path: none; }
+.custom-level .native-label, .custom-level .divider { display: none; }
+.strength-control:not([hidden]) { display: flex; align-items: center; gap: 12px; padding: 12px 18px 3px; }
+.strength-control label { font-size: .84rem; font-weight: 550; }
+.strength-control input { flex: 1; width: 0; height: 24px; accent-color: var(--air-action); }
+.strength-control output { font: .8rem var(--air-font-mono); min-width: 4ch; text-align: right; }
 .image-legend { position: absolute; inset: 13px 14px auto; display: flex; justify-content: space-between; color: #112e31; pointer-events: none; }
-.image-legend span { font: 600 11px/1.4 var(--air-font-mono); border: 1px solid #ffffff96; padding: 3px 8px; border-radius: 5px; background: #f7faf3e6; }
+.image-legend > span { font: 600 11px/1.4 var(--air-font-mono); border: 1px solid #ffffff96; padding: 3px 8px; border-radius: 5px; background: #f7faf3e6; }
 .divider { position: absolute; left: var(--split); top: 0; bottom: 0; border-left: 2px solid #fff; filter: drop-shadow(0 1px 2px #082c3e90); pointer-events: none; }
 .grip { display: none; position: absolute; bottom: 14%; left: -1px; transform: translateX(-50%); width: 34px; height: 27px; border-radius: 20px; background: #fff; color: #243741; text-align: center; font: 650 20px/25px var(--air-font); }
 .interactive .grip { display: block; }

@@ -9,7 +9,7 @@ From the root of your `gpui-liquidglass` checkout, run the following commands.
 cargo run --locked -p gpui-liquidglass --example surface
 ```
 
-The first command downloads GPUI 0.2.2, checks its SHA-256 and applies the checked-in renderer patch. The example opens a Rust window with a refracted stripe beneath a labeled capsule. The surface crate has no Swift compiler or screen-capture dependency. Use the probe binary when you want the Apple reference views.
+The first command downloads GPUI 0.2.2, checks its SHA-256 and applies the checked-in renderer patches. Running it in a checkout prepared for the original two-preset preview upgrades the renderer. The example opens a Rust window with a refracted stripe beneath a labeled capsule. The surface crate has no Swift compiler or screen-capture dependency. Use the probe binary when you want the Apple reference views.
 
 ## Add the crate to an app
 
@@ -46,7 +46,32 @@ fn capsule(reduce_transparency: bool) -> impl IntoElement {
 }
 ```
 
-Use `GlassMaterial::Regular` for a frosted surface. Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `opaque(true)` draws a solid light surface. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
+Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `opaque(true)` draws a solid light surface. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
+
+## Give users an appearance setting
+
+Bind an app-owned slider to `GlassSurface::at_strength`. Store the preference once for the app and pass the same value to surfaces that should follow it. This example accepts a percentage from a settings control.
+
+```rust
+use gpui_liquidglass::{gpui::px, GlassSurface};
+
+fn settings_surface(percent: u8, reduce_transparency: bool) -> GlassSurface {
+    GlassSurface::at_strength(f32::from(percent) / 100.0, px(38.))
+        .opaque(reduce_transparency)
+}
+```
+
+| Slider | Named constructor argument | Visual reference |
+| --- | --- | --- |
+| 0% | `GlassMaterial::Clear` | SwiftUI `.glassEffect(.clear)` |
+| 50% | `GlassMaterial::Regular` | SwiftUI `.glassEffect(.regular)` |
+| 100% | `GlassMaterial::Frosted` | A capsule filled with SwiftUI `.thickMaterial` at 70% opacity over Regular glass |
+
+The renderer accepts any finite fraction between 0 and 1. It clamps values outside that interval and treats NaN as Regular. Changing the strength adjusts backdrop sampling, tint and rim response in the current frame. The explicit opaque setting takes precedence at every strength.
+
+The native probe lets you drag the track, choose a preset, or focus the track and use the arrow keys for 1% changes. Page Up and Page Down move by 10%. Home and End select the endpoints. The probe saves your choice in `gpui-liquidglass/probe-strength` under the platform’s config directory. Switching to SwiftUI displays the nearest reference preset. AppKit offers Clear and Regular. Measurement runs use fixed values and leave the saved choice untouched. The web showcase remembers its own setting in local browser storage and displays a captured frame every 5%.
+
+Apple describes its macOS 27 system control as a continuum from clear to tinted. This framework exposes an independent app preference. The Frosted reference uses public SwiftUI composition, and intermediate values are calibrated on the framework’s own scale. [Apple’s overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI Glass](https://developer.apple.com/documentation/swiftui/glass)
 
 ## Compare a change against SwiftUI
 
@@ -67,4 +92,4 @@ target/glass-python/bin/python scripts/check_wgsl.py
 
 Keep the fixture window visible during capture. If the verifier reports identical Backdrop and GPUI frames, run the comparison again when the window can redraw. Out-of-configuration captures report informational scores.
 
-Review the unchanged foreground, the bent line, material error and the separate rim error for Clear and Regular. The numeric regression limits apply to the documented key-window Aqua configuration. The offscreen test uses that recorded configuration. To test a backend port, capture the same scene from a real GPUI window on the target OS.
+Review the unchanged foreground, the bent line, material error and the separate rim error for Clear and Regular. The numeric regression limits apply to the documented key-window Aqua configuration. The suite also checks 21 keyboard-selected strength positions and two Frosted comparisons. The offscreen test uses the recorded configuration. To test a backend port, capture the same scene from a real GPUI window on the target OS.

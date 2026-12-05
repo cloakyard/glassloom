@@ -11,20 +11,20 @@
 </p>
 
 <p align="center">
-  <img src="evidence/comparison.png" alt="Matched native window crops showing GPUI and SwiftUI rendering Clear and Regular glass over the same contour chart" width="860">
+  <img src="evidence/comparison.png" alt="Matched native window crops showing GPUI and SwiftUI rendering Clear, Regular, and the custom Frosted composition over the same chart" width="860">
 </p>
 
 ## Overview
 
-GPUI Liquid Glass lets a Rust app bend and frost the content already painted in its window. This Cloakyard project starts with one reusable surface, two materials and a native macOS reference app. The first integration runs on a pinned GPUI 0.2.2 Metal renderer. Windows and Linux renderer integration is a later phase. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
+GPUI Liquid Glass lets a Rust app bend and frost the content already painted in its window. This Cloakyard project starts with a reusable surface with adjustable glass strength and a native macOS reference app. The first integration runs on a pinned GPUI 0.2.2 Metal renderer. Windows and Linux renderer integration is a later phase. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
 
 ## Features
 
-- Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular or an opaque treatment.
+- Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular, Frosted or any strength in between. Reduced transparency can select an opaque treatment.
 - Switch between custom Metal, native SwiftUI and native AppKit in the same window. Move the backdrop to inspect live refraction while the label stays sharp.
 - Rerun the image and geometry checks for each material change. On the original chart the mean interior RGB error against SwiftUI was **5.18/255 for Clear and 6.10/255 for Regular**. The outer rim has its own score. [Native evidence](evidence/macos)
-- Run the portable WGSL on Linux software Vulkan. Both materials pass all three fixture comparisons. [Linux adapter results](evidence/linux/wgsl-results.txt)
-- Explore the matched screenshots in an interactive, keyboard-operable Astro showcase. [Showcase source](site)
+- Run the portable WGSL on Linux software Vulkan. The 21-position sweep passes against the recorded GPUI Metal output. An ordered GPU scene also checks a moving backdrop, clipping and a later foreground at two scales. [Linux adapter results](evidence/linux/wgsl-results.txt)
+- Drag through 21 real GPUI captures in the Astro showcase. Compare Clear and Regular against the corresponding SwiftUI styles and Frosted against our thick-material SwiftUI composition. [Showcase source](site)
 
 ## Privacy
 

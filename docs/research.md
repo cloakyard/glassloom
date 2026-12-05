@@ -8,7 +8,7 @@ A native Rust app can refract **live GPUI content** on macOS. This feasibility p
 
 On the Mac used for the study, run `./target/debug/gpui-glass-probe` from the repository root. Select **GPUI glass**, **SwiftUI** or **AppKit**. Switch between **Clear** and **Regular**, then use **Shift contours** to move the chart underneath each material. **Zero bend** keeps the GPUI finish and turns off its refraction.
 
-For a fresh build, use Rust with Cargo, Xcode with the macOS 26 or newer SDK, and a logged-in graphical macOS session for the native comparison. The `prepare` script downloads the checksum-pinned GPUI 0.2.2 crate and applies the four-file [Metal renderer patch](../patches/gpui-0.2.2-metal-glass.patch). The executable compiles GPUI's Metal shader source at runtime. The native references require macOS 26 or later.
+For a fresh build, use Rust with Cargo, Xcode with the macOS 26 or newer SDK, and a logged-in graphical macOS session for the native comparison. The `prepare` script downloads the checksum-pinned GPUI 0.2.2 crate and applies the [Metal renderer patch](../patches/gpui-0.2.2-metal-glass.patch) and its [continuous-strength extension](../patches/gpui-0.2.2-glass-strength.patch). The executable compiles GPUI's Metal shader source at runtime. The native references require macOS 26 or later.
 
 ```sh
 ./scripts/prepare
@@ -47,6 +47,19 @@ python3 scripts/measure.py target/debug/gpui-glass-probe
 ```
 
 The comparison script builds the app, captures both SwiftUI styles and writes labeled crops to a fresh directory under `target/`. It checks geometry, material color and the outer rim separately. Standard-Aqua regression budgets appear in the verifier. To use the prebuilt executable, pass `./target/debug/gpui-glass-probe` as the script's argument. The image checks require NumPy and Pillow 10.1 or newer in the chosen Python interpreter (set `PYTHON` if needed). The timing script uses the Python standard library. To inspect the checked-in run, pass `evidence/macos` to the image checker. The material and the backdrop change independently in the captures. An identical zero-displacement pass isolates refraction from blur, tint and the label. The shifted chart supplies a second position for each comparison. [Reference captures](../evidence/macos)
+
+## Adjustable glass strength
+
+macOS 27 offers a system-wide clear-to-tinted slider. The public `Glass` interface in the Xcode 27.2 SwiftUI SDK exposes Clear, Regular, Identity, tint and interaction. For a reproducible third landmark, the native reference places a capsule filled with SwiftUI `.thickMaterial` at 70% opacity over Regular glass and behind the text. We call that composition **Frosted**. The app scale maps Clear to 0%, Regular to 50% and Frosted to 100%. Intermediate positions describe the Rust renderer. Mapping them to the operating system’s slider requires controlled captures across system settings. [Apple’s design overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI reference implementation](../reference/SwiftUIGlass.swift)
+
+A second native run captured 42 window states under matching key-window Aqua conditions. The app drove its focused slider through all 21 five-percentage-point stops. The original chart supplied the Frosted fit. The tonal steps remained held out. The filter sample spacing grows from 0.45 pt in active Clear to 8 pt in Regular and 30 pt in Frosted. The sharp detail contribution, broad filtered layer, tint and rim interpolate around the measured anchors. The stationary foreground remains a separate GPUI element.
+
+| Direct GPUI Metal vs native SwiftUI composition | Interior MAE / 255 | Outer 2 pt rim MAE / 255 |
+| --- | ---: | ---: |
+| Frosted, chart | 3.09 | 11.17 |
+| Frosted, tonal steps | 2.47 | 11.30 |
+
+Across adjacent 5% positions the material changed by 2.76–8.37/255. The exterior and foreground checks passed at every stop. A lossless WebP atlas stores the original material crop from each GPUI capture for the showcase and portable verifier. To regenerate it, run `python3 scripts/pack_strength.py CAPTURE_DIR DESTINATION` after the native suite. [Strength captures and conditions](../evidence/macos/strength) · [Capture packer](../scripts/pack_strength.py)
 
 ## What the implementations teach us
 
@@ -89,6 +102,10 @@ docker run --rm --network none \
   -v "$PWD/scripts:/study/scripts:ro" -v "$PWD/shaders:/study/shaders:ro" \
   -v "$PWD/evidence/macos:/study/evidence/macos:ro" gpui-glass-vulkan
 ```
+
+### Ordered GPU backdrop feasibility
+
+The portable test also draws a moving color stripe into a GPU render target, ends that pass, copies a snapshot and builds four mip levels on the GPU. The glass pass loads the existing target and clips through the lens. A later opaque rectangle crosses its center. The test checks the unchanged pixels outside the clip, exact foreground color, and the visible lens against an independent upload of the expected backdrop. Five strengths ran at each of 1× and 1.5×. Worst mean error was 0.03/255 on M2 Max Metal and 0.06/255 on Linux software Vulkan. Integration with the GPUI window renderer, shared group capture and device recovery remain open. [Ordering fixture](../scripts/ordered_scene.py) · [Linux results](../evidence/linux/wgsl-results.txt)
 
 ## Framework plan and decision gates
 

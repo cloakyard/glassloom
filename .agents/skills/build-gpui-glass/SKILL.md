@@ -7,7 +7,7 @@ Start in the repository root. Read [integration](../../../docs/integration.md) f
 
 ## Build a surface
 
-Run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p gpui-liquidglass --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/gpui-liquidglass`. Keep changes to generated `.deps/gpui` reproducible by updating `patches/gpui-0.2.2-metal-glass.patch` against the pinned upstream release and testing preparation in a fresh checkout.
+Run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p gpui-liquidglass --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/gpui-liquidglass`. Keep changes to generated `.deps/gpui` reproducible by maintaining the ordered patches consumed by `scripts/prepare`. Check both a fresh installation and an upgrade from the previous preview.
 
 Place the material after the backdrop primitives and before its foreground children. Preserve the host’s layout, hit targets, keyboard behavior and accessibility roles. Use the opaque treatment for explicit reduced transparency. Keep macOS reference code in `reference/` and the probe so applications can depend on the Rust crate alone.
 
@@ -20,4 +20,4 @@ Place the material after the backdrop primitives and before its foreground child
 
 ## Update the showcase
 
-Use matched files under `evidence/macos/` for visual comparisons. Keep the same crop and embedded color profile across paired images. Rebuild with `pnpm --dir site build`; check both styles, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.
+Use matched files under `evidence/macos/` for visual comparisons. Generate the 21-frame strength atlas with `scripts/pack_strength.py` from a verified capture. Clear and Regular have direct SwiftUI equivalents. Frosted uses the native composition in `reference/SwiftUIGlass.swift`; intermediate percentages use GPUI capture pixels. Keep the same crop and embedded color profile across paired images. Rebuild with `pnpm --dir site build`; check all strength stops, preset comparisons, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.

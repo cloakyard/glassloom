@@ -1,40 +1,45 @@
 ---
 import Frame from "../layouts/Frame.astro";
-import gpuiClear from "../../../evidence/macos/glass.png?url";
 import swiftClear from "../../../evidence/macos/swiftui-clear.png?url";
-import gpuiRegular from "../../../evidence/macos/gpui-regular.png?url";
 import swiftRegular from "../../../evidence/macos/swiftui-regular.png?url";
-const pairs = [
-  { style: "clear", gpui: gpuiClear, swift: swiftClear },
-  { style: "regular", gpui: gpuiRegular, swift: swiftRegular },
+import swiftFrosted from "../../../evidence/macos/strength/swiftui-frosted.png?url";
+import atlas from "../../../evidence/macos/strength/gpui-strength.webp?url";
+const references = [
+  { name: "Clear", level: 0, image: swiftClear },
+  { name: "Regular", level: 50, image: swiftRegular },
+  { name: "Frosted", level: 100, image: swiftFrosted },
 ];
 ---
 <Frame>
   <section class="hero" aria-labelledby="title">
     <div class="intro">
       <h1 id="title">Liquid Glass <br />for GPUI</h1>
-      <p>Glass surfaces for native Rust apps. Explore how light bends across the same contour map in GPUI and SwiftUI.</p>
+      <p>Glass surfaces for native Rust apps. Adjust the glass from Clear to Frosted, then compare each preset with its SwiftUI reference.</p>
       <div class="actions"><a class="button primary" href="/guide/">Use it in Rust <span aria-hidden="true">→</span></a><a class="text-link" href="#measurements">View measurements ↓</a></div>
     </div>
     <figure class="specimen" aria-labelledby="specimen-title">
       <figcaption class="specimen-head">
         <span id="specimen-title">Material comparison</span>
         <fieldset class="picker"><legend class="visually-hidden">Glass material</legend>
-          <label><input type="radio" name="material" value="clear" checked /><span>Clear</span></label>
-          <label><input type="radio" name="material" value="regular" /><span>Regular</span></label>
+          {references.map(({ name, level }) => <label><input type="radio" name="material" value={level} checked={level === 0} /><span>{name}</span></label>)}
         </fieldset>
       </figcaption>
-      <div class="stage" style="--split:50%">
-        {pairs.map(({style, gpui, swift}) => <div class={'pair ' + style}>
-          <div class="layer"><img src={swift} alt={'SwiftUI ' + style + ' glass over depth contours'} width="1400" height="794" /></div>
-          <div class="layer rust"><img src={gpui} alt={'GPUI ' + style + ' glass over the same chart'} width="1400" height="794" /></div>
+      <div class="stage" style={`--atlas:url("${atlas}"); --split:50%`}>
+        {references.map(({ name, image }) => <div class={'pair ' + name.toLowerCase()}>
+          <div class="layer"><img src={image} alt={'SwiftUI ' + name + ' reference over depth contours'} width="1400" height="794" /></div>
         </div>)}
-        <div class="image-legend" aria-hidden="true"><span>GPUI</span><span>SwiftUI</span></div>
+        <div class="layer rust filmstrip" role="img" aria-label="GPUI glass at the selected strength"></div>
+        <div class="image-legend" aria-hidden="true"><span>GPUI</span><span class="native-label">SwiftUI<span class="composite-label"> composite</span></span></div>
         <div class="divider" aria-hidden="true"><span class="grip">‹ ›</span></div>
         <input hidden id="split" type="range" min="0" max="100" value="50" aria-label="GPUI share of comparison" aria-valuetext="50% GPUI" aria-describedby="comparison-help" />
       </div>
+      <div hidden class="strength-control">
+        <label for="strength">Glass strength</label>
+        <input id="strength" type="range" min="0" max="100" step="5" value="0" />
+        <output for="strength">0%</output>
+      </div>
       <div class="specimen-foot"><span id="comparison-help">Drag to compare</span><span>macOS · 2× capture</span></div>
-      <noscript><p>GPUI appears on the left and SwiftUI on the right. Select Clear or Regular to change both captures.</p></noscript>
+      <noscript><p>Choose Clear, Regular or Frosted to compare GPUI on the left with SwiftUI on the right. Frosted uses thick SwiftUI material over Regular glass.</p></noscript>
     </figure>
   </section>
   <section class="results" id="measurements" aria-labelledby="measure-title">
@@ -56,15 +61,46 @@ const pairs = [
   </section>
 </Frame>
 <script>
-  const slider = document.querySelector<HTMLInputElement>("#split")!;
-  const stage = slider.parentElement!;
-  function update() {
-    const split = slider.value + "%";
-    stage.style.setProperty("--split", split);
-    slider.setAttribute("aria-valuetext", split + " GPUI");
+  const strength = document.querySelector<HTMLInputElement>("#strength")!;
+  const output = document.querySelector<HTMLOutputElement>("output[for=strength]")!;
+  const split = document.querySelector<HTMLInputElement>("#split")!;
+  const stage = split.parentElement!;
+  const hint = document.querySelector<HTMLElement>("#comparison-help")!;
+  const presets = Array.from(document.querySelectorAll<HTMLInputElement>("input[name=material]"));
+  const storageKey = "gpui-glass-strength";
+
+  function setLevel(level: number) {
+    const tile = level / 5;
+    const anchor = presets.find(preset => +preset.value === level);
+    for (const preset of presets) preset.checked = preset === anchor;
+    stage.style.setProperty("--frame-x", (tile % 7) * 100 / 6 + "%");
+    stage.style.setProperty("--frame-y", Math.floor(tile / 7) * 50 + "%");
+    stage.classList.toggle("custom-level", !anchor);
+    split.hidden = !anchor;
+    strength.value = String(level);
+    output.value = level + "%";
+    const name = anchor?.nextElementSibling?.textContent;
+    strength.setAttribute("aria-valuetext", level + "%" + (name ? ", " + name : ""));
+    hint.textContent = !anchor ? "GPUI capture · custom strength" :
+      level === 100 ? "SwiftUI thick material over Regular glass" : "Drag to compare";
   }
-  slider.hidden = false;
+
+  function remember() {
+    try { localStorage.setItem(storageKey, strength.value); } catch { /* Storage is optional. */ }
+  }
+  let initial = 0;
+  try {
+    const saved = Number(localStorage.getItem(storageKey));
+    if (Number.isInteger(saved) && saved >= 0 && saved <= 100 && saved % 5 === 0) initial = saved;
+  } catch { /* Storage is optional. */ }
+  strength.parentElement!.hidden = false;
   stage.classList.add("interactive");
-  update();
-  slider.addEventListener("input", update);
+  setLevel(initial);
+  strength.addEventListener("input", () => setLevel(strength.valueAsNumber));
+  strength.addEventListener("change", remember);
+  for (const preset of presets) preset.addEventListener("change", () => { setLevel(+preset.value); remember(); });
+  split.addEventListener("input", () => {
+    stage.style.setProperty("--split", split.value + "%");
+    split.setAttribute("aria-valuetext", split.value + "% GPUI");
+  });
 </script>
