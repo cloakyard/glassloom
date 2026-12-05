@@ -26,7 +26,7 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def render(source, cy, regular):
+def render(source, cy, strength):
     w, h = source.size
     scale = w / 700
     extent = (w, h, 1)
@@ -44,9 +44,9 @@ def render(source, cy, regular):
             mip = mip.resize((max(mw // 2, 1), max(mh // 2, 1)), Image.Resampling.BOX)
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
-    frost = 8.0 if regular else 0.45
-    parameters = struct.pack("8fI3I", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
-                             45*scale, frost*scale, regular, 0, 0, 0)
+    frost = np.interp(strength, [0, 0.5, 1], [0.45, 8.0, 30.0])
+    parameters = struct.pack("9f3I", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
+                             45*scale, frost*scale, strength, 0, 0, 0)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},
@@ -89,7 +89,7 @@ for bare, clear, regular, swift_clear, swift_regular in fixtures:
     distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
     mask = (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12))
     for style, native_name, swift_name in [("clear", clear, swift_clear), ("regular", regular, swift_regular)]:
-        actual = render(source, cy, style == "regular")
+        actual = render(source, cy, 0.5 if style == "regular" else 0.0)
         native = read_rgb(native_name)
         metal_error = np.abs(actual[mask] - native[mask]).mean()
         swift_error = np.abs(actual[mask] - read_rgb(swift_name)[mask]).mean()

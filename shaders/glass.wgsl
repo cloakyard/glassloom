@@ -6,7 +6,7 @@ struct Material {
     scale: f32,
     bend: f32,
     frost: f32,
-    regular: u32,
+    strength: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -43,14 +43,20 @@ struct Material {
     let line = saturate(2.8 * (1.12 + distance / material.scale));
     let glow = 0.66 * exp(min(distance, 0) / (2 * material.scale));
     let facing = pow(abs(normal.y), 2.4);
-    let strength = select(1., 0.58 - 0.06 * normal.y, material.regular != 0u);
+    let regular_mix = saturate(2.0 * material.strength);
+    let frosted_mix = saturate(2.0 * material.strength - 1.0);
+    let strength = mix(1., 0.58 - 0.06 * normal.y, regular_mix);
     let luma = vec3f(0.2126, 0.7152, 0.0722);
-    if material.regular != 0u {
+    let clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
+    if regular_mix > 0. {
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, 0.5).rgb;
-        color = saturate(0.41 * detail + 0.62 * color
-                        - 0.14 * dot(detail, luma) - 0.29 * dot(color, luma) + 0.421);
+        let regular = saturate(0.41 * detail + 0.62 * color
+                              - 0.14 * dot(detail, luma) - 0.29 * dot(color, luma) + 0.421);
+        let frosted = saturate(0.177 * detail + 0.514 * color
+                              - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
+        color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);
     } else {
-        color = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
+        color = clear;
     }
     color *= 1 - 0.06 * (1 - facing) * line;
     color = mix(color, vec3f(1), strength * facing * max(line, glow));

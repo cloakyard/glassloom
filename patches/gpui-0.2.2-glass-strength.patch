@@ -1,0 +1,109 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1276,16 +1276,20 @@
+   float line = saturate(2.8 * (1.12 + distance / q.glass_scale));
+   float glow = 0.66 * exp(min(distance, 0.0) / (2.0 * q.glass_scale));
+   float facing = pow(abs(normal.y), 2.4);
+-  float strength = q.glass_regular != 0 ? 0.58 - 0.06 * normal.y : 1.0;
+-  // Regular glass retains a refracted detail layer over a lower-contrast,
+-  // wider frost. Fit both styles against the native SwiftUI specimen.
++  float regularMix = saturate(2.0 * q.glass_strength);
++  float frostedMix = saturate(2.0 * q.glass_strength - 1.0);
++  float strength = mix(1.0, 0.58 - 0.06 * normal.y, regularMix);
+   constexpr float3 luma(0.2126, 0.7152, 0.0722);
+-  if (q.glass_regular != 0) {
++  float3 clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
++  if (regularMix > 0.0) {
+     float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(0.5)).rgb;
+-    color = saturate(0.41 * detail + 0.62 * color
+-                     - 0.14 * dot(detail, luma) - 0.29 * dot(color, luma) + 0.421);
++    float3 regular = saturate(0.41 * detail + 0.62 * color
++                              - 0.14 * dot(detail, luma) - 0.29 * dot(color, luma) + 0.421);
++    float3 frosted = saturate(0.177 * detail + 0.514 * color
++                              - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
++    color = mix(mix(clear, regular, regularMix), frosted, frostedMix);
+   } else {
+-    color = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
++    color = clear;
+   }
+   color *= 1.0 - 0.06 * (1.0 - facing) * line;
+   return float4(mix(color, float3(1.0), strength * facing * max(line, glow)),
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -459,7 +459,7 @@
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+     pub glass_bend: f32,
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+-    pub glass_regular: u32,
++    pub glass_strength: f32,
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+     pub bounds: Bounds<ScaledPixels>,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2850,7 +2850,7 @@
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+             glass_bend: 0.,
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+-            glass_regular: 0,
++            glass_strength: 0.,
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+             content_mask: content_mask.scale(scale_factor),
+@@ -2862,9 +2862,7 @@
+         });
+     }
+ 
+-    /// Samples the opaque in-window scene behind a rounded rectangle.
+-    /// Frost is the sample spacing and bend is the maximum rim displacement, in points.
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    /// Draw one of the two original calibrated presets.
+     pub fn try_paint_glass(
+         &mut self,
+         bounds: Bounds<Pixels>,
+@@ -2872,6 +2870,20 @@
+         frost: Pixels,
+         bend: Pixels,
+         regular: bool,
++    ) -> bool {
++        self.try_paint_glass_strength(bounds, radius, frost, bend, if regular { 0.5 } else { 0.0 })
++    }
++
++    /// Samples the opaque in-window scene behind a rounded rectangle.
++    /// Frost is the sample spacing and bend is the maximum rim displacement, in points.
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub fn try_paint_glass_strength(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
+     ) -> bool {
+         self.invalidator.debug_assert_paint();
+         let scale = self.scale_factor();
+@@ -2883,7 +2895,7 @@
+             glass_scale: scale,
+             glass_frost: f32::from(frost.max(Pixels::ZERO)) * scale,
+             glass_bend: f32::from(bend.max(Pixels::ZERO)) * scale,
+-            glass_regular: u32::from(regular),
++            glass_strength: strength.clamp(0., 1.),
+             ..Default::default()
+         });
+         true
+@@ -2891,13 +2903,13 @@
+ 
+     /// Other backends can draw an application-provided fallback at this paint position.
+     #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
+-    pub fn try_paint_glass(
++    pub fn try_paint_glass_strength(
+         &mut self,
+         _bounds: Bounds<Pixels>,
+         _radius: Pixels,
+         _frost: Pixels,
+         _bend: Pixels,
+-        _regular: bool,
++        _strength: f32,
+     ) -> bool {
+         false
+     }

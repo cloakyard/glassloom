@@ -4,17 +4,29 @@
 pub use gpui;
 use gpui::{Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 
-/// Appearance calibrated against the matching native SwiftUI glass on macOS.
+/// Named positions on the glass strength scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlassMaterial {
     Clear,
     Regular,
+    /// Project preset calibrated against thick SwiftUI material over regular glass.
+    Frosted,
+}
+
+impl GlassMaterial {
+    pub const fn strength(self) -> f32 {
+        match self {
+            Self::Clear => 0.,
+            Self::Regular => 0.5,
+            Self::Frosted => 1.,
+        }
+    }
 }
 
 /// A decorative background. Input and accessibility belong to its host control.
 #[derive(Clone, Copy, Debug)]
 pub struct GlassSurface {
-    material: GlassMaterial,
+    strength: f32,
     radius: Pixels,
     opaque: bool,
     refracts: bool,
@@ -22,8 +34,19 @@ pub struct GlassSurface {
 
 impl GlassSurface {
     pub fn new(material: GlassMaterial, radius: Pixels) -> Self {
+        Self::at_strength(material.strength(), radius)
+    }
+
+    /// Set an app-controlled strength from 0 (Clear) through 0.5 (Regular) to 1 (Frosted).
+    /// Out-of-range values clamp to the endpoints. NaN selects Regular.
+    pub fn at_strength(value: f32, radius: Pixels) -> Self {
+        let strength = if value.is_nan() {
+            0.5
+        } else {
+            value.clamp(0., 1.)
+        };
         Self {
-            material,
+            strength,
             radius,
             opaque: false,
             refracts: true,
@@ -49,20 +72,15 @@ impl GlassSurface {
             return;
         }
         let radius = self.radius.clamp(Pixels::ZERO, short_side * 0.5);
-        let frost = match self.material {
-            GlassMaterial::Regular => 8.,
-            GlassMaterial::Clear if window.is_window_active() => 0.45,
-            GlassMaterial::Clear => 4.5,
+        let clear_frost = if window.is_window_active() { 0.45 } else { 4.5 };
+        let frost = if self.strength <= 0.5 {
+            clear_frost + (8. - clear_frost) * (self.strength * 2.)
+        } else {
+            8. + (30. - 8.) * (self.strength * 2. - 1.)
         };
         let bend = if self.refracts { 45. } else { 0. };
         if self.opaque
-            || !window.try_paint_glass(
-                bounds,
-                radius,
-                px(frost),
-                px(bend),
-                self.material == GlassMaterial::Regular,
-            )
+            || !window.try_paint_glass_strength(bounds, radius, px(frost), px(bend), self.strength)
         {
             window.paint_quad(fill(bounds, rgb(0xe5e9eb)).corner_radii(radius));
         }
@@ -80,5 +98,31 @@ impl IntoElement for GlassSurface {
         .absolute()
         .inset_0()
         .size_full()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strength_preserves_presets_and_bounds_untrusted_preferences() {
+        for (preset, value) in [
+            (GlassMaterial::Clear, 0.0),
+            (GlassMaterial::Regular, 0.5),
+            (GlassMaterial::Frosted, 1.0),
+        ] {
+            assert_eq!(GlassSurface::new(preset, px(38.)).strength, value);
+        }
+        for (input, expected) in [
+            (-0.2, 0.),
+            (0.37, 0.37),
+            (1.4, 1.),
+            (f32::NEG_INFINITY, 0.),
+            (f32::INFINITY, 1.),
+            (f32::NAN, 0.5),
+        ] {
+            assert_eq!(GlassSurface::at_strength(input, px(38.)).strength, expected);
+        }
     }
 }
