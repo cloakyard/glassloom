@@ -179,22 +179,21 @@ impl Probe {
                     );
                     window.paint_quad(fill(bar, rgb(color)).corner_radii(px(2.)));
                 }
-                {
-                    #[cfg(target_os = "macos")]
-                    let reduce_motion = crate::mac::reduce_motion();
-                    #[cfg(not(target_os = "macos"))]
-                    let reduce_motion = true;
-                    thumb.paint(
-                        point(start + offset, mid),
-                        rgb(0xffffff).into(),
-                        gpui_liquidglass::GlassSurface::new(
-                            gpui_liquidglass::GlassMaterial::Clear,
-                            px(16.),
-                        ),
-                        reduce_motion,
-                        window,
-                    );
-                }
+                #[cfg(target_os = "macos")]
+                let (reduce_motion, reduce_transparency) = crate::mac::slider_preferences();
+                #[cfg(not(target_os = "macos"))]
+                let (reduce_motion, reduce_transparency) = (true, false);
+                thumb.paint(
+                    point(start + offset, mid),
+                    rgb(0xffffff).into(),
+                    gpui_liquidglass::GlassSurface::new(
+                        gpui_liquidglass::GlassMaterial::Clear,
+                        px(16.),
+                    )
+                    .opaque(reduce_transparency),
+                    reduce_motion,
+                    window,
+                );
             },
         )
         .size_full();

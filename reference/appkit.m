@@ -13,6 +13,10 @@ static NSTask *focusPeer;
 static NSFileHandle *focusCommands;
 static bool recordContrast;
 
+bool probe_reduce_transparency(void) {
+    return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency;
+}
+
 bool probe_reduce_motion(void) {
     return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
 }
