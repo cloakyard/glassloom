@@ -6,6 +6,12 @@ cd "$(dirname "$0")/.."
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/gpui-linux-glass.XXXXXX")}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
+appearance=${GLASS_APPEARANCE:-light}
+case "$appearance" in
+    dark) reference=/study/evidence/macos/dark ;;
+    light) reference=/study/evidence/macos ;;
+    *) echo "Expected GLASS_APPEARANCE=light or dark" >&2; exit 2 ;;
+esac
 image=gpui-glass-linux-window
 docker build -t "$image" ports/linux
 docker run --rm -v "$PWD:/study:ro" \
@@ -18,7 +24,7 @@ for backend in x11 wayland; do
         dir="$out/$backend-$scale"
         mkdir -p "$dir"
         docker run --rm -v "$PWD:/study:ro" -v "$dir:/out" -v gpui-glass-linux-target:/build:ro \
-            -e GLASS_SCALE="$scale" "$image" sh -eu -c '
+            -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
                 status=0
                 runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured || status=$?
                 find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
@@ -29,5 +35,5 @@ for backend in x11 wayland; do
 done
 mkdir -p "$out/verified"
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" \
-    "$image" python3 /study/ports/linux/verify.py /out --save /out/verified
+    "$image" python3 /study/ports/linux/verify.py /out --native "$reference" --save /out/verified
 echo "Captures and comparisons: $out"

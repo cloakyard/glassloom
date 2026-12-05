@@ -8,6 +8,8 @@ scale=${GLASS_SCALE:-1}
 [[ $scale == 1 || $scale == 2 ]]
 width=$((1024 * scale))
 height=$((720 * scale))
+appearance=${GLASS_APPEARANCE:-light}
+[[ $appearance == light || $appearance == dark ]]
 mkdir -p "$out"
 export XDG_RUNTIME_DIR
 XDG_RUNTIME_DIR=$(mktemp -d)
@@ -65,6 +67,26 @@ else
     echo 'expected x11 or wayland' >&2
     exit 2
 fi
+# Configure the real GTK settings portal inside this disposable D-Bus session.
+export XDG_CONFIG_HOME="$XDG_RUNTIME_DIR/config" XDG_CURRENT_DESKTOP=GNOME
+mkdir -p "$XDG_CONFIG_HOME/xdg-desktop-portal"
+printf '[preferred]\ndefault=gtk\n' >"$XDG_CONFIG_HOME/xdg-desktop-portal/portals.conf"
+dbus-update-activation-environment XDG_CONFIG_HOME XDG_CURRENT_DESKTOP XDG_RUNTIME_DIR XDG_SESSION_TYPE ${DISPLAY:+DISPLAY} ${WAYLAND_DISPLAY:+WAYLAND_DISPLAY}
+set_appearance() {
+    gsettings set org.gnome.desktop.interface color-scheme "prefer-$1"
+    local expected=2
+    [[ $1 == light ]] || expected=1
+    for _ in {1..60}; do
+        if gdbus call --session --dest org.freedesktop.portal.Desktop \
+            --object-path /org/freedesktop/portal/desktop \
+            --method org.freedesktop.portal.Settings.ReadOne org.freedesktop.appearance color-scheme \
+            | grep -q "uint32 $expected"; then return; fi
+        sleep .1
+    done
+    echo "The desktop settings portal did not report $1" >&2
+    return 1
+}
+set_appearance light
 GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" >"$out/window.log" 2>&1 &
 app_pid=$!
 for _ in {1..200}; do
@@ -91,6 +113,15 @@ record() {
     sleep .35
     capture "$name"
 }
+if [[ $appearance == dark ]]; then
+    capture transition-light
+    set_appearance dark
+    for _ in {1..100}; do
+        grep -q 'dark=true' "$out/window.log" && break
+        sleep .1
+    done
+    grep -q 'dark=true' "$out/window.log" || { cat "$out/window.log" >&2; exit 1; }
+fi
 record chart-regular
 record chart-shifted s
 record steps-bare s t b l
@@ -115,4 +146,11 @@ record restored
 record labeled-clear o l 1
 record labeled-regular 3
 record labeled-frosted 5
+if [[ $appearance == dark ]]; then
+    key t
+    key 3
+    set_appearance light
+    sleep .5
+    capture transition-restored
+fi
 vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null

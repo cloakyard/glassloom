@@ -33,8 +33,10 @@ def check(directory, require_strength=False):
     rim = (distance < -1) & (distance > -13)
     interior = (distance < -18) & (abs(dx) > 56)
     outside = (distance > 3) & (y > title + 4) & (y < title + 296)
-    # The label contains dark pixels absent from this part of the bare chart.
-    ink = (abs(dx) < 54) & (abs(dy) < 15) & (glass.max(axis=2) < 45)
+    conditions = json.loads((directory / "conditions.json").read_text())
+    dark = conditions["glass.png"]["appearance"] == "NSAppearanceNameDarkAqua"
+    ink_value = glass.min(axis=2) > 248 if dark else glass.max(axis=2) < 45
+    ink = (abs(dx) < 54) & (abs(dy) < 15) & ink_value & (abs(glass - bare).max(axis=2) > 30)
 
     def changed(a, b, mask):
         return (np.abs(a - b).max(axis=2)[mask] > 8).mean()
@@ -44,7 +46,7 @@ def check(directory, require_strength=False):
     updated = changed(glass, shifted, interior)
     stable_ink = (np.abs(glass - shifted).max(axis=2)[ink] <= 8).mean() if ink.any() else 0
     print(f"Rim changed by bend {rim_pixels:.1%}, exterior {outside_pixels:.2%}")
-    print(f"Glass interior changed on shift {updated:.1%}, stable dark label pixels {stable_ink:.1%}")
+    print(f"Glass interior changed on shift {updated:.1%}, stable foreground pixels {stable_ink:.1%}")
     assert rim_pixels > .15 and outside_pixels < .005, "bend must affect the rim inside the capsule"
     assert updated > .10 and changed(bare, bare_shifted, interior) > .10, "scene update missing"
     assert ink.sum() > 75 and stable_ink > .90, "foreground label changed with the backdrop"
@@ -58,7 +60,6 @@ def check(directory, require_strength=False):
 
     native, native_shifted = read("appkit"), read("appkit-shifted")
     assert changed(native, native_shifted, interior) > .10, "AppKit did not track scene updates"
-    conditions = json.loads((directory / "conditions.json").read_text())
     # Keep font rendering and the outer antialiased boundary out of the material score.
     material = (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12))
     near_edge = (distance <= 0) & (distance >= -2)
@@ -78,12 +79,12 @@ def check(directory, require_strength=False):
             mae = delta[material].mean()
             rim_mae = delta[near_edge].mean()
             print(f"{scene:7} {style:7} pixel MAE vs SwiftUI: material {mae:.2f}/255, rim {rim_mae:.2f}/255")
-            # Fixture-specific regression budgets for the key, standard Aqua appearance.
+            # Fixture-specific regression budgets for the key, standard light and dark appearances.
             state = conditions[reference_name + ".png"]
-            standard = (state["keyWindow"] and state["appearance"] == "NSAppearanceNameAqua"
+            standard = (state["keyWindow"] and state["appearance"] in ("NSAppearanceNameAqua", "NSAppearanceNameDarkAqua")
                         and not state["reduceTransparency"] and not state["increaseContrast"])
             if not standard:
-                print("  Informational score: this capture is outside the key-window Aqua regression configuration.")
+                print("  Informational score: this capture is outside the calibrated key-window configuration.")
             if standard:
                 assert mae < (9 if style == "clear" else 12), f"{scene} {style} material regression"
                 assert rim_mae < (36 if style == "clear" else 24), f"{scene} {style} rim regression"
@@ -121,7 +122,7 @@ def check(directory, require_strength=False):
             error = np.abs(read(actual) - read(target))
             interior_error, rim_error = error[material].mean(), error[near_edge].mean()
             print(f"{actual}: vs SwiftUI thick material over regular glass: material {interior_error:.2f}, rim {rim_error:.2f}/255")
-            if state["keyWindow"] and state["appearance"] == "NSAppearanceNameAqua" and not (state["reduceTransparency"] or state["increaseContrast"]):
+            if state["keyWindow"] and state["appearance"] in ("NSAppearanceNameAqua", "NSAppearanceNameDarkAqua") and not (state["reduceTransparency"] or state["increaseContrast"]):
                 assert interior_error < 8 and rim_error < 20, f"{actual} Frosted regression"
 
 

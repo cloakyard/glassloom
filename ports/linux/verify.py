@@ -37,7 +37,7 @@ def reference(name, scale, native_dir):
     if not path.exists() and path.parent.name == "strength":
         path = native_dir / path.name  # compare-native writes the full suite into one directory.
     conditions = json.loads((path.parent / "conditions.json").read_text())[path.name]
-    assert conditions["appearance"] == "NSAppearanceNameAqua" and conditions["keyWindow"], conditions
+    assert conditions["appearance"] in ("NSAppearanceNameAqua", "NSAppearanceNameDarkAqua") and conditions["keyWindow"], conditions
     assert conditions["scale"] == 2 and not (conditions["reduceTransparency"] or conditions["increaseContrast"]), conditions
     native = image(path)
     cy = center_y(np.asarray(image(native_dir / f"{bare}.png")), np.asarray(native))
@@ -48,7 +48,13 @@ def reference(name, scale, native_dir):
 
 
 def check(directory, scale, native_dir):
-    pixels = {name: np.asarray(image(directory / f"{name}.png")) for name in FRAMES}
+    native_appearance = json.loads((native_dir / "conditions.json").read_text())["glass.png"]["appearance"]
+    dark = native_appearance == "NSAppearanceNameDarkAqua"
+    frames = FRAMES + (["transition-light", "transition-restored"] if dark else [])
+    pixels = {name: np.asarray(image(directory / f"{name}.png")) for name in frames}
+    if dark:
+        assert np.array_equal(pixels["transition-light"], pixels["transition-restored"]), "light restoration"
+        assert not np.array_equal(pixels["chart-regular"], pixels["transition-light"]), "idle theme change"
     for name, frame in pixels.items():
         w, h = (804, 404) if name == "resized" else (700, 364)
         assert frame.shape == (h * scale, w * scale, 3), (directory, name, frame.shape)
@@ -74,7 +80,8 @@ def check(directory, scale, native_dir):
     overlap = chart["steps-overlap"]
     assert np.array_equal(overlap[x < 383], regular[x < 383])
     # In the common interior, lens two reads the already rendered first lens.
-    common = (x > 405) & (x < 432) & (abs(dy) < 10)
+    second_distance = np.hypot(np.maximum(abs(x - 454) - 41, 0), y - 157) - 29
+    common = (distance < -4) & (second_distance < -4)
     for other in (regular, chart["steps-second"]):
         assert np.abs(overlap[common] - other[common]).mean() > 2
     assert np.array_equal(pixels["restored"], pixels["steps-overlap"])
@@ -93,11 +100,13 @@ def check(directory, scale, native_dir):
     selected = next(line.split("Selected GPU adapter: ")[1] for line in log.splitlines()
                     if "Selected GPU adapter: " in line)
     assert "Vulkan" in selected
+    # The original light-only lab recorded activation and scale before the appearance field existed.
+    appearance_field = "" if not dark and " dark=" not in log else f" dark={str(dark).lower()}"
     for percent in (0, 25, 49, 50, 75, 100):
-        assert f"fixture strength={percent} active=true scale={scale} bare=false" in log
+        assert f"fixture strength={percent} active=true scale={scale} bare=false{appearance_field}" in log
     driver = next(line.split("=", 1)[1].strip() for line in (directory / "vulkan.txt").read_text().splitlines()
                   if line.strip().startswith("driverInfo"))
-    return {"adapter": selected, "driver": driver, "device_scale": scale, "swiftui": scores,
+    return {"native_appearance": native_appearance, "adapter": selected, "driver": driver, "device_scale": scale, "swiftui": scores,
             "rgb_sha256": {k: hashlib.sha256(v.tobytes()).hexdigest() for k, v in pixels.items()}}
 
 
@@ -124,17 +133,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captures", type=Path)
     parser.add_argument("--save", type=Path, help="write the evidence summary and specimen sheet")
-    parser.add_argument("--native", type=Path, default=NATIVE, help="Aqua capture directory from compare-native")
+    parser.add_argument("--native", type=Path, default=NATIVE, help="matching Aqua or Dark Aqua capture directory")
     args = parser.parse_args()
     results = {}
     for scale in (1, 2):
         for backend in ("x11", "wayland"):
             label = f"{backend}-{scale}"
             results[label] = check(args.captures / label, scale, args.native)
-        for name in FRAMES:
+        for name in results[f"x11-{scale}"]["rgb_sha256"]:
             # The entire client area includes text and the status footer.
             assert results[f"x11-{scale}"]["rgb_sha256"][name] == results[f"wayland-{scale}"]["rgb_sha256"][name], (scale, name)
-    report = {"capture_count": len(results) * len(FRAMES), "runs": results}
+    report = {"capture_count": sum(len(run["rgb_sha256"]) for run in results.values()), "runs": results}
     print(json.dumps({k: v["swiftui"] for k, v in results.items()}, indent=2))
     if args.save:
         args.save.mkdir(exist_ok=True, parents=True)

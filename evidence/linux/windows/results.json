@@ -2,6 +2,7 @@
   "capture_count": 72,
   "runs": {
     "x11-1": {
+      "native_appearance": "NSAppearanceNameAqua",
       "adapter": "\"llvmpipe (LLVM 19.1.7, 128 bits)\" (Vulkan)",
       "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
       "device_scale": 1,
@@ -49,6 +50,7 @@
       }
     },
     "wayland-1": {
+      "native_appearance": "NSAppearanceNameAqua",
       "adapter": "\"llvmpipe (LLVM 19.1.7, 128 bits)\" (Vulkan)",
       "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
       "device_scale": 1,
@@ -96,6 +98,7 @@
       }
     },
     "x11-2": {
+      "native_appearance": "NSAppearanceNameAqua",
       "adapter": "\"llvmpipe (LLVM 19.1.7, 128 bits)\" (Vulkan)",
       "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
       "device_scale": 2,
@@ -143,6 +146,7 @@
       }
     },
     "wayland-2": {
+      "native_appearance": "NSAppearanceNameAqua",
       "adapter": "\"llvmpipe (LLVM 19.1.7, 128 bits)\" (Vulkan)",
       "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
       "device_scale": 2,

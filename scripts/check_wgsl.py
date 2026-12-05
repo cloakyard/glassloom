@@ -1,5 +1,6 @@
 """Compare offscreen WGSL against captured GPUI Metal and native SwiftUI surfaces."""
 from pathlib import Path
+import json
 import struct
 import sys
 
@@ -11,6 +12,8 @@ from fixture import STRENGTHS, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
 directory = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "evidence/macos"
+conditions = json.loads((directory / "conditions.json").read_text())
+dark = conditions["glass.png"]["appearance"] == "NSAppearanceNameDarkAqua"
 adapter = wgpu.gpu.request_adapter_sync(power_preference="high-performance")
 device = adapter.request_device_sync()
 shader = device.create_shader_module(code=(root / "shaders/glass.wgsl").read_text())
@@ -31,8 +34,8 @@ def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", cl
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [0.45, 8.0, 30.0])
-    parameters = struct.pack("9f3I", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
-                             45*scale, frost*scale, strength, 0, 0, 0)
+    parameters = struct.pack("10f2I", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
+                             45*scale, frost*scale, strength, float(dark), 0, 0)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},
