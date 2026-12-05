@@ -113,6 +113,39 @@ cargo build --locked --manifest-path ports/linux/Cargo.toml --example button
 python3 ports/linux/verify-button.py "$!"
 ```
 
+## Add a segmented picker
+
+`GlassSegmentedPicker` shows one choice from a list of text labels. Give it a stable ID, an accessible group name, the options in display order, and the selected index. Store the index in your view. The callback receives the new index once per change.
+
+```rust
+use gpui_liquidglass::{gpui::{div, prelude::*}, GlassSegmentedPicker};
+
+let view = cx.weak_entity();
+let picker = GlassSegmentedPicker::new(
+    "range", "Range", ["Near", "Mid", "Far"], self.selected,
+    move |index, _, cx| {
+        let _ = view.update(cx, |view, cx| {
+            view.selected = index;
+            cx.notify();
+        });
+    },
+);
+div().child(picker)
+```
+
+Dragging previews the segment under the pointer. Releasing inside commits the choice. Releasing outside cancels. Left and Right move the keyboard focus ring and wrap at either end. Space selects the focused segment. An out-of-range index leaves every option unselected, as the preview does when the strength slider sits between presets.
+
+The default track follows the measured translucent Mac control. Call `.strength(fraction)` to paint the app’s Clear–Regular–Frosted material behind it. Use `.opaque(reduce_transparency)`, `.disabled(is_disabled)`, `.accent(color)`, or `.track_focus(&handle)` to supply host settings. Each option gets the same width, based on the longest label. [Complete example](../crates/gpui-liquidglass/examples/picker.rs) · [Native comparison](research.md#desktop-segmented-picker)
+
+```sh
+# macOS
+cargo run --locked -p gpui-liquidglass --example picker
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example picker
+```
+
+Run `./scripts/compare-picker` in the same graphical macOS environment as the button replay. Use the blue system accent for the image checks. The fixture makes SwiftUI’s mounted segmented control the first responder for the keyboard sequence. On a Linux desktop with AT-SPI active, run `python3 ports/linux/verify-picker.py PID` against a freshly launched picker example to verify the radio roles, selected state and click action.
+
 ## Add slider drag feedback
 
 Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `press(event.position.x)` on primary pointer down and `move_to(event.position.x)` during tracking. Update the slider's value from the fixed track each time and notify the view. Call `release()` on pointer up, cancellation or window deactivation. Continue drawing the track, handling keyboard input and exposing the slider's accessible value through its host.

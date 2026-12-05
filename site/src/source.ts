@@ -16,6 +16,8 @@ export const sources = [
   { path: "evidence/macos/contrast/metal/results.json", file: "contrast-increased", label: "Calibrated Metal and SwiftUI contrast measurements" },
   { path: "evidence/macos/conditions.json", file: "conditions.json", label: "Capture conditions" },
   { path: "evidence/linux/windows/dark/results.json", file: "linux-dark-windows", label: "Dark Linux window measurements" },
+  { path: "evidence/interaction/picker/results.json", file: "picker-interaction", label: "Segmented picker selection, focus and color measurements" },
+  { path: "crates/gpui-liquidglass/examples/picker.rs", file: "picker.rs", label: "Segmented picker example application" },
   { path: "src/strength.rs", file: "strength.rs", label: "Interactive GPUI strength slider" },
   { path: "evidence/interaction/button/results.json", file: "button-interaction", label: "Desktop glass button measurements and action counts" },
   { path: "crates/gpui-liquidglass/examples/button.rs", file: "button.rs", label: "Glass button example application" },

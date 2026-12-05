@@ -1,0 +1,72 @@
+[
+  {
+    "focused" : true,
+    "name" : "",
+    "parentRole" : "AXApplication",
+    "role" : "AXWindow"
+  },
+  {
+    "enabled" : true,
+    "focused" : true,
+    "name" : "Range",
+    "parentRole" : "AXWindow",
+    "role" : "AXRadioGroup"
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Near",
+    "parentRole" : "AXRadioGroup",
+    "role" : "AXRadioButton",
+    "value" : 1
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Mid",
+    "parentRole" : "AXRadioGroup",
+    "role" : "AXRadioButton",
+    "value" : 0
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Far",
+    "parentRole" : "AXRadioGroup",
+    "role" : "AXRadioButton",
+    "value" : 0
+  },
+  {
+    "enabled" : false,
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXWindow",
+    "role" : "AXButton"
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXWindow",
+    "role" : "AXButton"
+  },
+  {
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXButton",
+    "role" : "AXGroup"
+  },
+  {
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXGroup",
+    "role" : "AXGroup"
+  },
+  {
+    "enabled" : false,
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXWindow",
+    "role" : "AXButton"
+  }
+]

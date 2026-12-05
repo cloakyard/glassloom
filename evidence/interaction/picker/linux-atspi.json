@@ -1,0 +1,26 @@
+{
+  "x11": {
+    "group": "Range",
+    "choices": [
+      "Near",
+      "Mid",
+      "Far"
+    ],
+    "initial": "Near",
+    "afterClick": [
+      "Far"
+    ]
+  },
+  "wayland": {
+    "group": "Range",
+    "choices": [
+      "Near",
+      "Mid",
+      "Far"
+    ],
+    "initial": "Near",
+    "afterClick": [
+      "Far"
+    ]
+  }
+}

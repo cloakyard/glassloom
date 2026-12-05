@@ -19,6 +19,8 @@ import lightContrast from "../../../evidence/macos/contrast/metal/light-contrast
 import darkContrast from "../../../evidence/macos/contrast/metal/dark-contrast.png?url";
 import contrastResults from "../../../evidence/macos/contrast/metal/results.json";
 import pointerStudy from "../../../evidence/interaction/macos/comparison.png?url";
+import pickerLight from "../../../evidence/interaction/picker/light.png?url";
+import pickerDark from "../../../evidence/interaction/picker/dark.png?url";
 import buttonLight from "../../../evidence/interaction/button/light.png?url";
 import buttonDark from "../../../evidence/interaction/button/dark.png?url";
 import buttonResults from "../../../evidence/interaction/button/results.json";
@@ -146,6 +148,18 @@ const references = [
               <img src={image} width="816" height="180" loading="lazy" alt={`SwiftUI above GPUI in ${label}, at rest, pressed, dragged outside, back inside and released.`} />
             </a>
             <figcaption>In {label}, the face {response} while pressed inside. The largest width difference between GPUI and SwiftUI was {error} pt. <a href="/source/button-interaction.txt">View the measurements and action counts</a></figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="segmented-picker" class="air-contents measurement-study">
+        <summary>Compare segmented selection <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? pickerLight : pickerDark;
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Segmented selection in ${label}, full size`}>
+              <img src={image} width="970" height="152" loading="lazy" alt={`SwiftUI above GPUI in ${label}. The pressed shade crosses Mid and Far, returns to Mid, and the blue selection follows on release.`} />
+            </a>
+            <figcaption>The blue selection stays on Near during the drag. Releasing on Mid selects it once in both apps. <a href="/source/picker-interaction.txt">View selection, focus and color measurements</a></figcaption>
           </figure>;
         })}
       </details>

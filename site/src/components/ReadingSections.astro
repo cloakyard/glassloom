@@ -2,6 +2,8 @@
 // Group the rendered repository Markdown into the same sections as the policy.
 // The input is trusted, build-time content from the integration guide and roadmap.
 const html = (await Astro.slots.render("default"))
+  .replaceAll('href="../crates/gpui-liquidglass/examples/picker.rs"', 'href="/source/picker.rs.txt"')
+  .replaceAll('href="research.md#desktop-segmented-picker"', 'href="/#segmented-picker"')
   .replaceAll('href="../src/strength.rs"', 'href="/source/strength.rs.txt"')
   .replaceAll('href="../crates/gpui-liquidglass/examples/button.rs"', 'href="/source/button.rs.txt"')
   .replaceAll('href="research.md#desktop-glass-button"', 'href="/#glass-button"')

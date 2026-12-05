@@ -1,0 +1,102 @@
+{
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : {
+    "accessibility" : {
+      "changes" : 5,
+      "selection" : 1
+    },
+    "alternate-held" : {
+      "changes" : 5,
+      "selection" : 1
+    },
+    "alternate-released" : {
+      "changes" : 6,
+      "selection" : 2
+    },
+    "alternate-rest" : {
+      "changes" : 5,
+      "selection" : 1
+    },
+    "cancelled" : {
+      "changes" : 1,
+      "selection" : 1
+    },
+    "clicked" : {
+      "changes" : 2,
+      "selection" : 2
+    },
+    "disabled" : {
+      "changes" : 5,
+      "selection" : 1
+    },
+    "disabled-input" : {
+      "changes" : 5,
+      "selection" : 1
+    },
+    "far" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "focused" : {
+      "changes" : 2,
+      "selection" : 2
+    },
+    "held" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "left" : {
+      "changes" : 2,
+      "selection" : 2
+    },
+    "middle" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "outside" : {
+      "changes" : 1,
+      "selection" : 1
+    },
+    "past-end" : {
+      "changes" : 3,
+      "selection" : 1
+    },
+    "released" : {
+      "changes" : 1,
+      "selection" : 1
+    },
+    "reselected" : {
+      "changes" : 2,
+      "selection" : 2
+    },
+    "rest" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "reversed" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "right" : {
+      "changes" : 3,
+      "selection" : 1
+    },
+    "space" : {
+      "changes" : 3,
+      "selection" : 1
+    },
+    "space-end" : {
+      "changes" : 4,
+      "selection" : 0
+    },
+    "unselected-down" : {
+      "changes" : 1,
+      "selection" : 1
+    }
+  },
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

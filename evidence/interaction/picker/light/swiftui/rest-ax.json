@@ -1,0 +1,45 @@
+[
+  {
+    "focused" : true,
+    "name" : "",
+    "parentRole" : "AXApplication",
+    "role" : "AXWindow"
+  },
+  {
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXWindow",
+    "role" : "AXGroup"
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Range",
+    "parentRole" : "AXGroup",
+    "role" : "AXRadioGroup"
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Near",
+    "parentRole" : "AXRadioGroup",
+    "role" : "AXRadioButton",
+    "value" : 1
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Mid",
+    "parentRole" : "AXRadioGroup",
+    "role" : "AXRadioButton",
+    "value" : 0
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Far",
+    "parentRole" : "AXRadioGroup",
+    "role" : "AXRadioButton",
+    "value" : 0
+  }
+]
