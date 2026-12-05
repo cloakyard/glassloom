@@ -1,0 +1,9 @@
+Offscreen WGSL on Apple M2 Max through Metal
+glass: material MAE vs GPUI Metal 1.37, vs SwiftUI 5.11 / 255
+  median line position difference from live GPUI Metal 0.00 pt
+gpui-regular: material MAE vs GPUI Metal 2.45, vs SwiftUI 6.07 / 255
+shifted: material MAE vs GPUI Metal 1.55, vs SwiftUI 5.36 / 255
+  median line position difference from live GPUI Metal 0.00 pt
+gpui-regular-shifted: material MAE vs GPUI Metal 2.52, vs SwiftUI 6.04 / 255
+steps-gpui-clear: material MAE vs GPUI Metal 0.05, vs SwiftUI 4.62 / 255
+steps-gpui-regular: material MAE vs GPUI Metal 0.83, vs SwiftUI 4.07 / 255

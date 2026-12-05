@@ -1,4 +1,4 @@
-"""Render the clear material from a GPUI backdrop on the local wgpu adapter."""
+"""Compare offscreen WGSL against captured GPUI Metal and native SwiftUI surfaces."""
 from pathlib import Path
 import struct
 import sys
@@ -18,49 +18,86 @@ pipeline = device.create_render_pipeline(
     vertex={"module": shader, "entry_point": "vertex"},
     fragment={"module": shader, "entry_point": "fragment", "targets": [{"format": "rgba8unorm"}]},
 )
-print(f"Offscreen WGSL on {adapter.info['device']} through {adapter.info['backend_type']}")
-for source_name, live_name in [("backdrop", "glass"), ("backdrop-shifted", "shifted")]:
-    source = Image.open(directory / f"{source_name}.png").convert("RGBA")
+sampler = device.create_sampler(min_filter="linear", mag_filter="linear", mipmap_filter="linear")
+
+
+def read_rgb(name):
+    with Image.open(directory / f"{name}.png") as source:
+        return np.asarray(source.convert("RGB")).astype(float)
+
+
+def render(source, cy, regular):
     w, h = source.size
     scale = w / 700
-    live = np.asarray(Image.open(directory / f"{live_name}.png").convert("RGB")).astype(float)
-    cy = center_y(np.asarray(source), live)
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
-    texture = device.create_texture(size=extent, format="rgba8unorm",
+    levels = min(max(w, h).bit_length(), 5)
+    texture = device.create_texture(size=extent, format="rgba8unorm", mip_level_count=levels,
         usage=wgpu.TextureUsage.TEXTURE_BINDING | wgpu.TextureUsage.COPY_DST)
-    device.queue.write_texture({"texture": texture}, source.tobytes(), layout, extent)
+    # Rebuild the four color mips from the captured backdrop. Live Metal generates them on GPU.
+    mip = source
+    for level in range(levels):
+        mw, mh = mip.size
+        device.queue.write_texture({"texture": texture, "mip_level": level}, mip.tobytes(),
+            {"bytes_per_row": mw * 4, "rows_per_image": mh}, (mw, mh, 1))
+        if level + 1 < levels:
+            mip = mip.resize((max(mw // 2, 1), max(mh // 2, 1)), Image.Resampling.BOX)
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
-    parameters = struct.pack("8fI3I", w/2, cy, 124*scale, 38*scale, 38*scale, scale, 45*scale, .45*scale, 0, 0, 0, 0)
+    frost = 8.0 if regular else 0.45
+    parameters = struct.pack("8fI3I", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
+                             45*scale, frost*scale, regular, 0, 0, 0)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
-    sampler = device.create_sampler(min_filter="linear", mag_filter="linear")
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},
         {"binding": 1, "resource": sampler},
         {"binding": 2, "resource": {"buffer": uniform}},
     ])
     commands = device.create_command_encoder()
-    render = commands.begin_render_pass(color_attachments=[{"view": output.create_view(),
+    render_pass = commands.begin_render_pass(color_attachments=[{"view": output.create_view(),
         "load_op": "clear", "store_op": "store", "clear_value": (0, 0, 0, 0)}])
-    render.set_pipeline(pipeline)
-    render.set_bind_group(0, bindings)
-    render.draw(3)
-    render.end()
+    render_pass.set_pipeline(pipeline)
+    render_pass.set_bind_group(0, bindings)
+    render_pass.draw(3)
+    render_pass.end()
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
-    image = np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4).astype(float)
-    def transect(pixels, y):
-        strip = pixels[y, round(226*scale):round(474*scale), :3]
-        r, g, b = strip.T
-        hits = np.flatnonzero((r-g > 12) & (r-b > 32))
-        assert hits.size > 4
-        return hits.mean()
-    errors = []
-    for inset in range(2, 13):
-        for side in (-1, 1):
-            row = round(cy + side * (38 - inset) * scale)
-            errors.append(abs(transect(image, row) - transect(live, row)) / scale)
-    error = np.median(errors)
-    print(f"{live_name}: median line position difference from live GPUI Metal = {error:.2f} pt")
-    assert error < 1.0, "portable material diverged from the GPUI renderer"
+    return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
+
+
+def transect(pixels, row, scale):
+    r, g, b = pixels[row, round(226*scale):round(474*scale), :3].T
+    hits = np.flatnonzero((r-g > 12) & (r-b > 32))
+    assert hits.size > 4, "missing chart transect"
+    return hits.mean()
+
+
+print(f"Offscreen WGSL on {adapter.info['device']} through {adapter.info['backend_type']}")
+fixtures = [
+    ("backdrop", "glass", "gpui-regular", "swiftui-clear", "swiftui-regular"),
+    ("backdrop-shifted", "shifted", "gpui-regular-shifted", "swiftui-clear-shifted", "swiftui-regular-shifted"),
+    ("steps-backdrop", "steps-gpui-clear", "steps-gpui-regular", "steps-swiftui-clear", "steps-swiftui-regular"),
+]
+for bare, clear, regular, swift_clear, swift_regular in fixtures:
+    with Image.open(directory / f"{bare}.png") as backdrop:
+        source = backdrop.convert("RGBA")
+    w, h = source.size
+    scale = w / 700
+    cy = center_y(np.asarray(source), read_rgb(clear))
+    y, x = np.indices((h, w)) + 0.5
+    dx, dy = (x - w / 2) / scale, (y - cy) / scale
+    distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
+    mask = (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12))
+    for style, native_name, swift_name in [("clear", clear, swift_clear), ("regular", regular, swift_regular)]:
+        actual = render(source, cy, style == "regular")
+        native = read_rgb(native_name)
+        metal_error = np.abs(actual[mask] - native[mask]).mean()
+        swift_error = np.abs(actual[mask] - read_rgb(swift_name)[mask]).mean()
+        print(f"{native_name}: material MAE vs GPUI Metal {metal_error:.2f}, vs SwiftUI {swift_error:.2f} / 255")
+        assert metal_error < 4.0, "portable shader diverged from GPUI Metal"
+        assert swift_error < (9 if style == "clear" else 12), "portable shader diverged from SwiftUI"
+        if style == "clear" and bare != "steps-backdrop":
+            rows = [round(cy + side * (38 - inset) * scale) for inset in range(2, 13) for side in (-1, 1)]
+            error = np.median([abs(transect(actual, row, scale) - transect(native, row, scale)) / scale for row in rows])
+            print(f"  median line position difference from live GPUI Metal {error:.2f} pt")
+            assert error < 1.0, "portable refraction diverged from GPUI Metal"
