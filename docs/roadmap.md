@@ -1,0 +1,29 @@
+## Where the project stands
+
+Applications can use one experimental surface today on the patched GPUI 0.2.2 macOS Metal renderer. It supports Clear, Regular and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
+
+| Phase | Work | Evidence required to advance |
+| --- | --- | --- |
+| 0 · Feasibility — complete for the baseline | Render one live surface, isolate refraction, compare both materials with SwiftUI and AppKit. | Eighteen matched macOS captures, six material comparisons against SwiftUI, two line-position tests and timings for one capsule. |
+| 1 · Developer preview — available | Share the calibrated Rust surface, a consuming example, integration instructions, contributor skill and an Astro showcase of the genuine captures. | Clean checkout builds, example consumes the same GPUI, and the extracted API reproduces the native comparison scores. |
+| 2 · Renderer portability — next | Port ordered backdrop sampling to a pinned modern GPUI revision. Capture the padded union for a group once. Add Metal, Linux wgpu, then D3D11. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
+| 3 · Controls and system behavior — planned | Implement a semantic button and toolbar group first. Follow with switch, slider, segmented selection, menus and sheets. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
+| 4 · Public release — planned | Stabilize the API and dependency distribution. Publish the supported configurations with reproducible visual and performance results. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
+
+## The parity test
+
+For every optical or control change, pair the GPUI sample with a native SwiftUI implementation at matching size, shape, foreground and backdrop. Record the OS build, scale, key-window state, appearance, contrast and transparency settings. Keep an independent scene out of the material fit. Compare both renderers before updating a baseline, and retain the previous evidence in Git.
+
+- **Optics.** Grade the material interior and outer 2 pt rim separately. Track the displaced orange line in logical points. Include uniform colors and gradients as well as text, photos and moving content. The largest measured gap is the clear rim on tonal steps, at 31.10 intensity levels out of 255.
+- **Ordering.** Moving the backdrop must change the glass while foreground text remains sharp. Add clips, overlapping groups, fractional scale and a later opaque sibling to the ordering tests.
+- **Motion.** Sample matched timestamps for lift, delay, spring settling and group merging. Repeat in Reduce Motion. Record interactive input sequences so another backend can replay them.
+- **Accessibility.** Exercise keyboard and assistive technology, active and inactive windows, dark appearance, Increase Contrast and Reduce Transparency. Check both the semantic tree and the resulting image.
+- **Performance.** Compare the same scene with glass on and off. Separate GPU command buffer timing from end-to-end frame latency. Record device, adapter, driver, resolution and sample counts.
+
+## Platform evidence
+
+| Platform | Verified | Next measurement |
+| --- | --- | --- |
+| macOS | M2 Max, Metal, GPUI 0.2.2. Static Clear and Regular over two chart positions and a held-out tonal fixture, in a key Aqua window at 2×. | Repeat the control matrix on another GPU, appearance and OS build. Test shared capture and overlapping controls. |
+| Linux | Portable WGSL passes the recorded fixture offscreen on the Mac’s Metal adapter. The crate selects an opaque fallback for Linux. | Integrate wgpu on modern GPUI and capture a real Linux Vulkan window under Wayland and X11. |
+| Windows | The shader translated to shader-model-5 HLSL in the study. The crate selects an opaque fallback for Windows. | Build for the GPUI D3D11 shader target and inspect a running Windows app on hardware. |

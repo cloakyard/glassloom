@@ -1,88 +1,80 @@
-# Liquid Glass in GPUI
+# GPUI Liquid Glass
 
-A native Rust app can refract **live GPUI content** on macOS. This feasibility probe draws paths, text and narrow survey lines under a stationary glass capsule. The diagonal orange track makes the displacement measurable. The window can switch between the custom Metal material, Apple's SwiftUI glass and an AppKit reference without changing the scene underneath.
+**Native glass surfaces for Rust apps, measured against SwiftUI.**
 
-![Crops of the same survey chart rendered by GPUI and native SwiftUI](evidence/comparison.png)
+[Showcase](site) · [Source](crates/gpui-liquidglass/src/lib.rs) · [Cloakyard](https://cloakyard.com/) · [Support](https://ko-fi.com/sumitsahoo21)
 
-## Try the probe
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/renderer-macOS%20Metal-blue" alt="Verified renderer on macOS Metal">
+  <img src="https://img.shields.io/badge/release-developer%20preview-555" alt="Developer preview">
+</p>
 
-On the Mac used for the study, run `./target/debug/gpui-glass-probe` from this directory. Select **GPUI glass**, **SwiftUI** or **AppKit**. Switch between **Clear** and **Regular**, then use **Shift contours** to move the chart underneath each material. **Zero bend** keeps the GPUI finish and turns off its refraction.
+<p align="center">
+  <img src="evidence/comparison.png" alt="Matched native window crops showing GPUI and SwiftUI rendering Clear and Regular glass over the same contour chart" width="860">
+</p>
 
-For a fresh build, use Rust with Cargo, Xcode with the macOS 26 or newer SDK, and a logged-in graphical macOS session for the native comparison. The `prepare` script downloads the checksum-pinned GPUI 0.2.2 crate and applies the four-file [Metal renderer patch](patches/gpui-0.2.2-metal-glass.patch). The executable compiles GPUI's Metal shader source at runtime. The native references require macOS 26 or later.
+## Overview
+
+GPUI Liquid Glass lets a Rust app bend and frost the content already painted in its window. This Cloakyard project starts with one reusable surface, two materials and a native macOS reference app. The first integration runs on a pinned GPUI 0.2.2 Metal renderer. Windows and Linux renderer integration is a later phase. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
+
+## Features
+
+- Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular or an opaque treatment.
+- Switch between custom Metal, native SwiftUI and native AppKit in the same window. Move the backdrop to inspect live refraction while the label stays sharp.
+- Rerun the image and geometry checks for each material change. On the original chart the mean interior RGB error against SwiftUI was **5.18/255 for Clear and 6.10/255 for Regular**. The outer rim has its own score. [Native evidence](evidence/macos)
+- Explore the matched screenshots in an interactive, keyboard-operable Astro showcase. [Showcase source](site)
+
+## Privacy
+
+The Rust material samples its own window on the GPU. The native comparison tool captures the fixture window to disk when run in capture mode. The static showcase serves recorded images and has no analytics or uploads.
+
+## Getting started
+
+From the repository root on macOS with Rust and Xcode installed, run the example.
 
 ```sh
 ./scripts/prepare
-cargo run --locked
+cargo run --locked -p gpui-liquidglass --example surface
 ```
 
-## Feasibility test
+For an existing Rust app, the guide covers the local Cargo dependency, paint order, fallback and a complete integration example. [Integration guide](docs/integration.md) · [Example application](crates/gpui-liquidglass/examples/surface.rs)
 
-The [Rust scene](src/main.rs) lays out a 248 × 76 pt capsule. At its paint position the renderer ends the current Metal render pass, copies the app's color target into a reusable private texture, generates mip levels, and resumes drawing with the previous color attachment contents. The fragment shader computes distance to the rounded edge and samples along its inward normal. The displacement decays toward the center. A weighted filter, color treatment and a directional rim complete the material. GPUI paints the foreground label afterwards. Window capture is used only for measurement.
+## Development
 
-The [SwiftUI reference](reference/SwiftUIGlass.swift) hosts a real SwiftUI text view with the system glass modifier. The [AppKit reference](reference/appkit.m) uses an `NSGlassEffectView` with a label in its `contentView`. Both occupy the same window coordinates and see the same GPUI layers. Keeping the window key during capture matters for the system appearance. The stored images include the title bar so that state can be checked.
+Run `cargo run --locked -p gpui-glass-probe` for the interactive lab. On macOS 26 or later, compare both styles against real SwiftUI. [Measurement instructions](docs/integration.md#compare-a-change-against-swiftui)
 
-On December 5, 2026, the probe captured 18 window images on an Apple M2 Max (38 GPU cores), macOS 27.2.1 build 26B131, Xcode 27.2 and Rust 1.100.1. The window was key at 2× scale in Aqua appearance, with increased contrast and reduced transparency off. The tonal steps fixture places dark, neutral, light and colored bands under the same geometry. [Capture conditions](evidence/macos/conditions.json)
-
-| Comparison with native SwiftUI | Original chart | Shifted chart | Tonal steps |
-| --- | ---: | ---: | ---: |
-| Clear material, mean RGB error out of 255 | 5.18 | 5.51 | 4.65 |
-| Regular material, mean RGB error out of 255 | 6.10 | 5.97 | 4.09 |
-| Clear glass, median line-position error | 0.51 pt | 0.97 pt | — |
-| Clear glass, outer 2 pt rim RGB error | 22.44 | 22.17 | 31.10 |
-| Regular glass, outer 2 pt rim RGB error | 17.61 | 18.45 | 16.85 |
-
-RGB error is the mean absolute difference across the three captured 8-bit channels. The material sample excludes the foreground label and outer 2 pt rim. The geometry measure compares the orange line's horizontal center on 22 rows, 2–12 pt inside the top and bottom edges. It measures a single feature in a single shape. Native regular glass retains a sharp refracted contribution over a wide frosted contribution. Blurring the whole capsule originally produced a 39.3/255 interior error on the original chart. The two-layer treatment brings that to 6.1. The largest residual is the thin highlight, particularly over tonal steps. Dark appearance, animated interaction, morphing and group optics remain open.
-
-With equal frost and tint, enabling refraction changed 54.9% of the sampled rim pixels by more than eight channel levels and 0.00% of exterior pixels at that threshold. Shifting the scene changed 73.8% of the sampled glass interior. The static foreground label retained 96.7% of its sampled dark pixels within eight levels. [Image checks](scripts/verify.py)
-
-Across three runs per mode, with 20 warm-up buffers discarded and 120 samples per run, the median of the run medians was **0.556 ms bare and 0.661 ms with one clear capsule**. Glass run p95 values ranged from 0.900 to 1.035 ms. The content area was 700 × 364 pt at 2×.
-
-The GPU benchmark alternates the two chart positions on consecutive refreshes. It measures the complete GPUI Metal command buffer with GPU start and end timestamps. It excludes CPU layout, input latency, presentation and Apple's compositor work. The baseline includes the patched renderer's readable drawable setting. The full-drawable copy per element makes multi-control scaling an open question. [Recorded timings](evidence/macos/gpu-timings.txt)
-
-### Repeat the comparison
+Run the showcase from this checkout with Node.js 22.23.4 or newer and pnpm. The site uses the same capture files as the native verifier.
 
 ```sh
-./scripts/compare-native
-python3 scripts/measure.py target/debug/gpui-glass-probe
+pnpm --dir site install --frozen-lockfile
+pnpm --dir site dev
 ```
 
-The comparison script builds the app, captures both SwiftUI styles and writes labeled crops to a fresh directory under `target/`. It checks geometry, material color and the outer rim separately. Standard-Aqua regression budgets appear in the verifier. To use the prebuilt executable, pass `./target/debug/gpui-glass-probe` as the script's argument. The image checks require NumPy and Pillow 10.1 or newer in the chosen Python interpreter (set `PYTHON` if needed). The timing script uses the Python standard library. To inspect the checked-in run, pass `evidence/macos` to the image checker. The material and the backdrop change independently in the captures. An identical zero-displacement pass isolates refraction from blur, tint and the label. The shifted chart supplies a second position for each comparison. [Reference captures](evidence/macos)
+## Design and assets
 
-## What the implementations teach us
+The showcase uses the Cloakyard mark, Air color and typography tokens, light and dark appearances, and real project captures. The orange survey transect makes refraction visible against a reproducible backdrop. [Family design source](https://github.com/cloakyard/cloakyard/tree/bf99d8e/design/air)
 
-| Component | Behavior to reproduce | Implication for GPUI |
-| --- | --- | --- |
-| Glass surface and button | Glisse derives lens geometry from the outline. A WebGL path samples media textures with edge displacement, dispersion, frost and directional highlights. Other backdrops use drawn or SVG displacement paths, with CSS finishing. Its button separately tracks native button state and press motion. | Implement a material at a paint boundary. Keep the GPUI action, focus, hitbox, label and disabled state independent of the shader. |
-| Switch and slider | A resting thumb lifts into a lens on press. Position, track color and lift can evolve separately. Glisse's slider uses a real range input, and its switch handles capture loss and cancellation. | The thumb must sample the moving fill at the same frame. Share a state machine between pointer and keyboard input. Expose range, value or checked state to assistive technology. |
-| Segmented control and toolbar | A selection lens moves across labels. Toolbar groups share one piece of glass and retain separate button targets and directional keyboard navigation. | Explicitly choose which labels the lens refracts. Paint the foreground labels afterwards when they should stay sharp. Support one shared backdrop for a group. |
-| Sheets and menus | The glass surface is only one part. Presentation adds focus transfer, dismissal, layering and scroll behavior. Apple's controls can change apparent thickness and shadow as a menu opens. | Add these after groups, clipping, focus restoration and reduced-motion transitions work. |
+## Project structure
 
-Glisse describes empirical fits to iOS in its source. Those fits are a useful starting point for optics and interaction. The macOS visual target for this probe is the system rendering captured on the test machine. [Glisse optics](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/internal/optics.ts) · [Refraction paths](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/internal/refraction.ts) · [Switch](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/switch.tsx) · [Slider](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/slider.tsx) · [Toolbar](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/toolbar.tsx) · [Sheet](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/sheet.tsx)
+| Path | Contents |
+| --- | --- |
+| [crates/gpui-liquidglass](crates/gpui-liquidglass) | Rust surface API and consuming example |
+| [src](src) and [reference](reference) | GPUI fixture, SwiftUI and AppKit implementations |
+| [patches](patches) and [shaders](shaders) | Pinned GPUI Metal changes and portable WGSL |
+| [scripts](scripts) and [evidence](evidence) | Preparation, measurement tools, captures and scores |
+| [site](site) | Astro showcase and developer guide |
+| [.agents/skills](.agents/skills) | Repository-local agent skill for building and checking glass |
+| [docs](docs) | Integration, research and phase gates |
 
-Apple's public contract includes clear and regular treatments, tint, interactive response and group behavior. SwiftUI applies the treatment after sizing the content. A `GlassEffectContainer` lets nearby shapes share an effect and merge as their spacing changes. AppKit's container also shares the sampling region and adaptive appearance. Standard buttons can use the platform's glass button style. The exact shaders and adaptation curves are implementation details. [SwiftUI custom glass](https://developer.apple.com/documentation/SwiftUI/Applying-Liquid-Glass-to-custom-views) · [Build an AppKit app with the new design](https://developer.apple.com/videos/play/wwdc2025/310/) · [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/)
+## Deployment and releases
 
-## Where this fits in Zed's current GPUI
+The library is a local-path developer preview. Build the static showcase with `pnpm --dir site build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
 
-The probe uses a published release so its small patch can be reproduced. The architecture study used Zed commit `36c5ebed`. In that tree, elements request layout, prepaint for geometry and input, then issue paint commands. The scene batches known primitive types. A `canvas` can issue these commands, but the public paint API lacks a general sampler for prior scene pixels. `render_to_image` is a test facility returning CPU pixels. Window-level blur and Windows Mica are separate compositor capabilities. [GPUI](https://gpui.rs/) · [Element lifecycle](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/element.rs) · [Window paint API](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/window.rs) · [Scene batches](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/scene.rs)
+## Contributing
 
-| Target | Integration point on the inspected revision | Evidence and remaining test |
-| --- | --- | --- |
-| macOS | Metal in `gpui_apple`. Current `NativeView` composites an opaque native view underneath GPUI and opens a hole for it. A transparent glass view there cannot be assumed to see foreground Metal content. | Actual custom GPUI render and native SwiftUI/AppKit overlays tested on the published GPUI release. The reference overlay sits above its host. Port the material to the current Metal renderer and preserve ordering around its opaque-quad prepass. |
-| Windows | `gpui_windows` owns a Direct3D 11 renderer and HLSL. Render into a shader-readable intermediate or copy to an SRV at the group boundary. Unbind conflicting render-target and shader-resource bindings. | Shader translation is available. Compile with upstream's `ps_4_1` target and run the live window test on a real D3D11 device, including resize and device recovery. |
-| Linux | Wayland and X11 use `gpui_wgpu` on this revision. Sample a texture with the required render/copy/binding usages after closing the preceding pass. Use an intermediate if the presentation surface lacks the needed usages. | The WGSL kernel has an offscreen test. Still run the integrated app on Linux Vulkan under Wayland and X11, including fractional scaling. Desktop blur availability depends on the compositor. |
+Start from the matching native SwiftUI component or fixture. Include the change in visual metrics, foreground behavior and tested OS, and keep each phase independently reproducible. Agents working in the checkout can use `$build-gpui-glass`. [Contributor skill](.agents/skills/build-gpui-glass/SKILL.md)
 
-[Current Metal renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_apple/src/metal_renderer.rs) · [Native view composition](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/window/native_view.rs) · [D3D11 renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/src/directx_renderer.rs) · [Windows shader targets](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/build.rs) · [wgpu renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_wgpu/src/wgpu_renderer.rs) · [Wayland blur negotiation](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_linux/src/linux/wayland/window.rs)
+## License
 
-The portable WGSL material ran offscreen through wgpu on the M2 Max Metal adapter. The test uploads each bare chart and a four-level downsample chain, then compares both material styles against the existing GPUI and native SwiftUI captures. The material MAE against GPUI Metal ranged from 0.05 to 2.52 out of 255 across all six cases. The median clear-glass line difference was 0.00 pt at both chart positions. The original chart measured 5.11/255 against SwiftUI clear and 6.07/255 against SwiftUI regular. These are recorded pixels on the Mac. Linux window integration requires a separate test. [WGSL source](shaders/glass.wgsl) · [Offscreen test](scripts/check_wgsl.py) · [Adapter results](evidence/macos/wgsl-results.txt)
-
-Run `python3 scripts/check_wgsl.py` with `wgpu==0.33.0`, NumPy and Pillow. Naga CLI 25.0.0 also validated the shader and emitted SPIR-V and shader-model-5 HLSL source. That HLSL target is newer than Zed's Windows target. Both desktop ports still need integration and hardware results.
-
-## Framework plan and decision gates
-
-1. **Introduce one ordered backdrop operation in current GPUI.** Give it a source region, a clip, device scale and a group identity. Split painting into regions of paint order, including the opaque-quad prepass. A later opaque widget must never appear in an earlier capture. Capture the padded union of a group's lenses once, reuse its textures across frames, and handle partial clipping, scroll, overlap, resize and device loss. Keep native desktop wallpaper sampling optional.
-2. **Bring up Linux, then Windows with the same fixture.** Start with Linux's WGSL path so the first port can use the tested optical kernel. Add the D3D11 pixel shader and input bindings. Capture the stripe positions against the native SwiftUI baseline at 1×, 1.5× and 2×. Require correct ordering, sharp foreground text and clean recovery after a resize before building the widget library.
-3. **Define the public Rust controls around a shared material.** Start with a button and a toolbar group, then a draggable switch, slider and segmented selection. Give each control keyboard focus, an accessible role/value/action, a cancellation path and a disabled state. Use an opaque high-contrast treatment for reduced transparency and a stationary transition for reduced motion. On current GPUI, build on the existing AccessKit integration. [GPUI element accessibility](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/elements/div.rs)
-4. **Keep SwiftUI as the visual reference for every component change.** Add matched size and radius fixtures, light and dark appearances, active and inactive windows, text, photos and scrolling high-contrast edges. Capture press, drag, release, merge and separation at matched timestamps. Check the rim, center frost, tint, shadow and foreground separately. Record the OS build, scale, appearance and accessibility settings with each baseline. Re-capture when macOS changes.
-5. **Decide on framework release after integrated measurements.** Profile one, eight and 24 visible controls with shared and independent groups on integrated GPUs. Measure warm GPU time, full-frame p95, missed refresh deadlines and idle redraws at 1080p and 4K. A proposed initial target is 60 Hz within 16.7 ms end to end, and 120 Hz within 8.3 ms on hardware that supports it. These are acceptance targets. The present benchmark covers one capsule on one Mac.
-
-The next investment is the renderer operation and a second working backend. Once the same fixture passes on all three, the component crate can expose `GlassSurface`, `GlassGroup` and semantic controls without making applications select shaders or depend on platform-specific APIs.
+Original project code is available under the [MIT license](LICENSE). The modified upstream GPUI sources retain Apache-2.0. [Third-party notices](THIRD_PARTY.md)
