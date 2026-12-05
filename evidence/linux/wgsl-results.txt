@@ -1,0 +1,15 @@
+2026-12-05 · offscreen Linux software Vulkan, arm64 Debian 12.15 under Docker Desktop.
+Mesa mesa-vulkan-drivers 22.3.6-1+deb12u2, libvulkan1 1.3.239.0-1.
+Python 3.12.16, wgpu 0.33.0, NumPy 2.5.5, Pillow 13.0.0.
+Input: recorded macOS backdrops, compared with the matched GPUI Metal and SwiftUI captures.
+The Mesa driver reports reduced WebGPU capabilities. The shader and its image assertions passed.
+
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+glass: material MAE vs GPUI Metal 1.38, vs SwiftUI 5.09 / 255
+  median line position difference from live GPUI Metal 0.00 pt
+gpui-regular: material MAE vs GPUI Metal 2.45, vs SwiftUI 5.97 / 255
+shifted: material MAE vs GPUI Metal 1.56, vs SwiftUI 5.34 / 255
+  median line position difference from live GPUI Metal 0.00 pt
+gpui-regular-shifted: material MAE vs GPUI Metal 2.57, vs SwiftUI 5.95 / 255
+steps-gpui-clear: material MAE vs GPUI Metal 0.06, vs SwiftUI 4.61 / 255
+steps-gpui-regular: material MAE vs GPUI Metal 0.82, vs SwiftUI 4.07 / 255

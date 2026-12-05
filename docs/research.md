@@ -69,13 +69,26 @@ The probe uses a published release so its small patch can be reproduced. The arc
 | --- | --- | --- |
 | macOS | Metal in `gpui_apple`. Current `NativeView` composites an opaque native view underneath GPUI and opens a hole for it. A transparent glass view there cannot be assumed to see foreground Metal content. | Actual custom GPUI render and native SwiftUI/AppKit overlays tested on the published GPUI release. The reference overlay sits above its host. Port the material to the current Metal renderer and preserve ordering around its opaque-quad prepass. |
 | Windows | `gpui_windows` owns a Direct3D 11 renderer and HLSL. Render into a shader-readable intermediate or copy to an SRV at the group boundary. Unbind conflicting render-target and shader-resource bindings. | Shader translation is available. Compile with upstream's `ps_4_1` target and run the live window test on a real D3D11 device, including resize and device recovery. |
-| Linux | Wayland and X11 use `gpui_wgpu` on this revision. Sample a texture with the required render/copy/binding usages after closing the preceding pass. Use an intermediate if the presentation surface lacks the needed usages. | The WGSL kernel has an offscreen test. Still run the integrated app on Linux Vulkan under Wayland and X11, including fractional scaling. Desktop blur availability depends on the compositor. |
+| Linux | Wayland and X11 use `gpui_wgpu` on this revision. Sample a texture with the required render/copy/binding usages after closing the preceding pass. Use an intermediate if the presentation surface lacks the needed usages. | The WGSL kernel passed all six offscreen fixtures on Linux software Vulkan. Still run the integrated app on Linux Vulkan under Wayland and X11, including fractional scaling. Desktop blur availability depends on the compositor. |
 
 [Current Metal renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_apple/src/metal_renderer.rs) · [Native view composition](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/window/native_view.rs) · [D3D11 renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/src/directx_renderer.rs) · [Windows shader targets](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/build.rs) · [wgpu renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_wgpu/src/wgpu_renderer.rs) · [Wayland blur negotiation](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_linux/src/linux/wayland/window.rs)
 
 The portable WGSL material ran offscreen through wgpu on the M2 Max Metal adapter. The test uploads each bare chart and a four-level downsample chain, then compares both material styles against the existing GPUI and native SwiftUI captures. The material MAE against GPUI Metal ranged from 0.05 to 2.52 out of 255 across all six cases. The median clear-glass line difference was 0.00 pt at both chart positions. The original chart measured 5.11/255 against SwiftUI clear and 6.07/255 against SwiftUI regular. These are recorded pixels on the Mac. Linux window integration requires a separate test. [WGSL source](../shaders/glass.wgsl) · [Offscreen test](../scripts/check_wgsl.py) · [Adapter results](../evidence/macos/wgsl-results.txt)
 
 Run `python3 scripts/check_wgsl.py` with `wgpu==0.33.0`, NumPy and Pillow. Naga CLI 25.0.0 also validated the shader and emitted SPIR-V and shader-model-5 HLSL source. That HLSL target is newer than Zed's Windows target. Both desktop ports still need integration and hardware results.
+
+### Linux software Vulkan
+
+The same WGSL passed both materials on all three recorded backdrops in an ARM64 Debian container using Mesa llvmpipe through Vulkan. Against SwiftUI, the clear and regular interiors of the original chart scored 5.09 and 5.97 per 255. The largest difference against live GPUI Metal across the six cases was 2.57/255. Median clear transect error against Metal was 0.00 pt in both positions. These tests exercise shader execution using the captured Mac backdrop as input. Rendering a Linux window, sampling Linux GPUI layers and measuring hardware performance are separate milestones. [Linux output and environment](../evidence/linux/wgsl-results.txt)
+
+From the repository root, reproduce the software-rendered run with Docker.
+
+```sh
+docker build -t gpui-glass-vulkan - < scripts/vulkan.Dockerfile
+docker run --rm --network none \
+  -v "$PWD/scripts:/study/scripts:ro" -v "$PWD/shaders:/study/shaders:ro" \
+  -v "$PWD/evidence/macos:/study/evidence/macos:ro" gpui-glass-vulkan
+```
 
 ## Framework plan and decision gates
 

@@ -25,5 +25,5 @@ For every optical or control change, pair the GPUI sample with a native SwiftUI 
 | Platform | Verified | Next measurement |
 | --- | --- | --- |
 | macOS | M2 Max, Metal, GPUI 0.2.2. Static Clear and Regular over two chart positions and a held-out tonal fixture, in a key Aqua window at 2×. | Repeat the control matrix on another GPU, appearance and OS build. Test shared capture and overlapping controls. |
-| Linux | Portable WGSL passes the recorded fixture offscreen on the Mac’s Metal adapter. The crate selects an opaque fallback for Linux. | Integrate wgpu on modern GPUI and capture a real Linux Vulkan window under Wayland and X11. |
+| Linux | Both WGSL styles passed all six fixtures on Linux ARM64 through Mesa software Vulkan. The crate selects an opaque fallback in Linux windows. | Integrate wgpu on modern GPUI and capture a real Linux Vulkan window under Wayland and X11. |
 | Windows | The shader translated to shader-model-5 HLSL in the study. The crate selects an opaque fallback for Windows. | Build for the GPUI D3D11 shader target and inspect a running Windows app on hardware. |

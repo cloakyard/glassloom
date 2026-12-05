@@ -23,6 +23,7 @@ GPUI Liquid Glass lets a Rust app bend and frost the content already painted in 
 - Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular or an opaque treatment.
 - Switch between custom Metal, native SwiftUI and native AppKit in the same window. Move the backdrop to inspect live refraction while the label stays sharp.
 - Rerun the image and geometry checks for each material change. On the original chart the mean interior RGB error against SwiftUI was **5.18/255 for Clear and 6.10/255 for Regular**. The outer rim has its own score. [Native evidence](evidence/macos)
+- Run the portable WGSL on Linux software Vulkan. Both materials pass all three fixture comparisons. [Linux adapter results](evidence/linux/wgsl-results.txt)
 - Explore the matched screenshots in an interactive, keyboard-operable Astro showcase. [Showcase source](site)
 
 ## Privacy
