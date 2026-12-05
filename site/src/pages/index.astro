@@ -1,0 +1,70 @@
+---
+import Frame from "../layouts/Frame.astro";
+import gpuiClear from "../../../evidence/macos/glass.png?url";
+import swiftClear from "../../../evidence/macos/swiftui-clear.png?url";
+import gpuiRegular from "../../../evidence/macos/gpui-regular.png?url";
+import swiftRegular from "../../../evidence/macos/swiftui-regular.png?url";
+const pairs = [
+  { style: "clear", gpui: gpuiClear, swift: swiftClear },
+  { style: "regular", gpui: gpuiRegular, swift: swiftRegular },
+];
+---
+<Frame>
+  <section class="hero" aria-labelledby="title">
+    <div class="intro">
+      <h1 id="title">Liquid Glass <br />for GPUI</h1>
+      <p>Glass surfaces for native Rust apps. Explore how light bends across the same contour map in GPUI and SwiftUI.</p>
+      <div class="actions"><a class="button primary" href="/guide/">Use it in Rust <span aria-hidden="true">→</span></a><a class="text-link" href="#measurements">View measurements ↓</a></div>
+    </div>
+    <figure class="specimen" aria-labelledby="specimen-title">
+      <figcaption class="specimen-head">
+        <span id="specimen-title">Material comparison</span>
+        <fieldset class="picker"><legend class="visually-hidden">Glass material</legend>
+          <label><input type="radio" name="material" value="clear" checked /><span>Clear</span></label>
+          <label><input type="radio" name="material" value="regular" /><span>Regular</span></label>
+        </fieldset>
+      </figcaption>
+      <div class="stage" style="--split:50%">
+        {pairs.map(({style, gpui, swift}) => <div class={'pair ' + style}>
+          <div class="layer"><img src={swift} alt={'SwiftUI ' + style + ' glass over depth contours'} width="1400" height="794" /></div>
+          <div class="layer rust"><img src={gpui} alt={'GPUI ' + style + ' glass over the same chart'} width="1400" height="794" /></div>
+        </div>)}
+        <div class="image-legend" aria-hidden="true"><span>GPUI</span><span>SwiftUI</span></div>
+        <div class="divider" aria-hidden="true"><span class="grip">‹ ›</span></div>
+        <input hidden id="split" type="range" min="0" max="100" value="50" aria-label="GPUI share of comparison" aria-valuetext="50% GPUI" aria-describedby="comparison-help" />
+      </div>
+      <div class="specimen-foot"><span id="comparison-help">Drag to compare</span><span>macOS · 2× capture</span></div>
+      <noscript><p>GPUI appears on the left and SwiftUI on the right. Select Clear or Regular to change both captures.</p></noscript>
+    </figure>
+  </section>
+  <section class="results" id="measurements" aria-labelledby="measure-title">
+    <div class="section-intro">
+      <h2 id="measure-title">Measured against native glass</h2>
+      <p>Both renderers share one window, one backdrop and one 248 × 76 pt capsule. The thin outer rim still shows the largest difference.</p>
+    </div>
+    <div class="metrics">
+      <div><span>Clear material</span><strong>5.18 <small>/ 255</small></strong><p>Mean interior RGB error</p></div>
+      <div><span>Regular material</span><strong>6.10 <small>/ 255</small></strong><p>Mean interior RGB error</p></div>
+      <div><span>Clear refraction</span><strong>0.51 <small>pt</small></strong><p>Median line-position error</p></div>
+    </div>
+    <p class="note">Original chart · Apple M2 Max · key window in light appearance. <a href="/roadmap/">See the remaining parity tests →</a></p>
+  </section>
+  <section class="platforms" aria-labelledby="platform-title"><h2 id="platform-title">Platform support</h2>
+    <dl><div><dt>macOS</dt><dd>Live refraction on the patched GPUI Metal renderer.</dd></div>
+    <div><dt>Linux</dt><dd>Opaque surface today. A live wgpu port is the next backend milestone.</dd></div>
+    <div><dt>Windows</dt><dd>Opaque surface today. D3D11 integration and hardware tests are planned.</dd></div></dl>
+  </section>
+</Frame>
+<script>
+  const slider = document.querySelector<HTMLInputElement>("#split")!;
+  const stage = slider.parentElement!;
+  function update() {
+    const split = slider.value + "%";
+    stage.style.setProperty("--split", split);
+    slider.setAttribute("aria-valuetext", split + " GPUI");
+  }
+  slider.hidden = false;
+  stage.classList.add("interactive");
+  update();
+  slider.addEventListener("input", update);
+</script>

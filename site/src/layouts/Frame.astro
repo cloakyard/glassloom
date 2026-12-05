@@ -1,0 +1,36 @@
+---
+import "../styles/air-tokens.css";
+import "../styles/site.css";
+const { title = "GPUI Liquid Glass", description = "Compare a native Rust glass surface with Apple's SwiftUI implementation on the same backdrop." } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [["/", "Showcase"], ["/guide/", "Integration"], ["/roadmap/", "Roadmap"], ["/source/", "Source"]];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafbfc" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101216" />
+    <link rel="icon" href="/cloakyard-mark.svg" type="image/svg+xml" />
+    <title>{title} · Cloakyard</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="frame topbar">
+      <a class="identity" href="/"><img src="/cloakyard-mark.svg" width="36" height="36" alt="" />Cloakyard<span class="project-name"> / GPUI Liquid Glass</span></a>
+      <nav aria-label="Primary navigation">
+        {links.map(([href, name]) => <a href={href} aria-current={path === (href.replace(/\/$/, "") || "/") ? "page" : undefined}>{name}</a>)}
+      </nav>
+    </header>
+    <main id="main" class="frame"><slot /></main>
+    <footer class="frame">
+      <p><strong>GPUI Liquid Glass</strong><br />Built by <a href="https://github.com/sumitsahoo">Sumit Sahoo</a></p>
+      <nav aria-label="Footer navigation">
+        <a href="/privacy/">Privacy</a><a href="/source/">Source</a><a href="/source/LICENSE.txt">MIT license</a>
+        <a href="https://cloakyard.com/">Cloakyard ↗</a><a href="https://ko-fi.com/sumitsahoo21" target="_blank" rel="noopener noreferrer">Buy me a coffee ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+/* Cloakyard Air 1.2.0 — portable family foundations and opt-in component shells.
+ * Source: cloakyard/design/air/air.css. Never override --air-* in product styles.
+ * Document templates, image pixels and PDF content keep their own styles. */
+:root {
+  color-scheme: light dark;
+  --air-page: light-dark(#fafbfc, #101216);
+  --air-surface: light-dark(#ffffff, #1a1d23);
+  --air-surface-soft: light-dark(#f0f2f6, #232830);
+  --air-surface-hover: light-dark(#e9edf3, #2d333e);
+  --air-ink: light-dark(#202329, #f1f3f7);
+  --air-ink-secondary: light-dark(#525b68, #b6becb);
+  --air-ink-muted: light-dark(#646b76, #a7afbc);
+  --air-line: light-dark(#e1e5eb, #363d48);
+  --air-line-control: light-dark(#858e9b, #778395);
+  --air-action: light-dark(#222831, #e9eef7);
+  --air-on-action: light-dark(#ffffff, #18212e);
+  --air-accent: light-dark(#285ad7, #9ebcff);
+  --air-paper-accent: #285ad7;
+  --air-paper-ink: #202329;
+  --air-paper-line: #e1e5eb;
+  /* Decorative landing light only; original logo stops, never control colours. */
+  --air-light-cloakyard: light-dark(#3975f6, #6fc3ff);
+  --air-light-cloakpdf: light-dark(#2563eb, #74c7ff);
+  --air-light-cloakdrop: light-dark(#338dab, #5fcdd6);
+  --air-light-cloakresume: light-dark(#10b981, #6ee7b7);
+  --air-light-cloakimg: light-dark(#f4512c, #ff9a76);
+  --air-accent-soft: light-dark(#edf2ff, #202f4e);
+  --air-danger: light-dark(#b42335, #ff9ea8);
+  --air-danger-soft: light-dark(#fff0f1, #382229);
+  --air-warning: light-dark(#875700, #f4ca7c);
+  --air-warning-soft: light-dark(#fff6df, #352d1c);
+  --air-success: light-dark(#236444, #8dd5b0);
+  --air-success-soft: light-dark(#eaf7ef, #1c3027);
+  --air-checker-a: light-dark(#f0f2f6, #232830);
+  --air-checker-b: light-dark(#dce1e8, #363d48);
+  --air-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --air-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --air-text-body: 0.875rem;
+  --air-text-label: 0.8125rem;
+  --air-text-meta: 0.75rem;
+  --air-text-editable: 1rem;
+  --air-radius-check: 4px;
+  --air-radius-control: 10px;
+  --air-radius-chip: 8px;
+  --air-radius-panel: 18px;
+  --air-radius-dialog: 20px;
+  --air-radius-menu: 12px;
+  --air-control: 40px;
+  --air-control-compact: 32px;
+  --air-page-max: 1200px;
+  --air-gutter: 16px;
+  --air-header: 64px;
+  --air-editor-header: 64px;
+  --air-rail: 72px;
+  --air-inspector: 328px;
+  --air-text-hero: clamp(2.5rem, 5.5vw, 4.5rem);
+  --air-text-section: clamp(1.75rem, 3vw, 2.75rem);
+  --air-z-sticky: 30;
+  --air-z-navigation: 50;
+  --air-z-editor: 100;
+  --air-z-toast: 150;
+  --air-z-dialog: 200;
+  --air-z-popover: 900;
+  --air-z-recovery: 1000;
+  --air-shadow-surface:
+    0 2px 6px light-dark(#18223404, #00000012), 0 12px 32px light-dark(#18223408, #00000020);
+  --air-shadow-menu:
+    0 2px 4px light-dark(#10182806, #00000020), 0 12px 32px light-dark(#10182814, #00000040);
+  --air-shadow-dialog:
+    0 2px 8px light-dark(#10182808, #00000024), 0 24px 64px light-dark(#10182824, #00000060);
+  --air-scrim: rgb(12 18 28 / 40%);
+  --air-motion-press: 120ms;
+  --air-motion-hover: 160ms;
+  --air-motion-popover: 180ms;
+  --air-motion-dialog: 240ms;
+  --air-motion-exit: 160ms;
+  --air-motion-arrival: 900ms;
+  --air-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --air-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --air-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --air-space-4: 4px;
+  --air-space-8: 8px;
+  --air-space-12: 12px;
+  --air-space-16: 16px;
+  --air-space-20: 20px;
+  --air-space-24: 24px;
+  --air-space-32: 32px;
+  --air-space-48: 48px;
+  --air-space-64: 64px;
+  --air-space-96: 96px;
+}

@@ -1,0 +1,9 @@
+---
+import Frame from "../layouts/Frame.astro";
+import { sources } from "../source";
+---
+<Frame title="Source">
+  <article class="reading"><h1>Project source</h1><p>Read the Rust implementation, the native references and the measurements used in this build.</p>
+    <ul>{sources.map(({ file, label }) => <li><a href={'/source/' + file + '.txt'}>{label}</a></li>)}</ul>
+  </article>
+</Frame>
