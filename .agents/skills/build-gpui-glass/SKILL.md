@@ -1,0 +1,23 @@
+---
+name: build-gpui-glass
+description: Build and integrate GPUI Liquid Glass surfaces in this repository, calibrate changes against the native SwiftUI references, and verify renderer ports or showcase updates from recorded evidence.
+---
+
+Start in the repository root. Read [integration](../../../docs/integration.md) for the supported dependency and [the roadmap](../../../docs/roadmap.md) for the current backend or component gate. For a shader change, consult the geometry, image masks and benchmark conditions in [the study](../../../docs/research.md).
+
+## Build a surface
+
+Run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p gpui-liquidglass --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/gpui-liquidglass`. Keep changes to generated `.deps/gpui` reproducible by updating `patches/gpui-0.2.2-metal-glass.patch` against the pinned upstream release and testing preparation in a fresh checkout.
+
+Place the material after the backdrop primitives and before its foreground children. Preserve the host’s layout, hit targets, keyboard behavior and accessibility roles. Use the opaque treatment for explicit reduced transparency. Keep macOS reference code in `reference/` and the probe so applications can depend on the Rust crate alone.
+
+## Check an optical or renderer change
+
+1. Pair it with the equivalent SwiftUI fixture. Keep frame, shape, label, backdrop, scale, key state, appearance and accessibility settings aligned. Use distinct chart positions and the held-out tonal steps.
+2. Run `./scripts/compare-native` in a graphical macOS session. Inspect the original captures, the interior and rim metrics, and the foreground and displacement checks. Use `PYTHON` to select the environment documented in the integration guide. Keep existing evidence when adding a distinct OS or setting.
+3. Keep the portable WGSL and Metal formulas aligned. Run `python3 scripts/check_wgsl.py` with the measurement dependencies. For timing changes, run `python3 scripts/measure.py <path-to-probe>`. Record adapter, backend and measurement conditions.
+4. For a new backend, exercise a real GPUI window on the target OS. Test ordering, clipping, resize and recovery. Distinguish offscreen shader results, opaque fallback and integrated glass in the roadmap.
+
+## Update the showcase
+
+Use matched files under `evidence/macos/` for visual comparisons. Keep the same crop and embedded color profile across paired images. Rebuild with `pnpm --dir site build`; check both styles, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build GPUI Glass"
+  short_description: "Build and compare GPUI glass with native SwiftUI"
+  default_prompt: "Use $build-gpui-glass to build a glass surface and verify it against its native SwiftUI reference."
