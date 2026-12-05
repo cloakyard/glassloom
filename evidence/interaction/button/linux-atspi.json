@@ -1,0 +1,16 @@
+{
+  "x11": {
+    "role": "button",
+    "name": "Soundings",
+    "action": "click",
+    "before": "Actions 0",
+    "after": "Actions 1"
+  },
+  "wayland": {
+    "role": "button",
+    "name": "Soundings",
+    "action": "click",
+    "before": "Actions 0",
+    "after": "Actions 1"
+  }
+}

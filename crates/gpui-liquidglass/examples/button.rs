@@ -20,7 +20,7 @@ impl Render for Example {
         #[cfg(gpui_accesskit)]
         let counter = counter
             .role(gpui_liquidglass::gpui::Role::Label)
-            .aria_label(label);
+            .aria_value(label);
         div()
             .size_full()
             .flex()
