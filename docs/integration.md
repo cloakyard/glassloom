@@ -141,4 +141,8 @@ PYTHON=target/glass-python/bin/python ./scripts/compare-native --contrast increa
 target/glass-python/bin/python scripts/verify-contrast.py INCREASED_RUN increased --standard-run STANDARD_RUN
 ```
 
-Use the same Mac, display scale and OS build for the paired run. Keep Reduce Transparency and Reduce Motion matched. The verifier checks the foreground window, GPUI color scheme, macOS contrast preference and the contrast reported by each live SwiftUI specimen. The final command adds the interior and rim changes for each renderer to `INCREASED_RUN/verified/results.json`. Read the paired chart and tonal-step scores alongside the comparison images.
+Use the same Mac, display scale and OS build for the paired run. Keep Reduce Transparency and Reduce Motion matched. The verifier checks the foreground window, GPUI color scheme, macOS contrast preference and the contrast reported by each live SwiftUI specimen. The final command adds the interior and rim changes for each renderer to `INCREASED_RUN/verified/results.json`. Open the light and dark contrast sheets in the same directory to compare both settings on the tonal steps. The current Metal preview reproduces its standard glass at either contrast setting. The research capture includes the measured SwiftUI response and an offline fit for the material interior. To reproduce the fit from the checked-in specimens, run the following command.
+
+```sh
+target/glass-python/bin/python scripts/fit-contrast.py evidence/macos/contrast/increased
+```

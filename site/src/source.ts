@@ -12,6 +12,7 @@ export const sources = [
   { path: "evidence/macos/activation/results.json", file: "activation", label: "Metal and SwiftUI window-focus measurements" },
   { path: "evidence/macos/app-switch/results.json", file: "app-switch", label: "Metal and SwiftUI app-switch measurements" },
   { path: "evidence/macos/contrast/standard/results.json", file: "contrast-standard", label: "Standard-contrast reference measurements" },
+  { path: "evidence/macos/contrast/increased/results.json", file: "contrast-increased", label: "Increased-contrast measurements against SwiftUI" },
   { path: "evidence/macos/conditions.json", file: "conditions.json", label: "Capture conditions" },
   { path: "evidence/linux/windows/dark/results.json", file: "linux-dark-windows", label: "Dark Linux window measurements" },
   { path: "scripts/fit-dark.py", file: "fit-dark.py", label: "Dark Aqua material fit" },
