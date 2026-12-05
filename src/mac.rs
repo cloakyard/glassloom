@@ -8,6 +8,7 @@ use gpui::{Bounds, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 unsafe extern "C" {
+    fn probe_set_capture_appearance(view: *mut c_void, dark: bool);
     fn probe_has_appkit_glass() -> bool;
     fn probe_strength_pointer(view: *mut c_void, phase: u8, x: f64, y: f64);
     fn probe_native_glass(
@@ -33,6 +34,10 @@ fn host(window: &Window) -> *mut c_void {
         unreachable!("macOS GPUI window must be backed by an NSView");
     };
     handle.ns_view.as_ptr()
+}
+
+pub fn set_capture_appearance(window: &Window, dark: bool) {
+    unsafe { probe_set_capture_appearance(host(window), dark) }
 }
 
 pub fn has_native() -> bool {

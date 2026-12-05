@@ -7,6 +7,11 @@ static NSView *specimen;
 static int specimenKind;
 static uint8_t specimenStrength;
 
+void probe_set_capture_appearance(void *view, bool dark) {
+    NSView *host = (__bridge NSView *)view;
+    host.window.appearance = [NSAppearance appearanceNamed:dark ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
+}
+
 bool probe_has_appkit_glass(void) {
     if (@available(macOS 26.0, *)) return true;
     return false;

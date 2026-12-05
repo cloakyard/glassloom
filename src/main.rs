@@ -285,6 +285,16 @@ fn main() {
         cx.activate(true);
         #[cfg(target_os = "macos")]
         if let Some(dir) = capture {
+            if let Ok(appearance) = std::env::var("GPUI_GLASS_REFERENCE_APPEARANCE") {
+                let dark = match appearance.as_str() {
+                    "light" => false,
+                    "dark" => true,
+                    _ => panic!("GPUI_GLASS_REFERENCE_APPEARANCE must be light or dark"),
+                };
+                handle
+                    .update(cx, |_, window, _| mac::set_capture_appearance(window, dark))
+                    .unwrap();
+            }
             std::fs::create_dir_all(&dir).unwrap();
             cx.spawn(async move |cx| {
                 let fixtures = [
