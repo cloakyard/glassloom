@@ -6,15 +6,22 @@ toggle=no
 reverse=no
 paired=no
 defer=no
+sustained=no
 unset GLASS_BUTTON_DEFER_REPEATS GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
-if [ "${1:-}" = --presentation ]; then
+if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ]; then
     paired=yes
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=input GLASS_BUTTON_PRESENTATION=1
     verifier=verify-button-presentation.py
+    if [ "$1" = --sustained ]; then
+        sustained=yes
+        defer=yes
+        export GLASS_BUTTON_SCROLL=stripes
+    fi
     shift
-    if [ "${1:-}" = --defer-repeats ]; then defer=yes; shift; fi
+    if [ "$sustained" = no ] && [ "${1:-}" = --defer-repeats ]; then defer=yes; shift; fi
     if [ "${1:-}" = --reverse ]; then reverse=yes; shift; fi
+    export GLASS_REVERSE_RATES=$reverse
 elif [ "${1:-}" = --settle ]; then
     paired=yes
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=stripes GLASS_BUTTON_SETTLE=1
@@ -64,7 +71,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--sustained|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -88,22 +95,25 @@ xcrun swiftc reference/interaction/{ControlRecording,ButtonReplay,ButtonReferenc
 for theme in light dark; do
     mkdir -p "$run/$theme/swiftui"
     "$run/native" "$run/$theme/swiftui" "$theme"
-    if [ "$defer" = yes ] && [ "$reverse" = yes ]; then
-        GLASS_BUTTON_DEFER_REPEATS=1 GLASS_BUTTON_LAYER=1 "$probe" --capture-button "$run/$theme/deferred" "$theme"
-    fi
-    if [ "$paired" = yes ] && [ "$reverse" = yes ]; then
-        GLASS_BUTTON_LAYER=1 "$probe" --capture-button "$run/$theme/layer" "$theme"
-    fi
-    "$probe" --capture-button "$run/$theme/gpui" "$theme"
-    if [ "$paired" = yes ] && [ "$reverse" = no ]; then
-        GLASS_BUTTON_LAYER=1 "$probe" --capture-button "$run/$theme/layer" "$theme"
-    fi
-    if [ "$defer" = yes ] && [ "$reverse" = no ]; then
-        GLASS_BUTTON_DEFER_REPEATS=1 GLASS_BUTTON_LAYER=1 "$probe" --capture-button "$run/$theme/deferred" "$theme"
-    fi
+    schedules=(gpui)
+    if [ "$paired" = yes ]; then schedules+=(layer); fi
+    if [ "$defer" = yes ]; then schedules+=(deferred); fi
+    if [ "$sustained" = yes ]; then schedules+=(updates); fi
+    for ((i=0; i<${#schedules[@]}; i++)); do
+        index=$i
+        if [ "$reverse" = yes ]; then index=$((${#schedules[@]}-1-i)); fi
+        app=${schedules[$index]}
+        (
+            if [ "$app" != gpui ]; then export GLASS_BUTTON_LAYER=1; fi
+            if [ "$app" = deferred ]; then export GLASS_BUTTON_DEFER_REPEATS=1; fi
+            if [ "$app" = updates ]; then export GLASS_BUTTON_DEFER_REPEATS=off; fi
+            "$probe" --capture-button "$run/$theme/$app" "$theme"
+        )
+    done
 done
 set --
-if [ "$defer" = yes ]; then set -- --defer-repeats; fi
+if [ "$sustained" = yes ]; then set -- --sustained
+elif [ "$defer" = yes ]; then set -- --defer-repeats; fi
 if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
     echo "$reverse" > "$run/reversed.txt"
     if [ -z "${GLASS_BUTTON_PRESENTATION:-}" ]; then set -- "--$GLASS_BUTTON_SCROLL"; fi

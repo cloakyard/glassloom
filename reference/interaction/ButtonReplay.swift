@@ -349,7 +349,7 @@ private final class DrawableTrace: @unchecked Sendable {
     let rates = ProcessInfo.processInfo.environment["GLASS_REVERSE_RATES"] == "yes" ? [120, 60] : [60, 120]
     let presentation = ProcessInfo.processInfo.environment["GLASS_BUTTON_PRESENTATION"] == "1"
     let cases: [(Int, String)]
-    if presentation {
+    if presentation && !stripes {
         cases = (1...4).map { (5, "brick-\($0)") }
     } else if stripes {
         cases = rates.map { (6, String($0)) }
@@ -407,7 +407,8 @@ private final class DrawableTrace: @unchecked Sendable {
         }
         // Observe more than the full second of repeat presentations GPUI
         // normally requests after input. Keep the original cadence and turn.
-        try await Task.sleep(for: .milliseconds(presentation ? 1350 : 300))
+        try await Task.sleep(for: .milliseconds(presentation ? (stripes ? 2000 : 1350) : 300))
+        let observationEnd = (CMClockGetTime(clock).seconds - start) * 1000
         ScrollTrace.start = nil
         try await stream.stopCapture()
         try frames.queue.sync { try frames.save(path) }
@@ -422,6 +423,7 @@ private final class DrawableTrace: @unchecked Sendable {
             "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+        if presentation && stripes { data["observation_end_ms"] = observationEnd }
         if let trace = ScrollTrace.drawables {
             let rows = trace.snapshot()
             guard !rows.isEmpty else { throw ReplayError(message: "Build the probe with --features presentation-trace") }
@@ -828,8 +830,15 @@ public func startGPUIButtonReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
     setButtonInputView(host)
     let requestDisplay = ["input", "contrast", "stripes"].contains(ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] ?? "")
         && ProcessInfo.processInfo.environment["GLASS_BUTTON_LAYER"] == "1"
-    let deferred = ProcessInfo.processInfo.environment["GLASS_BUTTON_DEFER_REPEATS"] == "1"
-    ScrollTrace.schedule = requestDisplay ? (deferred ? "deferred" : "layer") : "default"
+    if requestDisplay {
+        switch ProcessInfo.processInfo.environment["GLASS_BUTTON_DEFER_REPEATS"] {
+        case "1": ScrollTrace.schedule = "deferred"
+        case "off": ScrollTrace.schedule = "updates"
+        default: ScrollTrace.schedule = "layer"
+        }
+    } else {
+        ScrollTrace.schedule = "default"
+    }
     startButtonReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) { op in
         command(context, op)
     }
