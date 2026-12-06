@@ -36,6 +36,7 @@ pub struct ButtonGrid {
     disable_all: bool,
     detail: Option<usize>,
     scroll_offset: Option<usize>,
+    pub on_scroll_render: Option<fn(usize)>,
     photos: Vec<std::sync::Arc<gpui_liquidglass::gpui::RenderImage>>,
     container: FocusHandle,
     layout: Layout,
@@ -50,6 +51,7 @@ impl ButtonGrid {
             disable_all: false,
             detail: None,
             scroll_offset: None,
+            on_scroll_render: None,
             photos: Vec::new(),
             container: cx.focus_handle().tab_stop(false),
             layout: Layout::All,
@@ -66,7 +68,7 @@ impl ButtonGrid {
         if self.photos.is_empty() {
             let root =
                 std::env::var("GLASS_BUTTON_ART").unwrap_or_else(|_| "reference/groups".into());
-            for name in ["coffee", "rocket", "chelsea"] {
+            for name in ["coffee", "rocket", "chelsea", "astronaut"] {
                 let png = std::fs::read(format!("{root}/{name}.png")).unwrap();
                 self.photos.push(
                     Image::from_bytes(ImageFormat::Png, png)
@@ -102,6 +104,9 @@ impl ButtonGrid {
 
 impl Render for ButtonGrid {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let (Some(report), Some(offset)) = (self.on_scroll_render, self.scroll_offset) {
+            report(offset);
+        }
         let mut root = div()
             .track_focus(&self.container)
             // This container receives keys only. Clicking the backdrop must

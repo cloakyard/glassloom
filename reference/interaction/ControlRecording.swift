@@ -68,9 +68,11 @@ final class ControlFrames: NSObject, SCStreamOutput {
         self.sourceWidth = sourceWidth
     }
     var times = [Double]()
+    var received = [Double]()
     var pixels = Data()
 
     func stream(_ stream: SCStream, didOutputSampleBuffer buffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        let arrival = CMClockGetTime(CMClockGetHostTimeClock()).seconds
         guard let frame = buffer.imageBuffer,
               let info = (CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: false)
                           as? [[SCStreamFrameInfo: Any]])?.first,
@@ -85,6 +87,7 @@ final class ControlFrames: NSObject, SCStreamOutput {
             pixels.append(base + row * stride + x * 4, count: width * 4)
         }
         times.append(buffer.presentationTimeStamp.seconds)
+        received.append(arrival)
     }
 
     func save(_ directory: URL) throws {

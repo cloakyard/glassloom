@@ -30,6 +30,22 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     }
 }
 
+// Both entry points evaluate their view on the main thread. Record only
+// the first evaluation of each requested step, including coalesced updates.
+@MainActor private enum ScrollTrace {
+    static var start: Double?
+    static var step = 0
+    static var views = [[String: Double]]()
+}
+
+@_cdecl("probe_button_rendered")
+@MainActor func probeButtonRendered(_ offset: Int32) {
+    guard let start = ScrollTrace.start,
+          ScrollTrace.views.last?["step"] != Double(ScrollTrace.step) else { return }
+    let ms = (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000
+    ScrollTrace.views.append(["step": Double(ScrollTrace.step), "ms": ms, "offset": Double(offset)])
+}
+
 // Use the same window and grid as the settled study. Capture the Large
 // Soundings button plus exposed photo pixels for independent registration.
 @available(macOS 26, *)
@@ -45,7 +61,9 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     config.queueDepth = 6
     try await captureStrokeMask(recording, directory: directory, command: command)
     let window = NSApp.keyWindow
-    for (index, name) in ["coffee", "rocket", "chelsea"].enumerated() {
+    let validation = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] == "validation"
+    let photos = ["coffee", "rocket", "chelsea", "astronaut"]
+    for (index, name) in photos.enumerated() where (index == 3) == validation {
         let path = directory.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
         let base = Int32(100 * (index + 1))
@@ -58,19 +76,26 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
         try await Task.sleep(for: .milliseconds(220))
         let clock = CMClockGetHostTimeClock()
         let start = CMClockGetTime(clock).seconds
+        if validation {
+            ScrollTrace.views = []
+            ScrollTrace.step = 0
+            ScrollTrace.start = start
+        }
         var events = [[String: Double]]()
         for offset in Array(1...48) + Array((0..<48).reversed()) {
             guard window?.isKeyWindow == true else { throw ReplayError(message: "Button lost focus") }
             events.append(["ms": (CMClockGetTime(clock).seconds - start) * 1000, "offset": Double(offset)])
+            ScrollTrace.step = events.count
             _ = command(base + Int32(offset))
             try await Task.sleep(for: .milliseconds(offset == 48 ? 100 : 16), tolerance: .zero)
         }
         try await Task.sleep(for: .milliseconds(300))
+        ScrollTrace.start = nil
         try await stream.stopCapture()
         try frames.queue.sync { try frames.save(path) }
         try await recording.capture(to: path.appendingPathComponent("return.png"))
         let ws = NSWorkspace.shared
-        let data: [String: Any] = [
+        var data: [String: Any] = [
             "events": events, "frames_ms": frames.times.map { ($0 - start) * 1000 },
             "os": ProcessInfo.processInfo.operatingSystemVersionString, "scale": scale,
             "key": window?.isKeyWindow == true, "actions": command(0), "focus": command(6),
@@ -79,6 +104,10 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+        if validation {
+            data["views"] = ScrollTrace.views
+            data["received_ms"] = frames.received.map { ($0 - start) * 1000 }
+        }
         try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
             .write(to: path.appendingPathComponent("timeline.json"))
     }
@@ -321,7 +350,7 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
-    if ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] == "1" {
+    if let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"], ["1", "validation"].contains(mode) {
         try await replayScroll(recording, scale: scale, directory: directory, command: command)
         return
     }

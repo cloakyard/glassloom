@@ -229,6 +229,7 @@ impl Render for Specimen {
 }
 
 unsafe extern "C" {
+    fn probe_button_rendered(offset: i32);
     fn probe_start_sheet_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -286,7 +287,13 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                         21 => v.set_layout(grid::Layout::Wrap, w, cx),
                         22 => v.set_layout(grid::Layout::Host, w, cx),
                         23 => v.set_layout(grid::Layout::Empty, w, cx),
-                        100..=399 => {
+                        100..=499 => {
+                            if op >= 400 {
+                                // GPUI evaluates the grid on the main thread, on the same
+                                // host clock as the SwiftUI reference and capture driver.
+                                v.on_scroll_render =
+                                    Some(|x| unsafe { probe_button_rendered(x as i32) });
+                            }
                             v.scroll_photo((op / 100 - 1) as usize, (op % 100) as usize, cx)
                         }
                         40..=69 => v.set_detail((op - 40) as usize, cx),

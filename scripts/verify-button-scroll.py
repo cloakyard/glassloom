@@ -60,7 +60,7 @@ def signature(images):
 
 
 def reference(photo):
-    x, y = (214, 212) if photo == "chelsea" else (294, 242)
+    x, y = (214, 212) if photo in ("chelsea", "astronaut") else (294, 242)
     with Image.open(Path(__file__).resolve().parents[1]/"reference/groups"/(photo+".png")) as im:
         src = np.asarray(im.resize((2*im.width, 2*im.height), Image.Resampling.BILINEAR))
     return signature(np.stack([src[2*y:2*y+80, 2*(x+i):2*(x+i)+224] for i in range(49)]))
@@ -98,6 +98,28 @@ class Run:
                           p95_ms=round(float(np.percentile(delays, 95)), 2),
                           min_correlation=round(float(best[:, 1].min()), 5))
 
+        if "views" in info:
+            received = np.asarray(info["received_ms"])
+            assert received.shape == self.times.shape and np.all(np.diff(received) > 0)
+            assert np.all(received >= self.times)
+            views = info["views"]
+            ids = np.array([v["step"] for v in views])
+            assert np.all(np.diff(ids) > 0) and np.isin(ids, np.arange(1, 97)).all()
+            assert np.array_equal(OFFSETS[ids-1], [v["offset"] for v in views])
+            assert np.isin(steps, ids).all()
+            evaluated = np.array([v["ms"] for v in views])
+            assert np.all(np.diff(evaluated) > 0) and np.all(evaluated >= self.events[ids-1])
+            view = evaluated[np.searchsorted(ids, steps)]
+            assert np.all(self.times[shown] >= view), (path, "frame before view")
+            def timing(values):
+                return dict(median=round(float(np.median(values)), 3),
+                            p95=round(float(np.percentile(values, 95)), 3))
+            self.stats["timing_ms"] = dict(
+                evaluated=len(views), request_to_view=timing(view-self.events[steps-1]),
+                view_to_pts=timing(self.times[shown]-view),
+                pts_to_callback=timing(received[shown]-self.times[shown]),
+                request_to_callback=timing(received[shown]-self.events[steps-1]))
+
     def at(self, ms):
         return self.images[max(0, np.searchsorted(self.times, ms, side="right")-1)]
 
@@ -133,26 +155,29 @@ def compare(runs, masks_by_app):
 def movie(path, records):
     # Replay by presentation time relative to the first command, including
     # holds and misses. The measurement above instead pairs equal positions.
+    single = len(records) == 1
+    width, height = (520, 244) if single else (744, 560)
     font = ImageFont.load_default(size=24)
     stop = max(r.events[-1] for group in records.values() for r in group.values())+240
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", "744x560", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "13",
+           "-s", f"{width}x{height}", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "13",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as writer:
         for frame, ms in enumerate(np.arange(-100, stop, 1000/60)):
-            page = Image.new("RGB", (744, 560), "#faf9f6")
+            page = Image.new("RGB", (width, height), "#faf9f6")
             pen = ImageDraw.Draw(page)
             for i, (photo, group) in enumerate(records.items()):
                 y = 46+128*i
-                title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea")[photo]
-                pen.text((372, y+20), title, font=font, fill="#202321", anchor="mm")
+                title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea", astronaut="Astronaut")[photo]
+                pen.text((width//2, y+20), "Half speed" if single else title, font=font, fill="#202321", anchor="mm")
                 for j, (app, run) in enumerate(group.items()):
-                    x = (2*j+1)*372//len(group)
+                    x = (2*j+1)*width//(2*len(group))
                     if not i:
                         label = dict(swiftui="SwiftUI", previous="GPUI before", gpui="GPUI now")[app]
                         pen.text((x, 24), label, font=font, fill="#202321", anchor="mm")
                     page.paste(Image.fromarray(run.at(ms)), (x-112, y+42))
-            pen.text((372, 455), "Half speed", font=font, fill="#444842", anchor="mm")
+            if not single:
+                pen.text((372, 455), "Half speed", font=font, fill="#444842", anchor="mm")
             if frame == 24:
                 page.save(path.with_suffix(".png"))
             writer.stdin.write(page.tobytes())
@@ -161,22 +186,26 @@ def movie(path, records):
             raise RuntimeError("Scroll movie encoding failed")
 
 
-def verify(root, theme, video):
+def verify(root, theme, video, validation=False):
     apps = ["swiftui", "gpui"]
     if (root/theme/"previous").is_dir():
         apps.insert(1, "previous")
     controls = {app: masks(root/theme/app, theme) for app in apps}
     records, results = {}, {}
-    for photo in PHOTOS:
+    for photo in (("astronaut",) if validation else PHOTOS):
         expected = reference(photo)
         runs = {app: Run(root/theme/app/photo, theme, expected) for app in apps}
         records[photo] = runs
         results[photo] = compare(runs, controls)
         errors = results[photo]["errors"]
         current = errors["gpui"]
-        assert current["ink"] < (4 if theme == "light" else 3), (theme, photo, current)
-        assert current["face"] < 7 and current["side"] < 8, (theme, photo, current)
-        assert current["face_change"] < 2.7 and current["side_change"] < 1.5, (theme, photo, current)
+        limits = dict(ink=4 if theme == "light" else 3, face=7, side=8, face_change=2.7, side_change=1.5)
+        outside = [key for key, limit in limits.items() if current[key] >= limit]
+        if validation:
+            assert all("timing_ms" in run.stats for run in runs.values())
+            results[photo].update(limits=limits, outside=outside)
+        else:
+            assert not outside, (theme, photo, outside, current)
         if theme == "light" and "previous" in errors:
             for key in ("ink", "face", "side_change"):
                 assert current[key] < errors["previous"][key], (theme, photo, key, errors)
@@ -189,7 +218,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true")
+    parser.add_argument("--validation", action="store_true", help="Grade the independent astronaut recording")
     args = parser.parse_args()
-    result = {theme: verify(args.root, theme, args.video) for theme in ("light", "dark")}
+    result = {theme: verify(args.root, theme, args.video, args.validation) for theme in ("light", "dark")}
     (args.root/"results.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
+    if args.validation:
+        failed = {t: r["photos"]["astronaut"]["outside"] for t, r in result.items()}
+        if any(failed.values()):
+            raise SystemExit(f"Outside calibration limits {failed}. Measurements saved in {args.root}")
     print("Button scroll checks passed", args.root)
