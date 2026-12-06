@@ -1,30 +1,30 @@
 {
   "light": {
     "clear": {
-      "interior": 4.62,
-      "rim": 31.04
+      "interior": 0.93,
+      "rim": 8.0
     },
     "regular": {
       "interior": 4.07,
       "rim": 16.56
     },
     "frosted": {
-      "interior": 2.52,
-      "rim": 11.25
+      "interior": 3.86,
+      "rim": 11.23
     }
   },
   "dark": {
     "clear": {
-      "interior": 4.62,
-      "rim": 31.04
+      "interior": 0.93,
+      "rim": 8.0
     },
     "regular": {
       "interior": 3.8,
       "rim": 13.65
     },
     "frosted": {
-      "interior": 3.44,
-      "rim": 8.41
+      "interior": 3.25,
+      "rim": 8.33
     }
   }
 }

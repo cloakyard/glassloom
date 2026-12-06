@@ -183,6 +183,12 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     var strength = mix(1., 0.58 - 0.06 * normal.y, regular_mix);
     let luma = vec3f(0.2126, 0.7152, 0.0722);
     var clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
+    let clear_rim = !button && !group && !minify && material.increased_contrast < 0.5 && regular_mix < 1.0;
+    if clear_rim {
+        // The SwiftUI gray ramp retains more contrast than the colored chart.
+        let chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+        clear = mix(clear, saturate(0.955 * color + 0.126), 1.0 - smoothstep(0.025, 0.18, chroma));
+    }
     if minify {
         clear = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
         strength *= 0.20;
@@ -324,8 +330,25 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     } else {
         color = clear;
     }
+    let face_color = color;
     color *= 1.0 - 0.06 * (1.0 - rim_weight) * (1.0 - facing) * line;
     var lit = mix(color, vec3f(1), strength * facing * max(line, glow));
+    if clear_rim {
+        // The Clear crest follows the hue beneath it. Its broad halo peaks at mid-gray.
+        let n = abs(normal.y);
+        let n2 = n * n;
+        let n8 = n2 * n2 * n2 * n2;
+        // The reflection sits slightly farther inside near the shoulders of the curve.
+        let shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
+        let inset = -distance / material.scale - shift;
+        let crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
+        let peak = (vec3f(0.315) + 0.565 * face_color) * crest;
+        let halo = (vec3f(0.064) + 0.47 * min(face_color, vec3f(1.0) - face_color)) * n8 * exp(-max(inset, 0.0) / 2.0);
+        lit = mix(saturate(face_color + max(peak, halo)), lit, regular_mix);
+        coverage = saturate(0.5 - distance - shift * material.scale * (1.0 - regular_mix));
+        let shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regular_mix);
+        under = mix(original, vec4f(0, 0, 0, 1), shadow);
+    }
     if rim_weight > 0.0 {
         // The narrow reflection preserves the underlying hue. Its halo is more directional.
         let inset = -min(distance, 0.0) / material.scale;

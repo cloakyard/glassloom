@@ -1,0 +1,83 @@
+{
+  "conditions": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "applicationActive": true,
+    "gpuiColorScheme": "dark",
+    "increaseContrast": false,
+    "keyWindow": true,
+    "mainWindow": true,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "scale": 2
+  },
+  "frames_per_run": 59,
+  "crop": [
+    428,
+    269,
+    972,
+    461
+  ],
+  "controls_sha256": {
+    "gpui-regular": [
+      "772a910b907bd1fc6d8170173f5833397150d8cac3bd1f7a5457180591470210",
+      "772a910b907bd1fc6d8170173f5833397150d8cac3bd1f7a5457180591470210"
+    ],
+    "gpui-regular-shifted": [
+      "48394575fce988def692c8d344df93722bba9649a3da4483791b22152e39d6d3",
+      "48394575fce988def692c8d344df93722bba9649a3da4483791b22152e39d6d3"
+    ],
+    "steps-gpui-regular": [
+      "7daa83b5c410b43ff0745a4e210c506b20b89d0ad4b8bb8c0b436f766c82f776",
+      "7daa83b5c410b43ff0745a4e210c506b20b89d0ad4b8bb8c0b436f766c82f776"
+    ],
+    "steps-gpui-frosted": [
+      "cb791c19422ba4a761598ae5b849bf2d9766b826672d1661959a794902b6f0a8",
+      "cb791c19422ba4a761598ae5b849bf2d9766b826672d1661959a794902b6f0a8"
+    ],
+    "strength-050": [
+      "772a910b907bd1fc6d8170173f5833397150d8cac3bd1f7a5457180591470210",
+      "772a910b907bd1fc6d8170173f5833397150d8cac3bd1f7a5457180591470210"
+    ],
+    "strength-055": [
+      "fac06da7cda422a2ff0b4f7146bc1f0c931df9ead1ebfa49da841cd33d457153",
+      "fac06da7cda422a2ff0b4f7146bc1f0c931df9ead1ebfa49da841cd33d457153"
+    ],
+    "strength-060": [
+      "bd6e60b03dde1b08e8b6506bf883eb30b4b2572af37095312b2aa5a568953df5",
+      "bd6e60b03dde1b08e8b6506bf883eb30b4b2572af37095312b2aa5a568953df5"
+    ],
+    "strength-065": [
+      "00182c7bf44e6d76da8b0947a08ebd17cade3969015f1e408653237969652f1f",
+      "00182c7bf44e6d76da8b0947a08ebd17cade3969015f1e408653237969652f1f"
+    ],
+    "strength-070": [
+      "8642c23826937263d64c205f3e2336cea2d0a5db5e8e6bfb05d0e972c4674d1e",
+      "8642c23826937263d64c205f3e2336cea2d0a5db5e8e6bfb05d0e972c4674d1e"
+    ],
+    "strength-075": [
+      "f6db34ba729ba0274e03782b2e02575aac58208ee95b211d4d833ca15ccaf369",
+      "f6db34ba729ba0274e03782b2e02575aac58208ee95b211d4d833ca15ccaf369"
+    ],
+    "strength-080": [
+      "fc17f6d6d61808addb1a21287b8deb7591576dbf107b6e2f316db3c85f033342",
+      "fc17f6d6d61808addb1a21287b8deb7591576dbf107b6e2f316db3c85f033342"
+    ],
+    "strength-085": [
+      "914ca886ef6fd1563bd4dcf6e93081bf9f4cf8c2be6a38d34bbdd84523f8d07e",
+      "914ca886ef6fd1563bd4dcf6e93081bf9f4cf8c2be6a38d34bbdd84523f8d07e"
+    ],
+    "strength-090": [
+      "ccc2e7e6d984a631dc620a69579416e15d79373dc4ff3c6eda9e8b69d6bd41b0",
+      "ccc2e7e6d984a631dc620a69579416e15d79373dc4ff3c6eda9e8b69d6bd41b0"
+    ],
+    "strength-095": [
+      "483b76dba7496d02e4f87847aa7f3ef82d9bb52d4e69ded848e4d423fad81c64",
+      "483b76dba7496d02e4f87847aa7f3ef82d9bb52d4e69ded848e4d423fad81c64"
+    ],
+    "strength-100": [
+      "389da2b648444e54789adfc885e136d482063c7d5e071cdfcc00f598f891f251",
+      "389da2b648444e54789adfc885e136d482063c7d5e071cdfcc00f598f891f251"
+    ]
+  }
+}

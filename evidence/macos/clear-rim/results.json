@@ -1,0 +1,214 @@
+{
+  "light": {
+    "chart": {
+      "held_out": false,
+      "native_max_delta": 0,
+      "native_changed_pixels": 0,
+      "before": {
+        "interior": 5.176,
+        "rim": 22.442
+      },
+      "after": {
+        "interior": 4.999,
+        "rim": 16.366
+      }
+    },
+    "shifted": {
+      "held_out": true,
+      "native_max_delta": 0,
+      "native_changed_pixels": 0,
+      "before": {
+        "interior": 5.51,
+        "rim": 22.168
+      },
+      "after": {
+        "interior": 5.3,
+        "rim": 15.442
+      }
+    },
+    "ramp": {
+      "held_out": false,
+      "native_max_delta": 1,
+      "native_changed_pixels": 30,
+      "before": {
+        "interior": 4.761,
+        "rim": 21.796
+      },
+      "after": {
+        "interior": 0.551,
+        "rim": 4.986
+      }
+    },
+    "303030": {
+      "held_out": false,
+      "native_max_delta": 1,
+      "native_changed_pixels": 2,
+      "before": {
+        "interior": 7.493,
+        "rim": 50.108
+      },
+      "after": {
+        "interior": 0.166,
+        "rim": 7.888
+      }
+    },
+    "888888": {
+      "held_out": false,
+      "native_max_delta": 1,
+      "native_changed_pixels": 12,
+      "before": {
+        "interior": 0.206,
+        "rim": 8.407
+      },
+      "after": {
+        "interior": 0.177,
+        "rim": 4.746
+      }
+    },
+    "e0e0e0": {
+      "held_out": false,
+      "native_max_delta": 1,
+      "native_changed_pixels": 22,
+      "before": {
+        "interior": 6.119,
+        "rim": 6.771
+      },
+      "after": {
+        "interior": 0.092,
+        "rim": 1.304
+      }
+    },
+    "2b8a85": {
+      "held_out": true,
+      "native_max_delta": 2,
+      "native_changed_pixels": 18,
+      "before": {
+        "interior": 1.978,
+        "rim": 17.609
+      },
+      "after": {
+        "interior": 1.548,
+        "rim": 6.558
+      }
+    },
+    "steps": {
+      "held_out": true,
+      "native_max_delta": 1,
+      "native_changed_pixels": 40,
+      "before": {
+        "interior": 4.654,
+        "rim": 31.104
+      },
+      "after": {
+        "interior": 1.054,
+        "rim": 7.991
+      }
+    }
+  },
+  "dark": {
+    "chart": {
+      "held_out": false,
+      "native_max_delta": 0,
+      "native_changed_pixels": 0,
+      "before": {
+        "interior": 5.176,
+        "rim": 22.442
+      },
+      "after": {
+        "interior": 4.999,
+        "rim": 16.366
+      }
+    },
+    "shifted": {
+      "held_out": true,
+      "native_max_delta": 0,
+      "native_changed_pixels": 0,
+      "before": {
+        "interior": 5.51,
+        "rim": 22.168
+      },
+      "after": {
+        "interior": 5.3,
+        "rim": 15.442
+      }
+    },
+    "ramp": {
+      "held_out": false,
+      "native_max_delta": 1,
+      "native_changed_pixels": 30,
+      "before": {
+        "interior": 4.761,
+        "rim": 21.796
+      },
+      "after": {
+        "interior": 0.551,
+        "rim": 4.986
+      }
+    },
+    "303030": {
+      "held_out": false,
+      "native_max_delta": 1,
+      "native_changed_pixels": 2,
+      "before": {
+        "interior": 7.493,
+        "rim": 50.108
+      },
+      "after": {
+        "interior": 0.166,
+        "rim": 7.888
+      }
+    },
+    "888888": {
+      "held_out": false,
+      "native_max_delta": 1,
+      "native_changed_pixels": 12,
+      "before": {
+        "interior": 0.206,
+        "rim": 8.407
+      },
+      "after": {
+        "interior": 0.177,
+        "rim": 4.746
+      }
+    },
+    "e0e0e0": {
+      "held_out": false,
+      "native_max_delta": 1,
+      "native_changed_pixels": 22,
+      "before": {
+        "interior": 6.119,
+        "rim": 6.771
+      },
+      "after": {
+        "interior": 0.092,
+        "rim": 1.304
+      }
+    },
+    "2b8a85": {
+      "held_out": true,
+      "native_max_delta": 2,
+      "native_changed_pixels": 18,
+      "before": {
+        "interior": 1.978,
+        "rim": 17.609
+      },
+      "after": {
+        "interior": 1.548,
+        "rim": 6.558
+      }
+    },
+    "steps": {
+      "held_out": true,
+      "native_max_delta": 1,
+      "native_changed_pixels": 40,
+      "before": {
+        "interior": 4.654,
+        "rim": 31.104
+      },
+      "after": {
+        "interior": 1.054,
+        "rim": 7.991
+      }
+    }
+  }
+}

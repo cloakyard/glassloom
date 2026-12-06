@@ -1,0 +1,40 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1415,6 +1415,12 @@
+   float strength = mix(1.0, 0.58 - 0.06 * normal.y, regularMix);
+   constexpr float3 luma(0.2126, 0.7152, 0.0722);
+   float3 clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
++  bool clearRim = !button && !group && !minify && !q.glass_increased_contrast && regularMix < 1.0;
++  if (clearRim) {
++    // The SwiftUI gray ramp retains more contrast than the colored chart.
++    float chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
++    clear = mix(clear, saturate(0.955 * color + 0.126), 1.0 - smoothstep(0.025, 0.18, chroma));
++  }
+   if (minify) {
+     clear = q.glass_dark ? 0.90 * color + 0.092 : 0.90 * color;
+     strength *= 0.20;
+@@ -1558,8 +1564,24 @@
+   } else {
+     color = clear;
+   }
++  float3 faceColor = color;
+   color *= 1.0 - 0.06 * (1.0 - rimWeight) * (1.0 - facing) * line;
+   float3 lit = mix(color, float3(1.0), strength * facing * max(line, glow));
++  if (clearRim) {
++    // The Clear crest follows the hue beneath it. Its broad halo peaks at mid-gray.
++    float n = abs(normal.y);
++    float n2 = n * n;
++    float n8 = n2 * n2 * n2 * n2;
++    // The reflection sits slightly farther inside near the shoulders of the curve.
++    float shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
++    float inset = -distance / q.glass_scale - shift;
++    float crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
++    float3 peak = (0.315 + 0.565 * faceColor) * crest;
++    float3 halo = (0.064 + 0.47 * min(faceColor, 1.0 - faceColor)) * n8 * exp(-max(inset, 0.0) / 2.0);
++    lit = mix(saturate(faceColor + max(peak, halo)), lit, regularMix);
++    coverage = saturate(0.5 - distance - shift * q.glass_scale * (1.0 - regularMix));
++    shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regularMix);
++  }
+   if (rimWeight > 0.0) {
+     // The narrow reflection preserves the underlying hue. Its halo is more directional.
+     float inset = -min(distance, 0.0) / q.glass_scale;

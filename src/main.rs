@@ -55,6 +55,7 @@ struct Probe {
     preference_path: Option<std::path::PathBuf>,
     neutral: bool,
     calibration_ramp: bool,
+    calibration_fill: Option<u32>,
     has_native: bool,
     timing_frame: Option<u32>,
 }
@@ -81,6 +82,7 @@ impl Render for Probe {
         );
         let neutral = self.neutral;
         let ramp = self.calibration_ramp;
+        let fill = self.calibration_fill;
         let capsule = div()
             .relative()
             .w(px(248.))
@@ -122,7 +124,9 @@ impl Render for Probe {
                 canvas(
                     |_, _, _| (),
                     move |b, _, w, _| {
-                        if ramp {
+                        if let Some(color) = fill {
+                            w.paint_quad(gpui::fill(b, rgb(color)));
+                        } else if ramp {
                             for i in 0..f32::from(b.size.width).ceil() as u32 {
                                 let v = ((i as f32 - f32::from(b.size.width) / 2.) / 225. + 0.5)
                                     .clamp(0., 1.);
@@ -150,7 +154,7 @@ impl Render for Probe {
                     .top(px(123.))
                     .text_size(px(12.))
                     .text_color(rgb(0x123d47))
-                    .child("−120 m"),
+                    .child(if fill.is_some() { "" } else { "−120 m" }),
             )
             .child(
                 div()
@@ -414,6 +418,7 @@ fn main() {
                             preference_path,
                             neutral: false,
                             calibration_ramp: false,
+                            calibration_fill: None,
                             has_native,
                             timing_frame: timing.map(|_| 0),
                         }
@@ -511,6 +516,21 @@ fn main() {
                     ("ramp-swiftui-regular", Mode::SwiftUI, false, 50),
                     ("ramp-swiftui-frosted", Mode::SwiftUI, false, 100),
                 ];
+                // Uniform plates isolate directional reflection from refracted detail.
+                let mut rim = Vec::new();
+                if std::env::var_os("GPUI_GLASS_RIM_STUDY").is_some() {
+                    for plate in ["303030", "888888", "e0e0e0", "2b8a85", "ramp"] {
+                        for (name, mode) in [
+                            ("backdrop", Mode::Bare),
+                            ("swiftui-clear", Mode::SwiftUI),
+                            ("gpui-clear", Mode::Glass),
+                        ] {
+                            if plate != "ramp" || name != "backdrop" {
+                                rim.push((format!("{plate}-{name}"), mode, false, 0));
+                            }
+                        }
+                    }
+                }
                 let sweep = (0..=100).step_by(5).map(|percent| {
                     (
                         format!("strength-{percent:03}"),
@@ -522,6 +542,7 @@ fn main() {
                 for (name, mode, shifted, percent) in fixtures
                     .into_iter()
                     .map(|(name, mode, shifted, percent)| (name.to_owned(), mode, shifted, percent))
+                    .chain(rim)
                     .chain(sweep)
                 {
                     if matches!(mode, Mode::Native | Mode::SwiftUI) && !has_native {
@@ -536,6 +557,9 @@ fn main() {
                             }
                             view.neutral = name.starts_with("steps-");
                             view.calibration_ramp = name.starts_with("ramp-");
+                            view.calibration_fill = name.split_once('-')
+                                .filter(|(prefix, _)| prefix.len() == 6)
+                                .and_then(|(prefix, _)| u32::from_str_radix(prefix, 16).ok());
                             cx.notify();
                         })
                         .unwrap();

@@ -1,0 +1,13 @@
+Rim changed by bend 55.2%, exterior 0.00%
+Glass interior changed on shift 73.8%, stable foreground pixels 96.7%
+chart   clear   pixel MAE vs SwiftUI: material 5.00/255, rim 16.37/255
+  Median line position difference over 22 rows: 0.51 pt
+chart   regular pixel MAE vs SwiftUI: material 6.10/255, rim 17.61/255
+shifted clear   pixel MAE vs SwiftUI: material 5.30/255, rim 15.44/255
+  Median line position difference over 22 rows: 0.96 pt
+shifted regular pixel MAE vs SwiftUI: material 5.98/255, rim 18.45/255
+steps   clear   pixel MAE vs SwiftUI: material 1.05/255, rim 7.99/255
+steps   regular pixel MAE vs SwiftUI: material 4.09/255, rim 16.85/255
+21 GPUI strengths: adjacent material differences 2.77–8.52/255
+strength-100: vs SwiftUI thick material over regular glass: material 3.61, rim 11.26/255
+steps-gpui-frosted: vs SwiftUI thick material over regular glass: material 3.75, rim 11.25/255
