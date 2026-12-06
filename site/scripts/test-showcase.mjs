@@ -51,6 +51,9 @@ async function checkCaptures(page) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
+  const sheetMotion = page.locator("#sheet-motion");
+  await sheetMotion.locator("summary").focus();
+  await page.keyboard.press("Enter");
   const switchStudy = page.locator("#glass-switch");
   await switchStudy.locator("summary").focus();
   await page.keyboard.press("Enter");
@@ -109,6 +112,21 @@ async function checkCaptures(page) {
       assert((await sheet.innerText()).includes(sheetData.panel_mae[key].toFixed(2)));
     }
     assert((await (await page.request.get(sheetExample)).text()).includes("GlassSheet::present"));
+    const transition = sheetMotion.locator(`.capture-${appearance}`);
+    const movie = transition.locator("video");
+    assert.equal(await sheetMotion.locator("video:visible").count(), 1);
+    assert(await movie.isVisible() && await movie.evaluate(el => el.controls && !el.autoplay && el.paused));
+    for (const asset of [await movie.getAttribute("poster"), await movie.locator("source").getAttribute("src")]) {
+      assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+    }
+    const [motionData, motionCode] = await transition.locator("a").evaluateAll(links => links.map(a => a.href));
+    const timingData = (await (await page.request.get(motionData)).json())[appearance];
+    assert(timingData.standard.ring_error_ms < timingData.standard.previous.ring_error_ms);
+    assert.equal(timingData.reduced.travel_mae_pt, 0);
+    for (const mode of ["standard", "reduced"]) {
+      assert((await transition.innerText()).includes(timingData[mode].ring_error_ms.toFixed(1)));
+    }
+    assert((await (await page.request.get(motionCode)).text()).includes("enum Motion"));
     const menu = page.locator(`#glass-menu .capture-${appearance}`);
     const [reportURL, exampleURL] = await menu.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const menuData = (await (await page.request.get(reportURL)).json())[appearance];

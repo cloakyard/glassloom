@@ -437,7 +437,7 @@ cx.notify();
 
 Omit `.strength()` for the solid face of a standard macOS sheet. For glass, pass the app’s Clear–Regular–Frosted fraction. The paired captures cover Regular at 0.5. Use the solid face for reduced transparency. Change the secondary label with `.cancel_label("Go back")`.
 
-Place the sheet last inside a relative container that fills the window. Disable background commands, including keyboard shortcuts and accessibility actions, while it is open. The [complete example](../crates/gpui-liquidglass/examples/sheet.rs) uses `.disabled(self.sheet.is_some())` on its opener. The overlay blocks pointer input to the underlying view. This is a window-local confirmation with two actions.
+Place the sheet last inside a relative container that fills the window. Disable background commands, including keyboard shortcuts and accessibility actions, while it is open. The [complete example](../crates/gpui-liquidglass/examples/sheet.rs) uses `.presenting_sheet(self.sheet.as_ref())` on its `GlassButton` opener. This blocks input immediately and keeps the opener’s ring visible during entry. The overlay blocks pointer input to the underlying view. This is a window-local confirmation with two actions.
 
 ```rust
 let view = cx.weak_entity();
@@ -457,7 +457,7 @@ root.when_some(self.sheet.as_ref(), |root, sheet| {
 })
 ```
 
-Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Both results must remove the sheet. Cancel takes initial focus. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback, which can move focus again if it removes that opener.
+Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback, which can move focus again if it removes that opener.
 
 ```sh
 # macOS
@@ -475,6 +475,20 @@ python3 scripts/verify-sheet.py evidence/interaction/sheet/linux/dark --linux da
 ./scripts/compare-linux --sheet
 GLASS_APPEARANCE=dark ./scripts/compare-linux --sheet
 ```
+
+### Check sheet motion
+
+The sheet follows the system motion preference when rendered. Use `.reduce_motion(true)` on the presentation to skip travel and fades locally. Passing `false` still respects the system preference. Closing while the sheet enters reverses from its current position. The first dismissal wins.
+
+Record the [motion and focus comparison](research.md#sheet-motion-and-focus) with the same 2× display and permissions as the settled replay. Run the first command with Reduce Motion off and the second in a session with it on. Neither command changes that preference. Append `--keyboard-navigation` if the native control needs temporary keyboard access.
+
+```sh
+./scripts/compare-sheet --motion
+./scripts/compare-sheet --system-reduced
+python3 scripts/verify-sheet-motion.py evidence/interaction/sheet/motion --paired
+```
+
+The last command checks the saved frames with NumPy and Pillow. Add `--video` with FFmpeg and Pillow 10.1 or newer to regenerate the half-speed clips. To save a fresh raw run as lossless frames, pass its capture directory to the verifier with `--pack DEST`. Add `--system-reduced` for a reduced run. Use sibling `standard` and `reduced` destinations for a paired comparison.
 
 ## Add slider drag feedback
 

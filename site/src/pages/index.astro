@@ -74,6 +74,11 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import sheetMotion from "../../../evidence/interaction/sheet/motion/results.json";
+import sheetEntryLight from "../../../evidence/interaction/sheet/motion/light.mp4?url";
+import sheetEntryDark from "../../../evidence/interaction/sheet/motion/dark.mp4?url";
+import sheetFrameLight from "../../../evidence/interaction/sheet/motion/light.png?url";
+import sheetFrameDark from "../../../evidence/interaction/sheet/motion/dark.png?url";
 import sheetResults from "../../../evidence/interaction/sheet/results.json";
 import sheetLight from "../../../evidence/interaction/sheet/light.png?url";
 import sheetDark from "../../../evidence/interaction/sheet/dark.png?url";
@@ -304,6 +309,22 @@ const references = [
             </a>
             <figcaption>Cancel gets focus first. Space cancels, while Return chooses Reset. Focus returned to Map options after all {result.presentations} dismissals. In {label}, the average color difference from SwiftUI was {result.panel_mae.open.toFixed(2)} for the standard sheet and {result.panel_mae.glass.toFixed(2)} for Regular glass, out of 255 per channel.
               <span class="study-links"><a href="/source/sheet-results.txt">Compare the measurements</a><a href="/source/sheet.rs.txt">Read the Rust example</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="sheet-motion" class="air-contents measurement-study">
+        <summary>Watch the sheet take focus <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { standard, reduced } = sheetMotion[appearance];
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="none" width="664" height="720" poster={light ? sheetFrameLight : sheetFrameDark}
+              aria-label={`SwiftUI and GPUI sheets opening and closing at half speed in ${label}. Standard motion above and Reduce Motion below.`}>
+              <source src={light ? sheetEntryLight : sheetEntryDark} type="video/mp4" />
+            </video>
+            <figcaption>At half speed, follow the blue ring from Map options to Cancel and back. In {label}, the average timing difference fell from {standard.previous.ring_error_ms.toFixed(0)} ms to {standard.ring_error_ms.toFixed(1)} ms. With Reduce Motion on, both sheets appeared in place. The ring still differed by {reduced.ring_error_ms.toFixed(1)} ms on average.
+              <span class="study-links"><a href="/source/sheet-motion.txt">Compare all six transitions</a><a href="/source/sheet-motion.rs.txt">Read the motion code</a></span>
             </figcaption>
           </figure>;
         })}

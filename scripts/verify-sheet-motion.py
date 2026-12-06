@@ -160,7 +160,7 @@ def video(path, pairs):
                 pen = ImageDraw.Draw(board)
                 pen.text((332, 20), label, anchor="mm", font=title, fill="#202321")
                 for row, pair in enumerate(pairs):
-                    top = 76 + 322*row
+                    top = 105 + 320*row
                     for col, run in enumerate(pair):
                         x = 8+328*col
                         if not row:
@@ -168,7 +168,7 @@ def video(path, pairs):
                         index = run.index(name, i*1000/60-100)
                         image = Image.fromarray(run.pixels[index])
                         board.paste(image.resize((320, 280), Image.Resampling.LANCZOS), (x, top))
-                    pen.text((332, top+300), ("Standard motion", "Reduce Motion")[row], anchor="mm",
+                    pen.text((332, top-17), ("Standard motion", "Reduce Motion")[row], anchor="mm",
                              font=caption, fill="#202321")
                 if name == "glass" and i == 15:
                     board.save(path.with_suffix(".png"))

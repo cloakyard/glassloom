@@ -341,9 +341,32 @@ The [replay](../reference/interaction/SheetReplay.swift) sends events to the hos
 
 SwiftUI and GPUI matched all 18 stops per appearance with Keyboard Navigation on. Cancel received initial focus. Tab moved to Reset and wrapped back to Cancel. Shift-Tab reversed the traversal. Clicking the opener through the modal background left focus on Reset and triggered no action. Return activated Reset even when Cancel had focus. Space followed focus. Six openings produced three confirmations and three cancellations, each followed by visible focus on the opener.
 
-The [GPUI sheet](../crates/gpui-liquidglass/src/sheet.rs) is an in-window layer. SwiftUI uses a separate attached window. The GPUI treatment draws a neutral backing under the glass, so little backdrop color comes through. Its rim and focus tint still differ. Evidence covers a single background and settled states. Animation timing, complex content, nested presentations, VoiceOver, hardware Vulkan and Windows remain open.
+The [GPUI sheet](../crates/gpui-liquidglass/src/sheet.rs) is an in-window layer. SwiftUI uses a separate attached window. The GPUI treatment draws a neutral backing under the glass, so little backdrop color comes through. Its rim and focus tint still differ. Evidence covers a single background and settled states. [Animation timing](#sheet-motion-and-focus) is measured separately. Complex content, nested presentations, VoiceOver, hardware Vulkan and Windows remain open.
 
 On Linux the [example](../crates/gpui-liquidglass/examples/sheet.rs) exposed a named AT-SPI dialog. The opener had no click action while the dialog was visible. Tab cycled through both buttons, Escape cancelled, Space reopened the dialog and an accessibility click confirmed once. The [light](../evidence/interaction/sheet/linux/light/results.json) and [dark](../evidence/interaction/sheet/linux/dark/results.json) runs produced identical X11 and Wayland frames at each scale using software Vulkan.
+
+### Sheet motion and focus
+
+The [replay](../reference/interaction/SheetReplay.swift) opens the standard SwiftUI sheet with Space, closes it with Escape, repeats with Return, then opens the explicit Regular glass sheet and cancels. The same six events run against the GPUI control. ScreenCaptureKit records a 320 × 280 pt crop at 2×. Frames keep their original presentation timestamps, including repeats. Both sets of inputs use the host clock.
+
+On macOS 27.2.1 the sheet appeared about 32 pt above its resting position and moved down without a width change. The panel reached full opacity while the parent was still dimming. The blue ring stayed on the opener during entry, appeared on Cancel after settling and returned to the opener on dismissal. With Reduce Motion on the sheet appeared in place. GPUI keeps input inside the overlay during entry and blocks the opener until dismissal. [Motion implementation](../crates/gpui-liquidglass/src/sheet_motion.rs)
+
+[Light replay](../evidence/interaction/sheet/motion/light.mp4) · [Dark replay](../evidence/interaction/sheet/motion/dark.mp4) · [Measurements](../evidence/interaction/sheet/motion/results.json)
+
+| Mean absolute difference from SwiftUI | Aqua | Dark Aqua |
+| --- | ---: | ---: |
+| Visible focus ring timing before animation | 268.85 ms | 280.73 ms |
+| Visible focus ring timing with animation | 9.63 ms | 13.40 ms |
+| Vertical position during joint visibility | 1.14 pt | 1.47 pt |
+| Panel color per channel, out of 255 | 4.47 | 2.45 |
+| Background color per channel, out of 255 | 0.81 | 1.85 |
+| Focus ring timing with Reduce Motion | 29.77 ms | 16.75 ms |
+
+The [verifier](../scripts/verify-sheet-motion.py) samples the last presented frame every 10 ms for 400 ms from each key event. It tracks the title by matching signed glyph edges against each implementation’s settled title. Position is compared only when both titles exceed 35% of the reference contrast. Separate blank patches measure face and backdrop differences. Every transition contributes equally. The baseline uses the previous instant GPUI sheet with the new recorder. A separate check verifies that the opener ring remains visible during standard entry.
+
+Focus timing uses the first sustained destination ring in the recorded pixels. The main-loop focus samples in each timeline can lag when AppKit handles a modal transition. Under Reduce Motion both implementations had zero measured travel, but the first Aqua ring appeared about 73 ms earlier in GPUI. The glass fade still differs, particularly over the light backdrop. The clips show the opening and Escape paths at half speed. Return is included in the measurements.
+
+Linux reruns passed the settled X11 and Wayland checks at 1× and 2× in both appearances. Frame timing on Linux and Windows is unverified. Rust tests cover an early reversal and repeated dismissal. Native interruption timing still needs a separate replay.
 
 ### Toolbar controls merging and separating
 
@@ -612,7 +635,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
 | Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
-| Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | Entry, exit, focus timing, Reduce Motion and nested presentation |
+| Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. Interrupted and nested presentation remain open |
 | Menu selection and dismissal | [Mac comparison](#desktop-glass-menu) covers keyboard, pointer, disabled rows, drag cancellation and focus retention. Linux checks cover command dispatch and dismissal | Native opening motion, trigger-origin drag, submenus and disabled announcement on Linux |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
