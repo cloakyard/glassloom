@@ -90,7 +90,13 @@ class Run:
         best = np.sort(scores, axis=1)[:, -2:]
         assert best[:, 1].min() > .99 and np.diff(best).min() > .004, (path, "ambiguous photo")
         positions = scores.argmax(1)
-        assert positions[0] == 0 and positions[-2] == positions[-1] == offsets[-1]
+        assert positions[0] == 0, (path, "initial offset", positions[0])
+        if positions[-2] != offsets[-1] or positions[-1] != offsets[-1]:
+            last_view = info["views"][-1]["offset"] if info.get("views") else None
+            raise AssertionError(
+                f"{path}: expected final offset {offsets[-1]}, last view {last_view}, "
+                f"last stream frame {positions[-2]}, independent still {positions[-1]}, "
+                f"{self.times[-1]-self.events[-1]:.1f} ms after last input")
         assert positions.max() == offsets.max()
         travel = positions[:-1]
         shown = np.flatnonzero(np.diff(travel))+1
