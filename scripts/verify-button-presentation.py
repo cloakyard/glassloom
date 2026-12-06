@@ -67,12 +67,79 @@ def restart_metrics(steps, restart_ms):
                 first_eight=sum(i <= 8 for i in ids), positions=len(ids))
 
 
+PULSE_GAPS = (0, 25, 50, 100, -1, 100, 50, 25, 0)
+PULSE_COUNT = sum(1 if gap < 0 else 2 for gap in PULSE_GAPS)
+
+
+def pulse_plan(data):
+    """Validate fresh links and the minimum separation of each event pair."""
+    events, pulses = data["events"], data["pulses"]
+    assert [p["minimum_gap_ms"] for p in pulses] == list(PULSE_GAPS)
+    first = 384
+    plan = []
+    for p in pulses:
+        gap, requested = p["minimum_gap_ms"], p["requested_ms"]
+        start = events[first]["ms"]
+        assert requested - events[first-1]["ms"] >= 1999, "short idle"
+        assert requested <= events[first]["callback_ms"] <= start
+        last = first + int(gap >= 0)
+        if last > first:
+            assert events[last]["callback_ms"] >= start + gap, "early follow-up"
+        plan.append((first+1, last+1, start, events[last]["ms"], requested, gap))
+        first = last + 1
+    assert first == len(events)
+    return plan
+
+
+def pulse_metrics(data, timings, issues):
+    """Keep a late first position separate from a jump straight to the next one."""
+    plan = pulse_plan(data)
+    events = data["events"]
+    stages = {"view": {v["step"]: v["ms"]-events[int(v["step"])-1]["ms"] for v in data["views"]}, **timings}
+    results = []
+    for index, (first, last, start, end, requested, gap) in enumerate(plan):
+        deadline = plan[index+1][4] if index+1 < len(plan) else data["observation_end_ms"]
+        pair = first != last
+        row = dict(step=first, minimum_gap_ms=gap if pair else None,
+                   gap_ms=round(end-start, 3) if pair else None,
+                   idle_ms=round(start-events[first-2]["ms"], 3), link_wait_ms=round(start-requested, 3))
+        for name, times in stages.items():
+            latency = times.get(first)
+            if latency is None or start+latency >= deadline:
+                state = "missing"
+            elif not pair:
+                state = "single"
+            else:
+                state = "before" if start+latency < end else "late"
+            settled = last in times and end+times[last] < deadline
+            if not settled:
+                issues.append(f"{name} missed resting position at step {last}")
+            row[name] = dict(first=state, first_ms=round(latency, 3) if state != "missing" else None,
+                             settled=settled, settled_ms=round(times[last], 3) if settled else None)
+        if "drawables" in data:
+            # A later submission can present the same pixels even when the
+            # first drawable returns a zero timestamp. Preserve that distinction.
+            for step in range(first, last+1):
+                frames = [r for r in data["drawables"] if r["step"] == step]
+                shown = [(r["presented_ms"], i) for i, r in enumerate(frames, 1)
+                         if r.get("presented_ms", 0) > 0]
+                gpu_end = frames[0].get("gpu_end_ms") if frames else None
+                row["initial_draw" if step == first else "follow_up_draw"] = dict(
+                    submissions=len(frames), presented_submission=min(shown)[1] if shown else None,
+                    first_gpu_ms=round(gpu_end-events[step-1]["ms"], 3) if gpu_end is not None else None)
+                if data["schedule"] == "updates-direct" and len(frames) > 1:
+                    issues.append(f"unexpected repeat at step {step}")
+        results.append(row)
+    return results
+
+
 def measure(path, theme, app, chart, check_repeats=False, sweep=None):
     sustained = sweep is not None
     expected = np.arange(1, 385) if sustained else OFFSETS
     restart = sustained and sweep.get("restart", False)
+    pulses = sustained and sweep.get("pulses", False)
     if restart:
-        expected = np.r_[expected, 383:335:-1]
+        expected = np.r_[expected, 384-np.arange(1, (PULSE_COUNT if pulses else 48)+1)]
     count = len(expected)
     data = json.loads((path/"timeline.json").read_text())
     assert data["schedule"] == APPS[app] and data["key"] and data["scale"] == 2
@@ -94,7 +161,7 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
     else:
         assert events[48]["ms"] - events[47]["ms"] >= 95
     if restart:
-        requested = data["restart_requested_ms"]
+        requested = data["pulses"][0]["requested_ms"] if pulses else data["restart_requested_ms"]
         resume_ms = events[384]["ms"]
         assert requested - events[383]["ms"] >= 1999
         assert requested <= events[384]["callback_ms"] <= resume_ms
@@ -146,8 +213,9 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
             result["rgb_sha256"] = hashlib.sha256(images).hexdigest()
             result["before_restart"] = hold
             result["restart"] = dict(idle_ms=round(resume_ms-events[383]["ms"], 3),
-                                     link_wait_ms=round(resume_ms-requested, 3),
-                                     delivered_hz=round(float(1000/np.mean(np.diff(event_times[384:]))), 2))
+                                     link_wait_ms=round(resume_ms-requested, 3))
+            if not pulses:
+                result["restart"]["delivered_hz"] = round(float(1000/np.mean(np.diff(event_times[384:]))), 2)
         result.update(delivered_hz=round(float(1000/np.mean(np.diff(event_times[:384]))), 2),
                       observation_ms=round(data["observation_end_ms"]-last, 3),
                       maximum_fps=data["maximum_fps"], first_event_ms=round(event_times[0], 3))
@@ -255,6 +323,8 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
                       last_metal_ms=round(shown[-1]["presented_ms"]-last, 3) if shown else None)
         if result["failed_buffers"] or result["pending"]:
             issues.append("incomplete callbacks")
+    if pulses:
+        result["pulses"] = pulse_metrics(data, timings, issues)
     if restart:
         issues.extend(stage+" before restart" for stage, offset in hold.items() if offset != 384)
     issues.extend(stage+" final offset" for stage, offset in result["final"].items() if offset != expected[-1])
@@ -266,8 +336,9 @@ def summary(runs, timings, app, rate=None):
     keys = [key for key in runs if key.split("/")[1] == app and (rate is None or key.endswith("/"+str(rate)))]
     trials = [runs[key] for key in keys]
     restart = "restart" in trials[0]
-    count = 432 if restart else 384 if rate else 96
-    endpoint = 336 if restart else 384 if rate else 0
+    returning = PULSE_COUNT if "pulses" in trials[0] else 48
+    count = 384+returning if restart else 384 if rate else 96
+    endpoint = 384-returning if restart else 384 if rate else 0
     result = dict(trials=len(keys), requested=len(keys)*count,
                   evaluated=sum(t["view_count"] for t in trials))
     # A stale chart can coincidentally be at the requested endpoint. It
@@ -313,19 +384,23 @@ if __name__ == "__main__":
     mode.add_argument("--sustained", action="store_true")
     mode.add_argument("--isolated", action="store_true", help="One process per schedule, appearance and rate")
     mode.add_argument("--restart", action="store_true", help="Isolated sweeps with 48 reverse steps after idle")
+    mode.add_argument("--pulses", action="store_true", help="Single wheel events and spaced pairs after idle")
     args = parser.parse_args()
-    isolated = args.isolated or args.restart
+    restart = args.restart or args.pulses
+    isolated = args.isolated or restart
     sustained = args.sustained or isolated
     defer = args.defer_repeats or sustained
-    if defer:
-        APPS["deferred"] = "deferred"
-    if sustained:
-        APPS["updates"] = "updates"
-    if isolated:
-        APPS.update({"deferred-direct": "deferred-direct", "updates-direct": "updates-direct"})
-    assert (args.root/"light"/"updates-direct").exists() == isolated, "Check --isolated"
-    assert (args.root/"light"/"deferred").exists() == defer, "Check --defer-repeats"
-    assert (args.root/"light"/"updates").exists() == sustained, "Check --sustained"
+    if args.pulses:
+        APPS = {"swiftui": "swiftui", "gpui": "default", "updates-direct": "updates-direct"}
+    else:
+        if defer:
+            APPS["deferred"] = "deferred"
+        if sustained:
+            APPS["updates"] = "updates"
+        if isolated:
+            APPS.update({"deferred-direct": "deferred-direct", "updates-direct": "updates-direct"})
+    for app in ("updates-direct", "deferred", "updates", "layer"):
+        assert (args.root/"light"/app).exists() == (app in APPS), "Check the study mode"
     chart = reference("stripes" if sustained else "brick")
     order = (args.root/"reversed.txt").read_text().strip()
     assert order in ("yes", "no")
@@ -333,11 +408,12 @@ if __name__ == "__main__":
     runs, timings, shared, launches = {}, {}, {}, {}
     apps = list(APPS)
     if isolated:
-        schedules = ["gpui", "layer", "deferred-direct", "deferred", "updates-direct", "updates"]
+        schedules = [app for app in ("gpui", "layer", "deferred-direct", "deferred", "updates-direct", "updates")
+                     if app in APPS]
         apps = ["swiftui", *(reversed(schedules) if order == "yes" else schedules)]
     for theme in ("light", "dark"):
-        if args.restart:
-            # The same exact crop often appears in all six GPUI schedules.
+        if restart:
+            # The same exact crop often appears in multiple GPUI schedules.
             folders = [args.root/theme/app/str(rate) for rate in rates for app in apps]
             recordings = indexed_recordings(folders, args.root/theme/"frames.webp", (224, 80))
         for case in (rates if sustained else [f"brick-{i}" for i in range(1, 5)]):
@@ -349,8 +425,8 @@ if __name__ == "__main__":
                     face &= masks(folder/str(case) if isolated else folder, theme)[1]
                 assert face.sum() > 2500
                 sweep = dict(order=[case] if isolated else rates, face=face, pixels={}, sets=[])
-                if args.restart:
-                    sweep.update(restart=True, recordings=recordings)
+                if restart:
+                    sweep.update(restart=True, pulses=args.pulses, recordings=recordings)
                 if isolated:
                     sweep["launches"] = launches
             for app in apps:

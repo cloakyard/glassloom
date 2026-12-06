@@ -86,6 +86,60 @@ class PresentationTest(unittest.TestCase):
         self.assertEqual(VERIFY["restart_metrics"](steps, 2010),
                          dict(first_step=None, first_change_ms=None, first_eight=0, positions=0))
 
+    def make_pulses(self):
+        events = [{"ms": 0} for _ in range(384)]
+        pulses = []
+        for gap in VERIFY["PULSE_GAPS"]:
+            requested = events[-1]["ms"] + 2000
+            pulses.append(dict(requested_ms=requested, minimum_gap_ms=gap))
+            first = requested+8
+            events.append(dict(ms=first, callback_ms=first))
+            if gap >= 0:
+                events.append(dict(ms=first+gap+8, callback_ms=first+gap+8))
+        times = {step: 5 for step in range(385, len(events)+1)}
+        views = [dict(step=i, ms=events[i-1]["ms"]+1) for i in times]
+        return dict(events=events, pulses=pulses, views=views, observation_end_ms=events[-1]["ms"]+2000), times
+
+    def test_pulse_distinguishes_skips_from_late_changes(self):
+        data, times = self.make_pulses()
+        times[385] = 9  # One ms after dispatch of the second event.
+        del times[387]
+        issues = []
+        rows = VERIFY["pulse_metrics"](data, {"stream": times}, issues)
+        self.assertEqual([r["stream"]["first"] for r in rows[:3]], ["late", "missing", "before"])
+        self.assertEqual(rows[4]["stream"]["first"], "single")
+        self.assertIsNone(rows[4]["gap_ms"])
+        self.assertTrue(all(r["stream"]["settled"] for r in rows))
+        self.assertEqual(issues, [])
+
+    def test_pulse_rejects_short_idle_and_early_follow_up(self):
+        data, _ = self.make_pulses()
+        data["pulses"][3]["requested_ms"] -= 20
+        with self.assertRaisesRegex(AssertionError, "short idle"):
+            VERIFY["pulse_plan"](data)
+        data, _ = self.make_pulses()
+        data["events"][387]["callback_ms"] -= 10
+        with self.assertRaisesRegex(AssertionError, "early follow-up"):
+            VERIFY["pulse_plan"](data)
+
+    def test_pulse_position_cannot_arrive_during_the_next_trial(self):
+        data, times = self.make_pulses()
+        times[393] = 2001  # The single-event control missed its resting deadline.
+        issues = []
+        rows = VERIFY["pulse_metrics"](data, {"metal": times}, issues)
+        self.assertEqual(rows[4]["metal"]["first"], "missing")
+        self.assertFalse(rows[4]["metal"]["settled"])
+        self.assertIn("metal missed resting position at step 393", issues)
+
+    def test_pulse_repeat_can_present_a_skipped_original(self):
+        data, times = self.make_pulses()
+        data.update(schedule="updates-direct", drawables=[
+            dict(step=385, presented_ms=0), dict(step=385, presented_ms=data["events"][384]["ms"]+5)])
+        issues = []
+        rows = VERIFY["pulse_metrics"](data, {"metal": times}, issues)
+        self.assertEqual(rows[0]["initial_draw"]["presented_submission"], 2)
+        self.assertIn("unexpected repeat at step 385", issues)
+
     def test_shared_atlas_preserves_every_frame_and_its_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             folders = [Path(tmp)/name for name in ("a", "b")]

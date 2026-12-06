@@ -156,7 +156,8 @@ private final class DrawableTrace: @unchecked Sendable {
                                   CMClockGetTime(CMClockGetHostTimeClock()).seconds))
     }
 
-    func sweep(_ window: NSWindow, hz: Int, start: Double, returning: Bool = false) async throws -> [[String: Double]] {
+    func sweep(_ window: NSWindow, hz: Int, start: Double, returning: Bool = false,
+               gapMS: Int? = nil) async throws -> [[String: Double]] {
         let link = window.displayLink(target: self, selector: #selector(tick(_:)))
         let fps = Float(hz)
         link.preferredFrameRateRange = CAFrameRateRange(minimum: fps, maximum: fps, preferred: fps)
@@ -169,13 +170,20 @@ private final class DrawableTrace: @unchecked Sendable {
         var events = [[String: Double]]()
         // On restart deliver input on the first callback of a fresh link.
         // Do not prime the display during the idle interval.
+        let base = returning ? ScrollTrace.step : 0
+        // A negative gap is the single-event control. Keep the display link
+        // alive only until the last requested event in each burst.
+        let count = gapMS.map { $0 < 0 ? 1 : 2 } ?? (returning ? 48 : 384)
         var warmup = returning ? 0 : 12
         for await (stamp, target, callback) in ticks.stream {
             guard window.isKeyWindow else { throw ReplayError(message: "Stripe window lost focus") }
             if warmup > 0 { warmup -= 1; continue }
+            if let gapMS, let first = events.first?["ms"], (callback-start)*1000 < first + Double(gapMS) {
+                continue
+            }
             let index = events.count + 1
-            let offset = returning ? 384 - index : index
-            ScrollTrace.step = returning ? 384 + index : index
+            ScrollTrace.step = base + index
+            let offset = returning ? 768 - ScrollTrace.step : index
             let now = CMClockGetTime(CMClockGetHostTimeClock()).seconds
             events.append(["ms": (now-start)*1000, "offset": Double(offset),
                            "callback_ms": (callback-start)*1000, "interval_ms": (target-stamp)*1000,
@@ -185,7 +193,7 @@ private final class DrawableTrace: @unchecked Sendable {
                   ScrollTrace.receipts.last?["offset"] == Double(offset) else {
                 throw ReplayError(message: "Stripe wheel delivery failed at \(offset)")
             }
-            if index == (returning ? 48 : 384) { return events }
+            if index == count { return events }
         }
         throw ReplayError(message: "Display link timed out")
     }
@@ -393,10 +401,20 @@ private final class DrawableTrace: @unchecked Sendable {
         }
         var events = [[String: Double]]()
         var restartRequested: Double?
+        var pulses = [[String: Double]]()
         if stripes {
             guard let window, let hz = Int(name) else { throw ReplayError(message: "Missing stripe window or rate") }
             events = try await StripeClock().sweep(window, hz: hz, start: start)
-            if isolated && env["GLASS_BUTTON_RESTART"] == "1" {
+            if isolated && env["GLASS_BUTTON_PULSES"] == "1" {
+                // Mirror the order around an unpaired step. Each burst starts
+                // on the first callback after two seconds without input.
+                for gap in [0, 25, 50, 100, -1, 100, 50, 25, 0] {
+                    try await Task.sleep(for: .seconds(2))
+                    pulses.append(["minimum_gap_ms": Double(gap),
+                                   "requested_ms": (CMClockGetTime(clock).seconds - start) * 1000])
+                    events += try await StripeClock().sweep(window, hz: hz, start: start, returning: true, gapMS: gap)
+                }
+            } else if isolated && env["GLASS_BUTTON_RESTART"] == "1" {
                 // Leave capture running. A screenshot or view reset in the
                 // gap would change the scheduling conditions being tested.
                 try await Task.sleep(for: .seconds(2))
@@ -446,6 +464,7 @@ private final class DrawableTrace: @unchecked Sendable {
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
         if presentation && stripes { data["observation_end_ms"] = observationEnd }
         if let restartRequested { data["restart_requested_ms"] = restartRequested }
+        if !pulses.isEmpty { data["pulses"] = pulses }
         if isolated {
             data["process_id"] = ProcessInfo.processInfo.processIdentifier
             data["start_host_ms"] = start * 1000
