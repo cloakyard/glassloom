@@ -95,6 +95,8 @@ export const sources = [
   { path: "evidence/interaction/button/scroll/stripes/linux/light/results.json", file: "button-stripes-light", label: "Light stripe motion on Linux" },
   { path: "evidence/interaction/button/scroll/stripes/linux/dark/results.json", file: "button-stripes-dark", label: "Dark stripe motion on Linux" },
   { path: "patches/gpui-0.2.2-glass-button-flank.patch", file: "button-flank.patch", label: "Metal side refraction on neutral edges" },
+  { path: "evidence/interaction/button/scroll/presentation/repeat/results.json", file: "button-presentation-repeat", label: "Metal presentation with reversed GPUI schedule order" },
+  { path: "evidence/interaction/button/scroll/presentation/results.json", file: "button-presentation", label: "Wheel input, Metal presentation and captured pixels" },
   { path: "evidence/interaction/button/scroll/input/results.json", file: "button-input", label: "Local drag and wheel timing against SwiftUI" },
   { path: "evidence/interaction/button/scroll/input/repeat/results.json", file: "button-input-repeat", label: "Drag and wheel timing in reverse order" },
   { path: "patches/gpui-0.2.2-glass-button-gray.patch", file: "button-gray.patch", label: "Metal grayscale detail on glass buttons" },

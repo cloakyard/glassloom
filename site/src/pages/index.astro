@@ -152,6 +152,7 @@ import buttonStripesLight from "../../../evidence/interaction/button/scroll/stri
 import buttonStripesDark from "../../../evidence/interaction/button/scroll/stripes/dark.mp4?url";
 import buttonStripesPosterLight from "../../../evidence/interaction/button/scroll/stripes/light.png?url";
 import buttonStripesPosterDark from "../../../evidence/interaction/button/scroll/stripes/dark.png?url";
+import buttonPresentation from "../../../evidence/interaction/button/scroll/presentation/results.json";
 import buttonInput from "../../../evidence/interaction/button/scroll/input/results.json";
 import buttonInputLight from "../../../evidence/interaction/button/scroll/input/light.mp4?url";
 import buttonInputDark from "../../../evidence/interaction/button/scroll/input/dark.mp4?url";
@@ -408,6 +409,7 @@ const references = [
         {appearances.map(({ appearance, label }) => {
           const light = appearance === "light";
           const { drag, brick } = buttonInput[appearance].photos;
+          const { gpui, layer } = buttonPresentation.summary;
           const before = buttonContrast[appearance].photos.camera.errors.gpui.face;
           return <figure class={"capture-" + appearance}>
             <video controls playsinline preload="metadata" width="520" height="560" poster={light ? buttonInputPosterLight : buttonInputPosterDark}
@@ -415,7 +417,8 @@ const references = [
               <source src={light ? buttonInputLight : buttonInputDark} type="video/mp4" />
             </video>
             <figcaption>Watch the bright line cross the letters at half speed. With simulated drags, the difference from SwiftUI inside the button averaged {drag.default_vs_swiftui.errors.face.toFixed(2)} out of 255, down from {before.toFixed(2)} in the earlier Camera study. {light ? "The drag and wheel both passed all five checks." : `Rim motion still differs. The error was ${drag.default_vs_swiftui.errors.side_change.toFixed(2)} against a limit of ${drag.limits.side_change.toFixed(2)}.`} Brick passed all five checks at {brick.default_vs_swiftui.matched} shared positions.
-              <span class="study-links"><a href="/source/button-input.txt">Inspect the timings</a><a href="/source/button-input-repeat.txt">Check the repeat</a><a href="/source/button-replay.txt">Read the replay</a></span>
+              {" "}In a separate wheel test across both appearances, Metal presented {gpui.metal.positions} of {gpui.requested} positions by default. Requesting a redraw cut the median wait from {gpui.metal.median_ms.toFixed(1)} to {layer.metal.median_ms.toFixed(1)} ms, but Metal presented only {layer.metal.positions} positions.
+              <span class="study-links"><a href="/source/button-input.txt">Timings</a><a href="/source/button-input-repeat.txt">Repeat</a><a href="/source/button-replay.txt">Replay</a><a href="/source/button-presentation.txt">Metal trace</a></span>
             </figcaption>
           </figure>;
         })}

@@ -300,7 +300,7 @@ async function checkCaptures(page) {
       return [poster.naturalWidth, poster.naturalHeight, v.controls, v.autoplay, v.paused];
     }), [520, 560, true, false, true]);
     assert((await page.request.head(await inputClip.locator("source").evaluate(n => n.src))).ok());
-    const [firstInput, repeatInput, inputReplay] = await inputStudy.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const [firstInput, repeatInput, inputReplay, presentationURL] = await inputStudy.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     for (const url of [firstInput, repeatInput]) {
       const study = (await (await page.request.get(url)).json())[appearance];
       assert.deepEqual(study.schedule_order, url === firstInput ? ["default", "layer"] : ["layer", "default"]);
@@ -323,6 +323,16 @@ async function checkCaptures(page) {
       }
     }
     assert((await (await page.request.get(inputReplay)).text()).includes("probe_button_input"));
+    const presentation = (await (await page.request.get(presentationURL)).json()).summary;
+    const inputText = await inputStudy.innerText();
+    for (const schedule of [presentation.gpui, presentation.layer]) {
+      assert.equal(schedule.correct_returns, schedule.trials);
+      assert.equal(schedule.submitted, schedule.presented + schedule.skipped + schedule.pending);
+      assert(inputText.includes(String(schedule.metal.positions)));
+      assert(inputText.includes(schedule.metal.median_ms.toFixed(1)));
+    }
+    assert(presentation.layer.metal.positions < presentation.gpui.metal.positions);
+    assert(presentation.layer.metal.median_ms < presentation.gpui.metal.median_ms);
     const stripes = page.locator(`#button-stripes .capture-${appearance}`);
     const stripeClip = stripes.locator("video");
     assert(await stripeClip.isVisible());
@@ -659,7 +669,7 @@ for (const engine of [chromium, webkit, firefox]) {
       await study.locator("figure:visible :is(img, video)").waitFor();
       assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       const links = study.locator("figure:visible figcaption a");
-      assert.equal(await links.count(), id === "#button-stripes" ? 4 : 3, id);
+      assert.equal(await links.count(), ["#button-stripes", "#button-input"].includes(id) ? 4 : 3, id);
       assert(await links.evaluateAll(items => items.every(link => link.getBoundingClientRect().height >= 44)), id);
     }
     const missing = await page.goto(new URL("/missing-glass-example/", origin).href);

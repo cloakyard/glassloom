@@ -478,7 +478,25 @@ The repeat also used a display filter that included only the fixture window and 
 
 Each run also compared 12 Brick reversals per appearance and schedule. Each burst moves 8 pt out and back in 1 pt steps, with 8, 12 or 16 ms requested between inputs. After 300 ms the driver takes a stream sample and an independent still, requests a redraw, then samples the stream again. The final view, stream and still all reached zero in 144 of 144 bursts across both runs, including 48 using the optional layer request. This shorter test did not reproduce the [earlier one-point miss](../evidence/interaction/button/scroll/stripes/stale-layer/brick/). The [verifier](../scripts/verify-button-settle.py) also replays that failure as a control. Both retained images must still register at one while the view and handler report zero.
 
-Run `./scripts/compare-button --settle` with a key 2× window and standard display settings. The additional filtered display sample runs only with existing screen capture access. A fresh run writes its measurements before returning a failure for any miss. Regrade both archived runs with `python3 scripts/verify-button-settle.py evidence/interaction/button/scroll/settle --check-recorded` and the same command with `/repeat` appended to the directory. Each lossless image strip stores the stream crops in timeline order, then the independent stills. The next check is the original 48 pt reversal with presentation timestamps from the Metal drawable.
+Run `./scripts/compare-button --settle` with a key 2× window and standard display settings. The additional filtered display sample runs only with existing screen capture access. A fresh run writes its measurements before returning a failure for any miss. Regrade both archived runs with `python3 scripts/verify-button-settle.py evidence/interaction/button/scroll/settle --check-recorded` and the same command with `/repeat` appended to the directory. Each lossless image strip stores the stream crops in timeline order, then the independent stills. The [long reversal](#metal-presentation-after-a-scroll-reversal) adds Metal timestamps.
+
+### Metal presentation after a scroll reversal
+
+The [first run](../evidence/interaction/button/scroll/presentation/results.json) and [reverse-order repeat](../evidence/interaction/button/scroll/presentation/repeat/results.json) used the same 48 pt Brick excursion as the earlier miss. Each appearance and schedule ran four times per order on the same 2× M2 Max Mac. The driver sent 96 local wheel events per trial, waited 100 ms at the turn and kept recording for at least 1.35 s after returning to zero. The repeat swapped the GPUI schedules. SwiftUI ran first both times.
+
+The opt-in [observer](../patches/gpui-0.2.2-glass-presentation.patch) reads the position of the single image sprite in the encoded GPUI scene. Before submission the [driver](../reference/interaction/ButtonReplay.swift) registers Metal command completion and drawable presentation callbacks. It records transaction mode, drawable ID, GPU completion and presentation time. A zero presentation time means Metal skipped that drawable. An absent callback is counted separately. The [verifier](../scripts/verify-button-presentation.py) independently registers the exposed Brick pixels in every complete window frame and the final screenshot. It counts each outward and return step separately, collapsing repeats of the same position.
+
+| Schedule | Stream positions out of 768 | Median to stream | Metal positions out of 768 | Median to Metal | p95 to Metal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 761 / 764 | 15.2 / 14.7 ms | — | — | — |
+| GPUI default | 768 / 768 | 27.5 / 29.8 ms | 768 / 768 | 36.6 / 38.6 ms | 43.7 / 44.8 ms |
+| GPUI layer request | 732 / 740 | 14.7 / 15.1 ms | 732 / 740 | 24.4 / 24.4 ms | 35.3 / 35.3 ms |
+
+Each pair gives the first run followed by the repeat. Delays start at local event dispatch and include only observed steps. The SwiftUI fixture exposes window capture timestamps only. The Metal column uses each drawable’s reported presentation time. These measurements exclude hardware input latency and do not establish physical scanout time. They are separate from the release benchmark for frame duration.
+
+Both GPUI schedules evaluated and encoded every requested step. Every traced command buffer completed and every presentation handler returned. Default GPUI lost one redundant drawable across both orders and presented all 1,536 distinct steps. The layer request lost 559 drawables and 64 distinct steps. In the first order three steps appeared only in the capture and three only in the Metal trace, despite equal totals. Capture alone cannot identify every presented position.
+
+All 48 trials ended at zero in the last view, stream and still, including all 32 GPUI trials in the encoded scene and on Metal. The [earlier one-point miss](../evidence/interaction/button/scroll/stripes/stale-layer/brick/) predates the observer. Its cause remains unknown. Leave the normal scheduler in place. Next, compare an isolated change to repeated presentations after a transaction and retain both speed and position coverage as checks.
 
 ### Button corners and drag tracking
 
