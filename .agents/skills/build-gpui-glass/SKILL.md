@@ -5,6 +5,10 @@ description: Build and integrate GPUI Liquid Glass surfaces in this repository, 
 
 Start in the repository root. Read [integration](../../../docs/integration.md) for the supported dependency and [the roadmap](../../../docs/roadmap.md) for the current backend or component gate. For a shader change, consult the geometry, image masks and benchmark conditions in [the study](../../../docs/research.md).
 
+## Report progress
+
+Run `python3 scripts/progress.py` and include the verified count, percent complete and percent pending in project updates. Separate the current experiment from release progress. Change a milestone in the roadmap only when its evidence changes, then run `python3 scripts/progress.py --write` and verify the result. Explain changes in scope or denominator. Use the percentages as coverage measures only.
+
 ## Build a surface
 
 Run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p gpui-liquidglass --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/gpui-liquidglass`. Keep changes to generated `.deps/gpui` reproducible by maintaining the ordered patches consumed by `scripts/prepare`. Check both a fresh installation and an upgrade from the previous preview.

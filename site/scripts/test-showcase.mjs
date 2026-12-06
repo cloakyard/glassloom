@@ -23,6 +23,17 @@ async function checkShell(page, route, width, textSize) {
     await page.keyboard.press("Escape");
     assert(await summary.evaluate(el => !el.parentElement.open && el === document.activeElement));
   }
+  if (route === "/roadmap/") {
+    const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
+    const labels = await milestones.allTextContents();
+    assert(labels.length > 0 && labels.every(label => ["Done", "Pending"].includes(label)));
+    const done = labels.filter(label => label === "Done").length;
+    const percent = Math.round(100 * done / labels.length);
+    const summary = page.locator('article a[href="#release-milestones"]').locator("..");
+    const text = await summary.innerText();
+    assert(text.includes(`${percent}% complete · ${100-percent}% pending`));
+    assert(text.includes(`${done} of ${labels.length} release milestones verified, ${labels.length-done} remaining`));
+  }
   if (route === "/") {
     const type = await page.locator("h1").evaluate(el => {
       const style = getComputedStyle(el);

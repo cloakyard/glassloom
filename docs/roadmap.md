@@ -1,5 +1,9 @@
 ## Where the project stands
 
+<!-- progress:start -->
+**57% complete · 43% pending** · [17 of 30 release milestones verified, 13 remaining](#release-milestones).
+<!-- progress:end -->
+
 Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
 
 | Phase | Work | Evidence required to advance |
@@ -7,7 +11,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 | 0 · Feasibility — complete for the baseline | Render one live surface, isolate refraction, compare both materials with SwiftUI and AppKit. | Eighteen matched macOS captures, six material comparisons against SwiftUI, two line-position tests and timings for one capsule. |
 | 1 · Developer preview — available | Share the calibrated Rust surface, a consuming example, integration instructions, contributor skill and an Astro showcase of the genuine captures. | Clean checkout builds, example consumes the same GPUI, and the extracted API reproduces the native comparison scores. |
 | 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Next, exercise hardware Vulkan and surface recovery, measure the cost of larger shared groups, and integrate Windows D3D11. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
-| 3 · Controls and system behavior — in progress | SwiftUI button, picker and slider fixtures run on Mac and iPhone simulator. GPUI’s slider thumb follows the Mac drag response. The desktop glass button has measured press, cancellation, keyboard and accessibility behavior on macOS. The GPUI segmented picker now matches the sampled Mac drag, reversal, release and keyboard selection. Its radio group has live macOS, X11 and Wayland checks. Rows, columns and mixed-size circle trios share one backdrop on Metal and Linux wgpu. Both joins matched SwiftUI within 2 pt in the settled Mac sweeps. In six comparisons, mean absolute timing error after a reversal fell from 15.8 to 9.7 ms. Both apps skipped travel with animation disabled locally and with macOS Reduce Motion enabled. Across 9,216 cross-sections the mean join width error fell from 1.62 to 0.13 pt. With [independent gaps and partial overlaps](research.md#uneven-gaps-and-overlapping-buttons), both axes matched SwiftUI on 12 clicks and three drags. On solid colors, [toolbar rim error](research.md#toolbar-rim-and-highlights) fell from 8.05 to 2.92 out of 255. On [moving stripes](research.md#refraction-under-moving-content), displacement error fell from 8.58 to 0.27 pt. GPUI missed one dark scroll position on the first run and showed all positions on the repeat. With [moving text and a photo](research.md#scrolling-text-photographs-and-separate-groups), face error fell in all four Mac comparisons. Separate pairs follow the SwiftUI stacking order. On [two held-out photographs](research.md#live-type-and-layered-glass), dark overlap error fell from 8.32 to 7.97 out of 255. The light SwiftUI return change appeared only in streamed captures. For [fine lines through two layers](research.md#fine-lines-through-two-layers), error fell from 10.75 to 5.71 in light and 10.28 to 6.01 in dark. The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value changes through press, reversal, release, Space and accessibility actions. Its lifted lens stretches and settles on Mac. Both Linux desktops passed resting and accessibility checks. [Rapid reversals and Reduce Motion](research.md#switch-reversals-and-reduce-motion) now have paired Mac recordings and a separate SwiftUI touch reference on the iPhone simulator. The latest reversal still varies between runs. [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. Linux exposes the disabled row without a click action but still reports it as enabled. [Confirmation sheets](research.md#desktop-confirmation-sheet) match 18 settled Mac checkpoints per appearance. X11 and Wayland cover keyboard focus and accessible actions. [Sheet motion](research.md#sheet-motion-and-focus) now has frame-by-frame Mac comparisons with both motion settings. [Interrupted sheets](research.md#interrupted-sheet-presentation) match early Escape, rapid reopening and focus recovery with one surviving button on Mac. [Nested review sheets](research.md#nested-review-and-confirmation) match settled focus, dismissal and opener removal on Mac, X11 and Wayland. [Nested transitions](research.md#nested-sheet-motion) have Mac frame comparisons with both motion settings. [Interrupted confirmations](research.md#interrupted-nested-sheets) cover Escape and Space at two delays. [Focus recovery](research.md#focus-after-multiple-removals) skips a missing opener and successor. [Five button sizes](research.md#glass-button-sizes) match SwiftUI’s focus ring heights at 2×. [Corner clicks and drags](research.md#button-corners-and-drag-tracking) match SwiftUI in 85 cases per appearance. [Focus after a click](research.md#button-focus-after-a-click) matches all 72 Mac checkpoints with Keyboard Navigation on and off. [Disabling and removing a focused button](research.md#disabling-and-removing-a-focused-button) matches 90 of 92 Mac checkpoints. GPUI blocks Space on a disabled button. [Batch removal and empty grids](research.md#focus-after-removing-several-buttons) match SwiftUI at 148 Mac checkpoints. X11 and Wayland passed 296 checks. [Disabled label error](research.md#disabled-labels-and-button-rims) fell from 13.35 to 4.37 in light mode and 17.04 to 1.82 in dark mode on four solid backgrounds. Over [photographs and lines](research.md#button-refraction-over-photographs-and-lines), side outline error fell from 19.53 to 6.60 in light mode and from 14.08 to 5.49 in dark mode. During [continuous scrolling](research.md#continuous-scrolling-behind-a-button), light disabled label error fell from 4.31 to 1.83 on three calibration photos. An [unseen photograph](research.md#an-unseen-photo-and-view-timing) exceeded the label targets in both appearances. X11 and Wayland agreed at all 96 steps at both scales. The [contrast and redraw study](research.md#contrast-across-a-button-and-redraw-timing) brought Astronaut inside all five limits and added an optional Mac layer request. [Drag and wheel replays](research.md#drag-and-wheel-events-behind-a-button) brought the Camera interior inside its target. Brick passed all five checks in both appearances. [Moving grayscale stripes](research.md#moving-grayscale-stripes-and-display-cadence) brought side error below 8 at both requested rates. Camera and Brick passed the photo recheck. Stripe motion, text and interior scores still miss. Next, investigate a stale final frame with the optional Mac redraw request and the light SwiftUI stream-to-still difference before further calibration. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
+| 3 · Controls and system behavior — in progress | Compare buttons, pickers, switches, menus, sheets and grouped surfaces with native controls. See the [control measurements](#control-measurements) for the results and open differences. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
 | 4 · Public release — planned | Stabilize the API and dependency distribution. Publish the supported configurations with reproducible visual and performance results. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
 
 ## The parity test
@@ -29,3 +33,86 @@ Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to
 | macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, in key windows, inactive windows and background apps. Verified 21 strength stops in each state in Aqua and Dark Aqua at 2×. The Metal material follows Increase Contrast across 21 strengths in key and inactive windows. Idle windows picked up the real preference in both directions. | Measure Reduce Transparency against SwiftUI and repeat the contrast and rim checks on another GPU and OS build. Measure larger groups, overlapping controls and animation timing. |
 | Linux | Wayland and X11 GPUI windows rendered the same 18 states in light and dark at 1× and 2× on Mesa llvmpipe Vulkan, including an idle-window theme round trip. A second client took and returned keyboard focus for all three presets. Paint order, clipping, overlapping lenses, backdrop motion, fine strength adjustment and resize were checked. | Connect desktop contrast preferences and measure on hardware Vulkan, including fractional desktop scaling, suspend/resume or device loss, scroll and grouped-surface cost. |
 | Windows | The shader translated to shader-model-5 HLSL in the study. The crate selects an opaque fallback for Windows. | Build for the GPUI D3D11 shader target and inspect a running Windows app on hardware. |
+
+## Release milestones
+
+Each item counts once. Partial work stays pending until the stated check passes. The percentage tracks coverage of this release plan. It does not estimate time, engineering effort or visual similarity to SwiftUI. The platform table and [behavior study](research.md#liquid-glass-behavior-coverage) describe the limits of the recordings.
+
+### 0 · Feasibility
+
+- **Done** Compare live macOS materials against SwiftUI and AppKit on three backdrops.
+- **Done** Measure refraction with two independent line positions.
+- **Done** Record baseline GPU timings for one capsule.
+
+### 1 · Developer preview
+
+- **Done** Expose Clear, Regular, composed Frosted, continuous strength and an opaque fallback in Rust.
+- **Done** Build a consuming example and document integration with the pinned GPUI version.
+- **Done** Provide an MIT license, contribution instructions and a repository agent skill.
+- **Done** Publish the matched captures in a buildable Astro showcase using Cloakyard Air.
+
+### 2 · Renderer portability
+
+- **Done** Sample earlier paints in a live Metal window and preserve the foreground.
+- **Done** Verify the ordered WGSL pass offscreen at 1× and 1.5× with clipping and overlap.
+- **Done** Run Wayland and X11 window comparisons on software Vulkan at 1× and 2×.
+- **Pending** Verify hardware Vulkan, including fractional scaling on a supported desktop.
+- **Pending** Exercise window resize, surface loss and recovery across supported renderers.
+- **Pending** Implement the ordered D3D11 glass pass in GPUI.
+- **Pending** Verify live Windows output, clip order and scaling on hardware.
+
+### 3 · Controls and system behavior
+
+- **Done** Compare desktop [button presses, cancellation and focus](research.md#desktop-glass-button) with SwiftUI.
+- **Done** Replay [segmented selection](research.md#desktop-segmented-picker) with drag reversal and keyboard input.
+- **Done** Compare slider thumb movement and [switch travel](research.md#desktop-glass-switch) against native controls.
+- **Done** Exercise toolbar joins, separation and [mid-motion reversals](research.md#toolbar-motion-and-interruption).
+- **Done** Verify [menu selection](research.md#desktop-glass-menu) and [nested sheet dismissal](research.md#nested-review-and-confirmation).
+- **Done** Record Mac window activation, Increase Contrast and [Reduce Motion](research.md#switch-reversals-and-reduce-motion) baselines.
+- **Done** Verify Linux accessibility actions and keyboard traversal in X11 and Wayland fixtures.
+- **Pending** Meet optical limits on held-out moving content, including text, highlights, shadows and [stripe motion](research.md#moving-grayscale-stripes-and-display-cadence).
+- **Pending** Verify drag elasticity, interruption and reliable final redraws across supported input paths.
+- **Pending** Calibrate the system glass strength settings and verify Reduce Transparency behavior.
+- **Pending** Verify platform focus recovery, screen reader navigation and announcements across all supported controls.
+
+### 4 · Public release
+
+- **Pending** Stabilize the API and make the GPUI dependency installable from a clean consumer project.
+- **Pending** Measure end-to-end frame times for 1, 8 and 24 controls at 1080p and 4K.
+- **Pending** Check idle redraws and missed refreshes against the 60 Hz and 120 Hz targets.
+- **Pending** Publish a support matrix with reproducible visual, accessibility and performance checks.
+- **Pending** Verify a versioned release from its published installation instructions.
+
+## Control measurements
+
+### Sliders and pickers
+
+SwiftUI button, picker and slider fixtures run on Mac and iPhone simulator. GPUI’s slider thumb follows the Mac drag response. The desktop glass button has measured press, cancellation, keyboard and accessibility behavior on macOS. The GPUI segmented picker now matches the sampled Mac drag, reversal, release and keyboard selection. Its radio group has live macOS, X11 and Wayland checks.
+
+### Toolbar geometry
+
+Rows, columns and mixed-size circle trios share one backdrop on Metal and Linux wgpu. Both joins matched SwiftUI within 2 pt in the settled Mac sweeps. In six comparisons, mean absolute timing error after a reversal fell from 15.8 to 9.7 ms. Both apps skipped travel with animation disabled locally and with macOS Reduce Motion enabled. Across 9,216 cross-sections the mean join width error fell from 1.62 to 0.13 pt. With [independent gaps and partial overlaps](research.md#uneven-gaps-and-overlapping-buttons), both axes matched SwiftUI on 12 clicks and three drags.
+
+### Toolbar optics
+
+On solid colors, [toolbar rim error](research.md#toolbar-rim-and-highlights) fell from 8.05 to 2.92 out of 255. On [moving stripes](research.md#refraction-under-moving-content), displacement error fell from 8.58 to 0.27 pt. GPUI missed one dark scroll position on the first run and showed all positions on the repeat. With [moving text and a photo](research.md#scrolling-text-photographs-and-separate-groups), face error fell in all four Mac comparisons. Separate pairs follow the SwiftUI stacking order. On [two held-out photographs](research.md#live-type-and-layered-glass), dark overlap error fell from 8.32 to 7.97 out of 255. The light SwiftUI return change appeared only in streamed captures. For [fine lines through two layers](research.md#fine-lines-through-two-layers), error fell from 10.75 to 5.71 in light and 10.28 to 6.01 in dark.
+
+### Switches and menus
+
+The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value changes through press, reversal, release, Space and accessibility actions. Its lifted lens stretches and settles on Mac. Both Linux desktops passed resting and accessibility checks. [Rapid reversals and Reduce Motion](research.md#switch-reversals-and-reduce-motion) now have paired Mac recordings and a separate SwiftUI touch reference on the iPhone simulator. The latest reversal still varies between runs. [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. Linux exposes the disabled row without a click action but still reports it as enabled.
+
+### Sheets
+
+[Confirmation sheets](research.md#desktop-confirmation-sheet) match 18 settled Mac checkpoints per appearance. X11 and Wayland cover keyboard focus and accessible actions. [Sheet motion](research.md#sheet-motion-and-focus) now has frame-by-frame Mac comparisons with both motion settings. [Interrupted sheets](research.md#interrupted-sheet-presentation) match early Escape, rapid reopening and focus recovery with one surviving button on Mac. [Nested review sheets](research.md#nested-review-and-confirmation) match settled focus, dismissal and opener removal on Mac, X11 and Wayland. [Nested transitions](research.md#nested-sheet-motion) have Mac frame comparisons with both motion settings. [Interrupted confirmations](research.md#interrupted-nested-sheets) cover Escape and Space at two delays. [Focus recovery](research.md#focus-after-multiple-removals) skips a missing opener and successor.
+
+### Button interaction and focus
+
+[Five button sizes](research.md#glass-button-sizes) match SwiftUI’s focus ring heights at 2×. [Corner clicks and drags](research.md#button-corners-and-drag-tracking) match SwiftUI in 85 cases per appearance. [Focus after a click](research.md#button-focus-after-a-click) matches all 72 Mac checkpoints with Keyboard Navigation on and off. [Disabling and removing a focused button](research.md#disabling-and-removing-a-focused-button) matches 90 of 92 Mac checkpoints. GPUI blocks Space on a disabled button. [Batch removal and empty grids](research.md#focus-after-removing-several-buttons) match SwiftUI at 148 Mac checkpoints. X11 and Wayland passed 296 checks.
+
+### Button optics
+
+[Disabled label error](research.md#disabled-labels-and-button-rims) fell from 13.35 to 4.37 in light mode and 17.04 to 1.82 in dark mode on four solid backgrounds. Over [photographs and lines](research.md#button-refraction-over-photographs-and-lines), side outline error fell from 19.53 to 6.60 in light mode and from 14.08 to 5.49 in dark mode. During [continuous scrolling](research.md#continuous-scrolling-behind-a-button), light disabled label error fell from 4.31 to 1.83 on three calibration photos. An [unseen photograph](research.md#an-unseen-photo-and-view-timing) exceeded the label targets in both appearances. X11 and Wayland agreed at all 96 steps at both scales.
+
+### Scrolling and redraws
+
+The [contrast and redraw study](research.md#contrast-across-a-button-and-redraw-timing) brought Astronaut inside all five limits and added an optional Mac layer request. [Drag and wheel replays](research.md#drag-and-wheel-events-behind-a-button) brought the Camera interior inside its target. Brick passed all five checks in both appearances. [Moving grayscale stripes](research.md#moving-grayscale-stripes-and-display-cadence) brought side error below 8 at both requested rates. Camera and Brick passed the photo recheck. Stripe motion, text and interior scores still miss. Next, investigate a stale final frame with the optional Mac redraw request and the light SwiftUI stream-to-still difference before further calibration.

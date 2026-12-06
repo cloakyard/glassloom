@@ -16,6 +16,10 @@
 
 ## Overview
 
+<!-- progress:start -->
+**57% complete · 43% pending** · [17 of 30 release milestones verified, 13 remaining](docs/roadmap.md#release-milestones).
+<!-- progress:end -->
+
 GPUI Liquid Glass lets a Rust app bend and frost the content already painted in its window. This Cloakyard project starts with a reusable surface with adjustable glass strength and a native macOS reference app. The macOS preview uses Metal. An experimental Linux port runs the same surface API in Wayland and X11 windows using wgpu. Windows currently uses the opaque treatment. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
 
 ## Features
