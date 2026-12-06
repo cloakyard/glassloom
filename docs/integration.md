@@ -798,6 +798,17 @@ python3 scripts/verify-button-presentation.py evidence/interaction/button/scroll
 
 Check `before_restart` before interpreting the return. In `restart`, `link_wait_ms` measures the wait for the new display link to dispatch input. Each stage’s `first_change_ms` starts at that first event. A missing value means no change was observed. The two appearances each have a lossless frame atlas. Keep it alongside every trial’s index, timeline, mask crops and final screenshot crop.
 
+To test [single wheel events](research.md#single-wheel-events), leave the default redraw behavior in your app. The diagnostic probe also runs with repeats suppressed and no layer request. Keep the Mac display and accessibility settings from the isolated study.
+
+```sh
+./scripts/compare-button --isolated --pulses
+python3 scripts/verify-button-presentation.py evidence/interaction/button/scroll/pulses --pulses --check-recorded
+```
+
+Each process scrolls 384 pt and receives nine short bursts in the other direction, with at least two seconds of rest before each one. A pair starts on a fresh display link. The second event uses the first available callback after a minimum gap of 0, 25, 50 or 100 ms. The order reverses after one unpaired event. Read the actual interval in `pulses[].gap_ms`. A null interval identifies the single event.
+
+For each stage, `first_ms` starts at the first dispatch and `settled_ms` at the last dispatch of that burst. A late first position arrived at or after the second input. A missing first position never appeared within that observation interval. Check `initial_draw.presented_submission` to see whether a repeat supplied the first positive Metal timestamp. Compare the independent final screenshot with the 367 pt target and the last Metal position. Regrading reproduces recorded failures. A live run exits nonzero if the checks fail.
+
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 
 On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip. Regrade the archived runs with the following commands.

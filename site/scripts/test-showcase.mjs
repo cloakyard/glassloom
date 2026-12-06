@@ -103,6 +103,48 @@ async function checkComponents(page) {
   await noJS.close();
 }
 
+async function checkPulses(page) {
+  await page.goto(new URL("/showcase/studies/#wheel-pulses", origin).href);
+  const study = page.locator("#wheel-pulses");
+  const figure = study.locator("figure:visible");
+  const response = await page.request.get(await figure.getByText("All timings").evaluate(a => a.href));
+  const report = await response.json();
+  assert.equal(report.independent_processes, 12);
+  for (const theme of ["dark", "light"]) {
+    await page.locator(`input[name=appearance][value=${theme}]`).check();
+    for (const rate of [60, 120]) {
+      await study.locator(`input[name=pulse-rate][value="${rate}"]`).check();
+      for (const gap of [null, 0, 25, 50, 100]) {
+        await study.locator(`input[name=pulse-gap][value="${gap ?? "none"}"]`).check();
+        assert.equal(await figure.count(), 1);
+        const samples = await figure.locator(".pulse-sample").evaluateAll(items => items.map(el => ({
+          labels: [...el.querySelectorAll(".pulse-values span")].map(node => node.textContent),
+          bar: el.querySelector(".pulse-axis span")?.style.width ?? null,
+          tick: el.querySelector(".pulse-axis i")?.style.left ?? null,
+        })));
+        const limit = Number((await figure.locator(".pulse-key").innerText()).match(/0–(\d+) ms/)[1]);
+        const traces = [["swiftui", "stream"], ["gpui", "stream"], ["gpui", "metal"],
+          ["updates-direct", "stream"], ["updates-direct", "metal"]];
+        const runs = traces.flatMap(([app, stage]) => report.runs[`${theme}/${app}/${rate}`].pulses
+          .filter(p => p.minimum_gap_ms === gap).map(p => [p[stage].first_ms, p.gap_ms]));
+        assert.equal(samples.length, gap === null ? 5 : 10);
+        assert.equal(samples.length, runs.length);
+        for (const [i, [delay, input]] of runs.entries()) {
+          const labels = [delay === null ? "Missing" : delay.toFixed(1) + " ms"];
+          if (input !== null) labels.push("Input " + input.toFixed(1) + " ms");
+          assert.deepEqual(samples[i].labels, labels);
+          for (const [position, ms] of [[samples[i].bar, delay], [samples[i].tick, input]]) {
+            if (ms === null) assert.equal(position, null);
+            else assert(ms <= limit && Math.abs(parseFloat(position) * limit / 100 - ms) < 0.001);
+          }
+        }
+        assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
+    }
+  }
+}
+
+
 async function checkRestart(page) {
   await page.goto(new URL("/showcase/studies/#scroll-restart", origin).href);
   const study = page.locator("#scroll-restart");
@@ -831,6 +873,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
+    await checkPulses(page);
     await checkRestart(page);
     await checkPacing(page);
     await checkMaterials(page);
@@ -852,6 +895,10 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('main a[href="/showcase/studies/"]').click();
     await fallback.waitForURL("**/showcase/studies/");
     await fallback.locator('input[name=appearance][value="dark"]').check();
+    await fallback.locator('input[name=pulse-rate][value="120"]').check();
+    await fallback.locator('input[name=pulse-gap][value="25"]').check();
+    assert.equal(await fallback.locator("#wheel-pulses figure:visible").count(), 1);
+    assert(await fallback.locator('#wheel-pulses [data-rate="120"][data-gap="25"] .capture-dark').isVisible());
     await fallback.locator('input[name=restart-rate][value="60"]').check();
     await fallback.locator('input[name=restart-policy][value=updates]').check();
     assert(await fallback.locator('#scroll-restart [data-rate="60"][data-policy=updates] .capture-dark').isVisible());

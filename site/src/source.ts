@@ -101,6 +101,7 @@ export const sources = [
   { path: "evidence/interaction/button/scroll/stripes/linux/light/results.json", file: "button-stripes-light", label: "Light stripe motion on Linux" },
   { path: "evidence/interaction/button/scroll/stripes/linux/dark/results.json", file: "button-stripes-dark", label: "Dark stripe motion on Linux" },
   { path: "patches/gpui-0.2.2-glass-button-flank.patch", file: "button-flank.patch", label: "Metal side refraction on neutral edges" },
+  { path: "evidence/interaction/button/scroll/pulses/results.json", file: "button-pulses", label: "Single wheel events and spaced pairs after idle" },
   { path: "evidence/interaction/button/scroll/restart/results.json", file: "button-restart", label: "Window capture and Metal presentation after two seconds idle" },
   { path: "evidence/interaction/button/scroll/isolated/results.json", file: "button-isolated", label: "Independent processes with and without a layer request" },
   { path: "evidence/interaction/button/scroll/sustained/results.json", file: "button-sustained", label: "Sustained wheel input and idle redraws" },

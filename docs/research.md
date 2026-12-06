@@ -583,7 +583,30 @@ Without the layer request, disabling repeats removed 108–119 idle submissions 
 
 **Four windows froze before the pause and stayed frozen through all 48 reverse events.** All four combined altered repeats with a layer request at 60 Hz requested. With the delay, the final screenshots showed [14 pt in light](../evidence/interaction/button/scroll/restart/light/deferred/60/return.crop.png) and [123 pt in dark](../evidence/interaction/button/scroll/restart/dark/deferred/60/return.crop.png). With repeats disabled they showed [244 pt in light](../evidence/interaction/button/scroll/restart/light/updates/60/return.crop.png) and [26 pt in dark](../evidence/interaction/button/scroll/restart/dark/updates/60/return.crop.png). Each matched its last Metal presentation even though the app encoded 336 pt and all command buffers completed. Across both launch orders, seven of eight trials with these combinations froze. The other 24 windows in this replay reached 336 pt.
 
-The verifier also flagged 11 trials with a submission just beyond one second after the reverse scroll, the latest at 1,009.76 ms. The light SwiftUI window capture differed from the independent still by 4.933/255 at both rates. Keep the default redraw behavior. Next, send a single wheel event after idle and wait before sending another to check whether the first position appears when it has time to settle.
+The verifier also flagged 11 trials with a submission just beyond one second after the reverse scroll, the latest at 1,009.76 ms. The light SwiftUI window capture differed from the independent still by 4.933/255 at both rates. Keep the default redraw behavior. The [single-event study](#single-wheel-events) tests how much of the loss persists when the next input is delayed.
+
+### Single wheel events
+
+We replayed [108 bursts in 12 fresh windows](../evidence/interaction/button/scroll/pulses/results.json) on the same 2× M2 Max Mac running macOS 27.2.1. Each appearance and requested rate (60 and 120 Hz) had one SwiftUI window, one default GPUI window and one GPUI window with repeat submissions disabled. Neither GPUI schedule requested an extra layer redraw.
+
+The [driver](../reference/interaction/ButtonReplay.swift) scrolled 384 pt, then started each burst after at least two seconds without input. Each event moved the chart back one point. Pairs used the next available display callback or waited at least 25, 50 or 100 ms before dispatching the second event. After a single unpaired event, the same four gaps ran in reverse order. The final target was 367 pt. The nine bursts in each window shared a process and a continuous recording.
+
+Each table entry counts **before / late / missing** across eight pairs. Before means the first position appeared before the second event. Late means it appeared at or after that event. Missing means the trace skipped that position during the observation interval. Actual spacing comes from the local AppKit event times across all three schedules. A single event can appear in the window capture even when its drawable returns a zero Metal timestamp.
+
+| Minimum gap | Actual spacing | SwiftUI capture | GPUI capture | No repeats capture | GPUI Metal | No repeats Metal |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Next callback | 8.3–16.7 ms | 0 / 5 / 3 | 0 / 8 / 0 | 0 / 8 / 0 | 0 / 0 / 8 | 0 / 0 / 8 |
+| 25 ms | 29.6–34.1 ms | 7 / 1 / 0 | 8 / 0 / 0 | 7 / 1 / 0 | 0 / 2 / 6 | 0 / 0 / 8 |
+| 50 ms | 51.1–66.7 ms | 8 / 0 / 0 | 8 / 0 / 0 | 8 / 0 / 0 | 3 / 5 / 0 | 0 / 0 / 8 |
+| 100 ms | 100.5–126.9 ms | 8 / 0 / 0 | 8 / 0 / 0 | 8 / 0 / 0 | 8 / 0 / 0 | 0 / 0 / 8 |
+
+**A second event explains only part of the missing motion.** With the default scheduler, Metal skipped all eight first positions on consecutive callbacks. At a minimum interval of 50 ms it reported all eight, five of them after the next event. At 100 ms all eight appeared before the second event. Both GPUI schedules encoded the first position before the second input in every pair.
+
+**The unpaired event also depended on repeat submissions in the Metal trace.** All four SwiftUI window recordings showed the single step in 25.7–34.8 ms. Default GPUI window recordings showed it in 21.0–25.2 ms. Metal first reported the position in 65.9–70.7 ms, on the fourth submission at 60 Hz requested and the fifth at 120 Hz. Across all nine bursts per window, every one of the 22 first positions that Metal reported with default scheduling came from submission four or five. The original drawables had zero presentation timestamps.
+
+With repeats disabled, all 36 first positions appeared in GPUI window recordings and none had a positive Metal timestamp. Metal reported 24 of 36 resting positions. It missed the single event and both consecutive-callback endpoints in each window. The last positive timestamp corresponded to 369 pt in all four runs. Yet the final window recording and independent screenshot both showed 367 pt in [light](../evidence/interaction/button/scroll/pulses/light/updates-direct/60/return.crop.png) and [dark](../evidence/interaction/button/scroll/pulses/dark/updates-direct/120/return.crop.png) at both rates. All command buffers completed and all callbacks returned. These measurements cannot establish which frame reached the physical panel.
+
+Keep GPUI’s default redraw behavior. All 36 default resting positions had positive Metal timestamps. The [verifier](../scripts/verify-button-presentation.py) still flagged three final submissions after one second, the latest at 1,001.24 ms. The two light SwiftUI window recordings differed from their final screenshots by 5.173/255. Next, compare a filtered display capture with the window recording during the isolated step. Check whether taking the extra capture itself changes presentation timing before adjusting the repeat budget.
 
 ### Button corners and drag tracking
 
