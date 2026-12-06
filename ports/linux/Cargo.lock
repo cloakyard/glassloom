@@ -1760,6 +1760,8 @@ dependencies = [
  "env_logger",
  "gpui",
  "gpui_linux",
+ "wayland-client",
+ "wayland-protocols-wlr",
 ]
 
 [[package]]

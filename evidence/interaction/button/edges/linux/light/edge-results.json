@@ -1,0 +1,10 @@
+{
+  "appearance": "light",
+  "checks": {
+    "x11-1": 20,
+    "x11-2": 20,
+    "wayland-1": 20,
+    "wayland-2": 20
+  },
+  "matched": 80
+}

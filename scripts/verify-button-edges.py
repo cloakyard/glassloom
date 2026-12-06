@@ -194,11 +194,44 @@ def movie(path, a, b):
         assert writer.wait() == 0
 
 
+def linux(root, theme):
+    runs = {}
+    for backend in ("x11", "wayland"):
+        for scale in (1, 2):
+            p = root/f"{backend}-{scale}"
+            data = read(p)
+            assert (data["backend"], data["scale"]) == (backend, scale)
+            # Last keyboard frame establishes the expected appearance, scale
+            # and initial counter immediately before the four pointer gestures.
+            assert json.loads((p/"focus-9.json").read_text())["status"] == "Actions 1023"
+            with Image.open(p/"focus-9.png") as im:
+                assert im.size == (360*scale, 340*scale)
+                text = np.asarray(im.convert("RGB"))[285*scale:303*scale, 250*scale:290*scale]
+                assert text.min() < 15 if theme == "light" else text.max() > 235
+            checks = iter(data["checks"])
+            assert len(data["checks"]) == 20
+            count = 1023
+            for row, (width, height) in enumerate(zip((63, 78, 92, 96, 104), HEIGHT)):
+                center = [270, 46+62*row]
+                corner = [270-(width-1)//2, center[1]-(height-1)//2]
+                outside = [270+width//2+8, center[1]]
+                for name, path in (("corner-in", [corner, center]), ("center-corner", [center, corner]),
+                                   ("cancel", [center, outside]), ("reenter", [center, outside, center])):
+                    if name in ("center-corner", "reenter"):
+                        count += 1 << (2*row+1)
+                    assert next(checks) == dict(row=row, gesture=name, path=path, status=f"Actions {count}"), (p, row, name)
+            runs[p.name] = len(data["checks"])
+    return dict(appearance=theme, checks=runs, matched=sum(runs.values()))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true")
+    parser.add_argument("--linux", choices=("light", "dark"))
     args = parser.parse_args()
-    results = {t: compare(args.root, t, args.video) for t in ("light", "dark")}
-    (args.root/"results.json").write_text(json.dumps(results, indent=2)+"\n")
+    results = linux(args.root, args.linux) if args.linux else {
+        t: compare(args.root, t, args.video) for t in ("light", "dark")}
+    name = "edge-results.json" if args.linux else "results.json"
+    (args.root/name).write_text(json.dumps(results, indent=2)+"\n")
     print("Button edge checks passed", args.root)

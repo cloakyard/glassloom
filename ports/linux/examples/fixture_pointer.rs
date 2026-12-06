@@ -1,0 +1,53 @@
+//! A single pointer device for the headless Sway fixture. Coordinates are
+//! logical pixels relative to the fixed 1024 × 720 test output.
+use std::{io, time::Instant};
+use wayland_client::{
+    Connection, Dispatch, QueueHandle, delegate_noop,
+    globals::{GlobalListContents, registry_queue_init},
+    protocol::{wl_pointer::ButtonState, wl_registry},
+};
+use wayland_protocols_wlr::virtual_pointer::v1::client::{
+    zwlr_virtual_pointer_manager_v1::ZwlrVirtualPointerManagerV1 as Manager,
+    zwlr_virtual_pointer_v1::ZwlrVirtualPointerV1 as Pointer,
+};
+
+struct Seat;
+delegate_noop!(Seat: ignore Manager);
+delegate_noop!(Seat: ignore Pointer);
+impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for Seat {
+    fn event(
+        _: &mut Self,
+        _: &wl_registry::WlRegistry,
+        _: wl_registry::Event,
+        _: &GlobalListContents,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    assert_eq!(std::env::var("WLR_BACKENDS")?, "headless");
+    let connection = Connection::connect_to_env()?;
+    let (globals, mut queue) = registry_queue_init::<Seat>(&connection)?;
+    let handle = queue.handle();
+    let manager: Manager = globals.bind(&handle, 1..=1, ())?;
+    let device = manager.create_virtual_pointer(None, &handle, ());
+    queue.roundtrip(&mut Seat)?;
+    println!("ready");
+    let start = Instant::now();
+    for line in io::stdin().lines() {
+        let line = line?;
+        let ms = start.elapsed().as_millis() as u32;
+        match line.split_whitespace().collect::<Vec<_>>().as_slice() {
+            ["move", x, y] => device.motion_absolute(ms, x.parse()?, y.parse()?, 1024, 720),
+            ["press"] => device.button(ms, 0x110, ButtonState::Pressed),
+            ["release"] => device.button(ms, 0x110, ButtonState::Released),
+            _ => return Err("Invalid fixture pointer event".into()),
+        }
+        device.frame();
+        queue.roundtrip(&mut Seat)?;
+        println!("ok");
+    }
+    Ok(())
+}

@@ -142,6 +142,14 @@ if [[ ${GLASS_BUTTON_SIZES:-0} == 1 ]]; then
         key space
         python3 /study/ports/linux/verify-button.py "$app_pid" --sizes "$i" >"$out/focus-$i.json"
     done
+    if [[ ${GLASS_BUTTON_EDGES:-0} == 1 ]]; then
+        if [[ $backend == x11 ]]; then
+            geometry="$wid"
+        else
+            geometry=$(rect)
+        fi
+        python3 /study/ports/linux/button-edges.py "$app_pid" "$backend" "$scale" "$geometry" >"$out/edges.json"
+    fi
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi

@@ -1,0 +1,326 @@
+{
+  "backend": "wayland",
+  "scale": 1,
+  "checks": [
+    {
+      "row": 0,
+      "gesture": "corner-in",
+      "path": [
+        [
+          239,
+          40
+        ],
+        [
+          270,
+          46
+        ]
+      ],
+      "status": "Actions 1023"
+    },
+    {
+      "row": 0,
+      "gesture": "center-corner",
+      "path": [
+        [
+          270,
+          46
+        ],
+        [
+          239,
+          40
+        ]
+      ],
+      "status": "Actions 1025"
+    },
+    {
+      "row": 0,
+      "gesture": "cancel",
+      "path": [
+        [
+          270,
+          46
+        ],
+        [
+          309,
+          46
+        ]
+      ],
+      "status": "Actions 1025"
+    },
+    {
+      "row": 0,
+      "gesture": "reenter",
+      "path": [
+        [
+          270,
+          46
+        ],
+        [
+          309,
+          46
+        ],
+        [
+          270,
+          46
+        ]
+      ],
+      "status": "Actions 1027"
+    },
+    {
+      "row": 1,
+      "gesture": "corner-in",
+      "path": [
+        [
+          232,
+          99
+        ],
+        [
+          270,
+          108
+        ]
+      ],
+      "status": "Actions 1027"
+    },
+    {
+      "row": 1,
+      "gesture": "center-corner",
+      "path": [
+        [
+          270,
+          108
+        ],
+        [
+          232,
+          99
+        ]
+      ],
+      "status": "Actions 1035"
+    },
+    {
+      "row": 1,
+      "gesture": "cancel",
+      "path": [
+        [
+          270,
+          108
+        ],
+        [
+          317,
+          108
+        ]
+      ],
+      "status": "Actions 1035"
+    },
+    {
+      "row": 1,
+      "gesture": "reenter",
+      "path": [
+        [
+          270,
+          108
+        ],
+        [
+          317,
+          108
+        ],
+        [
+          270,
+          108
+        ]
+      ],
+      "status": "Actions 1043"
+    },
+    {
+      "row": 2,
+      "gesture": "corner-in",
+      "path": [
+        [
+          225,
+          159
+        ],
+        [
+          270,
+          170
+        ]
+      ],
+      "status": "Actions 1043"
+    },
+    {
+      "row": 2,
+      "gesture": "center-corner",
+      "path": [
+        [
+          270,
+          170
+        ],
+        [
+          225,
+          159
+        ]
+      ],
+      "status": "Actions 1075"
+    },
+    {
+      "row": 2,
+      "gesture": "cancel",
+      "path": [
+        [
+          270,
+          170
+        ],
+        [
+          324,
+          170
+        ]
+      ],
+      "status": "Actions 1075"
+    },
+    {
+      "row": 2,
+      "gesture": "reenter",
+      "path": [
+        [
+          270,
+          170
+        ],
+        [
+          324,
+          170
+        ],
+        [
+          270,
+          170
+        ]
+      ],
+      "status": "Actions 1107"
+    },
+    {
+      "row": 3,
+      "gesture": "corner-in",
+      "path": [
+        [
+          223,
+          219
+        ],
+        [
+          270,
+          232
+        ]
+      ],
+      "status": "Actions 1107"
+    },
+    {
+      "row": 3,
+      "gesture": "center-corner",
+      "path": [
+        [
+          270,
+          232
+        ],
+        [
+          223,
+          219
+        ]
+      ],
+      "status": "Actions 1235"
+    },
+    {
+      "row": 3,
+      "gesture": "cancel",
+      "path": [
+        [
+          270,
+          232
+        ],
+        [
+          326,
+          232
+        ]
+      ],
+      "status": "Actions 1235"
+    },
+    {
+      "row": 3,
+      "gesture": "reenter",
+      "path": [
+        [
+          270,
+          232
+        ],
+        [
+          326,
+          232
+        ],
+        [
+          270,
+          232
+        ]
+      ],
+      "status": "Actions 1363"
+    },
+    {
+      "row": 4,
+      "gesture": "corner-in",
+      "path": [
+        [
+          219,
+          277
+        ],
+        [
+          270,
+          294
+        ]
+      ],
+      "status": "Actions 1363"
+    },
+    {
+      "row": 4,
+      "gesture": "center-corner",
+      "path": [
+        [
+          270,
+          294
+        ],
+        [
+          219,
+          277
+        ]
+      ],
+      "status": "Actions 1875"
+    },
+    {
+      "row": 4,
+      "gesture": "cancel",
+      "path": [
+        [
+          270,
+          294
+        ],
+        [
+          330,
+          294
+        ]
+      ],
+      "status": "Actions 1875"
+    },
+    {
+      "row": 4,
+      "gesture": "reenter",
+      "path": [
+        [
+          270,
+          294
+        ],
+        [
+          330,
+          294
+        ],
+        [
+          270,
+          294
+        ]
+      ],
+      "status": "Actions 2387"
+    }
+  ]
+}
