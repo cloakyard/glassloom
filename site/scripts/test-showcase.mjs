@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -148,6 +148,21 @@ async function checkCaptures(page) {
       await image.evaluate(img => img.decode());
       assert.equal(await study.locator("figure:visible").count(), 1);
     }
+    const field = page.locator(`#toolbar-field .capture-${appearance}`);
+    assert.equal(await field.locator("img").evaluate(el => el.naturalWidth), 416);
+    assert.equal(await field.locator("video:visible").getAttribute("width"), "336");
+    const [liveUrl, fieldUrl, shiftUrl] = await field.locator(".content-clip a, figcaption a").evaluateAll(links => links.map(a => a.href));
+    const live = (await (await page.request.get(liveUrl)).json())[appearance];
+    assert(live.face < live.previous_step);
+    assert((await field.innerText()).includes(live.face.toFixed(2)));
+    const photos = (await (await page.request.get(fieldUrl)).json())[appearance];
+    const runs = [...photos.chelsea, ...photos.rocket];
+    assert.equal(runs.length, 6);
+    assert(runs.every(r => r.bare === 0 && r.rim_correlation > .5));
+    const average = runs.reduce((sum, r) => sum + r.after.overlap, 0) / runs.length;
+    assert((await field.innerText()).includes(average.toFixed(2)));
+    const shift = (await (await page.request.get(shiftUrl)).json()).dark;
+    assert(shift["left-right-shift"].after < shift["left-right-shift"].before);
     const content = page.locator(`#toolbar-content .capture-${appearance}`);
     assert.equal(await content.locator("video:visible").count(), 2);
     for (const scene of ["text", "photo"]) {

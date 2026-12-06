@@ -1,0 +1,29 @@
+---
+interface Props {
+  scene: "content/photo" | "content/text" | "live-text";
+  appearance: "light" | "dark";
+  label: string;
+}
+const { scene, appearance, label } = Astro.props;
+const clips = import.meta.glob<string>([
+  "../../../evidence/interaction/content/photo/*.{mp4,png}",
+  "../../../evidence/interaction/content/text/*.{mp4,png}",
+  "../../../evidence/interaction/live-text/*.{mp4,png}",
+], { eager: true, query: "?url", import: "default" });
+
+function asset(stacked: boolean, extension: string) {
+  const path = `../../../evidence/interaction/${scene}/${appearance}${stacked ? "-stack" : ""}.${extension}`;
+  if (!clips[path]) throw new Error(`Missing scrolling capture ${path}`);
+  return clips[path];
+}
+---
+<div class="content-clip">
+  {[false, true].map(stacked => (
+    <video class={stacked ? "clip-stack" : "clip-row"} controls playsinline preload="none"
+      poster={asset(stacked, "png")} width={stacked ? 336 : 664} height={stacked ? 360 : 184}
+      aria-label={`SwiftUI and GPUI in ${label} at half speed`}>
+      <source src={asset(stacked, "mp4")} type="video/mp4" />
+    </video>
+  ))}
+  <p><slot /></p>
+</div>

@@ -35,6 +35,8 @@ For moving backdrops, run `./scripts/compare-groups --texture`, `--texture-verti
 
 For moving text and photography, run `./scripts/compare-groups --text`, `--photo` and `--layers` separately. Use the same source rasters in SwiftUI and GPUI. Check the exposed columns, missed positions, consecutive changes and reverse trip. For independent groups, grade the rim when reversing paint order separately from the interior color. Recheck the stripe widths and eight-color pattern after a material change. See `evidence/interaction/content` for the recordings and scores.
 
+For `--field`, verify each bare photo matches before scoring either group order. Keep the cat and launch photographs separate from the coffee fit. Use `--live-text` to compare independent type layout. Register each app by its own exposed glyphs. Inspect matched positions on both legs of the scroll and the final face difference. Regrade the original and repeat under `evidence/interaction/live-text`.
+
 ## Update the showcase
 
 Use matched files under `evidence/macos/` and `evidence/macos/dark/` for visual comparisons. Fit dark optics with the chart and gray ramp. Preserve the shifted chart and tonal steps for validation. Generate the 21-frame strength atlas with `scripts/pack_strength.py` from a verified capture. Clear and Regular have direct SwiftUI equivalents. Frosted uses the native composition in `reference/SwiftUIGlass.swift`; intermediate percentages use GPUI capture pixels. Keep the same crop and embedded color profile across paired images. Rebuild with `pnpm --dir site build`; check all strength stops, preset comparisons, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.

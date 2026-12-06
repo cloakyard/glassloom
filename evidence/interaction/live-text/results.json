@@ -7,7 +7,9 @@
       "missing_commands": [],
       "median_delay_ms": 13.1,
       "p95_delay_ms": 19.8,
-      "return_face_mae": 4.336
+      "return_face_mae": 4.336,
+      "paired_positions": 64,
+      "round_trip_face_mae": 1.09
     },
     "gpui": {
       "frames": 229,
@@ -15,7 +17,9 @@
       "missing_commands": [],
       "median_delay_ms": 17.4,
       "p95_delay_ms": 25.8,
-      "return_face_mae": 0.0
+      "return_face_mae": 0.0,
+      "paired_positions": 64,
+      "round_trip_face_mae": 0.0
     },
     "matched_steps": 128,
     "exposed": 6.479,
@@ -33,7 +37,9 @@
       ],
       "median_delay_ms": 14.0,
       "p95_delay_ms": 20.5,
-      "return_face_mae": 0.0
+      "return_face_mae": 0.0,
+      "paired_positions": 62,
+      "round_trip_face_mae": 0.0
     },
     "gpui": {
       "frames": 234,
@@ -43,7 +49,9 @@
       ],
       "median_delay_ms": 14.1,
       "p95_delay_ms": 18.8,
-      "return_face_mae": 0.0
+      "return_face_mae": 0.0,
+      "paired_positions": 63,
+      "round_trip_face_mae": 0.0
     },
     "matched_steps": 125,
     "exposed": 5.604,

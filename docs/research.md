@@ -454,7 +454,39 @@ Two separate pairs sit 72 pt apart horizontally and 16 pt apart vertically. We s
 
 The [interior scores](../evidence/interaction/content/layers/results.json) tell a different story. One [light](../evidence/interaction/content/layers/light.png) order regressed from 5.04 to 5.46. On the shifted [dark photo](../evidence/interaction/content/layers/dark.png), overlap error fell from 17.23 to 13.29 with the right pair in front and from 19.74 to 14.82 with the left pair in front. In four of eight comparisons, the reversed image was closer in interior color. The crossing rim establishes paint order. Interior color alone cannot establish how SwiftUI samples a layer beneath another.
 
-The [offscreen checks](../evidence/interaction/content/offscreen.txt) compare five positions per scene in sRGB on M2 Max Metal and Mesa llvmpipe Vulkan. Text face error stayed below 4.3 and photo face error below 9.2. These samples cover the portable shader. Continuous Linux scrolling, live text layout, other photographs and hardware Vulkan still need testing.
+The [offscreen checks](../evidence/interaction/content/offscreen.txt) compare five positions per scene in sRGB on M2 Max Metal and Mesa llvmpipe Vulkan. Text face error stayed below 4.3 and photo face error below 9.2. These samples cover the portable shader. Continuous Linux scrolling and hardware Vulkan still need testing.
+
+### Live type and layered glass
+
+The original dark overlap lost color where a second surface sampled the first. The [Metal](../patches/gpui-0.2.2-glass-shadows.patch) and [WGSL](../shaders/glass.wgsl) change uses the existing nine samples to restore some surrounding color in dark, moderately saturated regions. The adjustment fades out on flat fills, very saturated areas, neutral pages and boundaries between strongly different hues. It applies to active Regular groups at standard contrast, including single pairs. It adds no new texture reads. It does not detect another toolbar or inspect the content type.
+
+We used only the coffee scene to choose the coefficients. In the original [48 pt shift](../evidence/interaction/field/coffee-shift.png), mean absolute error inside the overlap dropped from 13.29 to 7.16 with the right pair on top and from 14.82 to 6.88 with the left pair on top. The unshifted dark scores held at 4.12 and 5.03. On the [scrolling photo](../evidence/interaction/field/photo-scroll.json) the dark face error fell from 8.24 to 7.40. [Both orders](../evidence/interaction/field/coffee-shift.json) · [Previous recording](../evidence/interaction/content/photo/results.json)
+
+#### Two photographs held out of the fit
+
+The [new sweep](../reference/groups/field.csv) uses the same key 2× Mac windows and accessibility settings as the earlier reference. Every scene runs at 0, 32 and 64 pt, with a bare background, each pair alone and both orders. The original shifted 48 pt case above is separate. We discarded a pilot where image DPI changed the coffee scale and the launch JPEG's embedded profile changed the colors. We now use the bitmap dimensions, one source pixel per device pixel, and [sRGB photo fixtures](../THIRD_PARTY.md). Every measured bare photo matched between apps. Comparisons use mean absolute channel differences out of 255 in the shared display profile. The earlier renderer is from `1e4921f`.
+
+| Background | Light overlap | Dark overlap before → after | Dark single pair before → after |
+| --- | ---: | ---: | ---: |
+| Coffee, calibration | 6.00 | 5.83 → 5.37 | 7.29 → 6.75 |
+| Cat, held out | 6.20 | 4.79 → 4.72 | 4.87 → 4.74 |
+| Launch, held out | 13.62 | 11.84 → 11.23 | 5.12 → 4.69 |
+| Live Menlo text | 9.56 | 7.04 → 7.04 | 3.83 → 3.83 |
+
+Across the two held-out photographs, dark overlap error fell from 8.32 to 7.97. On the launch photo at 64 pt it rose by 0.02. The launch tower remains visible through the overlap where SwiftUI diffuses it. Light scores stayed unchanged. Reversing the pair order produced rim changes correlated with SwiftUI by at least 0.83 across the 24 combinations. The green square painted last remained unchanged. [Aqua](../evidence/interaction/field/light.png) · [Dark Aqua](../evidence/interaction/field/dark.png) · [All positions](../evidence/interaction/field/results.json)
+
+The [offscreen test](../scripts/check_wgsl.py) draws each pair separately, adds its symbols and builds the next backdrop from that result. The [M2 Max Metal and Mesa llvmpipe Vulkan runs](../evidence/interaction/field/offscreen.txt) measured rim correlations above 0.81 for every photo and appearance. The shader tests use sRGB and a CPU round trip between passes. They do not measure window performance or hardware Vulkan.
+
+#### Scroll live text in both directions
+
+SwiftUI and GPUI each lay out [ten lines](../reference/groups/live.txt) in 14 pt Menlo on a 20 pt line height. The [verifier](../scripts/verify-content.py) follows the exposed glyphs separately in each app. The exposed text itself differs by 6.48 in light and 5.60 in dark. The glass score includes those font-rendering differences. Keep the rasterized page in the previous study as the optical control.
+
+| Recording | Matched commands | Face error | Error using the previous GPUI position |
+| --- | ---: | ---: | ---: |
+| [Aqua](../evidence/interaction/live-text/light.mp4) | 128 of 128 | 3.20 | 5.51 |
+| [Dark Aqua](../evidence/interaction/live-text/dark.mp4) | 125 of 128 | 3.81 | 7.08 |
+
+GPUI missed dark command 11 and SwiftUI missed 60 and 107. On the repeat, GPUI presented all commands and SwiftUI missed light command 17. In both runs the exposed page returned to its starting pixels. In Aqua the SwiftUI face changed by 4.34 and 4.52 between first and last frame. Across all matched positions on the outbound and return legs, the corresponding means were 1.09 and 1.17. GPUI repeated its original pixels in both appearances, as did SwiftUI in Dark Aqua. The cause of the Aqua difference is unresolved. Vary the initial hold and dwell after stopping before introducing a temporal effect. [First run](../evidence/interaction/live-text/results.json) · [Repeat](../evidence/interaction/live-text/repeat/results.json)
 
 ### Reduce Motion
 
@@ -464,7 +496,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 
 | Property | Evidence in this project | Further comparison |
 | --- | --- | --- |
-| Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track a photo and rasterized text in motion | More photographs, live text, different surface sizes, additional GPUs and scale factors |
+| Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Light-mode return behavior, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |

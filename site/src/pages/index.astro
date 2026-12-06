@@ -1,4 +1,5 @@
 ---
+import ScrollClip from "../components/ScrollClip.astro";
 import Icon from "../components/Icon.astro";
 import study from "../assets/glass-study.webp?url";
 import Frame from "../layouts/Frame.astro";
@@ -24,24 +25,16 @@ import motionDark from "../../../evidence/interaction/group-motion/retarget/dark
 import posterLight from "../../../evidence/interaction/group-motion/retarget/light.png?url";
 import posterDark from "../../../evidence/interaction/group-motion/retarget/dark.png?url";
 import motionResults from "../../../evidence/interaction/group-motion/retarget/results.json";
-import textLightPng from "../../../evidence/interaction/content/text/light.png?url";
-import textLightPngStack from "../../../evidence/interaction/content/text/light-stack.png?url";
-import textLightMp4 from "../../../evidence/interaction/content/text/light.mp4?url";
-import textLightMp4Stack from "../../../evidence/interaction/content/text/light-stack.mp4?url";
-import textDarkPng from "../../../evidence/interaction/content/text/dark.png?url";
-import textDarkPngStack from "../../../evidence/interaction/content/text/dark-stack.png?url";
-import textDarkMp4 from "../../../evidence/interaction/content/text/dark.mp4?url";
-import textDarkMp4Stack from "../../../evidence/interaction/content/text/dark-stack.mp4?url";
 import textResults from "../../../evidence/interaction/content/text/results.json";
-import photoLightPng from "../../../evidence/interaction/content/photo/light.png?url";
-import photoLightPngStack from "../../../evidence/interaction/content/photo/light-stack.png?url";
-import photoLightMp4 from "../../../evidence/interaction/content/photo/light.mp4?url";
-import photoLightMp4Stack from "../../../evidence/interaction/content/photo/light-stack.mp4?url";
-import photoDarkPng from "../../../evidence/interaction/content/photo/dark.png?url";
-import photoDarkPngStack from "../../../evidence/interaction/content/photo/dark-stack.png?url";
-import photoDarkMp4 from "../../../evidence/interaction/content/photo/dark.mp4?url";
-import photoDarkMp4Stack from "../../../evidence/interaction/content/photo/dark-stack.mp4?url";
 import photoResults from "../../../evidence/interaction/content/photo/results.json";
+import liveResults from "../../../evidence/interaction/live-text/results.json";
+import fieldResults from "../../../evidence/interaction/field/results.json";
+import fieldLight from "../../../evidence/interaction/field/light-row.png?url";
+import fieldDark from "../../../evidence/interaction/field/dark-row.png?url";
+import fieldLightStack from "../../../evidence/interaction/field/light-stack.png?url";
+import fieldDarkStack from "../../../evidence/interaction/field/dark-stack.png?url";
+import fieldLightFull from "../../../evidence/interaction/field/light.png?url";
+import fieldDarkFull from "../../../evidence/interaction/field/dark.png?url";
 import layersLightPng from "../../../evidence/interaction/content/layers/light.png?url";
 import layersDarkPng from "../../../evidence/interaction/content/layers/dark.png?url";
 import scrollLight from "../../../evidence/interaction/refraction/scroll/light.mp4?url";
@@ -327,30 +320,46 @@ const references = [
           const light = appearance === "light";
           const layers = light ? layersLightPng : layersDarkPng;
           const clips = [
-            { name: "text", poster: light ? textLightPng : textDarkPng, src: light ? textLightMp4 : textDarkMp4,
-              stackPoster: light ? textLightPngStack : textDarkPngStack, stackSrc: light ? textLightMp4Stack : textDarkMp4Stack,
-              scores: textResults[appearance], prompt: "At half speed, watch the letters soften while the plus and minus stay sharp." },
-            { name: "photo", poster: light ? photoLightPng : photoDarkPng, src: light ? photoLightMp4 : photoDarkMp4,
-              stackPoster: light ? photoLightPngStack : photoDarkPngStack, stackSrc: light ? photoLightMp4Stack : photoDarkMp4Stack,
-              scores: photoResults[appearance], prompt: "Follow the white rim of the cup as it crosses the glass and comes back at half speed." }
-          ];
+            { name: "text", scores: textResults[appearance], prompt: "At half speed, watch the letters soften while the plus and minus stay sharp." },
+            { name: "photo", scores: photoResults[appearance], prompt: "Follow the white rim of the cup as it crosses the glass and comes back at half speed." }
+          ] as const;
           return <figure class={"capture-" + appearance}>
-            {clips.map(({ name, poster, src, stackPoster, stackSrc, scores, prompt }) => (
-              <div class="content-clip">
-                {[false, true].map(stacked => (
-                  <video class={stacked ? "clip-stack" : "clip-row"} controls playsinline preload="none"
-                    poster={stacked ? stackPoster : poster} width={stacked ? 336 : 664} height={stacked ? 360 : 184}
-                    aria-label={`SwiftUI and GPUI in ${label} over scrolling ${name} at half speed`}>
-                    <source src={stacked ? stackSrc : src} type="video/mp4" />
-                  </video>
-                ))}
-                <p>{prompt} Across {scores.matched_steps} matched positions, average color error inside the buttons fell from {scores.before_mae.face.toFixed(2)} to {scores.after_mae.face.toFixed(2)} out of 255. <a href={`/source/toolbar-${name}.txt`}>View {name} measurements</a></p>
-              </div>
+            {clips.map(({ name, scores, prompt }) => (
+              <ScrollClip scene={`content/${name}`} appearance={appearance} label={`${label} over scrolling ${name}`}>
+                {prompt} Across {scores.matched_steps} matched positions, average color error inside the buttons fell from {scores.before_mae.face.toFixed(2)} to {scores.after_mae.face.toFixed(2)} out of 255. <a href={`/source/toolbar-${name}.txt`}>View {name} measurements</a>
+              </ScrollClip>
             ))}
             <a href={layers} aria-label={`Open the overlapping toolbars in ${label} at full resolution`}>
               <img src={layers} width="824" height="400" loading="lazy" alt="SwiftUI on the left and GPUI on the right. The right toolbar is in front in the first row and behind in the second." />
             </a>
-            <figcaption>In the stills, the toolbars trade places. Look beside the green square to see which rim passes in front. {light ? "The square stays sharp in both orders." : "The overlap still looks grayer in GPUI."} <a href="/source/toolbar-layers.txt">Compare the layers</a></figcaption>
+            <figcaption>In the stills, the toolbars trade places. Look beside the green square to see which rim passes in front. {light ? "The square stays sharp in both orders." : "In this earlier build, the overlap looks grayer in GPUI."} <a href="/source/toolbar-layers.txt">Compare the layers</a></figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="toolbar-field" class="air-contents measurement-study">
+        <summary>Compare live type and layered glass <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const live = liveResults[appearance];
+          const tests = [...fieldResults[appearance].chelsea, ...fieldResults[appearance].rocket];
+          const average = (build: "before" | "after") =>
+            (tests.reduce((sum, test) => sum + test[build].overlap, 0) / tests.length).toFixed(2);
+          return <figure class={"capture-" + appearance}>
+            <ScrollClip scene="live-text" appearance={appearance} label={`${label} over live text`}>
+              Each app draws the same lines in Menlo. Watch the letters pass under the buttons at half speed. Across {live.matched_steps} matched positions, the average color difference inside the glass was {live.face.toFixed(2)} out of 255. <a href="/source/toolbar-live.txt">View live text measurements</a>
+            </ScrollClip>
+            <a href={light ? fieldLightFull : fieldDarkFull} aria-label={`See all four ${label} backgrounds before and after the change`}>
+              <picture>
+                <source media="(max-width: 540px)" srcset={light ? fieldLightStack : fieldDarkStack} width="416" height="808" />
+                <img src={light ? fieldLight : fieldDark} width="824" height="400" loading="lazy"
+                  alt="SwiftUI and GPUI toolbars overlap above a cat’s face and a launch tower. A green square marks the intersection." />
+              </picture>
+            </a>
+            <figcaption>Look beside the green square. We tuned the glass on the coffee photo, then tested these two images. {light
+              ? `The update left the light appearance unchanged. Average overlap error was ${average("after")} out of 255.`
+              : `Average overlap error fell from ${average("before")} to ${average("after")} out of 255. The launch tower still shows through more strongly in GPUI.`}
+              <span class="study-links"><a href="/source/toolbar-field.txt">Compare both photos</a><a href="/source/toolbar-shift.txt">Check the coffee photo</a></span>
+            </figcaption>
           </figure>;
         })}
       </details>

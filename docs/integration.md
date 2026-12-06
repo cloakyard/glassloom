@@ -270,6 +270,25 @@ python3 scripts/verify-content.py evidence/interaction/content/photo --photo
 python3 scripts/verify-content.py evidence/interaction/content/layers --layers
 ```
 
+### Compare live text and new photographs
+
+Use the same paint order for real text and images. Keep text in GPUI’s layout tree, place fixed controls outside the scrolling content and repaint when the content moves. For comparisons, use the same font, size, line height, raster scale and image color profile in both applications. [Live type and layered glass measurements](research.md#live-type-and-layered-glass)
+
+On a matching Mac, run these probes separately. The first checks both paint orders on three photos and live type. The second scrolls text drawn independently by each app, then reverses direction. Keep the preceding `--text` fixture as a control for differences in text rendering.
+
+```sh
+./scripts/compare-groups --field
+./scripts/compare-groups --live-text
+```
+
+Regrade the checked-in captures without opening windows. Add `--video` to a live text command to generate horizontal and stacked half-speed clips with FFmpeg.
+
+```sh
+python3 scripts/verify-content.py evidence/interaction/field --field
+python3 scripts/verify-content.py evidence/interaction/live-text --live-text
+python3 scripts/verify-content.py evidence/interaction/live-text/repeat --live-text
+```
+
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.

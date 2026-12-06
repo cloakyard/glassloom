@@ -59,7 +59,8 @@ def scrolling(root, scene, theme, video):
 def layer_frames(root, theme, scene):
     names = [row["name"] for row in csv.DictReader((FIXTURES/(scene+".csv")).read_text().splitlines())]
     old = root/theme/"before"
-    prior = old if old.exists() else BASE/scene/theme/"before"
+    baseline = BASE.parent/"field" if scene == "field" else BASE/"layers"
+    prior = old if old.exists() else baseline/theme/"before"
     frames = []
     profile = None
     for folder in (root/theme/"swiftui", prior, root/theme/"gpui"):
@@ -227,8 +228,17 @@ def live_text(root, theme, video):
         movie(root/theme, a, b)
         movie(root/(theme+"-stack"), a, b, stacked=True)
     def summary(run):
-        delta = run.images[0].astype(np.int16)-run.images[-1]
-        return dict(**run.summary(), return_face_mae=mae(delta[face]))
+        # Pair each outbound position with the same position after reversal.
+        # Include the initial frame and exclude the shared turnaround.
+        steps = np.r_[0, run.steps]
+        present = np.r_[0, run.presented]
+        pairs = np.intersect1d(steps[steps < 64], 128-steps[steps > 64])
+        first = run.images[present[np.searchsorted(steps, pairs)]].astype(np.int16)
+        last = run.images[present[np.searchsorted(steps, 128-pairs)]].astype(np.int16)
+        diff = (first-last)[:, face]
+        assert pairs[0] == 0
+        return dict(**run.summary(), return_face_mae=mae(diff[0]), paired_positions=len(pairs),
+                    round_trip_face_mae=mae(diff))
     return dict(swiftui=summary(a), gpui=summary(b), matched_steps=len(steps), exposed=outside, face=inside,
                 previous_step=previous, change=mae(np.diff(diff[:, face], axis=0)[consecutive]))
 
