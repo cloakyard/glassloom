@@ -1,0 +1,98 @@
+{
+  "backend": "wayland",
+  "scale": 2,
+  "phases": [
+    {
+      "name": "teal-enabled",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "teal-disabled",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "graphite-enabled",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "graphite-disabled",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "ivory-enabled",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "ivory-disabled",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "plum-enabled",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "plum-disabled",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    }
+  ]
+}

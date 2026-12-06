@@ -39,7 +39,8 @@ def focus_run(out):
     phases = []
     recovery = os.getenv("GLASS_BUTTON_RECOVERY") == "1"
     traversal = os.getenv("GLASS_BUTTON_TRAVERSAL") == "1"
-    if recovery or traversal:
+    tones = os.getenv("GLASS_BUTTON_TONES") == "1"
+    if recovery or traversal or tones:
         # Cached nodes can retain the pre-disable click action.
         app.set_cache_mask(Atspi.Cache.NONE)
 
@@ -66,6 +67,12 @@ def focus_run(out):
         assert [n.get_name() for n in buttons] == [("Route", "Soundings")[i % 2] for i in indices]
         focused = [i for i, n in zip(indices, buttons) if n.get_state_set().contains(Atspi.StateType.FOCUSED)]
         step = dict(name=name, actions=int(counter().split()[1]), focused=focused)
+        if tones:
+            step["clickable"] = []
+            for i, button in enumerate(buttons):
+                iface = button.get_action_iface()
+                if iface and any(iface.get_action_name(j) == "click" for j in range(iface.get_n_actions())):
+                    step["clickable"].append(i)
         if recovery:
             step["buttons"] = len(buttons)
             if 4 in indices:
@@ -88,6 +95,14 @@ def focus_run(out):
                 args += ["-m", "shift"]
         subprocess.run(args, check=True)
         time.sleep(.08)
+
+    if tones:
+        pointer("move", 12, 320)
+        for i, backdrop in enumerate(("teal", "graphite", "ivory", "plum")):
+            for j, state in enumerate(("enabled", "disabled")):
+                key(str(1+2*i+j))
+                snap(backdrop+"-"+state)
+        return dict(backend=backend, scale=scale, phases=phases)
 
     snap("open")
     if traversal:

@@ -1,0 +1,1176 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "mean_rgb_error": {
+      "gpui": {
+        "ink": 4.372,
+        "face": 2.567,
+        "rim": 7.707,
+        "crest": 5.192
+      },
+      "previous": {
+        "ink": 13.35,
+        "face": 7.217,
+        "rim": 9.04,
+        "crest": 6.659
+      }
+    },
+    "backdrops": {
+      "teal": {
+        "gpui": {
+          "mae": {
+            "ink": 5.292,
+            "face": 2.667,
+            "rim": 6.98,
+            "crest": 4.494
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 6.411,
+              "face": 2.0,
+              "rim": 7.663,
+              "crest": 4.333
+            },
+            "Mini Soundings": {
+              "ink": 6.4,
+              "face": 2.0,
+              "rim": 6.74,
+              "crest": 4.333
+            },
+            "Small Route": {
+              "ink": 4.589,
+              "face": 2.0,
+              "rim": 8.728,
+              "crest": 4.208
+            },
+            "Small Soundings": {
+              "ink": 5.422,
+              "face": 2.0,
+              "rim": 7.472,
+              "crest": 4.208
+            },
+            "Route": {
+              "ink": 4.744,
+              "face": 2.333,
+              "rim": 8.521,
+              "crest": 4.167
+            },
+            "Soundings": {
+              "ink": 5.978,
+              "face": 2.333,
+              "rim": 4.853,
+              "crest": 4.167
+            },
+            "Large Route": {
+              "ink": 4.7,
+              "face": 3.0,
+              "rim": 7.641,
+              "crest": 4.701
+            },
+            "Large Soundings": {
+              "ink": 5.067,
+              "face": 3.0,
+              "rim": 4.543,
+              "crest": 4.167
+            },
+            "Extra Large Route": {
+              "ink": 4.878,
+              "face": 3.667,
+              "rim": 9.118,
+              "crest": 6.476
+            },
+            "Extra Large Soundings": {
+              "ink": 4.733,
+              "face": 4.333,
+              "rim": 4.517,
+              "crest": 4.178
+            }
+          }
+        },
+        "previous": {
+          "mae": {
+            "ink": 16.151,
+            "face": 2.667,
+            "rim": 6.98,
+            "crest": 4.494
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 16.244,
+              "face": 2.0,
+              "rim": 7.663,
+              "crest": 4.333
+            },
+            "Mini Soundings": {
+              "ink": 16.422,
+              "face": 2.0,
+              "rim": 6.74,
+              "crest": 4.333
+            },
+            "Small Route": {
+              "ink": 15.8,
+              "face": 2.0,
+              "rim": 8.728,
+              "crest": 4.208
+            },
+            "Small Soundings": {
+              "ink": 16.722,
+              "face": 2.0,
+              "rim": 7.472,
+              "crest": 4.208
+            },
+            "Route": {
+              "ink": 16.378,
+              "face": 2.333,
+              "rim": 8.521,
+              "crest": 4.167
+            },
+            "Soundings": {
+              "ink": 17.633,
+              "face": 2.333,
+              "rim": 4.853,
+              "crest": 4.167
+            },
+            "Large Route": {
+              "ink": 15.4,
+              "face": 3.0,
+              "rim": 7.641,
+              "crest": 4.701
+            },
+            "Large Soundings": {
+              "ink": 16.411,
+              "face": 3.0,
+              "rim": 4.543,
+              "crest": 4.167
+            },
+            "Extra Large Route": {
+              "ink": 15.1,
+              "face": 3.667,
+              "rim": 9.118,
+              "crest": 6.476
+            },
+            "Extra Large Soundings": {
+              "ink": 15.4,
+              "face": 4.333,
+              "rim": 4.517,
+              "crest": 4.178
+            }
+          }
+        }
+      },
+      "graphite": {
+        "gpui": {
+          "mae": {
+            "ink": 4.379,
+            "face": 0.867,
+            "rim": 8.499,
+            "crest": 7.501
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 2.878,
+              "face": 1.0,
+              "rim": 8.974,
+              "crest": 7.417
+            },
+            "Mini Soundings": {
+              "ink": 6.233,
+              "face": 1.0,
+              "rim": 8.541,
+              "crest": 7.417
+            },
+            "Small Route": {
+              "ink": 3.378,
+              "face": 1.0,
+              "rim": 9.794,
+              "crest": 7.625
+            },
+            "Small Soundings": {
+              "ink": 2.956,
+              "face": 1.0,
+              "rim": 9.191,
+              "crest": 7.625
+            },
+            "Route": {
+              "ink": 3.4,
+              "face": 0.667,
+              "rim": 9.726,
+              "crest": 7.625
+            },
+            "Soundings": {
+              "ink": 4.867,
+              "face": 0.667,
+              "rim": 7.393,
+              "crest": 7.625
+            },
+            "Large Route": {
+              "ink": 3.744,
+              "face": 0.333,
+              "rim": 8.389,
+              "crest": 6.645
+            },
+            "Large Soundings": {
+              "ink": 5.2,
+              "face": 0.333,
+              "rim": 6.933,
+              "crest": 7.625
+            },
+            "Extra Large Route": {
+              "ink": 4.789,
+              "face": 1.333,
+              "rim": 9.48,
+              "crest": 8.012
+            },
+            "Extra Large Soundings": {
+              "ink": 6.344,
+              "face": 1.333,
+              "rim": 6.568,
+              "crest": 7.397
+            }
+          }
+        },
+        "previous": {
+          "mae": {
+            "ink": 18.653,
+            "face": 10.267,
+            "rim": 13.754,
+            "crest": 13.373
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 19.356,
+              "face": 11.0,
+              "rim": 14.685,
+              "crest": 13.583
+            },
+            "Mini Soundings": {
+              "ink": 16.2,
+              "face": 11.0,
+              "rim": 14.379,
+              "crest": 13.583
+            },
+            "Small Route": {
+              "ink": 19.544,
+              "face": 9.0,
+              "rim": 15.327,
+              "crest": 13.792
+            },
+            "Small Soundings": {
+              "ink": 19.822,
+              "face": 9.0,
+              "rim": 14.9,
+              "crest": 13.792
+            },
+            "Route": {
+              "ink": 19.9,
+              "face": 9.667,
+              "rim": 15.277,
+              "crest": 13.792
+            },
+            "Soundings": {
+              "ink": 18.456,
+              "face": 9.667,
+              "rim": 13.304,
+              "crest": 13.792
+            },
+            "Large Route": {
+              "ink": 19.589,
+              "face": 10.333,
+              "rim": 12.697,
+              "crest": 11.982
+            },
+            "Large Soundings": {
+              "ink": 18.133,
+              "face": 10.333,
+              "rim": 12.433,
+              "crest": 13.792
+            },
+            "Extra Large Route": {
+              "ink": 18.544,
+              "face": 11.333,
+              "rim": 12.663,
+              "crest": 12.058
+            },
+            "Extra Large Soundings": {
+              "ink": 16.989,
+              "face": 11.333,
+              "rim": 11.876,
+              "crest": 13.563
+            }
+          }
+        }
+      },
+      "ivory": {
+        "gpui": {
+          "mae": {
+            "ink": 5.305,
+            "face": 2.067,
+            "rim": 7.009,
+            "crest": 3.019
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 7.967,
+              "face": 3.0,
+              "rim": 7.639,
+              "crest": 3.0
+            },
+            "Mini Soundings": {
+              "ink": 7.389,
+              "face": 3.0,
+              "rim": 6.351,
+              "crest": 3.0
+            },
+            "Small Route": {
+              "ink": 6.533,
+              "face": 2.667,
+              "rim": 9.142,
+              "crest": 2.875
+            },
+            "Small Soundings": {
+              "ink": 6.833,
+              "face": 2.667,
+              "rim": 7.399,
+              "crest": 2.875
+            },
+            "Route": {
+              "ink": 5.667,
+              "face": 1.667,
+              "rim": 8.903,
+              "crest": 2.875
+            },
+            "Soundings": {
+              "ink": 5.344,
+              "face": 1.667,
+              "rim": 4.74,
+              "crest": 2.875
+            },
+            "Large Route": {
+              "ink": 4.456,
+              "face": 1.0,
+              "rim": 7.611,
+              "crest": 3.108
+            },
+            "Large Soundings": {
+              "ink": 4.056,
+              "face": 1.0,
+              "rim": 4.694,
+              "crest": 2.875
+            },
+            "Extra Large Route": {
+              "ink": 2.578,
+              "face": 2.0,
+              "rim": 8.636,
+              "crest": 3.82
+            },
+            "Extra Large Soundings": {
+              "ink": 2.222,
+              "face": 2.0,
+              "rim": 4.977,
+              "crest": 2.889
+            }
+          }
+        },
+        "previous": {
+          "mae": {
+            "ink": 6.186,
+            "face": 11.267,
+            "rim": 7.085,
+            "crest": 3.019
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 7.1,
+              "face": 12.667,
+              "rim": 7.755,
+              "crest": 3.0
+            },
+            "Mini Soundings": {
+              "ink": 6.811,
+              "face": 12.667,
+              "rim": 6.434,
+              "crest": 3.0
+            },
+            "Small Route": {
+              "ink": 7.311,
+              "face": 12.667,
+              "rim": 9.298,
+              "crest": 2.875
+            },
+            "Small Soundings": {
+              "ink": 7.211,
+              "face": 12.667,
+              "rim": 7.512,
+              "crest": 2.875
+            },
+            "Route": {
+              "ink": 6.833,
+              "face": 11.667,
+              "rim": 9.053,
+              "crest": 2.875
+            },
+            "Soundings": {
+              "ink": 6.522,
+              "face": 11.667,
+              "rim": 4.74,
+              "crest": 2.875
+            },
+            "Large Route": {
+              "ink": 5.744,
+              "face": 11.0,
+              "rim": 7.681,
+              "crest": 3.108
+            },
+            "Large Soundings": {
+              "ink": 5.367,
+              "face": 11.0,
+              "rim": 4.694,
+              "crest": 2.875
+            },
+            "Extra Large Route": {
+              "ink": 4.578,
+              "face": 8.333,
+              "rim": 8.703,
+              "crest": 3.82
+            },
+            "Extra Large Soundings": {
+              "ink": 4.378,
+              "face": 8.333,
+              "rim": 4.977,
+              "crest": 2.889
+            }
+          }
+        }
+      },
+      "plum": {
+        "gpui": {
+          "mae": {
+            "ink": 2.512,
+            "face": 4.667,
+            "rim": 8.341,
+            "crest": 5.752
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 1.611,
+              "face": 3.667,
+              "rim": 9.212,
+              "crest": 5.75
+            },
+            "Mini Soundings": {
+              "ink": 1.811,
+              "face": 3.667,
+              "rim": 8.25,
+              "crest": 5.75
+            },
+            "Small Route": {
+              "ink": 2.356,
+              "face": 3.333,
+              "rim": 10.381,
+              "crest": 5.667
+            },
+            "Small Soundings": {
+              "ink": 2.189,
+              "face": 3.333,
+              "rim": 9.07,
+              "crest": 5.667
+            },
+            "Route": {
+              "ink": 2.611,
+              "face": 4.333,
+              "rim": 10.234,
+              "crest": 5.708
+            },
+            "Soundings": {
+              "ink": 2.289,
+              "face": 4.333,
+              "rim": 6.454,
+              "crest": 5.708
+            },
+            "Large Route": {
+              "ink": 2.5,
+              "face": 5.0,
+              "rim": 8.487,
+              "crest": 5.383
+            },
+            "Large Soundings": {
+              "ink": 2.156,
+              "face": 5.0,
+              "rim": 5.968,
+              "crest": 5.708
+            },
+            "Extra Large Route": {
+              "ink": 4.2,
+              "face": 7.0,
+              "rim": 9.573,
+              "crest": 6.613
+            },
+            "Extra Large Soundings": {
+              "ink": 3.4,
+              "face": 7.0,
+              "rim": 5.782,
+              "crest": 5.571
+            }
+          }
+        },
+        "previous": {
+          "mae": {
+            "ink": 12.411,
+            "face": 4.667,
+            "rim": 8.341,
+            "crest": 5.752
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 12.444,
+              "face": 3.667,
+              "rim": 9.212,
+              "crest": 5.75
+            },
+            "Mini Soundings": {
+              "ink": 12.611,
+              "face": 3.667,
+              "rim": 8.25,
+              "crest": 5.75
+            },
+            "Small Route": {
+              "ink": 12.756,
+              "face": 3.333,
+              "rim": 10.381,
+              "crest": 5.667
+            },
+            "Small Soundings": {
+              "ink": 12.656,
+              "face": 3.333,
+              "rim": 9.07,
+              "crest": 5.667
+            },
+            "Route": {
+              "ink": 12.478,
+              "face": 4.333,
+              "rim": 10.234,
+              "crest": 5.708
+            },
+            "Soundings": {
+              "ink": 12.778,
+              "face": 4.333,
+              "rim": 6.454,
+              "crest": 5.708
+            },
+            "Large Route": {
+              "ink": 12.256,
+              "face": 5.0,
+              "rim": 8.487,
+              "crest": 5.383
+            },
+            "Large Soundings": {
+              "ink": 12.511,
+              "face": 5.0,
+              "rim": 5.968,
+              "crest": 5.708
+            },
+            "Extra Large Route": {
+              "ink": 11.667,
+              "face": 7.0,
+              "rim": 9.573,
+              "crest": 6.613
+            },
+            "Extra Large Soundings": {
+              "ink": 11.956,
+              "face": 7.0,
+              "rim": 5.782,
+              "crest": 5.571
+            }
+          }
+        }
+      }
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "mean_rgb_error": {
+      "gpui": {
+        "ink": 1.823,
+        "face": 1.367,
+        "rim": 4.883,
+        "crest": 2.903
+      },
+      "previous": {
+        "ink": 17.039,
+        "face": 2.8,
+        "rim": 8.439,
+        "crest": 7.182
+      }
+    },
+    "backdrops": {
+      "teal": {
+        "gpui": {
+          "mae": {
+            "ink": 2.098,
+            "face": 0.833,
+            "rim": 3.583,
+            "crest": 1.374
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 2.7,
+              "face": 1.0,
+              "rim": 3.974,
+              "crest": 1.042
+            },
+            "Mini Soundings": {
+              "ink": 2.1,
+              "face": 1.0,
+              "rim": 3.158,
+              "crest": 1.042
+            },
+            "Small Route": {
+              "ink": 1.633,
+              "face": 1.0,
+              "rim": 4.816,
+              "crest": 0.875
+            },
+            "Small Soundings": {
+              "ink": 1.822,
+              "face": 1.0,
+              "rim": 3.72,
+              "crest": 0.875
+            },
+            "Route": {
+              "ink": 1.422,
+              "face": 0.0,
+              "rim": 4.654,
+              "crest": 0.875
+            },
+            "Soundings": {
+              "ink": 1.4,
+              "face": 0.0,
+              "rim": 1.792,
+              "crest": 0.875
+            },
+            "Large Route": {
+              "ink": 1.978,
+              "face": 0.667,
+              "rim": 4.486,
+              "crest": 2.186
+            },
+            "Large Soundings": {
+              "ink": 1.956,
+              "face": 0.333,
+              "rim": 1.52,
+              "crest": 0.875
+            },
+            "Extra Large Route": {
+              "ink": 2.967,
+              "face": 1.667,
+              "rim": 6.016,
+              "crest": 4.074
+            },
+            "Extra Large Soundings": {
+              "ink": 3.0,
+              "face": 1.667,
+              "rim": 1.694,
+              "crest": 1.018
+            }
+          }
+        },
+        "previous": {
+          "mae": {
+            "ink": 12.806,
+            "face": 0.833,
+            "rim": 6.538,
+            "crest": 5.1
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 12.367,
+              "face": 1.0,
+              "rim": 7.07,
+              "crest": 4.875
+            },
+            "Mini Soundings": {
+              "ink": 12.744,
+              "face": 1.0,
+              "rim": 6.459,
+              "crest": 4.875
+            },
+            "Small Route": {
+              "ink": 12.656,
+              "face": 1.0,
+              "rim": 7.717,
+              "crest": 4.792
+            },
+            "Small Soundings": {
+              "ink": 12.478,
+              "face": 1.0,
+              "rim": 6.904,
+              "crest": 4.792
+            },
+            "Route": {
+              "ink": 12.611,
+              "face": 0.0,
+              "rim": 7.591,
+              "crest": 4.792
+            },
+            "Soundings": {
+              "ink": 12.611,
+              "face": 0.0,
+              "rim": 5.106,
+              "crest": 4.792
+            },
+            "Large Route": {
+              "ink": 12.667,
+              "face": 0.667,
+              "rim": 7.037,
+              "crest": 5.657
+            },
+            "Large Soundings": {
+              "ink": 12.622,
+              "face": 0.333,
+              "rim": 4.795,
+              "crest": 4.792
+            },
+            "Extra Large Route": {
+              "ink": 13.633,
+              "face": 1.667,
+              "rim": 7.897,
+              "crest": 6.755
+            },
+            "Extra Large Soundings": {
+              "ink": 13.667,
+              "face": 1.667,
+              "rim": 4.804,
+              "crest": 4.874
+            }
+          }
+        }
+      },
+      "graphite": {
+        "gpui": {
+          "mae": {
+            "ink": 0.797,
+            "face": 0.8,
+            "rim": 3.147,
+            "crest": 2.079
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 1.878,
+              "face": 1.333,
+              "rim": 3.105,
+              "crest": 1.583
+            },
+            "Mini Soundings": {
+              "ink": 0.933,
+              "face": 1.333,
+              "rim": 2.682,
+              "crest": 1.583
+            },
+            "Small Route": {
+              "ink": 0.667,
+              "face": 0.667,
+              "rim": 3.674,
+              "crest": 1.542
+            },
+            "Small Soundings": {
+              "ink": 0.933,
+              "face": 0.667,
+              "rim": 3.081,
+              "crest": 1.542
+            },
+            "Route": {
+              "ink": 0.367,
+              "face": 0.667,
+              "rim": 3.603,
+              "crest": 1.542
+            },
+            "Soundings": {
+              "ink": 0.344,
+              "face": 0.667,
+              "rim": 1.994,
+              "crest": 1.542
+            },
+            "Large Route": {
+              "ink": 0.344,
+              "face": 0.333,
+              "rim": 4.081,
+              "crest": 2.969
+            },
+            "Large Soundings": {
+              "ink": 0.344,
+              "face": 0.333,
+              "rim": 1.667,
+              "crest": 1.542
+            },
+            "Extra Large Route": {
+              "ink": 1.078,
+              "face": 1.0,
+              "rim": 5.794,
+              "crest": 5.248
+            },
+            "Extra Large Soundings": {
+              "ink": 1.078,
+              "face": 1.0,
+              "rim": 1.792,
+              "crest": 1.698
+            }
+          }
+        },
+        "previous": {
+          "mae": {
+            "ink": 22.306,
+            "face": 0.733,
+            "rim": 9.486,
+            "crest": 10.027
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 21.633,
+              "face": 1.333,
+              "rim": 10.172,
+              "crest": 10.333
+            },
+            "Mini Soundings": {
+              "ink": 21.456,
+              "face": 1.333,
+              "rim": 10.217,
+              "crest": 10.333
+            },
+            "Small Route": {
+              "ink": 22.622,
+              "face": 0.667,
+              "rim": 10.217,
+              "crest": 10.375
+            },
+            "Small Soundings": {
+              "ink": 22.833,
+              "face": 0.667,
+              "rim": 10.261,
+              "crest": 10.375
+            },
+            "Route": {
+              "ink": 22.667,
+              "face": 0.333,
+              "rim": 10.228,
+              "crest": 10.375
+            },
+            "Soundings": {
+              "ink": 22.667,
+              "face": 0.333,
+              "rim": 9.469,
+              "crest": 10.375
+            },
+            "Large Route": {
+              "ink": 22.667,
+              "face": 0.333,
+              "rim": 8.557,
+              "crest": 9.057
+            },
+            "Large Soundings": {
+              "ink": 22.667,
+              "face": 0.333,
+              "rim": 9.056,
+              "crest": 10.375
+            },
+            "Extra Large Route": {
+              "ink": 21.922,
+              "face": 1.0,
+              "rim": 8.031,
+              "crest": 8.466
+            },
+            "Extra Large Soundings": {
+              "ink": 21.922,
+              "face": 1.0,
+              "rim": 8.653,
+              "crest": 10.211
+            }
+          }
+        }
+      },
+      "ivory": {
+        "gpui": {
+          "mae": {
+            "ink": 1.979,
+            "face": 2.0,
+            "rim": 6.93,
+            "crest": 4.205
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 2.578,
+              "face": 2.0,
+              "rim": 7.938,
+              "crest": 4.375
+            },
+            "Mini Soundings": {
+              "ink": 2.356,
+              "face": 2.0,
+              "rim": 6.948,
+              "crest": 4.375
+            },
+            "Small Route": {
+              "ink": 1.889,
+              "face": 2.333,
+              "rim": 8.975,
+              "crest": 3.958
+            },
+            "Small Soundings": {
+              "ink": 2.167,
+              "face": 2.333,
+              "rim": 7.58,
+              "crest": 3.958
+            },
+            "Route": {
+              "ink": 1.856,
+              "face": 2.0,
+              "rim": 8.76,
+              "crest": 3.917
+            },
+            "Soundings": {
+              "ink": 1.844,
+              "face": 2.0,
+              "rim": 4.908,
+              "crest": 3.917
+            },
+            "Large Route": {
+              "ink": 1.389,
+              "face": 1.667,
+              "rim": 7.36,
+              "crest": 4.554
+            },
+            "Large Soundings": {
+              "ink": 1.389,
+              "face": 1.667,
+              "rim": 4.389,
+              "crest": 3.917
+            },
+            "Extra Large Route": {
+              "ink": 2.167,
+              "face": 2.0,
+              "rim": 7.981,
+              "crest": 5.062
+            },
+            "Extra Large Soundings": {
+              "ink": 2.156,
+              "face": 2.0,
+              "rim": 4.463,
+              "crest": 4.022
+            }
+          }
+        },
+        "previous": {
+          "mae": {
+            "ink": 23.503,
+            "face": 7.8,
+            "rim": 10.487,
+            "crest": 7.929
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 22.433,
+              "face": 6.667,
+              "rim": 11.573,
+              "crest": 8.125
+            },
+            "Mini Soundings": {
+              "ink": 22.878,
+              "face": 6.667,
+              "rim": 10.615,
+              "crest": 8.125
+            },
+            "Small Route": {
+              "ink": 22.789,
+              "face": 6.333,
+              "rim": 12.541,
+              "crest": 7.708
+            },
+            "Small Soundings": {
+              "ink": 22.333,
+              "face": 6.333,
+              "rim": 11.197,
+              "crest": 7.708
+            },
+            "Route": {
+              "ink": 23.022,
+              "face": 7.333,
+              "rim": 12.328,
+              "crest": 7.667
+            },
+            "Soundings": {
+              "ink": 23.044,
+              "face": 7.333,
+              "rim": 8.696,
+              "crest": 7.667
+            },
+            "Large Route": {
+              "ink": 23.767,
+              "face": 8.333,
+              "rim": 10.835,
+              "crest": 8.303
+            },
+            "Large Soundings": {
+              "ink": 23.756,
+              "face": 8.333,
+              "rim": 8.0,
+              "crest": 7.667
+            },
+            "Extra Large Route": {
+              "ink": 25.511,
+              "face": 10.333,
+              "rim": 11.119,
+              "crest": 8.545
+            },
+            "Extra Large Soundings": {
+              "ink": 25.5,
+              "face": 10.333,
+              "rim": 7.967,
+              "crest": 7.772
+            }
+          }
+        }
+      },
+      "plum": {
+        "gpui": {
+          "mae": {
+            "ink": 2.416,
+            "face": 1.833,
+            "rim": 5.87,
+            "crest": 3.955
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 0.778,
+              "face": 0.333,
+              "rim": 6.199,
+              "crest": 3.458
+            },
+            "Mini Soundings": {
+              "ink": 1.211,
+              "face": 0.333,
+              "rim": 5.438,
+              "crest": 3.458
+            },
+            "Small Route": {
+              "ink": 1.544,
+              "face": 0.667,
+              "rim": 7.394,
+              "crest": 3.792
+            },
+            "Small Soundings": {
+              "ink": 1.322,
+              "face": 0.667,
+              "rim": 6.392,
+              "crest": 3.792
+            },
+            "Route": {
+              "ink": 2.056,
+              "face": 1.667,
+              "rim": 7.245,
+              "crest": 3.792
+            },
+            "Soundings": {
+              "ink": 2.044,
+              "face": 1.667,
+              "rim": 4.417,
+              "crest": 3.792
+            },
+            "Large Route": {
+              "ink": 3.067,
+              "face": 2.667,
+              "rim": 6.226,
+              "crest": 4.201
+            },
+            "Large Soundings": {
+              "ink": 3.078,
+              "face": 2.0,
+              "rim": 4.002,
+              "crest": 3.792
+            },
+            "Extra Large Route": {
+              "ink": 4.522,
+              "face": 4.333,
+              "rim": 7.472,
+              "crest": 5.765
+            },
+            "Extra Large Soundings": {
+              "ink": 4.533,
+              "face": 4.0,
+              "rim": 3.915,
+              "crest": 3.707
+            }
+          }
+        },
+        "previous": {
+          "mae": {
+            "ink": 9.54,
+            "face": 1.833,
+            "rim": 7.243,
+            "crest": 5.674
+          },
+          "rows": {
+            "Mini Route": {
+              "ink": 9.467,
+              "face": 0.333,
+              "rim": 7.949,
+              "crest": 5.625
+            },
+            "Mini Soundings": {
+              "ink": 9.5,
+              "face": 0.333,
+              "rim": 7.303,
+              "crest": 5.625
+            },
+            "Small Route": {
+              "ink": 9.044,
+              "face": 0.667,
+              "rim": 8.752,
+              "crest": 5.625
+            },
+            "Small Soundings": {
+              "ink": 9.056,
+              "face": 0.667,
+              "rim": 7.882,
+              "crest": 5.625
+            },
+            "Route": {
+              "ink": 9.122,
+              "face": 1.667,
+              "rim": 8.62,
+              "crest": 5.625
+            },
+            "Soundings": {
+              "ink": 9.078,
+              "face": 1.667,
+              "rim": 5.969,
+              "crest": 5.625
+            },
+            "Large Route": {
+              "ink": 9.622,
+              "face": 2.667,
+              "rim": 7.225,
+              "crest": 5.58
+            },
+            "Large Soundings": {
+              "ink": 9.656,
+              "face": 2.0,
+              "rim": 5.535,
+              "crest": 5.625
+            },
+            "Extra Large Route": {
+              "ink": 10.411,
+              "face": 4.333,
+              "rim": 7.836,
+              "crest": 6.288
+            },
+            "Extra Large Soundings": {
+              "ink": 10.444,
+              "face": 4.0,
+              "rim": 5.362,
+              "crest": 5.5
+            }
+          }
+        }
+      }
+    }
+  }
+}

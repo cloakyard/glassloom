@@ -83,6 +83,12 @@ impl Render for ButtonGrid {
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
                 if event.keystroke.modifiers == Default::default() {
+                    #[cfg(gpui_accesskit)]
+                    if let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>() {
+                        window.focus(&view.container, cx);
+                        view.set_tone(sample - 1, cx);
+                        return;
+                    }
                     let layout = match event.keystroke.key.as_str() {
                         "d" => Layout::Disabled,
                         "r" => Layout::Removed,

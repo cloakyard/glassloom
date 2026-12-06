@@ -3,9 +3,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 toggle=no
-unset GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL
+unset GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES
 verifier=verify-button.py
-if [ "${1:-}" = --traversal ]; then
+if [ "${1:-}" = --tones ]; then
+    export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_FOCUS=1 GLASS_BUTTON_TONES=1
+    verifier=verify-button-tones.py
+    shift
+elif [ "${1:-}" = --traversal ]; then
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_FOCUS=1 GLASS_BUTTON_TRAVERSAL=1
     verifier=verify-button-traversal.py
     shift
@@ -26,9 +30,9 @@ elif [ "${1:-}" = --sizes ]; then
     verifier=verify-button-sizes.py
     shift
 fi
-if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
+if [ "${1:-}" = --keyboard-navigation ] && [ "$verifier" != verify-button-tones.py ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --tones [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
