@@ -457,9 +457,9 @@ root.when_some(self.sheet.as_ref(), |root, sheet| {
 })
 ```
 
-Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback. If your callback needs a particular destination, focus it there. Otherwise, after the host repaints, a missing or disabled opener yields focus to the first remaining tab stop. With no tab stops, focus clears.
+Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback. If your callback needs a particular destination, focus it there. Otherwise, when the opener disappears or becomes disabled, the sheet checks the next tab stop it recorded at presentation. If that control also disappeared, it tries the first available stop in the repainted window. With no stops, focus clears.
 
-When upgrading an existing checkout, rerun `./scripts/prepare` to add `FocusHandle::is_rendered` to GPUI 0.2.2. The Linux port already provides it. Keep the opener’s focus handle stable and call `.presenting_sheet(self.sheet.as_ref())` on every render, including when the sheet is absent. This lets Space during dismissal reopen the sheet once. The queued action only runs if the window is active and that same opener is still focused and enabled. It never activates the fallback control.
+When upgrading an existing checkout, rerun `./scripts/prepare` on Mac or `./scripts/prepare-linux` for the Linux port. Both pinned GPUI versions need the new `FocusHandle::next_tab_stop` patch. Keep the opener’s focus handle stable and call `.presenting_sheet(self.sheet.as_ref())` on every render, including when the sheet is absent. This lets Space during dismissal reopen the sheet once. The queued action only runs if the window is active and that same opener is still focused and enabled. It never activates the fallback control.
 
 ```sh
 # macOS
@@ -476,6 +476,36 @@ python3 scripts/verify-sheet.py evidence/interaction/sheet/linux/light --linux l
 python3 scripts/verify-sheet.py evidence/interaction/sheet/linux/dark --linux dark
 ./scripts/compare-linux --sheet
 GLASS_APPEARANCE=dark ./scripts/compare-linux --sheet
+```
+
+### Nest a confirmation inside a review sheet
+
+Run the [two-level example](../crates/gpui-liquidglass/examples/sheet/nested.rs) from the repository root.
+
+```sh
+# macOS
+cargo run --locked -p gpui-liquidglass --example nested_sheet
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example nested_sheet
+```
+
+Open Map options, press Tab to reach Review and press Space. Escape dismisses the child and puts focus back on Review. Press Space again, then Return to confirm. The parent stays open. To simulate a disappearing opener, press Forward Delete while the parent is active, then Escape. Focus moves to Layers. Tab wraps to Places.
+
+Store the parent and child as separate `Option<GlassSheet>` fields. Keep background controls disabled for the parent’s entire lifetime. Render only the top sheet so the hidden actions leave the keyboard and accessibility trees.
+
+1. Call `parent.review(title, message, label, on_review, on_cancel)`. The primary action supplies a new child to `on_review(child, window, cx)`. Store it, keep the parent and notify the view. The child inherits the parent’s glass strength and local motion preference.
+2. While the child exists, render `child.confirmation(...)`. Handle the result, clear only the child and notify the view. The parent resumes with its primary action focused.
+3. Clear the parent in `on_cancel(window, cx)` and notify the view. This restores focus to the host. If the app needs a different destination, set focus inside that callback.
+
+To reproduce the [nested sheet comparison](research.md#nested-review-and-confirmation), use the same Mac settings as the single sheet. The Linux commands run X11 and Wayland at both scales.
+
+```sh
+./scripts/compare-sheet --nested
+./scripts/compare-linux --sheet --nested
+GLASS_APPEARANCE=dark ./scripts/compare-linux --sheet --nested
+python3 scripts/verify-sheet-nested.py evidence/interaction/sheet/nested
+python3 scripts/verify-sheet-nested.py evidence/interaction/sheet/nested/linux/light --linux light
+python3 scripts/verify-sheet-nested.py evidence/interaction/sheet/nested/linux/dark --linux dark
 ```
 
 ### Check sheet motion

@@ -74,6 +74,9 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import nestedSheets from "../../../evidence/interaction/sheet/nested/results.json";
+import nestedLight from "../../../evidence/interaction/sheet/nested/light.png?url";
+import nestedDark from "../../../evidence/interaction/sheet/nested/dark.png?url";
 import sheetInterruptions from "../../../evidence/interaction/sheet/interruptions/results.json";
 import interruptedLight from "../../../evidence/interaction/sheet/interruptions/light.mp4?url";
 import interruptedDark from "../../../evidence/interaction/sheet/interruptions/dark.mp4?url";
@@ -346,6 +349,21 @@ const references = [
             </video>
             <figcaption>Press Escape while the sheet opens. It finishes opening, then closes. Press Space as it closes and it opens again. Watch at half speed as Map options disappears. In {label}, focus reached Layers after {swiftui.restore.focus_ms.toFixed(0)} ms in SwiftUI and {gpui.restore.focus_ms.toFixed(0)} ms in GPUI.
               <span class="study-links"><a href="/source/sheet-interruptions.txt">Compare the focus timings</a><a href="/source/sheet-control.rs.txt">Read the keyboard handling</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="nested-sheets" class="air-contents measurement-study">
+        <summary>Follow focus through two sheets <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? nestedLight : nestedDark;
+          const result = nestedSheets[appearance];
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`View the ${label} nested sheets at full size`}>
+              <img src={image} width="1280" height="1000" loading="lazy" alt="SwiftUI on the left and GPUI on the right. The blue focus ring moves from Cancel in the child to Review in the parent. With Map options removed, Layers takes focus." />
+            </a>
+            <figcaption>Escape closes the top sheet and returns focus to Review. If Map options disappears, closing the parent moves focus to {result.fallback}. Tab wraps to {result.after_tab}. GPUI matched SwiftUI at all {result.checkpoints} keyboard and pointer checkpoints in {label}.
+              <span class="study-links"><a href="/source/nested-sheets.txt">Compare the results</a><a href="/source/nested-sheet.rs.txt">Read the Rust example</a><a href="/source/nested-swiftui.txt">See the SwiftUI reference</a></span>
             </figcaption>
           </figure>;
         })}

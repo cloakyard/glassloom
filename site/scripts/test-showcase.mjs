@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#nested-sheets", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -115,6 +115,18 @@ async function checkCaptures(page) {
       assert((await sheet.innerText()).includes(sheetData.panel_mae[key].toFixed(2)));
     }
     assert((await (await page.request.get(sheetExample)).text()).includes("GlassSheet::present"));
+    const nested = page.locator(`#nested-sheets .capture-${appearance}`);
+    const [nestedURL, rustURL, swiftURL] = await nested.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const sequence = (await (await page.request.get(nestedURL)).json())[appearance];
+    assert.equal(sequence.checkpoints, 17);
+    assert.equal(sequence.focus.back, sequence.focus.review);
+    assert.equal(sequence.focus.apply, sequence.focus.review);
+    assert.equal(sequence.counts.applied, 1);
+    assert.equal(sequence.counts.layers, 1);
+    assert.equal(sequence.counts.places, 1);
+    assert((await nested.innerText()).includes(sequence.fallback));
+    assert((await (await page.request.get(rustURL)).text()).includes("parent.review("));
+    assert((await (await page.request.get(swiftURL)).text()).includes(".sheet(isPresented: $model.reviewing)"));
     await checkInterruptions(page, interruptions, appearance);
     const transition = sheetMotion.locator(`.capture-${appearance}`);
     const movie = transition.locator("video");
@@ -343,7 +355,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible img").waitFor();
