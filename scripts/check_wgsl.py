@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 import wgpu
 from ordered_scene import check_ordered_scene
+from toolbar_metrics import LAYOUTS, face_mask, lane, specimen
 from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
@@ -128,6 +129,41 @@ for gap in (8, 32):
         assert np.all(covered[192, joins] == (gap == 8))
         assert np.all(abs(covered[:, centers].sum(axis=0) - [54, 90, 66]) <= 2)
 print("WGSL mixed circles: both axes, diameters and both joins passed at 1.5×")
+
+
+# A correct midpoint can hide a sharp cusp. Sample both flanks against the actual
+# SwiftUI regular-glass trios, independently of the live Metal implementation.
+def check_contours():
+    errors = []
+    theme = "dark" if dark else "light"
+    panel = Image.new("RGBA", (640, 640), (31, 89, 107, 255))
+    for mode in ("mixed", "vertical"):
+        directory = root / "evidence/interaction/layouts" / mode / theme / "swiftui"
+        vertical = mode == "vertical"
+        for gap in (0, 8, 16):
+            name = f"approach-{gap}" if gap else "touching"
+            native = specimen(directory / (name + ".png"))
+            if vertical:
+                native = native.swapaxes(0, 1)
+            for row, sizes in enumerate(LAYOUTS[:2]):
+                actual = render(panel, 320, .5, scale=2, group=(3, gap, 32),
+                                vertical=vertical, diameters=sizes if row else None)
+                if vertical:
+                    actual = actual.swapaxes(0, 1)
+                centers, offsets = lane(sizes, gap, 2)
+                masks = [face_mask(frame, frame[cy, 20], 320, cy, 320+centers[0], max(sizes), 2, 148)
+                         for frame, cy in [(native, 80+160*row), (actual, 320)]]
+                for offset in offsets:
+                    mid = masks[0].shape[1]//2 + offset
+                    a, b = [m[:, mid-24:mid+24].sum(axis=0)/2 for m in masks]
+                    errors.extend(abs(a-b))
+    error = float(np.mean(errors))
+    assert error < .6, error
+    print(f"WGSL vs SwiftUI: {len(errors)} cross-sections, mean width error {error:.3f} pt")
+
+
+if not increased_contrast:
+    check_contours()
 
 
 def transect(pixels, row, scale):

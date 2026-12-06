@@ -1,0 +1,52 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1293,10 +1293,12 @@
+     float3 other = glass_member(relative - float2(pitch, 0), otherHalf, otherRadius);
+     // Keep lens depth continuous across the join, with lighting in screen coordinates.
+     radius = mix(radius, otherRadius, smoothstep(-q.glass_scale, q.glass_scale, member.z - other.z));
+-    float spacing = q.glass_spacing;
+-    float h = saturate(1.0 - abs(member.z - other.z) / max(spacing, 1e-5));
++    // Scale the smooth minimum's support as well as its depth. This cancels the
++    // slope discontinuity where the two distances tie, even on oblique edges.
+     float facing = saturate(0.5 - 0.5 * dot(member.xy, other.xy));
+-    distance = min(member.z, other.z) - 0.25 * spacing * h * h * facing;
++    float span = q.glass_spacing * facing;
++    float h = saturate(1.0 - abs(member.z - other.z) / max(span, 1e-5));
++    distance = min(member.z, other.z) - 0.25 * span * h * h;
+     float2 gradient = float2(dfdx(distance), dfdy(distance));
+     normal = dot(gradient, gradient) > 1e-6 ? normalize(gradient) : float2(0, 1);
+     // Restore a pixel-wide antialiased contour near the saddle between members.
+@@ -1355,6 +1357,7 @@
+   float strength = mix(1.0, 0.58 - 0.06 * normal.y, regularMix);
+   constexpr float3 luma(0.2126, 0.7152, 0.0722);
+   float3 clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
++  bool group = q.glass_members > 1 && !q.glass_increased_contrast;
+   if (regularMix > 0.0) {
+     float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(0.5)).rgb;
+     float3 regular, frosted;
+@@ -1372,11 +1375,24 @@
+         frosted = saturate(0.177 * detail + 0.514 * color
+                                   - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
+     }
++    // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
++    if (group) {
++      float interior = saturate(-distance / (12.0 * q.glass_scale));
++      float3 chroma = regular - dot(regular, luma);
++      float3 correction = q.glass_dark ? 0.03 * chroma + (-1.25 + 3.0 * interior) / 255.0
++                                       : 0.12 * chroma + (-7.0 + 3.0 * interior) / 255.0;
++      float3 contrast = detail - color;
++      float flat = 1.0 - smoothstep(0.0025, 0.04, dot(contrast, contrast));
++      float3 textureResponse = q.glass_dark ? 0.12 * contrast - 0.075 * abs(contrast)
++                                            : 0.09 * abs(contrast) - 0.055 * contrast;
++      regular = saturate(regular + flat * correction + textureResponse);
++    }
+     color = mix(mix(clear, regular, regularMix), frosted, frostedMix);
+   } else {
+     color = clear;
+   }
+-  color *= 1.0 - 0.06 * (1.0 - facing) * line;
++  float groupWeight = group ? regularMix * (1.0 - frostedMix) : 0.0;
++  color *= 1.0 - mix(0.06, 0.02, groupWeight) * (1.0 - facing) * line;
+   color = mix(color, float3(1.0), strength * facing * max(line, glow));
+   if (q.glass_increased_contrast != 0) {
+     float2 regularFit = q.glass_dark ? float2(0.33419, -2.472/255.0) : float2(0.38221, 152.344/255.0);

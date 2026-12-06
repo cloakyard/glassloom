@@ -75,10 +75,12 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         let other = glass_member(relative - vec2f(pitch, 0), other_half, other_radius);
         // Keep lens depth continuous across the join, with lighting in screen coordinates.
         radius = mix(radius, other_radius, smoothstep(-material.scale, material.scale, member.z - other.z));
-        let spacing = material.spacing;
-        let h = saturate(1.0 - abs(member.z - other.z) / max(spacing, 1e-5));
+        // Scale the smooth minimum's support as well as its depth. This cancels the
+        // slope discontinuity where the two distances tie, even on oblique edges.
         let facing = saturate(0.5 - 0.5 * dot(member.xy, other.xy));
-        distance = min(member.z, other.z) - 0.25 * spacing * h * h * facing;
+        let span = material.spacing * facing;
+        let h = saturate(1.0 - abs(member.z - other.z) / max(span, 1e-5));
+        distance = min(member.z, other.z) - 0.25 * span * h * h;
         let gradient = vec2f(dpdx(distance), dpdy(distance));
         normal = select(vec2f(0, 1), normalize(gradient), dot(gradient, gradient) > 1e-6);
         // Restore a pixel-wide antialiased contour near the saddle between members.
@@ -133,6 +135,7 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     var strength = mix(1., 0.58 - 0.06 * normal.y, regular_mix);
     let luma = vec3f(0.2126, 0.7152, 0.0722);
     let clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
+    let group = material.members > 1.0 && material.increased_contrast < 0.5;
     if regular_mix > 0. {
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, 0.5).rgb;
         var regular: vec3f;
@@ -151,11 +154,24 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             frosted = saturate(0.177 * detail + 0.514 * color
                                   - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
         }
+        // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
+        if group {
+            let interior = saturate(-distance / (12.0 * material.scale));
+            let chroma = regular - dot(regular, luma);
+            let correction = select(0.12 * chroma + (-7.0 + 3.0 * interior) / 255.0,
+                                    0.03 * chroma + (-1.25 + 3.0 * interior) / 255.0, material.dark > 0.5);
+            let contrast = detail - color;
+            let flat = 1.0 - smoothstep(0.0025, 0.04, dot(contrast, contrast));
+            let texture_response = select(0.09 * abs(contrast) - 0.055 * contrast,
+                                          0.12 * contrast - 0.075 * abs(contrast), material.dark > 0.5);
+            regular = saturate(regular + flat * correction + texture_response);
+        }
         color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);
     } else {
         color = clear;
     }
-    color *= 1 - 0.06 * (1 - facing) * line;
+    let group_weight = select(0.0, regular_mix * (1.0 - frosted_mix), group);
+    color *= 1 - mix(0.06, 0.02, group_weight) * (1 - facing) * line;
     color = mix(color, vec3f(1), strength * facing * max(line, glow));
     var coverage = saturate(0.5 - distance);
     if material.increased_contrast > 0.5 {

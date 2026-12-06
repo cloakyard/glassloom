@@ -8,36 +8,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from toolbar_metrics import bridge, face_mask
+from toolbar_metrics import LAYOUTS, bridge, face_mask, lane, read_rgb, specimen
 
 CASES = Path(__file__).resolve().parents[1] / "reference/groups/cases.csv"
 DIAMETERS = (44, 44, 44, 60)
-LAYOUTS = ((44, 44, 44), (36, 60, 44), (60, 36, 52), (52, 40, 64))
 SPACINGS = (0, 16, 32, 32)
 ACTIONS = [[1, 0], [1, 0], [1, 1]]
-
-
-def read_rgb(path):
-    with Image.open(path) as im:
-        return np.asarray(im.convert("RGB"), dtype=float)
-
-
-def specimen(path):
-    # The three-button fixture leaves window chrome in the side margins.
-    pixels = read_rgb(path)
-    center = pixels.shape[1] // 2
-    return pixels[:640, center-320:center+320]
-
-
-def lane(sizes, gap, scale):
-    """Centers and edge-gap midpoints relative to the host center, in device pixels."""
-    edge = -(sum(sizes) + gap * (len(sizes)-1)) / 2
-    centers, joins = [], []
-    for d in sizes:
-        centers.append(round((edge + d/2)*scale))
-        joins.append(round((edge + d + gap/2)*scale))
-        edge += d + gap
-    return centers, joins[:-1]
 
 
 def stripe_response(directory, layouts, vertical):

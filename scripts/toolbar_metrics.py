@@ -1,5 +1,31 @@
-"""Matched silhouette and bridge measurements for fixed and moving toolbar pairs."""
+"""Matched silhouette and bridge measurements for fixed and moving toolbar groups."""
 import numpy as np
+from PIL import Image
+
+LAYOUTS = ((44, 44, 44), (36, 60, 44), (60, 36, 52), (52, 40, 64))
+
+
+def read_rgb(path):
+    with Image.open(path) as im:
+        return np.asarray(im.convert("RGB"), dtype=float)
+
+
+def specimen(path):
+    # The three-button fixture leaves window chrome in the side margins.
+    pixels = read_rgb(path)
+    center = pixels.shape[1] // 2
+    return pixels[:640, center-320:center+320]
+
+
+def lane(sizes, gap, scale):
+    """Centers and edge-gap midpoints relative to the host center, in device pixels."""
+    edge = -(sum(sizes) + gap * (len(sizes)-1)) / 2
+    centers, joins = [], []
+    for d in sizes:
+        centers.append(round((edge + d/2)*scale))
+        joins.append(round((edge + d + gap/2)*scale))
+        edge += d + gap
+    return centers, joins[:-1]
 
 
 def face_mask(pixels, bare, cx, cy, left, diameter, scale, width_pt=90):
