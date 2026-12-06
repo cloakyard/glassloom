@@ -16,12 +16,13 @@ struct Specimen {
     bare: bool,
     motion: GlassPairMotion,
     stripes: u8,
-    actions: [u32; 2],
+    actions: Vec<u32>,
+    app_reduced_motion: bool,
 }
 impl Render for Specimen {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let gap = self.motion.gap(window, cx).into();
-        let mut column = div().size_full().flex().flex_col();
+        let mut column = div().size_full().flex().flex_col().items_center();
         for (row, spacing) in [0., 16., 32., 32.].into_iter().enumerate() {
             let diameter = if row == 3 { 60. } else { 44. };
             let view = cx.weak_entity();
@@ -61,10 +62,11 @@ impl Render for Specimen {
                         )
                     })
                     .when(!self.bare, |el| {
-                        el.child(pair::toolbar_pair(
+                        el.child(pair::toolbar_row(
                             diameter,
                             gap,
                             spacing,
+                            self.actions.len() == 3,
                             move |i, _, cx| {
                                 let _ = view.update(cx, |view, _| view.actions[i] += 1);
                             },
@@ -95,14 +97,19 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
     let (handle, cx) = unsafe { &mut *context.cast::<Replay>() };
     let _ = handle.update(cx, |view, _, cx| {
         view.motion.set_target(px(gap as f32));
+        if view.app_reduced_motion {
+            view.motion.finish();
+        }
         cx.notify();
     });
 }
 
-pub fn run(directory: PathBuf, dark: bool, animated: bool) {
+pub fn run(directory: PathBuf, dark: bool, animated: bool, trio: bool) {
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(320.), px(320.)), cx);
+        // Reserve a side margin so macOS titlebar buttons stay outside the measured image.
+        let margin = if trio { 64. } else { 0. };
+        let bounds = Bounds::centered(None, size(px(320. + 2. * margin), px(320.)), cx);
         let handle = cx
             .open_window(
                 WindowOptions {
@@ -116,7 +123,9 @@ pub fn run(directory: PathBuf, dark: bool, animated: bool) {
                         bare: !animated,
                         motion: GlassPairMotion::new(px(32.)),
                         stripes: 0,
-                        actions: [0; 2],
+                        app_reduced_motion: std::env::var("GPUI_GLASS_APP_REDUCED").as_deref()
+                            == Ok("1"),
+                        actions: vec![0; if trio { 3 } else { 2 }],
                     })
                 },
             )
@@ -166,20 +175,36 @@ pub fn run(directory: PathBuf, dark: bool, animated: bool) {
                     .unwrap();
                 assert!(captured.await.unwrap(), "capture {name}");
             }
-            let mut rows = String::from("decrease,increase\n");
-            for x in [134., 160., 186.] {
+            let (mut rows, clicks): (String, &[f32]) = if trio {
+                (
+                    "decrease,reset,increase\n".into(),
+                    &[108., 134., 160., 186., 212.],
+                )
+            } else {
+                ("decrease,increase\n".into(), &[134., 160., 186.])
+            };
+            for &x in clicks {
                 for phase in [0, 2] {
                     handle
                         .update(cx, |_, w, _| {
-                            crate::mac::strength_pointer(w, phase, point(px(x), px(200.)))
+                            crate::mac::strength_pointer(w, phase, point(px(x + margin), px(200.)))
                         })
                         .unwrap();
                     cx.background_executor()
                         .timer(Duration::from_millis(80))
                         .await;
                 }
-                let [left, right] = handle.read_with(cx, |v, _| v.actions).unwrap();
-                rows.push_str(&format!("{left},{right}\n"));
+                let counts = handle
+                    .read_with(cx, |v, _| {
+                        v.actions
+                            .iter()
+                            .map(u32::to_string)
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    })
+                    .unwrap();
+                rows.push_str(&counts);
+                rows.push('\n');
             }
             std::fs::write(directory.join("actions.csv"), rows).unwrap();
             cx.update(|cx| cx.quit()).unwrap();

@@ -42,7 +42,9 @@ pub struct GlassSurface {
     radius: Pixels,
     opaque: bool,
     refracts: bool,
-    pair: Option<(Pixels, Pixels)>,
+    members: u8,
+    gap: Pixels,
+    spacing: Pixels,
 }
 
 impl GlassSurface {
@@ -63,7 +65,9 @@ impl GlassSurface {
             radius,
             opaque: false,
             refracts: true,
-            pair: None,
+            members: 1,
+            gap: Pixels::ZERO,
+            spacing: Pixels::ZERO,
         }
     }
 
@@ -76,7 +80,13 @@ impl GlassSurface {
     /// Fill a horizontal pair of equal members inside the host bounds, sampling the backdrop once.
     /// `gap` is the edge-to-edge layout distance (negative values overlap). `spacing` is the
     /// blending range. The host positions its two controls independently over this background.
-    pub fn horizontal_pair(mut self, gap: Pixels, spacing: Pixels) -> Self {
+    pub fn horizontal_pair(self, gap: Pixels, spacing: Pixels) -> Self {
+        self.horizontal_group(2, gap, spacing)
+    }
+
+    /// Share one backdrop across a row of equal members with a uniform edge gap.
+    /// Zero members paint nothing. One member fills the entire host.
+    pub fn horizontal_group(mut self, members: u8, gap: Pixels, spacing: Pixels) -> Self {
         let finite = |value: Pixels| {
             if f32::from(value).is_finite() {
                 value
@@ -84,7 +94,9 @@ impl GlassSurface {
                 Pixels::ZERO
             }
         };
-        self.pair = Some((finite(gap), finite(spacing).max(Pixels::ZERO)));
+        self.members = members;
+        self.gap = finite(gap);
+        self.spacing = finite(spacing).max(Pixels::ZERO);
         self
     }
 
@@ -109,13 +121,13 @@ impl GlassSurface {
         if width <= Pixels::ZERO || bounds.size.height <= Pixels::ZERO {
             return;
         }
-        let (member_width, offset, spacing) = match self.pair {
-            Some((gap, spacing)) => {
-                let gap = gap.clamp(-width, width);
-                ((width - gap) * 0.5, (width + gap) * 0.25, spacing)
-            }
-            None => (width, Pixels::ZERO, Pixels::ZERO),
+        let count = f32::from(self.members);
+        let member_width = match self.members {
+            0 => return,
+            1 => width,
+            _ => (width - self.gap.max(-width) * (count - 1.)) / count,
         };
+        let offset = (width - member_width) * 0.5;
         let short_side = member_width.min(bounds.size.height);
         if short_side <= Pixels::ZERO {
             return;
@@ -134,7 +146,7 @@ impl GlassSurface {
         };
         let bend = if self.refracts && active { 45. } else { 0. };
         if self.opaque
-            || !window.try_paint_glass_pair(
+            || !window.try_paint_glass_group(
                 bounds,
                 radius,
                 px(frost),
@@ -142,7 +154,8 @@ impl GlassSurface {
                 self.strength,
                 brightness,
                 offset,
-                spacing,
+                self.spacing,
+                self.members,
             )
         {
             let dark = matches!(
@@ -157,8 +170,9 @@ impl GlassSurface {
             let mut member = bounds;
             member.size.width = member_width;
             window.paint_quad(fill(member, color).corner_radii(radius));
-            if offset > Pixels::ZERO {
-                member.origin.x += offset * 2.;
+            let pitch = (offset * 2.) / (count - 1.).max(1.);
+            for i in 1..self.members {
+                member.origin.x = bounds.origin.x + pitch * f32::from(i);
                 window.paint_quad(fill(member, color).corner_radii(radius));
             }
         }

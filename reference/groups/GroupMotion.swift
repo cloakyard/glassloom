@@ -3,6 +3,8 @@ import CoreMedia
 import CoreVideo
 import ScreenCaptureKit
 
+let appReducedMotion = ProcessInfo.processInfo.environment["GPUI_GLASS_APP_REDUCED"] == "1"
+
 // Copy only the 44 pt pair with 32 pt container spacing. Encode after the run so
 // image compression and disk I/O never block delivery of the next frame.
 @available(macOS 26, *)
@@ -38,6 +40,7 @@ private final class ToolbarFrames: NSObject, SCStreamOutput {
 
 @available(macOS 26, *)
 @MainActor func startGroupMotion(window: NSWindow, directory: URL,
+                                 preference: (() -> Bool?)? = nil,
                                  completion: @escaping () -> Void = {}, change: @escaping (Int32) -> Void) {
     Task { @MainActor in
         do {
@@ -66,7 +69,8 @@ private final class ToolbarFrames: NSObject, SCStreamOutput {
             try await stream.stopCapture()
             try frames.queue.sync { try frames.save(directory) }
             let ws = NSWorkspace.shared
-            let receipt: [String: Any] = [
+            var receipt: [String: Any] = [
+                "appReducedMotion": appReducedMotion,
                 "events": events, "frames_ms": frames.times.map { ($0 - start) * 1000 },
                 "os": ProcessInfo.processInfo.operatingSystemVersionString,
                 "scale": scale, "key": window.isKeyWindow,
@@ -75,6 +79,12 @@ private final class ToolbarFrames: NSObject, SCStreamOutput {
                 "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
                 "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast
             ]
+            if let preference {
+                guard let value = preference(), value == ws.accessibilityDisplayShouldReduceMotion else {
+                    throw ReplayError(message: "SwiftUI and AppKit motion preferences disagree")
+                }
+                receipt["swiftUIReduceMotion"] = value
+            }
             try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys])
                 .write(to: directory.appendingPathComponent("timeline.json"))
             completion()

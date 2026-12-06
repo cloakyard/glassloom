@@ -8,6 +8,7 @@ pub struct GlassPairMotion {
     target: f32,
     from: f32,
     presented: f32,
+    reversing: bool,
     start: Instant,
 }
 
@@ -19,6 +20,7 @@ impl GlassPairMotion {
             target: gap,
             from: gap,
             presented: gap,
+            reversing: false,
             start: Instant::now(),
         }
     }
@@ -37,6 +39,7 @@ impl GlassPairMotion {
         if !gap.is_finite() || gap == self.target {
             return;
         }
+        self.reversing = (self.target - self.presented) * (gap - self.presented) < 0.;
         self.from = self.presented;
         self.target = gap;
         self.start = now;
@@ -65,7 +68,10 @@ impl GlassPairMotion {
         // Closed-form critically damped spring matching the 350 ms SwiftUI smooth fixture.
         const OMEGA: f32 = std::f32::consts::TAU / 0.35;
         let t = now.saturating_duration_since(self.start).as_secs_f32() * OMEGA;
-        let remaining = (self.from - self.target) * (1. + t) * (-t).exp();
+        // A small initial velocity toward the new target closes the measured reversal
+        // delay without shifting the starting position or speeding up the whole spring.
+        let slope = if self.reversing { 0.84 } else { 1. };
+        let remaining = (self.from - self.target) * (1. + slope * t) * (-t).exp();
         if reduce_motion || remaining.abs() < 0.02 {
             self.finish();
         } else {

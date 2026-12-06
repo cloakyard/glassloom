@@ -1,0 +1,45 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6011,6 +6011,24 @@
+         center_offset: Pixels,
+         spacing: Pixels,
+     ) -> bool {
++        self.try_paint_glass_group(
++            bounds, radius, frost, bend, strength, brightness, center_offset, spacing, 2,
++        )
++    }
++
++    /// The offset runs from the group midpoint to the first or last member center.
++    pub fn try_paint_glass_group(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
++        center_offset: Pixels,
++        spacing: Pixels,
++        members: u8,
++    ) -> bool {
+         if !cfg!(target_os = "linux") {
+             return false;
+         }
+@@ -6034,6 +6052,7 @@
+                     brightness,
+                     center_offset: f32::from(center_offset) * scale,
+                     spacing: f32::from(spacing) * scale,
++                    members,
+                     inactive: !self.is_window_active(),
+                     dark: matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark),
+                     opacity: self.element_opacity(),
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1234,6 +1234,7 @@
+     pub brightness: f32,
+     pub center_offset: f32,
+     pub spacing: f32,
++    pub members: u8,
+     pub dark: bool,
+     pub inactive: bool,
+     pub opacity: f32,

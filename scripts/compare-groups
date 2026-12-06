@@ -5,13 +5,20 @@ cd "$(dirname "$0")/.."
 cases=reference/groups/cases.csv
 flag=--capture-groups
 verify=scripts/verify-groups.py
-if [ "${1:-}" = --motion ]; then
+extra=
+if [ "${1:-}" = --three ]; then
+    shift
+    extra=--three
+    flag=--capture-trio
+elif [ "${1:-}" = --motion ] || [ "${1:-}" = --reduced ] || [ "${1:-}" = --system-reduced ]; then
+    if [ "$1" = --reduced ]; then export GPUI_GLASS_APP_REDUCED=1; fi
+    if [ "$1" != --motion ]; then extra="$1"; fi
     shift
     cases=--motion
     flag=--capture-group-motion
     verify=scripts/verify-group-motion.py
 fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--motion] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--motion | --three | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe
@@ -23,8 +30,8 @@ xcrun swiftc reference/interaction/ControlRecording.swift reference/groups/Group
     -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 for theme in light dark; do
     mkdir -p "$run/$theme/swiftui"
-    "$run/native" "$run/$theme/swiftui" "$theme" "$cases"
+    "$run/native" "$run/$theme/swiftui" "$theme" "$cases" $extra
     "$probe" "$flag" "$run/$theme/gpui" "$theme"
 done
-"${PYTHON:-python3}" "$verify" "$run"
+"${PYTHON:-python3}" "$verify" "$run" $extra
 echo "SwiftUI and GPUI toolbar pairs: $run"

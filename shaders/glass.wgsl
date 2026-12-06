@@ -13,6 +13,7 @@ struct Material {
     brightness: f32,
     center_offset: f32,
     spacing: f32,
+    members: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -38,11 +39,18 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     let local = position.xy - material.center;
     let offset = vec2f(material.center_offset, 0);
     let member_half = material.half_size - offset;
-    let member = glass_member(local + offset, member_half, material.radius);
+    // Evaluate the adjacent pair, independent of the total number of tools.
+    var relative = local + offset;
+    let pitch = 2.0 * offset.x / max(material.members - 1.0, 1.0);
+    if material.members > 2.0 && pitch > 0.0 {
+        let index = clamp(floor(relative.x / pitch), 0.0, material.members - 2.0);
+        relative.x -= index * pitch;
+    }
+    let member = glass_member(relative, member_half, material.radius);
     var distance = member.z;
     var normal = member.xy;
     if material.center_offset > 0.0 {
-        let other = glass_member(local - offset, member_half, material.radius);
+        let other = glass_member(relative - vec2f(pitch, 0), member_half, material.radius);
         let spacing = material.spacing;
         let h = saturate(1.0 - abs(member.z - other.z) / max(spacing, 1e-5));
         let facing = saturate(0.5 - 0.5 * dot(member.xy, other.xy));

@@ -35,12 +35,19 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None, scale=None, inactive=False, brightness=0.):
+def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None):
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
-    parameters = struct.pack("16f", w/2, cy, 124*scale, 38*scale, 38*scale, scale,
-                             0. if inactive else 45*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast), brightness, 0., 0., 0.)
+    half_width, radius, offset, spacing, members = 124, 38, 0, 0, 1
+    if group:
+        members, gap, spacing = group
+        radius = 22
+        offset = (members - 1) * (2*radius + gap) / 2
+        half_width = radius + offset
+    parameters = struct.pack("16f", w/2, cy, half_width*scale, radius*scale, radius*scale, scale,
+                             0. if inactive else 45*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast),
+                             brightness, offset*scale, spacing*scale, members)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},
@@ -57,7 +64,7 @@ def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", cl
     render_pass.end()
 
 
-def render(source, cy, strength, *, scale=None, inactive=False, brightness=0.):
+def render(source, cy, strength, *, scale=None, inactive=False, brightness=0., group=None):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -75,7 +82,7 @@ def render(source, cy, strength, *, scale=None, inactive=False, brightness=0.):
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
-    encode_glass(commands, texture, output, cy, strength, scale=scale, inactive=inactive, brightness=brightness)
+    encode_glass(commands, texture, output, cy, strength, scale=scale, inactive=inactive, brightness=brightness, group=group)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
@@ -90,6 +97,18 @@ for step in [-20, 20]:
     assert np.array_equal(pressed[:30], rest[:30])
 print("WGSL button face: ±20 RGB levels inside the lens, exterior unchanged")
 
+
+
+# Check all three joins in an even row at fractional scale, including the outer bounds.
+for gap in (8, 32):
+    stripe = Image.new("RGBA", (576, 144), (56, 143, 163, 255))
+    row = render(stripe, 72, .5, scale=1.5, group=(4, gap, 32))
+    pitch = int(1.5 * (44 + gap))
+    covered = np.max(abs(row[72] - row[72, 0]), axis=1) > 2
+    assert np.all(covered[288 + np.array([-3, -1, 1, 3]) * pitch // 2])
+    assert np.all(covered[288 + np.array([-1, 0, 1]) * pitch] == (gap == 8))
+    assert not covered[:64].any() and not covered[-64:].any()
+print("WGSL four-member row: three joins, separation and outer bounds passed at 1.5×")
 
 
 def transect(pixels, row, scale):

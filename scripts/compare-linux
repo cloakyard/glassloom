@@ -4,7 +4,13 @@ set -eu
 cd "$(dirname "$0")/.."
 example=linux_glass
 toolbar=0
-if [ "${1:-}" = --toolbar ]; then example=toolbar; toolbar=1; shift; fi
+extra=
+if [ "${1:-}" = --toolbar ]; then
+    example=toolbar
+    toolbar=1
+    shift
+    if [ "${1:-}" = --three ]; then extra=--three; shift; fi
+fi
 ./scripts/prepare-linux
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/gpui-linux-glass.XXXXXX")}
 mkdir -p "$out"
@@ -27,7 +33,7 @@ for backend in x11 wayland; do
         dir="$out/$backend-$scale"
         mkdir -p "$dir"
         docker run --rm -v "$PWD:/study:ro" -v "$dir:/out" -v gpui-glass-linux-target:/build:ro \
-            -e GLASS_TOOLBAR="$toolbar" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
+            -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
                 status=0
                 runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "/build/debug/examples/$2" || status=$?
                 find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
@@ -38,7 +44,7 @@ for backend in x11 wayland; do
 done
 if [ "$toolbar" = 1 ]; then
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
-        python3 /study/scripts/verify-groups.py /out --linux "$appearance"
+        python3 /study/scripts/verify-groups.py /out --linux "$appearance" $extra
     echo "Linux toolbar comparisons: $out"
     exit 0
 fi

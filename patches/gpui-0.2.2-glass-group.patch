@@ -1,0 +1,111 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2872,6 +2872,8 @@
+             glass_center_offset: 0.,
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+             glass_spacing: 0.,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_members: 1,
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+             content_mask: content_mask.scale(scale_factor),
+@@ -2946,6 +2948,33 @@
+         center_offset: Pixels,
+         spacing: Pixels,
+     ) -> bool {
++        self.try_paint_glass_group(
++            bounds,
++            radius,
++            frost,
++            bend,
++            strength,
++            brightness,
++            center_offset,
++            spacing,
++            2,
++        )
++    }
++
++    /// The offset runs from the group midpoint to the first or last member center.
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub fn try_paint_glass_group(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
++        center_offset: Pixels,
++        spacing: Pixels,
++        members: u8,
++    ) -> bool {
+         self.invalidator.debug_assert_paint();
+         let scale = self.scale_factor();
+         self.next_frame.scene.insert_primitive(Quad {
+@@ -2960,6 +2989,7 @@
+             glass_brightness: brightness,
+             glass_center_offset: f32::from(center_offset) * scale,
+             glass_spacing: f32::from(spacing) * scale,
++            glass_members: u32::from(members),
+             glass_inactive: u32::from(!self.is_window_active()),
+             glass_increased_contrast: u32::from(self.increased_contrast),
+             glass_dark: u32::from(matches!(
+@@ -3010,6 +3040,23 @@
+         _brightness: f32,
+         _center_offset: Pixels,
+         _spacing: Pixels,
++    ) -> bool {
++        false
++    }
++
++    /// Fallback backends let the host paint solid members.
++    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    pub fn try_paint_glass_group(
++        &mut self,
++        _bounds: Bounds<Pixels>,
++        _radius: Pixels,
++        _frost: Pixels,
++        _bend: Pixels,
++        _strength: f32,
++        _brightness: f32,
++        _center_offset: Pixels,
++        _spacing: Pixels,
++        _members: u8,
+     ) -> bool {
+         false
+     }
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -472,6 +472,8 @@
+     pub glass_center_offset: f32,
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+     pub glass_spacing: f32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_members: u32,
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+     pub bounds: Bounds<ScaledPixels>,
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1257,11 +1257,18 @@
+   float2 local = input.position.xy - float2(q.bounds.origin.x, q.bounds.origin.y) - halfSize;
+   float radius = min(q.corner_radii.top_left, min(halfSize.x, halfSize.y));
+   float2 memberHalf = halfSize - float2(q.glass_center_offset, 0);
+-  float3 member = glass_member(local + float2(q.glass_center_offset, 0), memberHalf, radius);
++  // Only the two adjacent members can contribute at a given x in a uniform row.
++  float2 relative = local + float2(q.glass_center_offset, 0);
++  float pitch = 2.0 * q.glass_center_offset / max(float(q.glass_members) - 1.0, 1.0);
++  if (q.glass_members > 2 && pitch > 0.0) {
++    float index = clamp(floor(relative.x / pitch), 0.0, float(q.glass_members) - 2.0);
++    relative.x -= index * pitch;
++  }
++  float3 member = glass_member(relative, memberHalf, radius);
+   float distance = member.z;
+   float2 normal = member.xy;
+   if (q.glass_center_offset > 0.0) {
+-    float3 other = glass_member(local - float2(q.glass_center_offset, 0), memberHalf, radius);
++    float3 other = glass_member(relative - float2(pitch, 0), memberHalf, radius);
+     float spacing = q.glass_spacing;
+     float h = saturate(1.0 - abs(member.z - other.z) / max(spacing, 1e-5));
+     float facing = saturate(0.5 - 0.5 * dot(member.xy, other.xy));

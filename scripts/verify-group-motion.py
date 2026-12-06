@@ -44,11 +44,15 @@ def geometry(frame):
 
 
 class Recording:
-    def __init__(self, directory, theme):
+    def __init__(self, directory, theme, reduced=None):
         info = json.loads((directory / "timeline.json").read_text())
         self.os = info["os"]
         assert info["key"] and info["scale"] == 2 and info["dark"] == (theme == "dark")
-        assert not any(info[k] for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
+        assert not info["increaseContrast"] and not info["reduceTransparency"]
+        assert info["reduceMotion"] == (reduced == "system")
+        assert info.get("appReducedMotion", False) == (reduced == "app")
+        if directory.name == "swiftui" and reduced:
+            assert info["swiftUIReduceMotion"] == info["reduceMotion"]
         assert [e["gap"] for e in info["events"]] == [4, 32, 4, 32]
         self.events = np.array([e["ms"] for e in info["events"]])
         self.times = np.array(info["frames_ms"])
@@ -60,6 +64,19 @@ class Recording:
     def indices(self, phase, offsets):
         # Hold each actual frame up to the next presentation, including idle intervals.
         return np.searchsorted(self.times, self.events[phase] + offsets, side="right") - 1
+
+    def measure_reduced(self):
+        gap, neck = self.values.T
+        assert np.allclose(gap[0], 32, atol=.5)
+        # Inspect every complete frame, including the brief second merge.
+        assert np.all(np.minimum(abs(gap-4), abs(gap-32)) <= .5), "Unexpected travel"
+        assert np.all(neck[gap < 16] >= 26) and np.all(neck[gap > 16] < 4)
+        transitions = np.flatnonzero(np.diff(gap > 16)) + 1
+        assert len(transitions) == 4 and np.allclose(gap[transitions], [4, 32, 4, 32], atol=.5)
+        delays = self.times[transitions] - self.events
+        assert np.all((delays >= 0) & (delays < 140)), delays
+        return dict(frame_count=len(gap), presented_gaps_pt=gap[transitions].tolist(),
+                    presentation_delay_ms=delays.round(1).tolist(), intermediate_frames=0)
 
     def measure(self):
         gap, neck = self.values.T
@@ -79,10 +96,12 @@ class Recording:
             else:
                 peak = neck[moving].max()
                 assert 5 < peak < 27 and neck[samples[-1]] < 4, peak
-                assert neck[self.indices(3, 0)] >= 4, "Reversal arrived before the bridge formed"
+                # A command can precede presentation of the in-flight join. Look for the
+                # downward crossing after the peak, never the empty gap before the join.
+                peak_at = self.times[moving & (neck == peak)][0]
                 report["reverse_peak_bridge_pt"] = float(peak)
                 report["reverse_min_gap_pt"] = round(float(gap[moving].min()), 2)
-                after = moving & (self.times >= self.events[3]) & (neck < 4)
+                after = moving & (self.times >= self.events[3]) & (self.times > peak_at) & (neck < 4)
                 report["reverse_break_ms"] = round(float(self.times[after][0] - self.events[3]), 1)
         return report
 
@@ -131,11 +150,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true", help="also export MP4s with FFmpeg")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--reduced", dest="reduced", action="store_const", const="app")
+    modes.add_argument("--system-reduced", dest="reduced", action="store_const", const="system")
     args = parser.parse_args()
     report = {}
     for theme in ("light", "dark"):
-        native, gpui = [Recording(args.root/theme/source, theme) for source in ("swiftui", "gpui")]
-        report[theme] = compare(native, gpui)
+        native, gpui = [Recording(args.root/theme/source, theme, args.reduced) for source in ("swiftui", "gpui")]
+        if args.reduced:
+            assert native.os == gpui.os
+            report[theme] = dict(reduced_by=args.reduced, swiftui=native.measure_reduced(),
+                                 gpui=gpui.measure_reduced())
+        else:
+            report[theme] = compare(native, gpui)
         print(theme, report[theme])
         if args.video:
             movie(args.root / theme, native, gpui)

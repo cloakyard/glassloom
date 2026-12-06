@@ -2,14 +2,22 @@ import AppKit
 import SwiftUI
 
 private final class Model: ObservableObject {
+    var systemReduceMotion: Bool?
     @Published var gap: CGFloat = 48
     @Published var bare = true
     @Published var stripes = 0
-    var actions = [0, 0]
+    let tools: [String]
+    var actions: [Int]
+
+    init(trio: Bool) {
+        tools = trio ? ["Decrease", "Reset", "Increase"] : ["Decrease", "Increase"]
+        actions = Array(repeating: 0, count: tools.count)
+    }
 }
 
 private struct Specimen: View {
     @ObservedObject var model: Model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let dark: Bool
 
     private func tool(_ index: Int, diameter: CGFloat) -> some View {
@@ -17,13 +25,13 @@ private struct Specimen: View {
             model.actions[index] += 1
         } label: {
             ZStack {
-                Rectangle().fill(.white).frame(width: 8, height: 4)
-                if index == 1 { Rectangle().fill(.white).frame(width: 4, height: 8) }
+                Rectangle().fill(.white).frame(width: 8, height: model.tools[index] == "Reset" ? 8 : 4)
+                if model.tools[index] == "Increase" { Rectangle().fill(.white).frame(width: 4, height: 8) }
             }
             .frame(width: diameter, height: diameter).contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(index == 0 ? "Decrease" : "Increase")
+        .accessibilityLabel(model.tools[index])
         .glassEffect(.regular, in: Circle())
     }
 
@@ -46,8 +54,9 @@ private struct Specimen: View {
                     if !model.bare {
                         GlassEffectContainer(spacing: spacing) {
                             HStack(spacing: model.gap) {
-                                tool(0, diameter: diameter)
-                                tool(1, diameter: diameter)
+                                ForEach(model.tools.indices, id: \.self) { index in
+                                    tool(index, diameter: diameter)
+                                }
                             }
                         }
                     }
@@ -56,6 +65,9 @@ private struct Specimen: View {
             }
         }
         .environment(\.colorScheme, dark ? .dark : .light)
+        .onChange(of: reduceMotion, initial: true) { _, value in
+            model.systemReduceMotion = value
+        }
     }
 }
 
@@ -72,21 +84,25 @@ private final class FixtureWindow: NSWindow {
         let motion = args[3] == "--motion"
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
-        let model = Model()
+        let trio = args.contains("--three")
+        let model = Model(trio: trio)
         if motion {
             model.gap = 32
             model.bare = false
         }
-        let window = FixtureWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 320),
+        let margin: CGFloat = trio ? 64 : 0
+        let width = 320 + 2 * margin
+        let window = FixtureWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 320),
                                    styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: Specimen(model: model, dark: dark))
+        window.contentView = NSHostingView(rootView: Specimen(model: model, dark: dark).frame(width: width))
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
         if motion {
-            startGroupMotion(window: window, directory: directory) { gap in
-                withAnimation(.smooth(duration: 0.35)) { model.gap = CGFloat(gap) }
+            startGroupMotion(window: window, directory: directory, preference: { model.systemReduceMotion }) { gap in
+                let reduced = model.systemReduceMotion == true || appReducedMotion
+                withAnimation(reduced ? nil : .smooth(duration: 0.35)) { model.gap = CGFloat(gap) }
             }
             app.run()
             return
@@ -108,9 +124,10 @@ private final class FixtureWindow: NSWindow {
                 }
                 // Probe the row with 32 pt spacing and 44 pt tools. Its 8 pt gap is visibly joined.
                 var clicks = [[Int]]()
-                for x: CGFloat in [134, 160, 186] {
-                    recording.mouse(.leftMouseDown, x, 200)
-                    recording.mouse(.leftMouseUp, x, 200)
+                let positions: [CGFloat] = trio ? [108, 134, 160, 186, 212] : [134, 160, 186]
+                for x in positions {
+                    recording.mouse(.leftMouseDown, x + margin, 200)
+                    recording.mouse(.leftMouseUp, x + margin, 200)
                     try await Task.sleep(for: .milliseconds(180))
                     clicks.append(model.actions)
                 }

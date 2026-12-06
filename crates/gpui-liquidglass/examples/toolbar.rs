@@ -1,4 +1,4 @@
-//! Click either tool to vary the gap. Both can also be activated by keyboard or accessibility.
+//! Click minus or plus to vary the gap. Pass --three to include a center reset button.
 #[path = "toolbar/pair.rs"]
 mod pair;
 use gpui_liquidglass::GlassPairMotion;
@@ -9,6 +9,7 @@ use gpui_liquidglass::gpui::{
 
 struct Toolbar {
     motion: GlassPairMotion,
+    with_reset: bool,
 }
 impl Render for Toolbar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -19,14 +20,19 @@ impl Render for Toolbar {
             .items_center()
             .justify_center()
             .bg(rgb(0x388fa3))
-            .child(pair::toolbar_pair(
+            .child(pair::toolbar_row(
                 44.,
                 self.motion.gap(window, cx).into(),
                 32.,
+                self.with_reset,
                 move |index, _, cx| {
                     let _ = view.update(cx, |view, cx| {
-                        let delta = if index == 0 { -4. } else { 4. };
-                        let gap = f32::from(view.motion.target()) + delta;
+                        let target = f32::from(view.motion.target());
+                        let gap = match index {
+                            0 => target - 4.,
+                            1 if view.with_reset => 8.,
+                            _ => target + 4.,
+                        };
                         view.motion.set_target(px(gap.clamp(0., 48.)));
                         cx.notify();
                     });
@@ -50,6 +56,7 @@ fn main() {
                 window.set_window_title("Glass toolbar");
                 cx.new(|_| Toolbar {
                     motion: GlassPairMotion::new(px(8.)),
+                    with_reset: std::env::args().any(|arg| arg == "--three"),
                 })
             },
         );

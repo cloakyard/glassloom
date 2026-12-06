@@ -114,7 +114,9 @@ if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then
 else
     set_appearance light
 fi
-GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" >"$out/window.log" 2>&1 &
+options=()
+if [[ ${GLASS_TOOLBAR_OPTION:-} == --three ]]; then options+=(--three); fi
+GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" "${options[@]}" >"$out/window.log" 2>&1 &
 app_pid=$!
 for _ in {1..200}; do
     kill -0 "$app_pid" || { cat "$out/window.log" >&2; exit 1; }
@@ -138,6 +140,14 @@ if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then
     python3 /study/ports/linux/press-toolbar.py "$app_pid" Decrease
     sleep .65
     capture restored
+    if [[ ${GLASS_TOOLBAR_OPTION:-} == --three ]]; then
+        python3 /study/ports/linux/press-toolbar.py "$app_pid" Increase
+        sleep .65
+        capture before-reset
+        python3 /study/ports/linux/press-toolbar.py "$app_pid" Reset
+        sleep .65
+        capture reset
+    fi
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi

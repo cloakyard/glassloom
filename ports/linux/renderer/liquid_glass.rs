@@ -238,7 +238,7 @@ impl GlassTarget {
             lens.brightness,
             lens.center_offset,
             lens.spacing,
-            0., // Align the uniform struct to vec2.
+            f32::from(lens.members),
         ];
         let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
             label: Some("glass material"),
