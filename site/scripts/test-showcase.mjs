@@ -502,12 +502,16 @@ async function checkCaptures(page) {
     assert.equal(await img.evaluate(el => el.naturalWidth), index === 0 ? 808 : 720);
   }
   const sliderLinks = await slider.locator("a[href^='/source/']").evaluateAll(links => links.map(a => a.href));
-  assert.equal(sliderLinks.length, 5);
+  assert.equal(sliderLinks.length, 7);
   for (const url of sliderLinks) assert((await page.request.head(url)).ok(), url);
   for (const url of sliderLinks.slice(-2)) {
     const report = await (await page.request.get(url)).json();
     assert.equal(Object.keys(report.runs).length, 4);
     for (const run of Object.values(report.runs)) {
+      for (const drag of Object.values(run.motion.drags)) {
+        const widths = drag.width_pt;
+        assert(Math.max(...widths.slice(0, 2)) > widths[4] && Math.min(...widths.slice(2, 4)) < widths[4]);
+      }
       const values = Object.fromEntries(run.pointer.events.map(e => [e.event, e.value]));
       assert.deepEqual([values.escape, values["late-up"], values.release, values["idle-move"]], [35, 35, 60, 60]);
     }
@@ -526,6 +530,15 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const sliderFilm = slider.locator("video:visible");
+    assert.equal(await sliderFilm.count(), 1);
+    assert((await sliderFilm.getAttribute("aria-label")).includes(appearance + " mode"));
+    assert(await sliderFilm.evaluate(el => el.controls && el.paused && !el.autoplay));
+    for (const asset of [await sliderFilm.getAttribute("poster"), await sliderFilm.locator("source").getAttribute("src")]) {
+      assert((await page.request.head(new URL(asset, origin).href)).ok());
+    }
+    const sliderScores = await (await page.request.get(new URL("/source/slider-motion.txt", origin).href)).json();
+    assert((await slider.locator("figure.capture-" + appearance).innerText()).includes(sliderScores[appearance].after.mean_pt.toFixed(2) + " pt"));
     const tint = page.locator("#system-tint");
     const curves = await (await page.request.get(new URL("/source/preferences.txt", origin).href)).json();
     for (const [index, stop] of [...curves.tint_percent, "reduced"].entries()) {

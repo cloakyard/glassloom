@@ -99,7 +99,7 @@ Use real release-build footage, label any slow motion and include captions and a
 
 ### Sliders and pickers
 
-SwiftUI button, picker and slider fixtures run on Mac and iPhone simulator. The [public slider](research.md#desktop-glass-slider) stayed within 1 pt of the SwiftUI thumb width in five Mac snapshots. The stepped example passed Mac accessibility actions and Linux keyboard, AT-SPI, reversal, Escape and outside release checks. Linux stretch timing, Windows and touch behavior remain open. The desktop glass button has measured press, cancellation, keyboard and accessibility behavior on macOS. The GPUI segmented picker now matches the sampled Mac drag, reversal, release and keyboard selection. Its radio group has live macOS, X11 and Wayland checks.
+SwiftUI button, picker and slider fixtures run on Mac and iPhone simulator. The [public slider](research.md#desktop-glass-slider) stayed within 1 pt of the SwiftUI thumb width in five Mac snapshots. Mean width error over nine motion phases fell to 0.37 pt in Aqua and 0.40 pt in Dark Aqua. The stepped example passed Mac accessibility actions and Linux keyboard, AT-SPI, reversal, Escape and outside release checks. All 16 Linux drags showed stretch and recoil on software Vulkan. Fast-turn position, hardware timing, Windows and touch behavior remain open. The desktop glass button has measured press, cancellation, keyboard and accessibility behavior on macOS. The GPUI segmented picker now matches the sampled Mac drag, reversal, release and keyboard selection. Its radio group has live macOS, X11 and Wayland checks.
 
 ### Toolbar geometry
 

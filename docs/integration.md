@@ -749,7 +749,7 @@ For a custom slider that already handles input and accessibility, use the lower-
 
 Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `press(event.position.x)` on primary pointer down and `move_to(event.position.x)` during tracking. Update the slider's value from the fixed track each time and notify the view. Call `release()` on pointer up, cancellation or window deactivation. Continue drawing the track, handling keyboard input and exposing the slider's accessible value through its host.
 
-Paint the thumb after the track. `center` is the value’s logical position on that track. Reserve 16 pt on either end for the widest thumb. The host supplies its accessibility preferences. The thumb schedules redraws while its stretch relaxes.
+Paint the thumb after the track. `center` is the value’s logical position on that track. Reserve 16 pt on either end for the widest thumb. The host supplies its accessibility preferences. The thumb schedules redraws through lift, recoil and release. Keep painting it after `is_pressed()` becomes false so the release can finish. A new press starts from the shape currently visible. With Reduce Motion enabled, press and release go directly to the held and resting sizes.
 
 ```rust
 thumb.paint(
@@ -764,6 +764,10 @@ thumb.paint(
 The strength probe now uses the complete `GlassSlider` control. The measured desktop behavior belongs to the horizontal thumb. Buttons and segmented pickers have their own native profiles. [Working host](../src/strength.rs) · [Measured behavior](research.md#press-drag-and-release)
 
 ### Replay the interaction study
+
+Run `./scripts/compare-slider-motion` for paired 2× SwiftUI and GPUI recordings in both Mac appearances. Start with standard contrast, motion and transparency. The runner captures only the test windows. Set `PYTHON` to an environment with NumPy and Pillow. To replay the saved checks offline, run `python3 scripts/verify-slider-motion.py evidence/interaction/slider/motion --check-recorded`. Add `--video` with FFmpeg installed to regenerate the quarter-speed clips. The report separates thumb width from center position.
+
+Run `./scripts/compare-linux --slider` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --slider` to compare both drag directions at 1× and 2×. The test records the time before and after each X11 or Wayland screenshot. Those intervals bound the screenshot request and carry no display presentation timestamp.
 
 Run `./scripts/compare-button` for a paired SwiftUI and GPUI button replay at 2× in standard contrast, with Reduce Motion and Reduce Transparency off. Use a graphical macOS session with Accessibility permission for input and window capture access. Set `PYTHON` to an environment with NumPy and Pillow. The runner records the current Keyboard Navigation setting and checks the action counts for the focus state each application reports.
 

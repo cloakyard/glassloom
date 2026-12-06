@@ -893,22 +893,39 @@ The [Rust strength probe](../src/strength.rs) now uses the public [horizontal sl
 | Width in points | Rest | Press | Drag | Hold | Release |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | SwiftUI | 19 | 26 | 28 | 24 | 19 |
-| GlassSlider | 19 | 25 | 27 | 25 | 19 |
+| GlassSlider | 19 | 26 | 27 | 24 | 19 |
 
 The thumb widens during movement and begins to relax before release. All five [sampled widths](../evidence/interaction/slider/macos/results.json) were within 1 pt. The GPUI focus ring is visible above and below the thumb. SwiftUI’s rim and shadow still differ. The track lengths and event timing differ too, so these frames measure thumb shape and interior color only.
 
-The earlier panel refraction repeated the blue end of the filled track inside the lens. A shallower reverse bend and a small lift in brightness for the active Clear lens reduced [mean absolute RGB error](../evidence/interaction/slider/macos/slider.json) from 22.9 to 7.5 on a 0–255 scale. This averages the centered 16 × 12 pt interior across press, drag and hold. The [earlier captures](../evidence/interaction/macos/results.json) remain the baseline. This result covers one backdrop and appearance.
+The earlier panel refraction repeated the blue end of the filled track inside the lens. A shallower reverse bend and a small lift in brightness for the active Clear lens reduced [mean absolute RGB error](../evidence/interaction/slider/macos/slider.json) from 22.9 to 7.4 on a 0–255 scale. This averages the centered 16 × 12 pt interior across press, drag and hold. The [earlier captures](../evidence/interaction/macos/results.json) remain the baseline. This result covers one backdrop and appearance.
 
 The [GPUI interruption replay](../evidence/interaction/slider/macos/gpui/interruption.csv) pressed at 75, reversed to 30, crossed both limits and returned to 37. Escape stopped editing. A late move and release left the value at 37. An [external Mac accessibility client](../evidence/interaction/slider/macos/ax.json) found a focused AXSlider, incremented 50 to 55, decremented to 50, set 73 to 75 and verified both limits.
 
-The [light](../evidence/interaction/slider/linux/light/results.json) and [dark](../evidence/interaction/slider/linux/dark/results.json) Linux runs covered X11 and Wayland at 1× and 2× on llvmpipe. Each window received an AT-SPI set followed by Tab, Home, Right, End and Left. The six reported values and painted positions matched 50, 75, 0, 5, 100 and 95. Each of the eight windows also replayed 12 pointer and keyboard events on a five-point step. The drag went from 75 to 30, crossed both ends, then snapped to 35. [Before Escape](../evidence/interaction/slider/linux/light/wayland-2/return.png) the raised lens measured 24 pt across a horizontal cut 5 pt above the track center. [After Escape](../evidence/interaction/slider/linux/light/wayland-2/escape.png) the white thumb measured 17–18 pt at that cut. The upper half avoids the hand cursor that Sway sometimes composites over the lens.
+The [light](../evidence/interaction/slider/linux/light/results.json) and [dark](../evidence/interaction/slider/linux/dark/results.json) Linux runs covered X11 and Wayland at 1× and 2× on llvmpipe. Each window received an AT-SPI set followed by Tab, Home, Right, End and Left. The six reported values and painted positions matched 50, 75, 0, 5, 100 and 95. Each of the eight windows also replayed 12 pointer and keyboard events on a five-point step. The drag went from 75 to 30, crossed both ends, then snapped to 35. [Before Escape](../evidence/interaction/slider/linux/light/wayland-2/return.png) the raised lens measured 23 pt across a horizontal cut 5 pt above the track center. [After Escape](../evidence/interaction/slider/linux/light/wayland-2/escape.png) the white thumb measured 17–18 pt at that cut. The upper half avoids the hand cursor that Sway sometimes composites over the lens.
 
-The late move and release preserved 35. Pressing again at 80, moving above the slider and releasing committed 60. Moving back with no button down preserved 60. The pointer captures are settled frames. Linux stretch timing, hardware rendering, Windows, touch and spoken output remain open.
+The late move and release preserved 35. Pressing again at 80, moving above the slider and releasing committed 60. Moving back with no button down preserved 60. The Linux stills above cover input outcomes. We measured the changing shape separately.
 
-Run `./scripts/compare-pointer` on the Mac and `./scripts/check-slider-access` with Accessibility access. Run `./scripts/compare-linux --slider` in both appearances, setting `GLASS_APPEARANCE=dark` for the second pass. To check the archived captures offline, use the measurement environment from the integration guide.
+#### Slider lift, recoil and release
+
+A still taken after release missed the original GPUI thumb snapping to rest. We replayed the same [pointer path](../reference/interaction/SliderReplay.swift) with a continuous [SwiftUI Slider](../reference/interaction/SliderReference.swift) and the public Rust control in 252 pt hosts. Each active Mac window used 2× scale on M2 Max, macOS 27.2.1, with standard motion, transparency and contrast. ScreenCaptureKit recorded a 400 × 80 pixel strip and presentation timestamps. The [light](../evidence/interaction/slider/motion/light.mp4) and [dark](../evidence/interaction/slider/motion/dark.mp4) clips play recorded frames at quarter speed. The blue lines above and below GPUI are its focus ring.
+
+| Mean absolute width difference | Original | Updated | Independent repeat |
+| --- | ---: | ---: | ---: |
+| Aqua | 1.986 pt | 0.373 pt | 0.444 pt |
+| Dark Aqua | 1.956 pt | 0.404 pt | 0.413 pt |
+
+The [verifier](../scripts/verify-slider-motion.py) measures the silhouette 4 pt above the track. It gives equal weight to nine phases covering two lifts, slow and fast travel, an immediate reversal, a return and two releases. For each app it samples the most recent frame at 20 evenly spaced positions in time during travel, then every 10 ms during the measured holds and releases. A phase ending in immediate reversal or release has no extra hold. The [first comparison](../evidence/interaction/slider/motion/results.json) and [repeat](../evidence/interaction/slider/motion/repeat/results.json) include center errors separately. In the first run the outward leg before reversal still averaged 3.50 pt of center error in light mode and 7.05 pt in dark mode. The score measures width independently of that difference.
+
+SwiftUI widened to 28.5–29 pt in the fast drag, briefly narrowed to 23–23.5 pt, then returned to 26 pt. GPUI reached 29, 24 and 26 pt. Both returned to 19 pt at the center. The [Rust thumb](../crates/gpui-liquidglass/src/slider.rs) uses signed movement to soften a reversal and recent distance to size the recoil. Lift and release start from the current shape. The value still follows the fixed track. Reduce Motion skips the transition in the Rust tests. This run left the desktop preference unchanged.
+
+On Linux, the stepped example moved 100 pt left and right in ten increments per direction. We requested screenshots 32, 60, 155, 205 and 440 ms after sending the final move. All 16 drags across eight windows widened to 27–30 pt, narrowed to 22–24 pt and settled at 25 pt before release. The horizontal cut on Linux avoids the ticks and cursor. Both scales and appearances passed on X11 and Wayland with llvmpipe. The JSON reports give screenshot request intervals. Hardware presentation timing, Windows input, touch and spoken output remain open.
+
+Run `./scripts/compare-pointer` and `./scripts/compare-slider-motion` on the Mac and `./scripts/check-slider-access` with Accessibility access. Run `./scripts/compare-linux --slider` in both appearances, setting `GLASS_APPEARANCE=dark` for the second pass. To check the archived captures offline, use the measurement environment from the integration guide.
 
 ```sh
 python3 scripts/verify-slider.py evidence/interaction/slider/macos --check-recorded
+python3 scripts/verify-slider-motion.py evidence/interaction/slider/motion --check-recorded
+python3 scripts/verify-slider-motion.py evidence/interaction/slider/motion/repeat --check-recorded
 for mode in light dark; do
   python3 scripts/verify-slider-linux.py "evidence/interaction/slider/linux/$mode" "$mode" --check-recorded
 done

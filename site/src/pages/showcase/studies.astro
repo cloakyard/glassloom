@@ -21,6 +21,11 @@ import darkContrast from "../../../../evidence/macos/contrast/metal/dark-contras
 import contrastResults from "../../../../evidence/macos/contrast/metal/results.json";
 import sliderHeld from "../../../../evidence/interaction/slider/linux/light/wayland-2/return.png?url";
 import sliderStopped from "../../../../evidence/interaction/slider/linux/light/wayland-2/escape.png?url";
+import sliderMotion from "../../../../evidence/interaction/slider/motion/results.json";
+import sliderLight from "../../../../evidence/interaction/slider/motion/light.mp4?url";
+import sliderDark from "../../../../evidence/interaction/slider/motion/dark.mp4?url";
+import sliderPosterLight from "../../../../evidence/interaction/slider/motion/light.png?url";
+import sliderPosterDark from "../../../../evidence/interaction/slider/motion/dark.png?url";
 import sliderSheet from "../../../../evidence/interaction/slider/macos/slider.png?url";
 import sliderResults from "../../../../evidence/interaction/slider/macos/slider.json";
 import pointerStudy from "../../../../evidence/interaction/macos/comparison.png?url";
@@ -512,6 +517,21 @@ const measurements = [{
               <span class="study-links"><a href="/source/slider-results.txt">Compare width and color</a><a href="/source/slider-example.rs.txt">Read the Rust example</a><a href="/source/slider-ax.txt">Mac accessibility</a></span>
             </figcaption>
           </figure>
+          {(["light", "dark"] as const).map(theme => {
+            const {before, after} = sliderMotion[theme];
+            const light = theme === "light";
+            return <figure class={"capture-" + theme}>
+              <video controls playsinline preload="none" width="840" height="448"
+                     aria-label={"SwiftUI above GPUI during a slider drag in " + theme + " mode, quarter speed"}
+                     poster={light ? sliderPosterLight : sliderPosterDark}>
+                <source src={light ? sliderLight : sliderDark} type="video/mp4" />
+              </video>
+              <figcaption>Watch the thumb narrow just after the fast drag stops. At quarter speed, SwiftUI reaches {after.swiftui.recoil_pt} pt and GPUI reaches {after.gpui.recoil_pt} pt before both settle at 26 pt. Across nine phases the mean width error fell from {before.mean_pt.toFixed(2)} to {after.mean_pt.toFixed(2)} pt. The centers still diverge on the fast turn.
+                <span class="study-links"><a href="/source/slider-motion.txt">Width and position</a><a href="/guide/#add-slider-drag-feedback">Use the thumb</a></span>
+              </figcaption>
+            </figure>;
+          })}
+          <p>On Linux we captured 16 drags across X11 and Wayland. At both scales the thumb widened, drew back past its held width, then settled. These captures used software Vulkan.</p>
           <figure>
             <div class="line-pair">
               <div>Holding at 35%<a href={sliderHeld}><img src={sliderHeld} width="720" height="400" loading="lazy" alt="Wayland shows a glass lens under the pointer after reversing the drag" /></a></div>
