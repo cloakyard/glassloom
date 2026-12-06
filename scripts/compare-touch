@@ -39,4 +39,5 @@ for mode in standard reduced; do
         "$mode/conditions.json" "$mode"
 done
 "${PYTHON:-python3}" "$root/scripts/verify-interaction.py" touch "$run"
+"${PYTHON:-python3}" "$root/scripts/verify-touch-switch.py" "$run"
 echo "Native touch captures: $run"

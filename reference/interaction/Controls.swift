@@ -26,6 +26,12 @@ struct InteractionControls: View {
             Text("Actions \(model.actions), selection \(model.selection), value \(Int((model.value * 100).rounded()))")
                 .font(.caption.monospacedDigit())
                 .offset(y: 130)
+            #if os(iOS)
+            Toggle("Depth alerts", isOn: $model.alerts)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .offset(y: 195)
+            #endif
         }
         .ignoresSafeArea()
         .preferredColorScheme(.light)
@@ -34,6 +40,7 @@ struct InteractionControls: View {
 
 final class InteractionModel: ObservableObject {
     @Published var actions = 0
+    @Published var alerts = false
     @Published var selection = 0
     @Published var value = 0.25
 }

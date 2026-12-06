@@ -1,0 +1,62 @@
+{
+  "standard": {
+    "switch-on": {
+      "rest": {
+        "white_width_pt": 37.0,
+        "center_pt": -9.83
+      },
+      "held": {
+        "rim_span_pt": 58.0,
+        "center_pt": -10.0
+      },
+      "released": {
+        "white_width_pt": 37.0,
+        "center_pt": 12.17
+      }
+    },
+    "switch-off": {
+      "rest": {
+        "white_width_pt": 37.0,
+        "center_pt": 12.17
+      },
+      "held": {
+        "rim_span_pt": 58.0,
+        "center_pt": 12.33
+      },
+      "released": {
+        "white_width_pt": 37.0,
+        "center_pt": -9.83
+      }
+    }
+  },
+  "reduced": {
+    "switch-on": {
+      "rest": {
+        "white_width_pt": 37.0,
+        "center_pt": -9.83
+      },
+      "held": {
+        "rim_span_pt": 58.0,
+        "center_pt": -10.0
+      },
+      "released": {
+        "white_width_pt": 36.67,
+        "center_pt": 12.0
+      }
+    },
+    "switch-off": {
+      "rest": {
+        "white_width_pt": 37.0,
+        "center_pt": 12.17
+      },
+      "held": {
+        "rim_span_pt": 58.0,
+        "center_pt": 12.33
+      },
+      "released": {
+        "white_width_pt": 37.0,
+        "center_pt": -9.83
+      }
+    }
+  }
+}

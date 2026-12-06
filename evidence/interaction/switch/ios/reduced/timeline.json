@@ -1,0 +1,83 @@
+{
+  "scale": 3.0,
+  "movieSeconds": {
+    "button": {
+      "down": 5.471667,
+      "movementBegan": 6.141667,
+      "up": 6.71,
+      "frames": {
+        "rest": 5.331667,
+        "held": 6.11,
+        "mid": 6.173333,
+        "dragged": 6.683333,
+        "releasing": 6.775,
+        "released": 7.21
+      }
+    },
+    "excursion": {
+      "down": 7.736667,
+      "movementBegan": 8.398333,
+      "up": 9.508333,
+      "frames": {
+        "rest": 7.581667,
+        "held": 8.376667,
+        "mid": 8.706667,
+        "dragged": 9.393333,
+        "releasing": 9.575,
+        "released": 10.008333
+      }
+    },
+    "selection": {
+      "down": 11.276667,
+      "movementBegan": 11.378333,
+      "up": 12.603333,
+      "frames": {
+        "rest": 11.141667,
+        "held": 11.276667,
+        "mid": 11.745,
+        "dragged": 12.586667,
+        "releasing": 12.666667,
+        "released": 13.098333
+      }
+    },
+    "slider": {
+      "down": 12.943333,
+      "movementBegan": 13.615,
+      "up": 14.8,
+      "frames": {
+        "rest": 12.796667,
+        "held": 13.51,
+        "mid": 13.961667,
+        "dragged": 14.77,
+        "releasing": 14.858333,
+        "released": 15.308333
+      }
+    },
+    "switch-on": {
+      "down": 17.226667,
+      "movementBegan": 17.893333,
+      "up": 18.658333,
+      "frames": {
+        "rest": 17.183333,
+        "held": 17.795,
+        "mid": 18.026667,
+        "dragged": 18.53,
+        "releasing": 18.723333,
+        "released": 19.15
+      }
+    },
+    "switch-off": {
+      "down": 20.025,
+      "movementBegan": 20.686667,
+      "up": 21.456667,
+      "frames": {
+        "rest": 19.895,
+        "held": 20.58,
+        "mid": 20.818333,
+        "dragged": 21.345,
+        "releasing": 21.523333,
+        "released": 21.951667
+      }
+    }
+  }
+}

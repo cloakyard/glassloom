@@ -26,6 +26,15 @@ final class TouchTests: XCTestCase {
         drag(from, to)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "Actions 2, selection 2, value 7[0-9]")).firstMatch.exists)
         XCTAssertTrue(app.buttons["Far"].isSelected)
+        let toggle = app.switches["Depth alerts"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 3))
+        let left = toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        let right = toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5))
+        XCTAssertEqual(toggle.value as? String, "0")
+        drag(left, right.withOffset(CGVector(dx: 18, dy: 0)))
+        XCTAssertEqual(toggle.value as? String, "1")
+        drag(right, left.withOffset(CGVector(dx: -18, dy: 0)))
+        XCTAssertEqual(toggle.value as? String, "0")
         Thread.sleep(forTimeInterval: 0.8)
     }
 }

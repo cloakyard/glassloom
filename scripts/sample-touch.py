@@ -29,13 +29,14 @@ def sample(movie, output):
     runs = [(color, next(indices)[0]) for color, indices in groupby(enumerate(colors), key=lambda v: v[1])]
     gestures = [(pts[d], pts[m], pts[u]) for (a, d), (b, m), (c, u) in zip(runs, runs[1:], runs[2:])
                 if (a, b, c) == (0, 1, 2)]
-    if len(gestures) != 4:
-        raise ValueError(f"Expected four delivered down/move/up sequences, observed {len(gestures)}")
+    if len(gestures) not in (4, 6):
+        raise ValueError(f"Expected four or six delivered down/move/up sequences, observed {len(gestures)}")
     output.mkdir(parents=True, exist_ok=True)
     timeline = {}
     selected = {}
     for (name, offset), (down, move, up) in zip(
-            [("button", -80), ("excursion", -80), ("selection", 0), ("slider", 80)], gestures):
+            [("button", -80), ("excursion", -80), ("selection", 0), ("slider", 80),
+             ("switch-on", 195), ("switch-off", 195)], gestures):
         timeline[name] = {"down": down, "movementBegan": move, "up": up, "frames": {}}
         # XCTest holds the final position for 500 ms before lifting.
         for phase, moment in [("rest", down-0.12), ("held", move-0.1), ("mid", (move+up-0.5)/2),
@@ -56,8 +57,16 @@ def sample(movie, output):
                 x, y = frame.width/2, frame.height/2 + offset*scale
                 box = tuple(round(v) for v in (x-160*scale, y-39*scale, x+160*scale, y+39*scale))
                 frame.crop(box).save(output / f"{name}-{phase}.png")
+    if len(gestures) == 6:
+        start = gestures[4][0] - 0.25
+        duration = gestures[5][2] + 0.55 - start
+        # Preserve the native 3× pixels, with enough room for a drag past either end.
+        crop = f"crop={round(120*scale)}:{round(64*scale)}:(iw-ow)/2:(ih-oh)/2+{round(195*scale)}"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", movie,
+                        "-t", str(duration), "-vf", crop, "-an", "-c:v", "libx264", "-crf", "14",
+                        "-pix_fmt", "yuv420p", "-movflags", "+faststart", output/"switch.mp4"], check=True)
     start = gestures[0][0] - 0.25
-    duration = gestures[-1][2] + 0.55 - start
+    duration = gestures[3][2] + 0.55 - start
     width, height = round(308*scale), round(232*scale)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", movie, "-t", str(duration),
                     "-vf", f"crop={width}:{height},scale=616:464,setsar=1,fps=60", "-an", "-c:v", "libx264",
