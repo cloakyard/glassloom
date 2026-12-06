@@ -208,6 +208,14 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             let ink = select(0.32 * d + 0.69, 0.42 * d + 0.185, material.dark > 0.5);
             textured = mix(textured, ink + 0.7 * (detail - d) + 0.4 * (color - w), neutral);
             regular = saturate(mix(regular + correction, textured, amount));
+            // Preserve broad color through repeated filtering in dim, textured regions.
+            // Flat fills and boundaries with opposing hues keep their calibrated response.
+            if material.dark > 0.5 {
+                let dim = 1.0 - smoothstep(0.28, 0.42, w);
+                let texture_weight = uniform_hue * smoothstep(0.0002, 0.002, variance);
+                let gain = dim * texture_weight * smoothstep(0.10, 0.22, range) * (1.0 - smoothstep(0.28, 0.40, range));
+                regular = saturate(regular + gain * (0.32 * mean_chroma - 0.018));
+            }
         }
         color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);
     } else {

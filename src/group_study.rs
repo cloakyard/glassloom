@@ -22,6 +22,8 @@ struct Specimen {
     stripe_offset: i32,
     wrap_stripes: bool,
     varied: bool,
+    live: bool,
+    dark: bool,
     artwork: Option<std::sync::Arc<gpui::RenderImage>>,
     layers: Vec<i32>,
     actions: Vec<u32>,
@@ -38,25 +40,52 @@ impl Render for Specimen {
             .when(!vertical, |el| el.flex_col())
             .items_center()
             .justify_center();
-        if let Some(image) = self.artwork.clone() {
+        if self.live || self.artwork.is_some() {
             let offset = self.stripe_offset as f32;
-            let mut scene = column.relative().overflow_hidden().child(
-                canvas(
-                    |_, _, _| (),
-                    move |b, _, window, _| {
-                        let bounds = Bounds::new(
-                            b.origin + point(px(10.), px(132. - offset)),
-                            size(px(300.), px(200.)),
-                        );
-                        window
-                            .paint_image(bounds, Default::default(), image, 0, false)
-                            .unwrap();
-                    },
-                )
-                .absolute()
-                .inset_0()
-                .size_full(),
-            );
+            let mut scene = column.relative().overflow_hidden();
+            if self.live {
+                let mut page = div()
+                    .absolute()
+                    .left(px(10.))
+                    .top(px(132. - offset))
+                    .w(px(300.))
+                    .h(px(200.))
+                    .pl(px(10.))
+                    .font_family("Menlo")
+                    .text_size(px(14.))
+                    .line_height(px(20.))
+                    .text_color(rgb(if self.dark { 0xf0f0f0 } else { 0x1c1c1c }))
+                    .bg(rgb(if self.dark { 0x1c1c1c } else { 0xf7f7f7 }));
+                for line in include_str!("../reference/groups/live.txt").lines() {
+                    page = page.child(div().h(px(20.)).child(line));
+                }
+                scene = scene.child(page);
+            } else if let Some(image) = self.artwork.clone() {
+                let dimensions = image.size(0);
+                let width = dimensions.width.0 as f32 * 0.5;
+                let height = dimensions.height.0 as f32 * 0.5;
+                scene = scene.child(
+                    canvas(
+                        |_, _, _| (),
+                        move |b, _, window, _| {
+                            let bounds = Bounds::new(
+                                b.origin
+                                    + point(
+                                        px((160. - width / 2.).floor()),
+                                        px((232. - height / 2.).floor() - offset),
+                                    ),
+                                size(px(width), px(height)),
+                            );
+                            window
+                                .paint_image(bounds, Default::default(), image, 0, false)
+                                .unwrap();
+                        },
+                    )
+                    .absolute()
+                    .inset_0()
+                    .size_full(),
+                );
+            }
             for &side in &self.layers {
                 let view = cx.weak_entity();
                 scene = scene.child(
@@ -192,7 +221,7 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
     let (handle, cx) = unsafe { &mut *context.cast::<Replay>() };
     let _ = handle.update(cx, |view, _, cx| {
         if view.wrap_stripes {
-            view.stripe_offset = if view.artwork.is_some() {
+            view.stripe_offset = if view.artwork.is_some() || view.live {
                 gap
             } else {
                 gap % 32
@@ -209,14 +238,16 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
 }
 
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
-    let layers = flag == "--capture-layers";
+    let field = flag == "--capture-field";
+    let live = flag == "--capture-live-text";
+    let layers = flag == "--capture-layers" || field;
     let artwork = match flag {
         "--capture-layers" | "--capture-photo" => Some("coffee"),
         "--capture-text" if dark => Some("page-dark"),
         "--capture-text" => Some("page-light"),
         _ => None,
     };
-    let scrolling = flag == "--capture-scroll" || (artwork.is_some() && !layers);
+    let scrolling = live || flag == "--capture-scroll" || (artwork.is_some() && !layers);
     let animated = scrolling || flag == "--capture-group-motion";
     let uneven = matches!(flag, "--capture-uneven" | "--capture-uneven-vertical");
     let texture = matches!(flag, "--capture-texture" | "--capture-texture-vertical");
@@ -228,6 +259,18 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let trio = mixed || flag == "--capture-trio";
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
+        let mut photos = std::collections::HashMap::new();
+        if field {
+            for name in ["coffee", "chelsea", "rocket"] {
+                let bytes = std::fs::read(format!("reference/groups/{name}.png")).unwrap();
+                photos.insert(
+                    name,
+                    gpui::Image::from_bytes(gpui::ImageFormat::Png, bytes)
+                        .to_image_data(cx.svg_renderer())
+                        .unwrap(),
+                );
+            }
+        }
         let artwork = artwork.map(|name| {
             let bytes = std::fs::read(format!("reference/groups/{name}.png")).unwrap();
             gpui::Image::from_bytes(gpui::ImageFormat::Png, bytes)
@@ -261,6 +304,8 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         wrap_stripes: texture || scrolling,
                         varied: false,
                         artwork,
+                        live: live || field,
+                        dark,
                         layers: vec![0],
                         app_reduced_motion: std::env::var("GPUI_GLASS_APP_REDUCED").as_deref()
                             == Ok("1"),
@@ -289,7 +334,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             return;
         }
         cx.spawn(async move |cx| {
-            let cases = if layers {
+            let cases = if field {
+                include_str!("../reference/groups/field.csv")
+            } else if layers {
                 include_str!("../reference/groups/layers.csv")
             } else if texture {
                 include_str!("../reference/groups/texture.csv")
@@ -321,8 +368,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             for entry in cases.lines().skip(1) {
                 let mut fields = entry.split(',');
                 let name = fields.next().unwrap();
-                let gap = fields.next().unwrap().parse().unwrap();
-                let stripes: i32 = fields.next().unwrap().parse().unwrap();
+                let first = fields.next().unwrap();
+                let gap = if field { 8. } else { first.parse().unwrap() };
+                let stripes: i32 = fields.next().unwrap_or("0").parse().unwrap();
                 let second_gap = fields.next().map(|v| v.parse().unwrap());
                 let offset = fields.next().map(|s| s.parse().unwrap());
                 let varied = fields.next() == Some("varied");
@@ -339,6 +387,12 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         v.varied = varied;
                         v.stripe_offset = offset.unwrap_or(if stripes == 2 { 8 } else { 0 });
                         v.second_gap = second_gap;
+                        if field {
+                            let scene = name.split('-').next().unwrap();
+                            v.live = scene == "live";
+                            v.artwork = photos.get(scene).cloned();
+                            v.stripe_offset = first.parse().unwrap();
+                        }
                         if layers {
                             v.layers = name
                                 .split('-')
@@ -354,15 +408,17 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     })
                     .unwrap();
                 cx.background_executor()
-                    .timer(Duration::from_millis(if layers && name == "backdrop" {
-                        750
-                    } else if !texture {
-                        360
-                    } else if name == "w16-00" {
-                        750
-                    } else {
-                        180
-                    }))
+                    .timer(Duration::from_millis(
+                        if layers && (name == "backdrop" || name == "live-00-bare") {
+                            750
+                        } else if !texture && !field {
+                            360
+                        } else if name == "w16-00" {
+                            750
+                        } else {
+                            180
+                        },
+                    ))
                     .await;
                 let captured = handle
                     .update(cx, |_, w, _| {

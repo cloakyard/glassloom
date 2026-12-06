@@ -1,16 +1,17 @@
 """Compare offscreen WGSL against captured GPUI Metal and native SwiftUI surfaces."""
 from pathlib import Path
 import argparse
+import csv
 from io import BytesIO
 import json
 import struct
 
 import numpy as np
-from PIL import Image, ImageCms
+from PIL import Image, ImageCms, ImageDraw
 import wgpu
 from ordered_scene import check_ordered_scene
 from scroll_metrics import Recording, COMMANDS, registration
-from toolbar_metrics import LAYOUTS, face_mask, lane, rim_samples, specimen
+from toolbar_metrics import LAYOUTS, face_mask, lane, layer_masks, rim_samples, specimen
 from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
@@ -38,7 +39,7 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None):
+def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None):
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
@@ -55,7 +56,7 @@ def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", cl
             half_width = radius + offset
     half_x, half_y = (radius, half_width) if vertical else (half_width, radius)
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
-    parameters = struct.pack("20f", w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
+    parameters = struct.pack("20f", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
                              0. if inactive else 45*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast),
                              brightness, offset*scale, spacing*scale, members, *sizes, float(vertical))
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
@@ -74,7 +75,7 @@ def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", cl
     render_pass.end()
 
 
-def render(source, cy, strength, *, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None):
+def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -92,7 +93,7 @@ def render(source, cy, strength, *, scale=None, inactive=False, brightness=0., g
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
-    encode_glass(commands, texture, output, cy, strength, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters)
+    encode_glass(commands, texture, output, cy, strength, cx=cx, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
@@ -272,12 +273,55 @@ def check_content():
         assert interior < (12 if scene == "photo" else 6) and edge < 14, (interior, edge)
 
 
+def check_layers():
+    # The foreground of the first pair must be in the second pair's snapshot.
+    def paint_pair(image, side):
+        cx, cy = 320+72*side, 400+16*side
+        pixels = render(image, cy, .5, cx=cx, scale=2, group=(2, 8, 32))
+        panel = Image.fromarray(pixels.astype(np.uint8)).convert("RGBA")
+        pen = ImageDraw.Draw(panel)
+        for sign in (-1, 1):
+            x = cx+52*sign
+            pen.rectangle((x-8, cy-4, x+7, cy+3), fill="white")
+            if sign == 1:
+                pen.rectangle((x-4, cy-8, x+3, cy+7), fill="white")
+        return panel
+
+    theme = "dark" if dark else "light"
+    fixtures = root/"reference/groups"
+    archive = root/"evidence/interaction/field"/theme/"swiftui/frames.webp"
+    with Image.open(archive) as sheet:
+        display = ImageCms.ImageCmsProfile(BytesIO(sheet.info["icc_profile"]))
+        srgb = ImageCms.profileToProfile(sheet, display, ImageCms.createProfile("sRGB"))
+        names = [row["name"] for row in csv.DictReader((fixtures/"field.csv").read_text().splitlines())]
+        frames = dict(zip(names, np.asarray(srgb, dtype=float).reshape(len(names), 168, 400, 3)))
+    crossing, overlap = layer_masks()
+    for scene in ("coffee", "chelsea", "rocket"):
+        source = Image.open(fixtures/(scene+".png")).convert("RGBA")
+        errors, correlations = [], []
+        for offset in (0, 32, 64):
+            key = f"{scene}-{offset:02}-"
+            panel = Image.new("RGBA", (640, 640))
+            panel.paste(source, (2*int(160-source.width/4), 2*int(232-source.height/4)-2*offset))
+            native, actual = [], []
+            for side, order in ((-1, "left-right"), (1, "right-left")):
+                result = paint_pair(paint_pair(panel, side), -side)
+                actual.append(np.asarray(result, dtype=float)[316:484, 120:520, :3])
+                native.append(frames[key+order])
+                errors.append(abs(actual[-1]-native[-1])[overlap].mean())
+            edges = [(a-b)[crossing].ravel() for a, b in (native, actual)]
+            correlations.append(np.corrcoef(*edges)[0, 1])
+        print(f"WGSL layers ({scene}, sRGB): overlap {np.mean(errors):.3f} / 255, min rim correlation {min(correlations):.3f}")
+        assert np.mean(errors) < 17 and min(correlations) > .5, (errors, correlations)
+
+
 if not increased_contrast:
     check_contours()
     check_contours(uneven=True)
     check_rims()
     check_stripes()
     check_content()
+    check_layers()
 
 
 def transect(pixels, row, scale):

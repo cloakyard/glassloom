@@ -8,7 +8,9 @@ private final class Model: ObservableObject {
     @Published var bare = true
     @Published var stripeWidth: CGFloat = 0
     @Published var stripeOffset: CGFloat = 0
-    var artwork: NSImage?
+    @Published var artwork: NSImage?
+    @Published var live = false
+    var lines = [String]()
     @Published var layers = [0]
     var wrapStripes = false
     @Published var varied = false
@@ -56,10 +58,29 @@ private struct Specimen: View {
     }
 
     // Each pair has its own GlassEffectContainer. Preserve layer identity across order changes.
-    private func content(_ image: NSImage) -> some View {
+    private func content() -> some View {
         ZStack {
-            Image(nsImage: image).resizable().interpolation(.none)
-                .frame(width: 300, height: 200).offset(y: 72 - model.stripeOffset)
+            if model.live {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(model.lines, id: \.self) { line in
+                        Text(verbatim: line).font(.custom("Menlo", fixedSize: 14))
+                            .frame(width: 280, height: 20, alignment: .leading)
+                    }
+                }
+                .foregroundStyle(Color(white: dark ? 0.94 : 0.11))
+                .frame(width: 300, height: 200)
+                .background(Color(white: dark ? 0.11 : 0.97))
+                .offset(y: 72 - model.stripeOffset)
+            } else if let image = model.artwork {
+                // A PNG's point size can include DPI metadata. Use one source pixel per device pixel.
+                let bitmap = image.representations[0]
+                let w = CGFloat(bitmap.pixelsWide) / 2
+                let h = CGFloat(bitmap.pixelsHigh) / 2
+                Image(nsImage: image).resizable().interpolation(.none)
+                    .frame(width: w, height: h)
+                    .offset(x: floor(160 - w/2) + w/2 - 160,
+                            y: floor(232 - h/2) + h/2 - 160 - model.stripeOffset)
+            }
             ForEach(model.layers, id: \.self) { side in
                 GlassEffectContainer(spacing: 32) {
                     HStack(spacing: 8) {
@@ -77,8 +98,8 @@ private struct Specimen: View {
 
     var body: some View {
         return Group {
-            if let image = model.artwork {
-                content(image)
+            if model.live || model.artwork != nil {
+                content()
             } else {
                 toolbar
             }
@@ -149,9 +170,11 @@ private final class FixtureWindow: NSWindow {
         let args = CommandLine.arguments
         let directory = URL(fileURLWithPath: args[1])
         let dark = args[2] == "dark"
-        let layers = args.contains("--layers")
+        let field = args.contains("--field")
+        let live = args[3] == "--live-text"
+        let layers = args.contains("--layers") || field
         let page = args[3] == "--text"
-        let scrolling = page || args[3] == "--photo" || args[3] == "--scroll"
+        let scrolling = live || page || args[3] == "--photo" || args[3] == "--scroll"
         let motion = scrolling || args[3] == "--motion"
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
@@ -160,7 +183,17 @@ private final class FixtureWindow: NSWindow {
         let mixed = texture || vertical || args.contains("--mixed") || args.contains("--uneven")
         let trio = mixed || args.contains("--three")
         let model = Model(trio: trio)
-        if layers || page || args[3] == "--photo" {
+        var photos = [String: NSImage]()
+        if field || live {
+            model.live = true
+            model.lines = try! String(contentsOfFile: "reference/groups/live.txt", encoding: .utf8)
+                .split(separator: "\n").map(String.init)
+            if field {
+                for file in ["coffee.png", "chelsea.png", "rocket.png"] {
+                    photos[String(file.split(separator: ".")[0])] = NSImage(contentsOfFile: "reference/groups/" + file)!
+                }
+            }
+        } else if layers || page || args[3] == "--photo" {
             let name = page ? "page-" + args[2] : "coffee"
             model.artwork = NSImage(contentsOfFile: "reference/groups/" + name + ".png")!
         }
@@ -183,7 +216,7 @@ private final class FixtureWindow: NSWindow {
             startGroupMotion(window: window, directory: directory, scrolling: scrolling,
                              preference: { model.systemReduceMotion }) { gap in
                 if scrolling {
-                    model.stripeOffset = CGFloat(model.artwork == nil ? gap % 32 : gap)
+                    model.stripeOffset = CGFloat(model.artwork == nil && !model.live ? gap % 32 : gap)
                     return
                 }
                 let reduced = model.systemReduceMotion == true || appReducedMotion
@@ -206,18 +239,25 @@ private final class FixtureWindow: NSWindow {
                 for entry in cases {
                     let fields = entry.split(separator: ",")
                     let name = String(fields[0])
-                    model.gap = CGFloat(Int(fields[1])!)
-                    let stripe = Int(fields[2])!
-                    model.varied = texture && fields[5] == "varied"
-                    model.stripeWidth = texture ? CGFloat(stripe) : (stripe == 0 ? 0 : 16)
-                    model.stripeOffset = texture ? CGFloat(Int(fields[4])!) : (stripe == 2 ? 8 : 0)
-                    model.secondGap = fields.count >= 4 ? CGFloat(Int(fields[3])!) : nil
+                    if field {
+                        let scene = String(name.split(separator: "-")[0])
+                        model.artwork = photos[scene]
+                        model.live = scene == "live"
+                        model.stripeOffset = CGFloat(Int(fields[1])!)
+                    } else {
+                        model.gap = CGFloat(Int(fields[1])!)
+                        let stripe = Int(fields[2])!
+                        model.varied = texture && fields[5] == "varied"
+                        model.stripeWidth = texture ? CGFloat(stripe) : (stripe == 0 ? 0 : 16)
+                        model.stripeOffset = texture ? CGFloat(Int(fields[4])!) : (stripe == 2 ? 8 : 0)
+                        model.secondGap = fields.count >= 4 ? CGFloat(Int(fields[3])!) : nil
+                    }
                     if layers {
-                        model.stripeOffset = CGFloat(Int(fields[4])!)
+                        if !field { model.stripeOffset = CGFloat(Int(fields[4])!) }
                         model.layers = name.split(separator: "-").compactMap { ["left": -1, "right": 1][$0.description] }
                     }
                     model.bare = name == "backdrop"
-                    try await Task.sleep(for: .milliseconds(texture ? 180 : 360))
+                    try await Task.sleep(for: .milliseconds(texture || field ? 180 : 360))
                     guard window.isKeyWindow else { throw ReplayError(message: "Glass group fixture lost focus") }
                     try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
                     for probe in pointers where probe[1] == name {

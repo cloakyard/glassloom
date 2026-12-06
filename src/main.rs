@@ -260,6 +260,8 @@ fn main() {
             flag.as_str(),
             "--capture-groups"
                 | "--capture-group-motion"
+                | "--capture-field"
+                | "--capture-live-text"
                 | "--capture-photo"
                 | "--capture-text"
                 | "--capture-layers"
@@ -315,7 +317,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: gpui-glass-probe [--capture DIR | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }

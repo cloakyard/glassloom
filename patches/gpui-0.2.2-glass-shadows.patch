@@ -1,0 +1,17 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1438,6 +1438,14 @@
+       float ink = q.glass_dark ? 0.42 * d + 0.185 : 0.32 * d + 0.69;
+       textured = mix(textured, ink + 0.7 * (detail - d) + 0.4 * (color - w), neutral);
+       regular = saturate(mix(regular + correction, textured, amount));
++      // Preserve broad color through repeated filtering in dim, textured regions.
++      // Flat fills and boundaries with opposing hues keep their calibrated response.
++      if (q.glass_dark) {
++        float dim = 1.0 - smoothstep(0.28, 0.42, w);
++        float texture = uniformHue * smoothstep(0.0002, 0.002, variance);
++        float gain = dim * texture * smoothstep(0.10, 0.22, range) * (1.0 - smoothstep(0.28, 0.40, range));
++        regular = saturate(regular + gain * (0.32 * meanChroma - 0.018));
++      }
+     }
+     color = mix(mix(clear, regular, regularMix), frosted, frostedMix);
+   } else {

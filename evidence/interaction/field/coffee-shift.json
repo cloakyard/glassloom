@@ -1,0 +1,67 @@
+{
+  "scene": "layers",
+  "light": {
+    "initial": {
+      "rim_correlation": 0.884,
+      "rim_change_mae": 9.279,
+      "reversed_rim_mae": 26.04
+    },
+    "left-right": {
+      "before": 5.07,
+      "after": 5.07,
+      "reversed": 5.122
+    },
+    "right-left": {
+      "before": 5.457,
+      "after": 5.457,
+      "reversed": 5.371
+    },
+    "shifted": {
+      "rim_correlation": 0.888,
+      "rim_change_mae": 10.756,
+      "reversed_rim_mae": 38.233
+    },
+    "left-right-shift": {
+      "before": 4.949,
+      "after": 4.949,
+      "reversed": 4.297
+    },
+    "right-left-shift": {
+      "before": 4.083,
+      "after": 4.083,
+      "reversed": 5.453
+    }
+  },
+  "dark": {
+    "initial": {
+      "rim_correlation": 0.915,
+      "rim_change_mae": 6.046,
+      "reversed_rim_mae": 21.106
+    },
+    "left-right": {
+      "before": 4.115,
+      "after": 4.115,
+      "reversed": 5.019
+    },
+    "right-left": {
+      "before": 5.027,
+      "after": 5.027,
+      "reversed": 4.91
+    },
+    "shifted": {
+      "rim_correlation": 0.806,
+      "rim_change_mae": 8.595,
+      "reversed_rim_mae": 23.12
+    },
+    "left-right-shift": {
+      "before": 13.29,
+      "after": 7.164,
+      "reversed": 7.31
+    },
+    "right-left-shift": {
+      "before": 14.822,
+      "after": 6.88,
+      "reversed": 8.317
+    }
+  }
+}

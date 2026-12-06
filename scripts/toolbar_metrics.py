@@ -94,3 +94,13 @@ def recorded_frames(directory, count, *, compact=False):
         sheet = np.asarray(im).reshape(rows, HEIGHT, COLUMNS, WIDTH, 3)
     frames = sheet.transpose(0, 2, 1, 3, 4).reshape(-1, HEIGHT, WIDTH, 3)[:count]
     return frames[ids] if compact else frames
+
+
+def layer_masks():
+    y, x = np.ogrid[:168, :400]
+    dx, dy = x+.5-200, y+.5-84
+    dl, dr = np.hypot(dx+20, dy+16), np.hypot(dx-20, dy-16)
+    crossing = ((abs(dl-44) < 3) & (dr < 40)) | ((abs(dr-44) < 3) & (dl < 40))
+    overlap = (dl < 42) & (dr < 42)
+    overlap &= (abs(dx) > 5) | (abs(dy) > 5)
+    return crossing, overlap

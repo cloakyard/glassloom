@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from scroll_metrics import Recording, movie, registration
+from toolbar_metrics import layer_masks
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT/"reference/groups"
@@ -55,10 +56,10 @@ def scrolling(root, scene, theme, video):
                 gpui=current.summary(), before_mae=before, after_mae=after)
 
 
-def layers(root, theme):
-    names = [row["name"] for row in csv.DictReader((FIXTURES/"layers.csv").read_text().splitlines())]
+def layer_frames(root, theme, scene):
+    names = [row["name"] for row in csv.DictReader((FIXTURES/(scene+".csv")).read_text().splitlines())]
     old = root/theme/"before"
-    prior = old if old.exists() else BASE/"layers"/theme/"before"
+    prior = old if old.exists() else BASE/scene/theme/"before"
     frames = []
     profile = None
     for folder in (root/theme/"swiftui", prior, root/theme/"gpui"):
@@ -74,7 +75,7 @@ def layers(root, theme):
                 assert info["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
                 assert all(info[k] == native[k] for k in ("scale", "os", "increaseContrast", "reduceMotion", "reduceTransparency"))
         archive = folder/"frames.webp"
-        if (folder/"backdrop.png").exists():
+        if (folder/(names[0]+".png")).exists():
             sheet = Image.new("RGB", (400, 168*len(names)))
             for i, name in enumerate(names):
                 with Image.open(folder/(name+".png")) as image:
@@ -86,16 +87,16 @@ def layers(root, theme):
             profile = profile or image.info["icc_profile"]
             assert profile == image.info["icc_profile"], "Display profiles differ"
             row = dict(zip(names, np.asarray(image, dtype=np.int16).reshape(len(names), 168, 400, 3)))
-        assert np.array_equal(row["backdrop"], row["backdrop-return"])
+        assert np.array_equal(row[names[0]], row[names[-1]])
         for frame in row.values():
-            assert np.max(abs(frame[80:88, 196:204]-row["backdrop"][84, 200])) <= 1, "Later sibling changed"
+            assert np.max(abs(frame[80:88, 196:204]-row[names[0]][84, 200])) <= 1, "Later sibling changed"
         frames.append(row)
-    y, x = np.ogrid[:168, :400]
-    dx, dy = x+.5-200, y+.5-84
-    dl, dr = np.hypot(dx+20, dy+16), np.hypot(dx-20, dy-16)
-    crossing = ((abs(dl-44) < 3) & (dr < 40)) | ((abs(dr-44) < 3) & (dl < 40))
-    overlap = (dl < 42) & (dr < 42)
-    overlap &= (abs(dx) > 5) | (abs(dy) > 5)
+    return frames, profile
+
+
+def layers(root, theme):
+    frames, profile = layer_frames(root, theme, "layers")
+    crossing, overlap = layer_masks()
     a, b, c = frames
     results = {}
     for suffix in ("", "-shift"):
@@ -127,17 +128,129 @@ def layers(root, theme):
     return results
 
 
+def field(root, theme):
+    frames, profile = layer_frames(root, theme, "field")
+    native, before, current = frames
+    crossing, overlap = layer_masks()
+    # The four circular faces, excluding the icon centers, bridge and edge highlights.
+    y, x = np.ogrid[:168, :400]
+    faces = []
+    for side in (-1, 1):
+        radius = np.hypot(abs(x+.5-200-side*72)-52, y+.5-84-side*16)
+        faces.append((radius > 12) & (radius < 40))
+    results = {}
+    for scene in ("coffee", "chelsea", "rocket", "live"):
+        entries = []
+        for offset in (0, 32, 64):
+            key = f"{scene}-{offset:02}-"
+            bare = key+"bare"
+            left, right = key+"left-right", key+"right-left"
+            # Check the uncovered photo before assigning any differences to material.
+            background = mae(native[bare]-current[bare])
+            assert np.array_equal(current[bare], before[bare])
+            assert background < (8 if scene == "live" else .5), (bare, background)
+            for data in frames:
+                for name in (left, right):
+                    assert np.array_equal(data[name][:, :16], data[bare][:, :16])
+                    assert data[name][[68, 100], [76, 324]].min() >= 245
+            edge = [(data[left]-data[right])[crossing].astype(float).ravel() for data in frames]
+            correlation = float(np.corrcoef(edge[0], edge[2])[0, 1])
+            assert correlation > .5 and mae(edge[0]-edge[2]) < mae(edge[0]+edge[2]), (key, correlation)
+            def score(data):
+                single = [(native[key+name]-data[key+name])[mask] for name, mask in zip(("left", "right"), faces)]
+                stacked = [(native[name]-data[name])[overlap] for name in (left, right)]
+                return dict(single=mae(np.concatenate(single)), overlap=mae(np.concatenate(stacked)),
+                            left_front=mae(stacked[1]), right_front=mae(stacked[0]))
+            entries.append(dict(offset_pt=offset, bare=background, rim_correlation=round(correlation, 3),
+                                before=score(before), after=score(current)))
+        results[scene] = entries
+    # The coffee fit must transfer to the two independent photographs in aggregate.
+    checks = results["chelsea"]+results["rocket"]
+    for region in ("single", "overlap"):
+        prior, current_score = [sum(row[version][region] for row in checks) / len(checks)
+                                for version in ("before", "after")]
+        assert current_score <= prior + .05, (theme, region, prior, current_score)
+    # Compare the same pose before and after. Keep original pixels and the screen profile.
+    sheet = Image.new("RGB", (1232, 764), "#faf9f6")
+    pen = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=21)
+    for col, (name, data) in enumerate(zip(("SwiftUI", "GPUI before", "GPUI after"), frames)):
+        x = 8+408*col
+        pen.text((x+200, 22), name, font=font, anchor="mm", fill="#202321")
+        for row, scene in enumerate(("coffee", "chelsea", "rocket", "live")):
+            sheet.paste(Image.fromarray(data[scene+"-64-left-right"].astype(np.uint8)), (x, 46+180*row))
+    sheet.save(root/(theme+".png"), icc_profile=profile)
+    for stacked in (False, True):
+        gallery = Image.new("RGB", (416, 808) if stacked else (824, 400), "#faf9f6")
+        pen = ImageDraw.Draw(gallery)
+        for i, scene in enumerate(("chelsea", "rocket")):
+            for j, (label, data) in enumerate((("SwiftUI", native), ("GPUI", current))):
+                x = 8 if stacked else 8+408*j
+                y = 200*(2*i+j) if stacked else 178*i
+                if stacked or i == 0:
+                    pen.text((x+200, y+(16 if stacked else 22)), label, font=font, anchor="mm", fill="#202321")
+                tile = data[scene+"-64-left-right"].astype(np.uint8)
+                gallery.paste(Image.fromarray(tile), (x, y+(32 if stacked else 46)))
+        suffix = "-stack" if stacked else "-row"
+        gallery.save(root/(theme+suffix+".png"), icc_profile=profile)
+    return results
+
+
+def live_positions(images):
+    # Follow glyphs between adjacent frames on two exposed strips. Each engine
+    # supplies its own glyphs, so antialiasing cannot bias displacement.
+    strips = images[:, :, np.r_[4:40, 280:316], 0].astype(np.int16)
+    shifts = np.arange(-6, 7)
+    errors = np.stack([abs(strips[1:, 12:116]-strips[:-1, 12+2*k:116+2*k]).mean(axis=(1, 2)) for k in shifts])
+    assert errors.min(axis=0).max() < 1 and np.sort(errors, axis=0)[1].min() > 2
+    # The exposed page must return exactly. SwiftUI can still change the material.
+    assert np.array_equal(strips[0], strips[-1])
+    return np.r_[0, np.cumsum(shifts[errors.argmin(axis=0)])]
+
+
+def live_text(root, theme, video):
+    a, b = [Recording(root/theme/app, theme, live_positions) for app in ("swiftui", "gpui")]
+    assert a.os == b.os
+    steps, i, j = np.intersect1d(a.steps, b.steps, return_indices=True)
+    assert len(steps) >= 115
+    native, current = [r.images[r.presented[k]].astype(np.int16) for r, k in ((a, i), (b, j))]
+    y, x = np.ogrid[:128, :320]
+    r = np.hypot(abs(x+.5-160)-52, y+.5-64)
+    face = (r > 12) & (r < 40)
+    diff = native-current
+    outside = mae(diff[:, :, abs(np.arange(320)+.5-160) > 120])
+    inside = mae(diff[:, face])
+    consecutive = np.diff(steps) == 1
+    previous = mae((native[1:, face]-current[:-1, face])[consecutive])
+    assert outside < 9 and inside < previous, (outside, inside, previous)
+    if video:
+        movie(root/theme, a, b)
+        movie(root/(theme+"-stack"), a, b, stacked=True)
+    def summary(run):
+        delta = run.images[0].astype(np.int16)-run.images[-1]
+        return dict(**run.summary(), return_face_mae=mae(delta[face]))
+    return dict(swiftui=summary(a), gpui=summary(b), matched_steps=len(steps), exposed=outside, face=inside,
+                previous_step=previous, change=mae(np.diff(diff[:, face], axis=0)[consecutive]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     flags = parser.add_mutually_exclusive_group(required=True)
-    for scene in ("photo", "text", "layers"):
+    for scene in ("photo", "text", "layers", "field", "live-text"):
         flags.add_argument("--"+scene, action="store_const", const=scene, dest="scene")
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
     results = {"scene": args.scene}
     for theme in ("light", "dark"):
-        result = layers(args.root, theme) if args.scene == "layers" else scrolling(args.root, args.scene, theme, args.video)
+        if args.scene == "layers":
+            result = layers(args.root, theme)
+        elif args.scene == "field":
+            result = field(args.root, theme)
+        elif args.scene == "live-text":
+            result = live_text(args.root, theme, args.video)
+        else:
+            result = scrolling(args.root, args.scene, theme, args.video)
         print(theme, result)
         results[theme] = result
     (args.root/"results.json").write_text(json.dumps(results, indent=2)+"\n")

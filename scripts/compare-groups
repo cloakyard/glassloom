@@ -6,10 +6,12 @@ cases=reference/groups/cases.csv
 flag=--capture-groups
 verify=scripts/verify-groups.py
 extra=
-if [ "${1:-}" = --photo ] || [ "${1:-}" = --text ] || [ "${1:-}" = --layers ]; then
+if [ "${1:-}" = --field ] || [ "${1:-}" = --live-text ] || [ "${1:-}" = --photo ] || [ "${1:-}" = --text ] || [ "${1:-}" = --layers ]; then
     cases=$1
     extra=$1
-    if [ "$1" = --layers ]; then cases=reference/groups/layers.csv; fi
+    if [ "$1" = --layers ] || [ "$1" = --field ]; then
+        cases=reference/groups/${1#--}.csv
+    fi
     flag="--capture-${1#--}"
     verify=scripts/verify-content.py
     shift
@@ -45,7 +47,7 @@ elif [ "${1:-}" = --motion ] || [ "${1:-}" = --reduced ] || [ "${1:-}" = --syste
     flag=--capture-group-motion
     verify=scripts/verify-group-motion.py
 fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--photo | --text | --layers | --scroll | --texture | --texture-vertical | --motion | --three | --mixed | --vertical | --uneven | --uneven-vertical | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--field | --live-text | --photo | --text | --layers | --scroll | --texture | --texture-vertical | --motion | --three | --mixed | --vertical | --uneven | --uneven-vertical | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe

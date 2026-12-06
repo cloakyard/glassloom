@@ -1,0 +1,78 @@
+{
+  "scene": "photo",
+  "light": {
+    "matched_steps": 126,
+    "swiftui": {
+      "frames": 129,
+      "presented_steps": 126,
+      "missing_commands": [
+        31,
+        106
+      ],
+      "median_delay_ms": 13.5,
+      "p95_delay_ms": 20.6
+    },
+    "before": {
+      "frames": 218,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 16.9,
+      "p95_delay_ms": 24.1
+    },
+    "gpui": {
+      "frames": 215,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 17.5,
+      "p95_delay_ms": 24.8
+    },
+    "before_mae": {
+      "face": 10.005,
+      "rim": 10.893,
+      "change": 3.416,
+      "previous": 11.242
+    },
+    "after_mae": {
+      "face": 6.832,
+      "rim": 9.923,
+      "change": 2.861,
+      "previous": 9.237
+    }
+  },
+  "dark": {
+    "matched_steps": 128,
+    "swiftui": {
+      "frames": 129,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 12.9,
+      "p95_delay_ms": 20.3
+    },
+    "before": {
+      "frames": 242,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 14.6,
+      "p95_delay_ms": 23.0
+    },
+    "gpui": {
+      "frames": 223,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 16.0,
+      "p95_delay_ms": 24.0
+    },
+    "before_mae": {
+      "face": 13.929,
+      "rim": 13.076,
+      "change": 3.973,
+      "previous": 15.419
+    },
+    "after_mae": {
+      "face": 7.399,
+      "rim": 9.248,
+      "change": 3.218,
+      "previous": 9.39
+    }
+  }
+}
