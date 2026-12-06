@@ -1,0 +1,75 @@
+---
+import results from "../../../evidence/macos/preferences/results.json";
+
+const images = import.meta.glob<string>([
+  "../../../evidence/macos/preferences/tint-*/*/chart-swiftui-050.png",
+  "../../../evidence/macos/preferences/grid/*/chart-gpui-{050,055,060,075,085,095,100}.png",
+  "../../../evidence/macos/preferences/reduced/*/chart-{swiftui,gpui}-050.png",
+], { eager: true, query: "?url", import: "default" });
+
+const pad = (value: number) => String(value).padStart(3, "0");
+const stops = [...results.tint_percent, "reduced"] as const;
+const themes = ["light", "dark"] as const;
+
+function capture(theme: typeof themes[number], index: number, renderer: "swiftui" | "gpui") {
+  const tint = stops[index];
+  const strength = results.appearances[theme].regular_strength_percent[index];
+  const native = renderer === "swiftui";
+  const group = tint === "reduced" ? "reduced" : native ? "tint-" + pad(tint) : "grid";
+  const percent = native || tint === "reduced" ? 50 : strength;
+  const path = `../../../evidence/macos/preferences/${group}/${theme}/chart-${renderer}-${pad(percent)}.png`;
+  if (!images[path]) throw new Error("Missing capture " + path);
+  const label = native ? "SwiftUI Regular" : tint === "reduced" ? "GPUI opaque" : `GPUI at ${strength}%`;
+  return { src: images[path], label };
+}
+---
+<section id="system-tint" class="measurement-study" tabindex="-1">
+  <h2>System tint and transparency</h2>
+  <p>Watch the colors behind the capsule fade as the macOS tint increases. Both sides show the same chart. Switch the capture appearance to see how much later the dark glass changes.</p>
+  <fieldset class="picker">
+    <legend>macOS tint</legend>
+    <div class="air-segments">
+      {stops.map(tint => <label class="air-segment">
+        <input name="system-tint" type="radio" value={tint} checked={tint === 50} />
+        <span>{tint === "reduced" ? "Reduce Transparency" : tint + "%"}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {stops.map((tint, index) => <div data-tint={tint}>
+    {themes.map(theme => <figure class={"capture-" + theme}>
+      <div class="tint-pair">
+        {(["swiftui", "gpui"] as const).map(renderer => {
+          const {src, label} = capture(theme, index, renderer);
+          return <div>
+            <div class="crop">
+              <img src={src} width="1400" height="794" loading="lazy"
+                   alt={label + " on the color chart in " + theme + " mode, " +
+                     (tint === "reduced" ? "Reduce Transparency on" : tint + "% tint")} />
+            </div>
+            <span>{label}</span>
+          </div>;
+        })}
+      </div>
+      <figcaption>{tint === "reduced"
+        ? "At zero tint with Reduce Transparency on, SwiftUI keeps a hint of the chart’s color. GPUI uses a solid background. Both idle windows returned to their original pixels when the setting was turned off."
+        : `At ${tint}% tint the mean color difference inside the capsule is ${results.appearances[theme].chart.mapped_error[index].toFixed(2)} out of 255. The score excludes the label and the outer rim.`}</figcaption>
+    </figure>)}
+  </div>)}
+  <p>On a second chart with neutral steps, adjusting the strength cut the average color error from 17.23 to 4.72 in light mode and from 17.02 to 4.32 in dark mode. These measurements cover Regular glass. With Reduce Transparency on, SwiftUI Clear is much darker than the light GPUI fallback.</p>
+  <p><a href="/guide/#give-users-an-appearance-setting">Use the tint curve</a> · <a href="/source/preferences.txt">Measurements</a> · <a href="/source/preference-settings.txt">System readings</a></p>
+</section>
+<style>
+  .air-segments { flex-wrap: wrap; }
+  #system-tint:has([value="0"]:checked) [data-tint]:not([data-tint="0"]),
+  #system-tint:has([value="25"]:checked) [data-tint]:not([data-tint="25"]),
+  #system-tint:has([value="50"]:checked) [data-tint]:not([data-tint="50"]),
+  #system-tint:has([value="75"]:checked) [data-tint]:not([data-tint="75"]),
+  #system-tint:has([value="100"]:checked) [data-tint]:not([data-tint="100"]),
+  #system-tint:has([value="reduced"]:checked) [data-tint]:not([data-tint="reduced"]) { display: none; }
+  .tint-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
+  .tint-pair span { display: block; margin-block: var(--air-space-8); text-align: center; font-weight: 500; }
+  /* Show the same 660 × 244 pixel area centered at (700, 365) in each original. */
+  .crop { aspect-ratio: 660 / 244; overflow: hidden; position: relative; }
+  .crop img { position: absolute; inline-size: 212.1212%; max-inline-size: none; left: -56.0606%; top: -99.5902%; }
+  @media (max-width: 36rem) { .tint-pair { grid-template-columns: minmax(0, 1fr); } }
+</style>

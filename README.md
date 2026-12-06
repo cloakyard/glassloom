@@ -17,7 +17,7 @@
 ## Overview
 
 <!-- progress:start -->
-**73% complete · 27% pending** · [22 of 30 release milestones verified, 8 remaining](docs/roadmap.md#release-milestones).
+**77% complete · 23% pending** · [23 of 30 release milestones verified, 7 remaining](docs/roadmap.md#release-milestones).
 
 [SwiftUI component parity](docs/components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
 <!-- progress:end -->
@@ -38,7 +38,7 @@ GPUI Liquid Glass lets a Rust app bend and frost the content already painted in 
 - Follow window focus on Metal and Linux wgpu. On macOS, switching apps and focusing another window produced identical inactive capsule pixels within each renderer for all three presets. [Window-focus comparisons](docs/research.md#window-activation) · [App-switch study](docs/research.md#switching-to-another-app)
 - Follow the window's light or dark appearance on Metal and Linux wgpu. On held-out Dark Aqua tonal steps, the calibrated Metal material scored 3.59/255 for Regular and 3.26/255 for Frosted against SwiftUI. [Dark comparisons and measurements](docs/research.md#dark-aqua-calibration)
 
-- Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular, Frosted or any strength in between. Reduced transparency can select an opaque treatment.
+- Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular, Frosted or any strength in between. On macOS, Reduce Transparency switches idle windows to a solid fill. The optional [tint curve](docs/integration.md#give-users-an-appearance-setting) uses measurements from five SwiftUI Regular settings in each appearance.
 - Keep toolbar symbols sharp while text and photographs scroll behind them. [Live text replay](evidence/interaction/live-text/dark.mp4) · [Photo replay](evidence/interaction/content/photo/light.mp4) · [Overlapping groups](docs/research.md#live-type-and-layered-glass) · [Fine lines through two layers](docs/research.md#fine-lines-through-two-layers)
 - Switch between custom Metal, native SwiftUI and native AppKit in the same window. Move the backdrop to inspect live refraction while the label stays sharp.
 - Rerun the image and geometry checks for each material change. On the original chart the mean interior RGB error against SwiftUI was **5.18/255 for Clear and 6.10/255 for Regular**. The outer rim has its own score. [Native evidence](evidence/macos)

@@ -2,6 +2,8 @@
 // Group the rendered repository Markdown into the same sections as the policy.
 // The input is trusted, build-time content from the integration guide and roadmap.
 const html = (await Astro.slots.render("default"))
+  .replaceAll('href="research.md#system-tint-and-reduce-transparency"', 'href="/showcase/studies/#system-tint"')
+  .replaceAll('href="../evidence/macos/preferences/results.json"', 'href="/source/preferences.txt"')
   .replaceAll('href="research.md#drawing-surface-recovery"', 'href="/showcase/studies/#surface-recovery"')
   .replaceAll('href="../scripts/verify-recovery.py"', 'href="/source/verify-recovery.py.txt"')
   .replaceAll('href="../evidence/installation/0.1/slider/slider.json"', 'href="/source/install-slider.txt"')

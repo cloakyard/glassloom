@@ -1,9 +1,13 @@
 """Guard the desktop restoration record and the idle-window comparison."""
+from contextlib import redirect_stdout
+from importlib.machinery import SourceFileLoader
 import importlib.util
+import io
 import json
 from pathlib import Path
+import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "evidence/macos/preferences"
@@ -13,6 +17,41 @@ spec.loader.exec_module(preferences)
 
 
 class Preferences(unittest.TestCase):
+    def test_failed_probe_restores_both_preferences(self):
+        loader = SourceFileLoader("capture", str(HERE / "compare-preferences"))
+        capture = importlib.util.module_from_spec(importlib.util.spec_from_loader("capture", loader))
+        loader.exec_module(capture)
+        state = {"tint": "0.375", "transparency": "off", "contrast": "standard",
+                 "settings-running": "no", "close-settings": ""}
+
+        def settings(cmd, **_):
+            _, key, *value = cmd
+            if value:
+                state[key] = value[0]
+            if key == "close-settings":
+                self.assertEqual((state["tint"], state["transparency"]), ("0.375", "off"))
+                state["closed"] = True
+            return state[key]
+
+        def launch(cmd, **kwargs):
+            process = MagicMock()
+            process.__enter__.return_value = process
+            if kwargs["env"]["GPUI_GLASS_PREFERENCE_STUDY"] == "reduced":
+                self.assertEqual((state["tint"], state["transparency"]), ("0", "on"))
+                process.wait.return_value = 1
+            else:
+                process.wait.return_value = 0
+            return process
+
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(capture, "pane"),
+              patch.object(capture.signal, "signal"), patch.object(capture.time, "sleep"),
+              patch.object(capture.subprocess, "check_output", settings),
+              patch.object(capture.subprocess, "Popen", launch), redirect_stdout(io.StringIO())):
+            with self.assertRaisesRegex(RuntimeError, "reduced failed"):
+                capture.live("probe", Path(tmp), "control")
+            preferences.check_settings(json.loads((Path(tmp) / "settings.json").read_text()))
+            self.assertTrue(state["closed"])
+
     def test_unrestored_desktop(self):
         for key, value in [("tint", .25), ("reduce_transparency", True)]:
             log = json.loads((DATA / "settings.json").read_text())

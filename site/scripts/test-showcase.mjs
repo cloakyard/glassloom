@@ -526,6 +526,25 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const tint = page.locator("#system-tint");
+    const curves = await (await page.request.get(new URL("/source/preferences.txt", origin).href)).json();
+    for (const [index, stop] of [...curves.tint_percent, "reduced"].entries()) {
+      await tint.locator(`input[value="${stop}"]`).check();
+      const figure = tint.locator("figure:visible");
+      assert.equal(await figure.count(), 1);
+      assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
+      assert.equal(await tint.locator("[data-tint]:visible").getAttribute("data-tint"), String(stop));
+      const expected = curves.appearances[appearance].regular_strength_percent[index];
+      assert.equal(await figure.locator(".tint-pair span").last().innerText(),
+        stop === "reduced" ? "GPUI opaque" : `GPUI at ${expected}%`);
+      const pair = figure.locator("img");
+      assert.equal(await pair.count(), 2);
+      await figure.scrollIntoViewIfNeeded();
+      for (const image of await pair.all()) {
+        await image.evaluate(img => img.decode());
+        assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
+      }
+    }
     const surfaceRecovery = page.locator("#surface-recovery");
     for (const key of ["before", "linux", "metal", "swift"]) {
       await surfaceRecovery.locator(`input[value="${key}"]`).check();

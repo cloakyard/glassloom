@@ -92,7 +92,7 @@ All 5,760 updates reached presentation. There were no idle submissions in the fi
 
 ## Adjustable glass strength
 
-macOS 27 offers a system-wide clear-to-tinted slider. The public `Glass` interface in the Xcode 27.2 SwiftUI SDK exposes Clear, Regular, Identity, tint and interaction. For a reproducible third landmark, the native reference places a capsule filled with SwiftUI `.thickMaterial` at 70% opacity over Regular glass and behind the text. We call that composition **Frosted**. The app scale maps Clear to 0%, Regular to 50% and Frosted to 100%. Intermediate positions describe the Rust renderer. Mapping them to the operating system’s slider requires controlled captures across system settings. [Apple’s design overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI reference implementation](../reference/SwiftUIGlass.swift)
+macOS 27 offers a system-wide clear-to-tinted slider. The public `Glass` interface in the Xcode 27.2 SwiftUI SDK exposes Clear, Regular, Identity, tint and interaction. For a reproducible third landmark, the native reference places a capsule filled with SwiftUI `.thickMaterial` at 70% opacity over Regular glass and behind the text. We call that composition **Frosted**. The app scale maps Clear to 0%, Regular to 50% and Frosted to 100%. Intermediate positions describe the Rust renderer. The [system tint study](#system-tint-and-reduce-transparency) measures a separate curve for Regular glass in each appearance. [Apple’s design overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI reference implementation](../reference/SwiftUIGlass.swift)
 
 A second native run captured 42 window states under matching key-window Aqua conditions. The app drove its focused slider through all 21 five-percentage-point stops. The original chart supplied the Frosted fit. The tonal steps remained held out. The filter sample spacing grows from 0.45 pt in active Clear to 8 pt in Regular and 30 pt in Frosted. The sharp detail contribution, broad filtered layer, tint and rim interpolate around the measured anchors. The stationary foreground remains a separate GPUI element.
 
@@ -102,6 +102,26 @@ A second native run captured 42 window states under matching key-window Aqua con
 | Frosted, tonal steps | 2.47 | 11.30 |
 
 Across adjacent 5% positions the material changed by 2.76–8.37/255. The exterior and foreground checks passed at every stop. A lossless WebP atlas stores the original material crop from each GPUI capture for the showcase and portable verifier. To regenerate it, run `python3 scripts/pack_strength.py CAPTURE_DIR DESTINATION` after the native suite. [Strength captures and conditions](../evidence/macos/strength) · [Capture packer](../scripts/pack_strength.py)
+
+## System tint and Reduce Transparency
+
+We moved the macOS 27.2.1 (26B131) Appearance slider through five positions. At each position we read back the value before and after recording SwiftUI Clear, Regular and our Frosted composition. The 202 captures include a 21-step GPUI sweep, bare backdrops, reduced-transparency comparisons and two idle-window transitions. Each specimen used an active 2× window on M2 Max with standard contrast and motion. The [settings record](../evidence/macos/preferences/settings.json) confirms restoration. [Results](../evidence/macos/preferences/results.json) · [Verifier](../scripts/verify-preferences.py)
+
+We compared the capsule interior, excluding the label and the outer 2 pt. For each tint we selected the closest GPUI strength on the color chart, with the untinted stop fixed to the existing Regular preset. The light chart alone favored 45% at zero. The figures below use the same curve on a second backdrop of neutral steps, without fitting to those steps.
+
+| System tint | Aqua strength | Dark Aqua strength | Aqua steps error / 255 | Dark steps error / 255 |
+| --- | ---: | ---: | ---: | ---: |
+| 0% | 50% | 50% | 4.09 | 3.59 |
+| 25% | 60% | 55% | 3.28 | 4.00 |
+| 50% | 75% | 55% | 3.41 | 3.94 |
+| 75% | 95% | 85% | 6.78 | 4.47 |
+| 100% | 100% | 100% | 6.06 | 5.62 |
+
+Across the five stops, mean absolute RGB error on the steps fell from 17.23 to 4.72 in Aqua and 17.02 to 4.32 in Dark Aqua compared with leaving Regular at 50%. The [Rust helper](integration.md#give-users-an-appearance-setting) interpolates between the measured stops. The slider value comes from the app. We measured endpoints and quarter stops only. This mapping applies to active Regular glass. Clear and the Frosted composition respond differently, and the strongest system tint reaches the end of the GPUI range. The report separates rim error from the interior score.
+
+With tint back at zero, we enabled Reduce Transparency and verified the SwiftUI environment and AppKit preference in the captures. SwiftUI kept some color from the backdrop. GPUI skips sampling and holds a neutral solid across all three presets, using the reduced Regular neutral steps to choose RGB 248 in Aqua and 52 in Dark Aqua. This keeps the foreground polarity predictable. Reduced Regular errors on the color chart were 13.49 and 10.50. The largest mismatch was reduced Clear in Aqua, where SwiftUI drew a dark face and GPUI kept the light fill (176.25/255). Control-specific colors and text contrast still need separate checks.
+
+In each appearance we then toggled the preference on and off while an existing GPUI window was idle. The probe waited for the OS and read the cached window flag without asking the view to redraw. Both the interior and rim returned to their original pixels. These comparisons cover the Mac surface and its live preference path. They do not establish cross-platform control parity.
 
 ## What the implementations teach us
 

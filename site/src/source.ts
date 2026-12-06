@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/macos/preferences/results.json", file: "preferences", label: "System tint and Reduce Transparency measurements" },
+  { path: "evidence/macos/preferences/settings.json", file: "preference-settings", label: "macOS slider readings and restoration" },
+  { path: "scripts/verify-preferences.py", file: "verify-preferences.py", label: "Glass preference comparison checks" },
   { path: "evidence/renderer/recovery/metal/results.json", file: "recovery-metal", label: "Metal layer replacement and SwiftUI comparison" },
   { path: "evidence/renderer/recovery/linux/light/results.json", file: "recovery-light", label: "X11 and Wayland surface replacement in light mode" },
   { path: "evidence/renderer/recovery/linux/dark/results.json", file: "recovery-dark", label: "X11 and Wayland surface replacement in dark mode" },

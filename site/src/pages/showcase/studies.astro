@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import PreferenceStudy from "../../components/PreferenceStudy.astro";
 import RecoveryStudy from "../../components/RecoveryStudy.astro";
 import BufferingStudy from "../../components/BufferingStudy.astro";
 import FrameStudy from "../../components/FrameStudy.astro";
@@ -217,6 +218,7 @@ const measurements = [{
         <div class="air-contents">
           <nav aria-label="Test groups">
             <a href="#material-baseline">Materials</a>
+            <a href="#system-tint">System tint</a>
             <a href="#window-focus">Window states</a>
             <a href="#glass-button">Buttons</a>
             <a href="#button-scroll">Scrolling</a>
@@ -252,6 +254,7 @@ const measurements = [{
             </tbody>
           </table>
         </section>
+        <PreferenceStudy />
         {measurements.map(({id, title, description, scores, captures}) => <section id={id} tabindex="-1" class="measurement-study">
           <h2>{title}</h2>
           {captures.map(({ appearance, label, image, caption }) =>

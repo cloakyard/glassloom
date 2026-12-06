@@ -1,7 +1,7 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**73% complete · 27% pending** · [22 of 30 release milestones verified, 8 remaining](#release-milestones).
+**77% complete · 23% pending** · [23 of 30 release milestones verified, 7 remaining](#release-milestones).
 
 [SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
 <!-- progress:end -->
@@ -20,7 +20,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 For every optical or control change, pair the GPUI sample with a native SwiftUI implementation at matching size, shape, foreground and backdrop. Record the OS build, scale, key-window state, appearance, contrast and transparency settings. Keep an independent scene out of the material fit. Compare both renderers before updating a baseline, and retain the previous evidence in Git.
 
-- **Optics.** Grade the material interior and outer 2 pt rim separately. Track the displaced orange line in logical points. Include uniform colors and gradients as well as text, photos and moving content. Capture macOS 27 system-slider positions under a controlled test profile to measure how the OS preference affects each SwiftUI style. On the active Clear tonal steps, the standard-contrast rim error is 31.10/255. With Increase Contrast enabled the calibrated Metal rim scores 16.10/255.
+- **Optics.** Grade the material interior and outer 2 pt rim separately. Track the displaced orange line in logical points. Include uniform colors and gradients as well as text, photos and moving content. Repeat the [five system tint positions](research.md#system-tint-and-reduce-transparency) on additional displays and check reduced Clear foreground contrast. On the active Clear tonal steps, the standard-contrast rim error is 31.10/255. With Increase Contrast enabled the calibrated Metal rim scores 16.10/255.
 - **Ordering.** Moving the backdrop must change the glass while foreground text remains sharp. Add clips, overlapping groups, fractional scale and a later opaque sibling to the ordering tests.
 - **Motion.** Sample matched timestamps for lift, delay, spring settling and group merging. Repeat in Reduce Motion. Record interactive input sequences so another backend can replay them.
 - **Accessibility.** Exercise keyboard and assistive technology, active and inactive windows, dark appearance, Increase Contrast and Reduce Transparency. Check both the semantic tree and the resulting image.
@@ -32,7 +32,7 @@ Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to
 
 | Platform | Verified | Next measurement |
 | --- | --- | --- |
-| macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, in key windows, inactive windows and background apps. Verified 21 strength stops in each state in Aqua and Dark Aqua at 2×. The Metal material follows Increase Contrast across 21 strengths in key and inactive windows. Idle windows picked up the real preference in both directions. | Measure Reduce Transparency against SwiftUI and repeat the contrast and rim checks on another GPU and OS build. Measure larger groups, overlapping controls and animation timing. |
+| macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, in key windows, inactive windows and background apps. Verified 21 strength stops in each state in Aqua and Dark Aqua at 2×. The Metal material follows Increase Contrast across 21 strengths in key and inactive windows. Idle windows followed Increase Contrast and Reduce Transparency in both directions. Calibrated Regular at five tint positions in both appearances. | Improve the reduced Clear treatment and repeat the contrast and rim checks on another GPU and OS build. Measure larger groups, overlapping controls and animation timing. |
 | Linux | Wayland and X11 GPUI windows rendered the same 18 states in light and dark at 1× and 2× on Mesa llvmpipe Vulkan, including an idle-window theme round trip. A second client took and returned keyboard focus for all three presets. Paint order, clipping, overlapping lenses, backdrop motion, fine strength adjustment and resize were checked. Controlled surface loss and replacement passed at both scales. | Connect desktop contrast preferences and measure on hardware Vulkan, including fractional desktop scaling, suspend/resume or device loss, scroll and grouped-surface cost. |
 | Windows | The shader translated to shader-model-5 HLSL in the study. The crate selects an opaque fallback for Windows. | Build for the GPUI D3D11 shader target and inspect a running Windows app on hardware. |
 
@@ -74,7 +74,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 - **Done** Verify Linux accessibility actions and keyboard traversal in X11 and Wayland fixtures.
 - **Pending** Meet optical limits on held-out moving content, including text, highlights, shadows and [stripe motion](research.md#moving-grayscale-stripes-and-display-cadence).
 - **Pending** Verify drag elasticity, interruption and reliable final redraws across supported input paths.
-- **Pending** Calibrate the system glass strength settings and verify Reduce Transparency behavior.
+- **Done** Calibrate the [system glass strength settings and verify Reduce Transparency behavior](research.md#system-tint-and-reduce-transparency).
 - **Pending** Verify platform focus recovery, screen reader navigation and announcements across all supported controls.
 
 ### 4 · Public release

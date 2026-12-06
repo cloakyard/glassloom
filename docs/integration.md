@@ -116,7 +116,7 @@ fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
 }
 ```
 
-Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. The host supplies its reduced-transparency preference and a suitable foreground color. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
+Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Supply a suitable foreground and pass any additional app preference through `.opaque(true)`. Other platforms still need the host to supply that preference. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
 
 ## Add a glass button
 
@@ -1027,6 +1027,26 @@ The renderer accepts any finite fraction between 0 and 1. It clamps values outsi
 The native probe lets you drag the track, choose a preset, or focus the track and use the arrow keys for 1% changes. Page Up and Page Down move by 10%. Home and End select the endpoints. The probe saves your choice in `gpui-liquidglass/probe-strength` under the platform’s config directory. Switching to SwiftUI displays the nearest reference preset. AppKit offers Clear and Regular. Measurement runs use fixed values and leave the saved choice untouched. The web showcase remembers its own setting in local browser storage and displays a captured frame every 5%.
 
 Apple describes its macOS 27 system control as a continuum from clear to tinted. This framework exposes an independent app preference. The Frosted reference uses public SwiftUI composition, and intermediate values are calibrated on the framework’s own scale. [Apple’s overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI Glass](https://developer.apple.com/documentation/swiftui/glass)
+
+For a control that starts at Regular and grows more tinted, use the [measured macOS 27 curve](research.md#system-tint-and-reduce-transparency). Supply the app’s tint amount from 0 to 1 and the current window appearance. Recompute on appearance changes. Pass the same strength to a button or slider with `.strength(strength)`.
+
+```rust
+use gpui_liquidglass::{GlassMaterial, GlassSurface, gpui::{px, WindowAppearance}};
+
+fn tinted_surface(amount: f32, appearance: WindowAppearance) -> GlassSurface {
+    let dark = matches!(appearance, WindowAppearance::Dark | WindowAppearance::VibrantDark);
+    let strength = GlassMaterial::regular_strength_for_tint(amount, dark);
+    GlassSurface::at_strength(strength, px(38.))
+}
+```
+
+This helper leaves the desktop slider alone. At 50% tint it returns 0.75 in light mode and 0.55 in dark mode. It approximates active Regular glass. Keep `at_strength` for the full Clear through Frosted range. On Mac, Reduce Transparency takes priority over either choice, including when `.opaque(false)` is set. GPUI keeps a solid light or dark background even for Clear, which differs from SwiftUI’s darker reduced Clear. Use dark text on the light fallback and light text on the dark fallback. Rerun `./scripts/prepare` to update an existing Mac checkout.
+
+### Replay the preference comparison
+
+Run `python3 scripts/verify-preferences.py evidence/macos/preferences --check-recorded` with Pillow and NumPy for an offline comparison. The [recorded results](../evidence/macos/preferences/results.json) include all three native styles, the neutral steps, the rim and idle recovery.
+
+The optional live command `./scripts/compare-preferences --change-system-settings` temporarily changes the desktop-wide Liquid Glass tint and Reduce Transparency. Use a 2× English macOS 27 session with standard contrast, Reduce Motion and Reduce Transparency off, Xcode, Accessibility and window capture permissions. Leave the windows undisturbed. The runner records the original settings, restores and reads them back on exit, then grades the new captures. After a forced shutdown check the original values in `target/glass-preferences.*/settings.json`.
 
 ## Test surface recovery
 
