@@ -29,12 +29,23 @@ fn queued_key(motion: Motion, key: &str, held: bool) -> Option<Pending> {
     }
 }
 
-fn restore(opener: FocusHandle, scope: FocusHandle, reopen: bool, w: &mut Window, cx: &mut App) {
+fn restore(
+    opener: FocusHandle,
+    successor: Option<FocusHandle>,
+    scope: FocusHandle,
+    reopen: bool,
+    w: &mut Window,
+    cx: &mut App,
+) {
     // Respect a callback that moved focus or presented a replacement sheet.
     if !opener.is_focused(w) || scope.is_rendered(w) {
         return;
     }
     if !opener.is_rendered(w) {
+        if let Some(next) = successor.filter(|handle| handle.is_rendered(w)) {
+            focus(&next, w, cx);
+            return;
+        }
         #[cfg(gpui_accesskit)]
         {
             w.blur(cx);
@@ -62,6 +73,8 @@ fn focus(handle: &FocusHandle, window: &mut Window, _cx: &mut App) {
 #[derive(Clone)]
 pub struct GlassSheet {
     opener: FocusHandle,
+    successor: Option<FocusHandle>,
+    nested: bool,
     cancel: FocusHandle,
     confirm: FocusHandle,
     pub(crate) scope: FocusHandle,
@@ -80,6 +93,9 @@ impl GlassSheet {
         focus(&scope, window, cx);
         Self {
             opener: opener.clone(),
+            // Background actions leave the tab order on the next paint.
+            successor: opener.next_tab_stop(window).filter(|h| h != opener),
+            nested: false,
             cancel,
             confirm: cx.focus_handle(),
             scope,
@@ -118,6 +134,28 @@ impl GlassSheet {
         }
     }
 
+    /// Keep this sheet alive while the primary action opens a child.
+    /// Store the child supplied to `on_review` and render only the top sheet.
+    /// Removing the child restores the primary action. Cancel closes this level.
+    pub fn review(
+        &self,
+        title: impl Into<SharedString>,
+        message: impl Into<SharedString>,
+        primary: impl Into<SharedString>,
+        on_review: impl Fn(GlassSheet, &mut Window, &mut App) + 'static,
+        on_cancel: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> gpui::AnyElement {
+        Confirmation {
+            sheet: self.clone(),
+            title: title.into(),
+            message: message.into(),
+            confirm: primary.into(),
+            on_review: Some(Rc::new(on_review)),
+            on_close: Rc::new(move |_, w, cx| on_cancel(w, cx)),
+        }
+        .into_any_element()
+    }
+
     /// The host must remove the sheet in the callback and disable background actions while open.
     pub fn confirmation(
         &self,
@@ -131,12 +169,14 @@ impl GlassSheet {
             title: title.into(),
             message: message.into(),
             confirm: confirm.into(),
+            on_review: None,
             on_close: Rc::new(on_close),
         }
         .into_any_element()
     }
 }
 
+type Review = Rc<dyn Fn(GlassSheet, &mut Window, &mut App)>;
 type Close = Rc<dyn Fn(SheetAction, &mut Window, &mut App)>;
 
 #[derive(IntoElement)]
@@ -146,6 +186,7 @@ struct Confirmation {
     message: SharedString,
     confirm: SharedString,
     on_close: Close,
+    on_review: Option<Review>,
 }
 
 impl RenderOnce for Confirmation {
@@ -157,7 +198,13 @@ impl RenderOnce for Confirmation {
         );
         let mut motion = sheet.motion.get();
         let entering = matches!(motion, Motion::Opening(_));
-        let (frame, result) = motion.sample(Instant::now(), sheet.reduced || reduced_motion(cx));
+        // A child replaces the contents of an already dimmed, same-size panel.
+        // Keep the backdrop and face in place on both sides of the swap.
+        let (frame, result) = if sheet.nested {
+            motion.sample_nested(Instant::now())
+        } else {
+            motion.sample(Instant::now(), sheet.reduced || reduced_motion(cx))
+        };
         sheet.motion.set(motion);
         let pending = sheet.pending.clone();
         if let Some(result) = result {
@@ -171,9 +218,11 @@ impl RenderOnce for Confirmation {
                 // its restored tab stops before checking whether the opener survived.
                 w.on_next_frame(move |w, cx| {
                     if scope.is_rendered(w) {
-                        w.on_next_frame(move |w, cx| restore(sheet.opener, scope, reopen, w, cx));
+                        w.on_next_frame(move |w, cx| {
+                            restore(sheet.opener, sheet.successor, scope, reopen, w, cx)
+                        });
                     } else {
-                        restore(sheet.opener, scope, reopen, w, cx);
+                        restore(sheet.opener, sheet.successor, scope, reopen, w, cx);
                     }
                 });
             });
@@ -193,11 +242,26 @@ impl RenderOnce for Confirmation {
         }
         let transition = sheet.motion.clone();
         let reserved = pending.clone();
-        let close: Close = Rc::new(move |action, w, _| {
+        let primary = sheet.confirm.clone();
+        let scope = sheet.scope.clone();
+        let reviewing = self.on_review.is_some();
+        let close: Close = Rc::new(move |action, w, cx| {
             if reserved.get() == Some(Pending::Cancel) {
                 return;
             }
             let mut motion = transition.get();
+            if action == SheetAction::Confirm
+                && let Some(review) = &self.on_review
+            {
+                if motion == Motion::Ready && scope.contains_focused(w, cx) {
+                    let mut child = GlassSheet::present(&primary, w, cx);
+                    child.nested = true;
+                    child.strength = sheet.strength;
+                    child.reduced = sheet.reduced;
+                    review(child, w, cx);
+                }
+                return;
+            }
             if motion.dismiss(action, Instant::now()) {
                 transition.set(motion);
                 w.refresh();
@@ -239,6 +303,7 @@ impl RenderOnce for Confirmation {
                     move |w, cx| close(choice, w, cx),
                 )
                 .track_focus(handle)
+                .when(primary && reviewing, |button| button.presenting_sheet(None))
                 .on_shared_surface(size(width, px(24.)))
                 .compact()
                 .content(
@@ -316,6 +381,7 @@ impl RenderOnce for Confirmation {
             .aria_label(self.title)
             .aria_description(self.message);
         let overlay = div()
+            .id(&sheet.scope)
             .absolute()
             .inset_0()
             .size_full()

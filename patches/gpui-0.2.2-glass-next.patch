@@ -1,0 +1,10 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -372,2 +372,7 @@
+             .is_some()
++    }
++
++    /// Inspect the next tab stop without moving keyboard focus.
++    pub fn next_tab_stop(&self, window: &mut Window) -> Option<FocusHandle> {
++        window.rendered_frame.tab_stops.next(Some(&self.id))
+     }

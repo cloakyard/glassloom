@@ -43,3 +43,7 @@ path = "../../crates/gpui-liquidglass/examples/menu.rs"
 [[example]]
 name = "sheet"
 path = "../../crates/gpui-liquidglass/examples/sheet.rs"
+
+[[example]]
+name = "nested_sheet"
+path = "../../crates/gpui-liquidglass/examples/nested_sheet.rs"

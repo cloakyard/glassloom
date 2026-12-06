@@ -59,6 +59,11 @@ impl Motion {
         true
     }
 
+    // Swap contents in place. The parent still owns the full backdrop on exit.
+    pub fn sample_nested(&mut self, now: Instant) -> (Frame, Option<SheetAction>) {
+        (Frame::SHOWN, self.sample(now, true).1)
+    }
+
     // Sample by elapsed time so a missed frame never extends the presentation.
     pub fn sample(&mut self, now: Instant, reduced: bool) -> (Frame, Option<SheetAction>) {
         let ms = |start| (now.saturating_duration_since(start).as_secs_f64() * 1000.) as f32;
@@ -99,6 +104,21 @@ impl Motion {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nested_sheet_keeps_the_face_and_returns_one_result() {
+        for choice in [SheetAction::Cancel, SheetAction::Confirm] {
+            let now = Instant::now();
+            let mut child = Motion::Opening(now);
+            assert_eq!(child.sample_nested(now), (Frame::SHOWN, None));
+            assert_eq!(child, Motion::Ready);
+            assert!(child.dismiss(choice, now));
+            assert!(!child.dismiss(choice, now));
+            assert_eq!(child.sample_nested(now), (Frame::SHOWN, Some(choice)));
+            assert_eq!(child.sample_nested(now), (Frame::SHOWN, None));
+            assert_eq!(child, Motion::Done);
+        }
+    }
 
     #[test]
     fn queued_escape_holds_full_entry_and_reserves_the_result() {
