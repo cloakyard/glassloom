@@ -819,6 +819,16 @@ python3 scripts/test_button_display.py
 
 In each window, compare two window-only trials with two simultaneous recordings. Each trial resets the chart, waits at least two seconds and moves from 376 to 375 pt. Read `first_ms` for the first changed frame’s timestamp and `arrival_ms` for its delivery time. The display buffer can arrive before its timestamp. In `comparisons`, a positive `window_shift_ms` means the window frame timestamp averaged later with the second recording active. A null Metal time means no positive presentation timestamp was observed. The archive preserves those failures, which cause a nonzero live exit.
 
+To test [adaptive redraws](research.md#adaptive-redraws), use the same Mac display settings. The comparison builds a probe with presentation tracing. Keep the default scheduler in consumer apps. The adaptive option is confined to this single-window experiment.
+
+```sh
+./scripts/compare-button --isolated --adaptive
+python3 scripts/verify-button-adaptive.py evidence/interaction/button/scroll/adaptive --check-recorded
+python3 scripts/test_button_adaptive.py
+```
+
+Each process receives 384 one-point events, reverses immediately for 48 events and pauses for two seconds. A fresh display link delivers one last event. Inspect the 336 pt return and the 335 pt isolated step separately in `rest`. The `adaptive` schedule uses a positive callback for the current input. The `timeout` control hides callbacks from the decision while retaining them in the trace. Its 120 ms fallback starts at the first encoding. Compare `metal.missing`, `encoded.missing` and `view.missing` before interpreting fewer submissions. Live failures exit nonzero after saving results.
+
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 
 On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip. Regrade the archived runs with the following commands.

@@ -1,0 +1,59 @@
+---
+import report from "../../../evidence/interaction/button/scroll/adaptive/results.json";
+const schedules = [["gpui", "Default"], ["adaptive", "Stop on confirmation"], ["timeout", "Timeout control"]] as const;
+const phases = [["return", "After reversal"], ["isolated", "After one step"]] as const;
+const rates = [60, 120] as const;
+const scale = Math.max(...Object.values(report.runs).flatMap(r =>
+  "rest" in r ? [r.rest.return.submitted, r.rest.isolated.submitted] : []));
+---
+<section id="adaptive-redraws" class="measurement-study" tabindex="-1">
+  <h2>Redrawing a stationary button</h2>
+  <p>The chart scrolls 384 points, reverses for 48, then pauses for two seconds before moving one more point. Each bar counts GPUI submissions of the same position, including the first draw.</p>
+  <div class="pacing-controls">
+    <fieldset class="picker">
+      <legend>Requested rate</legend>
+      <div class="air-segments">{rates.map(rate =>
+        <label class="air-segment"><input type="radio" name="adaptive-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Resting position</legend>
+      <div class="air-segments">{phases.map(([phase, label]) =>
+        <label class="air-segment"><input type="radio" name="adaptive-phase" value={phase} checked={phase === "isolated"} /><span>{label}</span></label>)}</div>
+    </fieldset>
+  </div>
+  {rates.map(rate => phases.map(([phase]) =>
+    <div data-rate={rate} data-phase={phase}>
+      {(["light", "dark"] as const).map(theme => {
+        const native = report.runs[`${theme}/swiftui/${rate}`];
+        const standard = report.runs[`${theme}/gpui/${rate}`];
+        const adaptive = report.runs[`${theme}/adaptive/${rate}`];
+        return <figure class={"capture-" + theme}>
+          {schedules.map(([app, label]) => {
+            const rest = report.runs[`${theme}/${app}/${rate}`].rest[phase];
+            return <div class="submission">
+              <div><strong>{label}</strong><span>{rest.submitted} submissions</span></div>
+              <div class="track" aria-hidden="true"><span style={{width: rest.submitted / scale * 100 + "%"}}></span></div>
+              <span>{rest.first_ms === null ? "No positive Metal timestamp" : `First presentation at ${rest.first_ms.toFixed(1)} ms`}</span>
+            </div>;
+          })}
+          <figcaption>The probe stops repeating a position once Metal confirms it. The timeout control ignores that signal and stops after 120 ms.
+            {" "}During motion, Metal reported {standard.metal.positions} of 432 positions by default and {adaptive.metal.positions} with the probe. The SwiftUI window recording showed {native.window.positions} positions. SwiftUI provides no Metal trace here.
+            <span class="study-links"><a href="/source/button-adaptive.txt">All trials</a><a href="/source/button-replay.txt">Replay code</a></span>
+          </figcaption>
+        </figure>;
+      })}
+    </div>
+  ))}
+</section>
+<style>
+  #adaptive-redraws:has([name=adaptive-rate][value="60"]:checked) [data-rate="120"],
+  #adaptive-redraws:has([name=adaptive-rate][value="120"]:checked) [data-rate="60"],
+  #adaptive-redraws:has([value=return]:checked) [data-phase=isolated],
+  #adaptive-redraws:has([value=isolated]:checked) [data-phase=return] { display: none; }
+  .submission { margin-block-end: var(--air-space-24); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
+  .submission strong { font-weight: 500; }
+  .submission > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--air-space-12); }
+  .submission > span { color: var(--air-ink-secondary); }
+  .track { height: var(--air-space-8); margin-block: var(--air-space-8); background: var(--air-line); }
+  .track span { display: block; height: 100%; background: var(--air-accent); }
+</style>

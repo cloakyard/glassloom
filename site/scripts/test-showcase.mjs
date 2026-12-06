@@ -144,6 +144,40 @@ async function checkDisplayStep(page) {
   }
 }
 
+async function checkAdaptiveRedraws(page) {
+  await page.goto(new URL("/showcase/studies/#adaptive-redraws", origin).href);
+  const study = page.locator("#adaptive-redraws");
+  const figure = study.locator("figure:visible");
+  const report = await (await page.request.get(await figure.getByText("All trials").evaluate(a => a.href))).json();
+  assert.equal(report.processes, 16);
+  const limit = Math.max(...Object.values(report.runs).flatMap(t =>
+    t.rest ? [t.rest.return.submitted, t.rest.isolated.submitted] : []));
+  for (const theme of ["dark", "light"]) {
+    await page.locator(`input[name=appearance][value=${theme}]`).check();
+    for (const rate of [60, 120]) {
+      await study.locator(`input[name=adaptive-rate][value="${rate}"]`).check();
+      for (const phase of ["return", "isolated"]) {
+        await study.locator(`input[name=adaptive-phase][value=${phase}]`).check();
+        assert.equal(await figure.count(), 1);
+        const bars = await figure.locator(".submission").evaluateAll(rows => rows.map(row => ({
+          count: row.querySelector("div span").textContent,
+          fraction: parseFloat(row.querySelector(".track span").style.width) / 100,
+          time: row.lastElementChild.textContent,
+        })));
+        assert.equal(bars.length, 3);
+        for (const [i, app] of ["gpui", "adaptive", "timeout"].entries()) {
+          const r = report.runs[`${theme}/${app}/${rate}`].rest[phase];
+          assert.equal(bars[i].count, r.submitted + " submissions");
+          assert(Math.abs(bars[i].fraction * limit - r.submitted) < 0.001);
+          assert.equal(bars[i].time, r.first_ms === null ? "No positive Metal timestamp" :
+            "First presentation at " + r.first_ms.toFixed(1) + " ms");
+        }
+        assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
+    }
+  }
+}
+
 async function checkPulses(page) {
   await page.goto(new URL("/showcase/studies/#wheel-pulses", origin).href);
   const study = page.locator("#wheel-pulses");
@@ -915,6 +949,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
     await checkDisplayStep(page);
+    await checkAdaptiveRedraws(page);
     await checkPulses(page);
     await checkRestart(page);
     await checkPacing(page);
@@ -941,6 +976,10 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('input[name=display-frame][value=Before]').check();
     assert.equal(await fallback.locator("#display-step figure:visible").count(), 1);
     assert(await fallback.locator('#display-step [data-rate="60"][data-app=updates-direct] .capture-dark').isVisible());
+    await fallback.locator('input[name=adaptive-rate][value="120"]').check();
+    await fallback.locator('input[name=adaptive-phase][value=return]').check();
+    assert.equal(await fallback.locator("#adaptive-redraws figure:visible").count(), 1);
+    assert(await fallback.locator('#adaptive-redraws [data-rate="120"][data-phase=return] .capture-dark').isVisible());
     await fallback.locator('input[name=pulse-rate][value="120"]').check();
     await fallback.locator('input[name=pulse-gap][value="25"]').check();
     assert.equal(await fallback.locator("#wheel-pulses figure:visible").count(), 1);

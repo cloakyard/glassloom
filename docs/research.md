@@ -633,7 +633,30 @@ Across 24 paired trials, the filtered display timestamp minus the window timesta
 
 The two streams differed by at most 0.006/255 on the button face at rest. Light SwiftUI still differed from its independent screenshot by 5.047/255 in the window stream and 5.052/255 in the display stream, above the limit of 3. The live verifier flagged 37 trials across callback, idle submission and capture checks. The archive reproduces those failures.
 
-Keep the default redraw behavior. The next probe should cap repeats after the first positive timestamp with a short fallback if the callback never arrives. Compare isolated steps, rapid reversals and sustained input against the default before considering a public change.
+Keep the default redraw behavior. The [adaptive redraw study](#adaptive-redraws) tests this approach with a fallback for missing callbacks.
+
+### Adaptive redraws
+
+The [probe-only patch](../patches/gpui-0.2.2-glass-adaptive.patch) lets the button experiment stop speculative repeats once a Metal callback confirms presentation of the current input. Dirty scenes, forced redraws and explicit presentation requests still take priority. Each step starts a new decision. A late callback from an earlier step cannot confirm the new one. The [driver](../reference/interaction/ButtonReplay.swift) stops unconfirmed repeats at the first scheduling check at least 120 ms after the first encoding. That experimental limit leaves headroom above the 82.7 ms maximum in the previous display study. The timeout control hides confirmations from the decision but preserves the real callbacks in the trace.
+
+The [16 independent launches](../evidence/interaction/button/scroll/adaptive/results.json) covered SwiftUI, default GPUI, adaptive GPUI and the forced timeout in both appearances at 60 and 120 Hz requested on the same 2× M2 Max Mac. We sent 384 one-point wheel events, immediately reversed for 48 more, waited two seconds and sent one final step on a fresh display link. Another two seconds passed before the independent screenshot. All 16 runs reached 336 pt on return and 335 pt after the isolated step. All GPUI command buffers completed and all callbacks returned.
+
+Each schedule has four launches. The first two count columns include the initial submission and all repeats at the two resting positions. Total submissions also include motion. The last two columns count changes during the 432-event movement across all four runs, out of 1,728. A window stream and a positive Metal timestamp measure different things.
+
+| Schedule | After reversal | Isolated step | Total submissions | Window changes | Metal positions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | — | — | — | 1,650 | — |
+| GPUI default | 467 | 468 | 3,595 | 1,666 | 1,728 |
+| Stop on confirmation | 19 | 35 | 2,692 | 1,675 | 1,727 |
+| Forced timeout | 60 | 59 | 2,760 | 1,662 | 1,725 |
+
+**The adaptive probe reduced submissions at rest by 94.2%, from 935 to 54.** The reduction over the entire replay was 25.1%. These counts do not measure power or GPU time. All eight adaptive stops followed a positive callback for the same step. The [verifier](../scripts/verify-button-adaptive.py) checked callback arrival against each decision. All eight forced timeouts respected the 120 ms limit measured from encoding. None of these stops had a later submission of that step.
+
+**One adaptive motion step was missing.** In [light at 120 Hz requested](../evidence/interaction/button/scroll/adaptive/light/adaptive/120/timeline.json), the input handler received step 61. It was absent from view evaluation, encoding and presentation. The first adaptive stop occurred at step 432. In the dark timeout control, steps 112 and 304 were missing at view evaluation and step 1 was encoded without a positive timestamp. In dark mode at 120 Hz requested, the default and adaptive window recordings both missed the turn even though Metal recorded it.
+
+The first isolated presentation took 66.1–91.0 ms with adaptive redraws and 49.4–82.6 ms by default. Requested 120 Hz motion delivered 106.0–108.2 events/s by default and 109.8–111.7 with the adaptive probe. The four default trials each crossed the one-second submission threshold at least once. Both light SwiftUI streams differed from the independent screenshot by 4.891/255 on the button face. The live verifier flagged nine trials across the timing, motion and capture checks.
+
+Keep the default scheduler. Repeat in reverse launch order, compare the delivered intervals around missed view evaluations and check whether the slower isolated presentations recur before considering a public change.
 
 ### Button corners and drag tracking
 

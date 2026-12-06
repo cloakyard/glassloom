@@ -1,0 +1,1147 @@
+{
+  "processes": 16,
+  "reversed": false,
+  "runs": {
+    "dark/adaptive/120": {
+      "delivered_hz": 111.68,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 11.027,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 90.987,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window missed turn"
+      ],
+      "pending": 0,
+      "process": 17525,
+      "rest": {
+        "isolated": {
+          "first_ms": 90.987,
+          "first_submission": 5,
+          "last_encoded_ms": 94.283,
+          "reason": "confirmed",
+          "stop_ms": 94.402,
+          "submitted": 9
+        },
+        "return": {
+          "first_ms": 40.211,
+          "first_submission": 1,
+          "last_encoded_ms": 51.279,
+          "reason": "confirmed",
+          "stop_ms": 51.403,
+          "submitted": 5
+        }
+      },
+      "rgb_sha256": "de7b3ce9242c317a8050d5826ef4dd15925b2ad81b609e08ee43b22d7f67f9af",
+      "skipped": 4,
+      "still": 335,
+      "stops": 2,
+      "submitted": 475,
+      "turn_gap_ms": 8.095,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 5.427,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 32.895,
+        "missing": null,
+        "peak": 383,
+        "positions": 403
+      }
+    },
+    "dark/adaptive/60": {
+      "delivered_hz": 60.0,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 6.042,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 66.078,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "process": 17327,
+      "rest": {
+        "isolated": {
+          "first_ms": 66.078,
+          "first_submission": 5,
+          "last_encoded_ms": 63.062,
+          "reason": "confirmed",
+          "stop_ms": 71.196,
+          "submitted": 8
+        },
+        "return": {
+          "first_ms": 32.764,
+          "first_submission": 1,
+          "last_encoded_ms": 29.843,
+          "reason": "confirmed",
+          "stop_ms": 36.976,
+          "submitted": 4
+        }
+      },
+      "rgb_sha256": "35224942670a4e98567c5fc97819dfd349322ce211531a6900a2fdddc92f46e3",
+      "skipped": 4,
+      "still": 335,
+      "stops": 2,
+      "submitted": 874,
+      "turn_gap_ms": 16.669,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 4.573,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 19.145,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      }
+    },
+    "dark/gpui/120": {
+      "delivered_hz": 105.96,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 10.909,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 65.956,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window missed turn",
+        "submission after one second"
+      ],
+      "pending": 0,
+      "process": 17503,
+      "rest": {
+        "isolated": {
+          "first_ms": 65.956,
+          "first_submission": 4,
+          "last_encoded_ms": 1003.23,
+          "reason": null,
+          "stop_ms": null,
+          "submitted": 114
+        },
+        "return": {
+          "first_ms": 39.972,
+          "first_submission": 1,
+          "last_encoded_ms": 999.958,
+          "reason": null,
+          "stop_ms": null,
+          "submitted": 113
+        }
+      },
+      "rgb_sha256": "9624cdc9ca79abaa6466c1186de3ef16e663f65c36edffee198685efb444c08d",
+      "skipped": 3,
+      "still": 335,
+      "stops": 0,
+      "submitted": 702,
+      "turn_gap_ms": 8.709,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 5.467,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 20.507,
+        "missing": null,
+        "peak": 383,
+        "positions": 397
+      }
+    },
+    "dark/gpui/60": {
+      "delivered_hz": 60.0,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 5.918,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 66.084,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "pending": 0,
+      "process": 16997,
+      "rest": {
+        "isolated": {
+          "first_ms": 66.084,
+          "first_submission": 5,
+          "last_encoded_ms": 996.416,
+          "reason": null,
+          "stop_ms": null,
+          "submitted": 120
+        },
+        "return": {
+          "first_ms": 40.653,
+          "first_submission": 1,
+          "last_encoded_ms": 1000.424,
+          "reason": null,
+          "stop_ms": null,
+          "submitted": 120
+        }
+      },
+      "rgb_sha256": "99bdba7c415ed12d4a6467fee513e90666a4418909a2a6503b55c86272323d84",
+      "skipped": 4,
+      "still": 335,
+      "stops": 0,
+      "submitted": 1100,
+      "turn_gap_ms": 16.92,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 4.578,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 19.034,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      }
+    },
+    "dark/swiftui/120": {
+      "delivered_hz": 119.94,
+      "face_vs_still": 0.0,
+      "min_correlation": 0.99987,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "process": 17489,
+      "rgb_sha256": "56dce2ebc5fa8acbcabd26baca2cfe54c5ab14977af0cbfaf82a2c47f78898d8",
+      "still": 335,
+      "turn_gap_ms": 7.361,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 1.548,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 20.554,
+        "missing": [
+          1,
+          3,
+          9,
+          21,
+          36,
+          49,
+          61,
+          71,
+          85,
+          101,
+          115,
+          125,
+          137,
+          145,
+          157,
+          166,
+          178,
+          193,
+          204,
+          213,
+          227,
+          237,
+          254,
+          272,
+          285,
+          293,
+          305,
+          319,
+          332,
+          344,
+          355,
+          369,
+          385,
+          397,
+          409,
+          421
+        ],
+        "peak": 384,
+        "positions": 396
+      }
+    },
+    "dark/swiftui/60": {
+      "delivered_hz": 60.0,
+      "face_vs_still": 0.0,
+      "min_correlation": 0.99987,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "process": 16967,
+      "rgb_sha256": "ec075530659caf4f5719768e14ae47554eb9e72f3eb389f6066785b66548d0e9",
+      "still": 335,
+      "turn_gap_ms": 16.73,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 1.318,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 25.063,
+        "missing": [
+          7,
+          12,
+          21,
+          123,
+          128
+        ],
+        "peak": 384,
+        "positions": 427
+      }
+    },
+    "dark/timeout/120": {
+      "delivered_hz": 107.73,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 11.115,
+        "missing": [
+          112,
+          304
+        ],
+        "peak": 384,
+        "positions": 430
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 74.259,
+        "missing": [
+          1,
+          112,
+          304
+        ],
+        "peak": 384,
+        "positions": 429
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "encoded skipped movement",
+        "metal skipped movement"
+      ],
+      "pending": 0,
+      "process": 17554,
+      "rest": {
+        "isolated": {
+          "first_ms": 74.259,
+          "first_submission": 4,
+          "last_encoded_ms": 134.289,
+          "reason": "timeout",
+          "stop_ms": 134.413,
+          "submitted": 13
+        },
+        "return": {
+          "first_ms": 40.321,
+          "first_submission": 1,
+          "last_encoded_ms": 130.621,
+          "reason": "timeout",
+          "stop_ms": 130.798,
+          "submitted": 14
+        }
+      },
+      "rgb_sha256": "1bcb9931ccd7191f75acb85845564ef961fbc904a40233f9cfe6ef665e60ea3a",
+      "skipped": 4,
+      "still": 335,
+      "stops": 2,
+      "submitted": 493,
+      "turn_gap_ms": 8.696,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 5.285,
+        "missing": [
+          112,
+          304
+        ],
+        "peak": 384,
+        "positions": 430
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 23.474,
+        "missing": [
+          10,
+          19,
+          30,
+          94,
+          101,
+          112,
+          118,
+          129,
+          140,
+          165,
+          183,
+          194,
+          206,
+          216,
+          227,
+          237,
+          249,
+          256,
+          269,
+          280,
+          286,
+          293,
+          304,
+          314,
+          328,
+          334,
+          342,
+          351,
+          371,
+          390,
+          415
+        ],
+        "peak": 384,
+        "positions": 401
+      }
+    },
+    "dark/timeout/60": {
+      "delivered_hz": 59.79,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 9.51,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 82.681,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "process": 17470,
+      "rest": {
+        "isolated": {
+          "first_ms": 82.681,
+          "first_submission": 5,
+          "last_encoded_ms": 134.032,
+          "reason": "timeout",
+          "stop_ms": 134.084,
+          "submitted": 15
+        },
+        "return": {
+          "first_ms": 40.614,
+          "first_submission": 1,
+          "last_encoded_ms": 133.375,
+          "reason": "timeout",
+          "stop_ms": 133.408,
+          "submitted": 16
+        }
+      },
+      "rgb_sha256": "c8791012e5c6224d122e27af72d49bdc58604c0d29e426c747d0deeb2ee0632a",
+      "skipped": 4,
+      "still": 335,
+      "stops": 2,
+      "submitted": 884,
+      "turn_gap_ms": 16.657,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 3.874,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 23.872,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      }
+    },
+    "light/adaptive/120": {
+      "delivered_hz": 109.78,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 11.66,
+        "missing": [
+          61
+        ],
+        "peak": 384,
+        "positions": 431
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 82.652,
+        "missing": [
+          61
+        ],
+        "peak": 384,
+        "positions": 431
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "encoded skipped movement",
+        "metal skipped movement"
+      ],
+      "pending": 0,
+      "process": 16945,
+      "rest": {
+        "isolated": {
+          "first_ms": 82.652,
+          "first_submission": 5,
+          "last_encoded_ms": 84.346,
+          "reason": "confirmed",
+          "stop_ms": 84.458,
+          "submitted": 9
+        },
+        "return": {
+          "first_ms": 48.358,
+          "first_submission": 1,
+          "last_encoded_ms": 49.425,
+          "reason": "confirmed",
+          "stop_ms": 49.467,
+          "submitted": 5
+        }
+      },
+      "rgb_sha256": "7d55cb442f5fea64b21b7c86fe70844e78e69e0f96a191467f4a67dde40caaf7",
+      "skipped": 4,
+      "still": 335,
+      "stops": 2,
+      "submitted": 481,
+      "turn_gap_ms": 8.071,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 4.926,
+        "missing": [
+          61
+        ],
+        "peak": 384,
+        "positions": 431
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 20.812,
+        "missing": [
+          2,
+          14,
+          30,
+          61,
+          82,
+          102,
+          119,
+          133,
+          144,
+          186,
+          198,
+          211,
+          222,
+          232,
+          242,
+          254,
+          264,
+          290,
+          305,
+          336,
+          362,
+          370,
+          388,
+          422
+        ],
+        "peak": 384,
+        "positions": 408
+      }
+    },
+    "light/adaptive/60": {
+      "delivered_hz": 59.57,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 9.136,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 74.267,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "process": 16875,
+      "rest": {
+        "isolated": {
+          "first_ms": 74.267,
+          "first_submission": 5,
+          "last_encoded_ms": 76.019,
+          "reason": "confirmed",
+          "stop_ms": 78.852,
+          "submitted": 9
+        },
+        "return": {
+          "first_ms": 38.586,
+          "first_submission": 1,
+          "last_encoded_ms": 40.762,
+          "reason": "confirmed",
+          "stop_ms": 43.789,
+          "submitted": 5
+        }
+      },
+      "rgb_sha256": "cb70618b1a2ab82d2b96414363376acf7cbf3eeb42ced3e1046c6021f59fee12",
+      "skipped": 4,
+      "still": 335,
+      "stops": 2,
+      "submitted": 862,
+      "turn_gap_ms": 25.996,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 3.737,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 24.047,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      }
+    },
+    "light/gpui/120": {
+      "delivered_hz": 108.18,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 7.314,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 49.373,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "pending": 0,
+      "process": 16919,
+      "rest": {
+        "isolated": {
+          "first_ms": 49.373,
+          "first_submission": 2,
+          "last_encoded_ms": 1000.979,
+          "reason": null,
+          "stop_ms": null,
+          "submitted": 118
+        },
+        "return": {
+          "first_ms": 48.686,
+          "first_submission": 1,
+          "last_encoded_ms": 1008.191,
+          "reason": null,
+          "stop_ms": null,
+          "submitted": 116
+        }
+      },
+      "rgb_sha256": "25d36cd088f0909e434879cf66f8f4208500b8f641e8d147d880d25a6ff1c278",
+      "skipped": 1,
+      "still": 335,
+      "stops": 0,
+      "submitted": 704,
+      "turn_gap_ms": 8.929,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 4.571,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 25.676,
+        "missing": [
+          35,
+          46,
+          66,
+          85,
+          107,
+          139,
+          157,
+          166,
+          178,
+          192,
+          233,
+          244,
+          256,
+          284,
+          288,
+          299,
+          322,
+          334,
+          348,
+          357,
+          368,
+          377,
+          391,
+          402,
+          408,
+          424
+        ],
+        "peak": 384,
+        "positions": 406
+      }
+    },
+    "light/gpui/60": {
+      "delivered_hz": 59.99,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 9.64,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 82.637,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "pending": 0,
+      "process": 16868,
+      "rest": {
+        "isolated": {
+          "first_ms": 82.637,
+          "first_submission": 5,
+          "last_encoded_ms": 1000.796,
+          "reason": null,
+          "stop_ms": null,
+          "submitted": 116
+        },
+        "return": {
+          "first_ms": 39.631,
+          "first_submission": 1,
+          "last_encoded_ms": 999.294,
+          "reason": null,
+          "stop_ms": null,
+          "submitted": 118
+        }
+      },
+      "rgb_sha256": "781d364b5b48ee5389c8fc74ba6333a76369c9897f11be9658c897c9f3f7cb1c",
+      "skipped": 4,
+      "still": 335,
+      "stops": 0,
+      "submitted": 1089,
+      "turn_gap_ms": 17.267,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 4.277,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 19.286,
+        "missing": [
+          378
+        ],
+        "peak": 384,
+        "positions": 431
+      }
+    },
+    "light/swiftui/120": {
+      "delivered_hz": 119.97,
+      "face_vs_still": 4.891,
+      "min_correlation": 0.99987,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference"
+      ],
+      "process": 16912,
+      "rgb_sha256": "60937e2f9d09497c783d093b2e6810bdfacae4a1b5e0cd58fb3d0fb3701e8a0d",
+      "still": 335,
+      "turn_gap_ms": 9.46,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 1.525,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 28.497,
+        "missing": [
+          1,
+          4,
+          17,
+          29,
+          42,
+          55,
+          69,
+          78,
+          97,
+          109,
+          118,
+          129,
+          139,
+          154,
+          167,
+          178,
+          190,
+          201,
+          217,
+          230,
+          246,
+          258,
+          266,
+          282,
+          298,
+          306,
+          314,
+          322,
+          336,
+          346,
+          354,
+          366,
+          378,
+          394,
+          407,
+          418,
+          431
+        ],
+        "peak": 384,
+        "positions": 395
+      }
+    },
+    "light/swiftui/60": {
+      "delivered_hz": 60.0,
+      "face_vs_still": 4.891,
+      "min_correlation": 0.99987,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference"
+      ],
+      "process": 16803,
+      "rgb_sha256": "11f36fd6a5e7536fb78d37ad6c384e5c23f71c939d9b4df70501073f2e6756b3",
+      "still": 335,
+      "turn_gap_ms": 16.652,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 1.574,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 30.591,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      }
+    },
+    "light/timeout/120": {
+      "delivered_hz": 109.09,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 10.817,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 65.978,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "process": 16958,
+      "rest": {
+        "isolated": {
+          "first_ms": 65.978,
+          "first_submission": 5,
+          "last_encoded_ms": 130.178,
+          "reason": "timeout",
+          "stop_ms": 137.79,
+          "submitted": 16
+        },
+        "return": {
+          "first_ms": 40.287,
+          "first_submission": 1,
+          "last_encoded_ms": 125.755,
+          "reason": "timeout",
+          "stop_ms": 128.953,
+          "submitted": 15
+        }
+      },
+      "rgb_sha256": "dfd5bffc6dc00ed97dff4f03672a6324c998e4505649e2daca67d2b4233615c1",
+      "skipped": 4,
+      "still": 335,
+      "stops": 2,
+      "submitted": 496,
+      "turn_gap_ms": 6.747,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 4.959,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 20.532,
+        "missing": [
+          19,
+          29,
+          35,
+          45,
+          53,
+          91,
+          100,
+          108,
+          118,
+          130,
+          156,
+          159,
+          163,
+          177,
+          196,
+          214,
+          221,
+          230,
+          255,
+          277,
+          286,
+          299,
+          310,
+          321,
+          327,
+          346,
+          358,
+          378,
+          385,
+          394,
+          405,
+          418,
+          428
+        ],
+        "peak": 384,
+        "positions": 399
+      }
+    },
+    "light/timeout/60": {
+      "delivered_hz": 59.95,
+      "encoded": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 10.299,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "face_vs_still": 0.0,
+      "failed_buffers": 0,
+      "metal": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 74.352,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "min_correlation": 0.99999,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "process": 16899,
+      "rest": {
+        "isolated": {
+          "first_ms": 74.352,
+          "first_submission": 5,
+          "last_encoded_ms": 134.289,
+          "reason": "timeout",
+          "stop_ms": 134.346,
+          "submitted": 15
+        },
+        "return": {
+          "first_ms": 35.373,
+          "first_submission": 1,
+          "last_encoded_ms": 120.473,
+          "reason": "timeout",
+          "stop_ms": 123.865,
+          "submitted": 15
+        }
+      },
+      "rgb_sha256": "5eff6906f0373f2d59b916586ddb42b1161bce6dc7d55b42ecb882d7c737fcda",
+      "skipped": 4,
+      "still": 335,
+      "stops": 2,
+      "submitted": 887,
+      "turn_gap_ms": 16.589,
+      "view": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 4.831,
+        "missing": [],
+        "peak": 384,
+        "positions": 432
+      },
+      "window": {
+        "before_idle": 336,
+        "final": 335,
+        "isolated_ms": 27.643,
+        "missing": [
+          160,
+          351
+        ],
+        "peak": 384,
+        "positions": 430
+      }
+    }
+  }
+}
