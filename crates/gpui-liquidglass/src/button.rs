@@ -475,7 +475,16 @@ impl RenderOnce for GlassButton {
             (false, true) => 0x00000055,
             (true, true) => 0xffffff66,
         };
+        // SwiftUI offsets the face beneath disabled text by a nearly fixed
+        // amount. Keep ordinary alpha for custom content and solid fallbacks.
+        let glass_label = self.disabled
+            && self.presenting.is_none()
+            && shared_size.is_none()
+            && self.content.is_none()
+            && !self.opaque
+            && window.is_window_active();
         let button = div()
+            .when(glass_label, |button| button.disabled_glass_label(dark))
             .id(self.id)
             .relative()
             .flex_none()

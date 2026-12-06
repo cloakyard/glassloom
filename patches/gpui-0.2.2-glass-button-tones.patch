@@ -1,0 +1,268 @@
+--- a/src/elements/div.rs
++++ b/src/elements/div.rs
+@@ -1224,6 +1224,7 @@
+     Div {
+         interactivity: Interactivity::new(),
+         children: SmallVec::default(),
++        glass_label: None,
+         prepaint_listener: None,
+         image_cache: None,
+     }
+@@ -1231,6 +1232,7 @@
+
+ /// A [`Div`] element, the all-in-one element for building complex UIs in GPUI
+ pub struct Div {
++    glass_label: Option<bool>,
+     interactivity: Interactivity,
+     children: SmallVec<[StackSafe<AnyElement>; 2]>,
+     prepaint_listener: Option<Box<dyn Fn(Vec<Bounds<Pixels>>, &mut Window, &mut App) + 'static>>,
+@@ -1238,6 +1240,13 @@
+ }
+
+ impl Div {
++    /// Blend a disabled glass label against the painted face. Only monochrome
++    /// glyphs use this treatment. Restore ordinary text for the next sibling.
++    pub fn disabled_glass_label(mut self, dark: bool) -> Self {
++        self.glass_label = Some(dark);
++        self
++    }
++
+     /// Add a listener to be called when the children of this `Div` are prepainted.
+     /// This allows you to store the [`Bounds`] of the children for later use.
+     pub fn on_children_prepainted(
+@@ -1455,9 +1464,12 @@
+                         return;
+                     }
+
++                    let previous = window.glass_label;
++                    window.glass_label = self.glass_label.or(previous);
+                     for child in &mut self.children {
+                         child.paint(window, cx);
+                     }
++                    window.glass_label = previous;
+                 },
+             )
+         });
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -851,6 +851,7 @@
+     pub(crate) text_style_stack: Vec<TextStyleRefinement>,
+     pub(crate) rendered_entity_stack: Vec<EntityId>,
+     pub(crate) element_offset_stack: Vec<Point<Pixels>>,
++    pub(crate) glass_label: Option<bool>,
+     pub(crate) element_opacity: f32,
+     pub(crate) content_mask_stack: Vec<ContentMask<Pixels>>,
+     pub(crate) requested_autoscroll: Option<Bounds<Pixels>>,
+@@ -1238,6 +1239,7 @@
+             rendered_entity_stack: Vec::new(),
+             element_offset_stack: Vec::new(),
+             content_mask_stack: Vec::new(),
++            glass_label: None,
+             element_opacity: 1.0,
+             requested_autoscroll: None,
+             rendered_frame: Frame::new(DispatchTree::new(cx.keymap.clone(), cx.actions.clone())),
+@@ -3335,9 +3337,21 @@
+                 size: tile.bounds.size.map(Into::into),
+             };
+             let content_mask = self.content_mask().scale(scale_factor);
++            // Keep the original color for rasterization and the accessibility fallback.
++            let (ink, color) = match self.glass_label {
++                #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++                Some(dark) if !self.increased_contrast => {
++                    let amount = if dark { 51.0 } else { 72.0 };
++                    (
++                        if dark { 1 } else { -1 },
++                        Hsla::white().opacity(amount / 255.0),
++                    )
++                }
++                _ => (0, color),
++            };
+             self.next_frame.scene.insert_primitive(MonochromeSprite {
+                 order: 0,
+-                pad: 0,
++                ink,
+                 bounds,
+                 content_mask,
+                 color: color.opacity(element_opacity),
+@@ -3458,7 +3472,7 @@
+
+         self.next_frame.scene.insert_primitive(MonochromeSprite {
+             order: 0,
+-            pad: 0,
++            ink: 0,
+             bounds: svg_bounds
+                 .map_origin(|origin| origin.round())
+                 .map_size(|size| size.ceil()),
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -363,7 +363,9 @@
+                 ))
+             }
+             PrimitiveKind::MonochromeSprite => {
+-                let texture_id = self.monochrome_sprites_iter.peek().unwrap().tile.texture_id;
++                let first = self.monochrome_sprites_iter.peek().unwrap();
++                let texture_id = first.tile.texture_id;
++                let ink = first.glass_ink();
+                 let sprites_start = self.monochrome_sprites_start;
+                 let mut sprites_end = sprites_start + 1;
+                 self.monochrome_sprites_iter.next();
+@@ -372,6 +374,7 @@
+                     .next_if(|sprite| {
+                         (sprite.order, batch_kind) < max_order_and_kind
+                             && sprite.tile.texture_id == texture_id
++                            && sprite.glass_ink() == ink
+                     })
+                     .is_some()
+                 {
+@@ -649,12 +652,18 @@
+ #[repr(C)]
+ pub(crate) struct MonochromeSprite {
+     pub order: DrawOrder,
+-    pub pad: u32, // align to 8 bytes
++    pub ink: i32, // reuses the alignment word
+     pub bounds: Bounds<ScaledPixels>,
+     pub content_mask: ContentMask<ScaledPixels>,
+     pub color: Hsla,
+     pub tile: AtlasTile,
+     pub transformation: TransformationMatrix,
++}
++
++impl MonochromeSprite {
++    pub(crate) fn glass_ink(&self) -> i32 {
++        self.ink
++    }
+ }
+
+ impl From<MonochromeSprite> for Primitive {
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -110,6 +110,8 @@
+     glass_backdrop: Option<metal::Texture>,
+     underlines_pipeline_state: metal::RenderPipelineState,
+     monochrome_sprites_pipeline_state: metal::RenderPipelineState,
++    add_ink: metal::RenderPipelineState,
++    subtract_ink: metal::RenderPipelineState,
+     polychrome_sprites_pipeline_state: metal::RenderPipelineState,
+     surfaces_pipeline_state: metal::RenderPipelineState,
+     unit_vertices: metal::Buffer,
+@@ -245,6 +247,22 @@
+             "monochrome_sprite_fragment",
+             MTLPixelFormat::BGRA8Unorm,
+         );
++        let ink_pipeline = |label, operation| {
++            build_blended_pipeline(
++                &device,
++                &library,
++                label,
++                "monochrome_sprite_vertex",
++                "monochrome_sprite_fragment",
++                MTLPixelFormat::BGRA8Unorm,
++                Some(operation),
++            )
++        };
++        let add_ink = ink_pipeline("glass_label_add", metal::MTLBlendOperation::Add);
++        let subtract_ink = ink_pipeline(
++            "glass_label_subtract",
++            metal::MTLBlendOperation::ReverseSubtract,
++        );
+         let polychrome_sprites_pipeline_state = build_pipeline_state(
+             &device,
+             &library,
+@@ -281,6 +299,8 @@
+             glass_backdrop: None,
+             underlines_pipeline_state,
+             monochrome_sprites_pipeline_state,
++            add_ink,
++            subtract_ink,
+             polychrome_sprites_pipeline_state,
+             surfaces_pipeline_state,
+             unit_vertices,
+@@ -1031,7 +1051,11 @@
+             DevicePixels(texture.width() as i32),
+             DevicePixels(texture.height() as i32),
+         );
+-        command_encoder.set_render_pipeline_state(&self.monochrome_sprites_pipeline_state);
++        command_encoder.set_render_pipeline_state(match sprites[0].glass_ink() {
++            1 => &self.add_ink,
++            -1 => &self.subtract_ink,
++            _ => &self.monochrome_sprites_pipeline_state,
++        });
+         command_encoder.set_vertex_buffer(
+             SpriteInputIndex::Vertices as u64,
+             Some(&self.unit_vertices),
+@@ -1286,6 +1310,26 @@
+     fragment_fn_name: &str,
+     pixel_format: metal::MTLPixelFormat,
+ ) -> metal::RenderPipelineState {
++    build_blended_pipeline(
++        device,
++        library,
++        label,
++        vertex_fn_name,
++        fragment_fn_name,
++        pixel_format,
++        None,
++    )
++}
++
++fn build_blended_pipeline(
++    device: &metal::DeviceRef,
++    library: &metal::LibraryRef,
++    label: &str,
++    vertex_fn_name: &str,
++    fragment_fn_name: &str,
++    pixel_format: metal::MTLPixelFormat,
++    ink: Option<metal::MTLBlendOperation>,
++) -> metal::RenderPipelineState {
+     let vertex_fn = library
+         .get_function(vertex_fn_name, None)
+         .expect("error locating vertex function");
+@@ -1306,6 +1350,12 @@
+     color_attachment.set_source_alpha_blend_factor(metal::MTLBlendFactor::One);
+     color_attachment.set_destination_rgb_blend_factor(metal::MTLBlendFactor::OneMinusSourceAlpha);
+     color_attachment.set_destination_alpha_blend_factor(metal::MTLBlendFactor::One);
++    if let Some(operation) = ink {
++        // Preserve the face and its alpha. The glyph mask scales only the offset.
++        color_attachment.set_rgb_blend_operation(operation);
++        color_attachment.set_destination_rgb_blend_factor(metal::MTLBlendFactor::One);
++        color_attachment.set_source_alpha_blend_factor(metal::MTLBlendFactor::Zero);
++    }
+
+     device
+         .new_render_pipeline_state(&descriptor)
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1424,6 +1424,14 @@
+         frosted = saturate(0.177 * detail + 0.514 * color
+                                   - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
+     }
++    if (button) {
++      // Small glass faces compress the tonal extremes of quiet backdrops.
++      float quiet = 1.0 - smoothstep(0.09, 0.22, range);
++      float shift = q.glass_dark ? 0.08 * max(tone - 0.5, 0.0) : 0.15 * (0.52 - tone);
++      // Leave the pale outer reflection intact as the bright face darkens.
++      if (shift < 0.0) shift *= smoothstep(0.8, 2.0, -distance / q.glass_scale);
++      regular = saturate(regular + quiet * shift);
++    }
+     // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
+     if (group) {
+       float interior = saturate(-distance / (12.0 * q.glass_scale));
+@@ -1474,10 +1482,17 @@
+     float inset = -min(distance, 0.0) / q.glass_scale;
+     float vertical = abs(normal.y);
+     float peak = q.glass_dark ? 0.36 - 0.025 * normal.y : 0.245;
+-    if (button) peak = q.glass_dark ? 0.46 : 0.31;
++    if (button) peak = q.glass_dark ? 0.47 : 0.31;
+     float reflection = peak * vertical * vertical * saturate(2.5 * (1.10 - inset));
+     float halo = (q.glass_dark ? 0.16 : 0.11) * facing * facing * exp(-inset / 3.0);
+     float3 tint = q.glass_dark && !button ? mix(color, float3(0.42), 0.28) : color;
++    if (button && q.glass_dark) {
++      // A neutral reflection stays visible on charcoal. Colored faces carry
++      // their hue into the crest, which falls away inside the first point.
++      float chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
++      tint = mix(float3(0.55), color, smoothstep(0.04, 0.24, chroma));
++      reflection = peak * vertical * vertical * saturate(2.0 * (1.04 - inset));
++    }
+     lit = mix(lit, saturate(color + tint * max(reflection, halo)), rimWeight);
+   }
+   if (minify) {

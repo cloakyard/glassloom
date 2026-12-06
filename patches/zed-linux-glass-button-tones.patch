@@ -1,0 +1,197 @@
+--- a/crates/gpui/src/elements/div.rs
++++ b/crates/gpui/src/elements/div.rs
+@@ -1856,6 +1856,7 @@
+     Div {
+         interactivity,
+         children: SmallVec::default(),
++        glass_label: None,
+         prepaint_listener: None,
+         image_cache: None,
+         prepaint_order_fn: None,
+@@ -1908,6 +1909,7 @@
+
+ /// A [`Div`] element, the all-in-one element for building complex UIs in GPUI
+ pub struct Div {
++    glass_label: Option<bool>,
+     // Kept out of line because builder methods move the `Div` by value on every call,
+     // and `Interactivity` is over a kilobyte.
+     interactivity: InteractivityBox,
+@@ -1918,6 +1920,13 @@
+ }
+
+ impl Div {
++    /// Blend a disabled glass label against the painted face. Only monochrome
++    /// glyphs use this treatment. Restore ordinary text for the next sibling.
++    pub fn disabled_glass_label(mut self, dark: bool) -> Self {
++        self.glass_label = Some(dark);
++        self
++    }
++
+     /// Add a listener to be called when the children of this `Div` are prepainted.
+     /// This allows you to store the [`Bounds`] of the children for later use.
+     pub fn on_children_prepainted(
+@@ -2188,9 +2197,12 @@
+                         return;
+                     }
+
++                    let previous = window.glass_label;
++                    window.glass_label = self.glass_label.or(previous);
+                     for child in &mut self.children {
+                         child.paint(window, cx);
+                     }
++                    window.glass_label = previous;
+                 },
+             )
+         });
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1477,6 +1477,7 @@
+     pub(crate) text_style_stack: Vec<TextStyleRefinement>,
+     pub(crate) rendered_entity_stack: Vec<EntityId>,
+     pub(crate) element_offset_stack: Vec<Point<Pixels>>,
++    pub(crate) glass_label: Option<bool>,
+     pub(crate) element_opacity: f32,
+     pub(crate) content_mask_stack: Vec<ContentMask<Pixels>>,
+     pub(crate) requested_autoscroll: Option<Bounds<Pixels>>,
+@@ -2685,6 +2686,7 @@
+             rendered_entity_stack: Vec::new(),
+             element_offset_stack: Vec::new(),
+             content_mask_stack: Vec::new(),
++            glass_label: None,
+             element_opacity: 1.0,
+             requested_autoscroll: None,
+             last_text_input_configuration: None,
+@@ -5631,7 +5633,8 @@
+             (quantized_origin.y.fract() * SUBPIXEL_VARIANTS_Y as f32) as u8,
+         );
+         let integer_origin = quantized_origin.map(|c| ScaledPixels(c.trunc()));
+-        let subpixel_rendering = self.should_use_subpixel_rendering(font_id, font_size);
++        let subpixel_rendering = self.glass_label.is_none()
++            && self.should_use_subpixel_rendering(font_id, font_size);
+         let dilation = self.text_system().glyph_dilation_for_color(color);
+         let params = RenderGlyphParams {
+             font_id,
+@@ -5670,9 +5673,14 @@
+                     transformation: TransformationMatrix::unit(),
+                 });
+             } else {
++                let (animation, color) = match self.glass_label {
++                    Some(true) => (SpriteAnimationId::GLASS_ADD, Hsla::white().opacity(51.0 / 255.0)),
++                    Some(false) => (SpriteAnimationId::GLASS_SUBTRACT, Hsla::white().opacity(72.0 / 255.0)),
++                    None => (SpriteAnimationId::NONE, color),
++                };
+                 self.next_frame.scene.insert_primitive(MonochromeSprite {
+                     order: 0,
+-                    animation: SpriteAnimationId::NONE,
++                    animation,
+                     bounds,
+                     content_mask,
+                     color: color.opacity(element_opacity),
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -726,7 +726,9 @@
+                 Some(PrimitiveBatch::Underlines(underlines_start..underlines_end))
+             }
+             PrimitiveKind::MonochromeSprite => {
+-                let texture_id = self.monochrome_sprites_iter.peek().unwrap().tile.texture_id;
++                let first = self.monochrome_sprites_iter.peek().unwrap();
++                let texture_id = first.tile.texture_id;
++                let ink = first.glass_ink();
+                 let sprites_start = self.monochrome_sprites_start;
+                 let mut sprites_end = sprites_start + 1;
+                 self.monochrome_sprites_iter.next();
+@@ -735,6 +737,7 @@
+                     .next_if(|sprite| {
+                         (sprite.order, batch_kind) < max_order_and_kind
+                             && sprite.tile.texture_id == texture_id
++                            && sprite.glass_ink() == ink
+                     })
+                     .is_some()
+                 {
+@@ -1125,7 +1128,23 @@
+ #[repr(transparent)]
+ pub struct SpriteAnimationId(u32);
+
++impl MonochromeSprite {
++    /// Signed ink mode for the GPU blend state. Only static glyphs are tagged.
++    pub fn glass_ink(&self) -> i32 {
++        match self.animation {
++            SpriteAnimationId::GLASS_ADD => 1,
++            SpriteAnimationId::GLASS_SUBTRACT => -1,
++            _ => 0,
++        }
++    }
++}
++
+ impl SpriteAnimationId {
++    // Like NONE these tags are outside the frame's animation index range.
++    // Reuse the existing word so the GPU and WebGL instance layouts stay intact.
++    pub(crate) const GLASS_ADD: Self = Self(u32::MAX - 1);
++    pub(crate) const GLASS_SUBTRACT: Self = Self(u32::MAX - 2);
++
+     /// No animation.
+     pub const NONE: Self = Self(u32::MAX);
+ }
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -129,6 +129,8 @@
+     path_tiles: wgpu::RenderPipeline,
+     underlines: wgpu::RenderPipeline,
+     mono_sprites: wgpu::RenderPipeline,
++    add_ink: wgpu::RenderPipeline,
++    subtract_ink: wgpu::RenderPipeline,
+     subpixel_sprites: Option<wgpu::RenderPipeline>,
+     poly_sprites: wgpu::RenderPipeline,
+     #[allow(dead_code)]
+@@ -923,6 +925,24 @@
+             &shader_module,
+         );
+
++        let ink_pipeline = |name, operation| {
++            let mut target = color_target.clone();
++            let mut blend = blend_mode;
++            // Retain the surface's straight or premultiplied source factor.
++            blend.color.operation = operation;
++            blend.color.dst_factor = wgpu::BlendFactor::One;
++            blend.alpha.src_factor = wgpu::BlendFactor::Zero;
++            blend.alpha.dst_factor = wgpu::BlendFactor::One;
++            target.blend = Some(blend);
++            create_pipeline(
++                name, "vs_mono_sprite", "fs_mono_sprite", &layouts.globals,
++                &layouts.instances, Some(&layouts.texture),
++                wgpu::PrimitiveTopology::TriangleStrip, &[Some(target)], false, &shader_module,
++            )
++        };
++        let add_ink = ink_pipeline("glass_label_add", wgpu::BlendOperation::Add);
++        let subtract_ink = ink_pipeline("glass_label_subtract", wgpu::BlendOperation::ReverseSubtract);
++
+         let subpixel_sprites = if let Some(subpixel_module) = &subpixel_shader_module {
+             let subpixel_blend = wgpu::BlendState {
+                 color: wgpu::BlendComponent {
+@@ -990,6 +1010,8 @@
+             path_tiles,
+             underlines,
+             mono_sprites,
++            add_ink,
++            subtract_ink,
+             subpixel_sprites,
+             poly_sprites,
+             surfaces,
+@@ -1562,10 +1584,16 @@
+                         &mut pass,
+                     ),
+                     PrimitiveBatch::MonochromeSprites { texture_id, range } => {
++                        let pipelines = &self.resources().pipelines;
++                        let pipeline = match scene.monochrome_sprites[range.start].glass_ink() {
++                            1 => &pipelines.add_ink,
++                            -1 => &pipelines.subtract_ink,
++                            _ => &pipelines.mono_sprites,
++                        };
+                         self.draw_sprites(
+                             &instance_bindings.monochrome_sprites,
+                             texture_id,
+-                            &self.resources().pipelines.mono_sprites,
++                            pipeline,
+                             instance_range(range),
+                             &mut pass,
+                         )?;

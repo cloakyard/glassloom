@@ -193,6 +193,14 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             frosted = saturate(0.177 * detail + 0.514 * color
                                   - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
         }
+        if button {
+            // Small glass faces compress the tonal extremes of quiet backdrops.
+            let quiet = 1.0 - smoothstep(0.09, 0.22, range);
+            var shift = select(0.15 * (0.52 - tone), 0.08 * max(tone - 0.5, 0.0), material.dark > 0.5);
+            // Leave the pale outer reflection intact as the bright face darkens.
+            if shift < 0.0 { shift *= smoothstep(0.8, 2.0, -distance / material.scale); }
+            regular = saturate(regular + quiet * shift);
+        }
         // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
         if group {
             let interior = saturate(-distance / (12.0 * material.scale));
@@ -243,10 +251,17 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         // The narrow reflection preserves the underlying hue. Its halo is more directional.
         let inset = -min(distance, 0.0) / material.scale;
         var peak = select(0.245, 0.36 - 0.025 * normal.y, material.dark > 0.5);
-        if button { peak = select(0.31, 0.46, material.dark > 0.5); }
-        let reflection = peak * normal.y * normal.y * saturate(2.5 * (1.10 - inset));
+        if button { peak = select(0.31, 0.47, material.dark > 0.5); }
+        var reflection = peak * normal.y * normal.y * saturate(2.5 * (1.10 - inset));
         let halo = select(0.11, 0.16, material.dark > 0.5) * facing * facing * exp(-inset / 3.0);
-        let tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5 && !button);
+        var tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5 && !button);
+        if button && material.dark > 0.5 {
+            // A neutral reflection stays visible on charcoal. Colored faces carry
+            // their hue into the crest, which falls away inside the first point.
+            let chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+            tint = mix(vec3f(0.55), color, smoothstep(0.04, 0.24, chroma));
+            reflection = peak * normal.y * normal.y * saturate(2.0 * (1.04 - inset));
+        }
         lit = mix(lit, saturate(color + tint * max(reflection, halo)), rim_weight);
     }
     if minify {
