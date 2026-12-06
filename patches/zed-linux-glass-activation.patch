@@ -1,7 +1,6 @@
 --- a/crates/gpui/src/scene.rs
 +++ b/crates/gpui/src/scene.rs
-@@ -1232,5 +1232,6 @@
-     pub frost: f32,
+@@ -1233,4 +1233,5 @@
      pub strength: f32,
      pub dark: bool,
 +    pub inactive: bool,

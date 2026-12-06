@@ -136,6 +136,10 @@ impl Render for Lab {
                     "b" => state.bare = !state.bare,
                     "t" => state.steps = !state.steps,
                     "l" => state.labels = !state.labels,
+                    "r" => {
+                        gpui_wgpu::WgpuRenderer::lose_next_surface_for_probe();
+                        state.shifted = !state.shifted;
+                    }
                     "s" => state.shifted = !state.shifted,
                     "c" => state.clipped = !state.clipped,
                     "o" => state.overlap = !state.overlap,

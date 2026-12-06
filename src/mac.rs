@@ -8,6 +8,7 @@ use gpui::{Bounds, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 unsafe extern "C" {
+    fn probe_replace_surface(view: *mut c_void) -> bool;
     fn probe_reduce_motion() -> bool;
     fn probe_reduce_transparency() -> bool;
     fn probe_run_focus_peer();
@@ -33,6 +34,13 @@ unsafe extern "C" {
         dark: bool,
         context: *mut c_void,
         finished: extern "C" fn(*mut c_void, bool),
+    );
+}
+
+pub fn replace_surface(window: &Window) {
+    assert!(
+        unsafe { probe_replace_surface(host(window)) },
+        "backing layer replacement failed"
     );
 }
 

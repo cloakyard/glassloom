@@ -1,0 +1,96 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "frames": [
+      {
+        "scene": "initial-a",
+        "changed_pixels": 0,
+        "face_motion": 19.175,
+        "swiftui_face_mae": 6.082,
+        "swiftui_rim_mae": 17.603
+      },
+      {
+        "scene": "initial-b",
+        "changed_pixels": 0,
+        "face_motion": 19.175,
+        "swiftui_face_mae": 5.966,
+        "swiftui_rim_mae": 18.48
+      },
+      {
+        "scene": "resized-a",
+        "changed_pixels": 0,
+        "face_motion": 18.609,
+        "swiftui_face_mae": 5.705,
+        "swiftui_rim_mae": 16.875
+      },
+      {
+        "scene": "resized-b",
+        "changed_pixels": 0,
+        "face_motion": 18.609,
+        "swiftui_face_mae": 5.907,
+        "swiftui_rim_mae": 19.595
+      },
+      {
+        "scene": "restored-a",
+        "changed_pixels": 0,
+        "face_motion": 19.175,
+        "swiftui_face_mae": 6.083,
+        "swiftui_rim_mae": 17.605
+      },
+      {
+        "scene": "restored-b",
+        "changed_pixels": 0,
+        "face_motion": 19.175,
+        "swiftui_face_mae": 5.965,
+        "swiftui_rim_mae": 18.482
+      }
+    ]
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "frames": [
+      {
+        "scene": "initial-a",
+        "changed_pixels": 0,
+        "face_motion": 16.919,
+        "swiftui_face_mae": 5.175,
+        "swiftui_rim_mae": 12.255
+      },
+      {
+        "scene": "initial-b",
+        "changed_pixels": 0,
+        "face_motion": 16.919,
+        "swiftui_face_mae": 5.869,
+        "swiftui_rim_mae": 13.476
+      },
+      {
+        "scene": "resized-a",
+        "changed_pixels": 0,
+        "face_motion": 16.686,
+        "swiftui_face_mae": 5.114,
+        "swiftui_rim_mae": 12.016
+      },
+      {
+        "scene": "resized-b",
+        "changed_pixels": 0,
+        "face_motion": 16.686,
+        "swiftui_face_mae": 5.958,
+        "swiftui_rim_mae": 13.729
+      },
+      {
+        "scene": "restored-a",
+        "changed_pixels": 0,
+        "face_motion": 16.919,
+        "swiftui_face_mae": 5.175,
+        "swiftui_rim_mae": 12.257
+      },
+      {
+        "scene": "restored-b",
+        "changed_pixels": 0,
+        "face_motion": 16.919,
+        "swiftui_face_mae": 5.869,
+        "swiftui_rim_mae": 13.476
+      }
+    ]
+  }
+}

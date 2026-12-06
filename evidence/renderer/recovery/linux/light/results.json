@@ -1,0 +1,174 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "draw_call_us": [
+      10970,
+      10990,
+      14271,
+      15004,
+      10485,
+      10530
+    ],
+    "frames": [
+      {
+        "scene": "initial-a",
+        "changed_pixels": 0,
+        "face_motion": 21.288
+      },
+      {
+        "scene": "initial-b",
+        "changed_pixels": 0,
+        "face_motion": 21.288
+      },
+      {
+        "scene": "resized-a",
+        "changed_pixels": 0,
+        "face_motion": 18.547
+      },
+      {
+        "scene": "resized-b",
+        "changed_pixels": 0,
+        "face_motion": 18.547
+      },
+      {
+        "scene": "restored-a",
+        "changed_pixels": 0,
+        "face_motion": 21.288
+      },
+      {
+        "scene": "restored-b",
+        "changed_pixels": 0,
+        "face_motion": 21.288
+      }
+    ]
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "draw_call_us": [
+      20717,
+      21263,
+      29018,
+      29168,
+      20618,
+      20699
+    ],
+    "frames": [
+      {
+        "scene": "initial-a",
+        "changed_pixels": 0,
+        "face_motion": 22.02
+      },
+      {
+        "scene": "initial-b",
+        "changed_pixels": 0,
+        "face_motion": 22.02
+      },
+      {
+        "scene": "resized-a",
+        "changed_pixels": 0,
+        "face_motion": 19.255
+      },
+      {
+        "scene": "resized-b",
+        "changed_pixels": 0,
+        "face_motion": 19.255
+      },
+      {
+        "scene": "restored-a",
+        "changed_pixels": 0,
+        "face_motion": 22.02
+      },
+      {
+        "scene": "restored-b",
+        "changed_pixels": 0,
+        "face_motion": 22.02
+      }
+    ]
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "draw_call_us": [
+      15464,
+      14653,
+      19307,
+      20230,
+      13722,
+      15090
+    ],
+    "frames": [
+      {
+        "scene": "initial-a",
+        "changed_pixels": 0,
+        "face_motion": 21.288
+      },
+      {
+        "scene": "initial-b",
+        "changed_pixels": 0,
+        "face_motion": 21.288
+      },
+      {
+        "scene": "resized-a",
+        "changed_pixels": 0,
+        "face_motion": 18.547
+      },
+      {
+        "scene": "resized-b",
+        "changed_pixels": 0,
+        "face_motion": 18.547
+      },
+      {
+        "scene": "restored-a",
+        "changed_pixels": 0,
+        "face_motion": 21.288
+      },
+      {
+        "scene": "restored-b",
+        "changed_pixels": 0,
+        "face_motion": 21.288
+      }
+    ]
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "draw_call_us": [
+      29054,
+      28967,
+      36381,
+      35003,
+      30171,
+      29362
+    ],
+    "frames": [
+      {
+        "scene": "initial-a",
+        "changed_pixels": 0,
+        "face_motion": 22.02
+      },
+      {
+        "scene": "initial-b",
+        "changed_pixels": 0,
+        "face_motion": 22.02
+      },
+      {
+        "scene": "resized-a",
+        "changed_pixels": 0,
+        "face_motion": 19.255
+      },
+      {
+        "scene": "resized-b",
+        "changed_pixels": 0,
+        "face_motion": 19.255
+      },
+      {
+        "scene": "restored-a",
+        "changed_pixels": 0,
+        "face_motion": 22.02
+      },
+      {
+        "scene": "restored-b",
+        "changed_pixels": 0,
+        "face_motion": 22.02
+      }
+    ]
+  }
+}

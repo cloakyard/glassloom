@@ -1,0 +1,103 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -99,6 +99,7 @@
+ pub(crate) struct MetalRenderer {
+     device: metal::Device,
+     layer: metal::MetalLayer,
++    layer_issued: bool,
+     presents_with_transaction: bool,
+     command_queue: CommandQueue,
+     paths_rasterization_pipeline_state: metal::RenderPipelineState,
+@@ -144,22 +145,7 @@
+             std::process::exit(1);
+         };
+
+-        let layer = metal::MetalLayer::new();
+-        layer.set_device(&device);
+-        layer.set_pixel_format(MTLPixelFormat::BGRA8Unorm);
+-        layer.set_opaque(false);
+-        // The feasibility probe blits its own drawable at a glass paint boundary.
+-        layer.set_framebuffer_only(false);
+-        layer.set_maximum_drawable_count(3);
+-        unsafe {
+-            let _: () = msg_send![&*layer, setAllowsNextDrawableTimeout: NO];
+-            let _: () = msg_send![&*layer, setNeedsDisplayOnBoundsChange: YES];
+-            let _: () = msg_send![
+-                &*layer,
+-                setAutoresizingMask: AutoresizingMask::WIDTH_SIZABLE
+-                    | AutoresizingMask::HEIGHT_SIZABLE
+-            ];
+-        }
++        let layer = Self::new_layer(&device);
+         #[cfg(feature = "runtime_shaders")]
+         let library = device
+             .new_library_with_source(&SHADERS_SOURCE_FILE, &metal::CompileOptions::new())
+@@ -288,6 +274,7 @@
+         Self {
+             device,
+             layer,
++            layer_issued: false,
+             presents_with_transaction: false,
+             command_queue,
+             paths_rasterization_pipeline_state,
+@@ -317,7 +304,40 @@
+         &self.layer
+     }
+
+-    pub fn layer_ptr(&self) -> *mut CAMetalLayer {
++    fn new_layer(device: &metal::DeviceRef) -> metal::MetalLayer {
++        let layer = metal::MetalLayer::new();
++        layer.set_device(device);
++        layer.set_pixel_format(MTLPixelFormat::BGRA8Unorm);
++        layer.set_opaque(false);
++        // The feasibility probe blits its own drawable at a glass paint boundary.
++        layer.set_framebuffer_only(false);
++        layer.set_maximum_drawable_count(3);
++        unsafe {
++            let _: () = msg_send![&*layer, setAllowsNextDrawableTimeout: NO];
++            let _: () = msg_send![&*layer, setNeedsDisplayOnBoundsChange: YES];
++            let _: () = msg_send![
++                &*layer,
++                setAutoresizingMask: AutoresizingMask::WIDTH_SIZABLE
++                    | AutoresizingMask::HEIGHT_SIZABLE
++            ];
++        }
++        layer
++    }
++
++    /// AppKit can ask the same NSView for a new backing layer. Keep the GPU,
++    /// atlas and pipelines, but retire the previous drawable pool and backdrop.
++    pub fn make_backing_layer(&mut self) -> *mut CAMetalLayer {
++        if self.layer_issued {
++            let next = Self::new_layer(&self.device);
++            next.set_contents_scale(self.layer.contents_scale());
++            next.set_drawable_size(self.layer.drawable_size());
++            next.set_opaque(self.layer.is_opaque());
++            next.set_maximum_drawable_count(self.layer.maximum_drawable_count());
++            next.set_presents_with_transaction(self.presents_with_transaction);
++            self.glass_backdrop = None;
++            self.layer = next;
++        }
++        self.layer_issued = true;
+         self.layer.as_ptr()
+     }
+
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -2106,8 +2106,14 @@
+
+ extern "C" fn make_backing_layer(this: &Object, _: Sel) -> id {
+     let window_state = unsafe { get_window_state(this) };
+-    let window_state = window_state.as_ref().lock();
+-    window_state.renderer.layer_ptr() as id
++    #[cfg(feature = "macos-blade")]
++    {
++        window_state.as_ref().lock().renderer.layer_ptr() as id
++    }
++    #[cfg(not(feature = "macos-blade"))]
++    {
++        window_state.as_ref().lock().renderer.make_backing_layer() as id
++    }
+ }
+
+ extern "C" fn view_did_change_backing_properties(this: &Object, _: Sel) {

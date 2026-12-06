@@ -14,6 +14,7 @@ path = "../../crates/gpui-liquidglass/src/lib.rs"
 gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 
 [dev-dependencies]
+gpui_wgpu = { path = "../../.deps/zed-linux/crates/gpui_wgpu", features = ["glass-recovery-probe"] }
 gpui_linux = { path = "../../.deps/zed-linux/crates/gpui_linux" }
 env_logger = "0.11"
 wayland-client = "0.31"

@@ -1,0 +1,40 @@
+fixture strength=50 active=false scale=1 bare=false dark=false
+fixture strength=50 active=false scale=1 bare=false dark=false
+fixture strength=50 active=true scale=2 bare=false dark=false
+fixture strength=50 active=true scale=2 bare=false dark=false
+fixture strength=50 active=true scale=2 bare=false dark=false
+fixture strength=50 active=true scale=2 bare=false dark=false
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1400x728 presented=true elapsed_us=24660
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1400x728 presented=true elapsed_us=28192
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1608x808 presented=true elapsed_us=37673
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1608x808 presented=true elapsed_us=35628
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1400x728 presented=true elapsed_us=29601
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1400x728 presented=true elapsed_us=27503
+fixture strength=50 active=true scale=2 bare=false dark=true

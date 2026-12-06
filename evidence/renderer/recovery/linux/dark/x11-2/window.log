@@ -1,0 +1,35 @@
+fixture strength=50 active=false scale=2 bare=false dark=false
+fixture strength=50 active=true scale=2 bare=false dark=false
+fixture strength=50 active=true scale=2 bare=false dark=false
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1400x728 presented=true elapsed_us=23382
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1400x728 presented=true elapsed_us=21753
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1608x808 presented=true elapsed_us=28884
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1608x808 presented=true elapsed_us=29428
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1400x728 presented=true elapsed_us=20649
+fixture strength=50 active=true scale=2 bare=false dark=true
+glass-recovery injected Lost
+glass-recovery replaced 1400x728 presented=true elapsed_us=22573
+fixture strength=50 active=true scale=2 bare=false dark=true

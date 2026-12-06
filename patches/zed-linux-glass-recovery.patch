@@ -1,0 +1,194 @@
+--- a/crates/gpui_wgpu/Cargo.toml
++++ b/crates/gpui_wgpu/Cargo.toml
+@@ -13,6 +13,7 @@
+ doctest = false
+
+ [features]
++glass-recovery-probe = []
+ default = []
+ bench-support = ["gpui/bench-support", "dep:image"]
+ font-kit = ["dep:font-kit"]
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -15,6 +15,17 @@
+ use std::ops::Range;
+ use std::rc::Rc;
+ use std::sync::Arc;
++
++#[cfg(feature = "glass-recovery-probe")]
++static LOSE_NEXT_SURFACE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++#[cfg(feature = "glass-recovery-probe")]
++impl WgpuRenderer {
++    /// Single-window test probe. Only the acquisition result is injected.
++    pub fn lose_next_surface_for_probe() {
++        LOSE_NEXT_SURFACE.store(true, std::sync::atomic::Ordering::Relaxed);
++    }
++}
+
+ const MAX_INSTANCE_BUFFER_SIZE: u64 = 256 * 1024 * 1024;
+
+@@ -1109,6 +1120,45 @@
+         self.max_texture_size
+     }
+
++    /// Draw on a live desktop window. A lost surface must be replaced, even
++    /// when the window size has not changed. Retry the same scene at most once.
++    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    pub fn draw_on_window<W: HasWindowHandle>(
++        &mut self,
++        scene: &Scene,
++        window: impl FnOnce() -> W,
++    ) -> bool {
++        #[cfg(feature = "glass-recovery-probe")]
++        let started = std::time::Instant::now();
++        if self.draw(scene) {
++            return true;
++        }
++        if !matches!(self.state, RendererState::Unconfigured { .. }) || self.device_lost() {
++            return false;
++        }
++        let Some(instance) = self.context.as_ref().and_then(|ctx| {
++            ctx.borrow().as_ref().map(|context| context.instance.clone())
++        }) else {
++            return false;
++        };
++        let config = WgpuSurfaceConfig {
++            size: self.viewport_size(),
++            transparent: self.surface_config.alpha_mode == self.transparent_alpha_mode,
++            preferred_present_mode: Some(self.surface_config.present_mode),
++        };
++        if let Err(error) = self.replace_surface(&window(), config, &instance) {
++            warn!("Could not replace lost window surface: {error}");
++            self.needs_redraw = true;
++            return false;
++        }
++        let presented = self.draw(scene);
++        self.needs_redraw |= !presented;
++        #[cfg(feature = "glass-recovery-probe")]
++        eprintln!("glass-recovery replaced {}x{} presented={presented} elapsed_us={}",
++            self.surface_config.width, self.surface_config.height, started.elapsed().as_micros());
++        presented
++    }
++
+     pub fn draw(&mut self, scene: &Scene) -> bool {
+         #[cfg(target_family = "wasm")]
+         if self.device_lost() {
+@@ -1152,7 +1202,16 @@
+             self.failed_frame_count = 0;
+         }
+
+-        let frame = match surface.get_current_texture() {
++        #[cfg(feature = "glass-recovery-probe")]
++        let acquisition = if LOSE_NEXT_SURFACE.swap(false, std::sync::atomic::Ordering::Relaxed) {
++            eprintln!("glass-recovery injected Lost");
++            wgpu::CurrentSurfaceTexture::Lost
++        } else {
++            surface.get_current_texture()
++        };
++        #[cfg(not(feature = "glass-recovery-probe"))]
++        let acquisition = surface.get_current_texture();
++        let frame = match acquisition {
+             wgpu::CurrentSurfaceTexture::Success(frame) => frame,
+             wgpu::CurrentSurfaceTexture::Suboptimal(frame) => {
+                 // Textures must be destroyed before the surface can be reconfigured.
+@@ -1160,7 +1219,20 @@
+                 surface.configure(&core.resources.device, &self.surface_config);
+                 return false;
+             }
+-            wgpu::CurrentSurfaceTexture::Lost | wgpu::CurrentSurfaceTexture::Outdated => {
++            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++            wgpu::CurrentSurfaceTexture::Lost => {
++                // The glass target is offscreen and still belongs to this
++                // device. render_frame clears it and checks the acquired size.
++                // Retain its compiled pipelines across same-size replacements.
++                self.unconfigure_surface();
++                return false;
++            }
++            #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
++            wgpu::CurrentSurfaceTexture::Lost => {
++                surface.configure(&core.resources.device, &self.surface_config);
++                return false;
++            }
++            wgpu::CurrentSurfaceTexture::Outdated => {
+                 surface.configure(&core.resources.device, &self.surface_config);
+                 return false;
+             }
+--- a/crates/gpui_linux/src/linux/x11/window.rs
++++ b/crates/gpui_linux/src/linux/x11/window.rs
+@@ -1785,16 +1785,16 @@
+             return;
+         };
+
++        let raw_window = || RawWindow {
++            connection: as_raw_xcb_connection::AsRawXcbConnection::as_raw_xcb_connection(
++                &*self.0.xcb,
++            ) as *mut _,
++            screen_id: inner.x_screen_index,
++            window_id: self.0.x_window,
++            visual_id: inner.visual_id,
++        };
+         if renderer.device_lost() {
+-            let raw_window = RawWindow {
+-                connection: as_raw_xcb_connection::AsRawXcbConnection::as_raw_xcb_connection(
+-                    &*self.0.xcb,
+-                ) as *mut _,
+-                screen_id: inner.x_screen_index,
+-                window_id: self.0.x_window,
+-                visual_id: inner.visual_id,
+-            };
+-            match renderer.recover(&raw_window) {
++            match renderer.recover(&raw_window()) {
+                 Ok(()) => {}
+                 Err(err) => {
+                     log::warn!("GPU recovery failed, will retry on next frame: {err}");
+@@ -1805,7 +1805,7 @@
+             return;
+         }
+
+-        renderer.draw(scene);
++        renderer.draw_on_window(scene, raw_window);
+
+         if renderer.needs_redraw() {
+             inner.force_render_after_recovery = true;
+--- a/crates/gpui_linux/src/linux/wayland/window.rs
++++ b/crates/gpui_linux/src/linux/wayland/window.rs
+@@ -2054,18 +2054,18 @@
+             return;
+         };
+
++        let raw_window = || RawWindow {
++            window: state.surface.id().as_ptr().cast::<std::ffi::c_void>(),
++            display: state
++                .surface
++                .backend()
++                .upgrade()
++                .unwrap()
++                .display_ptr()
++                .cast::<std::ffi::c_void>(),
++        };
+         if renderer.device_lost() {
+-            let raw_window = RawWindow {
+-                window: state.surface.id().as_ptr().cast::<std::ffi::c_void>(),
+-                display: state
+-                    .surface
+-                    .backend()
+-                    .upgrade()
+-                    .unwrap()
+-                    .display_ptr()
+-                    .cast::<std::ffi::c_void>(),
+-            };
+-            match renderer.recover(&raw_window) {
++            match renderer.recover(&raw_window()) {
+                 Ok(()) => {}
+                 Err(err) => {
+                     log::warn!("GPU recovery failed, will retry on next frame: {err}");
+@@ -2082,7 +2082,7 @@
+             let callback = state.surface.frame(&state.globals.qh, state.surface.id());
+             state.pending_frame_callback = Some(callback);
+         }
+-        if renderer.draw(scene) {
++        if renderer.draw_on_window(scene, raw_window) {
+             state.presentation = PresentationState::Presented;
+             self.0.frame_loop.set(FrameLoop::AwaitingCallback);
+         } else {

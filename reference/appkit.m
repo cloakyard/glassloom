@@ -1,4 +1,5 @@
 #import <AppKit/AppKit.h>
+#import <QuartzCore/CAMetalLayer.h>
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -165,6 +166,25 @@ void probe_strength_pointer(void *view, uint8_t phase, double x, double y) {
     [NSApp postEvent:event atStart:NO];
 }
 
+// Request a distinct backing surface from the actual GPUI view. The old layer
+// stays alive here only long enough to verify that the drawable pool changed.
+static unsigned surfaceGeneration;
+bool probe_replace_surface(void *view) {
+    NSView *host = (__bridge NSView *)view;
+    CAMetalLayer *old = (CAMetalLayer *)host.layer;
+    if (![old isKindOfClass:CAMetalLayer.class]) return false;
+    CAMetalLayer *fresh = (CAMetalLayer *)[host makeBackingLayer];
+    if (![fresh isKindOfClass:CAMetalLayer.class] || fresh == old) return false;
+    host.layer = fresh;
+    [host setNeedsDisplay:YES];
+    if (host.layer != fresh || old.superlayer || fresh.device != old.device ||
+        fresh.contentsScale != old.contentsScale || fresh.framebufferOnly ||
+        fresh.maximumDrawableCount != old.maximumDrawableCount ||
+        !CGSizeEqualToSize(fresh.drawableSize, old.drawableSize)) return false;
+    ++surfaceGeneration;
+    return true;
+}
+
 // Capture this process's own window by ID. This also captures AppKit's compositor pass.
 typedef void (*CaptureFinished)(void *, bool);
 void probe_capture(void *view, const char *path, bool dark, void *context, CaptureFinished finished) {
@@ -189,6 +209,13 @@ void probe_capture(void *view, const char *path, bool dark, void *context, Captu
         pid_t pid = workspace.frontmostApplication.processIdentifier;
         conditions[@"foregroundOwner"] = pid == NSProcessInfo.processInfo.processIdentifier ? @"probe" :
                                         pid == focusPeer.processIdentifier ? @"companion" : @"other";
+    }
+    if (surfaceGeneration) {
+        CAMetalLayer *layer = (CAMetalLayer *)[(__bridge NSView *)view layer];
+        conditions[@"surfaceGeneration"] = @(surfaceGeneration);
+        conditions[@"drawableWidth"] = @(layer.drawableSize.width);
+        conditions[@"drawableHeight"] = @(layer.drawableSize.height);
+        conditions[@"drawableCount"] = @(layer.maximumDrawableCount);
     }
     if (recordContrast) {
         conditions[@"gpuiColorScheme"] = dark ? @"dark" : @"light";

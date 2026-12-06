@@ -325,6 +325,28 @@ if [[ $appearance == dark ]]; then
     done
     grep -q 'dark=true' "$out/window.log" || { cat "$out/window.log" >&2; exit 1; }
 fi
+if [[ ${GLASS_SURFACE_LOSS:-0} == 1 ]]; then
+    # Paired controls prevent a stale drawable from passing a same-size reset.
+    for phase in initial resized restored; do
+        if [[ $phase == resized ]]; then
+            resize 804 404
+            key o
+            key f
+        elif [[ $phase == restored ]]; then
+            resize 700 364
+            key o
+            key f
+        fi
+        record "$phase-a"
+        record "$phase-b" s
+        record "$phase-recovered-a" r
+        record "$phase-recovered-b" r
+        key s
+    done
+    grep '^glass-recovery ' "$out/window.log" > "$out/recovery.log"
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
 record chart-regular
 record chart-shifted s
 record steps-bare s t b l
