@@ -1,0 +1,604 @@
+{
+  "light": {
+    "standard": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "travel_mae_pt": 1.136,
+      "face_mae": 4.47,
+      "backdrop_mae": 0.81,
+      "title_contrast_mae": 0.064,
+      "ring_error_ms": 9.633,
+      "stops": {
+        "open": {
+          "travel_mae_pt": 1.733,
+          "face_mae": 3.317,
+          "backdrop_mae": 0.634,
+          "title_contrast_mae": 0.015,
+          "ring_error_ms": 24.0,
+          "swiftui": {
+            "observed_ms": 298.5,
+            "ring_ms": 320.1
+          },
+          "gpui": {
+            "observed_ms": 292.7,
+            "ring_ms": 296.1
+          }
+        },
+        "escape": {
+          "travel_mae_pt": 0.625,
+          "face_mae": 1.911,
+          "backdrop_mae": 0.699,
+          "title_contrast_mae": 0.055,
+          "ring_error_ms": 1.7,
+          "swiftui": {
+            "observed_ms": 273.8,
+            "ring_ms": 289.6
+          },
+          "gpui": {
+            "observed_ms": 262.8,
+            "ring_ms": 287.9
+          }
+        },
+        "reopen": {
+          "travel_mae_pt": 0.45,
+          "face_mae": 2.772,
+          "backdrop_mae": 1.138,
+          "title_contrast_mae": 0.046,
+          "ring_error_ms": 4.2,
+          "swiftui": {
+            "observed_ms": 284.7,
+            "ring_ms": 308.3
+          },
+          "gpui": {
+            "observed_ms": 294.5,
+            "ring_ms": 312.5
+          }
+        },
+        "return": {
+          "travel_mae_pt": 0.875,
+          "face_mae": 2.244,
+          "backdrop_mae": 0.683,
+          "title_contrast_mae": 0.052,
+          "ring_error_ms": 3.3,
+          "swiftui": {
+            "observed_ms": 271.6,
+            "ring_ms": 280.0
+          },
+          "gpui": {
+            "observed_ms": 264.7,
+            "ring_ms": 283.3
+          }
+        },
+        "glass": {
+          "travel_mae_pt": 2.483,
+          "face_mae": 9.321,
+          "backdrop_mae": 1.098,
+          "title_contrast_mae": 0.118,
+          "ring_error_ms": 24.3,
+          "swiftui": {
+            "observed_ms": 312.9,
+            "ring_ms": 328.8
+          },
+          "gpui": {
+            "observed_ms": 290.3,
+            "ring_ms": 304.5
+          }
+        },
+        "cancel": {
+          "travel_mae_pt": 0.647,
+          "face_mae": 7.256,
+          "backdrop_mae": 0.61,
+          "title_contrast_mae": 0.097,
+          "ring_error_ms": 0.3,
+          "swiftui": {
+            "observed_ms": 273.9,
+            "ring_ms": 285.4
+          },
+          "gpui": {
+            "observed_ms": 261.4,
+            "ring_ms": 285.1
+          }
+        }
+      },
+      "previous": {
+        "travel_mae_pt": 4.816,
+        "face_mae": 32.257,
+        "backdrop_mae": 8.325,
+        "title_contrast_mae": 0.269,
+        "ring_error_ms": 268.85,
+        "stops": {
+          "open": {
+            "travel_mae_pt": 9.355,
+            "face_mae": 30.358,
+            "backdrop_mae": 9.967,
+            "title_contrast_mae": 0.243,
+            "ring_error_ms": 300.2,
+            "swiftui": {
+              "observed_ms": 298.5,
+              "ring_ms": 320.1
+            },
+            "gpui": {
+              "observed_ms": 10.7,
+              "ring_ms": 19.9
+            }
+          },
+          "escape": {
+            "travel_mae_pt": 0.4,
+            "face_mae": 36.732,
+            "backdrop_mae": 7.057,
+            "title_contrast_mae": 0.265,
+            "ring_error_ms": 245.1,
+            "swiftui": {
+              "observed_ms": 273.8,
+              "ring_ms": 289.6
+            },
+            "gpui": {
+              "observed_ms": 27.8,
+              "ring_ms": 44.5
+            }
+          },
+          "reopen": {
+            "travel_mae_pt": 9.273,
+            "face_mae": 19.967,
+            "backdrop_mae": 7.837,
+            "title_contrast_mae": 0.161,
+            "ring_error_ms": 270.6,
+            "swiftui": {
+              "observed_ms": 284.7,
+              "ring_ms": 308.3
+            },
+            "gpui": {
+              "observed_ms": 16.7,
+              "ring_ms": 37.7
+            }
+          },
+          "return": {
+            "travel_mae_pt": 0.0,
+            "face_mae": 41.642,
+            "backdrop_mae": 8.073,
+            "title_contrast_mae": 0.303,
+            "ring_error_ms": 252.0,
+            "swiftui": {
+              "observed_ms": 271.6,
+              "ring_ms": 280.0
+            },
+            "gpui": {
+              "observed_ms": 15.8,
+              "ring_ms": 28.0
+            }
+          },
+          "glass": {
+            "travel_mae_pt": 9.867,
+            "face_mae": 26.004,
+            "backdrop_mae": 8.935,
+            "title_contrast_mae": 0.282,
+            "ring_error_ms": 286.8,
+            "swiftui": {
+              "observed_ms": 312.9,
+              "ring_ms": 328.8
+            },
+            "gpui": {
+              "observed_ms": 16.4,
+              "ring_ms": 42.0
+            }
+          },
+          "cancel": {
+            "travel_mae_pt": 0.0,
+            "face_mae": 38.839,
+            "backdrop_mae": 8.081,
+            "title_contrast_mae": 0.361,
+            "ring_error_ms": 258.4,
+            "swiftui": {
+              "observed_ms": 273.9,
+              "ring_ms": 285.4
+            },
+            "gpui": {
+              "observed_ms": 10.1,
+              "ring_ms": 27.0
+            }
+          }
+        }
+      }
+    },
+    "reduced": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "travel_mae_pt": 0.0,
+      "face_mae": 9.514,
+      "backdrop_mae": 2.143,
+      "title_contrast_mae": 0.102,
+      "ring_error_ms": 29.767,
+      "stops": {
+        "open": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 21.821,
+          "backdrop_mae": 4.545,
+          "title_contrast_mae": 0.171,
+          "ring_error_ms": 73.3,
+          "swiftui": {
+            "observed_ms": 73.0,
+            "ring_ms": 97.3
+          },
+          "gpui": {
+            "observed_ms": 11.1,
+            "ring_ms": 24.0
+          }
+        },
+        "escape": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 3.423,
+          "backdrop_mae": 0.951,
+          "title_contrast_mae": 0.024,
+          "ring_error_ms": 8.5,
+          "swiftui": {
+            "observed_ms": 16.4,
+            "ring_ms": 32.2
+          },
+          "gpui": {
+            "observed_ms": 10.3,
+            "ring_ms": 23.7
+          }
+        },
+        "reopen": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 15.593,
+          "backdrop_mae": 3.341,
+          "title_contrast_mae": 0.122,
+          "ring_error_ms": 49.3,
+          "swiftui": {
+            "observed_ms": 48.7,
+            "ring_ms": 73.5
+          },
+          "gpui": {
+            "observed_ms": 10.1,
+            "ring_ms": 24.2
+          }
+        },
+        "return": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 0.309,
+          "backdrop_mae": 0.333,
+          "title_contrast_mae": 0.0,
+          "ring_error_ms": 1.5,
+          "swiftui": {
+            "observed_ms": 11.4,
+            "ring_ms": 24.4
+          },
+          "gpui": {
+            "observed_ms": 10.1,
+            "ring_ms": 22.9
+          }
+        },
+        "glass": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 12.519,
+          "backdrop_mae": 2.74,
+          "title_contrast_mae": 0.252,
+          "ring_error_ms": 37.0,
+          "swiftui": {
+            "observed_ms": 36.3,
+            "ring_ms": 54.9
+          },
+          "gpui": {
+            "observed_ms": 10.1,
+            "ring_ms": 17.9
+          }
+        },
+        "cancel": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 3.42,
+          "backdrop_mae": 0.951,
+          "title_contrast_mae": 0.042,
+          "ring_error_ms": 9.0,
+          "swiftui": {
+            "observed_ms": 10.3,
+            "ring_ms": 33.6
+          },
+          "gpui": {
+            "observed_ms": 9.7,
+            "ring_ms": 24.6
+          }
+        }
+      }
+    }
+  },
+  "dark": {
+    "standard": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "travel_mae_pt": 1.468,
+      "face_mae": 2.454,
+      "backdrop_mae": 1.854,
+      "title_contrast_mae": 0.05,
+      "ring_error_ms": 13.4,
+      "stops": {
+        "open": {
+          "travel_mae_pt": 1.887,
+          "face_mae": 3.976,
+          "backdrop_mae": 2.317,
+          "title_contrast_mae": 0.024,
+          "ring_error_ms": 12.7,
+          "swiftui": {
+            "observed_ms": 306.1,
+            "ring_ms": 324.9
+          },
+          "gpui": {
+            "observed_ms": 295.0,
+            "ring_ms": 312.2
+          }
+        },
+        "escape": {
+          "travel_mae_pt": 1.059,
+          "face_mae": 1.528,
+          "backdrop_mae": 1.268,
+          "title_contrast_mae": 0.035,
+          "ring_error_ms": 15.9,
+          "swiftui": {
+            "observed_ms": 281.1,
+            "ring_ms": 303.4
+          },
+          "gpui": {
+            "observed_ms": 267.7,
+            "ring_ms": 287.5
+          }
+        },
+        "reopen": {
+          "travel_mae_pt": 1.586,
+          "face_mae": 2.959,
+          "backdrop_mae": 2.13,
+          "title_contrast_mae": 0.017,
+          "ring_error_ms": 24.6,
+          "swiftui": {
+            "observed_ms": 303.3,
+            "ring_ms": 332.0
+          },
+          "gpui": {
+            "observed_ms": 297.0,
+            "ring_ms": 307.4
+          }
+        },
+        "return": {
+          "travel_mae_pt": 1.211,
+          "face_mae": 1.789,
+          "backdrop_mae": 1.35,
+          "title_contrast_mae": 0.029,
+          "ring_error_ms": 3.9,
+          "swiftui": {
+            "observed_ms": 276.8,
+            "ring_ms": 300.9
+          },
+          "gpui": {
+            "observed_ms": 266.9,
+            "ring_ms": 297.0
+          }
+        },
+        "glass": {
+          "travel_mae_pt": 0.536,
+          "face_mae": 1.533,
+          "backdrop_mae": 1.049,
+          "title_contrast_mae": 0.134,
+          "ring_error_ms": 12.4,
+          "swiftui": {
+            "observed_ms": 308.4,
+            "ring_ms": 334.9
+          },
+          "gpui": {
+            "observed_ms": 299.8,
+            "ring_ms": 322.5
+          }
+        },
+        "cancel": {
+          "travel_mae_pt": 2.526,
+          "face_mae": 2.937,
+          "backdrop_mae": 3.008,
+          "title_contrast_mae": 0.058,
+          "ring_error_ms": 10.9,
+          "swiftui": {
+            "observed_ms": 277.3,
+            "ring_ms": 304.3
+          },
+          "gpui": {
+            "observed_ms": 274.8,
+            "ring_ms": 293.4
+          }
+        }
+      },
+      "previous": {
+        "travel_mae_pt": 4.742,
+        "face_mae": 22.247,
+        "backdrop_mae": 20.753,
+        "title_contrast_mae": 0.263,
+        "ring_error_ms": 280.733,
+        "stops": {
+          "open": {
+            "travel_mae_pt": 9.903,
+            "face_mae": 20.439,
+            "backdrop_mae": 26.561,
+            "title_contrast_mae": 0.258,
+            "ring_error_ms": 307.6,
+            "swiftui": {
+              "observed_ms": 306.1,
+              "ring_ms": 324.9
+            },
+            "gpui": {
+              "observed_ms": 10.3,
+              "ring_ms": 17.3
+            }
+          },
+          "escape": {
+            "travel_mae_pt": 0.4,
+            "face_mae": 29.024,
+            "backdrop_mae": 16.569,
+            "title_contrast_mae": 0.264,
+            "ring_error_ms": 263.1,
+            "swiftui": {
+              "observed_ms": 281.1,
+              "ring_ms": 303.4
+            },
+            "gpui": {
+              "observed_ms": 22.2,
+              "ring_ms": 40.3
+            }
+          },
+          "reopen": {
+            "travel_mae_pt": 8.517,
+            "face_mae": 16.911,
+            "backdrop_mae": 23.862,
+            "title_contrast_mae": 0.216,
+            "ring_error_ms": 292.4,
+            "swiftui": {
+              "observed_ms": 303.3,
+              "ring_ms": 332.0
+            },
+            "gpui": {
+              "observed_ms": 16.4,
+              "ring_ms": 39.6
+            }
+          },
+          "return": {
+            "travel_mae_pt": 0.0,
+            "face_mae": 31.813,
+            "backdrop_mae": 18.382,
+            "title_contrast_mae": 0.295,
+            "ring_error_ms": 265.7,
+            "swiftui": {
+              "observed_ms": 276.8,
+              "ring_ms": 300.9
+            },
+            "gpui": {
+              "observed_ms": 10.2,
+              "ring_ms": 35.2
+            }
+          },
+          "glass": {
+            "travel_mae_pt": 9.433,
+            "face_mae": 10.784,
+            "backdrop_mae": 22.561,
+            "title_contrast_mae": 0.243,
+            "ring_error_ms": 292.4,
+            "swiftui": {
+              "observed_ms": 308.4,
+              "ring_ms": 334.9
+            },
+            "gpui": {
+              "observed_ms": 16.7,
+              "ring_ms": 42.5
+            }
+          },
+          "cancel": {
+            "travel_mae_pt": 0.2,
+            "face_mae": 24.51,
+            "backdrop_mae": 16.585,
+            "title_contrast_mae": 0.305,
+            "ring_error_ms": 263.2,
+            "swiftui": {
+              "observed_ms": 277.3,
+              "ring_ms": 304.3
+            },
+            "gpui": {
+              "observed_ms": 16.5,
+              "ring_ms": 41.1
+            }
+          }
+        }
+      }
+    },
+    "reduced": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "travel_mae_pt": 0.0,
+      "face_mae": 3.194,
+      "backdrop_mae": 2.65,
+      "title_contrast_mae": 0.061,
+      "ring_error_ms": 16.75,
+      "stops": {
+        "open": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 10.504,
+          "backdrop_mae": 8.057,
+          "title_contrast_mae": 0.122,
+          "ring_error_ms": 55.4,
+          "swiftui": {
+            "observed_ms": 48.1,
+            "ring_ms": 69.9
+          },
+          "gpui": {
+            "observed_ms": 8.3,
+            "ring_ms": 14.5
+          }
+        },
+        "escape": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 0.309,
+          "backdrop_mae": 0.333,
+          "title_contrast_mae": 0.0,
+          "ring_error_ms": 1.6,
+          "swiftui": {
+            "observed_ms": 10.1,
+            "ring_ms": 25.5
+          },
+          "gpui": {
+            "observed_ms": 10.1,
+            "ring_ms": 27.1
+          }
+        },
+        "reopen": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 2.13,
+          "backdrop_mae": 1.878,
+          "title_contrast_mae": 0.024,
+          "ring_error_ms": 12.5,
+          "swiftui": {
+            "observed_ms": 28.0,
+            "ring_ms": 43.7
+          },
+          "gpui": {
+            "observed_ms": 14.0,
+            "ring_ms": 31.2
+          }
+        },
+        "return": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 2.398,
+          "backdrop_mae": 1.878,
+          "title_contrast_mae": 0.024,
+          "ring_error_ms": 7.3,
+          "swiftui": {
+            "observed_ms": 9.4,
+            "ring_ms": 27.8
+          },
+          "gpui": {
+            "observed_ms": 10.1,
+            "ring_ms": 35.1
+          }
+        },
+        "glass": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 1.987,
+          "backdrop_mae": 1.878,
+          "title_contrast_mae": 0.163,
+          "ring_error_ms": 12.6,
+          "swiftui": {
+            "observed_ms": 29.4,
+            "ring_ms": 44.1
+          },
+          "gpui": {
+            "observed_ms": 8.3,
+            "ring_ms": 31.5
+          }
+        },
+        "cancel": {
+          "travel_mae_pt": 0.0,
+          "face_mae": 1.835,
+          "backdrop_mae": 1.878,
+          "title_contrast_mae": 0.033,
+          "ring_error_ms": 11.1,
+          "swiftui": {
+            "observed_ms": 10.1,
+            "ring_ms": 22.6
+          },
+          "gpui": {
+            "observed_ms": 8.2,
+            "ring_ms": 33.7
+          }
+        }
+      }
+    }
+  }
+}

@@ -41,6 +41,58 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         }
     }
     _ = command(1)
+    if ProcessInfo.processInfo.environment["GLASS_SHEET_MOTION"] == "1" {
+        let config = recording.config
+        config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
+        config.pixelFormat = kCVPixelFormatType_32BGRA
+        config.queueDepth = 6
+        guard config.width == 720, config.height >= 680 else {
+            throw ReplayError(message: "Sheet motion needs a 2× display")
+        }
+        let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
+        let frames = ControlFrames(x: 40, y: config.height / 2 - 280, width: 640, height: 560, sourceWidth: 720)
+        try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+        try await stream.startCapture()
+        let clock = CMClockGetHostTimeClock()
+        let start = CMClockGetTime(clock).seconds
+        func elapsed() -> Double { (CMClockGetTime(clock).seconds - start) * 1000 }
+        try await Task.sleep(for: .milliseconds(450))
+        guard command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
+        for name in ["open", "escape", "reopen", "return", "glass", "cancel"] {
+            let time = elapsed()
+            switch name {
+            case "escape", "cancel": key("\u{1b}", 53)
+            case "return": key("\r", 36)
+            default: key(" ", 49)
+            }
+            var changes = [[String: Any]]()
+            var previous = -1
+            while elapsed() - time < 720 {
+                let focus = Int(command(5))
+                let attached = window.attachedSheet != nil
+                let state = focus + (attached ? 10 : 0) + (window.isKeyWindow ? 100 : 0)
+                if state != previous {
+                    changes.append(["ms": elapsed()-time, "focus": focus, "attached": attached, "hostKey": window.isKeyWindow])
+                    previous = state
+                }
+                try await Task.sleep(for: .milliseconds(8))
+            }
+            events.append(["name": name, "ms": time, "focus": command(5), "changes": changes,
+                           "open": command(0) == 1, "opens": command(2), "applied": command(3), "cancelled": command(4)])
+        }
+        try await stream.stopCapture()
+        try frames.queue.sync { try frames.save(directory) }
+        let ws = NSWorkspace.shared
+        let receipt: [String: Any] = ["events": events, "scale": scale,
+            "os": ProcessInfo.processInfo.operatingSystemVersionString,
+            "dark": window.effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua,
+            "reduceMotion": ws.accessibilityDisplayShouldReduceMotion, "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+            "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency, "key": window.isKeyWindow,
+            "frames_ms": frames.times.map { ($0-start)*1000 }]
+        try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys])
+            .write(to: directory.appendingPathComponent("timeline.json"))
+        return
+    }
     try await snap("rest")
     try await click(180, 284)
     try await snap("open")

@@ -2,9 +2,19 @@
 # --keyboard-navigation opts into temporarily operating the macOS Keyboard settings pane.
 set -eu
 cd "$(dirname "$0")/.."
+verifier=verify-sheet.py
+mode=
+case "${1:-}" in
+    --motion|--system-reduced)
+        export GLASS_SHEET_MOTION=1
+        verifier=verify-sheet-motion.py
+        if [ "$1" = --system-reduced ]; then mode=$1; fi
+        shift ;;
+    *) unset GLASS_SHEET_MOTION ;;
+esac
 toggle=no
 if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-sheet [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-sheet [--motion|--system-reduced] [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe
@@ -24,4 +34,4 @@ xcrun swiftc reference/interaction/{ControlRecording,SheetReplay,SheetReference}
 for theme in light dark; do
     "$probe" --capture-sheet "$run/$theme/gpui" "$theme"
 done
-"${PYTHON:-python3}" scripts/verify-sheet.py "$run"
+"${PYTHON:-python3}" "scripts/$verifier" "$run" $mode

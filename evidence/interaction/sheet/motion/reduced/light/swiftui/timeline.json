@@ -1,0 +1,227 @@
+{
+  "dark": false,
+  "events": [
+    {
+      "applied": 0,
+      "cancelled": 0,
+      "changes": [
+        {
+          "attached": false,
+          "focus": 1,
+          "hostKey": true,
+          "ms": 0.24345800920855254
+        },
+        {
+          "attached": true,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 73.01058300072327
+        }
+      ],
+      "focus": 2,
+      "ms": 479.1960000002291,
+      "name": "open",
+      "open": true,
+      "opens": 1
+    },
+    {
+      "applied": 0,
+      "cancelled": 1,
+      "changes": [
+        {
+          "attached": true,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 0.036874989746138453
+        },
+        {
+          "attached": false,
+          "focus": 1,
+          "hostKey": true,
+          "ms": 16.390124990721233
+        }
+      ],
+      "focus": 1,
+      "ms": 1202.8718330111587,
+      "name": "escape",
+      "open": false,
+      "opens": 1
+    },
+    {
+      "applied": 0,
+      "cancelled": 1,
+      "changes": [
+        {
+          "attached": false,
+          "focus": 1,
+          "hostKey": true,
+          "ms": 0.04458399780560285
+        },
+        {
+          "attached": true,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 48.66458399919793
+        }
+      ],
+      "focus": 2,
+      "ms": 1929.6590830053901,
+      "name": "reopen",
+      "open": true,
+      "opens": 2
+    },
+    {
+      "applied": 1,
+      "cancelled": 1,
+      "changes": [
+        {
+          "attached": true,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 0.02520800626371056
+        },
+        {
+          "attached": false,
+          "focus": 1,
+          "hostKey": true,
+          "ms": 11.357333001797087
+        }
+      ],
+      "focus": 1,
+      "ms": 2651.3061250007013,
+      "name": "return",
+      "open": false,
+      "opens": 2
+    },
+    {
+      "applied": 1,
+      "cancelled": 1,
+      "changes": [
+        {
+          "attached": false,
+          "focus": 1,
+          "hostKey": true,
+          "ms": 0.024958004360087216
+        },
+        {
+          "attached": true,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 36.31095800665207
+        }
+      ],
+      "focus": 2,
+      "ms": 3375.1001250057016,
+      "name": "glass",
+      "open": true,
+      "opens": 3
+    },
+    {
+      "applied": 1,
+      "cancelled": 2,
+      "changes": [
+        {
+          "attached": true,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 0.024291992303915322
+        },
+        {
+          "attached": false,
+          "focus": 1,
+          "hostKey": true,
+          "ms": 10.271916995407082
+        }
+      ],
+      "focus": 1,
+      "ms": 4102.370250009699,
+      "name": "cancel",
+      "open": false,
+      "opens": 3
+    }
+  ],
+  "frames_ms": [
+    -6.286791991442442,
+    547.8377500112401,
+    576.4708330098074,
+    584.7433750022901,
+    594.280333010829,
+    604.865166998934,
+    612.1300420054467,
+    623.6482920066919,
+    632.4520420021145,
+    642.013707998558,
+    651.4835420093732,
+    659.9841249990277,
+    669.5236250088783,
+    677.8903750091558,
+    687.2490829991875,
+    695.9366670052987,
+    704.2591670033289,
+    713.8990420062328,
+    721.6938330093399,
+    730.0948330084793,
+    740.5042919999687,
+    749.6223330090288,
+    758.6493749986403,
+    766.963708010735,
+    776.6944169998169,
+    784.9845830060076,
+    794.7538330045063,
+    803.7081250076881,
+    1235.0598330085631,
+    1970.7805000070948,
+    2003.1600000074832,
+    2049.6543750050478,
+    2675.699125000392,
+    3402.775708003901,
+    3429.9939170014113,
+    3497.9180420050398,
+    4136.0178330069175
+  ],
+  "increaseContrast": false,
+  "key": true,
+  "os": "Version 27.2.1 (Build 26B131)",
+  "reduceMotion": true,
+  "reduceTransparency": false,
+  "scale": 2,
+  "frame_index": [
+    0,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    5,
+    6,
+    4
+  ]
+}
