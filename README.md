@@ -29,6 +29,7 @@ GPUI Liquid Glass lets a Rust app bend and frost the content already painted in 
 - Follow the window's light or dark appearance on Metal and Linux wgpu. On held-out Dark Aqua tonal steps, the calibrated Metal material scored 3.59/255 for Regular and 3.26/255 for Frosted against SwiftUI. [Dark comparisons and measurements](docs/research.md#dark-aqua-calibration)
 
 - Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular, Frosted or any strength in between. Reduced transparency can select an opaque treatment.
+- Keep toolbar symbols sharp while text and photographs scroll behind them. [Half-speed text replay](evidence/interaction/content/text/dark.mp4) · [Photo replay](evidence/interaction/content/photo/light.mp4) · [Overlapping groups](docs/research.md#scrolling-text-photographs-and-separate-groups)
 - Switch between custom Metal, native SwiftUI and native AppKit in the same window. Move the backdrop to inspect live refraction while the label stays sharp.
 - Rerun the image and geometry checks for each material change. On the original chart the mean interior RGB error against SwiftUI was **5.18/255 for Clear and 6.10/255 for Regular**. The outer rim has its own score. [Native evidence](evidence/macos)
 - Render live glass on Linux. The window tests compare Wayland and X11 pixels at 1× and 2× against each other and against SwiftUI fixtures. The measured adapter is Mesa software Vulkan. [Linux window comparisons](evidence/linux/windows/native-comparison.png) · [Measurements](evidence/linux/windows/results.json)

@@ -75,19 +75,21 @@ def stripe_positions(images):
     return travel
 
 
-def movie(path, native, gpui):
+def movie(path, native, gpui, *, stacked=False):
     # Retain the actual presentation timing of each app relative to its first command.
     font = ImageFont.load_default(size=20)
+    width, height = (336, 360) if stacked else (664, 184)
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", "664x184", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "14",
+           "-s", f"{width}x{height}", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "14",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as writer:
         for t in np.arange(-100, max(native.events[-1], gpui.events[-1])+220, 1000/60):
-            sheet = Image.new("RGB", (664, 184), "#faf9f6")
+            sheet = Image.new("RGB", (width, height), "#faf9f6")
             pen = ImageDraw.Draw(sheet)
             for i, (name, rec) in enumerate((("SwiftUI", native), ("GPUI", gpui))):
-                pen.text((168+i*328, 24), name, font=font, anchor="mm", fill="#202321")
-                sheet.paste(Image.fromarray(rec.at(t)), (8+i*328, 48))
+                x, y = (0, 176*i) if stacked else (328*i, 0)
+                pen.text((168+x, 24+y), name, font=font, anchor="mm", fill="#202321")
+                sheet.paste(Image.fromarray(rec.at(t)), (8+x, 48+y))
             if 190 <= t < 206:
                 sheet.save(path.with_suffix(".png"))
             writer.stdin.write(sheet.tobytes())

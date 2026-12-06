@@ -100,6 +100,7 @@ From the repository root, reproduce the software-rendered run with Docker.
 docker build -t gpui-glass-vulkan - < scripts/vulkan.Dockerfile
 docker run --rm --network none \
   -v "$PWD/scripts:/study/scripts:ro" -v "$PWD/shaders:/study/shaders:ro" \
+  -v "$PWD/reference/groups:/study/reference/groups:ro" \
   -v "$PWD/evidence:/study/evidence:ro" gpui-glass-vulkan
 ```
 
@@ -424,7 +425,36 @@ We moved the background 64 pt forward and back in 1 pt steps, requesting a chang
 
 The first dark GPUI recording missed the second requested position. Both apps showed all 128 positions in both appearances on a second run. Comparing GPUI one position late increased the error to 8.82 in Aqua and 7.83 in Dark Aqua on the first run. This supports the match between the face and the moving background. Two runs cannot establish a stable frame rate or input latency. [First run](../evidence/interaction/refraction/scroll/results.json) · [Repeat](../evidence/interaction/refraction/scroll-repeat/results.json)
 
-The [offscreen stripe tests](../evidence/interaction/refraction/offscreen.txt) converted the native captures to sRGB. Both M2 Max Metal and llvmpipe Vulkan measured under 5.7 levels of face error and 9.7 at the rim. Separate [Linux windows](../evidence/interaction/refraction/linux) passed the layout and action checks on X11 and Wayland. Continuous Linux scrolling, hardware Vulkan, photographs and overlapping independent groups remain open.
+The [offscreen stripe tests](../evidence/interaction/refraction/offscreen.txt) converted the native captures to sRGB. Both M2 Max Metal and llvmpipe Vulkan measured under 5.7 levels of face error and 9.7 at the rim. Separate [Linux windows](../evidence/interaction/refraction/linux) passed the layout and action checks on X11 and Wayland. Continuous Linux scrolling and hardware Vulkan remain open.
+
+### Scrolling text, photographs and separate groups
+
+A stripe can reveal how far light bends without revealing whether letters look too sharp. We used the same pair of 44 pt circles, 8 pt gap and 32 pt container spacing as the scrolling stripe test. In a key 2× window on macOS 27.2.1 (26B131), SwiftUI and GPUI moved [one photograph](../THIRD_PARTY.md) and the same [rasterized page](../reference/groups/Typeset.swift) up 64 pt and back in 1 pt steps. The page isolates filtering from differences between text engines. This is a small calibration set, with the earlier stripes and the independent group layout used as checks.
+
+The [Metal patch](../patches/gpui-0.2.2-glass-content.patch) and [WGSL](../shaders/glass.wgsl) soften fine detail on near-neutral light and dark backgrounds. On saturated backgrounds, the shader estimates how much hue varies across its existing nine blur samples. Where the samples agree, dark glass picks up more of the surrounding color and light glass retains more local detail. No additional texture reads were added. These fits apply to active Regular groups at standard contrast. The effect tapers off toward Clear and Frosted. The cost of the extra arithmetic still needs measurement.
+
+The [verifier](../scripts/verify-content.py) identifies each position by correlating uncovered columns against all 65 source crops. It separates the two directions, checks the symbols and return frame, and scores only steps seen in SwiftUI and both GPUI builds. The face spans radii 6–20 pt. The rim covers the outer semicircles from 2 pt inside to 1 pt outside. Change compares consecutive matched steps. All errors are mean absolute RGB channel differences out of 255 in the recorded display space. The original GPUI baseline used the renderer at `91ff332`.
+
+| Scene and half-speed recording | Matched steps | Face | Rim | Change |
+| --- | ---: | ---: | ---: | ---: |
+| [Text, Aqua](../evidence/interaction/content/text/light.mp4) | 127 | 5.98 → 2.87 | 8.80 → 8.39 | 2.64 → 2.50 |
+| [Text, Dark Aqua](../evidence/interaction/content/text/dark.mp4) | 123 | 16.82 → 3.86 | 12.68 → 8.45 | 6.03 → 3.44 |
+| [Photo, Aqua](../evidence/interaction/content/photo/light.mp4) | 126 | 10.01 → 6.83 | 10.89 → 9.92 | 3.42 → 2.86 |
+| [Photo, Dark Aqua](../evidence/interaction/content/photo/dark.mp4) | 128 | 13.93 → 8.24 | 13.08 → 9.42 | 3.97 → 3.20 |
+
+GPUI showed 128 of 128 commands in three recordings and missed command 34 on dark text. SwiftUI missed one light text position, three dark text positions and two light photo positions. Comparing the current SwiftUI image with the preceding GPUI position increased face error in all four runs. The [text](../evidence/interaction/content/text/results.json) and [photo](../evidence/interaction/content/photo/results.json) reports retain the misses and command-to-capture delays. The video plays each recording on its own timeline relative to its first command.
+
+We discarded replays that lost focus. In a second complete [text](../evidence/interaction/content/text/repeat.json) and [photo](../evidence/interaction/content/photo/repeat.json) run, GPUI missed only command 29 on the light photo. All four mean face errors stayed within 0.05 of the first run. The [second layer sweep](../evidence/interaction/content/layers/repeat.json) reproduced the four rim correlations. These short recordings cannot establish a sustained frame rate.
+
+We repeated a light row that lost focus. On the accepted [row](../evidence/interaction/content/stripes-horizontal.json) and [column](../evidence/interaction/content/stripes-vertical.json) sweeps, the 16 and 20 pt stripe scores held steady against the prior refraction study. The 10 pt stripes and eight-color pattern were less consistent. Face error rose by up to 0.64 and change error by up to 0.95. Compare the `after` fields with the [prior rows](../evidence/interaction/refraction/texture/results.json) and [prior columns](../evidence/interaction/refraction/texture-vertical/results.json). Both reports retain the same pre-refraction `before` baseline.
+
+#### Independent groups
+
+Two separate pairs sit 72 pt apart horizontally and 16 pt apart vertically. We swapped their paint order over two positions of the coffee photo. A green square drawn last remained sharp. Subtracting the two orders isolates the rim where it crosses the other pair. The correlation between GPUI and SwiftUI rim changes ranged from 0.796 to 0.915 across the four conditions. Reversing the expected order increased the rim error in each case.
+
+The [interior scores](../evidence/interaction/content/layers/results.json) tell a different story. One [light](../evidence/interaction/content/layers/light.png) order regressed from 5.04 to 5.46. On the shifted [dark photo](../evidence/interaction/content/layers/dark.png), overlap error fell from 17.23 to 13.29 with the right pair in front and from 19.74 to 14.82 with the left pair in front. In four of eight comparisons, the reversed image was closer in interior color. The crossing rim establishes paint order. Interior color alone cannot establish how SwiftUI samples a layer beneath another.
+
+The [offscreen checks](../evidence/interaction/content/offscreen.txt) compare five positions per scene in sRGB on M2 Max Metal and Mesa llvmpipe Vulkan. Text face error stayed below 4.3 and photo face error below 9.2. These samples cover the portable shader. Continuous Linux scrolling, live text layout, other photographs and hardware Vulkan still need testing.
 
 ### Reduce Motion
 
@@ -434,9 +464,9 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 
 | Property | Evidence in this project | Further comparison |
 | --- | --- | --- |
-| Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset | Photos, different surface sizes, additional GPUs and scale factors |
+| Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track a photo and rasterized text in motion | More photographs, live text, different surface sizes, additional GPUs and scale factors |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
-| Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal | Overlap between separate groups, animated identities and menu or popover transitions |
+| Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
 | Placement and hierarchy | Paint-order and clipping fixtures keep foreground content sharp | Concentric geometry, scroll-edge legibility and transitions between toolbar, sidebar, sheet and content |
 | Accessibility and input | Native Reduce Motion touch replay, GPUI slider input, macOS contrast and focus transitions, external accessibility focus and press on the desktop glass button | VoiceOver navigation and announcements, Reduce Transparency, desktop motion captures and platform-specific keyboard and touch behavior |

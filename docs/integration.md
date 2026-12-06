@@ -250,6 +250,26 @@ python3 scripts/verify-texture.py evidence/interaction/refraction/legacy --legac
 python3 scripts/verify-scroll.py evidence/interaction/refraction/scroll
 ```
 
+### Overlap independent groups
+
+Use a separate surface for each toolbar that should keep its own outline. Paint each surface followed by its controls, then paint the next group. Draw any indicator that must remain sharp after both groups. The last group covers part of the earlier one. The dark overlap still shows a color difference from SwiftUI. [Compare scrolling text, photos and overlapping groups](research.md#scrolling-text-photographs-and-separate-groups)
+
+Run the three Mac probes from the repository root on the same build and display profile as the baseline. Each needs a key 2× window at standard contrast with Reduce Motion and Reduce Transparency off. The probe reads its backdrops from `reference/groups`. Applications using the crate do not need these files.
+
+```sh
+./scripts/compare-groups --text
+./scripts/compare-groups --photo
+./scripts/compare-groups --layers
+```
+
+Regrade the saved runs on any platform with the same Python dependencies. Pass `--video` to either scrolling verifier to encode the half-speed comparison with FFmpeg.
+
+```sh
+python3 scripts/verify-content.py evidence/interaction/content/text --text
+python3 scripts/verify-content.py evidence/interaction/content/photo --photo
+python3 scripts/verify-content.py evidence/interaction/content/layers --layers
+```
+
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.

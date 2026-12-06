@@ -139,9 +139,15 @@
 .measurement-study img { inline-size: 100%; block-size: auto; }
 .measurement-study video { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
 .measurement-study a + video { margin-block-start: var(--air-space-16); }
-.measurement-study figcaption { margin-block-start: var(--air-space-12); font-size: var(--air-text-body); color: var(--air-ink-secondary); }
+.measurement-study .clip-stack { display: none; }
+@media (max-width: 540px) {
+  .measurement-study .clip-row { display: none; }
+  .measurement-study .clip-stack { display: block; }
+}
+.measurement-study .content-clip { margin-block-end: var(--air-space-24); }
+.measurement-study .content-clip p, .measurement-study figcaption { margin-block-start: var(--air-space-12); font-size: var(--air-text-body); color: var(--air-ink-secondary); }
 .measurement-study .study-links { display: flex; flex-wrap: wrap; column-gap: var(--air-space-16); }
-.measurement-study figcaption a {
+.measurement-study .content-clip a, .measurement-study figcaption a {
   inline-size: fit-content;
   color: var(--air-ink);
   text-decoration: underline;

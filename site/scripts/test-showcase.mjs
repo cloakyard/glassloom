@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -148,6 +148,24 @@ async function checkCaptures(page) {
       await image.evaluate(img => img.decode());
       assert.equal(await study.locator("figure:visible").count(), 1);
     }
+    const content = page.locator(`#toolbar-content .capture-${appearance}`);
+    assert.equal(await content.locator("video:visible").count(), 2);
+    for (const scene of ["text", "photo"]) {
+      const clip = content.locator(".content-clip").filter({ hasText: `View ${scene} measurements` });
+      const video = clip.locator("video:visible");
+      assert.equal(await video.getAttribute("width"), "336");
+      assert(await video.evaluate(v => v.controls && !v.autoplay && v.paused));
+      for (const url of await video.evaluate(v => [v.poster, v.querySelector("source").src])) {
+        assert((await page.request.head(url)).ok());
+      }
+      const data = await (await page.request.get(await clip.locator("a").evaluate(el => el.href))).json();
+      assert.equal(data.scene, scene);
+      const score = data[appearance];
+      assert(score.after_mae.face < score.before_mae.face);
+      assert((await clip.innerText()).includes(score.after_mae.face.toFixed(2)));
+    }
+    const layers = await (await page.request.get(await content.locator("figcaption a").evaluate(el => el.href))).json();
+    assert(layers[appearance].shifted.rim_correlation > .65);
     const scroll = page.locator(`#toolbar-refraction .capture-${appearance}`);
     assert.equal(await scroll.locator("img").evaluate(el => el.naturalWidth), 488);
     const film = scroll.locator("video");

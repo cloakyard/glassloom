@@ -50,6 +50,7 @@ def scrolling(root, scene, theme, video):
     assert after["change"] < before["change"], (before, after)
     if video:
         movie(root/theme, native, current)
+        movie(root/(theme+"-stack"), native, current, stacked=True)
     return dict(matched_steps=len(steps), swiftui=native.summary(), before=prior.summary(),
                 gpui=current.summary(), before_mae=before, after_mae=after)
 
