@@ -474,6 +474,20 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
 }
 
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
+    #[cfg(feature = "presentation-trace")]
+    if std::env::var("GLASS_BUTTON_PRESENTATION").as_deref() == Ok("1") {
+        unsafe extern "C" {
+            fn probe_button_drawable(
+                drawable: *mut c_void,
+                buffer: *mut c_void,
+                transaction: bool,
+                image_x: f32,
+            );
+        }
+        gpui::GLASS_PRESENTATION_TRACE
+            .set(probe_button_drawable)
+            .expect("install the presentation observer once");
+    }
     let control = match flag {
         "--capture-switch" => Control::Switch,
         "--capture-menu" => Control::Menu,

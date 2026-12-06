@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import ScreenCaptureKit
+import Metal
 
 // A separate AX client makes the OS deliver its action to the target's normal event loop.
 @discardableResult private func inspectButton(_ mode: String) throws -> Bool {
@@ -34,11 +35,54 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
 // the first evaluation of each requested step, including coalesced updates.
 @MainActor private enum ScrollTrace {
     static var schedule = "swiftui"
+    static var drawables: DrawableTrace?
     static var start: Double?
     static var step = 0
     static var views = [[String: Double]]()
     static var receipts = [[String: Double]]()
     static weak var inputView: NSView?
+}
+
+// Each trial owns its callbacks. Late completions from a previous trial can
+// never be attributed to a new wheel sequence. Zero means Metal skipped the
+// drawable. An absent presented_ms means no callback arrived before sampling.
+private final class DrawableTrace: @unchecked Sendable {
+    private let lock = NSLock()
+    private var rows = [[String: Double]]()
+
+    func record(_ drawable: MTLDrawable, _ buffer: MTLCommandBuffer, start: Double,
+                step: Int, transaction: Bool, imageX: Float) {
+        let now = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+        let index = lock.withLock {
+            rows.append(["id": Double(drawable.drawableID), "step": Double(step),
+                         "image_x_px": Double(imageX), "transaction": transaction ? 1 : 0,
+                         "encoded_ms": (now-start)*1000])
+            return rows.count-1
+        }
+        buffer.addCompletedHandler { [self] completed in
+            lock.withLock {
+                rows[index]["completed"] = completed.status == .completed ? 1 : 0
+                rows[index]["gpu_end_ms"] = (completed.gpuEndTime-start)*1000
+            }
+        }
+        drawable.addPresentedHandler { [self] shown in
+            let stamp = shown.presentedTime
+            lock.withLock { rows[index]["presented_ms"] = stamp == 0 ? 0 : (stamp-start)*1000 }
+        }
+    }
+
+    func snapshot() -> [[String: Double]] { lock.withLock { rows } }
+}
+
+@_cdecl("probe_button_drawable")
+@MainActor func probeButtonDrawable(_ drawable: UnsafeMutableRawPointer, _ buffer: UnsafeMutableRawPointer,
+                                     _ transaction: Bool, _ imageX: Float) {
+    guard let trace = ScrollTrace.drawables, let start = ScrollTrace.start else { return }
+    // GPUI lends both Metal objects only for registration. Neither handler
+    // captures the originating command buffer or drawable.
+    let target = Unmanaged<AnyObject>.fromOpaque(drawable).takeUnretainedValue() as! MTLDrawable
+    let commands = Unmanaged<AnyObject>.fromOpaque(buffer).takeUnretainedValue() as! MTLCommandBuffer
+    trace.record(target, commands, start: start, step: ScrollTrace.step, transaction: transaction, imageX: imageX)
 }
 
 @MainActor func setButtonInputView(_ view: NSView) { ScrollTrace.inputView = view }
@@ -303,7 +347,17 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     let photos = ["coffee", "rocket", "chelsea", "astronaut", "camera", "brick", "stripes"]
     let indices = mode == "contrast" ? 3..<5 : (validation ? 3..<4 : 0..<3)
     let rates = ProcessInfo.processInfo.environment["GLASS_REVERSE_RATES"] == "yes" ? [120, 60] : [60, 120]
-    let cases = stripes ? rates.map { (6, String($0)) } : input ? [(4, "drag"), (4, "wheel"), (5, "brick")] : indices.map { ($0, photos[$0]) }
+    let presentation = ProcessInfo.processInfo.environment["GLASS_BUTTON_PRESENTATION"] == "1"
+    let cases: [(Int, String)]
+    if presentation {
+        cases = (1...4).map { (5, "brick-\($0)") }
+    } else if stripes {
+        cases = rates.map { (6, String($0)) }
+    } else if input {
+        cases = [(4, "drag"), (4, "wheel"), (5, "brick")]
+    } else {
+        cases = indices.map { ($0, photos[$0]) }
+    }
     for (index, name) in cases {
         let path = directory.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
@@ -322,6 +376,7 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             ScrollTrace.views = []
             ScrollTrace.step = 0
             ScrollTrace.start = start
+            if presentation && ScrollTrace.schedule != "swiftui" { ScrollTrace.drawables = DrawableTrace() }
         }
         var events = [[String: Double]]()
         if stripes {
@@ -350,7 +405,9 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             }
             if name == "drag" { try sendInput(.leftMouseUp) }
         }
-        try await Task.sleep(for: .milliseconds(300))
+        // Observe more than the full second of repeat presentations GPUI
+        // normally requests after input. Keep the original cadence and turn.
+        try await Task.sleep(for: .milliseconds(presentation ? 1350 : 300))
         ScrollTrace.start = nil
         try await stream.stopCapture()
         try frames.queue.sync { try frames.save(path) }
@@ -365,6 +422,12 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+        if let trace = ScrollTrace.drawables {
+            let rows = trace.snapshot()
+            guard !rows.isEmpty else { throw ReplayError(message: "Build the probe with --features presentation-trace") }
+            data["drawables"] = rows
+            ScrollTrace.drawables = nil
+        }
         if validation {
             if stripes, let screen = window?.screen, let hz = Int(name) {
                 data["requested_hz"] = hz
@@ -384,7 +447,7 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             data["views"] = ScrollTrace.views
             data["received_ms"] = frames.received.map { ($0 - start) * 1000 }
         }
-        try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+        try JSONSerialization.data(withJSONObject: data, options: presentation ? [.sortedKeys] : [.prettyPrinted, .sortedKeys])
             .write(to: path.appendingPathComponent("timeline.json"))
     }
 }

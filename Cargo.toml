@@ -10,6 +10,9 @@ members = ["crates/gpui-liquidglass"]
 exclude = [".deps/gpui"]
 resolver = "3"
 
+[features]
+presentation-trace = ["gpui/glass-presentation-trace"]
+
 [dependencies]
 dirs = "5"
 tempfile = "3"

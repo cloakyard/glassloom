@@ -5,9 +5,15 @@ cd "$(dirname "$0")/.."
 toggle=no
 reverse=no
 paired=no
-unset GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
+unset GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
-if [ "${1:-}" = --settle ]; then
+if [ "${1:-}" = --presentation ]; then
+    paired=yes
+    export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=input GLASS_BUTTON_PRESENTATION=1
+    verifier=verify-button-presentation.py
+    shift
+    if [ "${1:-}" = --reverse ]; then reverse=yes; shift; fi
+elif [ "${1:-}" = --settle ]; then
     paired=yes
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=stripes GLASS_BUTTON_SETTLE=1
     verifier=verify-button-settle.py
@@ -56,12 +62,16 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--presentation [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
-    cargo build --locked -p gpui-glass-probe
+    if [ "${GLASS_BUTTON_PRESENTATION:-}" = 1 ]; then
+        cargo build --locked -p gpui-glass-probe --features presentation-trace
+    else
+        cargo build --locked -p gpui-glass-probe
+    fi
     probe="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
 fi
 mkdir -p target
@@ -87,7 +97,7 @@ done
 set --
 if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
     echo "$reverse" > "$run/reversed.txt"
-    set -- "--$GLASS_BUTTON_SCROLL"
+    if [ -z "${GLASS_BUTTON_PRESENTATION:-}" ]; then set -- "--$GLASS_BUTTON_SCROLL"; fi
 fi
 if [ "${GLASS_BUTTON_SCROLL:-}" = validation ]; then set -- --validation; fi
 if [ "$verifier" = verify-button-tones.py ]; then set -- --disabled-strokes; fi

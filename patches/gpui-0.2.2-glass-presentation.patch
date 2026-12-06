@@ -1,0 +1,55 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -51,6 +51,7 @@
+     "objc2",
+     "objc2-metal",
+ ]
++glass-presentation-trace = []
+ runtime_shaders = []
+ screen-capture = ["scap"]
+ test-support = [
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -5,6 +5,14 @@
+ #![allow(unused_mut)] // False positives in platform specific code
+-
++
+ extern crate self as gpui;
++
++/// Probe-only hook. The drawable and command buffer are borrowed until the
++/// callback returns. The final arguments are transaction mode and image X in pixels.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub static GLASS_PRESENTATION_TRACE: std::sync::OnceLock<
++    unsafe extern "C" fn(*mut std::ffi::c_void, *mut std::ffi::c_void, bool, f32),
++> = std::sync::OnceLock::new();
+-
++
+ #[macro_use]
+ mod action;
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -427,6 +427,22 @@
+                     });
+                     let block = block.copy();
+                     command_buffer.add_completed_handler(&block);
++
++                    #[cfg(feature = "glass-presentation-trace")]
++                    if let Some(trace) = crate::GLASS_PRESENTATION_TRACE.get()
++                        && let [image] = scene.polychrome_sprites.as_slice()
++                    {
++                        // Capture the image encoded in this scene, independent of
++                        // the most recent input or view evaluation.
++                        unsafe {
++                            trace(
++                                drawable.as_ptr().cast(),
++                                command_buffer.as_ptr().cast(),
++                                self.presents_with_transaction,
++                                image.bounds.origin.x.0,
++                            );
++                        }
++                    }
+-
++
+                     if self.presents_with_transaction {
+                         command_buffer.commit();
