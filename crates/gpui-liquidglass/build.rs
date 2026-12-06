@@ -13,5 +13,6 @@ fn main() {
             .flag("-fobjc-arc")
             .compile("glass_button_access");
         println!("cargo:rustc-link-lib=framework=AppKit");
+        println!("cargo:rustc-link-lib=framework=QuartzCore");
     }
 }

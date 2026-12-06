@@ -1,0 +1,2187 @@
+{
+  "conditions": {
+    "gpu": "Apple M2 Max",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "362.5.1",
+    "os": "Version 27.2.1 (Build 26B131)",
+    "scale": 2,
+    "appearance": "NSAppearanceNameAqua",
+    "screen_width": 3456,
+    "screen_height": 2234,
+    "max_hz": 120,
+    "reduce_transparency": false,
+    "increase_contrast": false
+  },
+  "summary": {
+    "60": {
+      "2": {
+        "runs": 12,
+        "updates": 1440,
+        "presented": 1440,
+        "skipped": 0,
+        "missing_callbacks": 0,
+        "idle_submissions": 0,
+        "missed_slots": 196,
+        "median_delivered_hz": 60.25,
+        "median_p95_ms": 32.108,
+        "within_budget": 0,
+        "median_after_gpu_ms": 21.569
+      },
+      "3": {
+        "runs": 12,
+        "updates": 1440,
+        "presented": 1440,
+        "skipped": 0,
+        "missing_callbacks": 0,
+        "idle_submissions": 0,
+        "missed_slots": 181,
+        "median_delivered_hz": 60.575,
+        "median_p95_ms": 38.566,
+        "within_budget": 0,
+        "median_after_gpu_ms": 22.242
+      }
+    },
+    "120": {
+      "2": {
+        "runs": 12,
+        "updates": 1440,
+        "presented": 1440,
+        "skipped": 0,
+        "missing_callbacks": 0,
+        "idle_submissions": 0,
+        "missed_slots": 256,
+        "median_delivered_hz": 109.85,
+        "median_p95_ms": 40.194,
+        "within_budget": 0,
+        "median_after_gpu_ms": 21.773
+      },
+      "3": {
+        "runs": 12,
+        "updates": 1440,
+        "presented": 1440,
+        "skipped": 0,
+        "missing_callbacks": 0,
+        "idle_submissions": 0,
+        "missed_slots": 107,
+        "median_delivered_hz": 112.0,
+        "median_p95_ms": 48.871,
+        "within_budget": 0,
+        "median_after_gpu_ms": 29.939
+      }
+    }
+  },
+  "runs": [
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 11,
+      "delivered_hz": 109.85,
+      "update_hz": 109.93,
+      "gpu_p95_ms": 2.595,
+      "latency_median_ms": 39.86,
+      "latency_p95_ms": 48.254,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.671,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.406,
+          "p95_ms": 16.114
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.692,
+          "p95_ms": 0.93
+        },
+        "gpu": {
+          "median_ms": 2.428,
+          "p95_ms": 2.595
+        },
+        "gpu_to_screen": {
+          "median_ms": 28.937,
+          "p95_ms": 37.221
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 8,
+      "delivered_hz": 112.44,
+      "update_hz": 112.13,
+      "gpu_p95_ms": 2.601,
+      "latency_median_ms": 31.417,
+      "latency_p95_ms": 39.516,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.668,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.118,
+          "p95_ms": 12.396
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.643,
+          "p95_ms": 0.88
+        },
+        "gpu": {
+          "median_ms": 2.38,
+          "p95_ms": 2.601
+        },
+        "gpu_to_screen": {
+          "median_ms": 20.697,
+          "p95_ms": 28.522
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 2,
+      "delivered_hz": 118.02,
+      "update_hz": 118.05,
+      "gpu_p95_ms": 6.133,
+      "latency_median_ms": 39.317,
+      "latency_p95_ms": 40.539,
+      "over_budget": 120,
+      "interval_p95_ms": 8.337,
+      "longest_interval_ms": 16.671,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 7.956,
+          "p95_ms": 10.443
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.716,
+          "p95_ms": 0.975
+        },
+        "gpu": {
+          "median_ms": 5.041,
+          "p95_ms": 6.133
+        },
+        "gpu_to_screen": {
+          "median_ms": 25.544,
+          "p95_ms": 26.854
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 86,
+      "delivered_hz": 69.66,
+      "update_hz": 69.61,
+      "gpu_p95_ms": 9.324,
+      "latency_median_ms": 45.333,
+      "latency_p95_ms": 48.02,
+      "over_budget": 120,
+      "interval_p95_ms": 16.669,
+      "longest_interval_ms": 16.67,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 15.771,
+          "p95_ms": 17.869
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.753,
+          "p95_ms": 1.058
+        },
+        "gpu": {
+          "median_ms": 6.494,
+          "p95_ms": 9.324
+        },
+        "gpu_to_screen": {
+          "median_ms": 21.277,
+          "p95_ms": 24.059
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 15,
+      "delivered_hz": 106.57,
+      "update_hz": 105.8,
+      "gpu_p95_ms": 1.052,
+      "latency_median_ms": 40.745,
+      "latency_p95_ms": 49.042,
+      "over_budget": 120,
+      "interval_p95_ms": 16.668,
+      "longest_interval_ms": 16.669,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.268,
+          "p95_ms": 15.678
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.629,
+          "p95_ms": 0.858
+        },
+        "gpu": {
+          "median_ms": 0.432,
+          "p95_ms": 1.052
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.312,
+          "p95_ms": 38.966
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 11,
+      "delivered_hz": 109.85,
+      "update_hz": 109.83,
+      "gpu_p95_ms": 1.073,
+      "latency_median_ms": 32.268,
+      "latency_p95_ms": 40.622,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.671,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.331,
+          "p95_ms": 15.276
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.539,
+          "p95_ms": 0.801
+        },
+        "gpu": {
+          "median_ms": 0.429,
+          "p95_ms": 1.073
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.812,
+          "p95_ms": 29.819
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 122,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 17,
+      "delivered_hz": 61.03,
+      "update_hz": 60.14,
+      "gpu_p95_ms": 2.485,
+      "latency_median_ms": 27.431,
+      "latency_p95_ms": 35.873,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 29.166,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.18,
+          "p95_ms": 4.346
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.659,
+          "p95_ms": 1.009
+        },
+        "gpu": {
+          "median_ms": 1.877,
+          "p95_ms": 2.485
+        },
+        "gpu_to_screen": {
+          "median_ms": 21.625,
+          "p95_ms": 29.082
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 122,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 20,
+      "delivered_hz": 60.51,
+      "update_hz": 59.94,
+      "gpu_p95_ms": 2.574,
+      "latency_median_ms": 27.413,
+      "latency_p95_ms": 35.803,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.333,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.773,
+          "p95_ms": 7.058
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.696,
+          "p95_ms": 0.923
+        },
+        "gpu": {
+          "median_ms": 1.904,
+          "p95_ms": 2.574
+        },
+        "gpu_to_screen": {
+          "median_ms": 21.896,
+          "p95_ms": 28.621
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 125,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 13,
+      "delivered_hz": 60.25,
+      "update_hz": 59.88,
+      "gpu_p95_ms": 8.435,
+      "latency_median_ms": 28.707,
+      "latency_p95_ms": 36.211,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.0,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 3.428,
+          "p95_ms": 6.008
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.681,
+          "p95_ms": 0.958
+        },
+        "gpu": {
+          "median_ms": 6.889,
+          "p95_ms": 8.435
+        },
+        "gpu_to_screen": {
+          "median_ms": 19.041,
+          "p95_ms": 24.892
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 6,
+      "delivered_hz": 60.25,
+      "update_hz": 60.13,
+      "gpu_p95_ms": 10.474,
+      "latency_median_ms": 35.738,
+      "latency_p95_ms": 46.031,
+      "over_budget": 120,
+      "interval_p95_ms": 24.998,
+      "longest_interval_ms": 25.002,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 5.505,
+          "p95_ms": 16.107
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.711,
+          "p95_ms": 0.929
+        },
+        "gpu": {
+          "median_ms": 6.991,
+          "p95_ms": 10.474
+        },
+        "gpu_to_screen": {
+          "median_ms": 20.487,
+          "p95_ms": 23.972
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 12,
+      "delivered_hz": 61.03,
+      "update_hz": 60.1,
+      "gpu_p95_ms": 0.52,
+      "latency_median_ms": 27.371,
+      "latency_p95_ms": 40.619,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.0,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.998,
+          "p95_ms": 7.926
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.798,
+          "p95_ms": 0.997
+        },
+        "gpu": {
+          "median_ms": 0.429,
+          "p95_ms": 0.488
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.936,
+          "p95_ms": 31.239
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 25,
+      "delivered_hz": 60.25,
+      "update_hz": 60.15,
+      "gpu_p95_ms": 0.76,
+      "latency_median_ms": 20.784,
+      "latency_p95_ms": 31.671,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.333,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.171,
+          "p95_ms": 4.118
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.632,
+          "p95_ms": 0.992
+        },
+        "gpu": {
+          "median_ms": 0.429,
+          "p95_ms": 0.76
+        },
+        "gpu_to_screen": {
+          "median_ms": 18.837,
+          "p95_ms": 25.431
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 10,
+      "delivered_hz": 110.7,
+      "update_hz": 110.78,
+      "gpu_p95_ms": 1.086,
+      "latency_median_ms": 40.577,
+      "latency_p95_ms": 48.845,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.67,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.286,
+          "p95_ms": 15.04
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.629,
+          "p95_ms": 0.85
+        },
+        "gpu": {
+          "median_ms": 0.787,
+          "p95_ms": 1.086
+        },
+        "gpu_to_screen": {
+          "median_ms": 30.829,
+          "p95_ms": 38.664
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 12,
+      "delivered_hz": 109.01,
+      "update_hz": 108.95,
+      "gpu_p95_ms": 1.09,
+      "latency_median_ms": 32.211,
+      "latency_p95_ms": 40.202,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.669,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.311,
+          "p95_ms": 15.604
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.621,
+          "p95_ms": 0.861
+        },
+        "gpu": {
+          "median_ms": 0.783,
+          "p95_ms": 1.09
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.268,
+          "p95_ms": 29.687
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 6,
+      "delivered_hz": 114.24,
+      "update_hz": 114.35,
+      "gpu_p95_ms": 5.089,
+      "latency_median_ms": 39.878,
+      "latency_p95_ms": 47.833,
+      "over_budget": 120,
+      "interval_p95_ms": 16.666,
+      "longest_interval_ms": 16.669,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.263,
+          "p95_ms": 10.72
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.69,
+          "p95_ms": 0.901
+        },
+        "gpu": {
+          "median_ms": 3.679,
+          "p95_ms": 5.089
+        },
+        "gpu_to_screen": {
+          "median_ms": 27.236,
+          "p95_ms": 35.37
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 4,
+      "delivered_hz": 116.1,
+      "update_hz": 116.18,
+      "gpu_p95_ms": 4.977,
+      "latency_median_ms": 31.537,
+      "latency_p95_ms": 37.69,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 16.669,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.251,
+          "p95_ms": 9.654
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.508,
+          "p95_ms": 0.809
+        },
+        "gpu": {
+          "median_ms": 4.01,
+          "p95_ms": 4.977
+        },
+        "gpu_to_screen": {
+          "median_ms": 18.951,
+          "p95_ms": 20.78
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 8,
+      "delivered_hz": 112.44,
+      "update_hz": 112.39,
+      "gpu_p95_ms": 0.396,
+      "latency_median_ms": 40.672,
+      "latency_p95_ms": 49.027,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.67,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.28,
+          "p95_ms": 15.597
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.614,
+          "p95_ms": 0.871
+        },
+        "gpu": {
+          "median_ms": 0.143,
+          "p95_ms": 0.396
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.637,
+          "p95_ms": 39.363
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 11,
+      "delivered_hz": 109.85,
+      "update_hz": 109.71,
+      "gpu_p95_ms": 0.378,
+      "latency_median_ms": 32.35,
+      "latency_p95_ms": 40.187,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.671,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.294,
+          "p95_ms": 15.34
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.602,
+          "p95_ms": 0.831
+        },
+        "gpu": {
+          "median_ms": 0.143,
+          "p95_ms": 0.378
+        },
+        "gpu_to_screen": {
+          "median_ms": 23.19,
+          "p95_ms": 30.366
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 123,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 21,
+      "delivered_hz": 60.64,
+      "update_hz": 60.03,
+      "gpu_p95_ms": 1.008,
+      "latency_median_ms": 27.331,
+      "latency_p95_ms": 29.091,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 29.164,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.448,
+          "p95_ms": 4.264
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.707,
+          "p95_ms": 1.018
+        },
+        "gpu": {
+          "median_ms": 0.781,
+          "p95_ms": 1.008
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.463,
+          "p95_ms": 25.376
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 25,
+      "delivered_hz": 60.13,
+      "update_hz": 60.01,
+      "gpu_p95_ms": 1.003,
+      "latency_median_ms": 27.327,
+      "latency_p95_ms": 32.065,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 29.166,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.92,
+          "p95_ms": 7.573
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.766,
+          "p95_ms": 1.067
+        },
+        "gpu": {
+          "median_ms": 0.782,
+          "p95_ms": 0.985
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.36,
+          "p95_ms": 25.833
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 8,
+      "delivered_hz": 60.25,
+      "update_hz": 59.87,
+      "gpu_p95_ms": 4.619,
+      "latency_median_ms": 27.48,
+      "latency_p95_ms": 37.241,
+      "over_budget": 120,
+      "interval_p95_ms": 24.999,
+      "longest_interval_ms": 25.0,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.497,
+          "p95_ms": 5.688
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.572,
+          "p95_ms": 0.868
+        },
+        "gpu": {
+          "median_ms": 4.077,
+          "p95_ms": 4.619
+        },
+        "gpu_to_screen": {
+          "median_ms": 21.597,
+          "p95_ms": 29.233
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 7,
+      "delivered_hz": 60.0,
+      "update_hz": 59.87,
+      "gpu_p95_ms": 4.87,
+      "latency_median_ms": 27.483,
+      "latency_p95_ms": 31.719,
+      "over_budget": 120,
+      "interval_p95_ms": 24.998,
+      "longest_interval_ms": 33.333,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.006,
+          "p95_ms": 5.891
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.666,
+          "p95_ms": 0.954
+        },
+        "gpu": {
+          "median_ms": 3.936,
+          "p95_ms": 4.87
+        },
+        "gpu_to_screen": {
+          "median_ms": 20.973,
+          "p95_ms": 23.843
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 21,
+      "delivered_hz": 60.38,
+      "update_hz": 59.98,
+      "gpu_p95_ms": 0.295,
+      "latency_median_ms": 27.2,
+      "latency_p95_ms": 40.206,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 29.166,
+      "order": "forward",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.674,
+          "p95_ms": 7.762
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.706,
+          "p95_ms": 0.971
+        },
+        "gpu": {
+          "median_ms": 0.143,
+          "p95_ms": 0.274
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.911,
+          "p95_ms": 31.09
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 23,
+      "delivered_hz": 60.51,
+      "update_hz": 60.11,
+      "gpu_p95_ms": 0.284,
+      "latency_median_ms": 20.798,
+      "latency_p95_ms": 32.423,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.333,
+      "order": "forward",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.216,
+          "p95_ms": 8.223
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.586,
+          "p95_ms": 0.921
+        },
+        "gpu": {
+          "median_ms": 0.143,
+          "p95_ms": 0.267
+        },
+        "gpu_to_screen": {
+          "median_ms": 19.155,
+          "p95_ms": 26.513
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 20,
+      "delivered_hz": 60.51,
+      "update_hz": 59.94,
+      "gpu_p95_ms": 0.21,
+      "latency_median_ms": 26.71,
+      "latency_p95_ms": 31.723,
+      "over_budget": 119,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.333,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.489,
+          "p95_ms": 7.559
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.678,
+          "p95_ms": 0.938
+        },
+        "gpu": {
+          "median_ms": 0.143,
+          "p95_ms": 0.21
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.451,
+          "p95_ms": 26.3
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 126,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 19,
+      "delivered_hz": 60.77,
+      "update_hz": 60.02,
+      "gpu_p95_ms": 0.269,
+      "latency_median_ms": 27.321,
+      "latency_p95_ms": 40.69,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 29.167,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.199,
+          "p95_ms": 8.269
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.642,
+          "p95_ms": 0.936
+        },
+        "gpu": {
+          "median_ms": 0.143,
+          "p95_ms": 0.229
+        },
+        "gpu_to_screen": {
+          "median_ms": 23.301,
+          "p95_ms": 31.375
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 123,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 6,
+      "delivered_hz": 60.25,
+      "update_hz": 59.9,
+      "gpu_p95_ms": 4.907,
+      "latency_median_ms": 27.447,
+      "latency_p95_ms": 35.773,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.0,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.271,
+          "p95_ms": 6.742
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.697,
+          "p95_ms": 0.945
+        },
+        "gpu": {
+          "median_ms": 3.967,
+          "p95_ms": 4.907
+        },
+        "gpu_to_screen": {
+          "median_ms": 20.504,
+          "p95_ms": 25.799
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 125,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 10,
+      "delivered_hz": 60.0,
+      "update_hz": 59.86,
+      "gpu_p95_ms": 4.729,
+      "latency_median_ms": 27.481,
+      "latency_p95_ms": 39.845,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 29.167,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.851,
+          "p95_ms": 7.8
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.562,
+          "p95_ms": 0.887
+        },
+        "gpu": {
+          "median_ms": 3.984,
+          "p95_ms": 4.729
+        },
+        "gpu_to_screen": {
+          "median_ms": 21.689,
+          "p95_ms": 29.976
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 26,
+      "delivered_hz": 60.0,
+      "update_hz": 59.92,
+      "gpu_p95_ms": 1.006,
+      "latency_median_ms": 27.388,
+      "latency_p95_ms": 31.836,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 29.166,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.851,
+          "p95_ms": 5.364
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.767,
+          "p95_ms": 1.028
+        },
+        "gpu": {
+          "median_ms": 0.782,
+          "p95_ms": 1.006
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.564,
+          "p95_ms": 25.406
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 125,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 10,
+      "delivered_hz": 60.9,
+      "update_hz": 60.02,
+      "gpu_p95_ms": 0.879,
+      "latency_median_ms": 27.356,
+      "latency_p95_ms": 40.461,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.333,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 3.033,
+          "p95_ms": 8.078
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.836,
+          "p95_ms": 1.021
+        },
+        "gpu": {
+          "median_ms": 0.784,
+          "p95_ms": 0.879
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.48,
+          "p95_ms": 30.587
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 12,
+      "delivered_hz": 109.01,
+      "update_hz": 109.02,
+      "gpu_p95_ms": 0.369,
+      "latency_median_ms": 32.392,
+      "latency_p95_ms": 40.716,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.67,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.275,
+          "p95_ms": 15.465
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.589,
+          "p95_ms": 0.863
+        },
+        "gpu": {
+          "median_ms": 0.144,
+          "p95_ms": 0.369
+        },
+        "gpu_to_screen": {
+          "median_ms": 23.318,
+          "p95_ms": 30.512
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 13,
+      "delivered_hz": 108.18,
+      "update_hz": 109.0,
+      "gpu_p95_ms": 0.382,
+      "latency_median_ms": 40.72,
+      "latency_p95_ms": 49.087,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.669,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.282,
+          "p95_ms": 15.488
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.578,
+          "p95_ms": 0.874
+        },
+        "gpu": {
+          "median_ms": 0.143,
+          "p95_ms": 0.382
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.748,
+          "p95_ms": 39.692
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 4,
+      "delivered_hz": 116.1,
+      "update_hz": 116.07,
+      "gpu_p95_ms": 4.913,
+      "latency_median_ms": 31.52,
+      "latency_p95_ms": 38.252,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 16.668,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.242,
+          "p95_ms": 10.234
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.639,
+          "p95_ms": 0.937
+        },
+        "gpu": {
+          "median_ms": 3.031,
+          "p95_ms": 4.913
+        },
+        "gpu_to_screen": {
+          "median_ms": 19.145,
+          "p95_ms": 20.852
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 8,
+      "delivered_hz": 112.44,
+      "update_hz": 112.47,
+      "gpu_p95_ms": 4.975,
+      "latency_median_ms": 39.82,
+      "latency_p95_ms": 48.155,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.671,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.282,
+          "p95_ms": 15.453
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.634,
+          "p95_ms": 0.834
+        },
+        "gpu": {
+          "median_ms": 4.075,
+          "p95_ms": 4.975
+        },
+        "gpu_to_screen": {
+          "median_ms": 27.08,
+          "p95_ms": 35.58
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 8,
+      "delivered_hz": 112.44,
+      "update_hz": 111.59,
+      "gpu_p95_ms": 1.032,
+      "latency_median_ms": 32.241,
+      "latency_p95_ms": 39.579,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.67,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.263,
+          "p95_ms": 15.697
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.632,
+          "p95_ms": 0.852
+        },
+        "gpu": {
+          "median_ms": 0.786,
+          "p95_ms": 1.032
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.395,
+          "p95_ms": 29.426
+        }
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 9,
+      "delivered_hz": 111.56,
+      "update_hz": 111.7,
+      "gpu_p95_ms": 1.056,
+      "latency_median_ms": 40.577,
+      "latency_p95_ms": 49.015,
+      "over_budget": 120,
+      "interval_p95_ms": 16.668,
+      "longest_interval_ms": 16.67,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.28,
+          "p95_ms": 15.544
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.575,
+          "p95_ms": 0.833
+        },
+        "gpu": {
+          "median_ms": 0.784,
+          "p95_ms": 1.056
+        },
+        "gpu_to_screen": {
+          "median_ms": 30.789,
+          "p95_ms": 38.947
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 123,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 20,
+      "delivered_hz": 60.51,
+      "update_hz": 59.88,
+      "gpu_p95_ms": 1.065,
+      "latency_median_ms": 27.159,
+      "latency_p95_ms": 32.152,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.333,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.695,
+          "p95_ms": 6.661
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.681,
+          "p95_ms": 0.975
+        },
+        "gpu": {
+          "median_ms": 0.428,
+          "p95_ms": 1.065
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.5,
+          "p95_ms": 25.3
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 25,
+      "delivered_hz": 61.03,
+      "update_hz": 60.14,
+      "gpu_p95_ms": 0.811,
+      "latency_median_ms": 27.34,
+      "latency_p95_ms": 40.096,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.001,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.835,
+          "p95_ms": 6.98
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.676,
+          "p95_ms": 1.002
+        },
+        "gpu": {
+          "median_ms": 0.429,
+          "p95_ms": 0.719
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.827,
+          "p95_ms": 31.279
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 6,
+      "delivered_hz": 60.51,
+      "update_hz": 59.96,
+      "gpu_p95_ms": 9.212,
+      "latency_median_ms": 35.719,
+      "latency_p95_ms": 47.039,
+      "over_budget": 120,
+      "interval_p95_ms": 24.998,
+      "longest_interval_ms": 25.0,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 5.713,
+          "p95_ms": 16.965
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.727,
+          "p95_ms": 1.025
+        },
+        "gpu": {
+          "median_ms": 6.907,
+          "p95_ms": 9.212
+        },
+        "gpu_to_screen": {
+          "median_ms": 21.446,
+          "p95_ms": 24.197
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 12,
+      "delivered_hz": 60.25,
+      "update_hz": 59.88,
+      "gpu_p95_ms": 8.516,
+      "latency_median_ms": 27.483,
+      "latency_p95_ms": 37.287,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.005,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.957,
+          "p95_ms": 5.388
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.596,
+          "p95_ms": 1.002
+        },
+        "gpu": {
+          "median_ms": 6.853,
+          "p95_ms": 8.516
+        },
+        "gpu_to_screen": {
+          "median_ms": 18.355,
+          "p95_ms": 24.955
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 12,
+      "delivered_hz": 60.0,
+      "update_hz": 59.86,
+      "gpu_p95_ms": 2.518,
+      "latency_median_ms": 27.401,
+      "latency_p95_ms": 31.641,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.331,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.834,
+          "p95_ms": 4.607
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.731,
+          "p95_ms": 0.985
+        },
+        "gpu": {
+          "median_ms": 1.856,
+          "p95_ms": 2.509
+        },
+        "gpu_to_screen": {
+          "median_ms": 21.691,
+          "p95_ms": 25.047
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 123,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 13,
+      "delivered_hz": 60.51,
+      "update_hz": 59.92,
+      "gpu_p95_ms": 2.431,
+      "latency_median_ms": 27.405,
+      "latency_p95_ms": 35.725,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.329,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.687,
+          "p95_ms": 4.499
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.686,
+          "p95_ms": 0.97
+        },
+        "gpu": {
+          "median_ms": 1.857,
+          "p95_ms": 2.37
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.021,
+          "p95_ms": 29.047
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 14,
+      "delivered_hz": 107.37,
+      "update_hz": 107.31,
+      "gpu_p95_ms": 1.081,
+      "latency_median_ms": 32.344,
+      "latency_p95_ms": 40.551,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.67,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.281,
+          "p95_ms": 15.336
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.617,
+          "p95_ms": 0.825
+        },
+        "gpu": {
+          "median_ms": 0.434,
+          "p95_ms": 1.081
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.437,
+          "p95_ms": 30.055
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 16,
+      "delivered_hz": 105.78,
+      "update_hz": 105.94,
+      "gpu_p95_ms": 1.094,
+      "latency_median_ms": 40.727,
+      "latency_p95_ms": 49.065,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.671,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.315,
+          "p95_ms": 15.945
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.625,
+          "p95_ms": 0.874
+        },
+        "gpu": {
+          "median_ms": 0.434,
+          "p95_ms": 1.094
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.093,
+          "p95_ms": 38.948
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 77,
+      "delivered_hz": 72.86,
+      "update_hz": 72.95,
+      "gpu_p95_ms": 10.051,
+      "latency_median_ms": 45.537,
+      "latency_p95_ms": 47.947,
+      "over_budget": 120,
+      "interval_p95_ms": 16.669,
+      "longest_interval_ms": 16.672,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 15.611,
+          "p95_ms": 17.727
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.684,
+          "p95_ms": 0.89
+        },
+        "gpu": {
+          "median_ms": 6.311,
+          "p95_ms": 10.051
+        },
+        "gpu_to_screen": {
+          "median_ms": 21.02,
+          "p95_ms": 23.962
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 1,
+      "delivered_hz": 119.0,
+      "update_hz": 118.89,
+      "gpu_p95_ms": 5.947,
+      "latency_median_ms": 39.589,
+      "latency_p95_ms": 40.135,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 16.667,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.026,
+          "p95_ms": 9.738
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.745,
+          "p95_ms": 0.966
+        },
+        "gpu": {
+          "median_ms": 5.283,
+          "p95_ms": 5.947
+        },
+        "gpu_to_screen": {
+          "median_ms": 25.453,
+          "p95_ms": 26.494
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 9,
+      "delivered_hz": 111.56,
+      "update_hz": 111.56,
+      "gpu_p95_ms": 2.637,
+      "latency_median_ms": 32.137,
+      "latency_p95_ms": 39.802,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.671,
+      "order": "reverse",
+      "drawables": 2,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.264,
+          "p95_ms": 15.461
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.651,
+          "p95_ms": 0.871
+        },
+        "gpu": {
+          "median_ms": 2.422,
+          "p95_ms": 2.637
+        },
+        "gpu_to_screen": {
+          "median_ms": 20.714,
+          "p95_ms": 28.183
+        }
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 8,
+      "delivered_hz": 112.44,
+      "update_hz": 111.74,
+      "gpu_p95_ms": 2.634,
+      "latency_median_ms": 40.55,
+      "latency_p95_ms": 48.898,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.67,
+      "order": "reverse",
+      "drawables": 3,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.274,
+          "p95_ms": 15.465
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.645,
+          "p95_ms": 0.863
+        },
+        "gpu": {
+          "median_ms": 2.42,
+          "p95_ms": 2.634
+        },
+        "gpu_to_screen": {
+          "median_ms": 29.088,
+          "p95_ms": 37.314
+        }
+      }
+    }
+  ]
+}

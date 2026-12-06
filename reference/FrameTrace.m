@@ -27,11 +27,14 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
     // Image X is the identity of the encoded scene, even if a newer frame has begun.
     NSMutableDictionary *row = [@{@"x": @(imageX), @"encoded": @(now_ms()),
         @"width": @(drawable.texture.width), @"height": @(drawable.texture.height),
-        @"transaction": @(transaction)} mutableCopy];
+        @"transaction": @(transaction), @"limit": @(drawable.layer.maximumDrawableCount),
+        @"synchronized": @(drawable.layer.displaySyncEnabled)} mutableCopy];
     [buffers addObject:row];
     [buffer addCompletedHandler:^(id<MTLCommandBuffer> result) {
         @synchronized (buffers) {
             row[@"completed"] = @(result.status == MTLCommandBufferStatusCompleted);
+            row[@"gpu_start"] = @((result.GPUStartTime - epoch) * 1000);
+            row[@"gpu_end"] = @((result.GPUEndTime - epoch) * 1000);
             row[@"gpu_ms"] = @((result.GPUEndTime - result.GPUStartTime) * 1000);
         }
     }];

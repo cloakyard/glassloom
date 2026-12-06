@@ -6,7 +6,7 @@ mod button;
 mod button_access;
 mod focus;
 mod frame;
-pub use frame::request_glass_frame;
+pub use frame::{GlassBuffering, request_glass_frame};
 mod menu;
 pub use menu::GlassMenu;
 mod pair_motion;

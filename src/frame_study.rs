@@ -4,7 +4,7 @@ use gpui::{
     App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div,
     point, prelude::*, px, size,
 };
-use gpui_liquidglass::{GlassButton, GlassMaterial, GlassSurface};
+use gpui_liquidglass::{GlassBuffering, GlassButton, GlassMaterial, GlassSurface};
 use std::{
     ffi::{CString, c_char, c_void},
     path::PathBuf,
@@ -137,6 +137,12 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
     assert!(
         matches!(mode, "opaque" | "independent" | "shared") && !(count == 1 && mode == "shared")
     );
+    let buffering = match std::env::var("GLASS_FRAME_DRAWABLES").as_deref() {
+        Err(std::env::VarError::NotPresent) => None,
+        Ok("3") => Some(GlassBuffering::Triple),
+        Ok("2") => Some(GlassBuffering::Double),
+        _ => panic!("GLASS_FRAME_DRAWABLES must be 2 or 3"),
+    };
     let shared = mode == "shared";
     let opaque = mode == "opaque";
     gpui::GLASS_PRESENTATION_TRACE
@@ -179,6 +185,9 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         cx.activate(true);
         handle
             .update(cx, |_, w, _| {
+                if let Some(policy) = buffering {
+                    assert!(policy.apply(w), "Metal buffering change was rejected");
+                }
                 w.resize(bounds.size);
                 crate::mac::set_capture_appearance(w, false)
             })

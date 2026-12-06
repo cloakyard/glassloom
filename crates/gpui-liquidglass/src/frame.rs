@@ -30,3 +30,46 @@ pub fn request_glass_frame(window: &Window) -> bool {
         false
     }
 }
+
+/// Maximum number of drawables available to one GPUI Metal window.
+/// GPUI uses three unless the app explicitly changes it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GlassBuffering {
+    /// Shorter queue. A busy GPU can make the app wait for a free drawable.
+    Double,
+    /// Restore the pinned GPUI renderer’s default queue.
+    Triple,
+}
+
+impl GlassBuffering {
+    /// Call once after opening a window, outside render, layout and paint.
+    /// This affects all content in that window. Display synchronization is unchanged.
+    /// Returns false without changing the window on unsupported backends.
+    #[must_use]
+    pub fn apply(self, window: &Window) -> bool {
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        {
+            use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+            unsafe extern "C" {
+                fn gpg_set_glass_buffering(host: *mut std::ffi::c_void, limit: u32) -> bool;
+            }
+            let Ok(handle) = HasWindowHandle::window_handle(window) else {
+                return false;
+            };
+            let RawWindowHandle::AppKit(view) = handle.as_raw() else {
+                return false;
+            };
+            let limit = match self {
+                Self::Double => 2,
+                Self::Triple => 3,
+            };
+            // The handle borrows the view and the native helper retains no pointers.
+            unsafe { gpg_set_glass_buffering(view.ns_view.as_ptr(), limit) }
+        }
+        #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+        {
+            let _ = window;
+            false
+        }
+    }
+}
