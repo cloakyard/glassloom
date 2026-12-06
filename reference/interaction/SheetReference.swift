@@ -7,6 +7,9 @@ private final class Model: ObservableObject {
     @Published var removed = false
     let interruptions = ProcessInfo.processInfo.environment["GLASS_SHEET_INTERRUPTS"] == "1"
     let nested = ProcessInfo.processInfo.environment["GLASS_SHEET_NESTED"] == "1"
+    let recovery = ProcessInfo.processInfo.environment["GLASS_SHEET_RECOVERY"] == "1"
+    var routeFocused = false
+    var routeActions = 0
     @Published var reviewing = false
     var reviewFocus = 0
     var reviews = 0
@@ -72,6 +75,7 @@ private struct SheetSpecimen: View {
     @FocusState private var focused: Bool
     @FocusState private var fallback: Bool
     @FocusState private var places: Bool
+    @FocusState private var route: Bool
 
     var body: some View {
         ZStack {
@@ -81,7 +85,7 @@ private struct SheetSpecimen: View {
                     .buttonStyle(.glass)
                     .focused($places)
                     .onChange(of: places) { model.placesFocused = places }
-                    .offset(x: -114, y: 114)
+                    .offset(x: model.recovery ? -139 : -114, y: 114)
             }
             if !model.removed {
                 Button("Map options") {
@@ -92,14 +96,21 @@ private struct SheetSpecimen: View {
                 .focused($focused)
                 .onChange(of: model.requestFocus) { focused = model.requestFocus }
                 .onChange(of: focused) { model.triggerFocused = focused }
-                .offset(y: 114)
+                .offset(x: model.recovery ? -41 : 0, y: 114)
             }
-            if model.interruptions || model.nested {
+            if (model.interruptions || model.nested) && !(model.recovery && model.removed) {
                 Button("Layers") { model.fallbackActions += 1 }
                     .buttonStyle(.glass)
                     .focused($fallback)
                     .onChange(of: fallback) { model.fallbackFocused = fallback }
-                    .offset(x: 114, y: 114)
+                    .offset(x: model.recovery ? 56 : 114, y: 114)
+            }
+            if model.recovery {
+                Button("Route") { model.routeActions += 1 }
+                    .buttonStyle(.glass)
+                    .focused($route)
+                    .onChange(of: route) { model.routeFocused = route }
+                    .offset(x: 138, y: 114)
             }
         }
         .sheet(isPresented: $model.presented) {
@@ -150,6 +161,7 @@ private final class SheetWindow: NSWindow {
                 if model.reviewing { return Int32(model.reviewFocus) }
                 if model.presented { return Int32(model.actionFocus) }
                 if model.placesFocused { return 5 }
+                if model.routeFocused { return 6 }
                 if model.fallbackFocused { return 4 }
                 return !model.removed && model.triggerFocused ? 1 : 0
             case 6: model.removed = true
@@ -158,6 +170,7 @@ private final class SheetWindow: NSWindow {
             case 11: return Int32(model.reviews)
             case 12: return Int32(model.declined)
             case 13: return Int32(model.placesActions)
+            case 14: return Int32(model.routeActions)
             default: break
             }
             return model.presented ? 1 : 0

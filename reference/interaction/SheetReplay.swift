@@ -9,6 +9,7 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
     let recording = try await ControlRecording(windowID: window.windowNumber, scale: scale)
     var events = [[String: Any]]()
     let nested = ProcessInfo.processInfo.environment["GLASS_SHEET_NESTED"] == "1"
+    let recovery = ProcessInfo.processInfo.environment["GLASS_SHEET_RECOVERY"] == "1"
     func topWindow() -> NSWindow {
         var top = window
         while let next = top.attachedSheet { top = next }
@@ -31,6 +32,7 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
             event["declined"] = command(12)
             event["places"] = command(13)
             event["layers"] = command(7)
+            if recovery { event["route"] = command(14) }
             if let review = child?.attachedSheet {
                 event["childFrame"] = [review.frame.minX-window.frame.minX, window.frame.maxY-review.frame.maxY,
                                        review.frame.width, review.frame.height]
@@ -175,7 +177,20 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         return
     }
     try await snap("rest")
-    if nested {
+    if recovery {
+        guard command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
+        // Walk the entire original order before removing the two middle controls.
+        for name in ["layers", "route", "places", "opener", "open", "remove", "fallback",
+                     "activate", "next", "other", "wrap"] {
+            switch name {
+            case "open", "activate", "other": key(" ", 49)
+            case "remove": _ = command(6)
+            case "fallback": key("\u{1b}", 53)
+            default: key("\t", 48)
+            }
+            try await snap(name)
+        }
+    } else if nested {
         guard command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
         for name in ["parent", "review", "child", "tab", "wrap", "outside", "back", "reopen",
                      "apply", "close", "again", "remove", "fallback", "activate", "next", "other"] {

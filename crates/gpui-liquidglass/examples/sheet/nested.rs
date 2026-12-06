@@ -8,6 +8,8 @@ pub struct NestedSheet {
     pub opener: FocusHandle,
     pub places: FocusHandle,
     pub layers: FocusHandle,
+    pub route: FocusHandle,
+    recovery: bool,
     pub parent: Option<GlassSheet>,
     pub child: Option<GlassSheet>,
     pub removed: bool,
@@ -16,7 +18,7 @@ pub struct NestedSheet {
     pub applied: i32,
     pub declined: i32,
     pub cancelled: i32,
-    pub visits: [i32; 2],
+    pub visits: [i32; 3],
 }
 
 impl NestedSheet {
@@ -25,6 +27,8 @@ impl NestedSheet {
             opener: cx.focus_handle(),
             places: cx.focus_handle(),
             layers: cx.focus_handle(),
+            route: cx.focus_handle(),
+            recovery: std::env::var("GLASS_SHEET_RECOVERY").as_deref() == Ok("1"),
             parent: None,
             child: None,
             removed: false,
@@ -33,7 +37,7 @@ impl NestedSheet {
             applied: 0,
             declined: 0,
             cancelled: 0,
-            visits: [0; 2],
+            visits: [0; 3],
         }
     }
 }
@@ -69,10 +73,13 @@ impl Render for NestedSheet {
         #[cfg(gpui_accesskit)]
         let root = {
             use gpui_liquidglass::gpui::Role;
-            let status = format!(
+            let mut status = format!(
                 "Reset {} / Back {} / Close {} / Places {} / Layers {}",
                 self.applied, self.declined, self.cancelled, self.visits[0], self.visits[1]
             );
+            if self.recovery {
+                status.push_str(&format!(" / Route {}", self.visits[2]));
+            }
             root.child(
                 div()
                     .id("status")
@@ -102,12 +109,17 @@ impl Render for NestedSheet {
             .track_focus(focus)
             .disabled(self.parent.is_some())
         };
+        let [places, opener, layers] = if self.recovery {
+            [41., 139., 236.]
+        } else {
+            [66., 180., 294.]
+        };
         let root = root
-            .child(slot(66., neighbor(0, "Places", &self.places)))
+            .child(slot(places, neighbor(0, "Places", &self.places)))
             .when(!self.removed, |root| {
                 let view = view.clone();
                 root.child(slot(
-                    180.,
+                    opener,
                     GlassButton::new("options", "Map options", move |w, cx| {
                         let _ = view.update(cx, |v, cx| {
                             if v.parent.is_none() {
@@ -122,7 +134,12 @@ impl Render for NestedSheet {
                     .presenting_sheet(self.parent.as_ref()),
                 ))
             })
-            .child(slot(294., neighbor(1, "Layers", &self.layers)));
+            .when(!(self.recovery && self.removed), |root| {
+                root.child(slot(layers, neighbor(1, "Layers", &self.layers)))
+            })
+            .when(self.recovery, |root| {
+                root.child(slot(318., neighbor(2, "Route", &self.route)))
+            });
         if let Some(child) = &self.child {
             root.child(child.confirmation(
                 "Reset map?",

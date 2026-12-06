@@ -281,6 +281,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     {
                         Some(SheetAction::Cancel) => 2,
                         Some(SheetAction::Confirm) => 3,
+                        None if v.route.is_focused(w) => 6,
                         None if v.layers.is_focused(w) => 4,
                         None if v.places.is_focused(w) => 5,
                         None => i32::from(v.opener.is_focused(w)),
@@ -295,6 +296,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     11 => v.reviews,
                     12 => v.declined,
                     13 => v.visits[0],
+                    14 => v.visits[2],
                     _ => i32::from(v.parent.is_some()),
                 });
             }
