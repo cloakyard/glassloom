@@ -1,0 +1,40 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1512,6 +1512,22 @@
+       float inset = -distance / q.glass_scale;
+       float sharp = smoothstep(0.0, 1.25, inset);
+       float fine = dot(detail, luma);
++      // Estimate exposure across the face, independent of the refracted ray.
++      // Preserve the existing response on flat fills, deep shadows and color.
++      float3 left = backdrop.sample(linear, (center - 0.5 * arm) / textureSize, level(broad)).rgb;
++      float3 right = backdrop.sample(linear, (center + 0.5 * arm) / textureSize, level(broad)).rgb;
++      float3 spreadInner = max(abs(left - left.yzx), abs(right - right.yzx));
++      float chromatic = max(saturation, max(spreadInner.x, max(spreadInner.y, spreadInner.z)));
++      float low = min(min(levels.x, levels.y), min(levels.z, min(dot(left, luma), dot(right, luma))));
++      float high = max(max(levels.x, levels.y), max(levels.z, max(dot(left, luma), dot(right, luma))));
++      float exposure = dot((a + b + c + left + right) * 0.2, luma);
++      float bright = smoothstep(0.39, 0.47, exposure) * smoothstep(0.19, 0.27, low)
++                   * smoothstep(0.54, 0.63, high) * smoothstep(0.055, 0.15, high - low)
++                   * (1.0 - smoothstep(0.006, 0.045, max(chromatic, range)));
++      float response = q.glass_dark
++          ? 0.076 + tone * (1.35 + tone * (-1.176 + 0.386 * tone)) + 0.40 * (fine - tone)
++          : 0.83 + tone * (-0.32 + 0.51 * tone) + 0.38 * (fine - tone);
++      regular = mix(regular, float3(response) + (regular - dot(regular, luma)), bright * inside);
+       float edgeTone = q.glass_dark
+           ? 0.19 + 0.23 * soft + 0.15 * (1.0 - sharp) + mix(0.08, 0.32, sharp) * fine
+           : 0.76 + 0.15 * soft + mix(-0.20, 0.07, sharp) * fine;
+@@ -1519,6 +1535,14 @@
+       // retain their shading as the sharp reflection passes.
+       float broadBias = q.glass_dark ? 0.68 * (0.12 + 0.62 * soft - dot(regular, luma)) : 0.36 * (soft - tone);
+       regular = saturate(regular + flank * mix(float3(broadBias), float3(edgeTone) - regular, 0.65));
++      // Fine detail is reflected more strongly just inside the silhouette.
++      float shoulder = smoothstep(0.13, 0.84, inset);
++      float glint = q.glass_dark
++          ? 0.385 - 0.108 * shoulder + (0.205 + 0.18 * shoulder) * fine
++          : 0.815 - 0.12 * shoulder + (-0.07 + 0.25 * shoulder) * fine;
++      float reflectance = bright * abs(normal.x) * (1.0 - smoothstep(0.8, 1.9, inset));
++      regular = mix(regular, float3(glint), reflectance);
++      coverage = saturate(coverage - 0.10 * regularMix * (1.0 - frostedMix) * reflectance * (1.0 - smoothstep(0.05, 0.35, inset)));
+       coverage = saturate(coverage - 0.078 * regularMix * (1.0 - frostedMix) * flank * (1.0 - smoothstep(0.10, 0.40, inset)));
+     }
+     // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.

@@ -5,9 +5,12 @@ HLSL button vs gpui on camera: face 0.171, sides 0.825
 HLSL button vs swiftui on camera: face 4.769, sides 6.650
 HLSL button vs gpui on brick: face 0.121, sides 0.106
 HLSL button vs swiftui on brick: face 2.920, sides 3.092
-HLSL moving rim vs Metal at 92 pt: 0.099 mean, 0.463 worst
-HLSL moving rim vs wayland at 96 pt: 0.233 mean, 0.662 worst
-HLSL moving rim vs x11 at 96 pt: 0.233 mean, 0.662 worst
+HLSL moving rim vs Metal at 92 pt: 0.033 mean, 0.163 worst
+HLSL moving face vs Metal at 92 pt: 0.036 mean, 0.253 worst
+HLSL moving rim vs wayland at 96 pt: 0.122 mean, 0.512 worst
+HLSL moving face vs wayland at 96 pt: 0.233 mean, 0.979 worst
+HLSL moving rim vs x11 at 96 pt: 0.122 mean, 0.512 worst
+HLSL moving face vs x11 at 96 pt: 0.233 mean, 0.979 worst
 HLSL button face: ±20 RGB levels inside the lens, exterior unchanged
 HLSL four-member row: three joins, separation and outer bounds passed at 1.5×
 HLSL mixed circles: both axes, diameters and both joins passed at 1.5×

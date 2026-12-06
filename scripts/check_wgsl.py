@@ -97,7 +97,7 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
     render_pass.end()
 
 
-def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36)):
+def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36), stripe_mips=False):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -111,7 +111,14 @@ def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightn
         device.queue.write_texture({"texture": texture, "mip_level": level}, mip.tobytes(),
             {"bytes_per_row": mw * 4, "rows_per_image": mh}, (mw, mh, 1))
         if level + 1 < levels:
-            mip = mip.resize((max(mw // 2, 1), max(mh // 2, 1)), Image.Resampling.BOX)
+            if stripe_mips:
+                # The vertical bars repeat every row. Model the Vulkan UNORM
+                # mip conversion with nearest-even rounding at each level.
+                pair = np.asarray(mip)[0].reshape(-1, 2, 4)
+                row = pair.mean(1).round().astype(np.uint8)
+                mip = Image.fromarray(row[None]).resize((mw // 2, mh // 2), Image.Resampling.NEAREST)
+            else:
+                mip = mip.resize((max(mw // 2, 1), max(mh // 2, 1)), Image.Resampling.BOX)
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
@@ -186,7 +193,7 @@ if not increased_contrast:
     # The exposed backdrop, button and mips share the same pixel origin
     # as the 2× Mac replay. Exclude both apps' label strokes from the face.
     shade = "dark" if dark else "light"
-    stripes = root / "evidence/interaction/button/scroll/stripes"
+    stripes = root / "evidence/interaction/button/scroll/exposure"
     study = stripes / "photos" / shade
     y, x = np.mgrid[-39.5:40, -111.5:112]
     face = (abs(x) < 72) & (abs(y) < 21)
@@ -213,6 +220,7 @@ if not increased_contrast:
     # Linux. Check each recorded silhouette before comparing its sides.
     with Image.open(root / "reference/groups/stripes.png") as im:
         chart = im.convert("RGBA").resize((1536, 720), Image.Resampling.BILINEAR)
+    assert not np.ptp(np.asarray(chart), axis=0).any(), "Stripe mip replay requires identical rows"
     reference = np.asarray(chart)[424, :, 0].astype(float)
     strips = np.stack([reference[428+2*i:652+2*i] for i in range(385)])
 
@@ -235,14 +243,18 @@ if not increased_contrast:
         span = np.flatnonzero(exposed > 1)
         assert (span[0], span[-1]) == (110-width, 113+width), (platform, span)
         rim = (abs(abs(x)-width) < 2.1) & (abs(y) < 10)
+        # Compare the face above and below the label, independent of platform fonts.
+        interior = (abs(x) < 72) & (abs(y) > 17) & (abs(y) < 21)
         errors = []
         for step in range(1, 49):
             image = chart.crop((step*2, 0, step*2+720, 680))
             tile = render(image, 464, .5 if dark else .35, cx=540, scale=2,
-                          button=True, button_size=(width, 28))[424:504, 428:652]
-            errors.append(abs(tile-atlas[step])[rim].mean())
-        print(f"{language} moving rim vs {platform} at {width} pt: {np.mean(errors):.3f} mean, {max(errors):.3f} worst")
-        assert max(errors) < 1, (platform, max(errors))
+                          button=True, button_size=(width, 28), stripe_mips=platform != "Metal")[424:504, 428:652]
+            delta = abs(tile-atlas[step])
+            errors.append((delta[rim].mean(), delta[interior].mean()))
+        for name, values in zip(("rim", "face"), np.transpose(errors), strict=True):
+            print(f"{language} moving {name} vs {platform} at {width} pt: {np.mean(values):.3f} mean, {max(values):.3f} worst")
+            assert max(values) < 1, (platform, name, max(values))
 
 
 # A signed press offset must affect only glass coverage, in both directions.

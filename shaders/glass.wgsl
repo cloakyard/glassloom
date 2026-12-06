@@ -278,11 +278,34 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             let inset = -distance / material.scale;
             let sharp = smoothstep(0.0, 1.25, inset);
             let fine = dot(detail, luma);
+            // Use the same face-wide exposure as Metal, independent of the refracted ray.
+            let left = textureSampleLevel(backdrop, filtering, (material.center - 0.5 * arm) / uv_scale, broad).rgb;
+            let right = textureSampleLevel(backdrop, filtering, (material.center + 0.5 * arm) / uv_scale, broad).rgb;
+            let spread_inner = max(abs(left - left.yzx), abs(right - right.yzx));
+            let chromatic = max(saturation, max(spread_inner.x, max(spread_inner.y, spread_inner.z)));
+            let low = min(min(levels.x, levels.y), min(levels.z, min(dot(left, luma), dot(right, luma))));
+            let high = max(max(levels.x, levels.y), max(levels.z, max(dot(left, luma), dot(right, luma))));
+            let exposure = dot((a + b + c + left + right) * 0.2, luma);
+            let bright = smoothstep(0.39, 0.47, exposure) * smoothstep(0.19, 0.27, low)
+                       * smoothstep(0.54, 0.63, high) * smoothstep(0.055, 0.15, high - low)
+                       * (1.0 - smoothstep(0.006, 0.045, max(chromatic, range)));
+            let response = select(0.83 + tone * (-0.32 + 0.51 * tone) + 0.38 * (fine - tone),
+                                  0.076 + tone * (1.35 + tone * (-1.176 + 0.386 * tone)) + 0.40 * (fine - tone),
+                                  material.dark > 0.5);
+            regular = mix(regular, vec3f(response) + (regular - dot(regular, luma)), bright * inside);
             let edge_tone = select(0.76 + 0.15 * soft + mix(-0.20, 0.07, sharp) * fine,
                                    0.19 + 0.23 * soft + 0.15 * (1.0 - sharp) + mix(0.08, 0.32, sharp) * fine,
                                    material.dark > 0.5);
             let broad_bias = select(0.36 * (soft - tone), 0.68 * (0.12 + 0.62 * soft - dot(regular, luma)), material.dark > 0.5);
             regular = saturate(regular + flank * mix(vec3f(broad_bias), vec3f(edge_tone) - regular, 0.65));
+            // Fine detail is reflected more strongly just inside the silhouette.
+            let shoulder = smoothstep(0.13, 0.84, inset);
+            let glint = select(0.815 - 0.12 * shoulder + (-0.07 + 0.25 * shoulder) * fine,
+                               0.385 - 0.108 * shoulder + (0.205 + 0.18 * shoulder) * fine, material.dark > 0.5);
+            let reflectance = bright * abs(normal.x) * (1.0 - smoothstep(0.8, 1.9, inset));
+            regular = mix(regular, vec3f(glint), reflectance);
+            coverage = saturate(coverage - 0.10 * regular_mix * (1.0 - frosted_mix)
+                                * reflectance * (1.0 - smoothstep(0.05, 0.35, inset)));
             coverage = saturate(coverage - 0.078 * regular_mix * (1.0 - frosted_mix)
                                 * flank * (1.0 - smoothstep(0.10, 0.40, inset)));
         }

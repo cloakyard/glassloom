@@ -4,9 +4,12 @@ WGSL button vs gpui on camera: face 0.320, sides 0.225
 WGSL button vs swiftui on camera: face 5.191, sides 6.894
 WGSL button vs gpui on brick: face 0.291, sides 0.106
 WGSL button vs swiftui on brick: face 3.916, sides 3.825
-WGSL moving rim vs Metal at 92 pt: 0.053 mean, 0.250 worst
-WGSL moving rim vs wayland at 96 pt: 0.172 mean, 0.362 worst
-WGSL moving rim vs x11 at 96 pt: 0.172 mean, 0.362 worst
+WGSL moving rim vs Metal at 92 pt: 0.028 mean, 0.175 worst
+WGSL moving face vs Metal at 92 pt: 0.056 mean, 0.127 worst
+WGSL moving rim vs wayland at 96 pt: 0.130 mean, 0.662 worst
+WGSL moving face vs wayland at 96 pt: 0.237 mean, 0.944 worst
+WGSL moving rim vs x11 at 96 pt: 0.130 mean, 0.662 worst
+WGSL moving face vs x11 at 96 pt: 0.237 mean, 0.944 worst
 WGSL button face: ±20 RGB levels inside the lens, exterior unchanged
 WGSL four-member row: three joins, separation and outer bounds passed at 1.5×
 WGSL mixed circles: both axes, diameters and both joins passed at 1.5×

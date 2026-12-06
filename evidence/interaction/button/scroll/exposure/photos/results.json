@@ -1,0 +1,1347 @@
+{
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "photos": {
+      "brick": {
+        "consecutive": 87,
+        "default_vs_swiftui": {
+          "consecutive": 93,
+          "errors": {
+            "face": 3.116,
+            "face_change": 1.258,
+            "ink": 1.783,
+            "outward_ink": 1.81,
+            "return_ink": 1.757,
+            "side": 3.391,
+            "side_change": 0.919
+          },
+          "matched": 95,
+          "outside": []
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.339,
+            "face": 3.131,
+            "face_bias": -0.462,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": 7.132,
+                "fraction": 0.1393,
+                "mae": 10.306
+              },
+              "64": {
+                "bias": -1.69,
+                "fraction": 0.8607,
+                "mae": 1.971
+              }
+            },
+            "face_change": 1.267,
+            "ink": 1.816,
+            "outward_ink": 1.81,
+            "return_ink": 1.823,
+            "side": 3.408,
+            "side_change": 0.916
+          },
+          "layer": {
+            "exposed": 0.339,
+            "face": 3.131,
+            "face_bias": -0.462,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": 7.132,
+                "fraction": 0.1393,
+                "mae": 10.306
+              },
+              "64": {
+                "bias": -1.69,
+                "fraction": 0.8607,
+                "mae": 1.971
+              }
+            },
+            "face_change": 1.267,
+            "ink": 1.816,
+            "outward_ink": 1.81,
+            "return_ink": 1.823,
+            "side": 3.408,
+            "side_change": 0.916
+          }
+        },
+        "identical_schedule_steps": 93,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 3,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 92,
+        "outside": [],
+        "runs": {
+          "gpui": {
+            "frames": 270,
+            "median_ms": 30.12,
+            "min_correlation": 0.99982,
+            "missing": [],
+            "p95_ms": 34.09,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 30.069,
+                "p95": 34.039
+              },
+              "handler_to_view": {
+                "median": 2.198,
+                "p95": 4.854
+              },
+              "pts_to_callback": {
+                "median": 0.362,
+                "p95": 0.673
+              },
+              "request_to_callback": {
+                "median": 30.552,
+                "p95": 34.53
+              },
+              "request_to_handler": {
+                "median": 0.048,
+                "p95": 0.064
+              },
+              "request_to_view": {
+                "median": 2.247,
+                "p95": 4.897
+              },
+              "view_to_pts": {
+                "median": 27.66,
+                "p95": 31.806
+              }
+            }
+          },
+          "layer": {
+            "frames": 227,
+            "layer_call_us": {
+              "median": 4.438,
+              "p95": 13.698
+            },
+            "median_ms": 14.07,
+            "min_correlation": 0.99982,
+            "missing": [
+              56,
+              63,
+              79
+            ],
+            "p95_ms": 23.81,
+            "presented": 93,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 14.026,
+                "p95": 23.613
+              },
+              "handler_to_view": {
+                "median": 0.122,
+                "p95": 1.618
+              },
+              "pts_to_callback": {
+                "median": 0.392,
+                "p95": 0.836
+              },
+              "request_to_callback": {
+                "median": 14.478,
+                "p95": 24.35
+              },
+              "request_to_handler": {
+                "median": 0.045,
+                "p95": 0.092
+              },
+              "request_to_view": {
+                "median": 0.169,
+                "p95": 1.648
+              },
+              "view_to_pts": {
+                "median": 13.794,
+                "p95": 22.673
+              }
+            }
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 12.32,
+            "min_correlation": 0.99938,
+            "missing": [
+              23
+            ],
+            "p95_ms": 20.92,
+            "presented": 95,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 12.297,
+                "p95": 20.833
+              },
+              "handler_to_view": {
+                "median": 0.136,
+                "p95": 0.679
+              },
+              "pts_to_callback": {
+                "median": 0.332,
+                "p95": 0.839
+              },
+              "request_to_callback": {
+                "median": 12.634,
+                "p95": 21.469
+              },
+              "request_to_handler": {
+                "median": 0.029,
+                "p95": 0.117
+              },
+              "request_to_view": {
+                "median": 0.163,
+                "p95": 0.795
+              },
+              "view_to_pts": {
+                "median": 12.204,
+                "p95": 20.221
+              }
+            }
+          }
+        }
+      },
+      "drag": {
+        "consecutive": 93,
+        "default_vs_swiftui": {
+          "consecutive": 95,
+          "errors": {
+            "face": 4.757,
+            "face_change": 1.822,
+            "ink": 2.797,
+            "outward_ink": 2.783,
+            "return_ink": 2.811,
+            "side": 6.308,
+            "side_change": 1.332
+          },
+          "matched": 96,
+          "outside": []
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.342,
+            "face": 4.764,
+            "face_bias": 1.742,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": 1.518,
+                "fraction": 0.3977,
+                "mae": 1.528
+              },
+              "128": {
+                "bias": -3.156,
+                "fraction": 0.1337,
+                "mae": 12.628
+              },
+              "64": {
+                "bias": 3.329,
+                "fraction": 0.4686,
+                "mae": 5.265
+              }
+            },
+            "face_change": 1.784,
+            "ink": 2.823,
+            "outward_ink": 2.783,
+            "return_ink": 2.864,
+            "side": 6.28,
+            "side_change": 1.278
+          },
+          "layer": {
+            "exposed": 0.342,
+            "face": 4.764,
+            "face_bias": 1.742,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": 1.518,
+                "fraction": 0.3977,
+                "mae": 1.528
+              },
+              "128": {
+                "bias": -3.156,
+                "fraction": 0.1337,
+                "mae": 12.628
+              },
+              "64": {
+                "bias": 3.329,
+                "fraction": 0.4686,
+                "mae": 5.265
+              }
+            },
+            "face_change": 1.784,
+            "ink": 2.823,
+            "outward_ink": 2.783,
+            "return_ink": 2.864,
+            "side": 6.28,
+            "side_change": 1.278
+          }
+        },
+        "identical_schedule_steps": 95,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 3,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 95,
+        "outside": [],
+        "runs": {
+          "gpui": {
+            "frames": 281,
+            "median_ms": 29.75,
+            "min_correlation": 0.99997,
+            "missing": [],
+            "p95_ms": 34.65,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 29.661,
+                "p95": 34.543
+              },
+              "handler_to_view": {
+                "median": 1.576,
+                "p95": 6.536
+              },
+              "pts_to_callback": {
+                "median": 0.51,
+                "p95": 0.85
+              },
+              "request_to_callback": {
+                "median": 30.333,
+                "p95": 35.099
+              },
+              "request_to_handler": {
+                "median": 0.063,
+                "p95": 0.166
+              },
+              "request_to_view": {
+                "median": 1.654,
+                "p95": 6.578
+              },
+              "view_to_pts": {
+                "median": 28.244,
+                "p95": 34.019
+              }
+            }
+          },
+          "layer": {
+            "frames": 236,
+            "layer_call_us": {
+              "median": 3.938,
+              "p95": 6.677
+            },
+            "median_ms": 14.45,
+            "min_correlation": 0.99997,
+            "missing": [
+              75
+            ],
+            "p95_ms": 21.98,
+            "presented": 95,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 14.412,
+                "p95": 21.944
+              },
+              "handler_to_view": {
+                "median": 0.11,
+                "p95": 1.727
+              },
+              "pts_to_callback": {
+                "median": 0.425,
+                "p95": 0.65
+              },
+              "request_to_callback": {
+                "median": 14.767,
+                "p95": 22.482
+              },
+              "request_to_handler": {
+                "median": 0.041,
+                "p95": 0.064
+              },
+              "request_to_view": {
+                "median": 0.159,
+                "p95": 1.769
+              },
+              "view_to_pts": {
+                "median": 13.939,
+                "p95": 21.857
+              }
+            }
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 14.78,
+            "min_correlation": 0.99992,
+            "missing": [],
+            "p95_ms": 21.62,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 14.761,
+                "p95": 21.588
+              },
+              "handler_to_view": {
+                "median": 0.43,
+                "p95": 0.81
+              },
+              "pts_to_callback": {
+                "median": 0.549,
+                "p95": 0.772
+              },
+              "request_to_callback": {
+                "median": 15.406,
+                "p95": 22.36
+              },
+              "request_to_handler": {
+                "median": 0.031,
+                "p95": 0.067
+              },
+              "request_to_view": {
+                "median": 0.466,
+                "p95": 0.878
+              },
+              "view_to_pts": {
+                "median": 14.353,
+                "p95": 21.164
+              }
+            }
+          }
+        }
+      },
+      "wheel": {
+        "consecutive": 87,
+        "default_vs_swiftui": {
+          "consecutive": 93,
+          "errors": {
+            "face": 4.753,
+            "face_change": 1.828,
+            "ink": 2.8,
+            "outward_ink": 2.79,
+            "return_ink": 2.811,
+            "side": 6.289,
+            "side_change": 1.335
+          },
+          "matched": 95,
+          "outside": []
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.342,
+            "face": 4.736,
+            "face_bias": 1.708,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": 1.517,
+                "fraction": 0.3984,
+                "mae": 1.527
+              },
+              "128": {
+                "bias": -3.309,
+                "fraction": 0.1328,
+                "mae": 12.607
+              },
+              "64": {
+                "bias": 3.293,
+                "fraction": 0.4687,
+                "mae": 5.234
+              }
+            },
+            "face_change": 1.768,
+            "ink": 2.816,
+            "outward_ink": 2.815,
+            "return_ink": 2.817,
+            "side": 6.231,
+            "side_change": 1.228
+          },
+          "layer": {
+            "exposed": 0.342,
+            "face": 4.736,
+            "face_bias": 1.708,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": 1.517,
+                "fraction": 0.3984,
+                "mae": 1.527
+              },
+              "128": {
+                "bias": -3.309,
+                "fraction": 0.1328,
+                "mae": 12.607
+              },
+              "64": {
+                "bias": 3.293,
+                "fraction": 0.4687,
+                "mae": 5.234
+              }
+            },
+            "face_change": 1.768,
+            "ink": 2.816,
+            "outward_ink": 2.815,
+            "return_ink": 2.817,
+            "side": 6.231,
+            "side_change": 1.228
+          }
+        },
+        "identical_schedule_steps": 93,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 3,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 92,
+        "outside": [],
+        "runs": {
+          "gpui": {
+            "frames": 301,
+            "median_ms": 31.01,
+            "min_correlation": 0.99997,
+            "missing": [],
+            "p95_ms": 36.03,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 30.923,
+                "p95": 35.922
+              },
+              "handler_to_view": {
+                "median": 0.189,
+                "p95": 4.472
+              },
+              "pts_to_callback": {
+                "median": 0.504,
+                "p95": 0.701
+              },
+              "request_to_callback": {
+                "median": 31.374,
+                "p95": 36.697
+              },
+              "request_to_handler": {
+                "median": 0.055,
+                "p95": 0.159
+              },
+              "request_to_view": {
+                "median": 0.325,
+                "p95": 4.513
+              },
+              "view_to_pts": {
+                "median": 29.756,
+                "p95": 35.392
+              }
+            }
+          },
+          "layer": {
+            "frames": 233,
+            "layer_call_us": {
+              "median": 4.604,
+              "p95": 12.438
+            },
+            "median_ms": 15.35,
+            "min_correlation": 0.99997,
+            "missing": [
+              41,
+              67,
+              74
+            ],
+            "p95_ms": 24.4,
+            "presented": 93,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 15.317,
+                "p95": 24.336
+              },
+              "handler_to_view": {
+                "median": 0.125,
+                "p95": 1.514
+              },
+              "pts_to_callback": {
+                "median": 0.443,
+                "p95": 0.863
+              },
+              "request_to_callback": {
+                "median": 15.764,
+                "p95": 24.798
+              },
+              "request_to_handler": {
+                "median": 0.047,
+                "p95": 0.121
+              },
+              "request_to_view": {
+                "median": 0.177,
+                "p95": 1.561
+              },
+              "view_to_pts": {
+                "median": 14.724,
+                "p95": 24.15
+              }
+            }
+          },
+          "swiftui": {
+            "frames": 96,
+            "median_ms": 14.86,
+            "min_correlation": 0.99992,
+            "missing": [
+              14
+            ],
+            "p95_ms": 21.29,
+            "presented": 95,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 14.783,
+                "p95": 21.142
+              },
+              "handler_to_view": {
+                "median": 0.444,
+                "p95": 0.808
+              },
+              "pts_to_callback": {
+                "median": 0.61,
+                "p95": 0.856
+              },
+              "request_to_callback": {
+                "median": 15.5,
+                "p95": 21.946
+              },
+              "request_to_handler": {
+                "median": 0.081,
+                "p95": 0.172
+              },
+              "request_to_view": {
+                "median": 0.532,
+                "p95": 0.939
+              },
+              "view_to_pts": {
+                "median": 14.538,
+                "p95": 20.469
+              }
+            }
+          }
+        }
+      }
+    },
+    "schedule_order": [
+      "default",
+      "layer"
+    ]
+  },
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "photos": {
+      "brick": {
+        "consecutive": 87,
+        "default_vs_swiftui": {
+          "consecutive": 95,
+          "errors": {
+            "face": 3.533,
+            "face_change": 1.363,
+            "ink": 0.998,
+            "outward_ink": 0.995,
+            "return_ink": 1.001,
+            "side": 3.71,
+            "side_change": 0.845
+          },
+          "matched": 96,
+          "outside": []
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.339,
+            "face": 3.532,
+            "face_bias": -1.226,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": -1.532,
+                "fraction": 0.8926,
+                "mae": 3.694
+              },
+              "192": {
+                "bias": 1.318,
+                "fraction": 0.1074,
+                "mae": 2.188
+              }
+            },
+            "face_change": 1.352,
+            "ink": 0.997,
+            "outward_ink": 0.984,
+            "return_ink": 1.01,
+            "side": 3.711,
+            "side_change": 0.823
+          },
+          "layer": {
+            "exposed": 0.339,
+            "face": 3.532,
+            "face_bias": -1.226,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": -1.532,
+                "fraction": 0.8926,
+                "mae": 3.694
+              },
+              "192": {
+                "bias": 1.318,
+                "fraction": 0.1074,
+                "mae": 2.188
+              }
+            },
+            "face_change": 1.352,
+            "ink": 0.997,
+            "outward_ink": 0.984,
+            "return_ink": 1.01,
+            "side": 3.711,
+            "side_change": 0.823
+          }
+        },
+        "identical_schedule_steps": 92,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 4,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 92,
+        "outside": [],
+        "runs": {
+          "gpui": {
+            "frames": 291,
+            "median_ms": 30.3,
+            "min_correlation": 0.99982,
+            "missing": [],
+            "p95_ms": 34.57,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 30.203,
+                "p95": 34.501
+              },
+              "handler_to_view": {
+                "median": 1.091,
+                "p95": 4.464
+              },
+              "pts_to_callback": {
+                "median": 0.508,
+                "p95": 0.97
+              },
+              "request_to_callback": {
+                "median": 30.835,
+                "p95": 35.092
+              },
+              "request_to_handler": {
+                "median": 0.061,
+                "p95": 0.186
+              },
+              "request_to_view": {
+                "median": 1.132,
+                "p95": 4.527
+              },
+              "view_to_pts": {
+                "median": 28.535,
+                "p95": 33.432
+              }
+            }
+          },
+          "layer": {
+            "frames": 236,
+            "layer_call_us": {
+              "median": 3.854,
+              "p95": 7.656
+            },
+            "median_ms": 14.1,
+            "min_correlation": 0.99982,
+            "missing": [
+              16,
+              65,
+              73,
+              91
+            ],
+            "p95_ms": 20.45,
+            "presented": 92,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 14.056,
+                "p95": 20.415
+              },
+              "handler_to_view": {
+                "median": 0.107,
+                "p95": 1.577
+              },
+              "pts_to_callback": {
+                "median": 0.398,
+                "p95": 0.841
+              },
+              "request_to_callback": {
+                "median": 14.375,
+                "p95": 21.187
+              },
+              "request_to_handler": {
+                "median": 0.04,
+                "p95": 0.058
+              },
+              "request_to_view": {
+                "median": 0.147,
+                "p95": 1.624
+              },
+              "view_to_pts": {
+                "median": 13.544,
+                "p95": 20.085
+              }
+            }
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 13.0,
+            "min_correlation": 0.99938,
+            "missing": [],
+            "p95_ms": 20.08,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 1.864,
+            "stroke_offset": 75.74,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 12.952,
+                "p95": 20.053
+              },
+              "handler_to_view": {
+                "median": 0.146,
+                "p95": 0.203
+              },
+              "pts_to_callback": {
+                "median": 0.356,
+                "p95": 0.603
+              },
+              "request_to_callback": {
+                "median": 13.513,
+                "p95": 20.438
+              },
+              "request_to_handler": {
+                "median": 0.034,
+                "p95": 0.048
+              },
+              "request_to_view": {
+                "median": 0.18,
+                "p95": 0.248
+              },
+              "view_to_pts": {
+                "median": 12.781,
+                "p95": 19.969
+              }
+            }
+          }
+        }
+      },
+      "drag": {
+        "consecutive": 91,
+        "default_vs_swiftui": {
+          "consecutive": 93,
+          "errors": {
+            "face": 4.168,
+            "face_change": 2.218,
+            "ink": 1.978,
+            "outward_ink": 1.98,
+            "return_ink": 1.977,
+            "side": 6.445,
+            "side_change": 1.103
+          },
+          "matched": 95,
+          "outside": []
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.342,
+            "face": 4.173,
+            "face_bias": -0.074,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": 0.104,
+                "fraction": 0.5832,
+                "mae": 4.817
+              },
+              "192": {
+                "bias": -2.202,
+                "fraction": 0.2297,
+                "mae": 3.668
+              },
+              "64": {
+                "bias": 1.984,
+                "fraction": 0.1871,
+                "mae": 2.787
+              }
+            },
+            "face_change": 2.223,
+            "ink": 1.952,
+            "outward_ink": 1.925,
+            "return_ink": 1.977,
+            "side": 6.421,
+            "side_change": 1.108
+          },
+          "layer": {
+            "exposed": 0.342,
+            "face": 4.173,
+            "face_bias": -0.074,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": 0.104,
+                "fraction": 0.5832,
+                "mae": 4.817
+              },
+              "192": {
+                "bias": -2.202,
+                "fraction": 0.2297,
+                "mae": 3.668
+              },
+              "64": {
+                "bias": 1.984,
+                "fraction": 0.1871,
+                "mae": 2.787
+              }
+            },
+            "face_change": 2.223,
+            "ink": 1.952,
+            "outward_ink": 1.925,
+            "return_ink": 1.977,
+            "side": 6.421,
+            "side_change": 1.108
+          }
+        },
+        "identical_schedule_steps": 95,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 4,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 94,
+        "outside": [],
+        "runs": {
+          "gpui": {
+            "frames": 269,
+            "median_ms": 29.14,
+            "min_correlation": 0.99997,
+            "missing": [],
+            "p95_ms": 34.6,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 29.105,
+                "p95": 34.566
+              },
+              "handler_to_view": {
+                "median": 2.165,
+                "p95": 5.063
+              },
+              "pts_to_callback": {
+                "median": 0.492,
+                "p95": 0.816
+              },
+              "request_to_callback": {
+                "median": 29.636,
+                "p95": 35.158
+              },
+              "request_to_handler": {
+                "median": 0.031,
+                "p95": 0.117
+              },
+              "request_to_view": {
+                "median": 2.249,
+                "p95": 5.097
+              },
+              "view_to_pts": {
+                "median": 26.786,
+                "p95": 32.824
+              }
+            }
+          },
+          "layer": {
+            "frames": 251,
+            "layer_call_us": {
+              "median": 3.771,
+              "p95": 8.416
+            },
+            "median_ms": 14.37,
+            "min_correlation": 0.99997,
+            "missing": [
+              15
+            ],
+            "p95_ms": 18.93,
+            "presented": 95,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 14.362,
+                "p95": 18.886
+              },
+              "handler_to_view": {
+                "median": 0.1,
+                "p95": 1.238
+              },
+              "pts_to_callback": {
+                "median": 0.302,
+                "p95": 0.594
+              },
+              "request_to_callback": {
+                "median": 14.658,
+                "p95": 19.348
+              },
+              "request_to_handler": {
+                "median": 0.038,
+                "p95": 0.06
+              },
+              "request_to_view": {
+                "median": 0.145,
+                "p95": 1.266
+              },
+              "view_to_pts": {
+                "median": 14.076,
+                "p95": 18.57
+              }
+            }
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 13.17,
+            "min_correlation": 0.99992,
+            "missing": [
+              28
+            ],
+            "p95_ms": 21.02,
+            "presented": 95,
+            "return_face": 0.035,
+            "stream_vs_still": 1.203,
+            "stroke_offset": 75.74,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 13.154,
+                "p95": 20.985
+              },
+              "handler_to_view": {
+                "median": 0.196,
+                "p95": 0.777
+              },
+              "pts_to_callback": {
+                "median": 0.388,
+                "p95": 0.797
+              },
+              "request_to_callback": {
+                "median": 13.81,
+                "p95": 21.518
+              },
+              "request_to_handler": {
+                "median": 0.017,
+                "p95": 0.063
+              },
+              "request_to_view": {
+                "median": 0.214,
+                "p95": 0.839
+              },
+              "view_to_pts": {
+                "median": 12.739,
+                "p95": 20.497
+              }
+            }
+          }
+        }
+      },
+      "wheel": {
+        "consecutive": 89,
+        "default_vs_swiftui": {
+          "consecutive": 95,
+          "errors": {
+            "face": 4.165,
+            "face_change": 2.209,
+            "ink": 1.963,
+            "outward_ink": 1.949,
+            "return_ink": 1.977,
+            "side": 6.444,
+            "side_change": 1.113
+          },
+          "matched": 96,
+          "outside": []
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.339,
+            "face": 4.161,
+            "face_bias": -0.004,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": 0.175,
+                "fraction": 0.5812,
+                "mae": 4.816
+              },
+              "192": {
+                "bias": -2.143,
+                "fraction": 0.228,
+                "mae": 3.631
+              },
+              "64": {
+                "bias": 2.007,
+                "fraction": 0.1908,
+                "mae": 2.801
+              }
+            },
+            "face_change": 2.229,
+            "ink": 1.992,
+            "outward_ink": 1.949,
+            "return_ink": 2.039,
+            "side": 6.505,
+            "side_change": 1.13
+          },
+          "layer": {
+            "exposed": 0.339,
+            "face": 4.161,
+            "face_bias": -0.004,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": 0.175,
+                "fraction": 0.5812,
+                "mae": 4.816
+              },
+              "192": {
+                "bias": -2.143,
+                "fraction": 0.228,
+                "mae": 3.631
+              },
+              "64": {
+                "bias": 2.007,
+                "fraction": 0.1908,
+                "mae": 2.801
+              }
+            },
+            "face_change": 2.229,
+            "ink": 1.992,
+            "outward_ink": 1.949,
+            "return_ink": 2.039,
+            "side": 6.505,
+            "side_change": 1.13
+          }
+        },
+        "identical_schedule_steps": 93,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 4,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 93,
+        "outside": [],
+        "runs": {
+          "gpui": {
+            "frames": 309,
+            "median_ms": 30.5,
+            "min_correlation": 0.99997,
+            "missing": [],
+            "p95_ms": 36.14,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 30.398,
+                "p95": 36.085
+              },
+              "handler_to_view": {
+                "median": 0.189,
+                "p95": 4.903
+              },
+              "pts_to_callback": {
+                "median": 0.493,
+                "p95": 0.741
+              },
+              "request_to_callback": {
+                "median": 30.973,
+                "p95": 36.651
+              },
+              "request_to_handler": {
+                "median": 0.078,
+                "p95": 0.178
+              },
+              "request_to_view": {
+                "median": 0.306,
+                "p95": 4.934
+              },
+              "view_to_pts": {
+                "median": 30.079,
+                "p95": 35.89
+              }
+            }
+          },
+          "layer": {
+            "frames": 232,
+            "layer_call_us": {
+              "median": 3.896,
+              "p95": 23.125
+            },
+            "median_ms": 13.84,
+            "min_correlation": 0.99997,
+            "missing": [
+              52,
+              54,
+              62
+            ],
+            "p95_ms": 22.01,
+            "presented": 93,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 13.8,
+                "p95": 21.959
+              },
+              "handler_to_view": {
+                "median": 0.114,
+                "p95": 1.457
+              },
+              "pts_to_callback": {
+                "median": 0.363,
+                "p95": 0.91
+              },
+              "request_to_callback": {
+                "median": 14.118,
+                "p95": 22.637
+              },
+              "request_to_handler": {
+                "median": 0.041,
+                "p95": 0.178
+              },
+              "request_to_view": {
+                "median": 0.16,
+                "p95": 1.505
+              },
+              "view_to_pts": {
+                "median": 13.496,
+                "p95": 21.84
+              }
+            }
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 13.12,
+            "min_correlation": 0.99992,
+            "missing": [],
+            "p95_ms": 18.78,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 1.203,
+            "stroke_offset": 75.74,
+            "timing_ms": {
+              "evaluated": 96,
+              "handled": 96,
+              "handler_to_pts": {
+                "median": 13.09,
+                "p95": 18.732
+              },
+              "handler_to_view": {
+                "median": 0.172,
+                "p95": 0.22
+              },
+              "pts_to_callback": {
+                "median": 0.37,
+                "p95": 0.735
+              },
+              "request_to_callback": {
+                "median": 13.462,
+                "p95": 19.252
+              },
+              "request_to_handler": {
+                "median": 0.036,
+                "p95": 0.051
+              },
+              "request_to_view": {
+                "median": 0.208,
+                "p95": 0.265
+              },
+              "view_to_pts": {
+                "median": 12.955,
+                "p95": 18.559
+              }
+            }
+          }
+        }
+      }
+    },
+    "schedule_order": [
+      "default",
+      "layer"
+    ]
+  }
+}

@@ -196,7 +196,7 @@ def movie(path, records):
     # Show default timing here. Compare scheduling in the separate report.
     columns = [app for app in next(iter(records.values())) if app != "layer"]
     width = 520 if len(columns) == 2 else 744
-    height = {1: 324, 2: 484, 3: 560}[len(records)]
+    height = 356 if stripes else {1: 324, 2: 484, 3: 560}[len(records)]
     background, ink, secondary = "#faf9f6", "#202321", "#444842"
     if "drag" in records or stripes:
         # Use the Air canvas around the original unmodified capture tiles.
@@ -241,13 +241,17 @@ def movie(path, records):
             raise RuntimeError("Scroll movie encoding failed")
 
 
-def verify(root, theme, video, validation=False, contrast=False, input_mode=False, stripes=False):
+def verify(root, theme, video, validation=False, contrast=False, input_mode=False, stripes=False, baseline=None):
     apps = ["swiftui", "gpui"]
-    if (root/theme/"previous").is_dir():
+    if baseline is not None or (root/theme/"previous").is_dir():
         apps.insert(1, "previous")
     if contrast:
         apps.append("layer")
-    controls = {app: masks(root/theme/app, theme) for app in apps}
+    # Reuse the actual earlier run without duplicating its lossless atlases.
+    folders = {app: root/theme/app for app in apps}
+    if baseline is not None:
+        folders["previous"] = baseline/theme/"gpui"
+    controls = {app: masks(folder, theme) for app, folder in folders.items()}
     records, results = {}, {}
     photos = ("astronaut", "camera") if contrast else (("astronaut",) if validation else PHOTOS)
     if input_mode:
@@ -255,7 +259,7 @@ def verify(root, theme, video, validation=False, contrast=False, input_mode=Fals
     for photo in photos:
         expected = reference("stripes" if stripes else "camera" if photo in ("drag", "wheel") else photo)
         gesture = ("drag" if photo == "drag" else "wheel") if input_mode else None
-        runs = {app: Run(root/theme/app/photo, theme, expected, gesture) for app in apps}
+        runs = {app: Run(folder/photo, theme, expected, gesture) for app, folder in folders.items()}
         if contrast:
             for app, run in runs.items():
                 expected_mode = "default" if app in ("gpui", "previous") else app
@@ -319,10 +323,13 @@ if __name__ == "__main__":
     group.add_argument("--validation", action="store_true", help="Grade the independent astronaut recording")
     parser.add_argument("--check-recorded", action="store_true",
                         help="Recompute an archived report exactly, including any failed limits")
+    parser.add_argument("--baseline", type=Path, help="Include the default GPUI captures from an earlier stripe sweep")
     args = parser.parse_args()
+    if args.baseline is not None and (not args.stripes or args.baseline.resolve() == args.root.resolve()):
+        parser.error("--baseline needs --stripes and a separate recording directory")
     input_mode = args.input or args.stripes
     paired = args.contrast or input_mode
-    result = {theme: verify(args.root, theme, args.video, args.validation or paired, paired, input_mode, args.stripes)
+    result = {theme: verify(args.root, theme, args.video, args.validation or paired, paired, input_mode, args.stripes, args.baseline)
               for theme in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:
