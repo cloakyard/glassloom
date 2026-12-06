@@ -1,0 +1,614 @@
+{
+  "light": {
+    "standard": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "travel_mae_pt": 2.673,
+      "child_ink_mae": 0.068,
+      "parent_ink_mae": 0.07,
+      "edge_mae": 3.866,
+      "ring_error_ms": 15.55,
+      "intermediate_ring_error_ms": 17.2,
+      "stops": {
+        "early": {
+          "travel_mae_pt": 2.538,
+          "child_ink_mae": 0.056,
+          "parent_ink_mae": 0.061,
+          "edge_mae": 3.221,
+          "ring_error_ms": 5.4,
+          "swiftui": {
+            "ring_ms": 599.6,
+            "observed_ms": 582.2,
+            "posted_ms": 94.1,
+            "intermediate_ms": 288.6,
+            "intermediate_ring_ms": 324.1
+          },
+          "gpui": {
+            "ring_ms": 605.0,
+            "observed_ms": 589.0,
+            "posted_ms": 92.3,
+            "intermediate_ms": 320.1,
+            "intermediate_ring_ms": 338.4
+          }
+        },
+        "rapid": {
+          "travel_mae_pt": 2.074,
+          "child_ink_mae": 0.065,
+          "parent_ink_mae": 0.066,
+          "edge_mae": 3.987,
+          "ring_error_ms": 13.2,
+          "swiftui": {
+            "ring_ms": 594.7,
+            "observed_ms": 575.5,
+            "posted_ms": 91.0,
+            "intermediate_ms": 270.8,
+            "intermediate_ring_ms": 318.7
+          },
+          "gpui": {
+            "ring_ms": 607.9,
+            "observed_ms": 593.3,
+            "posted_ms": 90.2,
+            "intermediate_ms": 299.7,
+            "intermediate_ring_ms": 320.5
+          }
+        },
+        "early-late": {
+          "travel_mae_pt": 4.064,
+          "child_ink_mae": 0.085,
+          "parent_ink_mae": 0.086,
+          "edge_mae": 4.267,
+          "ring_error_ms": 23.6,
+          "swiftui": {
+            "ring_ms": 594.5,
+            "observed_ms": 580.2,
+            "posted_ms": 216.2,
+            "intermediate_ms": 287.3,
+            "intermediate_ring_ms": 321.1
+          },
+          "gpui": {
+            "ring_ms": 618.1,
+            "observed_ms": 598.4,
+            "posted_ms": 214.3,
+            "intermediate_ms": 333.5,
+            "intermediate_ring_ms": 358.0
+          }
+        },
+        "rapid-late": {
+          "travel_mae_pt": 2.016,
+          "child_ink_mae": 0.065,
+          "parent_ink_mae": 0.066,
+          "edge_mae": 3.988,
+          "ring_error_ms": 20.0,
+          "swiftui": {
+            "ring_ms": 601.5,
+            "observed_ms": 576.7,
+            "posted_ms": 211.0,
+            "intermediate_ms": 274.7,
+            "intermediate_ring_ms": 308.6
+          },
+          "gpui": {
+            "ring_ms": 621.5,
+            "observed_ms": 599.6,
+            "posted_ms": 211.6,
+            "intermediate_ms": 293.6,
+            "intermediate_ring_ms": 324.4
+          }
+        }
+      },
+      "checkpoints": 11,
+      "counts": {
+        "opens": 1,
+        "reviews": 6,
+        "declined": 5,
+        "applied": 1,
+        "cancelled": 1,
+        "places": 0,
+        "layers": 0
+      },
+      "previous": {
+        "travel_mae_pt": 1.415,
+        "child_ink_mae": 0.029,
+        "parent_ink_mae": 0.033,
+        "edge_mae": 3.27,
+        "ring_error_ms": 18.75,
+        "intermediate_ring_error_ms": 22.15,
+        "stops": {
+          "early": {
+            "travel_mae_pt": 2.023,
+            "child_ink_mae": 0.038,
+            "parent_ink_mae": 0.04,
+            "edge_mae": 3.212,
+            "ring_error_ms": 15.9,
+            "swiftui": {
+              "ring_ms": 599.6,
+              "observed_ms": 582.2,
+              "posted_ms": 94.1,
+              "intermediate_ms": 288.6,
+              "intermediate_ring_ms": 324.1
+            },
+            "gpui": {
+              "ring_ms": 615.5,
+              "observed_ms": 592.2,
+              "posted_ms": 91.1,
+              "intermediate_ms": 290.0,
+              "intermediate_ring_ms": 308.3
+            }
+          },
+          "rapid": {
+            "travel_mae_pt": 1.031,
+            "child_ink_mae": 0.017,
+            "parent_ink_mae": 0.019,
+            "edge_mae": 3.95,
+            "ring_error_ms": 23.5,
+            "swiftui": {
+              "ring_ms": 594.7,
+              "observed_ms": 575.5,
+              "posted_ms": 91.0,
+              "intermediate_ms": 270.8,
+              "intermediate_ring_ms": 318.7
+            },
+            "gpui": {
+              "ring_ms": 571.2,
+              "observed_ms": 562.4,
+              "posted_ms": 90.6,
+              "intermediate_ms": 260.0,
+              "intermediate_ring_ms": 279.0
+            }
+          },
+          "early-late": {
+            "travel_mae_pt": 2.143,
+            "child_ink_mae": 0.048,
+            "parent_ink_mae": 0.049,
+            "edge_mae": 2.862,
+            "ring_error_ms": 16.1,
+            "swiftui": {
+              "ring_ms": 594.5,
+              "observed_ms": 580.2,
+              "posted_ms": 216.2,
+              "intermediate_ms": 287.3,
+              "intermediate_ring_ms": 321.1
+            },
+            "gpui": {
+              "ring_ms": 610.6,
+              "observed_ms": 593.5,
+              "posted_ms": 211.3,
+              "intermediate_ms": 295.5,
+              "intermediate_ring_ms": 303.4
+            }
+          },
+          "rapid-late": {
+            "travel_mae_pt": 0.461,
+            "child_ink_mae": 0.013,
+            "parent_ink_mae": 0.024,
+            "edge_mae": 3.057,
+            "ring_error_ms": 19.5,
+            "swiftui": {
+              "ring_ms": 601.5,
+              "observed_ms": 576.7,
+              "posted_ms": 211.0,
+              "intermediate_ms": 274.7,
+              "intermediate_ring_ms": 308.6
+            },
+            "gpui": {
+              "ring_ms": 582.0,
+              "observed_ms": 566.9,
+              "posted_ms": 218.5,
+              "intermediate_ms": 265.0,
+              "intermediate_ring_ms": 293.2
+            }
+          }
+        }
+      }
+    },
+    "reduced": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "travel_mae_pt": 0.0,
+      "child_ink_mae": 0.059,
+      "parent_ink_mae": 0.059,
+      "edge_mae": 5.737,
+      "ring_error_ms": 20.975,
+      "intermediate_ring_error_ms": 24.7,
+      "stops": {
+        "early": {
+          "travel_mae_pt": 0.0,
+          "child_ink_mae": 0.074,
+          "parent_ink_mae": 0.074,
+          "edge_mae": 5.737,
+          "ring_error_ms": 22.5,
+          "swiftui": {
+            "ring_ms": 143.2,
+            "observed_ms": 135.1,
+            "posted_ms": 95.8,
+            "intermediate_ms": 44.4,
+            "intermediate_ring_ms": 63.6
+          },
+          "gpui": {
+            "ring_ms": 165.7,
+            "observed_ms": 154.4,
+            "posted_ms": 93.9,
+            "intermediate_ms": 11.3,
+            "intermediate_ring_ms": 24.4
+          }
+        },
+        "rapid": {
+          "travel_mae_pt": 0.0,
+          "child_ink_mae": 0.037,
+          "parent_ink_mae": 0.037,
+          "edge_mae": 5.737,
+          "ring_error_ms": 15.8,
+          "swiftui": {
+            "ring_ms": 133.4,
+            "observed_ms": 121.8,
+            "posted_ms": 93.5,
+            "intermediate_ms": 14.2,
+            "intermediate_ring_ms": 35.7
+          },
+          "gpui": {
+            "ring_ms": 117.6,
+            "observed_ms": 101.7,
+            "posted_ms": 91.0,
+            "intermediate_ms": 10.4,
+            "intermediate_ring_ms": 28.8
+          }
+        },
+        "early-late": {
+          "travel_mae_pt": 0.0,
+          "child_ink_mae": 0.062,
+          "parent_ink_mae": 0.062,
+          "edge_mae": 5.737,
+          "ring_error_ms": 6.5,
+          "swiftui": {
+            "ring_ms": 238.0,
+            "observed_ms": 219.0,
+            "posted_ms": 210.1,
+            "intermediate_ms": 47.5,
+            "intermediate_ring_ms": 61.6
+          },
+          "gpui": {
+            "ring_ms": 244.5,
+            "observed_ms": 220.6,
+            "posted_ms": 211.0,
+            "intermediate_ms": 9.1,
+            "intermediate_ring_ms": 27.4
+          }
+        },
+        "rapid-late": {
+          "travel_mae_pt": 0.0,
+          "child_ink_mae": 0.062,
+          "parent_ink_mae": 0.062,
+          "edge_mae": 5.737,
+          "ring_error_ms": 39.1,
+          "swiftui": {
+            "ring_ms": 276.6,
+            "observed_ms": 252.9,
+            "posted_ms": 210.9,
+            "intermediate_ms": 20.4,
+            "intermediate_ring_ms": 38.5
+          },
+          "gpui": {
+            "ring_ms": 237.5,
+            "observed_ms": 222.7,
+            "posted_ms": 212.2,
+            "intermediate_ms": 9.1,
+            "intermediate_ring_ms": 20.0
+          }
+        }
+      },
+      "checkpoints": 11,
+      "counts": {
+        "opens": 1,
+        "reviews": 6,
+        "declined": 5,
+        "applied": 1,
+        "cancelled": 1,
+        "places": 0,
+        "layers": 0
+      }
+    }
+  },
+  "dark": {
+    "standard": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "travel_mae_pt": 2.029,
+      "child_ink_mae": 0.049,
+      "parent_ink_mae": 0.049,
+      "edge_mae": 3.788,
+      "ring_error_ms": 18.575,
+      "intermediate_ring_error_ms": 23.0,
+      "stops": {
+        "early": {
+          "travel_mae_pt": 4.237,
+          "child_ink_mae": 0.092,
+          "parent_ink_mae": 0.071,
+          "edge_mae": 4.111,
+          "ring_error_ms": 56.9,
+          "swiftui": {
+            "ring_ms": 642.4,
+            "observed_ms": 622.9,
+            "posted_ms": 95.8,
+            "intermediate_ms": 319.7,
+            "intermediate_ring_ms": 375.4
+          },
+          "gpui": {
+            "ring_ms": 585.5,
+            "observed_ms": 567.0,
+            "posted_ms": 92.2,
+            "intermediate_ms": 310.1,
+            "intermediate_ring_ms": 321.9
+          }
+        },
+        "rapid": {
+          "travel_mae_pt": 0.5,
+          "child_ink_mae": 0.036,
+          "parent_ink_mae": 0.025,
+          "edge_mae": 3.694,
+          "ring_error_ms": 1.3,
+          "swiftui": {
+            "ring_ms": 614.1,
+            "observed_ms": 588.6,
+            "posted_ms": 92.9,
+            "intermediate_ms": 283.1,
+            "intermediate_ring_ms": 348.1
+          },
+          "gpui": {
+            "ring_ms": 612.8,
+            "observed_ms": 589.6,
+            "posted_ms": 92.6,
+            "intermediate_ms": 288.9,
+            "intermediate_ring_ms": 318.6
+          }
+        },
+        "early-late": {
+          "travel_mae_pt": 1.607,
+          "child_ink_mae": 0.026,
+          "parent_ink_mae": 0.043,
+          "edge_mae": 3.382,
+          "ring_error_ms": 13.3,
+          "swiftui": {
+            "ring_ms": 599.4,
+            "observed_ms": 578.1,
+            "posted_ms": 214.3,
+            "intermediate_ms": 299.2,
+            "intermediate_ring_ms": 329.2
+          },
+          "gpui": {
+            "ring_ms": 612.7,
+            "observed_ms": 598.0,
+            "posted_ms": 211.2,
+            "intermediate_ms": 328.0,
+            "intermediate_ring_ms": 336.1
+          }
+        },
+        "rapid-late": {
+          "travel_mae_pt": 1.77,
+          "child_ink_mae": 0.04,
+          "parent_ink_mae": 0.056,
+          "edge_mae": 3.964,
+          "ring_error_ms": 2.8,
+          "swiftui": {
+            "ring_ms": 612.1,
+            "observed_ms": 586.3,
+            "posted_ms": 215.0,
+            "intermediate_ms": 277.2,
+            "intermediate_ring_ms": 328.0
+          },
+          "gpui": {
+            "ring_ms": 609.3,
+            "observed_ms": 596.2,
+            "posted_ms": 210.3,
+            "intermediate_ms": 295.8,
+            "intermediate_ring_ms": 325.9
+          }
+        }
+      },
+      "checkpoints": 11,
+      "counts": {
+        "opens": 1,
+        "reviews": 6,
+        "declined": 5,
+        "applied": 1,
+        "cancelled": 1,
+        "places": 0,
+        "layers": 0
+      },
+      "previous": {
+        "travel_mae_pt": 1.999,
+        "child_ink_mae": 0.047,
+        "parent_ink_mae": 0.042,
+        "edge_mae": 3.911,
+        "ring_error_ms": 27.4,
+        "intermediate_ring_error_ms": 48.4,
+        "stops": {
+          "early": {
+            "travel_mae_pt": 2.939,
+            "child_ink_mae": 0.064,
+            "parent_ink_mae": 0.046,
+            "edge_mae": 4.148,
+            "ring_error_ms": 24.4,
+            "swiftui": {
+              "ring_ms": 642.4,
+              "observed_ms": 622.9,
+              "posted_ms": 95.8,
+              "intermediate_ms": 319.7,
+              "intermediate_ring_ms": 375.4
+            },
+            "gpui": {
+              "ring_ms": 618.0,
+              "observed_ms": 597.9,
+              "posted_ms": 90.4,
+              "intermediate_ms": 289.3,
+              "intermediate_ring_ms": 305.0
+            }
+          },
+          "rapid": {
+            "travel_mae_pt": 1.438,
+            "child_ink_mae": 0.054,
+            "parent_ink_mae": 0.041,
+            "edge_mae": 4.557,
+            "ring_error_ms": 35.0,
+            "swiftui": {
+              "ring_ms": 614.1,
+              "observed_ms": 588.6,
+              "posted_ms": 92.9,
+              "intermediate_ms": 283.1,
+              "intermediate_ring_ms": 348.1
+            },
+            "gpui": {
+              "ring_ms": 579.1,
+              "observed_ms": 559.1,
+              "posted_ms": 90.9,
+              "intermediate_ms": 266.2,
+              "intermediate_ring_ms": 284.9
+            }
+          },
+          "early-late": {
+            "travel_mae_pt": 2.523,
+            "child_ink_mae": 0.027,
+            "parent_ink_mae": 0.049,
+            "edge_mae": 3.482,
+            "ring_error_ms": 19.1,
+            "swiftui": {
+              "ring_ms": 599.4,
+              "observed_ms": 578.1,
+              "posted_ms": 214.3,
+              "intermediate_ms": 299.2,
+              "intermediate_ring_ms": 329.2
+            },
+            "gpui": {
+              "ring_ms": 618.5,
+              "observed_ms": 595.0,
+              "posted_ms": 210.2,
+              "intermediate_ms": 292.8,
+              "intermediate_ring_ms": 311.2
+            }
+          },
+          "rapid-late": {
+            "travel_mae_pt": 1.095,
+            "child_ink_mae": 0.044,
+            "parent_ink_mae": 0.032,
+            "edge_mae": 3.455,
+            "ring_error_ms": 31.1,
+            "swiftui": {
+              "ring_ms": 612.1,
+              "observed_ms": 586.3,
+              "posted_ms": 215.0,
+              "intermediate_ms": 277.2,
+              "intermediate_ring_ms": 328.0
+            },
+            "gpui": {
+              "ring_ms": 581.0,
+              "observed_ms": 568.3,
+              "posted_ms": 210.4,
+              "intermediate_ms": 267.2,
+              "intermediate_ring_ms": 286.0
+            }
+          }
+        }
+      }
+    },
+    "reduced": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "travel_mae_pt": 0.0,
+      "child_ink_mae": 0.068,
+      "parent_ink_mae": 0.068,
+      "edge_mae": 4.628,
+      "ring_error_ms": 23.25,
+      "intermediate_ring_error_ms": 30.95,
+      "stops": {
+        "early": {
+          "travel_mae_pt": 0.0,
+          "child_ink_mae": 0.099,
+          "parent_ink_mae": 0.099,
+          "edge_mae": 4.628,
+          "ring_error_ms": 28.5,
+          "swiftui": {
+            "ring_ms": 146.2,
+            "observed_ms": 125.2,
+            "posted_ms": 90.8,
+            "intermediate_ms": 54.6,
+            "intermediate_ring_ms": 72.0
+          },
+          "gpui": {
+            "ring_ms": 174.7,
+            "observed_ms": 160.5,
+            "posted_ms": 90.8,
+            "intermediate_ms": 12.7,
+            "intermediate_ring_ms": 23.1
+          }
+        },
+        "rapid": {
+          "travel_mae_pt": 0.0,
+          "child_ink_mae": 0.025,
+          "parent_ink_mae": 0.025,
+          "edge_mae": 4.628,
+          "ring_error_ms": 22.0,
+          "swiftui": {
+            "ring_ms": 153.1,
+            "observed_ms": 138.9,
+            "posted_ms": 95.3,
+            "intermediate_ms": 22.6,
+            "intermediate_ring_ms": 38.0
+          },
+          "gpui": {
+            "ring_ms": 131.1,
+            "observed_ms": 100.9,
+            "posted_ms": 94.4,
+            "intermediate_ms": 9.1,
+            "intermediate_ring_ms": 30.9
+          }
+        },
+        "early-late": {
+          "travel_mae_pt": 0.0,
+          "child_ink_mae": 0.074,
+          "parent_ink_mae": 0.074,
+          "edge_mae": 4.628,
+          "ring_error_ms": 5.9,
+          "swiftui": {
+            "ring_ms": 244.5,
+            "observed_ms": 223.1,
+            "posted_ms": 212.0,
+            "intermediate_ms": 66.9,
+            "intermediate_ring_ms": 84.7
+          },
+          "gpui": {
+            "ring_ms": 238.6,
+            "observed_ms": 225.6,
+            "posted_ms": 211.7,
+            "intermediate_ms": 10.4,
+            "intermediate_ring_ms": 36.1
+          }
+        },
+        "rapid-late": {
+          "travel_mae_pt": 0.0,
+          "child_ink_mae": 0.074,
+          "parent_ink_mae": 0.074,
+          "edge_mae": 4.628,
+          "ring_error_ms": 36.6,
+          "swiftui": {
+            "ring_ms": 265.7,
+            "observed_ms": 252.6,
+            "posted_ms": 216.9,
+            "intermediate_ms": 26.2,
+            "intermediate_ring_ms": 43.7
+          },
+          "gpui": {
+            "ring_ms": 229.1,
+            "observed_ms": 223.2,
+            "posted_ms": 213.9,
+            "intermediate_ms": 14.5,
+            "intermediate_ring_ms": 24.5
+          }
+        }
+      },
+      "checkpoints": 11,
+      "counts": {
+        "opens": 1,
+        "reviews": 6,
+        "declined": 5,
+        "applied": 1,
+        "cancelled": 1,
+        "places": 0,
+        "layers": 0
+      }
+    }
+  }
+}
