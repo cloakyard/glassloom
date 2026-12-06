@@ -19,9 +19,101 @@ import ScreenCaptureKit
 
 typealias ButtonCommand = @MainActor (Int32) -> Int32
 
+// The same AppKit input path drives the two five-row fixtures. Use the
+// previously measured Soundings face bounds, independent of the painted rim.
+@available(macOS 26, *)
+private func replayEdges(_ recording: ControlRecording, scale: CGFloat, directory: URL,
+                         command: @escaping ButtonCommand) async throws {
+    let config = recording.config
+    guard scale == 2, config.width == 720, (680...682).contains(config.height) else {
+        throw ReplayError(message: "Button edge study requires a 2× display")
+    }
+    config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
+    config.pixelFormat = kCVPixelFormatType_32BGRA
+    config.queueDepth = 6
+    let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
+    let frames = ControlFrames(x: 420, y: 40, width: 240, height: 600, sourceWidth: 720)
+    try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+    try await stream.startCapture()
+    let start = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+    func elapsed() -> Double { (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000 }
+    var events = [[String: Any]]()
+    let widths: [CGFloat] = [62.5, 75.5, 88, 92, 100]
+    let heights: [CGFloat] = [13, 20, 24, 28, 36]
+    for row in 0..<5 {
+        let x: CGFloat = 270, y = CGFloat(46 + 62 * row)
+        let w = widths[row] / 2, h = heights[row] / 2
+        func phase(_ name: String, _ type: NSEvent.EventType? = nil,
+                   _ dx: CGFloat = 0, _ dy: CGFloat = 0, wait: Int = 190) async throws {
+            let time = elapsed()
+            if let type { recording.mouse(type, x + dx, y + dy) }
+            try await Task.sleep(for: .milliseconds(wait))
+            let count = await command(0)
+            events.append(["row": row, "name": name, "x": x+dx, "y": y+dy,
+                           "ms": time, "end": elapsed(), "actions": count])
+        }
+        try await phase("rest", wait: 280)
+        try await phase("held", .leftMouseDown)
+        try await phase("side", .leftMouseDragged, w-2, 0)
+        try await phase("corner", .leftMouseDragged, w-1, 1-h)
+        try await phase("out", .leftMouseDragged, w+8, 0)
+        try await phase("back", .leftMouseDragged, 2-w, 0)
+        try await phase("release", .leftMouseUp, 2-w, 0)
+        try await phase("second", .leftMouseDown, wait: 90)
+        try await phase("opposite", .leftMouseDragged, 1-w, h-1)
+        try await phase("corner-up", .leftMouseUp, 1-w, h-1)
+        try await phase("third", .leftMouseDown, wait: 90)
+        try await phase("outside", .leftMouseDragged, 0, h+3)
+        try await phase("cancel", .leftMouseUp, 0, h+3)
+        try await phase("miss", .leftMouseDown, w-1, 1-h)
+        try await phase("enter", .leftMouseDragged)
+        try await phase("unarmed", .leftMouseUp)
+    }
+    try await stream.stopCapture()
+    try frames.queue.sync { try frames.save(directory) }
+
+    // An independent down/up at each location checks admission separately
+    // from the release behavior of a drag that began in the center.
+    var clicks = [[String: Any]]()
+    for row in 0..<5 {
+        let w = widths[row] / 2, h = heights[row] / 2
+        let points: [(String, CGFloat, CGFloat)] = [
+            ("top-left", 1-w, 1-h), ("top-right", w-1, 1-h),
+            ("bottom-left", 1-w, h-1), ("bottom-right", w-1, h-1),
+            ("inset-2", w-2, 2-h), ("inset-3", w-3, 3-h), ("inset-4", w-4, 4-h),
+            ("inset-5", w-5, 5-h), ("inset-6", w-6, 6-h),
+            ("side", w-1, 0), ("top", 0, 1-h),
+            ("beyond-side", w+1, 0), ("above", 0, -h-1)]
+        for (name, dx, dy) in points {
+            let x = 270 + dx, y = CGFloat(46 + 62 * row) + dy
+            recording.mouse(.leftMouseDown, x, y)
+            try await Task.sleep(for: .milliseconds(45))
+            recording.mouse(.leftMouseUp, x, y)
+            try await Task.sleep(for: .milliseconds(75))
+            let count = await command(0)
+            clicks.append(["row": row, "name": name, "x": x, "y": y, "actions": count])
+        }
+    }
+    let ws = NSWorkspace.shared
+    let data: [String: Any] = ["events": events, "clicks": clicks, "scale": scale,
+        "frames_ms": frames.times.map { ($0-start)*1000 },
+        "os": ProcessInfo.processInfo.operatingSystemVersionString,
+        "dark": await MainActor.run { NSApp.keyWindow?.effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua },
+        "keyboardNavigation": await MainActor.run { NSApp.isFullKeyboardAccessEnabled },
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+    try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+        .write(to: directory.appendingPathComponent("edges.json"))
+}
+
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_EDGES"] == "1" {
+        try await replayEdges(recording, scale: scale, directory: directory, command: command)
+        return
+    }
     var counts: [String: Int32] = [:]
     var accessibility: [String: Any] = [:]
 
