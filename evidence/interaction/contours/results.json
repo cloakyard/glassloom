@@ -1,0 +1,135 @@
+{
+  "gaps_pt": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20
+  ],
+  "cross_sections_per_join": 48,
+  "mixed": {
+    "light": {
+      "before": {
+        "stripe_rgb_mae": 8.7,
+        "profile_mae_pt": 1.671,
+        "per_gap_mae_pt": [
+          2.285,
+          2.201,
+          2.074,
+          1.716,
+          1.249,
+          0.5
+        ],
+        "side_rgb_mae": 5.581,
+        "center_rgb_mae": 4.063
+      },
+      "after": {
+        "stripe_rgb_mae": 7.76,
+        "profile_mae_pt": 0.122,
+        "per_gap_mae_pt": [
+          0.102,
+          0.092,
+          0.145,
+          0.108,
+          0.165,
+          0.12
+        ],
+        "side_rgb_mae": 1.1,
+        "center_rgb_mae": 1.614
+      }
+    },
+    "dark": {
+      "before": {
+        "stripe_rgb_mae": 12.139,
+        "profile_mae_pt": 1.629,
+        "per_gap_mae_pt": [
+          2.197,
+          2.122,
+          1.953,
+          1.707,
+          1.201,
+          0.596
+        ],
+        "side_rgb_mae": 1.537,
+        "center_rgb_mae": 2.436
+      },
+      "after": {
+        "stripe_rgb_mae": 9.771,
+        "profile_mae_pt": 0.122,
+        "per_gap_mae_pt": [
+          0.078,
+          0.104,
+          0.086,
+          0.081,
+          0.245,
+          0.135
+        ],
+        "side_rgb_mae": 0.864,
+        "center_rgb_mae": 1.297
+      }
+    }
+  },
+  "vertical": {
+    "light": {
+      "before": {
+        "stripe_rgb_mae": 8.685,
+        "profile_mae_pt": 1.66,
+        "per_gap_mae_pt": [
+          2.296,
+          2.24,
+          2.055,
+          1.72,
+          1.189,
+          0.46
+        ],
+        "side_rgb_mae": 4.643,
+        "center_rgb_mae": 3.763
+      },
+      "after": {
+        "stripe_rgb_mae": 7.741,
+        "profile_mae_pt": 0.114,
+        "per_gap_mae_pt": [
+          0.108,
+          0.198,
+          0.118,
+          0.102,
+          0.098,
+          0.059
+        ],
+        "side_rgb_mae": 2.612,
+        "center_rgb_mae": 1.561
+      }
+    },
+    "dark": {
+      "before": {
+        "stripe_rgb_mae": 12.322,
+        "profile_mae_pt": 1.531,
+        "per_gap_mae_pt": [
+          2.161,
+          2.121,
+          1.957,
+          1.605,
+          1.025,
+          0.315
+        ],
+        "side_rgb_mae": 1.849,
+        "center_rgb_mae": 2.153
+      },
+      "after": {
+        "stripe_rgb_mae": 9.953,
+        "profile_mae_pt": 0.146,
+        "per_gap_mae_pt": [
+          0.138,
+          0.158,
+          0.082,
+          0.158,
+          0.279,
+          0.065
+        ],
+        "side_rgb_mae": 1.694,
+        "center_rgb_mae": 1.277
+      }
+    }
+  }
+}

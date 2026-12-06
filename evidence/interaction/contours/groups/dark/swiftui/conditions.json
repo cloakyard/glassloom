@@ -1,0 +1,23 @@
+{
+  "actions" : [
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "dark" : true,
+  "increaseContrast" : false,
+  "key" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

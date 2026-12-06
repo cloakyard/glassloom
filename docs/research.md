@@ -100,7 +100,7 @@ From the repository root, reproduce the software-rendered run with Docker.
 docker build -t gpui-glass-vulkan - < scripts/vulkan.Dockerfile
 docker run --rm --network none \
   -v "$PWD/scripts:/study/scripts:ro" -v "$PWD/shaders:/study/shaders:ro" \
-  -v "$PWD/evidence/macos:/study/evidence/macos:ro" gpui-glass-vulkan
+  -v "$PWD/evidence:/study/evidence:ro" gpui-glass-vulkan
 ```
 
 ### Ordered GPU backdrop feasibility
@@ -312,6 +312,8 @@ In X11/Openbox and Wayland/Sway on Mesa software Vulkan, both bridges measured 2
 
 ### Vertical and mixed-size toolbars
 
+The first sweep established the baseline for the [join curvature and shading study](#join-curvature-and-shading) below.
+
 SwiftUI and GPUI each rendered four trios in rows and again in columns. The diameters were 44/44/44, 36/60/44, 60/36/52 and 52/40/64 pt. All used Regular glass, 32 pt container spacing and equal edge gaps from 48 pt to contact and back. We held each state for 360 ms before capture on the M2 Max at 2× in key windows on macOS 27.2.1. The Metal and WGSL implementations choose the adjacent circles along the layout axis and compute lighting in screen coordinates. The icons stay upright.
 
 | Layout | Appearance | Worst bridge error | Minimum face overlap | Minimum outline overlap |
@@ -328,6 +330,25 @@ The original teal gave little contrast between the dark face and the backdrop. F
 Metal’s joins look more angular near contact. In the dark column, shifting the stripes changed the sampled interior by 30.25/255 in GPUI and 34.57/255 in SwiftUI. The rim and backdrop response need further work. [Vertical Aqua](../evidence/interaction/layouts/vertical/light.png) · [Vertical Dark Aqua](../evidence/interaction/layouts/vertical/dark.png) · [Column measurements](../evidence/interaction/layouts/vertical/results.json) · [Row measurements](../evidence/interaction/layouts/mixed/results.json)
 
 The Linux example kept its original teal background. X11/Openbox and Wayland/Sway on Mesa llvmpipe Vulkan passed both layouts at 1× and 2× in light and dark. AT-SPI actions moved the centers from 56 and 60 pt apart to 80 and 84 pt apart. Both bridges disappeared and both minus and reset restored the original toolbar pixels. A separate WGSL check exercised both orientations at 1.5×. Windows still uses opaque members. [Linux columns](../evidence/interaction/layouts/vertical/linux) · [Linux rows](../evidence/interaction/layouts/mixed/linux) · [Replay and masks](../scripts/verify-groups.py)
+
+### Join curvature and shading
+
+The earlier width measurement sampled the middle of each gap. It missed a visible corner. For two touching 44 pt circles in Aqua, the middle measured 32 pt in both apps. About 8 pt to the side, SwiftUI measured 36 pt and GPUI measured 39 pt. The new comparison follows both sides of the join. [Aqua close-up](../evidence/interaction/contours/light.png) · [Dark Aqua close-up](../evidence/interaction/contours/dark.png)
+
+Metal and WGSL blend the two nearest signed distances. Previously the angle between their normals only scaled the depth of the blend. That left a sharp point where the two distances were equal. Now the same angle also shortens the range over which the two shapes blend. We retained the gradient in screen coordinates. On active Regular toolbars at standard contrast, we also adjusted the color falloff from the center to the side. On detailed backdrops the difference between the sharp and blurred samples controls the correction. This uses the existing texture reads. [Metal patch](../patches/gpui-0.2.2-glass-contour.patch) · [WGSL](../shaders/glass.wgsl)
+
+We replayed the same four trios on M2 Max Metal at 2× against the saved macOS 27.2.1 SwiftUI references above. Each of the eight joins contributed 48 half-point cross-sections over a 24 pt strip at gaps of 0, 4, 8, 12, 16 and 20 pt. The table reports mean absolute error before and after the change. Width uses the face mask. Color is mean absolute RGB channel error out of 255.
+
+| Layout | Appearance | Width (pt) | Side color | Center color | Striped backdrop |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Row | Aqua | 1.671 → 0.122 | 5.58 → 1.10 | 4.06 → 1.61 | 8.70 → 7.76 |
+| Row | Dark Aqua | 1.629 → 0.122 | 1.54 → 0.86 | 2.44 → 1.30 | 12.14 → 9.77 |
+| Column | Aqua | 1.660 → 0.114 | 4.64 → 2.61 | 3.76 → 1.56 | 8.69 → 7.74 |
+| Column | Dark Aqua | 1.531 → 0.146 | 1.85 → 1.69 | 2.15 → 1.28 | 12.32 → 9.95 |
+
+At the 48 pt gap, the side samples cover horizontal sectors 2–8 pt in from the edge. Center samples exclude the icon and the outer 8 pt. Stripe scores compare the inner 65% of each radius across both stripe positions with the icons masked. The dark column’s minimum face overlap rose from 94.45% to 95.11%. The light column’s minimum outline overlap fell from 96.33% to 95.40%. The outer rim and the dark striped backdrop still differ visibly. These are calibration scores on the sampled colors, spacings and sizes. Other artwork and free placement need separate tests. [Full scores](../evidence/interaction/contours/results.json) · [Scoring code](../scripts/verify-contours.py) · [Row captures](../evidence/interaction/contours/mixed) · [Column captures](../evidence/interaction/contours/vertical)
+
+Offscreen WGSL sampled 1,152 cross-sections per appearance on the first two trios at 0, 8 and 16 pt. Both M2 Max Metal and Mesa llvmpipe Vulkan measured 0.135 pt mean width error in light and 0.148 pt in dark. Separate GPUI windows passed the 16 layout, scale, appearance and compositor combinations on Linux software Vulkan. The center reset and minus actions each restored the original toolbar pixels. Hardware Vulkan and Windows glass are still open. [Offscreen results](../evidence/interaction/contours/offscreen.txt) · [Linux rows](../evidence/interaction/contours/mixed/linux) · [Linux columns](../evidence/interaction/contours/vertical/linux)
 
 ### Reduce Motion
 

@@ -188,6 +188,12 @@ cargo run --locked -p gpui-liquidglass --example toolbar -- --mixed
 
 On Linux, replace `-p gpui-liquidglass` with `--manifest-path ports/linux/Cargo.toml` after running `./scripts/prepare-linux`. Pass either layout flag to `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` for the Linux replay. [Working layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [SwiftUI comparisons](research.md#vertical-and-mixed-size-toolbars)
 
+### Check the curve of a join
+
+The renderer applies the curve change automatically. Rerun the preparation script for your backend before rebuilding. The surface API and button layout stay the same.
+
+With NumPy and Pillow 10.1 or newer installed, run `python3 scripts/verify-contours.py evidence/interaction/contours` to regenerate the comparison sheets and scores. To test your own build, run `./scripts/compare-groups --mixed` and `./scripts/compare-groups --vertical` in sequence. Put the two printed output directories in one folder as `mixed` and `vertical`. Pass that parent to the verifier. It compares both GPUI versions against one SwiftUI reference per layout and appearance. [Join curvature and shading](research.md#join-curvature-and-shading)
+
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.

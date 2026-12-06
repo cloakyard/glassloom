@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -93,6 +93,11 @@ async function checkCaptures(page) {
       assert.equal(report.axis, axis);
       assert(Math.max(...report[appearance].max_error_pt_by_row) <= 2);
     }
+    const contour = page.locator(`#toolbar-contours .capture-${appearance}`);
+    const report = await (await page.request.get(new URL(await contour.locator("figcaption a").getAttribute("href"), origin).href)).json();
+    const { before, after } = report.mixed[appearance];
+    assert(after.profile_mae_pt < before.profile_mae_pt);
+    assert((await contour.innerText()).includes(after.profile_mae_pt.toFixed(2)));
     const motion = page.locator(`#toolbar-groups .capture-${appearance} video`);
     assert(await motion.isVisible());
     assert(await motion.evaluate(el => el.controls && !el.autoplay && el.paused));

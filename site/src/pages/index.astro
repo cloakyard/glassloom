@@ -24,14 +24,17 @@ import motionDark from "../../../evidence/interaction/group-motion/retarget/dark
 import posterLight from "../../../evidence/interaction/group-motion/retarget/light.png?url";
 import posterDark from "../../../evidence/interaction/group-motion/retarget/dark.png?url";
 import motionResults from "../../../evidence/interaction/group-motion/retarget/results.json";
-import columnLight from "../../../evidence/interaction/layouts/vertical/light.png?url";
-import columnDark from "../../../evidence/interaction/layouts/vertical/dark.png?url";
-import rowLight from "../../../evidence/interaction/layouts/mixed/light.png?url";
-import rowDark from "../../../evidence/interaction/layouts/mixed/dark.png?url";
-import trioLight from "../../../evidence/interaction/trio/light.png?url";
-import trioDark from "../../../evidence/interaction/trio/dark.png?url";
-import toolbarLight from "../../../evidence/interaction/groups/light.png?url";
-import toolbarDark from "../../../evidence/interaction/groups/dark.png?url";
+import curveLight from "../../../evidence/interaction/contours/light.png?url";
+import curveDark from "../../../evidence/interaction/contours/dark.png?url";
+import contours from "../../../evidence/interaction/contours/results.json";
+import columnLight from "../../../evidence/interaction/contours/vertical/light.png?url";
+import columnDark from "../../../evidence/interaction/contours/vertical/dark.png?url";
+import rowLight from "../../../evidence/interaction/contours/mixed/light.png?url";
+import rowDark from "../../../evidence/interaction/contours/mixed/dark.png?url";
+import trioLight from "../../../evidence/interaction/contours/trio/light.png?url";
+import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
+import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
+import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
 import pickerLight from "../../../evidence/interaction/picker/light.png?url";
 import pickerDark from "../../../evidence/interaction/picker/dark.png?url";
 import buttonLight from "../../../evidence/interaction/button/light.png?url";
@@ -217,8 +220,23 @@ const references = [
             <a href={column} aria-label={`Vertical toolbar in ${label}, full size`}>
               <img src={column} width="570" height="450" loading="lazy" alt={`SwiftUI above GPUI in ${label}. Three stacked circles measuring 36, 60 and 44 points merge as the gaps close from 20 points to zero.`} />
             </a>
-            <figcaption>At an 8 pt gap, SwiftUI’s upper bridge measures 24 pt and GPUI’s measures 25 pt. Both lower bridges measure 26 pt. Look closely at the last column to see where GPUI’s curves are sharper.
+            <figcaption>With 8 pt gaps, both lower bridges measure 26 pt. {appearance === "light" ? "The upper bridge measures 24 pt in SwiftUI and 25 pt in GPUI." : "Both upper bridges measure 24 pt."}
               <span class="study-links"><a href={row}>View the horizontal layout</a><a href="/source/toolbar-column.txt">Column measurements</a><a href="/source/toolbar-row.txt">Row measurements</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="toolbar-contours" class="air-contents measurement-study">
+        <summary>Compare the curve between buttons <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? curveLight : curveDark;
+          const { before, after } = contours.mixed[appearance];
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Join curvature in ${label}, full size`}>
+              <img src={image} width="808" height="516" loading="lazy" alt={`Three unequal buttons at an 8 pt gap and at contact in ${label}. SwiftUI is above the older pointed GPUI joins and the revised rounded joins.`} />
+            </a>
+            <figcaption>Follow the edge on either side of the center button. Across four rows and six gaps in {label}, the mean width error fell from {before.profile_mae_pt.toFixed(2)} to {after.profile_mae_pt.toFixed(2)} pt. SwiftUI still draws a darker outer rim.
+              <a href="/source/toolbar-contours.txt">View the curve and color measurements</a>
             </figcaption>
           </figure>;
         })}
