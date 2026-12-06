@@ -1,13 +1,15 @@
 ---
 import study from "../../../evidence/interaction/button/scroll/spacing/results.json";
+import paired from "../../../evidence/interaction/button/scroll/spacing/display/results.json";
+const recordings = [["dual", "Both streams", paired], ["single", "Window only", study]] as const;
 const rates = [60, 120] as const;
 const modes = [["short", "Close together"], ["even", "Separate ticks"]] as const;
 const apps = [["swiftui", "SwiftUI"], ["gpui", "GPUI default"], ["adaptive", "Stop on confirmation"], ["timeout", "Timeout control"]] as const;
-const stages = [["view", "View updates"], ["window", "Recorded positions"]] as const;
+const stages = [["view", "View updates"], ["window", "Window stream"], ["display", "Filtered display"]] as const;
 ---
 <section id="input-pairs" class="measurement-study" tabindex="-1">
   <h2>Which steps reach the window?</h2>
-  <p>Two wheel events move the stripes one point each. The bars show how often the app evaluated the first position and how often that position appeared in the window recording. The second event can arrive before the next frame.</p>
+  <p>Two wheel events move the stripes one point each. SwiftUI can evaluate both positions before the next frame shows just the second. Compare view updates with the first positions captured by each stream.</p>
   <div class="pacing-controls">
     <fieldset class="picker">
       <legend>Requested rate</legend>
@@ -19,39 +21,58 @@ const stages = [["view", "View updates"], ["window", "Recorded positions"]] as c
       <div class="air-segments">{modes.map(([mode, name]) =>
         <label class="air-segment"><input type="radio" name="pair-mode" value={mode} checked={mode === "short"} /><span>{name}</span></label>)}</div>
     </fieldset>
+    <fieldset class="picker">
+      <legend>Recording</legend>
+      <div class="air-segments">{recordings.map(([key, label]) =>
+        <label class="air-segment"><input type="radio" name="pair-stream" value={key} checked={key === "dual"} /><span>{label}</span></label>)}</div>
+    </fieldset>
   </div>
-  {rates.map(rate => modes.map(([mode]) =>
-    <div data-pair-rate={rate} data-pair-mode={mode}>
+  {recordings.map(([stream, , report]) => rates.map(rate => modes.map(([mode]) =>
+    <div data-pair-stream={stream} data-pair-rate={rate} data-pair-mode={mode}>
       {(["light", "dark"] as const).map(theme =>
         <figure class={"capture-" + theme}>
           {apps.map(([app, label]) => {
-            const sample = study.runs[`${theme}/${app}/${rate}`].spacing[mode].outward;
+            const trial = report.runs[`${theme}/${app}/${rate}`].spacing[mode];
+            const sample = trial.outward;
+            const matched = "matched" in trial ? trial.matched : null;
             return <div class="pair-run">
               <div><strong>{label}</strong><span>Median gap {sample.median_ms.toFixed(2)} ms</span></div>
-              {stages.map(([stage, name]) =>
-                <div class="pair-count">
+              {stages.map(([stage, name]) => {
+                const counts = stage === "display" ? ("display" in sample ? sample.display : null) : sample[stage];
+                return counts && <div class="pair-count">
                   <span>{name}</span>
-                  <span class="pair-track" aria-hidden="true"><span style={{width: sample[stage].first / sample.pairs * 100 + "%"}}></span></span>
-                  <span>{sample[stage].first} of {sample.pairs}</span>
-                </div>)}
-              <small>The recording caught {sample.window.second} of {sample.pairs} second positions.</small>
+                  <span class="pair-track" aria-hidden="true"><span style={{width: counts.first / sample.pairs * 100 + "%"}}></span></span>
+                  <span>{counts.first} of {sample.pairs}</span>
+                </div>;
+              })}
+              {"display" in sample
+                ? <small>{sample.agreement.first.both} of {sample.pairs} first positions appeared in both streams. The display stream caught {sample.display.second} of {sample.pairs} second positions.</small>
+                : <small>The window stream caught {sample.window.second} of {sample.pairs} second positions.</small>}
+              {matched && <small class="gap-match">{matched.pairs
+                ? `With similar input timing, the display stream caught ${matched.gpui.first_display} of ${matched.pairs} first positions for this schedule and ${matched.swiftui.first_display} of ${matched.pairs} for SwiftUI.`
+                : "No SwiftUI pairs at these positions matched the input timing."}</small>}
             </div>;
           })}
           <figcaption>{mode === "short" ? "The driver requested a 1 ms pause after the first event. Actual gaps varied by app." : "Each event started on its own display tick. The display can vary the interval."}
-            {" "}These 72 pairs per app come from the first 288 steps, where each stripe position occurs only once. A window recording can miss a displayed frame.
-            <span class="study-links"><a href="/source/button-spacing.txt">All pairs</a><a href="/source/button-replay.txt">Replay code</a><a href="/source/button-adaptive-verifier.txt">Scoring code</a></span>
+            {" "}These 72 pairs per app come from the first 288 steps, where each stripe position occurs only once. {stream === "dual"
+              ? "This run reversed the spacing pattern and recorded the same button in two streams. Timing comparisons use the same position and gaps within 0.25 ms. Neither stream measures the physical panel."
+              : "The original run recorded the window alone. A window recording can miss a displayed frame."}
+            <span class="study-links"><a href="/source/button-spacing.txt">Original trials</a><a href="/source/button-spacing-display.txt">Paired recordings</a><a href="/source/button-replay.txt">Replay code</a><a href="/source/button-adaptive-verifier.txt">Scoring code</a></span>
           </figcaption>
         </figure>)}
     </div>
-  ))}
+  )))}
 </section>
 <style>
+  #input-pairs:has([name=pair-stream][value=dual]:checked) [data-pair-stream=single],
+  #input-pairs:has([name=pair-stream][value=single]:checked) [data-pair-stream=dual],
   #input-pairs:has([name=pair-rate][value="60"]:checked) [data-pair-rate="120"],
   #input-pairs:has([name=pair-rate][value="120"]:checked) [data-pair-rate="60"],
   #input-pairs:has([name=pair-mode][value=short]:checked) [data-pair-mode=even],
   #input-pairs:has([name=pair-mode][value=even]:checked) [data-pair-mode=short] { display: none; }
   .pair-run { margin-block-end: var(--air-space-24); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
   .pair-run > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--air-space-12); }
+  .gap-match { display: block; margin-block-start: var(--air-space-4); }
   .pair-run strong { font-weight: 500; }
   .pair-run small, .pair-run > div:first-child span { color: var(--air-ink-secondary); font-size: inherit; }
   .pair-count { display: grid; grid-template-columns: min(10em, 40%) 1fr auto; align-items: center; gap: var(--air-space-12); margin-block: var(--air-space-8); overflow-wrap: anywhere; }

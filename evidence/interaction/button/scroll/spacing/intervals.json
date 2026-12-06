@@ -1,0 +1,365 @@
+{
+  "original": {
+    "close_pairs": {
+      "adaptive": {
+        "window": {
+          "2_to_under_4_ms": {
+            "first": 2,
+            "pairs": 2,
+            "second": 2
+          },
+          "at_least_4_ms": {
+            "first": 23,
+            "pairs": 25,
+            "second": 25
+          },
+          "under_2_ms": {
+            "first": 2,
+            "pairs": 261,
+            "second": 261
+          }
+        }
+      },
+      "gpui": {
+        "window": {
+          "2_to_under_4_ms": {
+            "first": 1,
+            "pairs": 2,
+            "second": 2
+          },
+          "at_least_4_ms": {
+            "first": 43,
+            "pairs": 48,
+            "second": 48
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 238,
+            "second": 238
+          }
+        }
+      },
+      "swiftui": {
+        "window": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 92,
+            "second": 92
+          },
+          "at_least_4_ms": {
+            "first": 0,
+            "pairs": 81,
+            "second": 81
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 115,
+            "second": 113
+          }
+        }
+      },
+      "timeout": {
+        "window": {
+          "2_to_under_4_ms": {
+            "first": 4,
+            "pairs": 4,
+            "second": 4
+          },
+          "at_least_4_ms": {
+            "first": 65,
+            "pairs": 67,
+            "second": 67
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 217,
+            "second": 217
+          }
+        }
+      }
+    },
+    "pixel_differences": {}
+  },
+  "reverse": {
+    "close_pairs": {
+      "adaptive": {
+        "display": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 0,
+            "second": 0
+          },
+          "at_least_4_ms": {
+            "first": 60,
+            "pairs": 65,
+            "second": 65
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 223,
+            "second": 223
+          }
+        },
+        "window": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 0,
+            "second": 0
+          },
+          "at_least_4_ms": {
+            "first": 61,
+            "pairs": 65,
+            "second": 65
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 223,
+            "second": 223
+          }
+        }
+      },
+      "gpui": {
+        "display": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 0,
+            "second": 0
+          },
+          "at_least_4_ms": {
+            "first": 0,
+            "pairs": 0,
+            "second": 0
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 288,
+            "second": 288
+          }
+        },
+        "window": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 0,
+            "second": 0
+          },
+          "at_least_4_ms": {
+            "first": 0,
+            "pairs": 0,
+            "second": 0
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 288,
+            "second": 288
+          }
+        }
+      },
+      "swiftui": {
+        "display": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 166,
+            "second": 162
+          },
+          "at_least_4_ms": {
+            "first": 0,
+            "pairs": 36,
+            "second": 36
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 86,
+            "second": 84
+          }
+        },
+        "window": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 166,
+            "second": 166
+          },
+          "at_least_4_ms": {
+            "first": 0,
+            "pairs": 36,
+            "second": 36
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 86,
+            "second": 86
+          }
+        }
+      },
+      "timeout": {
+        "display": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 0,
+            "second": 0
+          },
+          "at_least_4_ms": {
+            "first": 1,
+            "pairs": 1,
+            "second": 1
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 287,
+            "second": 287
+          }
+        },
+        "window": {
+          "2_to_under_4_ms": {
+            "first": 0,
+            "pairs": 0,
+            "second": 0
+          },
+          "at_least_4_ms": {
+            "first": 1,
+            "pairs": 1,
+            "second": 1
+          },
+          "under_2_ms": {
+            "first": 0,
+            "pairs": 287,
+            "second": 287
+          }
+        }
+      }
+    },
+    "pixel_differences": {
+      "dark/adaptive/120": {
+        "display": [
+          {
+            "mae": 0.000223,
+            "max_channel": 1,
+            "offset": 150
+          }
+        ],
+        "window": [
+          {
+            "mae": 0.000223,
+            "max_channel": 1,
+            "offset": 150
+          },
+          {
+            "mae": 0.003013,
+            "max_channel": 1,
+            "offset": 221
+          },
+          {
+            "mae": 0.068917,
+            "max_channel": 1,
+            "offset": 286
+          }
+        ]
+      },
+      "light/adaptive/120": {
+        "display": [
+          {
+            "mae": 0.002567,
+            "max_channel": 1,
+            "offset": 78
+          },
+          {
+            "mae": 0.003571,
+            "max_channel": 1,
+            "offset": 102
+          },
+          {
+            "mae": 0.051339,
+            "max_channel": 1,
+            "offset": 126
+          },
+          {
+            "mae": 0.003125,
+            "max_channel": 1,
+            "offset": 131
+          },
+          {
+            "mae": 0.004464,
+            "max_channel": 1,
+            "offset": 150
+          },
+          {
+            "mae": 0.001116,
+            "max_channel": 1,
+            "offset": 171
+          },
+          {
+            "mae": 0.008259,
+            "max_channel": 1,
+            "offset": 194
+          },
+          {
+            "mae": 0.001395,
+            "max_channel": 1,
+            "offset": 212
+          },
+          {
+            "mae": 0.003125,
+            "max_channel": 1,
+            "offset": 215
+          },
+          {
+            "mae": 0.022768,
+            "max_channel": 1,
+            "offset": 271
+          }
+        ],
+        "window": [
+          {
+            "mae": 0.002567,
+            "max_channel": 1,
+            "offset": 78
+          },
+          {
+            "mae": 0.003571,
+            "max_channel": 1,
+            "offset": 102
+          },
+          {
+            "mae": 0.051339,
+            "max_channel": 1,
+            "offset": 126
+          },
+          {
+            "mae": 0.003125,
+            "max_channel": 1,
+            "offset": 131
+          },
+          {
+            "mae": 0.004464,
+            "max_channel": 1,
+            "offset": 150
+          },
+          {
+            "mae": 0.001116,
+            "max_channel": 1,
+            "offset": 171
+          },
+          {
+            "mae": 0.008259,
+            "max_channel": 1,
+            "offset": 194
+          },
+          {
+            "mae": 0.001395,
+            "max_channel": 1,
+            "offset": 212
+          },
+          {
+            "mae": 0.003125,
+            "max_channel": 1,
+            "offset": 215
+          },
+          {
+            "mae": 0.022768,
+            "max_channel": 1,
+            "offset": 271
+          }
+        ]
+      }
+    }
+  }
+}

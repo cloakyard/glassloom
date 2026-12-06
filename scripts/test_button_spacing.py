@@ -62,6 +62,16 @@ class SpacingTest(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(AssertionError):
                 grade(data, row, False, range(1, 289))
 
+    def test_actual_gap_bins_are_half_open_and_exclude_separate_ticks(self):
+        classify = runpy.run_path(str(Path(__file__).with_name("compare-button-spacing.py")))["classify"]
+        events = self.fixture(True)[0]["events"]
+        events[1]["ms"] = 2
+        events[3]["ms"] = 24
+        result = classify(events, {1, 4, 13})
+        self.assertEqual(result["2_to_under_4_ms"], dict(pairs=1, first=1, second=0))
+        self.assertEqual(result["at_least_4_ms"], dict(pairs=1, first=0, second=1))
+        self.assertEqual(result["under_2_ms"], dict(pairs=70, first=0, second=0))
+
     def test_identical_totals_do_not_imply_the_same_positions(self):
         overlap = verify["overlap"]([1, 3, 5, 7], {1, 3, 8}, {3, 5, 8})
         self.assertEqual(overlap, dict(both=1, window_only=1, display_only=1, neither=1))

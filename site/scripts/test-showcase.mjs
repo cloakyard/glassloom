@@ -162,34 +162,51 @@ async function checkInputPairs(page) {
   await page.goto(new URL("/showcase/studies/#input-pairs", origin).href);
   const study = page.locator("#input-pairs");
   const figure = study.locator("figure:visible");
-  const report = await (await page.request.get(await figure.getByText("All pairs").evaluate(a => a.href))).json();
-  assert.equal(report.processes, 16);
-  for (const theme of ["dark", "light"]) {
-    await page.locator(`input[name=appearance][value=${theme}]`).check();
-    for (const rate of [60, 120]) {
-      await study.locator(`input[name=pair-rate][value="${rate}"]`).check();
-      for (const mode of ["short", "even"]) {
-        await study.locator(`input[name=pair-mode][value=${mode}]`).check();
-        assert.equal(await figure.count(), 1);
-        const rows = await figure.locator(".pair-run").evaluateAll(nodes => nodes.map(n => ({
-          gap: n.querySelector("div span").textContent,
-          second: n.querySelector("small").textContent,
-          counts: [...n.querySelectorAll(".pair-count")].map(c => ({
-            count: c.lastElementChild.textContent, pct: parseFloat(c.querySelector(".pair-track span").style.width),
-          })),
-        })));
-        assert.equal(rows.length, 4);
-        for (const [i, app] of ["swiftui", "gpui", "adaptive", "timeout"].entries()) {
-          const sample = report.runs[`${theme}/${app}/${rate}`].spacing[mode].outward;
-          assert.equal(sample.pairs, 72);
-          assert.equal(rows[i].gap, `Median gap ${sample.median_ms.toFixed(2)} ms`);
-          assert(rows[i].second.includes(`caught ${sample.window.second} of 72 `));
-          for (const [j, stage] of ["view", "window"].entries()) {
-            assert.equal(rows[i].counts[j].count, `${sample[stage].first} of 72`);
-            assert(Math.abs(rows[i].counts[j].pct * 0.72 - sample[stage].first) < 0.001);
+  for (const [key, label] of [["dual", "Paired recordings"], ["single", "Original trials"]]) {
+    const dual = key === "dual";
+    await study.locator(`input[name=pair-stream][value=${key}]`).check();
+    const report = await (await page.request.get(await figure.getByText(label).evaluate(a => a.href))).json();
+    assert.equal(report.processes, 16);
+    assert.equal(report.reversed, dual);
+    for (const theme of ["dark", "light"]) {
+      await page.locator(`input[name=appearance][value=${theme}]`).check();
+      for (const rate of [60, 120]) {
+        await study.locator(`input[name=pair-rate][value="${rate}"]`).check();
+        for (const mode of ["short", "even"]) {
+          await study.locator(`input[name=pair-mode][value=${mode}]`).check();
+          assert.equal(await figure.count(), 1);
+          const rows = await figure.locator(".pair-run").evaluateAll(nodes => nodes.map(n => ({
+            gap: n.querySelector("div span").textContent,
+            second: n.querySelector("small").textContent,
+            match: n.querySelector(".gap-match")?.textContent,
+            counts: [...n.querySelectorAll(".pair-count")].map(c => ({
+              count: c.lastElementChild.textContent, pct: parseFloat(c.querySelector(".pair-track span").style.width),
+            })),
+          })));
+          assert.equal(rows.length, 4);
+          for (const [i, app] of ["swiftui", "gpui", "adaptive", "timeout"].entries()) {
+            const { outward: sample, matched } = report.runs[`${theme}/${app}/${rate}`].spacing[mode];
+            assert.equal(sample.pairs, 72);
+            assert.equal(rows[i].gap, `Median gap ${sample.median_ms.toFixed(2)} ms`);
+            const stages = dual ? ["view", "window", "display"] : ["view", "window"];
+            assert.equal(rows[i].counts.length, stages.length);
+            assert(rows[i].second.includes(`caught ${(sample.display ?? sample.window).second} of 72 `));
+            if (dual) assert(rows[i].second.includes(`${sample.agreement.first.both} of 72 first positions appeared in both`));
+            assert.equal(Boolean(rows[i].match), dual && app !== "swiftui");
+            if (matched) {
+              assert.equal(matched.pairs, matched.first_steps.length);
+              if (matched.pairs) {
+                assert(rows[i].match.includes(`${matched.gpui.first_display} of ${matched.pairs} first positions`));
+                assert(rows[i].match.includes(`${matched.swiftui.first_display} of ${matched.pairs} for SwiftUI`));
+              } else assert(rows[i].match.includes("No SwiftUI pairs"));
+            }
+            for (const [j, stage] of stages.entries()) {
+              assert.equal(rows[i].counts[j].count, `${sample[stage].first} of 72`);
+              assert(Math.abs(rows[i].counts[j].pct * 0.72 - sample[stage].first) < 0.001);
+            }
           }
+          assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
         }
-        assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       }
     }
   }
@@ -1042,10 +1059,14 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('input[name=display-frame][value=Before]').check();
     assert.equal(await fallback.locator("#display-step figure:visible").count(), 1);
     assert(await fallback.locator('#display-step [data-rate="60"][data-app=updates-direct] .capture-dark').isVisible());
+    await fallback.locator('input[name=pair-stream][value=single]').check();
+    assert.equal(await fallback.locator("#input-pairs .pair-count:visible").count(), 8);
+    await fallback.locator('input[name=pair-stream][value=dual]').check();
+    assert.equal(await fallback.locator("#input-pairs .pair-count:visible").count(), 12);
     await fallback.locator('input[name=pair-rate][value="120"]').check();
     await fallback.locator('input[name=pair-mode][value=even]').check();
     assert.equal(await fallback.locator("#input-pairs figure:visible").count(), 1);
-    assert(await fallback.locator('#input-pairs [data-pair-rate="120"][data-pair-mode=even] .capture-dark').isVisible());
+    assert(await fallback.locator('#input-pairs [data-pair-stream=dual][data-pair-rate="120"][data-pair-mode=even] .capture-dark').isVisible());
     await fallback.locator('input[name=adaptive-order][value=original]').check();
     await fallback.locator('input[name=adaptive-rate][value="120"]').check();
     await fallback.locator('input[name=adaptive-phase][value=return]').check();

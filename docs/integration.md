@@ -845,6 +845,18 @@ python3 scripts/test_button_spacing.py
 
 Each process interleaves 108 pairs driven by separate display ticks with 108 pairs that request a 1 ms pause after the first event. Add `--reverse` to the live command to swap the spacing at every position and reverse the rate and GPUI launch orders. Inspect `spacing.even` and `spacing.short` separately. The measured dispatch gaps include handler and scheduling time. The `gap_bins` boundaries are inclusive at the lower end. Use `outward` for a consistent window comparison across trials, including those with a missing turn. An absent full-sweep window count means the sequence could not be assigned reliably. Keep the nonzero live results and regrade the saved run with `--spacing`.
 
+To compare the [same wheel events on two capture streams](research.md#paired-wheel-input-on-the-display), use the existing screen recording permission. The display filter includes only the fixture window and saves the 224 × 80 pixel crop around the button. Run the commands in this order.
+
+```sh
+./scripts/compare-button --isolated --spacing --display --reverse
+python3 scripts/verify-button-adaptive.py evidence/interaction/button/scroll/spacing/display --spacing --display --check-recorded
+python3 scripts/compare-button-spacing.py evidence/interaction/button/scroll/spacing --check-recorded
+```
+
+The live command starts with 120 Hz requested, reverses the GPUI launch order and swaps which positions get short gaps. SwiftUI runs first at each rate. Both recordings stay active through motion, reversal and the isolated step. For an original-order run with both streams, omit `--reverse`. The offline command reads the order from `reversed.txt`.
+
+Use `spacing.short.outward.agreement.first` to distinguish first positions seen by both streams from positions seen by only one. Check `second` separately. Each GPUI schedule has its own `matched.first_steps` list for pairs at identical positions in SwiftUI, with the same appearance, requested rate and spacing mode and an actual gap within 0.25 ms. A zero pair count leaves that comparison open. Neither capture path measures physical panel latency.
+
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 
 On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip. Regrade the archived runs with the following commands.

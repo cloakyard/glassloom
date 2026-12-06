@@ -698,7 +698,30 @@ Two recordings missed the 384 pt turn. The [scorer](../scripts/verify-button-ada
 
 **All 16 windows reached 336 pt after reversal and 335 pt after the isolated step.** Independent stills agreed on the final position. The first isolated GPUI Metal timestamp took 54.0–74.3 ms by default and 66.0–74.4 ms with adaptive redraws. The live checks flagged 14 trials. All GPUI runs skipped intermediate positions in encoding and presentation, and the default continued submitting past one second. Both light SwiftUI streams differed from their stills. Light SwiftUI and adaptive window streams missed the turn at 120 Hz requested.
 
-Keep the default scheduler. Next, swap which positions receive close pairs, match the measured intervals and check the same movement with a filtered display recording. Verify whether the extra intermediate positions under GPUI survive compositing before changing redraw behavior.
+The [filtered display replay](#paired-wheel-input-on-the-display) repeats the path with the spacing assignments reversed.
+
+### Paired wheel input on the display
+
+**Default GPUI and SwiftUI behaved alike for the fastest pairs in the recordings.** Neither stream showed a first position for either app in the 84 close pairs whose actual gaps matched within 0.25 ms. The display stream recorded 82 second positions in SwiftUI and all 84 in GPUI. Both window streams recorded all 84. ScreenCaptureKit samples these streams independently of the physical panel.
+
+The [16 fresh launches](../evidence/interaction/button/scroll/spacing/display/results.json) used the same 2× Mac. The [driver](../reference/interaction/ButtonReplay.swift) swapped which positions received close pairs, requested 120 Hz first and reversed the GPUI schedule order. SwiftUI still ran first. A second filter isolated the same 224 × 80 pixel button crop within the display. Each process recorded both streams throughout the sweep, reversal and restart. The [verifier](../scripts/verify-button-adaptive.py) checks actual dispatch times and compares each GPUI schedule with SwiftUI at the same step, appearance, requested rate and spacing mode. We chose a 0.25 ms tolerance to limit differences in actual input timing. The matched subset does not represent every interval.
+
+Each row covers 288 outward pairs in each mode. The first three counts are first positions in the requested close pairs. The last column counts identical first positions across both streams for separate display ticks.
+
+| Schedule | Close, window | Close, display | Close, both | Separate ticks, both |
+| --- | ---: | ---: | ---: | ---: |
+| SwiftUI | 0 | 0 | 0 | 227 |
+| GPUI default | 0 | 0 | 0 | 274 |
+| Stop on confirmation | 61 | 60 | 60 | 267 |
+| Forced timeout | 1 | 1 | 1 | 269 |
+
+**Why did the original GPUI recording show 44 first positions?** The [interval breakdown](../evidence/interaction/button/scroll/spacing/intervals.json) finds 43 of those in the 48 pairs with gaps of at least 4 ms. One occurred between 2 and 4 ms. None occurred in the 238 pairs below 2 ms. In the reverse run all 288 default gaps fell below 2 ms. The 60 adaptive first positions on the display all came from the light 60 Hz trial, where the median gap was 8.387 ms. No close pairs in that trial matched SwiftUI within 0.25 ms. Both order and recording setup changed, so the difference between runs cannot be attributed to either alone.
+
+**The streams sometimes sampled different positions.** For the 182 separate-tick pairs matched between SwiftUI and default GPUI, the filtered display captured 166 first positions in SwiftUI and 180 in GPUI. Across all separate-tick SwiftUI pairs the window alone caught 33 first positions, the display alone caught 19 and both missed nine. Comparing only the total frame counts would hide that disagreement.
+
+Both streams reached 336 pt before idle and 335 pt after the isolated step in all 16 trials. Every independent still agreed on the final position. The live verifier flagged 14 trials. All GPUI schedules skipped intermediate movement and default GPUI continued submitting past one second. Both light SwiftUI recordings differed from their stills by about 4.89/255 on the face. The [pixel comparison](../scripts/compare-button-spacing.py) found differences at equal stripe positions in the adaptive 120 Hz runs, with a maximum channel difference of 1/255 in both appearances.
+
+Keep the default scheduler. Next, hold both streams and the position order fixed while varying the requested pause. Measure the delivered gaps between 2 and 8 ms, where the default sample is sparse. Check the second step and the final resting position independently.
 
 ### Button corners and drag tracking
 
