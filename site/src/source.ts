@@ -51,6 +51,8 @@ export const sources = [
   { path: "evidence/interaction/contours/groups/results.json", file: "toolbar-groups", label: "Toolbar gap and silhouette measurements" },
   { path: "crates/gpui-liquidglass/examples/toolbar.rs", file: "toolbar.rs", label: "Toolbar example application" },
   { path: "crates/gpui-liquidglass/examples/toolbar/pair.rs", file: "toolbar-pair.rs", label: "Two- and three-button toolbar layout" },
+  { path: "evidence/interaction/switch/results.json", file: "switch-results", label: "Switch motion, geometry and color measurements" },
+  { path: "crates/gpui-liquidglass/examples/switch.rs", file: "switch.rs", label: "Glass switch example application" },
   { path: "evidence/interaction/picker/results.json", file: "picker-interaction", label: "Segmented picker selection, focus and color measurements" },
   { path: "crates/gpui-liquidglass/examples/picker.rs", file: "picker.rs", label: "Segmented picker example application" },
   { path: "src/strength.rs", file: "strength.rs", label: "Interactive GPUI strength slider" },

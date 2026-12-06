@@ -1,0 +1,25 @@
+[
+  {
+    "focused" : true,
+    "name" : "",
+    "parentRole" : "AXApplication",
+    "role" : "AXWindow",
+    "subrole" : "AXStandardWindow"
+  },
+  {
+    "enabled" : true,
+    "focused" : true,
+    "name" : "Soundings",
+    "parentRole" : "AXWindow",
+    "role" : "AXCheckBox",
+    "subrole" : "AXToggle",
+    "value" : true
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Window sharing",
+    "parentRole" : "AXWindow",
+    "role" : "AXMenuButton"
+  }
+]

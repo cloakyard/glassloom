@@ -74,6 +74,11 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import switchResults from "../../../evidence/interaction/switch/results.json";
+import switchLight from "../../../evidence/interaction/switch/light.mp4?url";
+import switchDark from "../../../evidence/interaction/switch/dark.mp4?url";
+import switchPosterLight from "../../../evidence/interaction/switch/light.png?url";
+import switchPosterDark from "../../../evidence/interaction/switch/dark.png?url";
 import pickerLight from "../../../evidence/interaction/picker/light.png?url";
 import pickerDark from "../../../evidence/interaction/picker/dark.png?url";
 import buttonLight from "../../../evidence/interaction/button/light.png?url";
@@ -215,6 +220,23 @@ const references = [
               <img src={image} width="970" height="152" loading="lazy" alt={`SwiftUI above GPUI in ${label}. The pressed shade crosses Mid and Far, returns to Mid, and the blue selection follows on release.`} />
             </a>
             <figcaption>The blue selection stays on Near during the drag. Releasing on Mid selects it once in both apps. <a href="/source/picker-interaction.txt">View selection, focus and color measurements</a></figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="glass-switch" class="air-contents measurement-study">
+        <summary>Compare the switch in motion <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const passes = Object.values(switchResults[appearance].motion);
+          const error = passes.reduce((sum, pass) => sum + pass.center_mae_pt, 0) / passes.length;
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="none" width="664" height="312" poster={light ? switchPosterLight : switchPosterDark}
+              aria-label={`SwiftUI and GPUI switches in ${label} at half speed, lifting, stretching, reversing and settling`}>
+              <source src={light ? switchLight : switchDark} type="video/mp4" />
+            </video>
+            <figcaption>Watch at half speed as the white thumb lifts into glass. It stretches as it crosses the track, then springs back. Across four passes in {label}, the thumb centers differed by {error.toFixed(2)} pt on average.
+              <span class="study-links"><a href="/source/switch-results.txt">Compare motion and color</a><a href="/source/switch.rs.txt">Read the Rust example</a></span>
+            </figcaption>
           </figure>;
         })}
       </details>

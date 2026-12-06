@@ -257,6 +257,31 @@ The selected face measured 53 pt across the pointer drag in both window appearan
 
 On Linux ARM64, the same Rust example exposed the Range group and all three radio choices in X11/Openbox and Wayland/Sway. An external AT-SPI client selected Far and read back Far as the only checked choice. These runs exercised accessibility on Mesa software Vulkan. The optical comparison above used macOS Metal. [Linux action receipts](../evidence/interaction/picker/linux-atspi.json)
 
+### Desktop glass switch
+
+The [SwiftUI fixture](../reference/interaction/SwitchReference.swift) uses a standard `Toggle` with `.toggleStyle(.switch)`. The [GPUI fixture](../src/control_study.rs) uses the public [GlassSwitch](../crates/gpui-liquidglass/src/switch.rs). Both received the [same pointer and keyboard events](../reference/interaction/SwitchReplay.swift) in key windows on an M2 Max running macOS 27.2.1 (26B131) at 2×. The blue accent, standard contrast, motion and transparency were active. ScreenCaptureKit recorded complete window frames with the cursor hidden. Each 160 × 104 px crop is centered on the control to account for the 1 pt difference in window height.
+
+**When a change commits.** All 36 checkpoints agreed on the Boolean value and cumulative change count in Aqua and Dark Aqua. Each run produced seven changes. Starting off, dragging to 1 pt left of center kept the preview off. At the midpoint the preview moved right, while the binding stayed off. Dragging back and releasing preserved the old value. Dragging straight up from the left also preserved it. Releasing 45 pt to the right of center committed the on state even though the pointer had left the track. A click toggled either way. Space worked after explicitly focusing the mounted NSSwitch and the GPUI control. A separate accessibility client found one named AXCheckBox with the AXToggle subrole and pressed it. The disabled control ignored pointer, Space and accessibility attempts.
+
+**How the thumb moves.** The resting white centerline was 32 pt wide in both apps. On press the white face gave way to a lens. The distance between the two darkest side strokes measured 50.5 pt in SwiftUI and 51.5 pt in GPUI. These strokes reached 52.5 pt apart during travel in SwiftUI and 52.5–53 pt in GPUI. Rim span and white width measure different features. The Rust control keeps its 54 × 24 pt hit area fixed. Its lens samples farther from the center to shrink the apparent track height from 24 to about 18 pt. It adds up to 1.5 pt of width and takes up to 1 pt off the height during travel.
+
+| Measurement | Aqua | Dark Aqua |
+| --- | ---: | ---: |
+| Mean absolute thumb center difference | 0.45 pt | 0.81 pt |
+| Mean absolute rim span difference | 0.54 pt | 0.53 pt |
+| Mean RGB error at five resting stops, out of 255 | 1.68 | 1.81 |
+| Mean RGB error at 17 held stops, out of 255 | 6.89 | 7.82 |
+| SwiftUI settling time after crossing or reversing | 467–482 ms | 472–474 ms |
+| GPUI settling time after crossing or reversing | 488–499 ms | 492–507 ms |
+
+The [verifier](../scripts/verify-switch.py) samples the last presented frame every 10 ms through 350 ms after each of four drag commands. It measures the darkest stroke on each side across four central pixel rows. The RGB scores cover the entire 70 × 36 pt area around the control, including the background. For two longer holds per appearance we followed travel through 700 ms. Both implementations overshot by 1.25 pt. Settling is the first presentation after which the center stayed within 0.5 pt of the target for the rest of the hold. GPUI settled 17.5–34.8 ms later. After four releases per appearance, the time to recover at least 31 pt of white differed by at most 4.7 ms. The half-speed clips align input commands and show excerpts, with all timestamps retained in the frame archives.
+
+GPUI’s spring is an empirical fit. The GPUI rim remains more uniform and the blue transition differs, especially while held. The comparison covers two solid backgrounds on one display. Rapid reversals before the spring settles, system Reduce Motion, touch, VoiceOver announcements and Windows still need dedicated switch measurements.
+
+On Linux, an external AT-SPI client found the AccessKit switch as a toggle button and checked the pressed state before and after two actions. The initial and restored switch pixels matched. X11 and Wayland crops agreed in light and dark at 1× and 2× on Mesa llvmpipe. The [offscreen checks](../evidence/interaction/switch/offscreen.txt) exercise lens contraction on Metal and software Vulkan. The Linux window captures cover resting geometry and accessibility actions. They leave the pointer trajectory unverified.
+
+[Measurements](../evidence/interaction/switch/results.json) · [Aqua replay](../evidence/interaction/switch/light.mp4) · [Dark Aqua replay](../evidence/interaction/switch/dark.mp4) · [Linux light](../evidence/interaction/switch/linux/light/results.json) · [Linux dark](../evidence/interaction/switch/linux/dark/results.json)
+
 ### Toolbar controls merging and separating
 
 SwiftUI’s `GlassEffectContainer(spacing:)` lets nearby shapes share a material. We measured two plain buttons with circular Regular glass in a custom horizontal toolbar. Their layout gap ran from 48 pt down to contact and back. The first three rows used 44 pt tools on teal with container spacing of 0, 16 and 32 pt. A fourth row used 60 pt tools on plum to check the same geometry at another size. Both apps ran on the M2 Max at 2× in key windows on macOS 27.2.1 (26B131), with standard contrast, motion and transparency. [SwiftUI fixture](../reference/groups/GroupReference.swift) · [Apple’s GlassEffectContainer](https://developer.apple.com/documentation/swiftui/glasseffectcontainer) · [Apple’s custom glass examples](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views)
@@ -523,6 +548,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | --- | --- | --- |
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
+| Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | Rapid retargeting, system motion preference, touch and Linux pointer travel |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
 | Placement and hierarchy | Paint-order and clipping fixtures keep foreground content sharp | Concentric geometry, scroll-edge legibility and transitions between toolbar, sidebar, sheet and content |

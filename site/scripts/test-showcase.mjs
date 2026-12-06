@@ -51,6 +51,9 @@ async function checkCaptures(page) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
+  const switchStudy = page.locator("#glass-switch");
+  await switchStudy.locator("summary").focus();
+  await page.keyboard.press("Enter");
   const interaction = page.locator("#press-and-drag");
   await interaction.locator("summary").focus();
   await page.keyboard.press("Enter");
@@ -83,6 +86,22 @@ async function checkCaptures(page) {
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
     assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+    const toggle = switchStudy.locator(`.capture-${appearance}`);
+    assert.equal(await switchStudy.locator("video:visible").count(), 1);
+    const clip = toggle.locator("video");
+    assert(await clip.isVisible());
+    assert(await clip.evaluate(el => el.controls && !el.autoplay && el.paused));
+    for (const asset of [await clip.getAttribute("poster"), await clip.locator("source").getAttribute("src")]) {
+      assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+    }
+    const [scores, example] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
+    const sample = (await (await page.request.get(scores)).json())[appearance];
+    assert.equal(sample.changes, 7);
+    const passes = Object.values(sample.motion);
+    assert.equal(passes.length, 4);
+    const switchMean = passes.reduce((sum, pass) => sum + pass.center_mae_pt, 0) / passes.length;
+    assert((await toggle.innerText()).includes(switchMean.toFixed(2)));
+    assert((await (await page.request.get(example)).text()).includes("GlassSwitch::new"));
     const layout = page.locator(`#toolbar-layouts .capture-${appearance}`);
     const links = await layout.locator("figcaption a").evaluateAll(items => items.map(a => a.href));
     assert.equal(links.length, 3);

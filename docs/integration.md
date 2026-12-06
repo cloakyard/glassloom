@@ -350,6 +350,37 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example picker
 
 Run `./scripts/compare-picker` in the same graphical macOS environment as the button replay. Use the blue system accent for the image checks. The fixture makes SwiftUI’s mounted segmented control the first responder for the keyboard sequence. On a Linux desktop with AT-SPI active, run `python3 ports/linux/verify-picker.py PID` against a freshly launched picker example to verify the radio roles, selected state and click action.
 
+## Add a glass switch
+
+Use `GlassSwitch` for one Boolean setting. Keep the value in your view, supply a stable element ID and give the switch a name that makes sense to a screen reader. Place the visible label alongside it. In the view’s render method, return the control or add it as a child.
+
+```rust
+use gpui_liquidglass::GlassSwitch;
+
+let view = cx.weak_entity();
+GlassSwitch::new("soundings", "Soundings", self.selected, move |on, _, cx| {
+    let _ = view.update(cx, |view, cx| {
+        view.selected = on;
+        cx.notify();
+    });
+})
+```
+
+Click or press Space while focused to toggle. During a drag, crossing the midpoint changes the preview. The callback runs on release if the value changed. Dragging back to the original side cancels the change. Releasing past the far end can still commit. Allow room around the 54 × 24 pt track for the lifted thumb, which extends outside the hit area.
+
+The thumb uses Clear by default. Pass your app’s fraction to `.strength(fraction)` for the continuous Clear–Regular–Frosted scale. Use `.opaque(true)` for reduced transparency, `.accent(color)` for a custom tint and `.disabled(true)` to block interaction. Supply a stable `.track_focus(&handle)` if your view needs to focus the switch. The Mac and Linux builds read the platform motion preference. With `.reduce_motion(true)` you can also skip travel and stretch locally.
+
+```sh
+# macOS
+cargo run --locked -p gpui-liquidglass --example switch
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example switch
+```
+
+[Complete example](../crates/gpui-liquidglass/examples/switch.rs) · [Native comparison](research.md#desktop-glass-switch)
+
+Run `./scripts/compare-switch` with the button replay’s macOS permissions on a 2× display with blue accent, standard contrast, transparency and motion. Leave both windows focused during their turns. The script prints the capture directory. With NumPy and Pillow installed, use `python3 scripts/verify-switch.py evidence/interaction/switch` to check the saved run offline. Add `--video` with FFmpeg and Pillow 10.1 or newer to regenerate both half-speed clips. For fresh Linux accessibility and pixel checks, run `./scripts/compare-linux --switch` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --switch` with Docker.
+
 ## Add slider drag feedback
 
 Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `press(event.position.x)` on primary pointer down and `move_to(event.position.x)` during tracking. Update the slider's value from the fixed track each time and notify the view. Call `release()` on pointer up, cancellation or window deactivation. Continue drawing the track, handling keyboard input and exposing the slider's accessible value through its host.

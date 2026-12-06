@@ -1,0 +1,12 @@
+WGSL switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×
+Offscreen WGSL on Apple M2 Max through Metal
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.03/255
+WGSL switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×
+Offscreen WGSL on Apple M2 Max through Metal
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.06/255
+WGSL switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.06/255
+WGSL switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.08/255
