@@ -457,6 +457,20 @@ async function checkCaptures(page) {
     assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
     assert(touch[mode]["switch-off"].released.center_pt < 0);
   }
+  const regions = page.locator("#linux-regions");
+  const raw = await (await page.request.get(new URL("/source/region-samples.txt", origin).href)).json();
+  assert.equal(await regions.locator("[data-region]:visible").getAttribute("data-region"), "1280");
+  for (const scene of raw.timings) {
+    const [width] = scene.size;
+    await regions.locator(`input[value="${width}"]`).check();
+    const visible = regions.locator("[data-region]:visible");
+    assert.equal(await visible.count(), 1);
+    assert.equal(await visible.getAttribute("data-region"), String(width));
+    const actual = await visible.locator("svg rect:first-child").evaluateAll(nodes =>
+      nodes.map(node => ["x", "y", "width", "height"].map(name => Number(node.getAttribute(name)))));
+    assert.deepEqual(actual, scene.trials[0].boxes);
+    assert.equal(await visible.locator("tbody tr").count(), 2);
+  }
   const buffers = page.locator("#metal-buffering");
   const bufferReport = await (await page.request.get(new URL("/source/buffering-results.txt", origin).href)).json();
   assert.equal(bufferReport.runs.length, 48);

@@ -172,7 +172,7 @@ The portable test also draws a moving color stripe into a GPU render target, end
 
 ### Live Linux GPUI windows
 
-The pinned Zed workspace now accepts an ordered backdrop primitive. A frame with glass renders into a reusable color texture. At each lens the renderer finishes all earlier paints, copies the color texture to a snapshot, generates its mip levels on the GPU and draws through the current content mask. Later elements then draw into the same color target. Restricting the opaque-quad depth prepass to each interval keeps a later opaque sibling out of the sampled backdrop. A frame without glass draws directly to the presentation view.
+The pinned Zed workspace now accepts an ordered backdrop primitive. A frame with glass renders into a reusable color texture. At each lens the renderer finishes all earlier paints, copies the part of the color texture that the lens can sample, generates the corresponding mip regions on the GPU and draws through the current content mask. Later elements then draw into the same color target. Restricting the opaque-quad depth prepass to each interval keeps a later opaque sibling out of the sampled backdrop. A frame without glass draws directly to the presentation view.
 
 The test uses the Rust chart shared with the macOS probe. Each compositor runs one interactive window through a moving chart, a held-out tonal pattern, strength changes, a half-clipped lens, a solid foreground stripe, two overlapping lenses and a round-trip resize. It also draws the same 20 pt foreground label and the depth annotation beneath the glass for comparisons with SwiftUI. The foreground uses Nimbus Sans on Linux and the system font on macOS.
 
@@ -189,6 +189,35 @@ On the labeled tonal steps at matched 2× scale, the live Linux windows scored a
 | Frosted composition | 3.00 | 11.42 |
 
 The Clear rim is the largest optical discrepancy on this fixture. On the two contour chart positions, Regular's material error rises to 10.46 and 9.58. The native control uses platform typography. Additional controls need independent comparisons.
+
+### Linux backdrop copies
+
+For a 29 × 22 pt slider thumb and a 280 × 44 pt panel in a 1920 × 1080 window, the [Linux renderer](../ports/linux/renderer/liquid_glass.rs) copied 91.74% fewer pixels per draw. Each lens still samples everything painted before it. The textures keep their full dimensions so neighboring surfaces, content masks and shader coordinates work as before.
+
+The renderer starts with the entire lens, even when only a sliver is visible. Buttons sample the center and both ends to choose their contrast. The bounds include the maximum refraction, blur and contrast offsets, then an extra texel on each side at the coarsest mip for bilinear filtering. Projecting that rectangle back through each finer level with outward rounding covers odd dimensions and one-pixel axes. The base copy uses the resulting rectangle. Each downsampling pass draws only inside its own rectangle. Texture allocation and the final full-window blit are unchanged.
+
+The [Vulkan probe](../ports/linux/examples/backdrop_regions.rs) alternated which path ran first, using the same textures for both. After four warm-up pairs it timed 32 pairs at each size, cycling through 12 thumb positions on a solid background. A second process repeated the experiment. The local copy finished sooner in 254 of 256 pairs.
+
+| Window in pixels | Scale | Mean reduction in pixels copied | Median ms, full → local | Repeat, ms | Faster pairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 360 × 200 | 1× | 48.00% | 4.54 → 3.64 | 4.69 → 3.83 | 63/64 |
+| 720 × 400 | 2× | 57.11% | 5.67 → 4.62 | 5.94 → 4.90 | 63/64 |
+| 1280 × 720 | 1× | 94.36% | 6.73 → 5.02 | 7.04 → 5.35 | 64/64 |
+| 1920 × 1080 | 2× | 91.74% | 10.12 → 7.34 | 10.38 → 7.37 | 64/64 |
+
+These are offscreen times on Mesa llvmpipe in a Linux ARM64 container. They cover command encoding, a clear, both lenses, the final blit, submission and waiting for completion. GPUI layout and compositor presentation are outside the timer. Physical GPU performance and input-to-display latency remain open. [First run](../evidence/performance/regions/first/summary.json) · [Raw samples](../evidence/performance/regions/first/regions.json) · [Repeat](../evidence/performance/regions/repeat/summary.json) · [Repeated samples](../evidence/performance/regions/repeat/regions.json)
+
+Each process separately checked all channels after each of two successive lenses on 16 patterned scenes at six sizes. All 192 image pairs matched in each run, including overlaps, narrow clips and inactive glass. The [live window comparison](../evidence/performance/regions/windows.json) matched 198 of 200 archived RGB hashes. The shifted chart differed from the earlier dark archive at 1× on both X11 and Wayland. Rebuilding the original renderer at `4d65803` and replaying those two windows matched the new renderer in all 52 frames. The archive difference predates this optimization. All recorded SwiftUI scores stayed unchanged.
+
+The [original](../evidence/performance/regions/slider/before) and [optimized](../evidence/performance/regions/slider/after) renderers passed 32 slider drags in total across both themes, display servers and scales. Neither reproduced the [delayed Wayland drag](../evidence/interaction/slider/linux/late/dark/wayland-1/motion.json) seen during a concurrent build. That case remains open.
+
+Run the first command with Docker for a new measurement. The other two verify saved results offline.
+
+```sh
+./scripts/compare-linux --regions
+python3 scripts/verify-regions.py evidence/performance/regions/first --check-recorded
+./scripts/check-preview
+```
 
 ### Drawing surface recovery
 

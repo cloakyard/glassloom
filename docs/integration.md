@@ -86,6 +86,8 @@ gpui-liquidglass = { path = "../gpui-liquidglass/ports/linux" }
 gpui_linux = { path = "../gpui-liquidglass/.deps/zed-linux/crates/gpui_linux" }
 ```
 
+The Linux renderer now [limits each backdrop copy](research.md#linux-backdrop-copies) to the area the lens samples. Run `./scripts/prepare-linux` and rebuild an existing checkout. New installations include the change. Application code and the strength scale stay the same. Run `./scripts/compare-linux --regions` with Docker to compare the full and limited copies on software Vulkan.
+
 To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
 
 ## Put glass behind content

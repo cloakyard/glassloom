@@ -1,0 +1,70 @@
+---
+import captures from "../../../evidence/performance/regions/first/regions.json";
+import first from "../../../evidence/performance/regions/first/summary.json";
+import repeat from "../../../evidence/performance/regions/repeat/summary.json";
+
+const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
+---
+
+<section class="measurement-study" id="linux-regions" tabindex="-1">
+  <h2>How much of the window does glass need?</h2>
+  <p>A slider thumb and a panel each used to copy the entire window on Linux. Now each copies the area it can sample, including room for blur and refraction.</p>
+  <fieldset class="picker">
+    <legend>Window width in pixels</legend>
+    <div class="air-segments">{first.windows.map(({width}) =>
+      <label class="air-segment"><input name="region-width" type="radio" value={width} checked={width === 1280} /><span>{width}</span></label>
+    )}</div>
+  </fieldset>
+  {first.windows.map((row, i) => {
+    const {width, height, scale} = row;
+    const {boxes, offset_pt} = captures.timings[i].trials[0];
+    const controls = [
+      {label: "Slider thumb", x: offset_pt - 14.5, y: -21, w: 29, h: 22},
+      {label: "Panel", x: -140, y: 16, w: 280, h: 44},
+    ];
+    return <div data-region={width}>
+      <figure>
+        <div class="windows">
+          {controls.map(({label, x, y, w, h}, index) => {
+            const [left, top, copiedWidth, copiedHeight] = boxes[index];
+            return <div>
+              <svg viewBox={`0 0 ${width} ${height}`} role="img"
+                   aria-label={`${label} and the ${copiedWidth} by ${copiedHeight} pixel area copied behind it`}>
+                <rect x={left} y={top} width={copiedWidth} height={copiedHeight} class="copy" />
+                <rect x={width / 2 + x * scale} y={height / 2 + y * scale}
+                      width={w * scale} height={h * scale} rx={h * scale / 2} fill="currentColor" />
+              </svg>
+              <span>{label}</span>
+            </div>;
+          })}
+        </div>
+        <figcaption>The outlines show the pixels copied for one frame at {width} × {height} ({scale}×). Across 32 paired draws, the two controls copied {row.copy_reduction_pct.toFixed(1)}% fewer pixels on average.</figcaption>
+      </figure>
+      <table class="metrics">
+        <caption>Median time for a complete offscreen draw on software Vulkan, including the wait for completion.</caption>
+        <thead><tr><th scope="col">Run</th><th scope="col">Full window</th><th scope="col">Local copy</th></tr></thead>
+        <tbody>{[row, repeat.windows[i]].map((trial, index) =>
+          <tr><th scope="row">{index ? "Repeat" : "First"}</th>
+            <td>{ms(trial.full.median_us)}</td><td>{ms(trial.bounded.median_us)}</td>
+          </tr>
+        )}</tbody>
+      </table>
+    </div>;
+  })}
+  <p>All {first.comparisons} image pairs matched pixel for pixel in each run, including clipped and overlapping lenses. Display latency and hardware Vulkan still need testing.</p>
+  <p class="study-links"><a href="/source/region-samples.txt">First run</a><a href="/source/region-repeat.txt">Repeat</a><a href="/guide/#use-the-linux-wgpu-port">Run on Linux</a></p>
+</section>
+
+<style>
+  .air-segments { flex-wrap: wrap; }
+  .windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
+  .windows span { display: block; text-align: center; font-weight: 500; margin-block-start: var(--air-space-8); }
+  svg { display: block; width: 100%; background: var(--air-surface-soft); outline: 1px solid var(--air-line); }
+  .copy { fill: var(--air-accent-soft); stroke: var(--air-accent); vector-effect: non-scaling-stroke; }
+  td { font-variant-numeric: tabular-nums; }
+  #linux-regions:has([value="360"]:checked) [data-region]:not([data-region="360"]),
+  #linux-regions:has([value="720"]:checked) [data-region]:not([data-region="720"]),
+  #linux-regions:has([value="1280"]:checked) [data-region]:not([data-region="1280"]),
+  #linux-regions:has([value="1920"]:checked) [data-region]:not([data-region="1920"]) { display: none; }
+  @media (max-width: 32rem) { .windows { grid-template-columns: minmax(0, 1fr); } }
+</style>
