@@ -1,0 +1,126 @@
+{
+  "dark" : false,
+  "increaseContrast" : false,
+  "keyboardNavigation" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : [
+    {
+      "actions" : 0,
+      "focus" : 0,
+      "name" : "open"
+    },
+    {
+      "actions" : 0,
+      "focus" : 5,
+      "name" : "disable-setup"
+    },
+    {
+      "actions" : 0,
+      "focus" : 4,
+      "name" : "disable-route"
+    },
+    {
+      "actions" : 0,
+      "focus" : 4,
+      "name" : "disable"
+    },
+    {
+      "actions" : 16,
+      "focus" : 4,
+      "name" : "disable-space"
+    },
+    {
+      "actions" : 16,
+      "focus" : 4,
+      "name" : "disable-click"
+    },
+    {
+      "actions" : 16,
+      "focus" : 0,
+      "name" : "disable-tab"
+    },
+    {
+      "actions" : 17,
+      "focus" : 0,
+      "name" : "disable-tab-space"
+    },
+    {
+      "actions" : 17,
+      "focus" : 9,
+      "name" : "disable-back"
+    },
+    {
+      "actions" : 17,
+      "focus" : 9,
+      "name" : "disable-restore"
+    },
+    {
+      "actions" : 17,
+      "focus" : 0,
+      "name" : "disable-next"
+    },
+    {
+      "actions" : 18,
+      "focus" : 0,
+      "name" : "disable-next-space"
+    },
+    {
+      "actions" : 18,
+      "focus" : 5,
+      "name" : "remove-setup"
+    },
+    {
+      "actions" : 18,
+      "focus" : 4,
+      "name" : "remove-route"
+    },
+    {
+      "actions" : 18,
+      "focus" : 5,
+      "name" : "remove"
+    },
+    {
+      "actions" : 50,
+      "focus" : 5,
+      "name" : "remove-space"
+    },
+    {
+      "actions" : 50,
+      "focus" : 5,
+      "name" : "remove-click"
+    },
+    {
+      "actions" : 50,
+      "focus" : 6,
+      "name" : "remove-tab"
+    },
+    {
+      "actions" : 114,
+      "focus" : 6,
+      "name" : "remove-tab-space"
+    },
+    {
+      "actions" : 114,
+      "focus" : 5,
+      "name" : "remove-back"
+    },
+    {
+      "actions" : 114,
+      "focus" : 5,
+      "name" : "remove-restore"
+    },
+    {
+      "actions" : 114,
+      "focus" : 6,
+      "name" : "remove-next"
+    },
+    {
+      "actions" : 178,
+      "focus" : 6,
+      "name" : "remove-next-space"
+    }
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

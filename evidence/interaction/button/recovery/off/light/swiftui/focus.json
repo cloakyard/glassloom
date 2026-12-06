@@ -1,0 +1,126 @@
+{
+  "dark" : false,
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : [
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "open"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-setup"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-route"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-space"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-click"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-tab"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-tab-space"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-back"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-restore"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-next"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "disable-next-space"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-setup"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-route"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-space"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-click"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-tab"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-tab-space"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-back"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-restore"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-next"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "remove-next-space"
+    }
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

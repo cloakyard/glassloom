@@ -1,0 +1,246 @@
+{
+  "backend": "wayland",
+  "scale": 2,
+  "phases": [
+    {
+      "name": "open",
+      "actions": 0,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-setup",
+      "actions": 0,
+      "focused": [
+        5
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-route",
+      "actions": 0,
+      "focused": [
+        4
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disable",
+      "actions": 0,
+      "focused": [
+        4
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-space",
+      "actions": 0,
+      "focused": [
+        4
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-click",
+      "actions": 0,
+      "focused": [
+        4
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-tab",
+      "actions": 0,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-tab-space",
+      "actions": 1,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-back",
+      "actions": 1,
+      "focused": [
+        9
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-restore",
+      "actions": 1,
+      "focused": [
+        9
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-next",
+      "actions": 1,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disable-next-space",
+      "actions": 2,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "remove-setup",
+      "actions": 2,
+      "focused": [
+        5
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "remove-route",
+      "actions": 2,
+      "focused": [
+        4
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "remove",
+      "actions": 2,
+      "focused": [
+        5
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "remove-space",
+      "actions": 34,
+      "focused": [
+        5
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "remove-click",
+      "actions": 34,
+      "focused": [
+        5
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "remove-tab",
+      "actions": 34,
+      "focused": [
+        6
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "remove-tab-space",
+      "actions": 98,
+      "focused": [
+        6
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "remove-back",
+      "actions": 98,
+      "focused": [
+        5
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "remove-restore",
+      "actions": 98,
+      "focused": [
+        5
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "remove-next",
+      "actions": 98,
+      "focused": [
+        6
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "remove-next-space",
+      "actions": 162,
+      "focused": [
+        6
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    }
+  ]
+}

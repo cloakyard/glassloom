@@ -1,5 +1,6 @@
 """Replay pointer gestures inside the isolated X11 or Sway test session."""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -36,6 +37,10 @@ def counter():
 
 def focus_run(out):
     phases = []
+    recovery = os.getenv("GLASS_BUTTON_RECOVERY") == "1"
+    if recovery:
+        # Cached nodes can retain the pre-disable click action.
+        app.set_cache_mask(Atspi.Cache.NONE)
 
     def snap(name):
         time.sleep(.17)
@@ -46,9 +51,21 @@ def focus_run(out):
             rect = "{x},{y} {width}x{height}".format(**window)
             subprocess.run(["grim", "-g", rect, path], check=True)
         buttons = [n for n in descendants(app) if n.get_role() == Atspi.Role.PUSH_BUTTON]
-        assert [n.get_name() for n in buttons] == ["Route", "Soundings"]*5
-        focused = [i for i, n in enumerate(buttons) if n.get_state_set().contains(Atspi.StateType.FOCUSED)]
-        phases.append(dict(name=name, actions=int(counter().split()[1]), focused=focused))
+        indices = list(range(10))
+        if recovery and len(buttons) == 9:
+            indices.remove(4)
+        assert [n.get_name() for n in buttons] == [("Route", "Soundings")[i % 2] for i in indices]
+        focused = [i for i, n in zip(indices, buttons) if n.get_state_set().contains(Atspi.StateType.FOCUSED)]
+        step = dict(name=name, actions=int(counter().split()[1]), focused=focused)
+        if recovery:
+            step["buttons"] = len(buttons)
+            if 4 in indices:
+                route = buttons[4]
+                iface = route.get_action_iface()
+                step["route_actions"] = ([iface.get_action_name(i) for i in range(iface.get_n_actions())]
+                                         if iface else [])
+                step["route_enabled"] = route.get_state_set().contains(Atspi.StateType.ENABLED)
+        phases.append(step)
 
     def key(name, shift=False):
         if backend == "x11":
@@ -64,6 +81,29 @@ def focus_run(out):
         time.sleep(.08)
 
     snap("open")
+    if recovery:
+        for case, change in (("disable", "d"), ("remove", "r")):
+            for _ in range(5):
+                key("Tab")
+            snap(case+"-setup")
+            key("Tab", shift=True)
+            snap(case+"-route")
+            key(change)
+            snap(case)
+            key("space")
+            snap(case+"-space")
+            pointer("move", 90, 170)
+            pointer("press")
+            pointer("release")
+            # Keep the compositor cursor clear of the measured label.
+            pointer("move", 180, 170)
+            snap(case+"-click")
+            for suffix, name in (("tab", "Tab"), ("tab-space", "space"), ("back", "Tab"),
+                                 ("restore", "e"), ("next", "Tab"), ("next-space", "space")):
+                key(name, shift=suffix == "back")
+                snap(case+"-"+suffix)
+        return dict(backend=backend, scale=scale, phases=phases)
+
     key("space")
     snap("initial-space")
     key("Tab")

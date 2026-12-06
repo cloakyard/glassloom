@@ -1,0 +1,866 @@
+{
+  "light": {
+    "off": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_navigation": false,
+      "matched": 23,
+      "differences": {},
+      "gpui": {
+        "open": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-setup": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-route": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-space": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-click": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-tab": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-tab-space": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-back": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-restore": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-next": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-next-space": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-setup": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-route": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-space": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-click": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-tab": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-tab-space": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-back": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-restore": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-next": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-next-space": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        }
+      },
+      "previous_matches": 23,
+      "previous_mismatches": []
+    },
+    "on": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_navigation": true,
+      "matched": 22,
+      "differences": {
+        "disable-space": {
+          "swiftui": {
+            "state": "disabled",
+            "focus": [
+              "Route"
+            ],
+            "ring": [
+              "Route"
+            ],
+            "action": "Route"
+          },
+          "gpui": {
+            "state": "disabled",
+            "focus": [
+              "Route"
+            ],
+            "ring": [
+              "Route"
+            ],
+            "action": null
+          }
+        }
+      },
+      "gpui": {
+        "open": {
+          "state": "enabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": null
+        },
+        "disable-setup": {
+          "state": "enabled",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "disable-route": {
+          "state": "enabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "disable": {
+          "state": "disabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "disable-space": {
+          "state": "disabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "disable-click": {
+          "state": "disabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "disable-tab": {
+          "state": "disabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": null
+        },
+        "disable-tab-space": {
+          "state": "disabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": "Mini Route"
+        },
+        "disable-back": {
+          "state": "disabled",
+          "focus": [
+            "Extra Large Soundings"
+          ],
+          "ring": [
+            "Extra Large Soundings"
+          ],
+          "action": null
+        },
+        "disable-restore": {
+          "state": "enabled",
+          "focus": [
+            "Extra Large Soundings"
+          ],
+          "ring": [
+            "Extra Large Soundings"
+          ],
+          "action": null
+        },
+        "disable-next": {
+          "state": "enabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": null
+        },
+        "disable-next-space": {
+          "state": "enabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": "Mini Route"
+        },
+        "remove-setup": {
+          "state": "enabled",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-route": {
+          "state": "enabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "remove": {
+          "state": "removed",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-space": {
+          "state": "removed",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": "Soundings"
+        },
+        "remove-click": {
+          "state": "removed",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-tab": {
+          "state": "removed",
+          "focus": [
+            "Large Route"
+          ],
+          "ring": [
+            "Large Route"
+          ],
+          "action": null
+        },
+        "remove-tab-space": {
+          "state": "removed",
+          "focus": [
+            "Large Route"
+          ],
+          "ring": [
+            "Large Route"
+          ],
+          "action": "Large Route"
+        },
+        "remove-back": {
+          "state": "removed",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-restore": {
+          "state": "enabled",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-next": {
+          "state": "enabled",
+          "focus": [
+            "Large Route"
+          ],
+          "ring": [
+            "Large Route"
+          ],
+          "action": null
+        },
+        "remove-next-space": {
+          "state": "enabled",
+          "focus": [
+            "Large Route"
+          ],
+          "ring": [
+            "Large Route"
+          ],
+          "action": "Large Route"
+        }
+      },
+      "previous_matches": 5,
+      "previous_mismatches": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back",
+        "disable-restore",
+        "disable-next",
+        "disable-next-space",
+        "remove",
+        "remove-space",
+        "remove-click",
+        "remove-tab",
+        "remove-tab-space",
+        "remove-back",
+        "remove-restore",
+        "remove-next",
+        "remove-next-space"
+      ]
+    }
+  },
+  "dark": {
+    "off": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_navigation": false,
+      "matched": 23,
+      "differences": {},
+      "gpui": {
+        "open": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-setup": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-route": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-space": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-click": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-tab": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-tab-space": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-back": {
+          "state": "disabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-restore": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-next": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "disable-next-space": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-setup": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-route": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-space": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-click": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-tab": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-tab-space": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-back": {
+          "state": "removed",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-restore": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-next": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "remove-next-space": {
+          "state": "enabled",
+          "focus": [],
+          "ring": [],
+          "action": null
+        }
+      },
+      "previous_matches": 23,
+      "previous_mismatches": []
+    },
+    "on": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_navigation": true,
+      "matched": 22,
+      "differences": {
+        "disable-space": {
+          "swiftui": {
+            "state": "disabled",
+            "focus": [
+              "Route"
+            ],
+            "ring": [
+              "Route"
+            ],
+            "action": "Route"
+          },
+          "gpui": {
+            "state": "disabled",
+            "focus": [
+              "Route"
+            ],
+            "ring": [
+              "Route"
+            ],
+            "action": null
+          }
+        }
+      },
+      "gpui": {
+        "open": {
+          "state": "enabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": null
+        },
+        "disable-setup": {
+          "state": "enabled",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "disable-route": {
+          "state": "enabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "disable": {
+          "state": "disabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "disable-space": {
+          "state": "disabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "disable-click": {
+          "state": "disabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "disable-tab": {
+          "state": "disabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": null
+        },
+        "disable-tab-space": {
+          "state": "disabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": "Mini Route"
+        },
+        "disable-back": {
+          "state": "disabled",
+          "focus": [
+            "Extra Large Soundings"
+          ],
+          "ring": [
+            "Extra Large Soundings"
+          ],
+          "action": null
+        },
+        "disable-restore": {
+          "state": "enabled",
+          "focus": [
+            "Extra Large Soundings"
+          ],
+          "ring": [
+            "Extra Large Soundings"
+          ],
+          "action": null
+        },
+        "disable-next": {
+          "state": "enabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": null
+        },
+        "disable-next-space": {
+          "state": "enabled",
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": "Mini Route"
+        },
+        "remove-setup": {
+          "state": "enabled",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-route": {
+          "state": "enabled",
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "remove": {
+          "state": "removed",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-space": {
+          "state": "removed",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": "Soundings"
+        },
+        "remove-click": {
+          "state": "removed",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-tab": {
+          "state": "removed",
+          "focus": [
+            "Large Route"
+          ],
+          "ring": [
+            "Large Route"
+          ],
+          "action": null
+        },
+        "remove-tab-space": {
+          "state": "removed",
+          "focus": [
+            "Large Route"
+          ],
+          "ring": [
+            "Large Route"
+          ],
+          "action": "Large Route"
+        },
+        "remove-back": {
+          "state": "removed",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-restore": {
+          "state": "enabled",
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "remove-next": {
+          "state": "enabled",
+          "focus": [
+            "Large Route"
+          ],
+          "ring": [
+            "Large Route"
+          ],
+          "action": null
+        },
+        "remove-next-space": {
+          "state": "enabled",
+          "focus": [
+            "Large Route"
+          ],
+          "ring": [
+            "Large Route"
+          ],
+          "action": "Large Route"
+        }
+      },
+      "previous_matches": 5,
+      "previous_mismatches": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back",
+        "disable-restore",
+        "disable-next",
+        "disable-next-space",
+        "remove",
+        "remove-space",
+        "remove-click",
+        "remove-tab",
+        "remove-tab-space",
+        "remove-back",
+        "remove-restore",
+        "remove-next",
+        "remove-next-space"
+      ]
+    }
+  }
+}

@@ -3,9 +3,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 toggle=no
-unset GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS
+unset GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY
 verifier=verify-button.py
-if [ "${1:-}" = --focus ]; then
+if [ "${1:-}" = --recovery ]; then
+    export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_FOCUS=1 GLASS_BUTTON_RECOVERY=1
+    verifier=verify-button-recovery.py
+    shift
+elif [ "${1:-}" = --focus ]; then
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_FOCUS=1
     verifier=verify-button-focus.py
     shift
@@ -20,7 +24,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button [--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button [--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
