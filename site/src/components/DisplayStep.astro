@@ -1,0 +1,76 @@
+---
+import study from "../../../evidence/interaction/button/scroll/display/results.json";
+import light from "../../../evidence/interaction/button/scroll/display/light/frames.webp";
+import dark from "../../../evidence/interaction/button/scroll/display/dark/frames.webp";
+
+const rates = [60, 120] as const;
+const apps = [["swiftui", "SwiftUI"], ["gpui", "GPUI"], ["updates-direct", "GPUI without repeats"]] as const;
+const themes = { light, dark };
+const time = (ms: number | null) => ms === null ? "Missing" : ms.toFixed(1) + " ms";
+const position = (tile: number, rows: number) =>
+  `${(tile % 10) * 100 / 9}% ${Math.floor(tile / 10) * 100 / Math.max(rows - 1, 1)}%`;
+---
+<section id="display-step" class="measurement-study" tabindex="-1">
+  <h2>Two views of the same step</h2>
+  <p>Watch the stripes move one point beneath the button. The window recording follows the app. The display recording includes only this part of the test window.</p>
+  <div class="pacing-controls">
+    <fieldset class="picker">
+      <legend>Requested rate</legend>
+      <div class="air-segments">{rates.map(rate =>
+        <label class="air-segment"><input type="radio" name="display-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Renderer</legend>
+      <div class="air-segments">{apps.map(([app, name]) =>
+        <label class="air-segment"><input type="radio" name="display-app" value={app} checked={app === "gpui"} /><span>{name}</span></label>)}</div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Recorded position</legend>
+      <div class="air-segments">{["Before", "After"].map(value =>
+        <label class="air-segment"><input type="radio" name="display-frame" value={value} checked={value === "After"} /><span>{value}</span></label>)}</div>
+    </fieldset>
+  </div>
+  {rates.map(rate => apps.map(([app]) =>
+    <div data-rate={rate} data-app={app}>
+      {(["light", "dark"] as const).map(theme => {
+        const atlas = themes[theme];
+        const key = `${theme}/${app}/${rate}` as const;
+        const run = study.runs[`${key}/${rate === 60 ? 1 : 0}`];
+        const change = study.comparisons[key].window_shift_ms;
+        const captures = [["Window", run.window], ["Filtered display", run.display]] as const;
+        return <figure class={"capture-" + theme}>
+          <div class="capture-pair">
+            {captures.map(([name, frame]) =>
+              <div>
+                <strong>{name}</strong>
+                <div class="tile" role="img" aria-label={name + " recording of the glass button over vertical stripes"}
+                    style={{backgroundImage: `url(${atlas.src})`, "--before": position(frame.before_tile, atlas.height/80),
+                      "--after": position(frame.changed_tile, atlas.height/80)}}></div>
+                <span>{time(frame.first_ms)}</span>
+              </div>)}
+          </div>
+          <figcaption>Times show the first changed frame in the first paired trial.
+            {" "}{change === null ? "A missing frame prevented a timing comparison." :
+              `Across two trials per setup, the window timestamp averaged ${time(Math.abs(change))} ${change < 0 ? "earlier" : "later"} with both recordings running.`}
+            {" "}{!("metal" in run) ? "SwiftUI supplies no Metal trace here." :
+              run.metal.first_ms === null ? "Metal returned no positive timestamp for this step." :
+              `Metal first reported the position at ${time(run.metal.first_ms)}, on submission ${run.metal.first_submission}.`}
+            {" "}Neither recording measures physical screen latency.
+            <span class="study-links"><a href="/source/button-display.txt">All trials</a><a href="/source/button-replay.txt">Replay code</a></span>
+          </figcaption>
+        </figure>;
+      })}
+    </div>
+  ))}
+</section>
+<style>
+  #display-step:has([name=display-rate][value="60"]:checked) [data-rate="120"],
+  #display-step:has([name=display-rate][value="120"]:checked) [data-rate="60"],
+  #display-step:has([value=swiftui]:checked) [data-app]:not([data-app=swiftui]),
+  #display-step:has([value=gpui]:checked) [data-app]:not([data-app=gpui]),
+  #display-step:has([value=updates-direct]:checked) [data-app]:not([data-app=updates-direct]) { display: none; }
+  .capture-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--air-space-16); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
+  .capture-pair strong { font-weight: 500; }
+  .tile { margin-block: var(--air-space-8); aspect-ratio: 224 / 80; background-size: 1000% auto; background-position: var(--after); }
+  #display-step:has([value=Before]:checked) .tile { background-position: var(--before); }
+</style>

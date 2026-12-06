@@ -103,6 +103,47 @@ async function checkComponents(page) {
   await noJS.close();
 }
 
+async function checkDisplayStep(page) {
+  await page.goto(new URL("/showcase/studies/#display-step", origin).href);
+  const study = page.locator("#display-step");
+  const figure = study.locator("figure:visible");
+  const response = await page.request.get(await figure.getByText("All trials").evaluate(a => a.href));
+  const report = await response.json();
+  assert.equal(report.processes, 12);
+  assert.equal(Object.keys(report.runs).length, 48);
+  for (const theme of ["dark", "light"]) {
+    await page.locator(`input[name=appearance][value=${theme}]`).check();
+    for (const rate of [60, 120]) {
+      await study.locator(`input[name=display-rate][value="${rate}"]`).check();
+      for (const app of ["swiftui", "gpui", "updates-direct"]) {
+        await study.locator(`input[name=display-app][value=${app}]`).check();
+        assert.equal(await figure.count(), 1);
+        const key = `${theme}/${app}/${rate}`;
+        const run = report.runs[`${key}/${rate === 60 ? 1 : 0}`];
+        const rows = [run.window, run.display];
+        assert.deepEqual(await figure.locator(".capture-pair span").allTextContents(),
+          rows.map(frame => frame.first_ms.toFixed(1) + " ms"));
+        const shift = report.comparisons[key].window_shift_ms;
+        assert((await figure.locator("figcaption").innerText()).includes(
+          Math.abs(shift).toFixed(1) + " ms " + (shift < 0 ? "earlier" : "later")));
+        for (const state of ["Before", "After"]) {
+          await study.locator(`input[name=display-frame][value=${state}]`).check();
+          const actual = await figure.locator(".tile").evaluateAll(tiles => Promise.all(tiles.map(async tile => {
+            const style = getComputedStyle(tile);
+            const img = new Image();
+            img.src = style.backgroundImage.match(/url\(["']?([^"')]+)/)[1];
+            await img.decode();
+            const [x, y] = style.backgroundPosition.split(" ").map(parseFloat);
+            return Math.round(y / 100 * (img.naturalHeight / 80 - 1)) * 10 + Math.round(x / 100 * 9);
+          })));
+          assert.deepEqual(actual, rows.map(f => state === "Before" ? f.before_tile : f.changed_tile));
+        }
+        assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
+    }
+  }
+}
+
 async function checkPulses(page) {
   await page.goto(new URL("/showcase/studies/#wheel-pulses", origin).href);
   const study = page.locator("#wheel-pulses");
@@ -873,6 +914,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
+    await checkDisplayStep(page);
     await checkPulses(page);
     await checkRestart(page);
     await checkPacing(page);
@@ -895,6 +937,10 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('main a[href="/showcase/studies/"]').click();
     await fallback.waitForURL("**/showcase/studies/");
     await fallback.locator('input[name=appearance][value="dark"]').check();
+    await fallback.locator('input[name=display-app][value=updates-direct]').check();
+    await fallback.locator('input[name=display-frame][value=Before]').check();
+    assert.equal(await fallback.locator("#display-step figure:visible").count(), 1);
+    assert(await fallback.locator('#display-step [data-rate="60"][data-app=updates-direct] .capture-dark').isVisible());
     await fallback.locator('input[name=pulse-rate][value="120"]').check();
     await fallback.locator('input[name=pulse-gap][value="25"]').check();
     assert.equal(await fallback.locator("#wheel-pulses figure:visible").count(), 1);

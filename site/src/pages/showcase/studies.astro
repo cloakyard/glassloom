@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import DisplayStep from "../../components/DisplayStep.astro";
 import WheelPulses from "../../components/WheelPulses.astro";
 import ScrollRestart from "../../components/ScrollRestart.astro";
 import ButtonPacing from "../../components/ButtonPacing.astro";
@@ -212,6 +213,7 @@ const measurements = [{
             <a href="#button-scroll">Scrolling</a>
             <a href="#scroll-restart">Scrolling after idle</a>
             <a href="#wheel-pulses">Single wheel events</a>
+            <a href="#display-step">Display capture</a>
             <a href="#button-focus">Keyboard focus</a>
             <a href="#segmented-picker">Selection and switches</a>
             <a href="#glass-menu">Menus and sheets</a>
@@ -404,6 +406,7 @@ const measurements = [{
         <ButtonPacing />
         <ScrollRestart />
         <WheelPulses />
+        <DisplayStep />
         <section id="button-edges" tabindex="-1" class="measurement-study">
           <h2>Rounded hit areas</h2>
           {appearances.map(({ appearance, label }) => {

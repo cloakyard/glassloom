@@ -1,0 +1,1806 @@
+{
+  "comparisons": {
+    "dark/gpui/120": {
+      "display_minus_window_arrival_ms": [
+        3.339,
+        4.005
+      ],
+      "display_minus_window_first_ms": [
+        3.559,
+        4.418
+      ],
+      "metal_shift_ms": -8.386,
+      "window_arrival_shift_ms": -6.919,
+      "window_shift_ms": -6.954
+    },
+    "dark/gpui/60": {
+      "display_minus_window_arrival_ms": [
+        -0.602,
+        8.689
+      ],
+      "display_minus_window_first_ms": [
+        2.879,
+        13.132
+      ],
+      "metal_shift_ms": -16.659,
+      "window_arrival_shift_ms": -3.442,
+      "window_shift_ms": -3.431
+    },
+    "dark/swiftui/120": {
+      "display_minus_window_arrival_ms": [
+        -0.444,
+        -5.6
+      ],
+      "display_minus_window_first_ms": [
+        -0.221,
+        -0.937
+      ],
+      "window_arrival_shift_ms": -5.483,
+      "window_shift_ms": -5.253
+    },
+    "dark/swiftui/60": {
+      "display_minus_window_arrival_ms": [
+        -4.818,
+        0.982
+      ],
+      "display_minus_window_first_ms": [
+        -0.653,
+        1.074
+      ],
+      "window_arrival_shift_ms": -0.646,
+      "window_shift_ms": -0.675
+    },
+    "dark/updates-direct/120": {
+      "display_minus_window_arrival_ms": [
+        -0.802,
+        2.596
+      ],
+      "display_minus_window_first_ms": [
+        1.161,
+        3.057
+      ],
+      "metal_shift_ms": null,
+      "window_arrival_shift_ms": -4.175,
+      "window_shift_ms": -4.316
+    },
+    "dark/updates-direct/60": {
+      "display_minus_window_arrival_ms": [
+        5.167,
+        -1.253
+      ],
+      "display_minus_window_first_ms": [
+        5.123,
+        2.012
+      ],
+      "metal_shift_ms": null,
+      "window_arrival_shift_ms": 3.584,
+      "window_shift_ms": 3.925
+    },
+    "light/gpui/120": {
+      "display_minus_window_arrival_ms": [
+        9.525,
+        3.084
+      ],
+      "display_minus_window_first_ms": [
+        12.88,
+        3.146
+      ],
+      "metal_shift_ms": -20.9,
+      "window_arrival_shift_ms": -5.35,
+      "window_shift_ms": -5.151
+    },
+    "light/gpui/60": {
+      "display_minus_window_arrival_ms": [
+        -0.732,
+        -0.427
+      ],
+      "display_minus_window_first_ms": [
+        5.116,
+        4.333
+      ],
+      "metal_shift_ms": 4.201,
+      "window_arrival_shift_ms": -0.258,
+      "window_shift_ms": -0.145
+    },
+    "light/swiftui/120": {
+      "display_minus_window_arrival_ms": [
+        -2.504,
+        0.024
+      ],
+      "display_minus_window_first_ms": [
+        1.4,
+        -1.701
+      ],
+      "window_arrival_shift_ms": -3.165,
+      "window_shift_ms": -2.791
+    },
+    "light/swiftui/60": {
+      "display_minus_window_arrival_ms": [
+        -4.52,
+        -0.192
+      ],
+      "display_minus_window_first_ms": [
+        0.048,
+        -0.256
+      ],
+      "window_arrival_shift_ms": -1.857,
+      "window_shift_ms": -1.912
+    },
+    "light/updates-direct/120": {
+      "display_minus_window_arrival_ms": [
+        3.733,
+        2.744
+      ],
+      "display_minus_window_first_ms": [
+        3.257,
+        3.046
+      ],
+      "metal_shift_ms": null,
+      "window_arrival_shift_ms": 2.108,
+      "window_shift_ms": 1.868
+    },
+    "light/updates-direct/60": {
+      "display_minus_window_arrival_ms": [
+        -1.103,
+        8.311
+      ],
+      "display_minus_window_first_ms": [
+        0.745,
+        11.688
+      ],
+      "metal_shift_ms": null,
+      "window_arrival_shift_ms": 4.112,
+      "window_shift_ms": 3.985
+    }
+  },
+  "processes": 12,
+  "reversed": false,
+  "runs": {
+    "dark/gpui/120/0": {
+      "display": {
+        "arrival_ms": 24.883,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.717,
+        "frame_count": 308,
+        "min_correlation": 1.0,
+        "rgb_sha256": "471b2ecde97bb9f736cc64bb79eafaaa9a4df45406f11043b32af01a50410fbf"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 4.618,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 9.92,
+        "first_ms": 65.887,
+        "first_submission": 5,
+        "last_encoded_ms": 1000.341,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 119
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": true,
+      "process": 15442,
+      "still": 375,
+      "view_ms": 3.694,
+      "window": {
+        "arrival_ms": 21.544,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.158,
+        "frame_count": 311,
+        "min_correlation": 1.0,
+        "rgb_sha256": "950a50276c9236f839777dbf90060c5902c6273f76f3907e8ad8d0b67144aafc"
+      }
+    },
+    "dark/gpui/120/1": {
+      "link_wait_ms": 3.204,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 11.74,
+        "first_ms": 82.632,
+        "first_submission": 5,
+        "last_encoded_ms": 1001.216,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 110
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": false,
+      "process": 15442,
+      "still": 375,
+      "view_ms": 5.338,
+      "window": {
+        "arrival_ms": 29.324,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 28.905,
+        "frame_count": 297,
+        "min_correlation": 1.0,
+        "rgb_sha256": "f3ea41404995b090aac8168f6a5eda72c4538c0c58047ba6a36aa9351cbddeb8"
+      }
+    },
+    "dark/gpui/120/2": {
+      "link_wait_ms": 5.651,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 8.17,
+        "first_ms": 66.028,
+        "first_submission": 4,
+        "last_encoded_ms": 1000.324,
+        "pending": 0,
+        "skipped": 3,
+        "submitted": 118
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": false,
+      "process": 15442,
+      "still": 375,
+      "view_ms": 5.302,
+      "window": {
+        "arrival_ms": 26.865,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 26.576,
+        "frame_count": 357,
+        "min_correlation": 1.0,
+        "rgb_sha256": "737e2aa580316ff9d354377753d3ddb3848b7b342e4999101967c670df7e2da7"
+      }
+    },
+    "dark/gpui/120/3": {
+      "display": {
+        "arrival_ms": 24.811,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.834,
+        "frame_count": 298,
+        "min_correlation": 1.0,
+        "rgb_sha256": "50e2ba2be4d82d8f0a3dd28663a226c1f44be30aee1d926e8b7656f2209e7154"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 7.162,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 10.715,
+        "first_ms": 66.001,
+        "first_submission": 5,
+        "last_encoded_ms": 1000.467,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 119
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": true,
+      "process": 15442,
+      "still": 375,
+      "view_ms": 5.267,
+      "window": {
+        "arrival_ms": 20.806,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 20.416,
+        "frame_count": 297,
+        "min_correlation": 1.0,
+        "rgb_sha256": "b8d5d765aaac5188b83f999e846872a676097a116596ff202e00bed10c020949"
+      }
+    },
+    "dark/gpui/60/0": {
+      "link_wait_ms": 3.156,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 9.263,
+        "first_ms": 82.543,
+        "first_submission": 5,
+        "last_encoded_ms": 1001.652,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 110
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": false,
+      "process": 15159,
+      "still": 375,
+      "view_ms": 3.759,
+      "window": {
+        "arrival_ms": 21.493,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 20.999,
+        "frame_count": 331,
+        "min_correlation": 1.0,
+        "rgb_sha256": "720c288716f783f79e5a64d4459011515da2bb2e94d33a93342f570466c9e6f4"
+      }
+    },
+    "dark/gpui/60/1": {
+      "display": {
+        "arrival_ms": 21.631,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.718,
+        "frame_count": 337,
+        "min_correlation": 1.0,
+        "rgb_sha256": "1b3594348f575544a0117d5d72e8c90077a8c3c16025f7efcd5da35f7944a33a"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 4.792,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 10.759,
+        "first_ms": 65.889,
+        "first_submission": 5,
+        "last_encoded_ms": 1008.501,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 120
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": true,
+      "process": 15159,
+      "still": 375,
+      "view_ms": 5.314,
+      "window": {
+        "arrival_ms": 22.233,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.839,
+        "frame_count": 336,
+        "min_correlation": 1.0,
+        "rgb_sha256": "bf3312c4f1e8fef91c037d72c5a7131b8563fef86257b48310b739b253784120"
+      }
+    },
+    "dark/gpui/60/2": {
+      "display": {
+        "arrival_ms": 20.882,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.893,
+        "frame_count": 385,
+        "min_correlation": 0.99999,
+        "rgb_sha256": "3fab7c11d861133a2369f2a696fdc134450d18fce956a9e68bb350b4b3f7dcc1"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 13.734,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 5.008,
+        "first_ms": 49.397,
+        "first_submission": 4,
+        "last_encoded_ms": 997.121,
+        "pending": 0,
+        "skipped": 3,
+        "submitted": 120
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": true,
+      "process": 15159,
+      "still": 375,
+      "view_ms": 3.64,
+      "window": {
+        "arrival_ms": 12.193,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 11.761,
+        "frame_count": 392,
+        "min_correlation": 0.99999,
+        "rgb_sha256": "8c08d5fea3a21e6e004bd26391cdf0d723b3ddb4321dddec0c7ff53353dd5146"
+      }
+    },
+    "dark/gpui/60/3": {
+      "link_wait_ms": 8.755,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 6.639,
+        "first_ms": 66.061,
+        "first_submission": 5,
+        "last_encoded_ms": 996.772,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 120
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": false,
+      "process": 15159,
+      "still": 375,
+      "view_ms": 5.302,
+      "window": {
+        "arrival_ms": 19.818,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 19.464,
+        "frame_count": 276,
+        "min_correlation": 1.0,
+        "rgb_sha256": "edfd41ad2452f6eb35cb89b18ae2ef2461cefc06d00f7ea1120f21e8513b5fcc"
+      }
+    },
+    "dark/swiftui/120/0": {
+      "display": {
+        "arrival_ms": 25.325,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.002,
+        "final": 375,
+        "first_ms": 24.728,
+        "frame_count": 165,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "782d2cb679ab530e266793920213e6312acda26b5e2dda0d969487201c39e519"
+      },
+      "display_vs_window_face": 0.002,
+      "link_wait_ms": 2.674,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": true,
+      "process": 15388,
+      "still": 375,
+      "view_ms": 1.827,
+      "window": {
+        "arrival_ms": 25.769,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.949,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "d23fac882692a01ac394efcf3c6602e3dd7a2e9f91db039406228ee6c12a113a"
+      }
+    },
+    "dark/swiftui/120/1": {
+      "link_wait_ms": 1.993,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": false,
+      "process": 15388,
+      "still": 375,
+      "view_ms": 0.413,
+      "window": {
+        "arrival_ms": 26.271,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 25.818,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "d23fac882692a01ac394efcf3c6602e3dd7a2e9f91db039406228ee6c12a113a"
+      }
+    },
+    "dark/swiftui/120/2": {
+      "link_wait_ms": 3.044,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": false,
+      "process": 15388,
+      "still": 375,
+      "view_ms": 1.439,
+      "window": {
+        "arrival_ms": 37.06,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 35.42,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "d23fac882692a01ac394efcf3c6602e3dd7a2e9f91db039406228ee6c12a113a"
+      }
+    },
+    "dark/swiftui/120/3": {
+      "display": {
+        "arrival_ms": 20.996,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.002,
+        "final": 375,
+        "first_ms": 24.846,
+        "frame_count": 148,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "e1d81c1b11f4bbfd7406cca678a1adfe47cad3cda72ed8f3cd731ef044c59501"
+      },
+      "display_vs_window_face": 0.002,
+      "link_wait_ms": 2.978,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": true,
+      "process": 15388,
+      "still": 375,
+      "view_ms": 1.299,
+      "window": {
+        "arrival_ms": 26.596,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 25.783,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "d23fac882692a01ac394efcf3c6602e3dd7a2e9f91db039406228ee6c12a113a"
+      }
+    },
+    "dark/swiftui/60/0": {
+      "link_wait_ms": 8.461,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": false,
+      "process": 15140,
+      "still": 375,
+      "view_ms": 1.36,
+      "window": {
+        "arrival_ms": 26.362,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 25.235,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "d23fac882692a01ac394efcf3c6602e3dd7a2e9f91db039406228ee6c12a113a"
+      }
+    },
+    "dark/swiftui/60/1": {
+      "display": {
+        "arrival_ms": 21.474,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.002,
+        "final": 375,
+        "first_ms": 24.851,
+        "frame_count": 156,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3c4b20a0e351a629b04593060c0ef82013c738a02f4ae09714e84793ca82f6bc"
+      },
+      "display_vs_window_face": 0.002,
+      "link_wait_ms": 2.199,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": true,
+      "process": 15140,
+      "still": 375,
+      "view_ms": 0.789,
+      "window": {
+        "arrival_ms": 26.292,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 25.504,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "d23fac882692a01ac394efcf3c6602e3dd7a2e9f91db039406228ee6c12a113a"
+      }
+    },
+    "dark/swiftui/60/2": {
+      "display": {
+        "arrival_ms": 25.679,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.002,
+        "final": 375,
+        "first_ms": 24.855,
+        "frame_count": 167,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "c6c52d45365a76f71c7935eb3186711c83886ca2c4d261ccab11c9497893f14f"
+      },
+      "display_vs_window_face": 0.002,
+      "link_wait_ms": 11.291,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": true,
+      "process": 15140,
+      "still": 375,
+      "view_ms": 0.799,
+      "window": {
+        "arrival_ms": 24.697,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 23.781,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "d23fac882692a01ac394efcf3c6602e3dd7a2e9f91db039406228ee6c12a113a"
+      }
+    },
+    "dark/swiftui/60/3": {
+      "link_wait_ms": 2.875,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": false,
+      "process": 15140,
+      "still": 375,
+      "view_ms": 1.601,
+      "window": {
+        "arrival_ms": 25.92,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 25.401,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "d23fac882692a01ac394efcf3c6602e3dd7a2e9f91db039406228ee6c12a113a"
+      }
+    },
+    "dark/updates-direct/120/0": {
+      "display": {
+        "arrival_ms": 19.777,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.144,
+        "frame_count": 202,
+        "min_correlation": 1.0,
+        "rgb_sha256": "0e59da817138b7e29ed64761031285bd10d70383e79da621bbe6cb12df65dda8"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 8.411,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 4.187,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 4.187,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": true,
+      "process": 15537,
+      "still": 375,
+      "view_ms": 1.63,
+      "window": {
+        "arrival_ms": 20.579,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 19.983,
+        "frame_count": 211,
+        "min_correlation": 1.0,
+        "rgb_sha256": "e022ed08a9b1054305b803064a315c2de760d47f0365b9cf16bffd93773c8ce1"
+      }
+    },
+    "dark/updates-direct/120/1": {
+      "link_wait_ms": 6.716,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 7.296,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 7.296,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": false,
+      "process": 15537,
+      "still": 375,
+      "view_ms": 1.635,
+      "window": {
+        "arrival_ms": 24.668,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.214,
+        "frame_count": 228,
+        "min_correlation": 1.0,
+        "rgb_sha256": "77f58a3f18b2b85547e522d81e016ea6f2634c2ced4e1abeeaecd4beea87647e"
+      }
+    },
+    "dark/updates-direct/120/2": {
+      "link_wait_ms": 6.265,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 6.671,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 6.671,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": false,
+      "process": 15537,
+      "still": 375,
+      "view_ms": 0.617,
+      "window": {
+        "arrival_ms": 22.81,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 22.486,
+        "frame_count": 221,
+        "min_correlation": 1.0,
+        "rgb_sha256": "6ae8f583bf8a8f0a5ad9d16c5df4d95fd63d13dd6bb13da221526bbfd333ed98"
+      }
+    },
+    "dark/updates-direct/120/3": {
+      "display": {
+        "arrival_ms": 21.144,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.142,
+        "frame_count": 210,
+        "min_correlation": 1.0,
+        "rgb_sha256": "dc6cbfb8cdd50aab05405bc13aa2f303c56a6e8969705c0638de9b913d29b6a4"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 6.677,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 4.52,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 4.52,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": true,
+      "process": 15537,
+      "still": 375,
+      "view_ms": 1.596,
+      "window": {
+        "arrival_ms": 18.548,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 18.085,
+        "frame_count": 221,
+        "min_correlation": 1.0,
+        "rgb_sha256": "d4b56bd6588f07346875df385d138676e52185fd53281c57988e078f00099983"
+      }
+    },
+    "dark/updates-direct/60/0": {
+      "link_wait_ms": 16.588,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 5.121,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 5.121,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": false,
+      "process": 15335,
+      "still": 375,
+      "view_ms": 3.623,
+      "window": {
+        "arrival_ms": 10.091,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 9.782,
+        "frame_count": 228,
+        "min_correlation": 1.0,
+        "rgb_sha256": "6dfb42d7484238c7bf237bd3f522b57b3fefc7c11d5d4a5a1097a1118b4a238f"
+      }
+    },
+    "dark/updates-direct/60/1": {
+      "display": {
+        "arrival_ms": 25.233,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.902,
+        "frame_count": 207,
+        "min_correlation": 1.0,
+        "rgb_sha256": "8fdd153e81fdbb987fc31c8575591f30b89cb9b15b294c25fb66ba769aa5c1ac"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 16.858,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 6.855,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 6.855,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": true,
+      "process": 15335,
+      "still": 375,
+      "view_ms": 5.31,
+      "window": {
+        "arrival_ms": 20.066,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 19.779,
+        "frame_count": 216,
+        "min_correlation": 1.0,
+        "rgb_sha256": "d515a983c90cd441f77b9b407a7d985e1e4227fdc1e5ebef51fe0cc2cc3e1557"
+      }
+    },
+    "dark/updates-direct/60/2": {
+      "display": {
+        "arrival_ms": 22.037,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.831,
+        "frame_count": 211,
+        "min_correlation": 1.0,
+        "rgb_sha256": "99c276b52bc7ad59a116bfcd0b206717e1717b71e90234054b125852776240b7"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 11.092,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 8.43,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 8.43,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": true,
+      "process": 15335,
+      "still": 375,
+      "view_ms": 5.609,
+      "window": {
+        "arrival_ms": 23.29,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 22.819,
+        "frame_count": 217,
+        "min_correlation": 1.0,
+        "rgb_sha256": "9754d2b31b0cf23473165efb4efb53429c0b1676c973d25c7bdf1dec72ea3282"
+      }
+    },
+    "dark/updates-direct/60/3": {
+      "link_wait_ms": 4.648,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 10.887,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 10.887,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": false,
+      "process": 15335,
+      "still": 375,
+      "view_ms": 5.341,
+      "window": {
+        "arrival_ms": 26.097,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.967,
+        "frame_count": 224,
+        "min_correlation": 1.0,
+        "rgb_sha256": "259bcad20f9e69934022f376517c09825f50c1fa2f070b7da13ca27784d1bb25"
+      }
+    },
+    "light/gpui/120/0": {
+      "display": {
+        "arrival_ms": 30.093,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 33.018,
+        "frame_count": 288,
+        "min_correlation": 1.0,
+        "rgb_sha256": "df7a4e3b7b187832e68829ea203498d374d68afadde308e03212198470e62ed5"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 4.116,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 10.715,
+        "first_ms": 57.521,
+        "first_submission": 4,
+        "last_encoded_ms": 1000.934,
+        "pending": 0,
+        "skipped": 3,
+        "submitted": 119
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": true,
+      "process": 15082,
+      "still": 375,
+      "view_ms": 5.271,
+      "window": {
+        "arrival_ms": 20.568,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 20.138,
+        "frame_count": 287,
+        "min_correlation": 1.0,
+        "rgb_sha256": "798d4fc825cf2d133366e0a40b8d9e3d1a4cd2206b8db25da22f067f23e26e2f"
+      }
+    },
+    "light/gpui/120/1": {
+      "link_wait_ms": 3.166,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 12.36,
+        "first_ms": 74.293,
+        "first_submission": 5,
+        "last_encoded_ms": 1001.606,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 114
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": false,
+      "process": 15082,
+      "still": 375,
+      "view_ms": 5.475,
+      "window": {
+        "arrival_ms": 21.022,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 20.658,
+        "frame_count": 303,
+        "min_correlation": 1.0,
+        "rgb_sha256": "cbee6ae1611365317a57ab711511e44300f09205b3e9109d58592fe257f71218"
+      }
+    },
+    "light/gpui/120/2": {
+      "link_wait_ms": 3.5,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 8.04,
+        "first_ms": 82.713,
+        "first_submission": 5,
+        "last_encoded_ms": 1000.525,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 118
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": false,
+      "process": 15082,
+      "still": 375,
+      "view_ms": 5.369,
+      "window": {
+        "arrival_ms": 32.352,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 31.489,
+        "frame_count": 360,
+        "min_correlation": 1.0,
+        "rgb_sha256": "661ace856454737e1367ff367c987a7d2c57ba3374c45405931b02a61bb2c613"
+      }
+    },
+    "light/gpui/120/3": {
+      "display": {
+        "arrival_ms": 25.19,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.853,
+        "frame_count": 292,
+        "min_correlation": 1.0,
+        "rgb_sha256": "871f91b64d7392941a5b1e3ddfa59449d198a9cf69a2f1dc4625951a6a93a219"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 8.796,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 10.904,
+        "first_ms": 57.686,
+        "first_submission": 4,
+        "last_encoded_ms": 1000.505,
+        "pending": 0,
+        "skipped": 3,
+        "submitted": 119
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": true,
+      "process": 15082,
+      "still": 375,
+      "view_ms": 5.768,
+      "window": {
+        "arrival_ms": 22.106,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.707,
+        "frame_count": 295,
+        "min_correlation": 1.0,
+        "rgb_sha256": "0e1a528c0e9bb019ace0516985e0fdf42b6ece39580e4a98ea2a8a0a2b67ccb6"
+      }
+    },
+    "light/gpui/60/0": {
+      "link_wait_ms": 3.029,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 5.443,
+        "first_ms": 66.063,
+        "first_submission": 5,
+        "last_encoded_ms": 1001.091,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 118
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": false,
+      "process": 14999,
+      "still": 375,
+      "view_ms": 3.66,
+      "window": {
+        "arrival_ms": 19.948,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 19.559,
+        "frame_count": 288,
+        "min_correlation": 1.0,
+        "rgb_sha256": "d475a054429fa7369b5809e8aa3a6db86ebac38b836d2e8e958901f6241779f8"
+      }
+    },
+    "light/gpui/60/1": {
+      "display": {
+        "arrival_ms": 19.386,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.898,
+        "frame_count": 272,
+        "min_correlation": 1.0,
+        "rgb_sha256": "884cbc87e79cc3f8ed79022a888273a3cd30889e86f314dab1a05b79931f82fe"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 13.014,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 6.702,
+        "first_ms": 66.065,
+        "first_submission": 5,
+        "last_encoded_ms": 1000.509,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 119
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": true,
+      "process": 14999,
+      "still": 375,
+      "view_ms": 5.325,
+      "window": {
+        "arrival_ms": 20.118,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 19.782,
+        "frame_count": 273,
+        "min_correlation": 1.0,
+        "rgb_sha256": "842cc679645e9cce88e5da576669c839f42cf108cc4f208db8d6123ec11b053d"
+      }
+    },
+    "light/gpui/60/2": {
+      "display": {
+        "arrival_ms": 20.498,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.927,
+        "frame_count": 383,
+        "min_correlation": 1.0,
+        "rgb_sha256": "41b9d19deeb603275b38cb36558b2f9661e2bb6755a6670037c71ac34b8b55e8"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 6.175,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 6.802,
+        "first_ms": 66.088,
+        "first_submission": 5,
+        "last_encoded_ms": 997.143,
+        "pending": 0,
+        "skipped": 4,
+        "submitted": 120
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "paired": true,
+      "process": 14999,
+      "still": 375,
+      "view_ms": 5.34,
+      "window": {
+        "arrival_ms": 20.925,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 20.594,
+        "frame_count": 382,
+        "min_correlation": 1.0,
+        "rgb_sha256": "caf10aa6a4756e1fec075580d8b0e0e3daebd1b72818278b40f0dde5c7515c27"
+      }
+    },
+    "light/gpui/60/3": {
+      "link_wait_ms": 4.653,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 9.399,
+        "first_ms": 57.688,
+        "first_submission": 4,
+        "last_encoded_ms": 1001.229,
+        "pending": 0,
+        "skipped": 3,
+        "submitted": 118
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "paired": false,
+      "process": 14999,
+      "still": 375,
+      "view_ms": 3.825,
+      "window": {
+        "arrival_ms": 21.61,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.107,
+        "frame_count": 278,
+        "min_correlation": 1.0,
+        "rgb_sha256": "fcff962c5670e4b15d6f4fb53e277e2f77365d55bfc33e26aa40857449260a9a"
+      }
+    },
+    "light/swiftui/120/0": {
+      "display": {
+        "arrival_ms": 21.704,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.052,
+        "final": 375,
+        "first_ms": 24.804,
+        "frame_count": 205,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "dd3fcdb705a3019f1b68e8bb326f5fac88ff3f634f7fbc7254f6a9d010be5d9f"
+      },
+      "display_vs_window_face": 0.006,
+      "link_wait_ms": 4.71,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference",
+        "display face difference"
+      ],
+      "paired": true,
+      "process": 15039,
+      "still": 375,
+      "view_ms": 0.78,
+      "window": {
+        "arrival_ms": 24.208,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.047,
+        "final": 375,
+        "first_ms": 23.404,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3a9e646fcd9f7809dea3b1b755250b206d7fecb5e5f3b545fb094afe6dc67eaa"
+      }
+    },
+    "light/swiftui/120/1": {
+      "link_wait_ms": 8.598,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference"
+      ],
+      "paired": false,
+      "process": 15039,
+      "still": 375,
+      "view_ms": 1.057,
+      "window": {
+        "arrival_ms": 25.657,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.047,
+        "final": 375,
+        "first_ms": 24.443,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3a9e646fcd9f7809dea3b1b755250b206d7fecb5e5f3b545fb094afe6dc67eaa"
+      }
+    },
+    "light/swiftui/120/2": {
+      "link_wait_ms": 6.884,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference"
+      ],
+      "paired": false,
+      "process": 15039,
+      "still": 375,
+      "view_ms": 0.751,
+      "window": {
+        "arrival_ms": 28.209,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.047,
+        "final": 375,
+        "first_ms": 27.325,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3a9e646fcd9f7809dea3b1b755250b206d7fecb5e5f3b545fb094afe6dc67eaa"
+      }
+    },
+    "light/swiftui/120/3": {
+      "display": {
+        "arrival_ms": 23.352,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.052,
+        "final": 375,
+        "first_ms": 21.08,
+        "frame_count": 146,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "eb04e3cfbca51a9b5abffb567cb3ef7bfd70a17d7675b3c784218e6a24dfd7a5"
+      },
+      "display_vs_window_face": 0.006,
+      "link_wait_ms": 7.583,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference",
+        "display face difference"
+      ],
+      "paired": true,
+      "process": 15039,
+      "still": 375,
+      "view_ms": 1.474,
+      "window": {
+        "arrival_ms": 23.328,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.047,
+        "final": 375,
+        "first_ms": 22.781,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3a9e646fcd9f7809dea3b1b755250b206d7fecb5e5f3b545fb094afe6dc67eaa"
+      }
+    },
+    "light/swiftui/60/0": {
+      "link_wait_ms": 8.915,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference"
+      ],
+      "paired": false,
+      "process": 14970,
+      "still": 375,
+      "view_ms": 0.314,
+      "window": {
+        "arrival_ms": 22.708,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.047,
+        "final": 375,
+        "first_ms": 22.241,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3a9e646fcd9f7809dea3b1b755250b206d7fecb5e5f3b545fb094afe6dc67eaa"
+      }
+    },
+    "light/swiftui/60/1": {
+      "display": {
+        "arrival_ms": 17.342,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.052,
+        "final": 375,
+        "first_ms": 21.111,
+        "frame_count": 153,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "26d88a2f5d7d2abb0db050c15cd5399e69bcebef7b0a5b345d750f7fb8d40212"
+      },
+      "display_vs_window_face": 0.006,
+      "link_wait_ms": 9.441,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference",
+        "display face difference"
+      ],
+      "paired": true,
+      "process": 14970,
+      "still": 375,
+      "view_ms": 0.905,
+      "window": {
+        "arrival_ms": 21.862,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.047,
+        "final": 375,
+        "first_ms": 21.063,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3a9e646fcd9f7809dea3b1b755250b206d7fecb5e5f3b545fb094afe6dc67eaa"
+      }
+    },
+    "light/swiftui/60/2": {
+      "display": {
+        "arrival_ms": 21.95,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.052,
+        "final": 375,
+        "first_ms": 21.079,
+        "frame_count": 163,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "2bf244d0ec1aa5556d4986b0874a6d24eac61a6b523788d1fdc298370093309e"
+      },
+      "display_vs_window_face": 0.006,
+      "link_wait_ms": 13.977,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference",
+        "display face difference"
+      ],
+      "paired": true,
+      "process": 14970,
+      "still": 375,
+      "view_ms": 1.309,
+      "window": {
+        "arrival_ms": 22.142,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.047,
+        "final": 375,
+        "first_ms": 21.335,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3a9e646fcd9f7809dea3b1b755250b206d7fecb5e5f3b545fb094afe6dc67eaa"
+      }
+    },
+    "light/swiftui/60/3": {
+      "link_wait_ms": 13.054,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "window face difference"
+      ],
+      "paired": false,
+      "process": 14970,
+      "still": 375,
+      "view_ms": 1.199,
+      "window": {
+        "arrival_ms": 25.009,
+        "before_tile": 0,
+        "changed_tile": 1,
+        "face_vs_still": 5.047,
+        "final": 375,
+        "first_ms": 23.981,
+        "frame_count": 2,
+        "min_correlation": 0.99993,
+        "rgb_sha256": "3a9e646fcd9f7809dea3b1b755250b206d7fecb5e5f3b545fb094afe6dc67eaa"
+      }
+    },
+    "light/updates-direct/120/0": {
+      "display": {
+        "arrival_ms": 25.973,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.806,
+        "frame_count": 210,
+        "min_correlation": 1.0,
+        "rgb_sha256": "27e6655846e76e3eeca09273da5ea4853a77fd88109eb410e6a8d818a0af43fc"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 4.703,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 11.479,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 11.479,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": true,
+      "process": 15119,
+      "still": 375,
+      "view_ms": 5.266,
+      "window": {
+        "arrival_ms": 22.24,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.549,
+        "frame_count": 216,
+        "min_correlation": 1.0,
+        "rgb_sha256": "4b04fb73adeb87115a02c5b1ffb029d4936d75d5bdde7e8c5e02a407590ff545"
+      }
+    },
+    "light/updates-direct/120/1": {
+      "link_wait_ms": 2.729,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 6.778,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 6.778,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": false,
+      "process": 15119,
+      "still": 375,
+      "view_ms": 5.323,
+      "window": {
+        "arrival_ms": 18.486,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 18.22,
+        "frame_count": 217,
+        "min_correlation": 1.0,
+        "rgb_sha256": "741a727dadb1782a8fc1baf79279d2ec5e5563c9b213f0c6750ddc6b22a5e9e9"
+      }
+    },
+    "light/updates-direct/120/2": {
+      "link_wait_ms": 2.949,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 11.064,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 11.064,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": false,
+      "process": 15119,
+      "still": 375,
+      "view_ms": 4.929,
+      "window": {
+        "arrival_ms": 21.814,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.397,
+        "frame_count": 219,
+        "min_correlation": 1.0,
+        "rgb_sha256": "4c36b285b2832e2b0081037d137d0ec3c6220a8888e1308494dcf231c7e9bc65"
+      }
+    },
+    "light/updates-direct/120/3": {
+      "display": {
+        "arrival_ms": 25.02,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.85,
+        "frame_count": 198,
+        "min_correlation": 1.0,
+        "rgb_sha256": "c7eb950a1efdc7c163a702c554e794812ed436cdf14eafa9fd51e7e6a9901530"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 4.693,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 10.94,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 10.94,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": true,
+      "process": 15119,
+      "still": 375,
+      "view_ms": 5.389,
+      "window": {
+        "arrival_ms": 22.276,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.804,
+        "frame_count": 209,
+        "min_correlation": 1.0,
+        "rgb_sha256": "2f0426d05934278787c98d86b1f407135f23dce42ea1fa01cfaad41cf49afddb"
+      }
+    },
+    "light/updates-direct/60/0": {
+      "link_wait_ms": 17.432,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 9.768,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 9.768,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": false,
+      "process": 15024,
+      "still": 375,
+      "view_ms": 3.913,
+      "window": {
+        "arrival_ms": 20.666,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 20.282,
+        "frame_count": 230,
+        "min_correlation": 1.0,
+        "rgb_sha256": "6bd0e5afb533d9b685b3a79336783080a378d56f99810010aa1a03f06658baa3"
+      }
+    },
+    "light/updates-direct/60/1": {
+      "display": {
+        "arrival_ms": 23.564,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.788,
+        "frame_count": 202,
+        "min_correlation": 1.0,
+        "rgb_sha256": "507d05ef18f58e0906d8ef0184a9272f2b32d84f8dfc40cc26e24d61ee93e484"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 3.058,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 7.504,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 7.504,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": true,
+      "process": 15024,
+      "still": 375,
+      "view_ms": 4.605,
+      "window": {
+        "arrival_ms": 24.667,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 24.043,
+        "frame_count": 214,
+        "min_correlation": 1.0,
+        "rgb_sha256": "9ef918f7d63883a1c5b8ab158c5bdb7cedb4dc42429a646c732f58e35767f479"
+      }
+    },
+    "light/updates-direct/60/2": {
+      "display": {
+        "arrival_ms": 30.181,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 33.195,
+        "frame_count": 206,
+        "min_correlation": 1.0,
+        "rgb_sha256": "563fe5dc49acc741e8f0e8a94ab0759f9b140f478558e5cf98b457a14e7ac744"
+      },
+      "display_vs_window_face": 0.0,
+      "link_wait_ms": 3.905,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 11.292,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 11.292,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": true,
+      "process": 15024,
+      "still": 375,
+      "view_ms": 5.779,
+      "window": {
+        "arrival_ms": 21.87,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 21.507,
+        "frame_count": 214,
+        "min_correlation": 1.0,
+        "rgb_sha256": "a83e39eb71ca58d03c534d05651a719b047d8d4f4ebe7839a437d3a8fe67c31b"
+      }
+    },
+    "light/updates-direct/60/3": {
+      "link_wait_ms": 14.993,
+      "metal": {
+        "failed_buffers": 0,
+        "first_encoded_ms": 7.301,
+        "first_ms": null,
+        "first_submission": null,
+        "last_encoded_ms": 7.301,
+        "pending": 0,
+        "skipped": 1,
+        "submitted": 1
+      },
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "no positive presentation timestamp"
+      ],
+      "paired": false,
+      "process": 15024,
+      "still": 375,
+      "view_ms": 1.719,
+      "window": {
+        "arrival_ms": 17.647,
+        "before_tile": 4,
+        "changed_tile": 5,
+        "face_vs_still": 0.0,
+        "final": 375,
+        "first_ms": 17.298,
+        "frame_count": 244,
+        "min_correlation": 1.0,
+        "rgb_sha256": "c0ca94c9361d3cc5f629eb5b6f54f2494cdf302750bd0f20a394b464e58f20d1"
+      }
+    }
+  }
+}

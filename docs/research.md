@@ -606,7 +606,34 @@ Each table entry counts **before / late / missing** across eight pairs. Before m
 
 With repeats disabled, all 36 first positions appeared in GPUI window recordings and none had a positive Metal timestamp. Metal reported 24 of 36 resting positions. It missed the single event and both consecutive-callback endpoints in each window. The last positive timestamp corresponded to 369 pt in all four runs. Yet the final window recording and independent screenshot both showed 367 pt in [light](../evidence/interaction/button/scroll/pulses/light/updates-direct/60/return.crop.png) and [dark](../evidence/interaction/button/scroll/pulses/dark/updates-direct/120/return.crop.png) at both rates. All command buffers completed and all callbacks returned. These measurements cannot establish which frame reached the physical panel.
 
-Keep GPUI’s default redraw behavior. All 36 default resting positions had positive Metal timestamps. The [verifier](../scripts/verify-button-presentation.py) still flagged three final submissions after one second, the latest at 1,001.24 ms. The two light SwiftUI window recordings differed from their final screenshots by 5.173/255. Next, compare a filtered display capture with the window recording during the isolated step. Check whether taking the extra capture itself changes presentation timing before adjusting the repeat budget.
+Keep GPUI’s default redraw behavior. All 36 default resting positions had positive Metal timestamps. The [verifier](../scripts/verify-button-presentation.py) still flagged three final submissions after one second, the latest at 1,001.24 ms. The two light SwiftUI window recordings differed from their final screenshots by 5.173/255. The [paired capture study](#window-and-display-capture) repeats the isolated movement with and without a second stream.
+
+### Window and display capture
+
+The [matched study](../evidence/interaction/button/scroll/display/results.json) repeated the isolated 376 to 375 pt movement in 12 fresh processes on the same M2 Max Mac at 2×. We compared SwiftUI, default GPUI and GPUI with repeats disabled at 60 and 120 Hz requested in light and dark appearances. No schedule requested a layer redraw. The [driver](../reference/interaction/ButtonReplay.swift) reset the chart and moved it to 376 pt with one setup event before each trial. This removes the long approach scroll from the earlier experiment.
+
+Each process ran four trials. At 60 Hz we recorded the window alone, then both streams twice, then the window alone again. At 120 Hz we reversed the roles. The second stream used a display filter restricted to the fixture window and the 112 × 40 pt button crop. Both streams requested up to 120 frames/s. They were active for two seconds before the one-point input and another two seconds afterward. We then stopped recording and took a separate window screenshot.
+
+The [verifier](../scripts/verify-button-display.py) registers the stripes outside the button. A valid change requires a 376 pt baseline before dispatch and a 375 pt frame during observation. The frame timestamp and callback arrival both use the same host clock as input. The Metal trace is available only in GPUI.
+
+**Every recording showed the one-point change.** All 48 window streams, all 24 paired display streams and all 48 independent screenshots ended at 375 pt. In the 16 trials with repeats disabled, every Metal command buffer completed, and every presentation callback returned a zero timestamp. That happened in all eight controls as well as all eight dual recordings. Adding the second stream did not resolve the disagreement. ScreenCaptureKit can supply an image without a corresponding positive drawable timestamp. Neither filter establishes the physical screen’s output.
+
+Default GPUI produced a positive timestamp in all 16 trials. The first positive callback belonged to submission four in five trials and submission five in eleven. The time from dispatch to that timestamp ranged from 49.4 to 82.7 ms. Default GPUI submitted the scene 110–120 times per step. Thirteen final submissions crossed the one-second threshold, the latest at 1,008.5 ms.
+
+**Recording both streams affected the observed timings in both directions.** Each cell below is the mean time to the first changed frame in two dual recordings minus the mean in two window-only controls, in milliseconds. Positive means later. The rate is the requested input display-link rate. SwiftUI supplies no Metal trace, and the no-repeat schedule had no positive Metal timestamps.
+
+| Appearance | Rate | SwiftUI window | GPUI window | GPUI Metal | No repeats window |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Light | 60 Hz | -1.91 | -0.14 | +4.20 | +3.98 |
+| Light | 120 Hz | -2.79 | -5.15 | -20.90 | +1.87 |
+| Dark | 60 Hz | -0.68 | -3.43 | -16.66 | +3.92 |
+| Dark | 120 Hz | -5.25 | -6.95 | -8.39 | -4.32 |
+
+Across 24 paired trials, the filtered display timestamp minus the window timestamp ranged from −1.70 to +13.13 ms, with a median of +2.96 ms. For arrival at the recording callbacks, the median difference was −0.08 ms. Fourteen display buffers arrived before their frame timestamps. With two observations per setup and only one process per configuration, the timing shifts do not support a fixed overhead correction.
+
+The two streams differed by at most 0.006/255 on the button face at rest. Light SwiftUI still differed from its independent screenshot by 5.047/255 in the window stream and 5.052/255 in the display stream, above the limit of 3. The live verifier flagged 37 trials across callback, idle submission and capture checks. The archive reproduces those failures.
+
+Keep the default redraw behavior. The next probe should cap repeats after the first positive timestamp with a short fallback if the callback never arrives. Compare isolated steps, rapid reversals and sustained input against the default before considering a public change.
 
 ### Button corners and drag tracking
 
