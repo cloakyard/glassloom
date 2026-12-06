@@ -828,7 +828,8 @@ public func startGPUIButtonReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
     setButtonInputView(host)
     let requestDisplay = ["input", "contrast", "stripes"].contains(ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] ?? "")
         && ProcessInfo.processInfo.environment["GLASS_BUTTON_LAYER"] == "1"
-    ScrollTrace.schedule = requestDisplay ? "layer" : "default"
+    let deferred = ProcessInfo.processInfo.environment["GLASS_BUTTON_DEFER_REPEATS"] == "1"
+    ScrollTrace.schedule = requestDisplay ? (deferred ? "deferred" : "layer") : "default"
     startButtonReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) { op in
         command(context, op)
     }

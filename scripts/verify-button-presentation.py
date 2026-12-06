@@ -26,7 +26,7 @@ def changes(offsets, times):
     return steps
 
 
-def measure(path, theme, app, chart):
+def measure(path, theme, app, chart, check_repeats=False):
     data = json.loads((path/"timeline.json").read_text())
     assert data["schedule"] == APPS[app] and data["key"] and data["scale"] == 2
     assert data["input"] == "wheel" and data["photo"] == "brick" and data["dark"] == (theme == "dark")
@@ -39,7 +39,7 @@ def measure(path, theme, app, chart):
                for i, r in enumerate(receipts))
     assert all(a["ms"] < b["ms"] for a, b in zip(receipts, events[1:]))
     assert events[48]["ms"] - events[47]["ms"] >= 95
-    if app == "layer":
+    if app in ("layer", "deferred"):
         assert all(r["layer_us"] >= 0 for r in receipts)
     assert np.all(np.diff([v["step"] for v in views]) > 0)
     assert all(1 <= v["step"] <= 96 and v["offset"] == OFFSETS[v["step"]-1]
@@ -85,6 +85,14 @@ def measure(path, theme, app, chart):
             issues.append("presentation before encoding")
         if any(r["image_x_px"] != -2 * OFFSETS[int(r["step"])-1] for r in rows):
             issues.append("scene differs from latest input")
+        if check_repeats:
+            # Check the actual encoded positions. A trial label alone cannot
+            # establish that the renderer used the experimental scheduling.
+            result["repeats_under_32ms"] = sum(
+                a["step"] == b["step"] and b["encoded_ms"] - events[int(b["step"])-1]["ms"] < 32
+                for a, b in zip(rows, rows[1:]))
+            if app == "deferred" and result["repeats_under_32ms"]:
+                issues.append("early repeated submission")
         result.update(submitted=len(rows), transactions=int(sum(r["transaction"] for r in rows)),
                       transaction_skips=sum(r["transaction"] == 1 and r.get("presented_ms") == 0 for r in rows),
                       presented=len(shown), skipped=sum(r.get("presented_ms") == 0 for r in rows),
@@ -110,6 +118,8 @@ def summary(runs, timings, app):
     if app != "swiftui":
         for name in ("submitted", "presented", "skipped", "pending", "failed_buffers", "transactions", "transaction_skips"):
             result[name] = sum(t[name] for t in trials)
+        if "repeats_under_32ms" in trials[0]:
+            result["repeats_under_32ms"] = sum(t["repeats_under_32ms"] for t in trials)
         result["stream_only"] = sum(len(set(t["metal_missing"])-set(t["stream_missing"])) for t in trials)
         result["metal_only"] = sum(len(set(t["stream_missing"])-set(t["metal_missing"])) for t in trials)
     return result
@@ -119,14 +129,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--defer-repeats", action="store_true")
     args = parser.parse_args()
+    if args.defer_repeats:
+        APPS["deferred"] = "deferred"
+    assert (args.root/"light"/"deferred").exists() == args.defer_repeats, "Check --defer-repeats"
     chart = reference("brick")
     runs, timings = {}, {}
     for theme in ("light", "dark"):
         for app in APPS:
             for i in range(1, 5):
                 key = f"{theme}/{app}/brick-{i}"
-                runs[key], timings[key] = measure(args.root/key, theme, app, chart)
+                runs[key], timings[key] = measure(args.root/key, theme, app, chart, args.defer_repeats)
     assert len({t["os"] for t in runs.values()}) == 1
     order = (args.root/"reversed.txt").read_text().strip()
     assert order in ("yes", "no")

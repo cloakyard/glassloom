@@ -1,0 +1,29 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1040,4 +1040,8 @@
+             let next_frame_callbacks = next_frame_callbacks.clone();
+             let last_input_timestamp = last_input_timestamp.clone();
++            // The button probe can defer speculative repeats between wheel events.
++            // Dirty scenes and explicit presentation requests always take priority.
++            #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++            let defer_repeats = std::env::var("GLASS_BUTTON_DEFER_REPEATS").as_deref() == Ok("1");
+             move |request_frame_options| {
+                 let next_frame_callbacks = next_frame_callbacks.take();
+@@ -1054,8 +1058,12 @@
+                 // Keep presenting the current scene for 1 extra second since the
+                 // last input to prevent the display from underclocking the refresh rate.
+-                let needs_present = request_frame_options.require_presentation
+-                    || needs_present.get()
+-                    || (active.get()
+-                        && last_input_timestamp.get().elapsed() < Duration::from_secs(1));
++                let keep_alive =
++                    active.get() && last_input_timestamp.get().elapsed() < Duration::from_secs(1);
++                #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++                let keep_alive = keep_alive
++                    && (!defer_repeats
++                        || last_input_timestamp.get().elapsed() >= Duration::from_millis(32));
++                let needs_present =
++                    request_frame_options.require_presentation || needs_present.get() || keep_alive;
+-
++
+                 if invalidator.is_dirty() || request_frame_options.force_render {
