@@ -105,6 +105,17 @@ For a standalone button, [start the press on the rounded face](research.md#butto
 
 An ordinary pointer press leaves keyboard focus where it was. Sheet openers handle focus separately. While focused, Space fires on key-down and on repeats. Return stays available to the window’s default action. On macOS the button exposes its label, enabled state, focus and press action through AppKit. [Complete example](../crates/gpui-liquidglass/examples/button.rs) · [SwiftUI comparison](research.md#desktop-glass-button)
 
+For a window containing only buttons, give the first enabled button a stable focus handle and call `GlassButton::focus_for_navigation(&first, window, cx)` once when opening the window. Pass that same handle to `.track_focus(&first)`. If the host has no Tab bindings, attach the optional handler to the container in `render`.
+
+```rust
+div()
+    .on_key_down(GlassButton::handle_tab)
+    .child(route)
+    .child(soundings)
+```
+
+These helpers respect macOS Keyboard Navigation when a focus request or Tab event arrives. They enable ordinary keyboard traversal on Linux. Tab moves forward and Shift-Tab moves backward through the window’s tab stops. Other shortcuts stay with the host. With Keyboard Navigation off, the helper leaves focus alone. Direct GPUI focus, accessibility requests and modal focus restoration remain separate. See [which button receives Space after a click](research.md#button-focus-after-a-click).
+
 After upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux for the button rim renderer. Run the example below, or replace `button` with `button_sizes` to Tab through all five sizes and activate each with Space.
 
 ```sh
@@ -631,6 +642,15 @@ study=evidence/interaction/button/edges
 python3 scripts/verify-button-edges.py "$study"
 python3 scripts/verify-button-edges.py "$study/linux/light" --linux light
 python3 scripts/verify-button-edges.py "$study/linux/dark" --linux dark
+```
+
+Run `./scripts/compare-button --focus` to compare the visible ring, reported focus and action at 18 checkpoints per appearance with the current Keyboard Navigation setting. From a session with navigation off, use `./scripts/compare-button --focus --keyboard-navigation` for a second run that temporarily enables it and restores the original setting. The Linux equivalent is `./scripts/compare-linux --button-focus`, repeated with `GLASS_APPEARANCE=dark`. To verify the saved comparisons offline, run the following.
+
+```sh
+study=evidence/interaction/button/focus
+python3 scripts/verify-button-focus.py "$study" --paired
+python3 scripts/verify-button-focus.py "$study/linux/light" --linux light
+python3 scripts/verify-button-focus.py "$study/linux/dark" --linux dark
 ```
 
 Run `./scripts/compare-pointer` on a Mac running macOS 26 or newer with the matching Xcode SDK, a graphical session, standard contrast, Reduce Motion off and Reduce Transparency off. The command captures only the fixture windows. It checks button actions, final selection and thumb geometry. To select a Python environment with NumPy and Pillow, set `PYTHON` as in the material comparison below.

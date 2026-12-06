@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-focus", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -165,6 +165,17 @@ async function checkCaptures(page) {
       const image = document.querySelector(`#button-sizes .capture-${theme} img`);
       return image.complete && image.naturalWidth === 800 && image.naturalHeight === 790;
     }, appearance);
+    const buttons = page.locator(`#button-focus .capture-${appearance}`);
+    const [focusReport, focusHandler, focusReplay] = await buttons.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const { on, off } = (await (await page.request.get(focusReport)).json())[appearance];
+    assert.equal(on.matched + off.matched, 36);
+    assert.deepEqual(on.phases["click-soundings"], { focus: ["Route"], ring: ["Route"], action: "Soundings" });
+    assert.equal(on.phases["space-down"].action, "Route");
+    assert.equal(on.phases["tab-space"].action, "Soundings");
+    assert.deepEqual(off.phases["space-down"], { focus: [], ring: [], action: null });
+    assert((await buttons.innerText()).includes(`up from ${on.previous_matches + off.previous_matches}`));
+    assert((await (await page.request.get(focusHandler)).text()).includes("fn focus_for_navigation"));
+    assert((await (await page.request.get(focusReplay)).text()).includes("func replayFocus"));
     const edgeFigure = await checkClip(page, edges, appearance);
     const [edgeReport, hitTest, phoneLink] = await edgeFigure.locator("a").evaluateAll(links => links.map(a => a.href));
     const outcomes = (await (await page.request.get(edgeReport)).json())[appearance];
@@ -404,7 +415,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-edges"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-focus", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();

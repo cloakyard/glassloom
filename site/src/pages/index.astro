@@ -128,6 +128,9 @@ import sizesLight from "../../../evidence/interaction/button/sizes/light.png?url
 import sizesDark from "../../../evidence/interaction/button/sizes/dark.png?url";
 import buttonSizes from "../../../evidence/interaction/button/sizes/results.json";
 import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
+import buttonFocus from "../../../evidence/interaction/button/focus/results.json";
+import focusButtonsLight from "../../../evidence/interaction/button/focus/light.png?url";
+import focusButtonsDark from "../../../evidence/interaction/button/focus/dark.png?url";
 import edgeLight from "../../../evidence/interaction/button/edges/light.mp4?url";
 import edgeDark from "../../../evidence/interaction/button/edges/dark.mp4?url";
 import edgePosterLight from "../../../evidence/interaction/button/edges/light.png?url";
@@ -286,6 +289,21 @@ const references = [
             </video>
             <figcaption>Watch the dot at quarter speed. A press that starts on the face can finish in the corner. Start in the empty corner and the button stays at rest. GPUI matched {result.matched} of {result.clicks + result.drags} clicks and drags in {label}, up from {result.previous_matches}. The Mac button changes brightness. On iPhone, it stretches under a finger.
               <span class="study-links"><a href="/source/button-edges.txt">Compare outcomes</a><a href="/source/button-control.rs.txt">Read the hit test</a><a href="#press-and-drag">Watch the iPhone drag</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-focus" class="air-contents measurement-study">
+        <summary>Which button does Space activate? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? focusButtonsLight : focusButtonsDark;
+          const { on, off } = buttonFocus[appearance];
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Compare button focus in ${label} at full size`}>
+              <img src={image} width="800" height="752" loading="lazy" alt="SwiftUI and GPUI keep the blue ring on Route while Soundings is pressed. Tab moves it to Soundings and Shift-Tab brings it back. Neither button has a ring with Keyboard Navigation off." />
+            </a>
+            <figcaption>Click Soundings while Route has focus. Soundings fires once, then Space activates Route. With Keyboard Navigation off, the click still works and Space does nothing. GPUI matched SwiftUI at {on.matched + off.matched} checkpoints in {label}, up from {on.previous_matches + off.previous_matches}.
+              <span class="study-links"><a href="/source/button-focus.txt">Trace the actions</a><a href="/source/button-control.rs.txt">Read the Rust code</a><a href="/source/button-replay.txt">See the input sequence</a></span>
             </figcaption>
           </figure>;
         })}

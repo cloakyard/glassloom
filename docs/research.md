@@ -270,7 +270,7 @@ We posted the same AppKit events to SwiftUI and GPUI on macOS 27.2.1 (26B131), M
 | --- | ---: | ---: | ---: | ---: | ---: |
 | SwiftUI and revised GPUI | 2 pt | 2 pt | 3 pt | 5 pt | 6 pt |
 
-In each appearance the old rectangular hit test matched 52 of 85 outcomes. It admitted 28 extra clicks and five drags that started in an empty corner. The revised hit test matched all 85. The Regular hit radius is a 7 pt fit to these samples. The visible radius remains 6 pt. The replay also checks for an unwanted focus ring on an initially unfocused button. Existing keyboard focus and pointer interaction with Keyboard Navigation enabled need a separate comparison.
+In each appearance the old rectangular hit test matched 52 of 85 outcomes. It admitted 28 extra clicks and five drags that started in an empty corner. The revised hit test matched all 85. The Regular hit radius is a 7 pt fit to these samples. The visible radius remains 6 pt. The replay also checks for an unwanted focus ring on an initially unfocused button. The [focus replay](#button-focus-after-a-click) below adds an existing keyboard target and checks both navigation settings.
 
 **Does the button stretch?** We saw no change in the span between the darkest side outlines during the Mac pointer replay. The two apps changed face brightness by about 20 levels out of 255, darker in Aqua and lighter in Dark Aqua. The maximum vertical rim change was zero. A second horizontal measurement using the strongest color gradient varied by 1 pt on GPUI’s dark Large and Extra Large buttons. The gradient switched sides of the same dark stroke. The earlier [iPhone touch replay](../evidence/interaction/ios/results.json) measured an increase from 118 to 134 pt on press with standard motion.
 
@@ -279,6 +279,25 @@ ScreenCaptureKit delivered 41 complete SwiftUI frames per appearance and 1,689 l
 [Quarter-speed Aqua replay](../evidence/interaction/button/edges/light.mp4) · [Dark Aqua replay](../evidence/interaction/button/edges/dark.mp4) · [Outcomes and dimensions](../evidence/interaction/button/edges/results.json) · [Shared replay](../reference/interaction/ButtonReplay.swift) · [Verifier](../scripts/verify-button-edges.py)
 
 On Linux ARM64 with llvmpipe, the same four drag outcomes passed across all five sizes on X11/Openbox and Wayland/Sway, at 1× and 2× in both appearances. Each of the 160 checks read the cumulative action counter over AT-SPI. X11 used xdotool and the isolated Sway compositor used a virtual pointer. Linux coordinates follow the local font widths. The Linux runs check actions and leave frame-by-frame deformation and physical hardware input unmeasured. [Light results](../evidence/interaction/button/edges/linux/light/edge-results.json) · [Dark results](../evidence/interaction/button/edges/linux/dark/edge-results.json)
+
+### Button focus after a click
+
+Clicking Soundings while Route has keyboard focus runs Soundings once. Route keeps its ring during the press and receives the next Space. Tab moves the ring to Soundings and Shift-Tab returns it to Route. When Keyboard Navigation is off, SwiftUI ignores the ordinary focus request in this grid. The pointer still works and Space does nothing.
+
+We tested the same ten-button grid on macOS 27.2.1 (26B131), M2 Max at 2×, in Aqua and Dark Aqua with standard contrast, motion and transparency. Each checkpoint had to match the SwiftUI focus index, the visible ring and the action fired since the preceding checkpoint. The comparison inspected two strips outside every button, separately from SwiftUI’s focus state and GPUI’s focus handles. Each callback adds its own power of two. This catches a Space delivered to the wrong button even when the total number of actions is correct.
+
+| Keyboard Navigation | Before, per appearance | After, per appearance | First Space after clicking Soundings |
+| --- | ---: | ---: | --- |
+| Off | 3 of 18 | 18 of 18 | No action |
+| On | 7 of 18 | 18 of 18 | Route fires on key-down |
+
+With navigation on, the first Mini Route button received focus when the window opened. We then advanced with Tab and requested focus on Regular Route. Releasing Space, dragging out and cancelling, clicking the background and pressing Return added no action. Space after cancellation and after the background click still reached Route. The earlier GPUI grid started without focus, honored the ordinary request even with navigation off and omitted backward traversal. The revised examples use `GlassButton::focus_for_navigation` for opening and requested focus, and `GlassButton::handle_tab` for a button-only view without other Tab bindings. They read the preference at request time. Switching it while a button already holds focus remains untested.
+
+[Light comparison](../evidence/interaction/button/focus/light.png) · [Dark comparison](../evidence/interaction/button/focus/dark.png) · [Results by phase](../evidence/interaction/button/focus/results.json) · [Shared input sequence](../reference/interaction/ButtonReplay.swift) · [Offline verifier](../scripts/verify-button-focus.py)
+
+**Explicit accessibility focus.** A separate one-button test requests focus through AppKit’s accessibility API. With navigation off, GPUI accepted that request and handled Space. SwiftUI reported no focus and ignored Space on this build. Both accepted the accessible press. GPUI intentionally keeps direct accessibility focus available. The client now polls the same node for up to 500 ms after one request, since an immediate read could precede the next paint. [SwiftUI receipt](../evidence/interaction/button/focus/ax/light/swiftui.json) · [GPUI receipt](../evidence/interaction/button/focus/ax/light/gpui.json)
+
+**Linux.** The ARM64 llvmpipe runs used Tab to reach Regular Route and checked a complete Space keystroke at one checkpoint. Each run compared the visible ring, AT-SPI focused state and action counter at 17 checkpoints. All 136 passed across X11/Openbox and Wayland/Sway, light and dark, 1× and 2×. These runs cover keyboard traversal on Linux. They do not establish physical keyboard, screen-reader or Windows behavior. [Linux light](../evidence/interaction/button/focus/linux/light/results.json) · [Linux dark](../evidence/interaction/button/focus/linux/dark/results.json)
 
 ### Desktop segmented picker
 

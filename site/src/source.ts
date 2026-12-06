@@ -77,6 +77,8 @@ export const sources = [
   { path: "evidence/interaction/button/results.json", file: "button-interaction", label: "Desktop glass button measurements and action counts" },
   { path: "evidence/interaction/button/sizes/results.json", file: "button-sizes", label: "Glass button focus rings and edges at five sizes" },
   { path: "evidence/interaction/button/edges/results.json", file: "button-edges", label: "Button corner clicks, drags and shape changes" },
+  { path: "evidence/interaction/button/focus/results.json", file: "button-focus", label: "Button focus and actions with Keyboard Navigation on and off" },
+  { path: "reference/interaction/ButtonReplay.swift", file: "button-replay", label: "SwiftUI and GPUI pointer and keyboard replay" },
   { path: "crates/gpui-liquidglass/src/button.rs", file: "button-control.rs", label: "Glass button sizing, focus and activation" },
   { path: "reference/interaction/ButtonReference.swift", file: "button-sizes-swiftui", label: "SwiftUI glass button size reference" },
   { path: "crates/gpui-liquidglass/examples/button.rs", file: "button.rs", label: "Glass button example application" },
