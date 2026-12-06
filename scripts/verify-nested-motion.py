@@ -84,8 +84,17 @@ class Run:
 
             if interrupts:
                 assert missing.size and times[indices[first]] > e["followup_ms"], (path, name)
+                # During re-entry Reset crosses the Review ring. Only sample
+                # the intermediate ring while its own text is fully visible.
+                other_x = 497 if e["reviewing"] else 354
+                other = self.parent if e["reviewing"] else self.ink
+                colors = self.pixels[self.ids[indices], 341, other_x].astype(int)
+                blue = colors[:, 2]-colors[:, 0]
+                ring = np.flatnonzero((blue >= 60) & (blue <= 135) & (other[self.ids[indices]] > .85))
+                assert ring.size and ring[0] < first, (path, name, "missing intermediate ring")
                 self.focus[name].update(posted_ms=round(e["followup_ms"], 1),
-                                        intermediate_ms=round(intermediate, 1))
+                                        intermediate_ms=round(intermediate, 1),
+                                        intermediate_ring_ms=round(float(times[indices[ring[0]]]), 1))
 
     def check_turn(self, path, e, ids, reduced):
         name = e["name"]
@@ -155,6 +164,10 @@ def compare(a, b, reduced, baseline=False):
                            swiftui=a.focus[name], gpui=b.focus[name])
     result = {k: round(float(np.mean([s[k] for s in stops.values()])), 3)
               for k in ("travel_mae_pt", "child_ink_mae", "parent_ink_mae", "edge_mae", "ring_error_ms")}
+    if a.moves == TURNS:
+        result["intermediate_ring_error_ms"] = round(float(np.mean([
+            abs(s["swiftui"]["intermediate_ring_ms"]-s["gpui"]["intermediate_ring_ms"])
+            for s in stops.values()])), 3)
     if not baseline:
         assert result["travel_mae_pt"] < (1 if reduced else 4), result
         assert max(result["child_ink_mae"], result["parent_ink_mae"]) < .18, result
@@ -171,11 +184,12 @@ def verify(root, theme, reduced, pack, interrupts):
         result["checkpoints"] = len(a.events)
         result["counts"] = {key: a.events["close"][key] for key in
                             ("opens", "reviews", "declined", "applied", "cancelled", "places", "layers")}
-    elif not reduced and (previous/"timeline.json").exists():
+    if not reduced and (previous/"timeline.json").exists():
         archive = pack.parent/"baseline"/theme/"gpui" if pack and root.name == "standard" else None
-        old = Run(previous, theme, False, archive, baseline=True)
+        old = Run(previous, theme, False, archive, baseline=not interrupts, interrupts=interrupts)
         result["previous"] = compare(a, old, False, True)
-        for key in ("child_ink_mae", "parent_ink_mae", "ring_error_ms"):
+        keys = ("ring_error_ms",) if interrupts else ("child_ink_mae", "parent_ink_mae", "ring_error_ms")
+        for key in keys:
             assert result[key] < result["previous"][key], (key, result)
     return result, (a, b)
 

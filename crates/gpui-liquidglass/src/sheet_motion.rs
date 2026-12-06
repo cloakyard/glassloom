@@ -60,33 +60,50 @@ impl Motion {
     }
 
     // The parent owns the backdrop throughout the child's travel.
-    pub fn sample_nested(&mut self, now: Instant, reduced: bool) -> (Frame, Option<SheetAction>) {
-        let (mut frame, result) = self.sample(now, reduced);
+    pub fn sample_nested(
+        &mut self,
+        now: Instant,
+        reduced: bool,
+        queued: bool,
+    ) -> (Frame, Option<SheetAction>) {
+        // In the native interrupted replay, the fully arrived panel keeps its
+        // default action briefly before the next sheet takes keyboard focus.
+        let handoff_ms = if queued { 20. } else { 0. };
+        let (mut frame, result) = self.sample_with_handoff(now, reduced, handoff_ms);
         frame.backdrop = 1.;
         (frame, result)
     }
 
     // Sample by elapsed time so a missed frame never extends the presentation.
     pub fn sample(&mut self, now: Instant, reduced: bool) -> (Frame, Option<SheetAction>) {
+        self.sample_with_handoff(now, reduced, 0.)
+    }
+
+    fn sample_with_handoff(
+        &mut self,
+        now: Instant,
+        reduced: bool,
+        handoff_ms: f32,
+    ) -> (Frame, Option<SheetAction>) {
         let ms = |start| (now.saturating_duration_since(start).as_secs_f64() * 1000.) as f32;
         match *self {
             Self::Opening(start) => {
-                let t = (ms(start) - 20.) / 262.;
-                if reduced || t >= 1. {
+                let elapsed = ms(start) - 20.;
+                if reduced || elapsed >= 262. + handoff_ms {
                     *self = Self::Ready;
                     (Frame::SHOWN, None)
                 } else {
-                    (Frame::at(t, true), None)
+                    (Frame::at(elapsed / 262., true), None)
                 }
             }
             Self::Closing(start, from, action) => {
-                let t = ms(start) / 253.;
-                if reduced || t >= 1. {
+                let elapsed = ms(start);
+                if reduced || elapsed >= 253. + handoff_ms {
                     *self = Self::Done;
                     (Frame::HIDDEN, Some(action))
                 } else {
                     // Reverse from the current presentation even if dismissed during entry.
-                    let out = Frame::at(1. - t, false);
+                    let out = Frame::at(1. - elapsed / 253., false);
                     (
                         Frame {
                             rise: from.rise + (1. - from.rise) * out.rise,
@@ -113,18 +130,21 @@ mod tests {
             let now = Instant::now();
             let at = |ms| now + Duration::from_millis(ms);
             let mut child = Motion::Opening(now);
-            let entry = child.sample_nested(at(105), false).0;
+            let entry = child.sample_nested(at(105), false, false).0;
             assert_eq!(entry.backdrop, 1.);
             assert!(entry.face > 0. && entry.face < 1. && entry.rise > 0.5);
-            assert_eq!(child.sample_nested(at(320), false), (Frame::SHOWN, None));
+            assert_eq!(
+                child.sample_nested(at(320), false, false),
+                (Frame::SHOWN, None)
+            );
             assert!(child.dismiss(choice, at(325)));
             assert!(!child.dismiss(choice, at(326)));
-            let exit = child.sample_nested(at(450), false).0;
+            let exit = child.sample_nested(at(450), false, false).0;
             assert_eq!(exit.backdrop, 1.);
             assert!((0.4..0.6).contains(&exit.face) && (0.4..0.6).contains(&exit.rise));
-            let (end, result) = child.sample_nested(at(610), false);
+            let (end, result) = child.sample_nested(at(610), false, false);
             assert_eq!((end.face, end.backdrop, result), (0., 1., Some(choice)));
-            assert_eq!(child.sample_nested(at(630), false).1, None);
+            assert_eq!(child.sample_nested(at(630), false, false).1, None);
         }
     }
 
@@ -132,12 +152,43 @@ mod tests {
     fn reducing_motion_in_flight_preserves_parent_and_finishes_child() {
         let now = Instant::now();
         let mut child = Motion::Opening(now);
-        assert_eq!(child.sample_nested(now, true), (Frame::SHOWN, None));
+        assert_eq!(child.sample_nested(now, true, false), (Frame::SHOWN, None));
         assert!(child.dismiss(SheetAction::Cancel, now));
-        let (end, result) = child.sample_nested(now, true);
+        let (end, result) = child.sample_nested(now, true, false);
         assert_eq!(
             (end.face, end.backdrop, result),
             (0., 1., Some(SheetAction::Cancel))
+        );
+    }
+
+    #[test]
+    fn queued_child_keys_hold_only_the_settled_frame_before_handoff() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let mut child = Motion::Opening(now);
+        assert_eq!(
+            child.sample_nested(at(290), false, true),
+            (Frame::SHOWN, None)
+        );
+        assert!(matches!(child, Motion::Opening(_)));
+        child.sample_nested(at(302), false, true);
+        assert_eq!(child, Motion::Ready);
+        assert!(child.dismiss(SheetAction::Cancel, at(302)));
+        let (frame, result) = child.sample_nested(at(555), false, true);
+        assert_eq!((frame.face, frame.backdrop, result), (0., 1., None));
+        assert_eq!(
+            child.sample_nested(at(575), false, true).1,
+            Some(SheetAction::Cancel)
+        );
+        assert_eq!(child.sample_nested(at(580), false, true).1, None);
+
+        let mut reduced = Motion::Opening(now);
+        reduced.sample_nested(now, true, true);
+        assert_eq!(reduced, Motion::Ready);
+        assert!(reduced.dismiss(SheetAction::Cancel, now));
+        assert_eq!(
+            reduced.sample_nested(now, true, true).1,
+            Some(SheetAction::Cancel)
         );
     }
 

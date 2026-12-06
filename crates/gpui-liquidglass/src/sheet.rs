@@ -210,7 +210,7 @@ impl RenderOnce for Confirmation {
         let entering = matches!(motion, Motion::Opening(_));
         let reduced = sheet.reduced || reduced_motion(cx);
         let (frame, result) = if sheet.parent.is_some() {
-            motion.sample_nested(Instant::now(), reduced)
+            motion.sample_nested(Instant::now(), reduced, sheet.pending.get().is_some())
         } else {
             motion.sample(Instant::now(), reduced)
         };
@@ -240,7 +240,12 @@ impl RenderOnce for Confirmation {
                 focus(&sheet.cancel, window, cx);
             }
             if pending.take() == Some(Pending::Cancel) {
-                motion.dismiss_after_entry(Instant::now());
+                if sheet.parent.is_some() {
+                    // The nested transition already held the child before handing off focus.
+                    motion.dismiss(SheetAction::Cancel, Instant::now());
+                } else {
+                    motion.dismiss_after_entry(Instant::now());
+                }
                 sheet.motion.set(motion);
             }
             // Refresh the opener too, even when its parent has already rendered.
