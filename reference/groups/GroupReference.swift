@@ -4,6 +4,7 @@ import SwiftUI
 private final class Model: ObservableObject {
     var systemReduceMotion: Bool?
     @Published var gap: CGFloat = 48
+    @Published var secondGap: CGFloat?
     @Published var bare = true
     @Published var stripes = 0
     let tools: [String]
@@ -40,7 +41,8 @@ private struct Specimen: View {
     var body: some View {
         let lanes = vertical ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         let stripes = vertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
-        let buttons = vertical ? AnyLayout(VStackLayout(spacing: model.gap)) : AnyLayout(HStackLayout(spacing: model.gap))
+        let uniform = model.secondGap == nil ? model.gap : 0
+        let buttons = vertical ? AnyLayout(VStackLayout(spacing: uniform)) : AnyLayout(HStackLayout(spacing: uniform))
         return lanes {
             ForEach(0..<4) { row in
                 let diameter: CGFloat = row == 3 ? 60 : 44
@@ -68,7 +70,13 @@ private struct Specimen: View {
                         GlassEffectContainer(spacing: spacing) {
                             buttons {
                                 ForEach(model.tools.indices, id: \.self) { index in
-                                    tool(index, diameter: mixed ? sizes[row][index] : diameter)
+                                    let d = mixed ? sizes[row][index] : diameter
+                                    if let second = model.secondGap {
+                                        tool(index, diameter: d)
+                                            .padding(vertical ? .top : .leading, [0, model.gap, second][index])
+                                    } else {
+                                        tool(index, diameter: d)
+                                    }
                                 }
                             }
                         }
@@ -97,8 +105,8 @@ private final class FixtureWindow: NSWindow {
         let motion = args[3] == "--motion"
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
-        let vertical = args.contains("--vertical")
-        let mixed = vertical || args.contains("--mixed")
+        let vertical = args.contains("--vertical") || args.contains("--uneven-vertical")
+        let mixed = vertical || args.contains("--mixed") || args.contains("--uneven")
         let trio = mixed || args.contains("--three")
         let model = Model(trio: trio)
         if motion {
@@ -127,27 +135,39 @@ private final class FixtureWindow: NSWindow {
             do {
                 try await Task.sleep(for: .milliseconds(700))
                 let recording = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
+                var clicks = [[Int]]()
+                let uneven = args.contains("--uneven") || args.contains("--uneven-vertical")
+                let layout = uneven ? "uneven" : mixed ? "mixed" : trio ? "trio" : "pair"
+                let pointerFile = URL(fileURLWithPath: args[3]).deletingLastPathComponent().appendingPathComponent("pointers.csv")
+                let pointers = try String(contentsOf: pointerFile, encoding: .utf8).split(separator: "\n").dropFirst()
+                    .map { $0.split(separator: ",") }.filter { $0[0] == layout }
                 for entry in cases {
                     let fields = entry.split(separator: ",")
                     let name = String(fields[0])
                     model.gap = CGFloat(Int(fields[1])!)
                     model.stripes = Int(fields[2])!
+                    model.secondGap = fields.count == 4 ? CGFloat(Int(fields[3])!) : nil
                     model.bare = name == "backdrop"
                     try await Task.sleep(for: .milliseconds(360))
                     guard window.isKeyWindow else { throw ReplayError(message: "Glass group fixture lost focus") }
                     try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
-                }
-                // Alternate button centers and the empty 8 pt gaps between them.
-                var clicks = [[Int]]()
-                let positions: [CGFloat] = mixed ? [100, 122, 156, 190, 216] : trio ? [108, 134, 160, 186, 212] : [134, 160, 186]
-                let cross: CGFloat = mixed ? 120 : 200
-                for position in positions {
-                    let x = vertical ? cross : position
-                    let y = vertical ? position : cross
-                    recording.mouse(.leftMouseDown, x + margin, y)
-                    recording.mouse(.leftMouseUp, x + margin, y)
-                    try await Task.sleep(for: .milliseconds(180))
-                    clicks.append(model.actions)
+                    for probe in pointers where probe[1] == name {
+                        let cross = CGFloat(Int(probe[2])!)
+                        let path = probe[3].split(separator: " ").map { CGFloat(Int($0)!) }
+                        func send(_ event: NSEvent.EventType, _ position: CGFloat) {
+                            let x = (vertical ? cross : position) + margin
+                            recording.mouse(event, x, vertical ? position : cross)
+                        }
+                        send(.leftMouseDown, path[0])
+                        for position in path.dropFirst() {
+                            try await Task.sleep(for: .milliseconds(80))
+                            send(.leftMouseDragged, position)
+                        }
+                        try await Task.sleep(for: .milliseconds(80))
+                        send(.leftMouseUp, path.last!)
+                        try await Task.sleep(for: .milliseconds(100))
+                        clicks.append(model.actions)
+                    }
                 }
                 let ws = NSWorkspace.shared
                 let receipt: [String: Any] = ["os": ProcessInfo.processInfo.operatingSystemVersionString,

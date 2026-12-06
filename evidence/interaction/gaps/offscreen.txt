@@ -1,0 +1,20 @@
+Light
+WGSL vs SwiftUI (uniform gaps): 1152 cross-sections, mean width error 0.135 pt
+WGSL vs SwiftUI (uneven gaps): 1920 cross-sections, mean width error 0.133 pt
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+Ordered GPU scene: 10 frames, moving stripe, clip and foreground passed at 1× and 1.5×; worst MAE 0.06/255
+Dark
+WGSL vs SwiftUI (uniform gaps): 1152 cross-sections, mean width error 0.148 pt
+WGSL vs SwiftUI (uneven gaps): 1920 cross-sections, mean width error 0.084 pt
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+Ordered GPU scene: 10 frames, moving stripe, clip and foreground passed at 1× and 1.5×; worst MAE 0.08/255
+Light
+WGSL vs SwiftUI (uniform gaps): 1152 cross-sections, mean width error 0.135 pt
+WGSL vs SwiftUI (uneven gaps): 1920 cross-sections, mean width error 0.133 pt
+Offscreen WGSL on Apple M2 Max through Metal
+Ordered GPU scene: 10 frames, moving stripe, clip and foreground passed at 1× and 1.5×; worst MAE 0.03/255
+Dark
+WGSL vs SwiftUI (uniform gaps): 1152 cross-sections, mean width error 0.148 pt
+WGSL vs SwiftUI (uneven gaps): 1920 cross-sections, mean width error 0.084 pt
+Offscreen WGSL on Apple M2 Max through Metal
+Ordered GPU scene: 10 frames, moving stripe, clip and foreground passed at 1× and 1.5×; worst MAE 0.06/255

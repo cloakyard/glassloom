@@ -1,0 +1,34 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1260,23 +1260,25 @@
+     local = local.yx;
+     halfSize = halfSize.yx;
+   }
+-  float2 memberHalf = halfSize - float2(q.glass_center_offset, 0);
++  // Uniform groups carry a half-span. Explicit circles carry the middle shift instead.
++  bool trio = q.glass_diameters[0] > 0.0;
++  float offset = trio ? 0.0 : q.glass_center_offset;
++  float2 memberHalf = halfSize - float2(offset, 0);
+   // Only the two adjacent members can contribute at a given x in a uniform row.
+-  float2 relative = local + float2(q.glass_center_offset, 0);
+-  float pitch = 2.0 * q.glass_center_offset / max(float(q.glass_members) - 1.0, 1.0);
++  float2 relative = local + float2(offset, 0);
++  float pitch = 2.0 * offset / max(float(q.glass_members) - 1.0, 1.0);
+   if (q.glass_members > 2 && pitch > 0.0) {
+     float index = clamp(floor(relative.x / pitch), 0.0, float(q.glass_members) - 2.0);
+     relative.x -= index * pitch;
+   }
+   float otherRadius = radius;
+   float2 otherHalf = memberHalf;
+-  bool trio = q.glass_diameters[0] > 0.0;
+   if (trio) {
+-    // The outer circles touch opposite ends. Equal edge gaps fix the middle center.
++    // The outer circles touch opposite ends. Only the middle moves with the gap difference.
+     float first = q.glass_diameters[0] * 0.5;
+     float middle = q.glass_diameters[1] * 0.5;
+     float last = q.glass_diameters[2] * 0.5;
+-    float center = first - last;
++    float center = first - last + q.glass_center_offset;
+     bool left = local.x < center;
+     radius = left ? first : middle;
+     otherRadius = left ? middle : last;

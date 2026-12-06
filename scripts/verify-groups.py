@@ -6,22 +6,21 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from toolbar_metrics import LAYOUTS, bridge, face_mask, lane, read_rgb, specimen
 
 CASES = Path(__file__).resolve().parents[1] / "reference/groups/cases.csv"
 DIAMETERS = (44, 44, 44, 60)
 SPACINGS = (0, 16, 32, 32)
-ACTIONS = [[1, 0], [1, 0], [1, 1]]
 
 
-def stripe_response(directory, layouts, vertical):
+def stripe_response(directory, layouts, vertical, gaps):
     a, b = [specimen(directory / (name + ".png")) for name in ("striped-a", "striped-b")]
     y, x = np.ogrid[:a.shape[0], :a.shape[1]]
     sample = np.zeros(a.shape[:2], dtype=bool)
     for row, sizes in enumerate(layouts):
-        centers, _ = lane(sizes, 8, 2)
+        centers, _ = lane(sizes, gaps, 2)
         for index, (offset, d) in enumerate(zip(centers, sizes)):
             cx, cy = 320 + offset, row * 160 + 80
             if vertical:
@@ -50,17 +49,28 @@ def iou(a, b):
     return np.logical_and(a, b).sum() / np.logical_or(a, b).sum()
 
 
-def mac(root, theme, cases, trio, mixed, vertical):
+def mac(root, theme, cases, trio, mixed, vertical, uneven):
     layouts = LAYOUTS if mixed else [(d,) * (3 if trio else 2) for d in DIAMETERS]
 
     def aligned(path):
         frame = specimen(path)
         return frame.swapaxes(0, 1) if vertical else frame
 
-    actions = [[1, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 0], [1, 1, 1]] if trio else ACTIONS
+    layout = "uneven" if uneven else "mixed" if mixed else "trio" if trio else "pair"
+    tools = ("Decrease", "Reset", "Increase") if trio else ("Decrease", "Increase")
+    with CASES.with_name("pointers.csv").open() as f:
+        probes = [p for p in csv.DictReader(f) if p["layout"] == layout]
+    actions = []
+    counts = [0]*len(tools)
+    for probe in probes:
+        if probe["action"] != "-":
+            counts[tools.index(probe["action"])] += 1
+        actions.append(counts.copy())
+    assert actions
     data = {}
     native_masks = {}
     overlaps = []
+    profiles = []
     faces = []
     for source in ("swiftui", "gpui"):
         directory = root / theme / source
@@ -68,7 +78,7 @@ def mac(root, theme, cases, trio, mixed, vertical):
         if source == "swiftui":
             native = conditions
             assert native["dark"] == (theme == "dark") and native["key"] and native["scale"] == 2
-            assert native["actions"] == actions
+            assert native["actions"] == actions, native["actions"]
             assert not any(native[k] for k in ("reduceMotion", "reduceTransparency", "increaseContrast"))
         else:
             assert set(conditions) == {c["name"] + ".png" for c in cases}
@@ -77,13 +87,16 @@ def mac(root, theme, cases, trio, mixed, vertical):
                 assert c["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
                 assert all(c[k] == native[k] for k in ("os", "scale", "reduceMotion", "reduceTransparency", "increaseContrast"))
             with (directory / "actions.csv").open() as f:
-                assert [list(map(int, row.values())) for row in csv.DictReader(f)] == actions
+                actual = [list(map(int, row.values())) for row in csv.DictReader(f)]
+                assert actual == actions, actual
         heights = {}
         bg = aligned(directory / "backdrop.png")
         for case in cases:
             name, gap = case["name"], int(case["gap"])
             if name == "backdrop" or int(case["stripes"]):
                 continue
+            if uneven:
+                gap = (gap, int(case["second_gap"]))
             pixels = aligned(directory / (name + ".png"))
             masks = []
             heights[name] = []
@@ -92,6 +105,18 @@ def mac(root, theme, cases, trio, mixed, vertical):
                 centers, offsets = lane(sizes, gap, 2)
                 mask = face_mask(pixels, bg[cy, 320], 320, cy, 320 + centers[0], max(sizes), 2, 148 if trio else 90)
                 silhouette = outline(mask, pixels, bg[cy, 320], cy) if mixed else mask
+                if uneven:
+                    for center in centers:
+                        # Verify the glyph itself did not move with the wrong edge.
+                        patch = pixels[cy-10:cy+10, 320+center-10:320+center+10]
+                        y, x = np.where(patch.min(axis=2) >= 245)
+                        assert len(x) and max(abs(x.mean()-9.5), abs(y.mean()-9.5)) <= .5, (directory, name, row)
+                    for offset in offsets:
+                        at = mask.shape[1]//2 + offset
+                        if source == "gpui":
+                            ref = native_masks[name][row][0]
+                            diff = mask[:, at-24:at+24].sum(0) - ref[:, at-24:at+24].sum(0)
+                            profiles.extend(abs(diff)/2)
                 masks.append((mask, silhouette))
                 heights[name].extend(bridge(mask, 2, offset) for offset in offsets)
             if source == "swiftui":
@@ -100,17 +125,31 @@ def mac(root, theme, cases, trio, mixed, vertical):
                 for (face, shape), (ref_face, ref_shape) in zip(masks, native_masks[name]):
                     faces.append(iou(face, ref_face))
                     overlaps.append(iou(shape, ref_shape))
-        reverse = [("apart", "apart-again")] + [(f"approach-{gap}", f"separate-{gap}") for gap in range(4, 37, 4)]
+        reverse = [("apart", "apart-again")]
+        if not uneven:
+            reverse.extend((f"approach-{gap}", f"separate-{gap}") for gap in range(4, 37, 4))
         reversal_error = max(float(np.max(np.abs(np.subtract(heights[a], heights[b])))) for a, b in reverse)
-        assert reversal_error <= 2 and max(heights["approach-20"]) <= 2
-        joins = 2 if trio else 1
-        if mixed:
-            assert min(heights["approach-8"]) >= 20, heights["approach-8"]
+        assert reversal_error <= 2
+        if uneven:
+            assert max(heights["apart"]) == 0
+            for name, side in (("first-join", 0), ("second-join", 1)):
+                assert min(heights[name][side::2]) >= 20 and max(heights[name][1-side::2]) == 0
+            assert min(heights["both-overlap"]) >= 30
         else:
-            assert max(heights["approach-8"][:joins]) == 0
-            assert all(abs(h - 24) <= 2 for h in heights["approach-8"][2*joins:3*joins])
+            assert max(heights["approach-20"]) <= 2
+            joins = 2 if trio else 1
+            if mixed:
+                assert min(heights["approach-8"]) >= 20, heights["approach-8"]
+            else:
+                assert max(heights["approach-8"][:joins]) == 0
+                assert all(abs(h - 24) <= 2 for h in heights["approach-8"][2*joins:3*joins])
+        shift = stripe_response(directory, layouts, vertical, (8, -8) if uneven else 8)
         data[source] = dict(bridge_height_pt=heights, reversal_max_pt=reversal_error,
-                            stripe_interior_change_rgb=stripe_response(directory, layouts, vertical), click_counts=actions)
+                            stripe_interior_change_rgb=shift, click_counts=actions)
+    if uneven:
+        data["profile_mae_pt"] = round(float(np.mean(profiles)), 3)
+        data["cross_sections"] = len(profiles)
+        assert data["profile_mae_pt"] < .6, data["profile_mae_pt"]
     diffs = [np.abs(np.subtract(h, data["gpui"]["bridge_height_pt"][name]))
              for name, h in data["swiftui"]["bridge_height_pt"].items()]
     data["max_error_pt_by_row"] = np.max(diffs, axis=0).reshape(4, -1).max(axis=1).tolist()
@@ -120,6 +159,30 @@ def mac(root, theme, cases, trio, mixed, vertical):
     data["minimum_silhouette_iou"] = round(float(min(overlaps)), 4)
     assert min(overlaps) >= .95, min(overlaps)
     return data
+
+
+def gap_sheet(root, theme, vertical):
+    # All crops are from the same 36/60/44 pt trio, at the original screen orientation.
+    stages = [("first-join", "8 / 32"), ("hit-first", "-8 / 8"), ("both-overlap", "-8 / -8"),
+              ("hit-last", "8 / -8"), ("second-join", "32 / 8")]
+    width, height = (144, 384) if vertical else (384, 144)
+    cols, rows = (5, 2) if vertical else (2, 5)
+    sheet = Image.new("RGB", (112 + cols*(width+8), 40 + rows*(height+8)), "#faf9f6")
+    pen = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=18)
+    for i, (name, label) in enumerate(stages):
+        for j, source in enumerate(("swiftui", "gpui")):
+            platform = ("SwiftUI", "GPUI")[j]
+            col, row = (i, j) if vertical else (j, i)
+            x, y = 112 + col*(width+8), 40 + row*(height+8)
+            if row == 0:
+                pen.text((x+width//2, 20), label if vertical else platform, font=font, fill="#202321", anchor="mm")
+            if col == 0:
+                pen.text((8, y+height//2), platform if vertical else label, font=font, fill="#202321", anchor="lm")
+            with Image.open(root/theme/source/(name+".png")) as im:
+                cx, cy = (im.width//2-80, 320) if vertical else (im.width//2, 240)
+                sheet.paste(im.crop((cx-width//2,cy-height//2,cx+width//2,cy+height//2)), (x,y))
+    sheet.save(root/(theme + ".png"))
 
 
 def filmstrip(root, theme, trio, mixed, vertical):
@@ -161,7 +224,7 @@ def filmstrip(root, theme, trio, mixed, vertical):
     sheet.save(root/(theme + ".png"))
 
 
-def linux(root, theme, trio, mixed, vertical):
+def linux(root, theme, trio, mixed, vertical, uneven):
     output = {}
     for backend in ("x11", "wayland"):
         for scale in (1, 2):
@@ -186,7 +249,8 @@ def linux(root, theme, trio, mixed, vertical):
                 assert ys.size and abs(np.median(ys) + .5 - extent) <= 1
                 xs = xs - half + cx
                 if mixed:
-                    centers, offsets = lane(LAYOUTS[1], gap, scale)
+                    gaps = ([-8, 8] if gap == 8 else [16, -16]) if uneven else gap
+                    centers, offsets = lane(LAYOUTS[1], gaps, scale)
                     # The three icons cover 32, 64 and 48 square points.
                     measured = []
                     for offset, area in zip(centers, (32, 64, 48)):
@@ -211,8 +275,16 @@ def linux(root, theme, trio, mixed, vertical):
                 mask = face_mask(a, bare, cx, cy, round(left), 60 if mixed else 44, scale, 110)
                 heights = [bridge(mask, scale, offset) for offset in offsets]
                 tolerance = 3 if mixed and gap == 8 else 2
-                assert all(abs(h - (24 if gap == 8 else 0)) <= tolerance for h in heights), (key, name, heights)
+                if uneven:
+                    if gap == 8:
+                        assert heights[0] >= 32 and 20 <= heights[1] <= 29, (key, name, heights)
+                    else:
+                        assert heights[0] <= 4 and heights[1] >= 36, (key, name, heights)
+                else:
+                    assert all(abs(h - (24 if gap == 8 else 0)) <= tolerance for h in heights), (key, name, heights)
                 samples[name] = dict(centers_apart_pt=separation, bridge_height_pt=heights if trio else heights[0])
+                if uneven:
+                    samples[name]["edge_gaps_pt"] = gaps
                 if name == "joined":
                     initial = roi.copy()
                 elif name in ("restored", "reset"):
@@ -226,27 +298,35 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("--linux", choices=["light", "dark"])
     mode = parser.add_mutually_exclusive_group()
-    for option in ("--three", "--vertical", "--mixed"):
+    for option in ("--three", "--vertical", "--mixed", "--uneven", "--uneven-vertical"):
         mode.add_argument(option, action="store_true")
     args = parser.parse_args()
-    mixed = args.mixed or args.vertical
+    uneven = args.uneven or args.uneven_vertical
+    vertical = args.vertical or args.uneven_vertical
+    mixed = args.mixed or vertical or uneven
     trio = args.three or mixed
     if args.linux:
-        report = linux(args.root, args.linux, trio, mixed, args.vertical)
+        report = linux(args.root, args.linux, trio, mixed, vertical, uneven)
     else:
-        with CASES.open() as f:
+        case_file = CASES.with_name("gaps.csv") if uneven else CASES
+        with case_file.open() as f:
             cases = list(csv.DictReader(f))
         report = dict(diameter_pt=DIAMETERS, container_spacing_pt=SPACINGS)
         if mixed:
             report = dict(diameter_pt=LAYOUTS, container_spacing_pt=[32]*4,
-                          axis="vertical" if args.vertical else "horizontal")
-        if args.vertical:
+                          axis="vertical" if vertical else "horizontal")
+        if uneven:
+            report["edge_gaps_pt"] = {c["name"]: [int(c["gap"]), int(c["second_gap"])] for c in cases}
+        if vertical:
             report["bridge_order"] = "top then bottom for each column, left to right"
         elif trio:
             report["bridge_order"] = "left then right for each row, top to bottom"
         for theme in ("light", "dark"):
-            report[theme] = mac(args.root, theme, cases, trio, mixed, args.vertical)
-            filmstrip(args.root, theme, trio, mixed, args.vertical)
+            report[theme] = mac(args.root, theme, cases, trio, mixed, vertical, uneven)
+            if uneven:
+                gap_sheet(args.root, theme, vertical)
+            else:
+                filmstrip(args.root, theme, trio, mixed, vertical)
             print(theme, "maximum bridge error (pt) by row:", report[theme]["max_error_pt_by_row"])
     (args.root / "results.json").write_text(json.dumps(report, indent=2) + "\n")
 

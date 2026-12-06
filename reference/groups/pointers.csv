@@ -1,0 +1,29 @@
+layout,frame,cross,path,action
+pair,striped-b,200,134,Decrease
+pair,striped-b,200,160,-
+pair,striped-b,200,186,Increase
+trio,striped-b,200,108,Decrease
+trio,striped-b,200,134,-
+trio,striped-b,200,160,Reset
+trio,striped-b,200,186,-
+trio,striped-b,200,212,Increase
+mixed,striped-b,120,100,Decrease
+mixed,striped-b,120,122,-
+mixed,striped-b,120,156,Reset
+mixed,striped-b,120,190,-
+mixed,striped-b,120,216,Increase
+uneven,hit-first,120,108,Decrease
+uneven,hit-first,120,122,Reset
+uneven,hit-first,120,148,Reset
+uneven,hit-first,120,182,-
+uneven,hit-first,120,208,Increase
+uneven,hit-last,120,108,Decrease
+uneven,hit-last,120,130,-
+uneven,hit-last,120,164,Reset
+uneven,hit-last,120,190,Increase
+uneven,hit-last,120,208,Increase
+uneven,hit-last,136,188,Reset
+uneven,hit-last,134,92,-
+uneven,hit-last,120,190 164,-
+uneven,hit-last,120,190 164 208,Increase
+uneven,hit-last,120,164 190,Reset

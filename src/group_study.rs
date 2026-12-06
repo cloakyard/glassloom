@@ -17,13 +17,14 @@ struct Specimen {
     mixed: bool,
     bare: bool,
     motion: GlassPairMotion,
+    second_gap: Option<f32>,
     stripes: u8,
     actions: Vec<u32>,
     app_reduced_motion: bool,
 }
 impl Render for Specimen {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let gap = self.motion.gap(window, cx).into();
+        let gap = f32::from(self.motion.gap(window, cx));
         let vertical = self.axis == Axis::Vertical;
         let mut column = div()
             .w_full()
@@ -93,7 +94,7 @@ impl Render for Specimen {
                         el.child(pair::toolbar(
                             self.axis,
                             &diameters[..self.actions.len()],
-                            gap,
+                            [gap, self.second_gap.unwrap_or(gap)],
                             if self.mixed { 32. } else { spacing },
                             move |i, _, cx| {
                                 let _ = view.update(cx, |view, _| view.actions[i] += 1);
@@ -134,8 +135,9 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
 
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let animated = flag == "--capture-group-motion";
-    let vertical = flag == "--capture-vertical";
-    let mixed = vertical || flag == "--capture-mixed";
+    let uneven = matches!(flag, "--capture-uneven" | "--capture-uneven-vertical");
+    let vertical = matches!(flag, "--capture-vertical" | "--capture-uneven-vertical");
+    let mixed = uneven || vertical || flag == "--capture-mixed";
     let trio = mixed || flag == "--capture-trio";
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
@@ -160,6 +162,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         mixed,
                         bare: !animated,
                         motion: GlassPairMotion::new(px(32.)),
+                        second_gap: None,
                         stripes: 0,
                         app_reduced_motion: std::env::var("GPUI_GLASS_APP_REDUCED").as_deref()
                             == Ok("1"),
@@ -187,18 +190,42 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             return;
         }
         cx.spawn(async move |cx| {
-            for entry in include_str!("../reference/groups/cases.csv")
+            let cases = if uneven {
+                include_str!("../reference/groups/gaps.csv")
+            } else {
+                include_str!("../reference/groups/cases.csv")
+            };
+            let mut rows = String::from(if trio {
+                "decrease,reset,increase\n"
+            } else {
+                "decrease,increase\n"
+            });
+            let layout = if uneven {
+                "uneven"
+            } else if mixed {
+                "mixed"
+            } else if trio {
+                "trio"
+            } else {
+                "pair"
+            };
+            let pointers = include_str!("../reference/groups/pointers.csv")
                 .lines()
                 .skip(1)
-            {
+                .map(|line| line.split(',').collect::<Vec<_>>())
+                .filter(|p| p[0] == layout)
+                .collect::<Vec<_>>();
+            for entry in cases.lines().skip(1) {
                 let mut fields = entry.split(',');
                 let name = fields.next().unwrap();
                 let gap = fields.next().unwrap().parse().unwrap();
                 let stripes = fields.next().unwrap().parse().unwrap();
+                let second_gap = fields.next().map(|v| v.parse().unwrap());
                 handle
                     .update(cx, |v, _, cx| {
                         v.motion = GlassPairMotion::new(px(gap));
                         v.stripes = stripes;
+                        v.second_gap = second_gap;
                         v.bare = name == "backdrop";
                         cx.notify();
                     })
@@ -212,47 +239,42 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     })
                     .unwrap();
                 assert!(captured.await.unwrap(), "capture {name}");
-            }
-            let (mut rows, clicks): (String, &[f32]) = if trio {
-                (
-                    "decrease,reset,increase\n".into(),
-                    if mixed {
-                        &[100., 122., 156., 190., 216.]
-                    } else {
-                        &[108., 134., 160., 186., 212.]
-                    },
-                )
-            } else {
-                ("decrease,increase\n".into(), &[134., 160., 186.])
-            };
-            let cross = if mixed { 120. } else { 200. };
-            for &position in clicks {
-                let (x, y) = if vertical {
-                    (cross, position)
-                } else {
-                    (position, cross)
-                };
-                for phase in [0, 2] {
-                    handle
-                        .update(cx, |_, w, _| {
-                            crate::mac::strength_pointer(w, phase, point(px(x + margin), px(y)))
+                for probe in pointers.iter().filter(|p| p[1] == name) {
+                    let cross: f32 = probe[2].parse().unwrap();
+                    let path: Vec<f32> = probe[3]
+                        .split_whitespace()
+                        .map(|v| v.parse().unwrap())
+                        .collect();
+                    let down = std::iter::once((0, path[0]));
+                    let drags = path.iter().skip(1).map(|&position| (1, position));
+                    let up = std::iter::once((2, *path.last().unwrap()));
+                    for (phase, position) in down.chain(drags).chain(up) {
+                        let (x, y) = if vertical {
+                            (cross, position)
+                        } else {
+                            (position, cross)
+                        };
+                        handle
+                            .update(cx, |_, w, _| {
+                                crate::mac::strength_pointer(w, phase, point(px(x + margin), px(y)))
+                            })
+                            .unwrap();
+                        cx.background_executor()
+                            .timer(Duration::from_millis(80))
+                            .await;
+                    }
+                    let counts = handle
+                        .read_with(cx, |v, _| {
+                            v.actions
+                                .iter()
+                                .map(u32::to_string)
+                                .collect::<Vec<_>>()
+                                .join(",")
                         })
                         .unwrap();
-                    cx.background_executor()
-                        .timer(Duration::from_millis(80))
-                        .await;
+                    rows.push_str(&counts);
+                    rows.push('\n');
                 }
-                let counts = handle
-                    .read_with(cx, |v, _| {
-                        v.actions
-                            .iter()
-                            .map(u32::to_string)
-                            .collect::<Vec<_>>()
-                            .join(",")
-                    })
-                    .unwrap();
-                rows.push_str(&counts);
-                rows.push('\n');
             }
             std::fs::write(directory.join("actions.csv"), rows).unwrap();
             cx.update(|cx| cx.quit()).unwrap();

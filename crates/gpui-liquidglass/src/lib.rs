@@ -44,12 +44,14 @@ pub struct GlassSurface {
     refracts: bool,
     axis: Axis,
     diameters: [Pixels; 3],
+    explicit_gaps: Option<[Pixels; 2]>,
     members: u8,
     gap: Pixels,
     spacing: Pixels,
 }
 
 struct GroupGeometry {
+    bounds: Bounds<Pixels>,
     length: Pixels,
     cross: Pixels,
     gap: Pixels,
@@ -77,6 +79,7 @@ impl GlassSurface {
             refracts: true,
             axis: Axis::Horizontal,
             diameters: [Pixels::ZERO; 3],
+            explicit_gaps: None,
             members: 1,
             gap: Pixels::ZERO,
             spacing: Pixels::ZERO,
@@ -108,6 +111,7 @@ impl GlassSurface {
         };
         self.axis = Axis::Horizontal;
         self.diameters = [Pixels::ZERO; 3];
+        self.explicit_gaps = None;
         self.members = members;
         self.gap = finite(gap);
         self.spacing = finite(spacing).max(Pixels::ZERO);
@@ -135,7 +139,23 @@ impl GlassSurface {
         }
     }
 
-    fn geometry(self, bounds: Bounds<Pixels>) -> Option<GroupGeometry> {
+    /// Center three circles with independent edge gaps in display order.
+    /// Negative gaps overlap. Each circle must extend past the preceding one.
+    /// Invalid gaps, full containment and undersized hosts skip painting.
+    pub fn circle_trio_with_gaps(
+        self,
+        axis: Axis,
+        diameters: [Pixels; 3],
+        gaps: [Pixels; 2],
+        spacing: Pixels,
+    ) -> Self {
+        Self {
+            explicit_gaps: Some(gaps),
+            ..self.circle_trio(axis, diameters, spacing)
+        }
+    }
+
+    fn geometry(self, mut bounds: Bounds<Pixels>) -> Option<GroupGeometry> {
         let (length, cross) = match self.axis {
             Axis::Horizontal => (bounds.size.width, bounds.size.height),
             Axis::Vertical => (bounds.size.height, bounds.size.width),
@@ -146,12 +166,44 @@ impl GlassSurface {
         if self.diameters[0] > Pixels::ZERO {
             let [a, b, c] = self.diameters;
             let largest = a.max(b).max(c);
-            let gap = (length - (a + b + c)) * 0.5;
-            return (largest <= cross && gap >= Pixels::ZERO).then_some(GroupGeometry {
+            let (gap, offset) = if let Some([first, second]) = self.explicit_gaps {
+                if !f32::from(first).is_finite()
+                    || !f32::from(second).is_finite()
+                    || first <= -a.min(b)
+                    || second <= -b.min(c)
+                {
+                    return None;
+                }
+                let span = a + b + c + (first + second);
+                if span > length {
+                    return None;
+                }
+                let inset = (length - span) * 0.5;
+                match self.axis {
+                    Axis::Horizontal => {
+                        bounds.origin.x += inset;
+                        bounds.size.width = span;
+                    }
+                    Axis::Vertical => {
+                        bounds.origin.y += inset;
+                        bounds.size.height = span;
+                    }
+                }
+                // Signed shift of the middle circle relative to the equal-gap layout.
+                (first, (first - second) * 0.5)
+            } else {
+                let gap = (length - (a + b + c)) * 0.5;
+                if gap < Pixels::ZERO {
+                    return None;
+                }
+                (gap, Pixels::ZERO)
+            };
+            return (largest <= cross).then_some(GroupGeometry {
+                bounds,
                 length,
                 cross,
                 gap,
-                offset: Pixels::ZERO,
+                offset,
                 radius: largest * 0.5,
             });
         }
@@ -162,6 +214,7 @@ impl GlassSurface {
         }
         let offset = (length - member) * 0.5;
         Some(GroupGeometry {
+            bounds,
             length: member,
             cross,
             gap: self.gap.max(-length),
@@ -190,6 +243,7 @@ impl GlassSurface {
         let Some(geometry) = self.geometry(bounds) else {
             return;
         };
+        let bounds = geometry.bounds;
         let active = window.is_window_active();
         let [clear_frost, regular_frost, frosted_frost] = if active {
             [0.45, 8., 30.]
@@ -241,7 +295,11 @@ impl GlassSurface {
                 };
                 let member = Bounds::new(bounds.origin + gpui::point(x, y), gpui::size(w, h));
                 window.paint_quad(fill(member, color).corner_radii(radius));
-                start += len + geometry.gap;
+                let gap = match (i, self.explicit_gaps) {
+                    (1, Some([_, second])) => second,
+                    _ => geometry.gap,
+                };
+                start += len + gap;
             }
         }
     }
@@ -296,6 +354,48 @@ mod tests {
         assert!(trio.geometry(host(60., 139.)).is_none());
         assert!(trio.geometry(host(59., 156.)).is_none());
         assert_eq!(trio.geometry(host(60., 140.)).unwrap().gap, Pixels::ZERO);
+    }
+
+    #[test]
+    fn independent_gaps_move_only_the_middle_and_preserve_the_outer_edges() {
+        let base = GlassSurface::new(GlassMaterial::Regular, px(12.));
+        for (axis, bounds) in [
+            (Axis::Horizontal, host(160., 60.)),
+            (Axis::Vertical, host(60., 160.)),
+        ] {
+            let trio = |gaps: [f32; 2]| {
+                base.circle_trio_with_gaps(axis, [36., 60., 44.].map(px), gaps.map(px), px(32.))
+            };
+            for gaps in [[-8., 8.], [8., -8.]] {
+                let shape = trio(gaps);
+                let layout = shape.geometry(bounds).unwrap();
+                assert_eq!(layout.offset, px(gaps[0]));
+                assert_eq!(layout.gap, px(gaps[0]));
+                assert_eq!(
+                    layout.bounds,
+                    if axis == Axis::Horizontal {
+                        Bounds::new(gpui::point(px(10.), px(0.)), gpui::size(px(140.), px(60.)))
+                    } else {
+                        Bounds::new(gpui::point(px(0.), px(10.)), gpui::size(px(60.), px(140.)))
+                    }
+                );
+                assert!(
+                    shape
+                        .vertical_group(2, px(4.), px(32.))
+                        .explicit_gaps
+                        .is_none()
+                );
+            }
+            for invalid in [
+                [-36., 4.],
+                [2., -44.],
+                [20., 20.],
+                [f32::NAN, 0.],
+                [0., f32::INFINITY],
+            ] {
+                assert!(trio(invalid).geometry(bounds).is_none());
+            }
+        }
     }
 
     #[test]

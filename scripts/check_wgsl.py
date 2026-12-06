@@ -43,11 +43,14 @@ def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", cl
     half_width, radius, offset, spacing, members = 124, 38, 0, 0, 1
     if group:
         members, gap, spacing = group
-        radius = 22
-        offset = (members - 1) * (2*radius + gap) / 2
-        half_width = radius + offset
         if diameters:
-            half_width, radius, offset = sum(diameters)/2 + gap, max(diameters)/2, 0
+            first, second = gap if isinstance(gap, tuple) else (gap, gap)
+            half_width = (sum(diameters) + first + second) / 2
+            radius, offset = max(diameters)/2, (first-second)/2
+        else:
+            radius = 22
+            offset = (members - 1) * (2*radius + gap) / 2
+            half_width = radius + offset
     half_x, half_y = (radius, half_width) if vertical else (half_width, radius)
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
     parameters = struct.pack("20f", w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
@@ -133,21 +136,27 @@ print("WGSL mixed circles: both axes, diameters and both joins passed at 1.5×")
 
 # A correct midpoint can hide a sharp cusp. Sample both flanks against the actual
 # SwiftUI regular-glass trios, independently of the live Metal implementation.
-def check_contours():
+def check_contours(uneven=False):
     errors = []
     theme = "dark" if dark else "light"
     panel = Image.new("RGBA", (640, 640), (31, 89, 107, 255))
-    for mode in ("mixed", "vertical"):
-        directory = root / "evidence/interaction/layouts" / mode / theme / "swiftui"
-        vertical = mode == "vertical"
-        for gap in (0, 8, 16):
-            name = f"approach-{gap}" if gap else "touching"
+    cases = [("touching", 0), ("approach-8", 8), ("approach-16", 16)]
+    if uneven:
+        cases = [("first-join", (8, 32)), ("hit-first", (-8, 8)), ("both-overlap", (-8, -8)),
+                 ("hit-last", (8, -8)), ("second-join", (32, 8))]
+    for vertical in (False, True):
+        if uneven:
+            fixture = "gaps/vertical" if vertical else "gaps/horizontal"
+        else:
+            fixture = "layouts/vertical" if vertical else "layouts/mixed"
+        directory = root / "evidence/interaction" / fixture / theme / "swiftui"
+        for name, gap in cases:
             native = specimen(directory / (name + ".png"))
             if vertical:
                 native = native.swapaxes(0, 1)
             for row, sizes in enumerate(LAYOUTS[:2]):
                 actual = render(panel, 320, .5, scale=2, group=(3, gap, 32),
-                                vertical=vertical, diameters=sizes if row else None)
+                                vertical=vertical, diameters=sizes if row or uneven else None)
                 if vertical:
                     actual = actual.swapaxes(0, 1)
                 centers, offsets = lane(sizes, gap, 2)
@@ -159,11 +168,13 @@ def check_contours():
                     errors.extend(abs(a-b))
     error = float(np.mean(errors))
     assert error < .6, error
-    print(f"WGSL vs SwiftUI: {len(errors)} cross-sections, mean width error {error:.3f} pt")
+    layout = "uneven" if uneven else "uniform"
+    print(f"WGSL vs SwiftUI ({layout} gaps): {len(errors)} cross-sections, mean width error {error:.3f} pt")
 
 
 if not increased_contrast:
     check_contours()
+    check_contours(uneven=True)
 
 
 def transect(pixels, row, scale):

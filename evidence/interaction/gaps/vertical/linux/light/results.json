@@ -1,0 +1,304 @@
+{
+  "light": {
+    "x11-1": {
+      "device": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "samples": {
+        "joined": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            40.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        },
+        "apart": {
+          "centers_apart_pt": [
+            64.0,
+            36.0
+          ],
+          "bridge_height_pt": [
+            2.0,
+            46.0
+          ],
+          "edge_gaps_pt": [
+            16,
+            -16
+          ]
+        },
+        "restored": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            40.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        },
+        "before-reset": {
+          "centers_apart_pt": [
+            64.0,
+            36.0
+          ],
+          "bridge_height_pt": [
+            2.0,
+            46.0
+          ],
+          "edge_gaps_pt": [
+            16,
+            -16
+          ]
+        },
+        "reset": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            40.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        }
+      }
+    },
+    "x11-2": {
+      "device": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "samples": {
+        "joined": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            39.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        },
+        "apart": {
+          "centers_apart_pt": [
+            64.0,
+            36.0
+          ],
+          "bridge_height_pt": [
+            2.0,
+            45.0
+          ],
+          "edge_gaps_pt": [
+            16,
+            -16
+          ]
+        },
+        "restored": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            39.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        },
+        "before-reset": {
+          "centers_apart_pt": [
+            64.0,
+            36.0
+          ],
+          "bridge_height_pt": [
+            2.0,
+            45.0
+          ],
+          "edge_gaps_pt": [
+            16,
+            -16
+          ]
+        },
+        "reset": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            39.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        }
+      }
+    },
+    "wayland-1": {
+      "device": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "samples": {
+        "joined": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            40.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        },
+        "apart": {
+          "centers_apart_pt": [
+            64.0,
+            36.0
+          ],
+          "bridge_height_pt": [
+            2.0,
+            46.0
+          ],
+          "edge_gaps_pt": [
+            16,
+            -16
+          ]
+        },
+        "restored": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            40.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        },
+        "before-reset": {
+          "centers_apart_pt": [
+            64.0,
+            36.0
+          ],
+          "bridge_height_pt": [
+            2.0,
+            46.0
+          ],
+          "edge_gaps_pt": [
+            16,
+            -16
+          ]
+        },
+        "reset": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            40.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        }
+      }
+    },
+    "wayland-2": {
+      "device": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "samples": {
+        "joined": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            39.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        },
+        "apart": {
+          "centers_apart_pt": [
+            64.0,
+            36.0
+          ],
+          "bridge_height_pt": [
+            2.0,
+            45.0
+          ],
+          "edge_gaps_pt": [
+            16,
+            -16
+          ]
+        },
+        "restored": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            39.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        },
+        "before-reset": {
+          "centers_apart_pt": [
+            64.0,
+            36.0
+          ],
+          "bridge_height_pt": [
+            2.0,
+            45.0
+          ],
+          "edge_gaps_pt": [
+            16,
+            -16
+          ]
+        },
+        "reset": {
+          "centers_apart_pt": [
+            40.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            39.0,
+            26.0
+          ],
+          "edge_gaps_pt": [
+            -8,
+            8
+          ]
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ if [ "${1:-}" = --toolbar ]; then
     example=toolbar
     toolbar=1
     shift
-    case "${1:-}" in --three|--vertical|--mixed) extra=$1; shift ;; esac
+    case "${1:-}" in --three|--vertical|--mixed|--uneven|--uneven-vertical) extra=$1; shift ;; esac
 fi
 ./scripts/prepare-linux
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/gpui-linux-glass.XXXXXX")}

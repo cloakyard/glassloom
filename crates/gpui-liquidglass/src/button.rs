@@ -20,9 +20,19 @@ enum Tracking {
 struct ButtonState {
     focus: FocusHandle,
     tracking: Tracking,
+    circle: Option<gpui::Bounds<gpui::Pixels>>,
 }
 
 impl ButtonState {
+    fn contains(&self, position: gpui::Point<gpui::Pixels>) -> bool {
+        let Some(bounds) = self.circle else {
+            return true;
+        };
+        let delta = position - bounds.center();
+        f32::from(delta.x).hypot(f32::from(delta.y))
+            <= f32::from(bounds.size.width.min(bounds.size.height)) * 0.5
+    }
+
     fn track(&mut self, next: Tracking, cx: &mut Context<Self>) {
         if self.tracking != next {
             self.tracking = next;
@@ -41,6 +51,7 @@ pub struct GlassButton {
     disabled: bool,
     opaque: bool,
     strength: Option<f32>,
+    circular: bool,
     shared_size: Option<gpui::Size<gpui::Pixels>>,
     content: Option<gpui::AnyElement>,
 }
@@ -60,13 +71,23 @@ impl GlassButton {
             opaque: false,
             strength: None,
             shared_size: None,
+            circular: false,
             content: None,
         }
     }
 
     /// Use an existing glass backplate. The button owns only its hit area, feedback and content.
     pub fn on_shared_surface(mut self, size: gpui::Size<gpui::Pixels>) -> Self {
+        self.circular = false;
         self.shared_size = Some(size);
+        self
+    }
+
+    /// Use a circular hit area on a shared surface. In an overlap the last painted
+    /// circle under the pointer owns the press. Empty corners pass through.
+    pub fn on_shared_circle(mut self, diameter: gpui::Pixels) -> Self {
+        self.shared_size = Some(gpui::size(diameter, diameter));
+        self.circular = true;
         self
     }
 
@@ -116,6 +137,7 @@ impl RenderOnce for GlassButton {
             ButtonState {
                 focus,
                 tracking: Tracking::Idle,
+                circle: None,
             }
         });
         let disabled = self.disabled;
@@ -136,6 +158,7 @@ impl RenderOnce for GlassButton {
         )
         .opaque(self.opaque);
         let shared_size = self.shared_size;
+        let circular = self.circular;
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let face = canvas(
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
@@ -145,6 +168,10 @@ impl RenderOnce for GlassButton {
                 let (label, action, focus) =
                     (self.label.clone(), self.press.clone(), focus.clone());
                 move |bounds, hitbox: gpui::Hitbox, window, cx| {
+                    let circle = circular.then_some(bounds);
+                    if state.read(cx).circle != circle {
+                        state.update(cx, |s, _| s.circle = circle);
+                    }
                     let brightness = if pressed {
                         if dark { 20. / 255. } else { -20. / 255. }
                     } else {
@@ -174,7 +201,8 @@ impl RenderOnce for GlassButton {
                             if phase.capture() {
                                 let next = if event.pressed_button == Some(MouseButton::Left) {
                                     Tracking::Pointer {
-                                        inside: hitbox.is_hovered(window),
+                                        inside: hitbox.is_hovered(window)
+                                            && state.read(cx).contains(event.position),
                                     }
                                 } else {
                                     Tracking::Idle
@@ -257,14 +285,21 @@ impl RenderOnce for GlassButton {
             button
                 .track_focus(&focus)
                 .tab_stop(true)
-                .on_mouse_down(MouseButton::Left, move |_, _, cx| {
+                .on_mouse_down(MouseButton::Left, move |event, _, cx| {
+                    if !down.read(cx).contains(event.position) {
+                        return;
+                    }
+                    if circular {
+                        cx.stop_propagation();
+                    }
                     down.update(cx, |s, cx| s.track(Tracking::Pointer { inside: true }, cx));
                 })
                 .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
                     out.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                 })
-                .on_mouse_up(MouseButton::Left, move |_, window, cx| {
-                    let armed = matches!(up.read(cx).tracking, Tracking::Pointer { .. });
+                .on_mouse_up(MouseButton::Left, move |event, window, cx| {
+                    let armed = matches!(up.read(cx).tracking, Tracking::Pointer { .. })
+                        && up.read(cx).contains(event.position);
                     up.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                     if armed {
                         press(window, cx);

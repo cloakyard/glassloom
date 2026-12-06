@@ -42,7 +42,9 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     let screen = position.xy - material.center;
     let local = select(screen, screen.yx, vertical);
     let half_size = select(material.half_size, material.half_size.yx, vertical);
-    let offset = vec2f(material.center_offset, 0);
+    // Uniform groups carry a half-span. Explicit circles carry the middle shift instead.
+    let trio = material.diameters.x > 0.0;
+    let offset = vec2f(select(material.center_offset, 0.0, trio), 0);
     var member_half = half_size - offset;
     // Evaluate the adjacent pair, independent of the total number of tools.
     var relative = local + offset;
@@ -54,11 +56,10 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     var radius = material.radius;
     var other_radius = radius;
     var other_half = member_half;
-    let trio = material.diameters.x > 0.0;
     if trio {
-        // The outer circles touch opposite ends. Equal edge gaps fix the middle center.
+        // The outer circles touch opposite ends. Only the middle moves with the gap difference.
         let r = material.diameters * 0.5;
-        let center = r.x - r.z;
+        let center = r.x - r.z + material.center_offset;
         let left = local.x < center;
         radius = select(r.y, r.x, left);
         other_radius = select(r.z, r.y, left);

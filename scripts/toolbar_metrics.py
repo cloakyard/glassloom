@@ -19,13 +19,17 @@ def specimen(path):
 
 def lane(sizes, gap, scale):
     """Centers and edge-gap midpoints relative to the host center, in device pixels."""
-    edge = -(sum(sizes) + gap * (len(sizes)-1)) / 2
+    gaps = [gap] * (len(sizes)-1) if np.isscalar(gap) else list(gap)
+    assert len(gaps) == len(sizes)-1
+    edge = -(sum(sizes) + sum(gaps)) / 2
     centers, joins = [], []
-    for d in sizes:
+    for index, d in enumerate(sizes):
         centers.append(round((edge + d/2)*scale))
-        joins.append(round((edge + d + gap/2)*scale))
-        edge += d + gap
-    return centers, joins[:-1]
+        if index < len(gaps):
+            edge += d
+            joins.append(round((edge + gaps[index]/2)*scale))
+            edge += gaps[index]
+    return centers, joins
 
 
 def face_mask(pixels, bare, cx, cy, left, diameter, scale, width_pt=90):

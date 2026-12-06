@@ -1,4 +1,4 @@
-//! Click minus or plus to vary the gap. Use --three, --mixed or --vertical for three buttons.
+//! Click minus or plus to vary the gap. Use --uneven or --uneven-vertical to move the middle button.
 #[path = "toolbar/pair.rs"]
 mod pair;
 use gpui_liquidglass::GlassPairMotion;
@@ -10,11 +10,14 @@ use gpui_liquidglass::gpui::{
 struct Toolbar {
     motion: GlassPairMotion,
     axis: Axis,
+    uneven: bool,
     diameters: &'static [f32],
 }
 impl Render for Toolbar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
+        let gap = f32::from(self.motion.gap(window, cx));
+        let gaps = if self.uneven { [gap, -gap] } else { [gap; 2] };
         div()
             .size_full()
             .flex()
@@ -24,17 +27,28 @@ impl Render for Toolbar {
             .child(pair::toolbar(
                 self.axis,
                 self.diameters,
-                self.motion.gap(window, cx).into(),
+                gaps,
                 32.,
                 move |index, _, cx| {
                     let _ = view.update(cx, |view, cx| {
                         let target = f32::from(view.motion.target());
                         let gap = match index {
                             0 => target - 4.,
-                            1 if view.diameters.len() == 3 => 8.,
+                            1 if view.diameters.len() == 3 => {
+                                if view.uneven {
+                                    -8.
+                                } else {
+                                    8.
+                                }
+                            }
                             _ => target + 4.,
                         };
-                        view.motion.set_target(px(gap.clamp(0., 48.)));
+                        let gap = if view.uneven {
+                            gap.clamp(-16., 16.)
+                        } else {
+                            gap.clamp(0., 48.)
+                        };
+                        view.motion.set_target(px(gap));
                         cx.notify();
                     });
                 },
@@ -47,7 +61,10 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
-        let vertical = std::env::args().any(|arg| arg == "--vertical");
+        let vertical =
+            std::env::args().any(|arg| matches!(arg.as_str(), "--vertical" | "--uneven-vertical"));
+        let uneven =
+            std::env::args().any(|arg| matches!(arg.as_str(), "--uneven" | "--uneven-vertical"));
         let bounds = Bounds::centered(
             None,
             size(px(320.), px(if vertical { 320. } else { 200. })),
@@ -61,13 +78,15 @@ fn main() {
             move |window, cx| {
                 window.set_window_title("Glass toolbar");
                 cx.new(|_| Toolbar {
-                    motion: GlassPairMotion::new(px(8.)),
+                    motion: GlassPairMotion::new(px(if uneven { -8. } else { 8. })),
+                    uneven,
                     axis: if vertical {
                         Axis::Vertical
                     } else {
                         Axis::Horizontal
                     },
-                    diameters: if vertical || std::env::args().any(|arg| arg == "--mixed") {
+                    diameters: if uneven || vertical || std::env::args().any(|arg| arg == "--mixed")
+                    {
                         &[36., 60., 44.]
                     } else if std::env::args().any(|arg| arg == "--three") {
                         &[44.; 3]
