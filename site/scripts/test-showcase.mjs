@@ -454,6 +454,18 @@ async function checkCaptures(page) {
     assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
     assert(touch[mode]["switch-off"].released.center_pt < 0);
   }
+  const buffers = page.locator("#metal-buffering");
+  const bufferReport = await (await page.request.get(new URL("/source/buffering-results.txt", origin).href)).json();
+  assert.equal(bufferReport.runs.length, 48);
+  for (const mode of ["shared", "independent", "opaque"]) {
+    await buffers.locator(`input[value="${mode}"]`).check();
+    const table = buffers.locator("table:visible");
+    assert.equal(await table.count(), 1);
+    const samples = bufferReport.runs.filter(r => r.width === 3840 && r.target_hz === 120 && r.mode === mode);
+    assert.equal(samples.length, 4);
+    assert.deepEqual(await table.locator("tbody td").allTextContents(),
+      samples.flatMap(r => [String(r.drawables), r.latency_p95_ms.toFixed(1)+" ms", r.delivered_hz.toFixed(1)+" Hz"]));
+  }
   const framesStudy = page.locator("#frame-times");
   const resultLink = await framesStudy.locator("a[href^='/source/']").getAttribute("href");
   const framesReport = await (await page.request.get(new URL(resultLink, origin).href)).json();

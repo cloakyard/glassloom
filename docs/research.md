@@ -71,6 +71,25 @@ All 3,840 updates reached presentation across 3,928 measured submissions. The la
 
 For each gap between distinct presented updates, the grader divides elapsed time by the requested period, rounds to hundredths of a period and counts whole intervals beyond the first, rounding halves up. At 60 Hz a 25 ms gap counts as one missed interval even if the next update arrives early. The 16 runs at each rate had 190 estimated missed intervals at 60 Hz and 79 at 120 Hz. These are pacing estimates against the requested rate on a variable-refresh display. They do not count physical display blanks or lost updates. [Reproduce the measurement](integration.md#measure-frame-times).
 
+## Metal buffering
+
+The [paired release study](../evidence/performance/buffering/results.json) compared the default three Metal drawables with an explicit limit of two on the same M2 Max. Each of 48 windows drew 24 opaque, individually glazed or grouped buttons at 1080p or 4K. The test requested 60 and 120 Hz with display synchronization enabled. The second pass reversed both the scene order and the buffering order. The 4K drawable extended beyond the 3,456 px display. The study used the lower-level shared surface layout from the original benchmark.
+
+The [grader](../scripts/buffering.py) checks the drawable limit and display synchronization on every submission. It matches each update to its first presentation, splitting that sample at encoding completion, GPU start and GPU completion. Time before encoding completes includes any wait for a free drawable. This experiment does not isolate that wait. The final stage ends at Metal’s presentation timestamp. Percentiles of these stages cannot be added to obtain total latency.
+
+| 4K at 120 Hz requested | Three drawables, p95 | Two drawables, p95 | Three drawables, delivered | Two drawables, delivered |
+| --- | ---: | ---: | ---: | ---: |
+| Shared rows | 48.25 ms | 39.52 ms | 109.85 Hz | 112.44 Hz |
+| Shared rows, reversed | 48.90 ms | 39.80 ms | 112.44 Hz | 111.56 Hz |
+| Individual glass | 40.54 ms | 48.02 ms | 118.02 Hz | 69.66 Hz |
+| Individual glass, reversed | 40.14 ms | 47.95 ms | 119.00 Hz | 72.86 Hz |
+| Opaque | 49.04 ms | 40.62 ms | 106.57 Hz | 109.85 Hz |
+| Opaque, reversed | 49.06 ms | 40.55 ms | 105.78 Hz | 107.37 Hz |
+
+A shorter queue helped shared rows in both passes. With 24 independent surfaces it nearly doubled the median time from update to encoding completion, from about 8 to 16 ms. The median of the 12 per-run p95 latencies at 120 Hz fell from 48.87 to 40.19 ms, while estimated missed intervals rose from 107 to 256. At 60 Hz the corresponding latency fell from 38.57 to 32.11 ms and estimated missed intervals rose from 181 to 196.
+
+All 5,760 updates reached presentation. There were no idle submissions in the final one-second windows. No run met its latency budget. These measurements support keeping three drawables as the default and making [double buffering](integration.md#choose-metal-buffering) a per-window option for measured workloads.
+
 ## Adjustable glass strength
 
 macOS 27 offers a system-wide clear-to-tinted slider. The public `Glass` interface in the Xcode 27.2 SwiftUI SDK exposes Clear, Regular, Identity, tint and interaction. For a reproducible third landmark, the native reference places a capsule filled with SwiftUI `.thickMaterial` at 70% opacity over Regular glass and behind the text. We call that composition **Frosted**. The app scale maps Clear to 0%, Regular to 50% and Frosted to 100%. Intermediate positions describe the Rust renderer. Mapping them to the operating system’s slider requires controlled captures across system settings. [Apple’s design overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI reference implementation](../reference/SwiftUIGlass.swift)
@@ -1134,6 +1153,16 @@ Mean absolute error in the time from reversal to bridge break fell from 15.8 to 
 With motion disabled in the two apps, SwiftUI used a nil animation and GPUI called `finish()`. Both showed only the four requested destinations of 4, 32, 4 and 32 pt after the initial 32 pt gap, with zero intermediate positions in either appearance. The system preference and SwiftUI’s Reduce Motion environment value were both off. [Local motion replay](../evidence/interaction/group-motion/reduced-app/results.json) · [SwiftUI conditions](../evidence/interaction/group-motion/reduced-app/light/swiftui/timeline.json)
 
 We then enabled macOS Reduce Motion and ran `--system-reduced` with the app overrides off. SwiftUI read the environment and chose a nil animation. GPUI’s `GlassPairMotion` read the system preference during layout. On macOS 27.2.1 at 2×, both windows went directly from 32 pt to 4, 32, 4 and 32 pt in both appearances. All 196 complete frames showed an endpoint. SwiftUI presented the new positions 17.2–30.5 ms after each command and GPUI took 17.1–25.8 ms. This tests the fixture’s response to the setting at startup. A change during an in-flight merge remains untested. [System replay](../evidence/interaction/group-motion/reduced-system/results.json) · [SwiftUI environment](../evidence/interaction/group-motion/reduced-system/light/swiftui/timeline.json) · [GPUI timeline](../evidence/interaction/group-motion/reduced-system/light/gpui/timeline.json)
+
+### Shared toolbar buttons
+
+The public [GlassToolbarGroup](../crates/gpui-liquidglass/src/toolbar_group.rs) computes the slot positions and the glass geometry from the same diameter and edge gap. The group owns one backdrop. Each button keeps its own circular hit area, action and accessibility peer.
+
+![SwiftUI and GPUI toolbar buttons approach and merge as the gap decreases](../evidence/interaction/toolbar-group/pair/light.png)
+
+The [pair](../evidence/interaction/toolbar-group/pair/results.json) and [trio](../evidence/interaction/toolbar-group/three/results.json) each ran 24 scenes per appearance against SwiftUI. The maximum bridge-height difference was 1 pt in light appearance and 2 pt in dark. The three pair probes and five trio probes matched SwiftUI’s action counters in both appearances. These checks include clicking the glass between actions.
+
+The [Mac accessibility client](../reference/interaction/ToolbarAX.swift) focused and pressed eight buttons in the double-buffered example. It saw [all 56 adjacent distances](../evidence/interaction/toolbar-group/ax.json) follow the requested gap from 0 to 48 pt. The Linux trio replay checked AT-SPI actions, button spacing and both joins on X11 and Wayland at 1× and 2× in [light](../evidence/interaction/toolbar-group/linux/light/results.json) and [dark](../evidence/interaction/toolbar-group/linux/dark/results.json) on llvmpipe. The eight-button accessibility test measures positions reported by the app. The optical comparison covers pairs and trios.
 
 ### Three-button toolbar
 

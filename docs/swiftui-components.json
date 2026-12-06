@@ -4,7 +4,7 @@
     "topic": "applying-liquid-glass-to-custom-views",
     "items": [
       {"name": "glassEffect", "check": "Compare clear, regular, tinted and interactive glass across shapes, appearances and accessibility settings.", "rust": "GlassSurface", "macOS": {"status": "Partial", "evidence": "evidence/macos/contrast/metal/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/linux/windows/results.json"}},
-      {"name": "GlassEffectContainer", "check": "Match arbitrary members, joining distance, identity, union, morphing and interrupted separation.", "rust": "GlassSurface", "macOS": {"status": "Partial", "evidence": "evidence/interaction/contours/groups/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/groups/linux/light/results.json"}},
+      {"name": "GlassEffectContainer", "check": "GlassToolbarGroup covers circular actions. Compare arbitrary members, identity, union, morphing and interrupted separation.", "rust": "GlassSurface", "macOS": {"status": "Partial", "evidence": "evidence/interaction/toolbar-group/pair/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/toolbar-group/linux/light/results.json"}},
       {"name": "Material", "check": "Compare the five translucent thicknesses, vibrancy and opaque fallbacks separately from Liquid Glass.", "topic": "drawing-and-graphics"},
       {"name": "ControlGroup", "topic": "view-groupings", "check": "Check grouped controls, compact menus, palettes, navigation and individual activation."},
       {"name": "GroupBox", "topic": "view-groupings", "check": "Match labeled surfaces, content insets and nested backgrounds."},

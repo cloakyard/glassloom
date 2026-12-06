@@ -24,11 +24,13 @@ mod slider_access;
 mod slider_control;
 pub use slider_control::GlassSlider;
 mod switch;
+mod toolbar_group;
 pub use button::{GlassButton, GlassButtonSize};
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 pub use slider::GlassSliderThumb;
 pub use switch::GlassSwitch;
+pub use toolbar_group::GlassToolbarGroup;
 
 /// Named positions on the glass strength scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

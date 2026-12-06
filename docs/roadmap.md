@@ -87,7 +87,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 ## Performance before release
 
-The [Mac release probe](research.md#metal-frame-times) showed no submissions during 32 idle checks. At 4K and a requested 120 Hz, sharing the backdrop across each row of eight buttons reduced GPU p95 from 6.52 to 2.35 ms for 24 controls. Update-to-screen p95 stayed near 40 ms. Profile presentation queueing against the opaque control, repeat the test on a physical 4K display and retain the latency targets for release. Hardware Linux and Windows timings remain open.
+The [Mac release probe](research.md#metal-frame-times) showed no submissions during 32 idle checks. At 4K and a requested 120 Hz, sharing the backdrop across each row of eight buttons reduced GPU p95 from 6.52 to 2.35 ms for 24 controls. Update-to-screen p95 stayed near 40 ms. A [two-buffer trial](research.md#metal-buffering) reduced the delay for shared glass but slowed independent 4K surfaces in both launch orders. Keep three buffers as the default. Repeat the test on a physical 4K display and retain the latency targets for release. Hardware Linux and Windows timings remain open.
 
 ## Launch video
 

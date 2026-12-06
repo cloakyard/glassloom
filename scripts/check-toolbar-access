@@ -1,0 +1,16 @@
+#!/bin/sh
+# Exercise each button through the example's macOS accessibility tree.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -eq 0 ]; then
+    ./scripts/prepare
+    cargo build --locked -p gpui-liquidglass --example toolbar
+    set -- "${CARGO_TARGET_DIR:-target}/debug/examples/toolbar"
+fi
+mkdir -p target
+run=$(mktemp -d "$PWD/target/toolbar-access.XXXXXX")
+xcrun swiftc reference/interaction/ToolbarAX.swift -o "$run/client"
+"$1" --eight --double-buffered >"$run/example.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+"$run/client" "$pid"

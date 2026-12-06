@@ -185,32 +185,37 @@ python3 ports/linux/verify-button.py "$!"
 
 ## Group two toolbar buttons
 
-Give the pair a relative container. Set its width to twice the button diameter plus the layout gap. Paint the shared surface first, then place each button over its member. Pass the same gap to the flex layout and to `horizontal_pair`. The second argument controls how far the glass blends as the members approach. All distances are in logical pixels.
+For equal circular buttons, [`GlassToolbarGroup`](../crates/gpui-liquidglass/src/toolbar_group.rs) lays out the controls and paints one shared surface behind them. Give the group a stable ID and each button its own ID and accessible name. The group computes its size from the diameter, button count and gaps.
 
 ```rust
 use gpui_liquidglass::{
-    gpui::{div, prelude::*, px, size, App, Window},
-    GlassButton, GlassMaterial, GlassSurface,
+    gpui::{App, Window, px},
+    GlassButton, GlassToolbarGroup,
 };
 
 fn toolbar(
     gap: f32,
     decrease: impl Fn(&mut Window, &mut App) + 'static,
     increase: impl Fn(&mut Window, &mut App) + 'static,
-) -> impl IntoElement {
-    let button = size(px(44.), px(44.));
-    div().id("zoom-tools").relative().flex_none().flex().items_center()
-        .w(px(88. + gap)).h(px(44.)).gap(px(gap))
-        .child(GlassSurface::new(GlassMaterial::Regular, px(22.))
-            .horizontal_pair(px(gap), px(32.)))
-        .child(GlassButton::new("zoom-out", "Zoom out", decrease)
-            .on_shared_surface(button).content("−"))
-        .child(GlassButton::new("zoom-in", "Zoom in", increase)
-            .on_shared_surface(button).content("+"))
+) -> GlassToolbarGroup {
+    GlassToolbarGroup::new("zoom-tools", px(44.))
+        .gap(px(gap))
+        .spacing(px(32.))
+        .button(GlassButton::new("zoom-out", "Zoom out", decrease).content("−"))
+        .button(GlassButton::new("zoom-in", "Zoom in", increase).content("+"))
 }
 ```
 
-The colored bridge belongs to the surface. The two controls retain their names, focus and actions. To honor an app preference, use `GlassSurface::at_strength(value, px(22.))` or set `.opaque(true)` on the shared surface for reduced transparency. The opaque path draws two solid members. The SwiftUI comparison covers Regular glass on two equal, horizontal circles. [Runnable example](../crates/gpui-liquidglass/examples/toolbar.rs) · [Pair layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [Measured gaps](research.md#toolbar-controls-merging-and-separating)
+The default gap is 8 pt and the default blending range is 32 pt. Negative gaps overlap the buttons, with the later button on top. Keep the gap greater than the negative diameter. Use `.axis(Axis::Vertical)` for a column. Set `.strength(value)` or `.opaque(true)` on the group. Buttons keep their own labels, focus handles, disabled states and callbacks.
+
+Run the eight-button example to see the same surface expand and contract. Each number sets the gap in points. On a Mac with Accessibility access the [accessibility check](../evidence/interaction/toolbar-group/ax.json) focuses and presses each button and measures the seven distances between their reported bounds.
+
+```sh
+cargo run --locked -p gpui-liquidglass --example toolbar -- --eight
+./scripts/check-toolbar-access
+```
+
+Use `GlassSurface::horizontal_pair` and `GlassButton::on_shared_surface` directly for custom slot shapes. A shared group samples one backdrop, so use separate surfaces when later buttons need to refract earlier ones.
 
 ```sh
 # macOS
@@ -226,7 +231,7 @@ The example starts at an 8 pt gap. Use its minus and plus buttons to change the 
 
 ### Add a center reset button
 
-Use `horizontal_group(3, px(gap), px(32.))` for three buttons. Set the container width to `px(3. * 44. + 2. * gap)`, give the center button a unique ID and use `.on_shared_surface(button)` on all three. For any uniform row, the width is the sum of the button widths and all intervening gaps. The first argument is a `u8`. Zero skips painting and one fills the host. The opaque fallback paints each member separately.
+For three equal buttons, add a third `.button(...)` to the group. For a custom host, use `horizontal_group(3, px(gap), px(32.))`. Set the container width to `px(3. * 44. + 2. * gap)`, give the center button a unique ID and use `.on_shared_surface(button)` on all three. For any uniform row, the width is the sum of the button widths and all intervening gaps. The first argument is a `u8`. Zero skips painting and one fills the host. The opaque fallback paints each member separately.
 
 ```sh
 # Run the example after preparing the chosen port
@@ -1016,6 +1021,32 @@ python3 scripts/frame_study.py target/my-frame-study --check-recorded
 Compare opaque controls, individual Regular surfaces and rows of eight buttons on one surface. A shared row uses `horizontal_group(8, px(8.), px(32.))` behind eight independent `GlassButton` elements with `.on_shared_circle(px(48.))`. Use this for controls that should visually merge. Independent surfaces preserve separate contours and paint order.
 
 The [frame study](research.md#metal-frame-times) reports GPU time and the time from a scene update to its first presentation. Inspect the actual drawable size and the display size separately. The update rate is requested by the app and may differ from the display’s refresh rate. The archived report includes skipped drawables, missing callbacks and idle work.
+
+## Choose Metal buffering
+
+GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. On unsupported backends `apply` returns false and leaves the window alone.
+
+```rust
+use gpui_liquidglass::GlassBuffering;
+
+// After cx.open_window returns a handle
+let enabled = handle.update(cx, |_, window, _| {
+    GlassBuffering::Double.apply(window)
+})?;
+```
+
+Call this outside render, layout and paint. `GlassBuffering::Triple.apply(window)` restores the pinned GPUI default. Both settings preserve display synchronization.
+
+On the measured Mac, two buffers saved about one refresh interval for the shared 4K toolbar at 120 Hz. With 24 independent surfaces, two buffers cut throughput to 70–73 updates per second. Check your own scene in both modes before opting in. The [buffering study](research.md#metal-buffering) includes the reversed launch order.
+
+```sh
+cargo run --locked -p gpui-liquidglass --example toolbar -- --eight --double-buffered
+cargo build --locked --release --features presentation-trace
+python3 scripts/buffering.py target/my-buffer-study --capture "${CARGO_TARGET_DIR:-target}/release/gpui-glass-probe"
+python3 scripts/buffering.py evidence/performance/buffering --check-recorded
+```
+
+The replay uses the same Mac display setup as the frame study. It opens 48 fixture windows in sequence. Compare both the p95 update-to-screen time and the rate of distinct presented updates.
 
 ## Compare a change against SwiftUI
 

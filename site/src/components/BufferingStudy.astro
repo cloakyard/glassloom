@@ -1,0 +1,46 @@
+---
+import study from "../../../evidence/performance/buffering/results.json";
+const scenes = [["shared", "Shared rows"], ["independent", "Individual"], ["opaque", "Opaque"]] as const;
+const orders = [["forward", "First pass"], ["reverse", "Reverse order"]] as const;
+const trials = study.runs.filter(r => r.width === 3840 && r.target_hz === 120);
+---
+<section class="measurement-study" id="metal-buffering" tabindex="-1">
+  <h2>Would a shorter queue help?</h2>
+  <p>GPUI normally gives Metal three buffers for drawing a window. Limiting the queue to two can bring a finished frame to the screen sooner. It can also leave the app waiting for a free buffer.</p>
+  <fieldset class="picker">
+    <legend>24 buttons · 4K · 120 Hz requested</legend>
+    <div class="air-segments">{scenes.map(([key, label]) =>
+      <label class="air-segment"><input name="buffer-scene" type="radio" value={key} checked={key === "shared"} /><span>{label}</span></label>)}</div>
+  </fieldset>
+  {scenes.map(([key]) => {
+    const runs = trials.filter(r => r.mode === key);
+    return <div data-scene={key}>
+      <p>{key === "independent"
+        ? "With 24 separate backdrops, two buffers slowed the app in both passes. The update took longer to appear and fewer updates reached the screen each second."
+        : key === "shared"
+          ? "Sharing one backdrop per row left room for a shorter queue. Two buffers reduced latency in both passes while keeping the delivery rate near 112 Hz."
+          : "Even the opaque controls appeared sooner with two buffers. Part of the delay comes from presenting the window."}</p>
+      <table class="metrics">
+        <thead><tr><th scope="col">Pass</th><th scope="col">Buffers</th><th scope="col">To screen</th><th scope="col">Rate</th></tr></thead>
+        <tbody>{orders.map(([order, title]) =>
+          runs.filter(r => r.order === order).map((r, i) =>
+            <tr>
+              {i === 0 && <th scope="rowgroup" rowspan="2">{title}</th>}
+              <td>{r.drawables}</td>
+              <td>{r.latency_p95_ms.toFixed(1)} ms</td>
+              <td>{r.delivered_hz.toFixed(1)} Hz</td>
+            </tr>))}</tbody>
+        <caption>Each row covers 120 updates after warm-up. Time to screen is p95. Rate counts distinct presentations. Display synchronization stayed on.</caption>
+      </table>
+    </div>;
+  })}
+  <p>The default stays at three. These measurements cover one M2 Max and a 4K drawable wider than the display. None of the 48 runs met its latency budget.</p>
+  <p><a href="/source/buffering-results.txt">Inspect all 48 runs</a> · <a href="/guide/#choose-metal-buffering">Try the window setting</a></p>
+</section>
+<style>
+  #metal-buffering:has([value=shared]:checked) [data-scene]:not([data-scene=shared]),
+  #metal-buffering:has([value=independent]:checked) [data-scene]:not([data-scene=independent]),
+  #metal-buffering:has([value=opaque]:checked) [data-scene]:not([data-scene=opaque]) { display: none; }
+  td { font-variant-numeric: tabular-nums; }
+  .air-segments { flex-wrap: wrap; }
+</style>

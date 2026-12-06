@@ -1,5 +1,5 @@
 use gpui_liquidglass::{
-    GlassButton, GlassMaterial, GlassSurface,
+    GlassButton, GlassMaterial, GlassSurface, GlassToolbarGroup,
     gpui::{App, Axis, Window, div, prelude::*, px, rgb},
 };
 
@@ -16,6 +16,38 @@ pub fn toolbar(
     } else {
         &["Decrease", "Increase"]
     };
+    let make_button = |index: usize, name: &'static str| {
+        let action = action.clone();
+        let icon = div()
+            .relative()
+            .w(px(8.))
+            .h(px(4.))
+            .bg(rgb(0xffffff))
+            .when(name == "Reset", |icon| icon.h(px(8.)))
+            .when(name == "Increase", |icon| {
+                icon.child(
+                    div()
+                        .absolute()
+                        .left(px(2.))
+                        .top(px(-2.))
+                        .w(px(4.))
+                        .h(px(8.))
+                        .bg(rgb(0xffffff)),
+                )
+            });
+        GlassButton::new(index, name, move |w, cx| action(index, w, cx)).content(icon)
+    };
+    if diameters.iter().all(|&d| d == diameters[0]) && gaps[0] == gaps[1] {
+        let mut group = GlassToolbarGroup::new("tools", px(diameters[0]))
+            .axis(axis)
+            .gap(px(gaps[0]))
+            .spacing(px(spacing));
+        for (index, &name) in tools.iter().enumerate() {
+            group = group.button(make_button(index, name));
+        }
+        return group.into_any_element();
+    }
+    // Mixed diameters and independent gaps still need explicit circle geometry.
     let count = tools.len() as u8;
     let gap = gaps[0];
     let length = diameters.iter().sum::<f32>() + gaps[..tools.len() - 1].iter().sum::<f32>();
@@ -41,24 +73,6 @@ pub fn toolbar(
         .child(glass);
     for (index, &name) in tools.iter().enumerate() {
         let diameter = diameters[index];
-        let action = action.clone();
-        let icon = div()
-            .relative()
-            .w(px(8.))
-            .h(px(4.))
-            .bg(rgb(0xffffff))
-            .when(name == "Reset", |icon| icon.h(px(8.)))
-            .when(name == "Increase", |icon| {
-                icon.child(
-                    div()
-                        .absolute()
-                        .left(px(2.))
-                        .top(px(-2.))
-                        .w(px(4.))
-                        .h(px(8.))
-                        .bg(rgb(0xffffff)),
-                )
-            });
         let before = if index == 0 { 0. } else { gaps[index - 1] };
         row = row.child(
             div()
@@ -67,12 +81,8 @@ pub fn toolbar(
                     Axis::Horizontal => el.ml(px(before)),
                     Axis::Vertical => el.mt(px(before)),
                 })
-                .child(
-                    GlassButton::new(index, name, move |w, cx| action(index, w, cx))
-                        .on_shared_circle(px(diameter))
-                        .content(icon),
-                ),
+                .child(make_button(index, name).on_shared_circle(px(diameter))),
         );
     }
-    row
+    row.into_any_element()
 }

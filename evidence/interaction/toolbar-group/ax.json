@@ -1,0 +1,106 @@
+[
+  {
+    "button" : "Gap 0 pt",
+    "focused" : true,
+    "gaps_pt" : [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "button" : "Gap 4 pt",
+    "focused" : true,
+    "gaps_pt" : [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  {
+    "button" : "Gap 8 pt",
+    "focused" : true,
+    "gaps_pt" : [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  {
+    "button" : "Gap 12 pt",
+    "focused" : true,
+    "gaps_pt" : [
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  {
+    "button" : "Gap 16 pt",
+    "focused" : true,
+    "gaps_pt" : [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+    ]
+  },
+  {
+    "button" : "Gap 24 pt",
+    "focused" : true,
+    "gaps_pt" : [
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+    ]
+  },
+  {
+    "button" : "Gap 32 pt",
+    "focused" : true,
+    "gaps_pt" : [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+    ]
+  },
+  {
+    "button" : "Gap 48 pt",
+    "focused" : true,
+    "gaps_pt" : [
+      48,
+      48,
+      48,
+      48,
+      48,
+      48,
+      48
+    ]
+  }
+]

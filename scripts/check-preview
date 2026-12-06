@@ -18,10 +18,17 @@ assert (ax["minimum"], ax["maximum"]) == (0, 100)
 assert ax["values"] == {"initial": 50, "AXIncrement": 55, "AXDecrement": 50,
                         "set_-5": 0, "set_73": 75, "set_110": 100}
 print("Verified archived Mac slider accessibility actions")
+toolbar = json.loads(Path("evidence/interaction/toolbar-group/ax.json").read_text())
+assert len(toolbar) == 8
+for row, gap in zip(toolbar, (0, 4, 8, 12, 16, 24, 32, 48)):
+    assert row["button"] == f"Gap {gap} pt" and row["focused"]
+    assert len(row["gaps_pt"]) == 7 and all(abs(g-gap) < .1 for g in row["gaps_pt"])
+print("Verified eight toolbar actions and 56 accessible gaps")
 PY
 for theme in light dark; do
     "$python" scripts/verify-slider-linux.py "$slider/linux/$theme" "$theme" --check-recorded
 done
+"$python" scripts/buffering.py evidence/performance/buffering --check-recorded
 "$python" scripts/frame_study.py evidence/performance/metal --check-recorded
 "$python" - <<'PY'
 import json

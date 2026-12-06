@@ -26,7 +26,8 @@ GPUI Liquid Glass lets a Rust app bend and frost the content already painted in 
 
 ## Features
 
-- Share glass across a row or column of buttons, including three circles with different diameters and independent gaps. [Overlapping buttons](docs/integration.md#set-each-gap-independently) keep their own actions. All 15 click and drag paths matched SwiftUI on macOS. [Toolbar example](crates/gpui-liquidglass/examples/toolbar.rs) · [Quarter-speed comparison](evidence/interaction/group-motion/retarget/light.mp4) · [Rim comparison](evidence/interaction/rim/light.png) · [Scrolling comparison](evidence/interaction/refraction/scroll/dark.mp4) · [Refraction study](docs/research.md#refraction-under-moving-content)
+- Use [`GlassToolbarGroup`](docs/integration.md#group-two-toolbar-buttons) for a row or column of circular buttons with one shared backdrop. Each button keeps its own action and focus. [SwiftUI comparison](docs/research.md#shared-toolbar-buttons) · [Eight-button accessibility check](evidence/interaction/toolbar-group/ax.json)
+- Use the lower-level surface for three circles with different diameters and independent gaps. [Overlapping buttons](docs/integration.md#set-each-gap-independently) keep their own actions. All 15 click and drag paths matched SwiftUI on macOS. [Toolbar example](crates/gpui-liquidglass/examples/toolbar.rs) · [Quarter-speed comparison](evidence/interaction/group-motion/retarget/light.mp4) · [Rim comparison](evidence/interaction/rim/light.png) · [Scrolling comparison](evidence/interaction/refraction/scroll/dark.mp4) · [Refraction study](docs/research.md#refraction-under-moving-content)
 - Present a `GlassSheet` for confirmation. Tab stays between the two actions. Use `GlassSheet::review` to open a second sheet. If controls disappear, [focus skips to the next surviving button](docs/research.md#focus-after-multiple-removals). [Sheet guide](docs/integration.md#present-a-confirmation-sheet) · [Standard and glass comparison](evidence/interaction/sheet/light.png) · [Half-speed focus replay](evidence/interaction/sheet/motion/light.mp4) · [Interrupted dismissal](docs/research.md#interrupted-sheet-presentation) · [Nested sheets](docs/integration.md#nest-a-confirmation-inside-a-review-sheet) · [Nested motion](evidence/interaction/sheet/nested/motion/light.mp4) · [Early Escape and reopening](docs/research.md#interrupted-nested-sheets)
 - Open a `GlassMenu` with a click or Space. Arrow keys skip disabled commands. Drag between rows to choose a command on release. [Menu guide](docs/integration.md#add-a-glass-menu) · [SwiftUI comparison](evidence/interaction/menu/light.png)
 - Use `GlassSwitch` for an on/off setting. The thumb lifts into a lens, stretches as it crosses the track and settles on release. [Switch guide](docs/integration.md#add-a-glass-switch) · [Half-speed replay](evidence/interaction/switch/light.mp4) · [Rapid turns and Reduce Motion](docs/research.md#switch-reversals-and-reduce-motion) · [SwiftUI comparison](docs/research.md#desktop-glass-switch)
@@ -66,7 +67,7 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example linux_glass
 
 For an existing Rust app, the guide covers the local Cargo dependency, paint order, fallback and a complete integration example. [Integration guide](docs/integration.md) · [Example application](crates/gpui-liquidglass/examples/surface.rs)
 
-[Platform support and reproducible checks](docs/integration.md#platform-support) · [1080p and 4K frame times](docs/research.md#metal-frame-times)
+[Platform support and reproducible checks](docs/integration.md#platform-support) · [1080p and 4K frame times](docs/research.md#metal-frame-times) · [Metal buffering tradeoffs](docs/research.md#metal-buffering)
 
 ## Development
 

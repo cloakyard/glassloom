@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import BufferingStudy from "../../components/BufferingStudy.astro";
 import FrameStudy from "../../components/FrameStudy.astro";
 import DisplayStep from "../../components/DisplayStep.astro";
 import InputPairs from "../../components/InputPairs.astro";
@@ -71,10 +72,10 @@ import columnLight from "../../../../evidence/interaction/rim/vertical/light.png
 import columnDark from "../../../../evidence/interaction/rim/vertical/dark.png?url";
 import rowLight from "../../../../evidence/interaction/rim/mixed/light.png?url";
 import rowDark from "../../../../evidence/interaction/rim/mixed/dark.png?url";
-import trioLight from "../../../../evidence/interaction/contours/trio/light.png?url";
-import trioDark from "../../../../evidence/interaction/contours/trio/dark.png?url";
-import toolbarLight from "../../../../evidence/interaction/contours/groups/light.png?url";
-import toolbarDark from "../../../../evidence/interaction/contours/groups/dark.png?url";
+import trioLight from "../../../../evidence/interaction/toolbar-group/three/light.png?url";
+import trioDark from "../../../../evidence/interaction/toolbar-group/three/dark.png?url";
+import toolbarLight from "../../../../evidence/interaction/toolbar-group/pair/light.png?url";
+import toolbarDark from "../../../../evidence/interaction/toolbar-group/pair/dark.png?url";
 import recovery from "../../../../evidence/interaction/sheet/recovery/results.json";
 import recoveryLight from "../../../../evidence/interaction/sheet/recovery/light.png?url";
 import recoveryDark from "../../../../evidence/interaction/sheet/recovery/dark.png?url";
@@ -221,6 +222,7 @@ const measurements = [{
             <a href="#scroll-restart">Scrolling after idle</a>
             <a href="#wheel-pulses">Single wheel events</a>
             <a href="#frame-times">Frame times</a>
+            <a href="#metal-buffering">Metal buffering</a>
             <a href="#display-step">Display capture</a>
             <a href="#adaptive-redraws">Adaptive redraws</a>
             <a href="#input-pairs">Paired wheel input</a>
@@ -418,6 +420,7 @@ const measurements = [{
         <ScrollRestart />
         <WheelPulses />
         <FrameStudy />
+        <BufferingStudy />
         <DisplayStep />
         <AdaptiveRedraws />
         <InputPairs />
@@ -680,6 +683,7 @@ const measurements = [{
         </section>
         <section id="toolbar-groups" tabindex="-1" class="measurement-study">
           <h2>Merging and separating</h2>
+          <p>These stills compare the public <a href="/guide/#group-two-toolbar-buttons">toolbar group</a> with SwiftUI. The buttons share glass but keep their own actions. In the <a href="/source/toolbar-ax.txt">eight-button replay</a>, each press moved all seven gaps to the selected distance.</p>
           {appearances.map(({ appearance, label }) => {
             const image = appearance === "light" ? toolbarLight : toolbarDark;
             const movie = appearance === "light" ? motionLight : motionDark;
