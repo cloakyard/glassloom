@@ -8,6 +8,7 @@ switch=0
 menu=0
 sheet=0
 nested=0
+button_sizes=0
 recovery=0
 extra=
 if [ "${1:-}" = --sheet ]; then
@@ -20,6 +21,10 @@ if [ "${1:-}" = --sheet ]; then
         nested=1
         shift
     fi
+elif [ "${1:-}" = --button-sizes ]; then
+    example=button_sizes
+    button_sizes=1
+    shift
 elif [ "${1:-}" = --menu ]; then
     example=menu
     menu=1
@@ -56,7 +61,7 @@ for backend in x11 wayland; do
         dir="$out/$backend-$scale"
         mkdir -p "$dir"
         docker run --rm -v "$PWD:/study:ro" -v "$dir:/out" -v gpui-glass-linux-target:/build:ro \
-            -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
+            -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
                 status=0
                 runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "/build/debug/examples/$2" || status=$?
                 find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
@@ -65,13 +70,14 @@ for backend in x11 wayland; do
             ' capture "$backend" "$example"
     done
 done
-if [ "$sheet" = 1 ]; then
+if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then
     verifier=verify-sheet.py
+    if [ "$button_sizes" = 1 ]; then verifier=verify-button-sizes.py; fi
     if [ "$nested" = 1 ]; then verifier=verify-sheet-nested.py; fi
     if [ "$recovery" = 1 ]; then verifier=verify-sheet-recovery.py; fi
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
         python3 "/study/scripts/$verifier" /out --linux "$appearance"
-    echo "Linux sheet comparisons: $out"
+    echo "Linux $example comparisons: $out"
     exit 0
 fi
 if [ "$menu" = 1 ]; then

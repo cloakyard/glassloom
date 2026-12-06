@@ -87,80 +87,80 @@
         "rest": {
           "widthPt": 87.0,
           "medianRGB": [
-            133.5,
-            194.5,
-            213.0
+            128.0,
+            196.5,
+            216.5
           ]
         },
         "held": {
           "widthPt": 87.0,
           "medianRGB": [
-            114.5,
-            174.5,
-            192.5
+            109.5,
+            176.5,
+            196.5
           ]
         },
         "drag-inside": {
           "widthPt": 87.0,
           "medianRGB": [
-            114.5,
-            174.5,
-            192.5
+            109.5,
+            176.5,
+            196.5
           ]
         },
         "drag-out": {
           "widthPt": 87.0,
           "medianRGB": [
-            133.5,
-            194.5,
-            213.0
+            128.0,
+            196.5,
+            216.5
           ]
         },
         "reentered": {
           "widthPt": 87.0,
           "medianRGB": [
-            114.5,
-            174.5,
-            192.5
+            109.5,
+            176.5,
+            196.5
           ]
         },
         "released": {
           "widthPt": 87.0,
           "medianRGB": [
-            133.5,
-            194.5,
-            213.0
+            128.0,
+            196.5,
+            216.5
           ]
         },
         "cancelled": {
           "widthPt": 87.0,
           "medianRGB": [
-            133.5,
-            194.5,
-            213.0
+            128.0,
+            196.5,
+            216.5
           ]
         },
         "alternate-rest": {
           "widthPt": 87.0,
           "medianRGB": [
-            211.0,
-            160.5,
+            214.5,
+            156.5,
             179.5
           ]
         },
         "alternate-held": {
           "widthPt": 87.0,
           "medianRGB": [
-            191.0,
-            140.5,
+            194.5,
+            136.5,
             159.5
           ]
         },
         "alternate-released": {
           "widthPt": 87.0,
           "medianRGB": [
-            211.0,
-            160.5,
+            214.5,
+            156.5,
             179.5
           ]
         }
@@ -169,43 +169,43 @@
     "error": {
       "rest": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 6.67
+        "faceMeanChannelError": 3.0
       },
       "held": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 7.33
+        "faceMeanChannelError": 3.67
       },
       "drag-inside": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 7.33
+        "faceMeanChannelError": 3.67
       },
       "drag-out": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 6.67
+        "faceMeanChannelError": 3.0
       },
       "reentered": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 7.33
+        "faceMeanChannelError": 3.67
       },
       "released": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 6.67
+        "faceMeanChannelError": 3.0
       },
       "cancelled": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 6.67
+        "faceMeanChannelError": 3.0
       },
       "alternate-rest": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 6.5
+        "faceMeanChannelError": 5.33
       },
       "alternate-held": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 6.5
+        "faceMeanChannelError": 5.33
       },
       "alternate-released": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 6.5
+        "faceMeanChannelError": 5.33
       }
     },
     "actions": {
@@ -346,80 +346,80 @@
           "widthPt": 87.0,
           "medianRGB": [
             83.5,
-            147.5,
-            168.0
+            151.5,
+            174.0
           ]
         },
         "held": {
           "widthPt": 87.0,
           "medianRGB": [
             101.5,
-            167.5,
-            188.0
+            172.5,
+            195.0
           ]
         },
         "drag-inside": {
           "widthPt": 87.0,
           "medianRGB": [
             101.5,
-            167.5,
-            188.0
+            172.5,
+            195.0
           ]
         },
         "drag-out": {
-          "widthPt": 88.0,
+          "widthPt": 87.0,
           "medianRGB": [
             83.5,
-            147.5,
-            168.0
+            151.5,
+            174.0
           ]
         },
         "reentered": {
           "widthPt": 87.0,
           "medianRGB": [
             101.5,
-            167.5,
-            188.0
+            172.5,
+            195.0
           ]
         },
         "released": {
-          "widthPt": 88.0,
+          "widthPt": 87.0,
           "medianRGB": [
             83.5,
-            147.5,
-            168.0
+            151.5,
+            174.0
           ]
         },
         "cancelled": {
-          "widthPt": 88.0,
+          "widthPt": 87.0,
           "medianRGB": [
             83.5,
-            147.5,
-            168.0
+            151.5,
+            174.0
           ]
         },
         "alternate-rest": {
-          "widthPt": 88.0,
+          "widthPt": 87.0,
           "medianRGB": [
-            167.5,
-            110.0,
-            133.0
+            173.5,
+            111.5,
+            135.5
           ]
         },
         "alternate-held": {
           "widthPt": 87.0,
           "medianRGB": [
-            187.5,
-            130.0,
-            153.0
+            194.0,
+            131.5,
+            156.5
           ]
         },
         "alternate-released": {
-          "widthPt": 88.0,
+          "widthPt": 87.0,
           "medianRGB": [
-            167.5,
-            110.0,
-            133.0
+            173.5,
+            111.5,
+            135.5
           ]
         }
       }
@@ -427,43 +427,43 @@
     "error": {
       "rest": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 3.33
+        "faceMeanChannelError": 0.67
       },
       "held": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 3.17
+        "faceMeanChannelError": 1.5
       },
       "drag-inside": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 3.17
+        "faceMeanChannelError": 1.5
       },
       "drag-out": {
-        "widthErrorPt": 1.0,
-        "faceMeanChannelError": 3.33
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 0.67
       },
       "reentered": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 3.17
+        "faceMeanChannelError": 1.5
       },
       "released": {
-        "widthErrorPt": 1.0,
-        "faceMeanChannelError": 3.33
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 0.67
       },
       "cancelled": {
-        "widthErrorPt": 1.0,
-        "faceMeanChannelError": 3.33
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 0.67
       },
       "alternate-rest": {
-        "widthErrorPt": 1.0,
-        "faceMeanChannelError": 5.17
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 1.83
       },
       "alternate-held": {
         "widthErrorPt": 0.0,
-        "faceMeanChannelError": 5.5
+        "faceMeanChannelError": 1.67
       },
       "alternate-released": {
-        "widthErrorPt": 1.0,
-        "faceMeanChannelError": 5.17
+        "widthErrorPt": 0.0,
+        "faceMeanChannelError": 1.83
       }
     },
     "actions": {

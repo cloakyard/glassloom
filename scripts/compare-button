@@ -3,8 +3,15 @@
 set -eu
 cd "$(dirname "$0")/.."
 toggle=no
+unset GLASS_BUTTON_SIZES
+verifier=verify-button.py
+if [ "${1:-}" = --sizes ]; then
+    export GLASS_BUTTON_SIZES=1
+    verifier=verify-button-sizes.py
+    shift
+fi
 if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-button [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-button [--sizes] [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe
@@ -22,5 +29,5 @@ for theme in light dark; do
     "$run/native" "$run/$theme/swiftui" "$theme"
     "$probe" --capture-button "$run/$theme/gpui" "$theme"
 done
-"${PYTHON:-python3}" scripts/verify-button.py "$run"
+"${PYTHON:-python3}" "scripts/$verifier" "$run"
 echo "SwiftUI and GPUI glass buttons: $run"

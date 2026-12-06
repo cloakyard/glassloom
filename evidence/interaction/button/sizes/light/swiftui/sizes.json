@@ -1,0 +1,33 @@
+{
+  "actions" : {
+    "alternate" : 1023,
+    "focus-0" : 0,
+    "focus-1" : 1,
+    "focus-2" : 3,
+    "focus-3" : 7,
+    "focus-4" : 15,
+    "focus-5" : 31,
+    "focus-6" : 63,
+    "focus-7" : 127,
+    "focus-8" : 255,
+    "focus-9" : 511
+  },
+  "focus" : {
+    "focus-0" : 0,
+    "focus-1" : 1,
+    "focus-2" : 2,
+    "focus-3" : 3,
+    "focus-4" : 4,
+    "focus-5" : 5,
+    "focus-6" : 6,
+    "focus-7" : 7,
+    "focus-8" : 8,
+    "focus-9" : 9
+  },
+  "increaseContrast" : false,
+  "keyboardNavigation" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

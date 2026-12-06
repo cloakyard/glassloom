@@ -5,7 +5,7 @@ import json
 from atspi_fixture import Atspi, descendants, eventually, example_application
 
 
-def verify(pid):
+def verify(pid, sizes=None):
     window_app = example_application(pid)
 
     def button():
@@ -19,6 +19,13 @@ def verify(pid):
                 value = node.get_name() or (text and text.get_text(0, -1))
                 if value:
                     return value
+
+    if sizes is not None:
+        expected = f"Actions {(1 << (sizes + 1)) - 1}"
+        eventually(lambda: counter() == expected, "Space reached the wrong button")
+        names = [n.get_name() for n in descendants(window_app) if n.get_role() == Atspi.Role.PUSH_BUTTON]
+        assert names == ["Route", "Soundings"] * 5, names
+        return {"names": names, "status": expected}
 
     control = eventually(button, "Named push button missing")
     before = eventually(counter, "Example counter missing")
@@ -34,4 +41,6 @@ def verify(pid):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pid", type=int, help="PID of a freshly launched button example")
-    print(json.dumps(verify(parser.parse_args().pid), indent=2))
+    parser.add_argument("--sizes", type=int, choices=range(10))
+    args = parser.parse_args()
+    print(json.dumps(verify(args.pid, args.sizes), indent=2))
