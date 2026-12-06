@@ -1,5 +1,5 @@
 //! The same consumer builds against the macOS and Linux preview manifests.
-use gpui_liquidglass::{
+use glassloom::{
     GlassButton,
     gpui::{
         App, Application, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
@@ -18,9 +18,7 @@ impl Render for Example {
         let label = format!("Actions {}", self.count);
         let counter = div().id("action-count").child(label.clone());
         #[cfg(gpui_accesskit)]
-        let counter = counter
-            .role(gpui_liquidglass::gpui::Role::Label)
-            .aria_value(label);
+        let counter = counter.role(glassloom::gpui::Role::Label).aria_value(label);
         div()
             .size_full()
             .flex()

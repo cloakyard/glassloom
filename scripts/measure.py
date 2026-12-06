@@ -1,4 +1,4 @@
-"""Time repeated complete Metal command buffers. Usage: measure.py path/to/gpui-glass-probe"""
+"""Time repeated complete Metal command buffers. Usage: measure.py path/to/glassloom-probe"""
 import math
 import os
 from pathlib import Path
@@ -11,7 +11,7 @@ for trial in range(3):
     for mode in (["bare", "glass"] if trial % 2 == 0 else ["glass", "bare"]):
         run = subprocess.run(
             [binary, "--timing", mode], check=True, capture_output=True, text=True, timeout=45,
-            env={**os.environ, "GPUI_GLASS_GPU_TIMING": "1"},
+            env={**os.environ, "GLASSLOOM_GPU_TIMING": "1"},
         )
         frames = [float(line.split()[1]) for line in run.stderr.splitlines() if line.startswith("gpu_ms ")]
         # Exclude startup and take the same sample count from each launch.

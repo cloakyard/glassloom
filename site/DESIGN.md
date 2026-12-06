@@ -1,4 +1,4 @@
-# GPUI Liquid Glass showcase
+# Glassloom showcase
 
 The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks all four files before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/design/air)
 
@@ -17,7 +17,7 @@ The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete fami
 
 The system appearance drives the page and its family mark. The recorded image pixels and decorative map retain their own colors. Product composition belongs in `src/styles/site.css`. The frame, buttons, segments and reading pages consume the shared classes in `src/styles/air.css`.
 
-This preview serves local copies of the implementation and MIT license. When publishing from a public GitHub repository, set `PUBLIC_REPOSITORY_URL` at build time to point the header and footer to the repository and its main-branch license.
+The header and footer link to [Glassloom on GitHub](https://github.com/cloakyard/glassloom) and its MIT license. The showcase also serves a local source reader at `/source/`. Set `PUBLIC_REPOSITORY_URL` at build time to point a fork at its own repository.
 
 ## Verify a visual change
 

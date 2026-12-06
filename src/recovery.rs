@@ -1,7 +1,7 @@
 //! Rebuild the actual Metal backing layer without reopening the window.
 use crate::{Mode, Probe, mac};
+use glassloom::GlassBuffering;
 use gpui::{AsyncApp, WindowHandle, px, size};
-use gpui_liquidglass::GlassBuffering;
 use std::{path::Path, time::Duration};
 
 pub async fn capture(handle: WindowHandle<Probe>, cx: &mut AsyncApp, dir: &Path) {

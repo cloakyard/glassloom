@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Glassloom"
+  short_description: "Build and compare Glassloom with native SwiftUI"
+  default_prompt: "Use $build-glassloom to build a glass surface and verify it against its native SwiftUI reference."

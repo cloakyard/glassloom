@@ -1,5 +1,5 @@
 //! Drag, use the arrow keys or adjust the slider through accessibility.
-use gpui_liquidglass::{
+use glassloom::{
     GlassSlider,
     gpui::{
         App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, div,
@@ -9,7 +9,7 @@ use gpui_liquidglass::{
 
 struct Example {
     value: f64,
-    root: gpui_liquidglass::gpui::FocusHandle,
+    root: glassloom::gpui::FocusHandle,
 }
 
 impl Render for Example {
@@ -17,7 +17,7 @@ impl Render for Example {
         let view = cx.weak_entity();
         div()
             .track_focus(&self.root)
-            .on_key_down(gpui_liquidglass::GlassButton::handle_tab)
+            .on_key_down(glassloom::GlassButton::handle_tab)
             .size_full()
             .flex()
             .items_center()
@@ -64,7 +64,7 @@ impl Render for Example {
                                     .h_full()
                                     .bg(rgb(0xff9732)),
                             )
-                            .child(gpui_liquidglass::GlassSurface::at_strength(
+                            .child(glassloom::GlassSurface::at_strength(
                                 (self.value / 100.) as f32,
                                 px(22.),
                             ))

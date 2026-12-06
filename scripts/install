@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-LIB = ROOT / "crates/gpui-liquidglass"
+LIB = ROOT / "crates/glassloom"
 
 
 def keep_linux_runtime(tree):
@@ -48,7 +48,7 @@ def install_library(dest, linux):
         shutil.copy(ROOT / name, dest / name)
     revision = (dest / "zed-linux/.liquid-glass-revision").read_text().strip() if linux else "0.2.2"
     (dest / "THIRD_PARTY.md").write_text(
-        "GPUI Liquid Glass is distributed under the [MIT license](LICENSE).\n\n"
+        "Glassloom is distributed under the [MIT license](LICENSE).\n\n"
         f"The included [GPUI](https://github.com/zed-industries/zed) sources ({revision}) "
         "are copyright Zed Industries, Inc. and contributors and distributed under "
         "[Apache-2.0](licenses/GPUI-APACHE-2.0.txt). This copy includes changes to window "
@@ -66,13 +66,13 @@ def install_library(dest, linux):
 def install_app(dest, linux):
     dest.mkdir()
     (dest / "vendor").mkdir()
-    install_library(dest / "vendor/gpui-liquidglass", linux)
+    install_library(dest / "vendor/glassloom", linux)
     (dest / "src").mkdir()
     example = (LIB / "examples/slider.rs").read_text()
     (dest / "src/main.rs").write_text(example.replace('gpui_accesskit', 'target_os = "linux"'))
     (dest / ".gitignore").write_text("/target/\n")
     manifest = """[package]
-name = "glass-app"
+name = "glassloom-app"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -84,10 +84,10 @@ exclude = ["vendor"]
 debug = 0
 
 [dependencies]
-gpui-liquidglass = { path = "vendor/gpui-liquidglass" }
+glassloom = { path = "vendor/glassloom" }
 """
     if linux:
-        manifest += 'gpui_linux = { path = "vendor/gpui-liquidglass/zed-linux/crates/gpui_linux" }\n'
+        manifest += 'gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }\n'
     (dest / "Cargo.toml").write_text(manifest)
     # Seed the graph with tested versions. Cargo prunes probe and example dependencies.
     shutil.copy(ROOT / ("ports/linux/Cargo.lock" if linux else "Cargo.lock"), dest)

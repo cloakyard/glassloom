@@ -50,7 +50,7 @@ def live(binary, output, control):
         return until(lambda: ax("transparency"), lambda actual: actual == value)
 
     def start(mode, name, theme="light"):
-        env = dict(os.environ, GPUI_GLASS_PREFERENCE_STUDY=mode, GPUI_GLASS_REFERENCE_APPEARANCE=theme)
+        env = dict(os.environ, GLASSLOOM_PREFERENCE_STUDY=mode, GLASSLOOM_REFERENCE_APPEARANCE=theme)
         return subprocess.Popen([binary, "--capture-preferences", output/name], env=env)
 
     def run(mode, name):
@@ -146,8 +146,8 @@ if __name__ == "__main__":
     os.chdir(ROOT)
     if not args.probe:
         subprocess.run(["./scripts/prepare"], check=True)
-        subprocess.run(["cargo", "build", "--locked", "-p", "gpui-glass-probe"], check=True)
-    probe = args.probe or Path(os.environ.get("CARGO_TARGET_DIR","target"))/"debug/gpui-glass-probe"
+        subprocess.run(["cargo", "build", "--locked", "-p", "glassloom-probe"], check=True)
+    probe = args.probe or Path(os.environ.get("CARGO_TARGET_DIR","target"))/"debug/glassloom-probe"
     (ROOT/"target").mkdir(exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix="glass-preferences.",dir=ROOT/"target"))
     print("Captures", out, flush=True)

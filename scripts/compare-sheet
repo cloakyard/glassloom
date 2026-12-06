@@ -41,8 +41,8 @@ if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-sheet [--motion|--system-reduced|--interrupts|--recovery|--nested [--motion|--system-reduced|--interrupts [--system-reduced]]] [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
-    cargo build --locked -p gpui-glass-probe
-    probe="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+    cargo build --locked -p glassloom-probe
+    probe="${CARGO_TARGET_DIR:-target}/debug/glassloom-probe"
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/sheet-comparison.XXXXXX")

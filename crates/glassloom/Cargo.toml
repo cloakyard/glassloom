@@ -1,9 +1,10 @@
 [package]
-name = "gpui-liquidglass"
+name = "glassloom"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "Experimental backdrop-sampling surfaces for native GPUI applications"
+repository = "https://github.com/cloakyard/glassloom"
+description = "Liquid Glass surfaces and controls for native Rust apps built with GPUI"
 publish = false
 
 [features]

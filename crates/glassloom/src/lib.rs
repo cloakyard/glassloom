@@ -1,4 +1,4 @@
-//! Liquid Glass surfaces for content painted in a GPUI window.
+//! Glassloom provides Liquid Glass surfaces and controls for native GPUI windows.
 //! Add the surface to a sized, relative container before its foreground children.
 //!
 //! # Compatibility

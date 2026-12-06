@@ -1,11 +1,11 @@
 //! Capture the consuming toolbar example on the same layout sweep as the native reference.
-#[path = "../crates/gpui-liquidglass/examples/toolbar/pair.rs"]
+#[path = "../crates/glassloom/examples/toolbar/pair.rs"]
 mod pair;
+use glassloom::GlassPairMotion;
 use gpui::{
     App, Application, Axis, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas,
     div, fill, point, prelude::*, px, rgb, size,
 };
-use gpui_liquidglass::GlassPairMotion;
 use std::{
     ffi::{CString, c_char, c_void},
     path::PathBuf,
@@ -327,7 +327,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         line_background: lines.then_some("slate"),
                         dark,
                         layers: vec![0],
-                        app_reduced_motion: std::env::var("GPUI_GLASS_APP_REDUCED").as_deref()
+                        app_reduced_motion: std::env::var("GLASSLOOM_APP_REDUCED").as_deref()
                             == Ok("1"),
                         actions: vec![0; if trio { 3 } else { 2 }],
                     })

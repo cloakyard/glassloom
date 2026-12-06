@@ -1,10 +1,10 @@
 //! Release-build measurement of a GPUI update through drawable presentation.
 use futures_channel::oneshot;
+use glassloom::{GlassBuffering, GlassButton, GlassMaterial, GlassSurface};
 use gpui::{
     App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div,
     point, prelude::*, px, size,
 };
-use gpui_liquidglass::{GlassBuffering, GlassButton, GlassMaterial, GlassSurface};
 use std::{
     ffi::{CString, c_char, c_void},
     path::PathBuf,

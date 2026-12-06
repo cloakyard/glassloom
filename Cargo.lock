@@ -2055,20 +2055,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "gpui-glass-probe"
+name = "glassloom-probe"
 version = "0.1.0"
 dependencies = [
  "cc",
  "dirs 5.0.1",
  "futures-channel",
  "gpui",
- "gpui-liquidglass",
+ "glassloom",
  "raw-window-handle",
  "tempfile",
 ]
 
 [[package]]
-name = "gpui-liquidglass"
+name = "glassloom"
 version = "0.1.0"
 dependencies = [
  "anyhow",

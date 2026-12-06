@@ -51,7 +51,7 @@ fn compile(entry: &std::ffi::CStr, profile: &std::ffi::CStr) -> Result<Vec<u8>> 
             errors
                 .as_ref()
                 .map(|b| String::from_utf8_lossy(&bytes(b)).into_owned())
-                .unwrap_or_else(|| "Compiling GPUI glass".into())
+                .unwrap_or_else(|| "Compiling Glassloom".into())
         })?;
         Ok(bytes(&blob.context("D3DCompile returned no shader")?))
     }

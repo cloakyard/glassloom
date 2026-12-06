@@ -5,12 +5,12 @@ cd "$(dirname "$0")/.."
 if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-recovery [built probe]" >&2; exit 2; fi
 if [ "$#" -eq 0 ]; then
     ./scripts/prepare
-    cargo build --locked -p gpui-glass-probe
-    set -- "${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+    cargo build --locked -p glassloom-probe
+    set -- "${CARGO_TARGET_DIR:-target}/debug/glassloom-probe"
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/surface-recovery.XXXXXX")
 for theme in light dark; do
-    GPUI_GLASS_REFERENCE_APPEARANCE=$theme "$1" --capture-recovery "$run/$theme"
+    GLASSLOOM_REFERENCE_APPEARANCE=$theme "$1" --capture-recovery "$run/$theme"
 done
 "${PYTHON:-python3}" scripts/verify-recovery.py "$run"

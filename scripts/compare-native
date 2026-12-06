@@ -24,7 +24,7 @@ fi
 if [ "$#" -eq 0 ]; then
     ./scripts/prepare
     cargo build --locked
-    binary="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+    binary="${CARGO_TARGET_DIR:-target}/debug/glassloom-probe"
 else
     binary=$1
 fi
@@ -32,7 +32,7 @@ mkdir -p target
 run=$(mktemp -d "$PWD/target/native-comparison.XXXXXX")
 if [ "$mode" = --contrast ]; then
     for theme in light dark; do
-        GPUI_GLASS_CAPTURE_CONTRAST=$contrast GPUI_GLASS_REFERENCE_APPEARANCE=$theme "$binary" --capture "$run/$theme"
+        GLASSLOOM_CAPTURE_CONTRAST=$contrast GLASSLOOM_REFERENCE_APPEARANCE=$theme "$binary" --capture "$run/$theme"
     done
     set -- "$run" "$contrast"
     if [ "$contrast" = increased ]; then set -- "$@" --require-calibrated; fi
@@ -43,7 +43,7 @@ fi
 if [ "$mode" = --capture-activation ] || [ "$mode" = --capture-app-switch ]; then
     set -- "$run" --save "$run/verified"
     if [ "$mode" = --capture-app-switch ]; then set -- "$@" --app-switch; fi
-    if [ "${GPUI_GLASS_CAPTURE_CONTRAST:-}" = increased ]; then set -- "$@" --increased-contrast; fi
+    if [ "${GLASSLOOM_CAPTURE_CONTRAST:-}" = increased ]; then set -- "$@" --increased-contrast; fi
     "${PYTHON:-python3}" scripts/verify-activation.py "$@"
 elif [ "$mode" = --capture ]; then
     "${PYTHON:-python3}" scripts/verify.py "$run" --require-strength --comparison "$run/comparison.png"

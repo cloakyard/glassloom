@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 if [ "$#" -eq 0 ]; then
     ./scripts/prepare
-    cargo build --locked -p gpui-liquidglass --example slider
+    cargo build --locked -p glassloom --example slider
     set -- "${CARGO_TARGET_DIR:-target}/debug/examples/slider"
 fi
 mkdir -p target

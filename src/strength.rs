@@ -10,11 +10,7 @@ use gpui::{Context, IntoElement, Window, div, prelude::*, px, rgb};
 use crate::{Mode, Probe};
 
 pub fn preference_path() -> Option<PathBuf> {
-    Some(
-        dirs::config_dir()?
-            .join("gpui-liquidglass")
-            .join("probe-strength"),
-    )
+    Some(dirs::config_dir()?.join("glassloom").join("probe-strength"))
 }
 
 pub fn load(path: &Path) -> Option<u8> {
@@ -81,7 +77,7 @@ impl Probe {
         let options = ["Clear", "Regular", "Frosted"];
         let count = if self.mode == Mode::Native { 2 } else { 3 };
         let view = cx.weak_entity();
-        row = row.child(gpui_liquidglass::GlassSegmentedPicker::new(
+        row = row.child(glassloom::GlassSegmentedPicker::new(
             "glass-presets",
             "Glass material",
             options[..count].iter().copied(),
@@ -110,7 +106,7 @@ impl Probe {
         let (reduce_motion, reduce_transparency) = crate::mac::slider_preferences();
         #[cfg(not(target_os = "macos"))]
         let (reduce_motion, reduce_transparency) = (false, false);
-        let slider = gpui_liquidglass::GlassSlider::new(
+        let slider = glassloom::GlassSlider::new(
             "glass-strength",
             "Glass strength",
             0.0..=100.0,

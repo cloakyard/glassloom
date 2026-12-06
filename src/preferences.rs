@@ -14,7 +14,7 @@ async fn settle(cx: &mut AsyncApp, millis: u64) {
 
 pub async fn capture(handle: WindowHandle<Probe>, cx: &mut AsyncApp, dir: &Path) {
     let study =
-        std::env::var("GPUI_GLASS_PREFERENCE_STUDY").expect("use scripts/compare-preferences");
+        std::env::var("GLASSLOOM_PREFERENCE_STUDY").expect("use scripts/compare-preferences");
     assert!(mac::has_native() && mac::check_contrast(false));
     assert!(matches!(
         study.as_str(),

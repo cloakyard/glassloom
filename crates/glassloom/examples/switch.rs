@@ -1,6 +1,6 @@
-//! A host-owned selection shared by pointer, keyboard and assistive input.
-use gpui_liquidglass::{
-    GlassSegmentedPicker,
+//! A host-owned switch shared by pointer, keyboard and assistive input.
+use glassloom::{
+    GlassSwitch,
     gpui::{
         App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, div,
         prelude::*, px, rgb, size,
@@ -8,7 +8,7 @@ use gpui_liquidglass::{
 };
 
 struct Example {
-    selected: usize,
+    selected: bool,
 }
 
 impl Render for Example {
@@ -20,14 +20,13 @@ impl Render for Example {
             .items_center()
             .justify_center()
             .bg(rgb(0x388fa3))
-            .child(GlassSegmentedPicker::new(
-                "range",
-                "Range",
-                ["Near", "Mid", "Far"],
+            .child(GlassSwitch::new(
+                "soundings",
+                "Soundings",
                 self.selected,
-                move |index, _, cx| {
+                move |checked, _, cx| {
                     let _ = view.update(cx, |view, cx| {
-                        view.selected = index;
+                        view.selected = checked;
                         cx.notify();
                     });
                 },
@@ -47,7 +46,10 @@ fn main() {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
             },
-            |_, cx| cx.new(|_| Example { selected: 0 }),
+            |window, cx| {
+                window.set_window_title("Glass switch");
+                cx.new(|_| Example { selected: false })
+            },
         );
         #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);

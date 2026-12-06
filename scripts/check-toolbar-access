@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 if [ "$#" -eq 0 ]; then
     ./scripts/prepare
-    cargo build --locked -p gpui-liquidglass --example toolbar
+    cargo build --locked -p glassloom --example toolbar
     set -- "${CARGO_TARGET_DIR:-target}/debug/examples/toolbar"
 fi
 mkdir -p target

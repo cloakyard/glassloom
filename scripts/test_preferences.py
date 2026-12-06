@@ -36,7 +36,7 @@ class Preferences(unittest.TestCase):
         def launch(cmd, **kwargs):
             process = MagicMock()
             process.__enter__.return_value = process
-            if kwargs["env"]["GPUI_GLASS_PREFERENCE_STUDY"] == "reduced":
+            if kwargs["env"]["GLASSLOOM_PREFERENCE_STUDY"] == "reduced":
                 self.assertEqual((state["tint"], state["transparency"]), ("0", "on"))
                 process.wait.return_value = 1
             else:

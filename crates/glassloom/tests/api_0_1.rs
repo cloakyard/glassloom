@@ -1,6 +1,6 @@
 //! Frozen consumer of the 0.1 API. Keep these calls working throughout 0.1.x.
 //! Installed as an external integration test, with no access to crate internals.
-use gpui_liquidglass::{
+use glassloom::{
     GlassBuffering, GlassButton, GlassButtonSize, GlassMaterial, GlassMenu, GlassPairMotion,
     GlassSegmentedPicker, GlassSheet, GlassSlider, GlassSliderThumb, GlassSurface, GlassSwitch,
     GlassToolbarGroup, SheetAction,

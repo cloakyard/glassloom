@@ -1,4 +1,4 @@
-use gpui_liquidglass::{
+use glassloom::{
     GlassButton, GlassMaterial, GlassSurface, GlassToolbarGroup,
     gpui::{App, Axis, Window, div, prelude::*, px, rgb},
 };

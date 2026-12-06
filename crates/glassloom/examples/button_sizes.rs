@@ -1,7 +1,7 @@
 //! Tab through two labels at each of the five desktop button sizes.
 #[path = "button/grid.rs"]
 mod grid;
-use gpui_liquidglass::{
+use glassloom::{
     GlassButton,
     gpui::{App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size},
 };

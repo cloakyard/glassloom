@@ -7,8 +7,8 @@ if [ "$#" -eq 1 ]; then
     probe=$1
 else
     ./scripts/prepare
-    cargo build --locked -p gpui-glass-probe
-    probe=${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe
+    cargo build --locked -p glassloom-probe
+    probe=${CARGO_TARGET_DIR:-target}/debug/glassloom-probe
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/contrast-transition.XXXXXX")
@@ -54,7 +54,7 @@ for theme in light dark; do
     from=$("$control" contrast)
     to=standard
     if [ "$from" = standard ]; then to=increased; fi
-    GPUI_GLASS_REFERENCE_APPEARANCE=$theme "$probe" --capture-contrast-transition "$run/$theme" &
+    GLASSLOOM_REFERENCE_APPEARANCE=$theme "$probe" --capture-contrast-transition "$run/$theme" &
     child=$!
     for ((attempt=0; attempt<100; attempt++)); do
         [ -f "$run/$theme/$from.png" ] && break

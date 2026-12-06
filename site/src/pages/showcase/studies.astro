@@ -372,7 +372,7 @@ const measurements = [{
                 aria-label={`SwiftUI and GPUI in ${label} at half speed. A dark edge in the astronaut photograph moves under the disabled Soundings label, then returns.`}>
                 <source src={light ? buttonValidationLight : buttonValidationDark} type="video/mp4" />
               </video>
-              <figcaption>We kept this photo out of the first calibration. In {label}, the GPUI glass looks {light ? "darker" : "lighter"} than SwiftUI. Mean label color error reached {errors.gpui.ink.toFixed(2)} out of 255, above our target of {limits.ink}. {light && "The glass behind the label also missed its target. "}
+              <figcaption>We kept this photo out of the first calibration. In {label}, the Glassloom surface looks {light ? "darker" : "lighter"} than SwiftUI. Mean label color error reached {errors.gpui.ink.toFixed(2)} out of 255, above our target of {limits.ink}. {light && "The glass behind the label also missed its target. "}
                 After each scroll request, the view took a median {timing("gpui")} ms to start updating in GPUI and {timing("swiftui")} ms in SwiftUI.
                 <span class="study-links"><a href="/source/button-validation.txt">See the timing</a><a href="/source/button-validation-repeat.txt">Check the repeat</a><a href={`/source/button-validation-${appearance}.txt`}>Compare Linux desktops</a></span>
               </figcaption>

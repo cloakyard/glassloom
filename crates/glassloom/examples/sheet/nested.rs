@@ -1,5 +1,5 @@
 //! Keep both presentations in the host. Only the visible one owns controls.
-use gpui_liquidglass::{
+use glassloom::{
     GlassButton, GlassButtonSize, GlassSheet, SheetAction,
     gpui::{Context, FocusHandle, KeyDownEvent, Render, Window, div, prelude::*, px, rgb},
 };
@@ -72,7 +72,7 @@ impl Render for NestedSheet {
             }));
         #[cfg(gpui_accesskit)]
         let root = {
-            use gpui_liquidglass::gpui::Role;
+            use glassloom::gpui::Role;
             let mut status = format!(
                 "Reset {} / Back {} / Close {} / Places {} / Layers {}",
                 self.applied, self.declined, self.cancelled, self.visits[0], self.visits[1]

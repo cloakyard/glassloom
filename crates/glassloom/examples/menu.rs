@@ -1,5 +1,5 @@
 //! An action menu shared by the Metal and Linux wgpu previews.
-use gpui_liquidglass::{
+use glassloom::{
     GlassMenu,
     gpui::{
         App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, div,
@@ -28,9 +28,7 @@ impl Render for Example {
         let text = format!("{} / {}", self.selection, self.actions);
         let status = div().id("result").child(text.clone());
         #[cfg(gpui_accesskit)]
-        let status = status
-            .role(gpui_liquidglass::gpui::Role::Label)
-            .aria_value(text);
+        let status = status.role(glassloom::gpui::Role::Label).aria_value(text);
         div()
             .size_full()
             .flex()

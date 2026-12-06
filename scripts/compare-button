@@ -93,11 +93,11 @@ fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     if [ "${GLASS_BUTTON_PRESENTATION:-}" = 1 ]; then
-        cargo build --locked -p gpui-glass-probe --features presentation-trace
+        cargo build --locked -p glassloom-probe --features presentation-trace
     else
-        cargo build --locked -p gpui-glass-probe
+        cargo build --locked -p glassloom-probe
     fi
-    probe="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+    probe="${CARGO_TARGET_DIR:-target}/debug/glassloom-probe"
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/button-comparison.XXXXXX")
@@ -180,4 +180,4 @@ fi
 if [ "${GLASS_BUTTON_SCROLL:-}" = validation ]; then set -- --validation; fi
 if [ "$verifier" = verify-button-tones.py ]; then set -- --disabled-strokes; fi
 "${PYTHON:-python3}" "scripts/$verifier" "$run" "$@"
-echo "SwiftUI and GPUI glass buttons: $run"
+echo "SwiftUI and Glassloom buttons: $run"

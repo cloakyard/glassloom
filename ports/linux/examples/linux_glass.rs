@@ -1,12 +1,12 @@
 #[path = "../../../src/chart.rs"]
 mod chart;
 
+use glassloom::GlassSurface;
 use gpui::{
     App, Application, Bounds, ContentMask, Context, FocusHandle, FontWeight, KeyDownEvent, Render,
     Window, WindowBounds, WindowDecorations, WindowOptions, canvas, div, fill, point, prelude::*,
     px, rgb, size,
 };
-use gpui_liquidglass::GlassSurface;
 
 #[derive(Clone, Copy)]
 struct Fixture {

@@ -9,6 +9,12 @@ async function checkShell(page, route, width, textSize) {
   await page.goto(new URL(route, origin).href);
   await page.evaluate(size => { document.documentElement.style.fontSize = size + "px"; }, textSize);
   assert.equal(await page.locator("h1").count(), 1);
+  assert.match(await page.title(), /Glassloom/);
+  assert.equal(await page.locator(".air-page-brand span").textContent(), "Glassloom");
+  assert.equal(await page.locator(".air-page-brand").getAttribute("aria-label"), "Glassloom home");
+  const repo = process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "") || "https://github.com/cloakyard/glassloom";
+  assert.equal(await page.locator("footer nav a").nth(1).getAttribute("href"), repo);
+  assert.equal(await page.locator("footer nav a").nth(2).getAttribute("href"), repo + "/blob/main/LICENSE");
   assert.deepEqual((await page.locator("footer nav a").allTextContents()).map(s => s.trim()),
     ["Privacy", "Source", "MIT license", "Cloakyard", "Buy me a coffee"]);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
@@ -24,7 +30,7 @@ async function checkShell(page, route, width, textSize) {
     assert(await summary.evaluate(el => !el.parentElement.open && el === document.activeElement));
   }
   if (route === "/guide/") {
-    assert((await page.locator('section[aria-labelledby="start-a-standalone-app"]').innerText()).includes("./scripts/install ../my-glass-app"));
+    assert((await page.locator('section[aria-labelledby="start-a-standalone-app"]').innerText()).includes("./scripts/install ../my-glassloom-app"));
     assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);
     assert.equal(await page.locator("#measure-frame-times").count(), 1);
@@ -418,7 +424,7 @@ async function checkMaterials(page) {
   await split.focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
-  assert.equal(await split.getAttribute("aria-valuetext"), "1% GPUI");
+  assert.equal(await split.getAttribute("aria-valuetext"), "1% Glassloom");
   await amount.fill("35");
   assert.equal(await strength.inputValue(), "35");
   for (const draft of ["37", "101", ""]) {

@@ -16,11 +16,11 @@ use chart::draw_chart;
 mod mac;
 mod strength;
 
+use glassloom::GlassSurface;
 use gpui::{
     App, Application, Bounds, Context, FontWeight, Pixels, Render, SharedString, TitlebarOptions,
     Window, WindowBounds, WindowOptions, canvas, div, prelude::*, px, rgb, size,
 };
-use gpui_liquidglass::GlassSurface;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
@@ -36,7 +36,7 @@ impl Mode {
         match self {
             Self::Bare => "Backdrop",
             Self::Flat => "Zero bend",
-            Self::Glass if cfg!(target_os = "macos") => "GPUI glass",
+            Self::Glass if cfg!(target_os = "macos") => "Glassloom",
             Self::Glass => "Opaque fallback",
             Self::Native => "AppKit",
             Self::SwiftUI => "SwiftUI",
@@ -228,7 +228,7 @@ impl Render for Probe {
                     .text_size(px(14.))
                     .child(controls)
                     .child(
-                        gpui_liquidglass::GlassButton::new("shift", "Shift contours", {
+                        glassloom::GlassButton::new("shift", "Shift contours", {
                             let view = cx.weak_entity();
                             move |_, cx| {
                                 let _ = view.update(cx, |view, cx| {
@@ -354,7 +354,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-slider-motion DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: glassloom-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-slider-motion DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }
@@ -373,11 +373,11 @@ fn main() {
         };
         #[cfg(target_os = "macos")]
         if capture.is_some() {
-            if let Ok(expected) = std::env::var("GPUI_GLASS_CAPTURE_CONTRAST") {
+            if let Ok(expected) = std::env::var("GLASSLOOM_CAPTURE_CONTRAST") {
                 let increased = match expected.as_str() {
                     "standard" => false,
                     "increased" => true,
-                    _ => panic!("GPUI_GLASS_CAPTURE_CONTRAST must be standard or increased"),
+                    _ => panic!("GLASSLOOM_CAPTURE_CONTRAST must be standard or increased"),
                 };
                 if !has_native || !mac::check_contrast(increased) {
                     eprintln!("Contrast capture requires native SwiftUI glass and {expected} contrast in the current macOS session.");
@@ -447,11 +447,11 @@ fn main() {
                 .detach();
                 return;
             }
-            if let Ok(appearance) = std::env::var("GPUI_GLASS_REFERENCE_APPEARANCE") {
+            if let Ok(appearance) = std::env::var("GLASSLOOM_REFERENCE_APPEARANCE") {
                 let dark = match appearance.as_str() {
                     "light" => false,
                     "dark" => true,
-                    _ => panic!("GPUI_GLASS_REFERENCE_APPEARANCE must be light or dark"),
+                    _ => panic!("GLASSLOOM_REFERENCE_APPEARANCE must be light or dark"),
                 };
                 handle
                     .update(cx, |_, window, _| mac::set_capture_appearance(window, dark))
@@ -518,7 +518,7 @@ fn main() {
                 ];
                 // Uniform plates isolate directional reflection from refracted detail.
                 let mut rim = Vec::new();
-                if std::env::var_os("GPUI_GLASS_RIM_STUDY").is_some() {
+                if std::env::var_os("GLASSLOOM_RIM_STUDY").is_some() {
                     for plate in ["303030", "888888", "e0e0e0", "2b8a85", "ramp"] {
                         for (name, mode) in [
                             ("backdrop", Mode::Bare),

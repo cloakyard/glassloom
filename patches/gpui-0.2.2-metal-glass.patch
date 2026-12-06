@@ -38,7 +38,7 @@
              path_sprites_pipeline_state,
              shadows_pipeline_state,
              quads_pipeline_state,
-+            report_gpu_time: std::env::var_os("GPUI_GLASS_GPU_TIMING").is_some(),
++            report_gpu_time: std::env::var_os("GLASSLOOM_GPU_TIMING").is_some(),
 +            glass_pipeline,
 +            glass_backdrop: None,
              underlines_pipeline_state,

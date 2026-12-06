@@ -23,7 +23,7 @@ const references = [
   <section class="hero" aria-labelledby="title">
     <div class="hero-copy">
       <h1 id="title">Liquid Glass for Rust apps.</h1>
-      <p>Bring a refractive glass surface to your GPUI window. Set the material anywhere from Clear to Frosted.</p>
+      <p>Add Glassloom controls to your GPUI window. Set the material anywhere from Clear to Frosted.</p>
       <div class="air-page-actions">
         <a class="air-button air-button--primary" href="/guide/">Use it in Rust <Icon name="link" size={16} /></a>
         <a class="air-button air-button--quiet" href="#compare">Compare materials <Icon name="arrow" size={16} /></a>
@@ -62,12 +62,12 @@ const references = [
             <img class="capture-dark" src={dark} alt={'SwiftUI ' + name + ' in Dark Aqua over depth contours'} width="1400" height="794" />
           </div>
         </div>)}
-        <div class="layer rust filmstrip" role="img" aria-label="GPUI glass at the selected strength"></div>
-        <div class="image-legend" aria-hidden="true"><span>GPUI</span><span class="native-label">SwiftUI<span class="composite-label"> composite</span></span></div>
+        <div class="layer rust filmstrip" role="img" aria-label="Glassloom at the selected strength"></div>
+        <div class="image-legend" aria-hidden="true"><span>Glassloom</span><span class="native-label">SwiftUI<span class="composite-label"> composite</span></span></div>
         <div class="divider" aria-hidden="true"><span class="grip"><Icon name="back" size={14} /><Icon name="arrow" size={14} /></span></div>
-        <input hidden id="split" type="range" min="0" max="100" value="50" aria-label="GPUI share of comparison" aria-valuetext="50% GPUI" aria-describedby="comparison-help" />
+        <input hidden id="split" type="range" min="0" max="100" value="50" aria-label="Glassloom share of comparison" aria-valuetext="50% Glassloom" aria-describedby="comparison-help" />
       </div>
-      <figcaption id="comparison-help">GPUI on the left, SwiftUI on the right.</figcaption>
+      <figcaption id="comparison-help">Glassloom on the left, SwiftUI on the right.</figcaption>
       <noscript><p>Frosted uses thick SwiftUI material over Regular glass.</p></noscript>
     </figure>
   </section>
@@ -92,7 +92,7 @@ const references = [
   </section>
 
   <section class="chapter closing" aria-labelledby="use-title">
-    <div><h2 id="use-title">Add glass to a GPUI window</h2>
+    <div><h2 id="use-title">Add Glassloom to a GPUI window</h2>
       <p>Start a Rust app with a working glass slider, or add the library to an existing app.</p></div>
     <div class="air-page-actions">
       <a class="air-button air-button--primary" href="/guide/">Read the integration guide <Icon name="link" size={16} /></a>
@@ -115,7 +115,7 @@ const references = [
   const stage = split.parentElement!;
   const hint = document.querySelector<HTMLElement>("#comparison-help")!;
   const presets = Array.from(document.querySelectorAll<HTMLInputElement>("input[name=material]"));
-  const storageKey = "gpui-glass-strength";
+  const storageKey = "glassloom-strength";
 
   function setLevel(level: number) {
     const tile = level / 5;
@@ -131,7 +131,7 @@ const references = [
     error.hidden = true;
     const name = anchor?.nextElementSibling?.textContent;
     strength.setAttribute("aria-valuetext", level + "%" + (name ? ", " + name : ""));
-    hint.textContent = !anchor ? "GPUI capture at a custom strength." :
+    hint.textContent = !anchor ? "Glassloom capture at a custom strength." :
       level === 100 ? "SwiftUI uses thick material over Regular glass in this comparison." : "Drag the divider or use the arrow keys to compare.";
   }
 
@@ -162,6 +162,6 @@ const references = [
   for (const preset of presets) preset.addEventListener("change", () => { setLevel(+preset.value); remember(); });
   split.addEventListener("input", () => {
     stage.style.setProperty("--split", split.value + "%");
-    split.setAttribute("aria-valuetext", split.value + "% GPUI");
+    split.setAttribute("aria-valuetext", split.value + "% Glassloom");
   });
 </script>

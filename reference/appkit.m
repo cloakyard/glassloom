@@ -211,7 +211,7 @@ void probe_capture(void *view, const char *path, bool dark, void *context, Captu
         conditions[@"foregroundOwner"] = pid == NSProcessInfo.processInfo.processIdentifier ? @"probe" :
                                         pid == focusPeer.processIdentifier ? @"companion" : @"other";
     }
-    if (getenv("GPUI_GLASS_PREFERENCE_STUDY") && specimenKind == 2) {
+    if (getenv("GLASSLOOM_PREFERENCE_STUDY") && specimenKind == 2) {
         conditions[@"swiftuiReduceTransparency"] = @(probe_swiftui_reduced_transparency());
     }
     if (surfaceGeneration) {

@@ -1,5 +1,5 @@
 //! A confirmation sheet shared by the Metal and Linux wgpu previews.
-use gpui_liquidglass::{
+use glassloom::{
     GlassButton, GlassButtonSize, GlassSheet, SheetAction,
     gpui::{
         App, Application, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
@@ -29,9 +29,7 @@ impl Render for Example {
         let text = format!("Reset {} / Cancel {}", self.applied, self.cancelled);
         let status = div().id("result").child(text.clone());
         #[cfg(gpui_accesskit)]
-        let status = status
-            .role(gpui_liquidglass::gpui::Role::Label)
-            .aria_value(text);
+        let status = status.role(glassloom::gpui::Role::Label).aria_value(text);
         let view = cx.weak_entity();
         div()
             .size_full()

@@ -1,7 +1,7 @@
 //! A confirmation nested inside a review sheet.
 #[path = "sheet/nested.rs"]
 mod nested;
-use gpui_liquidglass::gpui::{
+use glassloom::gpui::{
     App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size,
 };
 

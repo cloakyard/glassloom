@@ -3,7 +3,7 @@ import CoreMedia
 import CoreVideo
 import ScreenCaptureKit
 
-let appReducedMotion = ProcessInfo.processInfo.environment["GPUI_GLASS_APP_REDUCED"] == "1"
+let appReducedMotion = ProcessInfo.processInfo.environment["GLASSLOOM_APP_REDUCED"] == "1"
 
 @available(macOS 26, *)
 @MainActor func startGroupMotion(window: NSWindow, directory: URL,

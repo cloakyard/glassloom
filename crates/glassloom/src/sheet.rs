@@ -14,7 +14,7 @@ pub enum SheetAction {
 }
 
 // Target the original opener only. Never replay a raw Space into a new focus target.
-gpui::actions!(gpui_liquidglass, [ReopenSheet]);
+gpui::actions!(glassloom, [ReopenSheet]);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Pending {

@@ -1,12 +1,13 @@
 [package]
-name = "gpui-glass-probe"
+name = "glassloom-probe"
 version = "0.1.0"
 edition = "2024"
 publish = false
 license = "MIT"
+repository = "https://github.com/cloakyard/glassloom"
 
 [workspace]
-members = ["crates/gpui-liquidglass"]
+members = ["crates/glassloom"]
 exclude = [".deps/gpui"]
 resolver = "3"
 
@@ -16,7 +17,7 @@ presentation-trace = ["gpui/glass-presentation-trace"]
 [dependencies]
 dirs = "5"
 tempfile = "3"
-gpui-liquidglass = { path = "crates/gpui-liquidglass" }
+glassloom = { path = "crates/glassloom" }
 gpui = { path = ".deps/gpui", features = ["runtime_shaders"] }
 
 [profile.dev]

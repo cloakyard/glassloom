@@ -2,10 +2,10 @@
 import "../styles/air.css";
 import "../styles/site.css";
 import Icon from "../components/Icon.astro";
-const { noindex = false, title = "GPUI Liquid Glass", description = "Glass surfaces for Rust apps, measured against native SwiftUI on the same backdrop." } = Astro.props;
+const { noindex = false, title = "Glassloom", description = "Glassloom brings Liquid Glass surfaces and controls to Rust apps built with GPUI. Explore the materials and compare them with SwiftUI." } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const repository = import.meta.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "");
-const source = repository || "/source/";
+const source = repository || "https://github.com/cloakyard/glassloom";
 const links = [["/showcase/", "Showcase"], ["/guide/", "Integration"], ["/components/", "Components"], ["/roadmap/", "Roadmap"], [source, "Source"]];
 const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
   : href === "/showcase/" && path.startsWith(href) ? "location" : undefined;
@@ -21,14 +21,14 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101216" />
     <link rel="icon" href="/cloakyard-mark.svg" type="image/svg+xml" />
     <link rel="icon" media="(prefers-color-scheme: dark)" href="/cloakyard-mark-dark.svg" type="image/svg+xml" />
-    <title>{title} · Cloakyard</title>
+    <title>{title === "Glassloom" ? "Glassloom · Liquid Glass for Rust apps" : title + " · Glassloom"} · Cloakyard</title>
   </head>
   <body class="air-page">
     <a class="air-page-skip air-button" href="#main">Skip to content</a>
     <header class="air-page-header air-page-width site-header">
-      <a class="air-page-brand" href="/" aria-label="GPUI Liquid Glass home">
+      <a class="air-page-brand" href="/" aria-label="Glassloom home">
         <picture><source media="(prefers-color-scheme: dark)" srcset="/cloakyard-mark-dark.svg" /><img class="air-page-mark" src="/cloakyard-mark.svg" width="36" height="36" alt="" /></picture>
-        <span translate="no">GPUI Liquid Glass</span>
+        <span translate="no">Glassloom</span>
       </a>
       <nav class="air-page-nav desktop-nav" aria-label="Primary navigation">
         {links.map(([href, name]) => <a href={href} aria-current={current(href)}>{name}{name === "Source" && <Icon name="link" size={16} />}</a>)}
@@ -42,11 +42,11 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     </header>
     <main id="main" tabindex="-1" class="air-page-width"><slot /></main>
     <footer class="air-page-footer air-page-width">
-      <p class="air-page-identity"><span translate="no">GPUI Liquid Glass</span><span>Built by <a href="https://github.com/sumitsahoo">Sumit Sahoo</a></span></p>
+      <p class="air-page-identity"><span translate="no">Glassloom</span><span>Built by <a href="https://github.com/sumitsahoo">Sumit Sahoo</a></span></p>
       <nav aria-label="Footer navigation">
         <a href="/privacy/" aria-current={current("/privacy/")}>Privacy</a>
         <a href={source}>Source <Icon name="link" size={16} /></a>
-        <a href={repository ? repository + "/blob/main/LICENSE" : "/source/LICENSE.txt"}>MIT license <Icon name="link" size={16} /></a>
+        <a href={source + "/blob/main/LICENSE"}>MIT license <Icon name="link" size={16} /></a>
         <a href="https://cloakyard.com/">Cloakyard <Icon name="link" size={16} /></a>
         <a href="https://ko-fi.com/sumitsahoo21" target="_blank" rel="noopener noreferrer">Buy me a coffee <Icon name="link" size={16} /></a>
       </nav>

@@ -1,5 +1,5 @@
 //! A consuming app that imports GPUI through the glass crate.
-use gpui_liquidglass::{
+use glassloom::{
     GlassMaterial, GlassSurface,
     gpui::{
         App, Application, Bounds, Context, Render, Window, WindowAppearance, WindowBounds,

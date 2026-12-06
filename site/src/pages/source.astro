@@ -7,7 +7,7 @@ const groups = [
   {slug:"licenses",text:"Licenses", items:sources.filter(s => /^(licenses\/|LICENSE$)/.test(s.path))},
 ];
 ---
-<Reading title="Project source" lead="Read the Rust implementation, the native references and the measurements used in this build." headings={groups}>
+<Reading title="Glassloom source" lead="Read the Rust implementation, the native references and the measurements used in this build." headings={groups}>
   {groups.map(({slug,text,items}) => <section aria-labelledby={slug}><h2 id={slug} tabindex="-1">{text}</h2>
     <ul class="source-list">{items.map(({file,label}) => <li><a href={'/source/'+file+'.txt'}>{label}</a></li>)}</ul>
   </section>)}

@@ -1,11 +1,11 @@
 //! Click minus or plus to vary the gap. Use --uneven or --uneven-vertical to move the middle button.
 #[path = "toolbar/pair.rs"]
 mod pair;
-use gpui_liquidglass::gpui::{
+use glassloom::gpui::{
     App, Application, Axis, Bounds, Context, Render, Window, WindowBounds, WindowOptions, div,
     prelude::*, px, rgb, size,
 };
-use gpui_liquidglass::{GlassButton, GlassPairMotion, GlassToolbarGroup};
+use glassloom::{GlassButton, GlassPairMotion, GlassToolbarGroup};
 
 struct Toolbar {
     motion: GlassPairMotion,
@@ -131,7 +131,7 @@ fn main() {
             if std::env::args().any(|arg| arg == "--double-buffered") {
                 handle
                     .update(cx, |_, window, _| {
-                        if !gpui_liquidglass::GlassBuffering::Double.apply(window) {
+                        if !glassloom::GlassBuffering::Double.apply(window) {
                             eprintln!("The window does not support Metal double buffering");
                         }
                     })

@@ -18,7 +18,7 @@ def status(item):
 
 def load_catalog():
     groups = json.loads(CATALOG.read_text())
-    api = (ROOT/"crates/gpui-liquidglass/src/lib.rs").read_text()
+    api = (ROOT/"crates/glassloom/src/lib.rs").read_text()
     names = set()
     for group in groups:
         if not group["items"]:

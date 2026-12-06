@@ -1,15 +1,15 @@
 //! Live comparison using the public Rust control and the SwiftUI fixture's event driver.
-#[path = "../crates/gpui-liquidglass/examples/button/grid.rs"]
+#[path = "../crates/glassloom/examples/button/grid.rs"]
 mod grid;
-#[path = "../crates/gpui-liquidglass/examples/sheet/nested.rs"]
+#[path = "../crates/glassloom/examples/sheet/nested.rs"]
 mod nested;
+use glassloom::{
+    GlassButton, GlassButtonSize, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSlider,
+    GlassSwitch, SheetAction,
+};
 use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
     WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
-};
-use gpui_liquidglass::{
-    GlassButton, GlassButtonSize, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSlider,
-    GlassSwitch, SheetAction,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
@@ -68,7 +68,7 @@ impl Specimen {
         });
         if std::env::var("GLASS_BUTTON_LAYER").as_deref() == Ok("1") {
             let start = std::time::Instant::now();
-            let accepted = gpui_liquidglass::request_glass_frame(w);
+            let accepted = glassloom::request_glass_frame(w);
             let micros = start.elapsed().as_secs_f64() * 1e6;
             unsafe { probe_button_layer_cost(if accepted { micros } else { -1. }) };
         }
@@ -234,7 +234,7 @@ impl Render for Specimen {
                         view.selection = value.round() as usize;
                         cx.notify();
                         view.actions += 1;
-                        if hint && !gpui_liquidglass::request_glass_frame(w) {
+                        if hint && !glassloom::request_glass_frame(w) {
                             view.cancelled += 1;
                         }
                     });
@@ -408,7 +408,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                             v.scroll_photo((op / 100 - 1) as usize, (op % 100) as usize, cx);
                             if op >= 400
                                 && std::env::var("GLASS_BUTTON_LAYER").as_deref() == Ok("1")
-                                && !gpui_liquidglass::request_glass_frame(w)
+                                && !glassloom::request_glass_frame(w)
                             {
                                 return -1;
                             }
@@ -599,7 +599,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         Ok("double" | "both" | "smooth-double")
                     )
                 {
-                    assert!(gpui_liquidglass::GlassBuffering::Double.apply(window));
+                    assert!(glassloom::GlassBuffering::Double.apply(window));
                 }
                 if let Some(grid) = &view.grid {
                     GlassButton::focus_for_navigation(&grid.read(cx).stops[0].clone(), window, cx);

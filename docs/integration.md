@@ -1,34 +1,36 @@
 ## Start a standalone app
 
-From the project checkout, create a new directory alongside it. The app opens with a working glass strength slider. Drag from Clear through Regular to Frosted to see the lens react over a stripe.
+Clone [Glassloom on GitHub](https://github.com/cloakyard/glassloom) and install the starter beside the checkout. The app opens with a working glass strength slider. Drag from Clear through Regular to Frosted to see the lens react over a stripe.
 
 ```sh
-./scripts/install ../my-glass-app
-cd ../my-glass-app
+git clone --depth 1 https://github.com/cloakyard/glassloom.git
+cd glassloom
+./scripts/install ../my-glassloom-app
+cd ../my-glassloom-app
 cargo run
 ```
 
 Use Rust, Python 3, curl, tar and patch. On macOS install Xcode. On Linux install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port). The installer selects the host renderer. Use `--platform macos` or `--platform linux` to prepare sources for a different machine. Each installation targets one platform. Windows uses a separate checkout workflow below.
 
-The [installer](../scripts/install) verifies the upstream archive, applies the renderer patches and puts the source in `vendor/gpui-liquidglass`. It refuses existing destinations. The app can move independently of this checkout. Cargo still downloads third-party dependencies on a fresh machine. The first build trims the supplied lockfile to the application. Commit the resulting `Cargo.lock` and use `cargo build --locked` from then on.
+The [installer](../scripts/install) verifies the upstream archive, applies the renderer patches and puts the source in `vendor/glassloom`. It refuses existing destinations. The app can move independently of this checkout. Cargo still downloads third-party dependencies on a fresh machine. The first build trims the supplied lockfile to the application. Commit the resulting `Cargo.lock` and use `cargo build --locked` from then on.
 
 ## Install into an existing app
 
-Use an unused sibling directory for the dependency. These commands leave your existing source files alone and let Cargo update your manifest.
+From the Glassloom checkout, use an unused sibling directory for the dependency. These commands leave your existing source files alone and let Cargo update your manifest.
 
 ```sh
-./scripts/install --library-only ../glass-0.1
+./scripts/install --library-only ../glassloom-0.1
 cd ../my-app
-cargo add --path ../glass-0.1
+cargo add --path ../glassloom-0.1
 # Linux only
-cargo add --path ../glass-0.1/zed-linux/crates/gpui_linux
+cargo add --path ../glassloom-0.1/zed-linux/crates/gpui_linux
 ```
 
-Import GPUI through `gpui_liquidglass::gpui`. On Linux start with `Application::with_platform(gpui_linux::current_platform(false))`. If you already depend on GPUI, point that dependency and any crates.io patch to the same installed source. Use `../glass-0.1/gpui` on macOS and `../glass-0.1/zed-linux/crates/gpui` on Linux. Check `cargo tree -d` for duplicates. To upgrade, install to a new path, repoint all matching dependencies together, and rebuild before removing the old copy.
+Import GPUI through `glassloom::gpui`. On Linux start with `Application::with_platform(gpui_linux::current_platform(false))`. If you already depend on GPUI, point that dependency and any crates.io patch to the same installed source. Use `../glassloom-0.1/gpui` on macOS and `../glassloom-0.1/zed-linux/crates/gpui` on Linux. Check `cargo tree -d` for duplicates. To upgrade, install to a new path, repoint all matching dependencies together, and rebuild before removing the old copy.
 
 ## API compatibility
 
-The 0.1.x series preserves the public Rust calls in the [external consumer test](../crates/gpui-liquidglass/tests/api_0_1.rs), the GPUI re-export and the material stops at 0, 0.5 and 1. Breaking changes to these calls require a new minor version and a migration guide. Pixel calibration, motion timing and the measured support of each backend can evolve. The Metal and Linux versions of GPUI have different platform APIs even though both report version 0.2.2.
+The 0.1.x series preserves the public Rust calls in the [external consumer test](../crates/glassloom/tests/api_0_1.rs), the GPUI re-export and the material stops at 0, 0.5 and 1. Breaking changes to these calls require a new minor version and a migration guide. Pixel calibration, motion timing and the measured support of each backend can evolve. The Metal and Linux versions of GPUI have different platform APIs even though both report version 0.2.2.
 
 The [installation check](../scripts/check-consumer) moves the starter to a new path outside this checkout, builds it, runs the compatibility test and verifies that Cargo sees one local GPUI. Run the Mac check in a graphical session with Accessibility access. The Linux check uses Docker, X11 and Wayland with software Vulkan.
 
@@ -45,25 +47,25 @@ The remaining examples below run from a development checkout. Use them to modify
 
 Use a stable Rust toolchain with Cargo and Python 3 for the renderer preparation scripts. The verified macOS build used Rust 1.100.1 and Xcode 27.2. Use the default GPUI Metal backend to see refraction. Building the SwiftUI comparison also requires an Xcode SDK for macOS 26 or newer and a Mac running macOS 26 or newer to capture it.
 
-From the root of your `gpui-liquidglass` checkout, run the following commands.
+From the root of your `glassloom` checkout, run the following commands.
 
 ```sh
 ./scripts/prepare
-cargo run --locked -p gpui-liquidglass --example surface
+cargo run --locked -p glassloom --example surface
 ```
 
 The first command downloads GPUI 0.2.2, checks its SHA-256 and applies the checked-in renderer patches. Running it in a checkout prepared for the original two-preset preview upgrades the renderer. The example opens a Rust window with a refracted stripe beneath a labeled capsule. The surface crate has no Swift compiler or screen-capture dependency. Use the probe binary when you want the Apple reference views.
 
 ## Add the crate to an app
 
-Assume `my-app/` and `gpui-liquidglass/` are sibling directories. Prepare the glass checkout first, then add this entry to your app’s `Cargo.toml`.
+Assume `my-app/` and `glassloom/` are sibling directories. Prepare the Glassloom checkout first, then add this entry to your app’s `Cargo.toml`.
 
 ```toml
 [dependencies]
-gpui-liquidglass = { path = "../gpui-liquidglass/crates/gpui-liquidglass" }
+glassloom = { path = "../glassloom/crates/glassloom" }
 ```
 
-Import GPUI through `gpui_liquidglass::gpui`. An existing application that imports GPUI directly must point its direct dependency to the same `../gpui-liquidglass/.deps/gpui` path. For transitive crates that depend on GPUI 0.2.2 from crates.io, add `[patch.crates-io]` with `gpui = { path = "../gpui-liquidglass/.deps/gpui" }` at the consuming workspace root. Git dependencies on another GPUI revision need to be aligned separately. Check `cargo tree -d` for duplicate GPUI sources if element types fail to match. The standalone installer above packages the renderer with your app.
+Import GPUI through `glassloom::gpui`. An existing application that imports GPUI directly must point its direct dependency to the same `../glassloom/.deps/gpui` path. For transitive crates that depend on GPUI 0.2.2 from crates.io, add `[patch.crates-io]` with `gpui = { path = "../glassloom/.deps/gpui" }` at the consuming workspace root. Git dependencies on another GPUI revision need to be aligned separately. Check `cargo tree -d` for duplicate GPUI sources if element types fail to match. The standalone installer above packages the renderer with your app.
 
 ## Use the Linux wgpu port
 
@@ -78,12 +80,12 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example linux_glass
 
 Press **1**, **3** and **5** for Clear, Regular and Frosted. The arrow keys adjust strength in 1% increments. Press **S** to move the chart, **T** to show tonal steps, **C** to clip the lens and **O** to add an overlapping lens.
 
-For a consuming Linux app beside this checkout, use these dependencies. Import the UI types from `gpui_liquidglass::gpui` and initialize the application with `Application::with_platform(gpui_linux::current_platform(false))`. The window lab in `ports/linux/examples/linux_glass.rs` shows the full startup and paint order.
+For a consuming Linux app beside this checkout, use these dependencies. Import the UI types from `glassloom::gpui` and initialize the application with `Application::with_platform(gpui_linux::current_platform(false))`. The window lab in `ports/linux/examples/linux_glass.rs` shows the full startup and paint order.
 
 ```toml
 [dependencies]
-gpui-liquidglass = { path = "../gpui-liquidglass/ports/linux" }
-gpui_linux = { path = "../gpui-liquidglass/.deps/zed-linux/crates/gpui_linux" }
+glassloom = { path = "../glassloom/ports/linux" }
+gpui_linux = { path = "../glassloom/.deps/zed-linux/crates/gpui_linux" }
 ```
 
 The Linux renderer now [limits each backdrop copy](research.md#linux-backdrop-copies) to the area the lens samples. Run `./scripts/prepare-linux` and rebuild an existing checkout. New installations include the change. Application code and the strength scale stay the same. Run `./scripts/compare-linux --regions` with Docker to compare the full and limited copies on software Vulkan.
@@ -97,7 +99,7 @@ The [Clear rim comparison](research.md#clear-rim-calibration) covers the ordinar
 On a Mac with standard contrast and transparency, capture the eight backdrops and the strength sweep in both appearances. Keep the probe in front throughout. The second command checks the saved comparison without opening any windows.
 
 ```sh
-GPUI_GLASS_RIM_STUDY=1 ./scripts/compare-native --contrast standard
+GLASSLOOM_RIM_STUDY=1 ./scripts/compare-native --contrast standard
 python3 scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
 ```
 
@@ -111,19 +113,19 @@ Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows S
 
 ```sh
 ./scripts/prepare
-cargo test --locked -p gpui-liquidglass --features windows-glass --test d3d11
-cargo run --locked -p gpui-liquidglass --features windows-glass --example surface
+cargo test --locked -p glassloom --features windows-glass --test d3d11
+cargo run --locked -p glassloom --features windows-glass --example surface
 ```
 
 The test calls the Windows shader compiler and reads back a striped image from Direct3D WARP at feature level 10.1. Check that one test ran. A non-Windows host skips it. It checks clipping, half opacity, overlapping lenses and three target allocations. It fails on shader errors even if an app could fall back to solid paint.
 
 In the example, look for the orange stripe bending through the capsule behind “Soundings”. Resize the window and move it between displays. Run again without `--features windows-glass` for the opaque control. Record the adapter, display scale and any shader errors with the captures. The WARP test alone cannot establish window behavior or hardware performance.
 
-For an existing app, use a path to the checked-out crate after preparation. Import GPUI through `gpui_liquidglass::gpui` to share the same renderer.
+For an existing app, use a path to the checked-out crate after preparation. Import GPUI through `glassloom::gpui` to share the same renderer.
 
 ```toml
 [dependencies]
-gpui-liquidglass = { path = "../gpui-liquidglass/crates/gpui-liquidglass", features = ["windows-glass"] }
+glassloom = { path = "../glassloom/crates/glassloom", features = ["windows-glass"] }
 ```
 
 ## Put glass behind content
@@ -131,7 +133,7 @@ gpui-liquidglass = { path = "../gpui-liquidglass/crates/gpui-liquidglass", featu
 Add the surface as the first child of a sized, positioned container. Paint something with visible detail behind the container. Later children stay sharp and receive input according to the host control’s normal GPUI behavior.
 
 ```rust
-use gpui_liquidglass::{
+use glassloom::{
     gpui::{div, prelude::*, px, rgb, Window, WindowAppearance},
     GlassMaterial, GlassSurface,
 };
@@ -154,14 +156,14 @@ fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
 }
 ```
 
-Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Supply a suitable foreground and pass any additional app preference through `.opaque(true)`. Other platforms still need the host to supply that preference. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/gpui-liquidglass/examples/surface.rs`.
+Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Supply a suitable foreground and pass any additional app preference through `.opaque(true)`. Other platforms still need the host to supply that preference. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
 ## Add a glass button
 
 Use `GlassButton` for an ordinary desktop action. Give it a stable ID unique among its siblings and a label that describes the action. In a GPUI view's `render` method, capture a weak reference to the view so the same callback can handle pointer, keyboard and accessibility activation.
 
 ```rust
-use gpui_liquidglass::{gpui::{div, prelude::*}, GlassButton, GlassButtonSize};
+use glassloom::{gpui::{div, prelude::*}, GlassButton, GlassButtonSize};
 
 let view = cx.weak_entity();
 let button = GlassButton::new("soundings", "Soundings", move |_, cx| {
@@ -191,7 +193,7 @@ The renderer samples across the button and adjusts narrow grayscale edges automa
 ```rust
 // After updating the backdrop position in your event handler
 cx.notify();
-gpui_liquidglass::request_glass_frame(window);
+glassloom::request_glass_frame(window);
 ```
 
 The function accepts `&Window`. It returns true when the active Mac view accepted a layer display request. On other platforms, hidden views and non-key windows, it returns false and GPUI keeps its usual scheduling. Always notify GPUI about the change. Call the helper once per input update and keep it out of render, layout and paint callbacks. It cannot guarantee when a frame will reach the screen.
@@ -200,7 +202,7 @@ Keep the default for motion where every intermediate position matters. In the [d
 
 For a standalone button, [start the press on the rounded face](research.md#button-corners-and-drag-tracking). A press that begins in an empty corner stays inactive even if dragged inward. Once the press starts on the face, the entire rectangular bounds track the drag. Dragging out removes the pressed shading. Moving back in restores it and releasing inside fires once, including in a corner. Releasing outside cancels.
 
-An ordinary pointer press leaves keyboard focus where it was. Sheet openers handle focus separately. While focused, Space fires on key-down and on repeats. Return stays available to the window’s default action. On macOS the button exposes its label, enabled state, focus and press action through AppKit. [Complete example](../crates/gpui-liquidglass/examples/button.rs) · [SwiftUI comparison](research.md#desktop-glass-button)
+An ordinary pointer press leaves keyboard focus where it was. Sheet openers handle focus separately. While focused, Space fires on key-down and on repeats. Return stays available to the window’s default action. On macOS the button exposes its label, enabled state, focus and press action through AppKit. [Complete example](../crates/glassloom/examples/button.rs) · [SwiftUI comparison](research.md#desktop-glass-button)
 
 For a window containing only buttons, give the first enabled button a stable focus handle and call `GlassButton::focus_for_navigation(&first, window, cx)` once when opening the window. Pass that same handle to `.track_focus(&first)`. If the host has no Tab bindings, attach the optional handler to the container in `render`.
 
@@ -245,13 +247,13 @@ cx.notify();
 
 Focus follows the old tab order and wraps past missing controls. To choose a different surviving button, call `GlassButton::focus_for_navigation(&self.preferred, window, cx)` in the same update. If no stops survive, the container receives keys without a button ring. Bringing buttons back leaves Space idle until the user presses Tab.
 
-Try the [button grid](../crates/gpui-liquidglass/examples/button/grid.rs) with Keyboard Navigation enabled on Mac or in a Linux session. P removes the Regular row. W removes the last row and the first button. H removes the Regular row and focuses Small Route. X clears the grid. E restores it. [Compare these changes with SwiftUI](research.md#focus-after-removing-several-buttons).
+Try the [button grid](../crates/glassloom/examples/button/grid.rs) with Keyboard Navigation enabled on Mac or in a Linux session. P removes the Regular row. W removes the last row and the first button. H removes the Regular row and focuses Small Route. X clears the grid. E restores it. [Compare these changes with SwiftUI](research.md#focus-after-removing-several-buttons).
 
 After upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux for the button rim renderer. Run the example below, or replace `button` with `button_sizes` to Tab through all five sizes and activate each with Space.
 
 ```sh
 # macOS
-cargo run --locked -p gpui-liquidglass --example button
+cargo run --locked -p glassloom --example button
 # Linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example button
 ```
@@ -266,10 +268,10 @@ python3 ports/linux/verify-button.py "$!"
 
 ## Group two toolbar buttons
 
-For equal circular buttons, [`GlassToolbarGroup`](../crates/gpui-liquidglass/src/toolbar_group.rs) lays out the controls and paints one shared surface behind them. Give the group a stable ID and each button its own ID and accessible name. The group computes its size from the diameter, button count and gaps.
+For equal circular buttons, [`GlassToolbarGroup`](../crates/glassloom/src/toolbar_group.rs) lays out the controls and paints one shared surface behind them. Give the group a stable ID and each button its own ID and accessible name. The group computes its size from the diameter, button count and gaps.
 
 ```rust
-use gpui_liquidglass::{
+use glassloom::{
     gpui::{App, Window, px},
     GlassButton, GlassToolbarGroup,
 };
@@ -292,7 +294,7 @@ The default gap is 8 pt and the default blending range is 32 pt. Negative gaps o
 Run the eight-button example to see the same surface expand and contract. Each number sets the gap in points. On a Mac with Accessibility access the [accessibility check](../evidence/interaction/toolbar-group/ax.json) focuses and presses each button and measures the seven distances between their reported bounds.
 
 ```sh
-cargo run --locked -p gpui-liquidglass --example toolbar -- --eight
+cargo run --locked -p glassloom --example toolbar -- --eight
 ./scripts/check-toolbar-access
 ```
 
@@ -301,7 +303,7 @@ Use `GlassSurface::horizontal_pair` and `GlassButton::on_shared_surface` directl
 ```sh
 # macOS
 ./scripts/prepare
-cargo run --locked -p gpui-liquidglass --example toolbar
+cargo run --locked -p glassloom --example toolbar
 
 # Linux, in an X11 or Wayland session
 ./scripts/prepare-linux
@@ -316,11 +318,11 @@ For three equal buttons, add a third `.button(...)` to the group. For a custom h
 
 ```sh
 # Run the example after preparing the chosen port
-cargo run --locked -p gpui-liquidglass --example toolbar -- --three
+cargo run --locked -p glassloom --example toolbar -- --three
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example toolbar -- --three
 ```
 
-Use minus and plus to change both gaps together. The square button restores the initial 8 pt gap. Run `./scripts/compare-groups --three` for the SwiftUI comparison or `./scripts/compare-linux --toolbar --three` for the Linux accessibility and window checks. [Group layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [Three-button measurements](research.md#three-button-toolbar)
+Use minus and plus to change both gaps together. The square button restores the initial 8 pt gap. Run `./scripts/compare-groups --three` for the SwiftUI comparison or `./scripts/compare-linux --toolbar --three` for the Linux accessibility and window checks. [Group layout](../crates/glassloom/examples/toolbar/pair.rs) · [Three-button measurements](research.md#three-button-toolbar)
 
 ### Stack buttons or vary their sizes
 
@@ -329,7 +331,7 @@ For equal buttons, use `vertical_group(count, gap, spacing)` and a centered flex
 For three circles of different sizes, use `circle_trio` with diameters in display order. It centers the circles across the row or column and divides the remaining length into two equal gaps. A 60 × 156 pt column fits 36, 60 and 44 pt buttons with 8 pt gaps.
 
 ```rust
-use gpui_liquidglass::{GlassMaterial, GlassSurface, gpui::{Axis, px}};
+use glassloom::{GlassMaterial, GlassSurface, gpui::{Axis, px}};
 
 let glass = GlassSurface::new(GlassMaterial::Regular, px(30.))
     .circle_trio(Axis::Vertical, [px(36.), px(60.), px(44.)], px(32.));
@@ -338,18 +340,18 @@ let glass = GlassSurface::new(GlassMaterial::Regular, px(30.))
 Place `glass` first in a relative container with `.flex().flex_col().items_center().w(px(60.)).h(px(156.)).gap(px(8.))`. Follow it with three buttons, each using `.on_shared_surface(size(d, d))` for its own diameter. For a row, use `Axis::Horizontal`, omit `.flex_col()` and swap the width and height. The last argument controls blending. Each diameter sets its own corner radius. A zero, negative or nonfinite diameter or an undersized host skips painting. Use the same dimensions for opaque mode.
 
 ```sh
-cargo run --locked -p gpui-liquidglass --example toolbar -- --vertical
-cargo run --locked -p gpui-liquidglass --example toolbar -- --mixed
+cargo run --locked -p glassloom --example toolbar -- --vertical
+cargo run --locked -p glassloom --example toolbar -- --mixed
 ```
 
-On Linux, replace `-p gpui-liquidglass` with `--manifest-path ports/linux/Cargo.toml` after running `./scripts/prepare-linux`. Pass either layout flag to `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` for the Linux replay. [Working layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [SwiftUI comparisons](research.md#vertical-and-mixed-size-toolbars)
+On Linux, replace `-p glassloom` with `--manifest-path ports/linux/Cargo.toml` after running `./scripts/prepare-linux`. Pass either layout flag to `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` for the Linux replay. [Working layout](../crates/glassloom/examples/toolbar/pair.rs) · [SwiftUI comparisons](research.md#vertical-and-mixed-size-toolbars)
 
 ### Set each gap independently
 
 Use `circle_trio_with_gaps` to move the middle button while the outer buttons stay fixed. The two gaps run from left to right or top to bottom. A negative gap overlaps adjacent circles. The last argument controls how far the glass blends across a gap.
 
 ```rust
-use gpui_liquidglass::{GlassMaterial, GlassSurface, gpui::{Axis, px}};
+use glassloom::{GlassMaterial, GlassSurface, gpui::{Axis, px}};
 
 let glass = GlassSurface::new(GlassMaterial::Regular, px(30.))
     .circle_trio_with_gaps(
@@ -367,11 +369,11 @@ Call `.on_shared_circle(diameter)` on each `GlassButton`. The last circle painte
 The group spans the sum of the diameters and both signed gaps. Center the button wrappers along the main axis if the host is larger. An undersized host, invalid diameter, nonfinite gap or overlap as large as the smaller neighbor skips surface painting.
 
 ```sh
-cargo run --locked -p gpui-liquidglass --example toolbar -- --uneven
-cargo run --locked -p gpui-liquidglass --example toolbar -- --uneven-vertical
+cargo run --locked -p glassloom --example toolbar -- --uneven
+cargo run --locked -p glassloom --example toolbar -- --uneven-vertical
 ```
 
-Minus and plus move the middle button by 4 pt. The square restores the original position. Use the same flags with `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` on Linux. [Working layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [Overlap and drag measurements](research.md#uneven-gaps-and-overlapping-buttons)
+Minus and plus move the middle button by 4 pt. The square restores the original position. Use the same flags with `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` on Linux. [Working layout](../crates/glassloom/examples/toolbar/pair.rs) · [Overlap and drag measurements](research.md#uneven-gaps-and-overlapping-buttons)
 
 ### Check the curve of a join
 
@@ -469,7 +471,7 @@ python3 scripts/verify-content.py evidence/interaction/lines/photos --field
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.
 
-Changing the target during a transition starts a new smooth spring from the last displayed gap. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion or the Linux GPUI app’s motion flag is enabled. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/gpui-liquidglass/examples/toolbar.rs) · [Motion implementation](../crates/gpui-liquidglass/src/pair_motion.rs)
+Changing the target during a transition starts a new smooth spring from the last displayed gap. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion or the Linux GPUI app’s motion flag is enabled. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/glassloom/examples/toolbar.rs) · [Motion implementation](../crates/glassloom/src/pair_motion.rs)
 
 Use `./scripts/compare-groups --motion` under the same conditions as the settled comparison. With the desktop preference off, `--reduced` exercises an app-level request for immediate changes in both windows. With macOS Reduce Motion already enabled, `--system-reduced` checks the system preference and the SwiftUI environment. Set `PYTHON` to an environment with NumPy and Pillow with WebP support. To grade the saved frames again, run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion/retarget`. Run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion/reduced-system --system-reduced` to check the saved system replay without changing any settings. Add `--video` to regenerate the quarter-speed clips with FFmpeg and a recent Pillow version. [Motion measurements](research.md#toolbar-motion-and-interruption)
 
@@ -478,7 +480,7 @@ Use `./scripts/compare-groups --motion` under the same conditions as the settled
 `GlassSegmentedPicker` shows one choice from a list of text labels. Give it a stable ID, an accessible group name, the options in display order, and the selected index. Store the index in your view. The callback receives the new index once per change.
 
 ```rust
-use gpui_liquidglass::{gpui::{div, prelude::*}, GlassSegmentedPicker};
+use glassloom::{gpui::{div, prelude::*}, GlassSegmentedPicker};
 
 let view = cx.weak_entity();
 let picker = GlassSegmentedPicker::new(
@@ -495,11 +497,11 @@ div().child(picker)
 
 Dragging previews the segment under the pointer. Releasing inside commits the choice. Releasing outside cancels. Left and Right move the keyboard focus ring and wrap at either end. Space selects the focused segment. An out-of-range index leaves every option unselected, as the preview does when the strength slider sits between presets.
 
-The default track follows the measured translucent Mac control. Call `.strength(fraction)` to paint the app’s Clear–Regular–Frosted material behind it. Use `.opaque(reduce_transparency)`, `.disabled(is_disabled)`, `.accent(color)`, or `.track_focus(&handle)` to supply host settings. Each option gets the same width, based on the longest label. [Complete example](../crates/gpui-liquidglass/examples/picker.rs) · [Native comparison](research.md#desktop-segmented-picker)
+The default track follows the measured translucent Mac control. Call `.strength(fraction)` to paint the app’s Clear–Regular–Frosted material behind it. Use `.opaque(reduce_transparency)`, `.disabled(is_disabled)`, `.accent(color)`, or `.track_focus(&handle)` to supply host settings. Each option gets the same width, based on the longest label. [Complete example](../crates/glassloom/examples/picker.rs) · [Native comparison](research.md#desktop-segmented-picker)
 
 ```sh
 # macOS
-cargo run --locked -p gpui-liquidglass --example picker
+cargo run --locked -p glassloom --example picker
 # Linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example picker
 ```
@@ -511,7 +513,7 @@ Run `./scripts/compare-picker` in the same graphical macOS environment as the bu
 Use `GlassSwitch` for one Boolean setting. Keep the value in your view, supply a stable element ID and give the switch a name that makes sense to a screen reader. Place the visible label alongside it. In the view’s render method, return the control or add it as a child.
 
 ```rust
-use gpui_liquidglass::GlassSwitch;
+use glassloom::GlassSwitch;
 
 let view = cx.weak_entity();
 GlassSwitch::new("soundings", "Soundings", self.selected, move |on, _, cx| {
@@ -528,12 +530,12 @@ The thumb uses Clear by default. Pass your app’s fraction to `.strength(fracti
 
 ```sh
 # macOS
-cargo run --locked -p gpui-liquidglass --example switch
+cargo run --locked -p glassloom --example switch
 # Linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example switch
 ```
 
-[Complete example](../crates/gpui-liquidglass/examples/switch.rs) · [Native comparison](research.md#desktop-glass-switch)
+[Complete example](../crates/glassloom/examples/switch.rs) · [Native comparison](research.md#desktop-glass-switch)
 
 Run `./scripts/compare-switch` with the button replay’s macOS permissions on a 2× display with blue accent, standard contrast, transparency and motion. Leave both windows focused during their turns. The script prints the capture directory. With NumPy and Pillow installed, use `python3 scripts/verify-switch.py evidence/interaction/switch` to check the saved run offline. Add `--video` with FFmpeg and Pillow 10.1 or newer to regenerate both half-speed clips. For fresh Linux accessibility and pixel checks, run `./scripts/compare-linux --switch` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --switch` with Docker.
 
@@ -546,10 +548,10 @@ python3 scripts/verify-touch-switch.py evidence/interaction/switch/ios
 
 ## Add a glass menu
 
-Use a stable ID for each menu and a short, single-line label for each command. Return the builder as a child of your view. The action receives the current GPUI window and app. Keep the result in your view, as in the [complete example](../crates/gpui-liquidglass/examples/menu.rs).
+Use a stable ID for each menu and a short, single-line label for each command. Return the builder as a child of your view. The action receives the current GPUI window and app. Keep the result in your view, as in the [complete example](../crates/glassloom/examples/menu.rs).
 
 ```rust
-use gpui_liquidglass::GlassMenu;
+use glassloom::GlassMenu;
 
 GlassMenu::new("layers", "Layers")
     .item("Depth contours", |_, _| println!("Toggle contours"))
@@ -565,7 +567,7 @@ Pass a stable `.track_focus(&handle)` to focus the trigger from your view. The p
 
 ```sh
 # macOS
-cargo run --locked -p gpui-liquidglass --example menu
+cargo run --locked -p glassloom --example menu
 # Linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example menu
 ```
@@ -593,7 +595,7 @@ cx.notify();
 
 Omit `.strength()` for the solid face of a standard macOS sheet. For glass, pass the app’s Clear–Regular–Frosted fraction. The paired captures cover Regular at 0.5. Use the solid face for reduced transparency. Change the secondary label with `.cancel_label("Go back")`.
 
-Place the sheet last inside a relative container that fills the window. Disable background commands, including keyboard shortcuts and accessibility actions, while it is open. The [complete example](../crates/gpui-liquidglass/examples/sheet.rs) uses `.presenting_sheet(self.sheet.as_ref())` on its `GlassButton` opener. This blocks input immediately and keeps the opener’s ring visible during entry. The overlay blocks pointer input to the underlying view. This is a window-local confirmation with two actions.
+Place the sheet last inside a relative container that fills the window. Disable background commands, including keyboard shortcuts and accessibility actions, while it is open. The [complete example](../crates/glassloom/examples/sheet.rs) uses `.presenting_sheet(self.sheet.as_ref())` on its `GlassButton` opener. This blocks input immediately and keeps the opener’s ring visible during entry. The overlay blocks pointer input to the underlying view. This is a window-local confirmation with two actions.
 
 ```rust
 let view = cx.weak_entity();
@@ -613,13 +615,13 @@ root.when_some(self.sheet.as_ref(), |root, sheet| {
 })
 ```
 
-Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback. If your callback needs a particular destination, focus it there. Otherwise, when the opener disappears or becomes disabled, the sheet follows the original tab order to the next surviving control, wrapping once. If none of the recorded controls remain, it tries the first available stop in the repainted window. With no stops, focus clears.
+Import `GlassSheet` and `SheetAction` from `glassloom`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback. If your callback needs a particular destination, focus it there. Otherwise, when the opener disappears or becomes disabled, the sheet follows the original tab order to the next surviving control, wrapping once. If none of the recorded controls remain, it tries the first available stop in the repainted window. With no stops, focus clears.
 
 When upgrading an existing checkout, rerun `./scripts/prepare` on Mac or `./scripts/prepare-linux` for the Linux port. Both pinned GPUI versions need the new `FocusHandle::next_tab_stop` patch. Keep the opener’s focus handle stable and call `.presenting_sheet(self.sheet.as_ref())` on every render, including when the sheet is absent. This lets Space during dismissal reopen the sheet once. The queued action only runs if the window is active and that same opener is still focused and enabled. It never activates the fallback control.
 
 ```sh
 # macOS
-cargo run --locked -p gpui-liquidglass --example sheet
+cargo run --locked -p glassloom --example sheet
 # Linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example sheet
 ```
@@ -636,11 +638,11 @@ GLASS_APPEARANCE=dark ./scripts/compare-linux --sheet
 
 ### Nest a confirmation inside a review sheet
 
-Run the [two-level example](../crates/gpui-liquidglass/examples/sheet/nested.rs) from the repository root.
+Run the [two-level example](../crates/glassloom/examples/sheet/nested.rs) from the repository root.
 
 ```sh
 # macOS
-cargo run --locked -p gpui-liquidglass --example nested_sheet
+cargo run --locked -p glassloom --example nested_sheet
 # Linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example nested_sheet
 ```
@@ -671,7 +673,7 @@ Use stable focus handles for the host buttons. Keep the sheet mounted independen
 Try the [four-button comparison](research.md#focus-after-multiple-removals) with the nested example. Open Map options and press Forward Delete to remove Map options and Layers together. Press Escape. Route gains focus, Space activates it and Tab wraps to Places.
 
 ```sh
-GLASS_SHEET_RECOVERY=1 cargo run --locked -p gpui-liquidglass --example nested_sheet
+GLASS_SHEET_RECOVERY=1 cargo run --locked -p glassloom --example nested_sheet
 ```
 
 Use the same Mac display and Keyboard Navigation settings as the nested replay. The last three commands recheck saved captures offline.
@@ -743,7 +745,7 @@ Use `--pack DEST` on a fresh capture directory to save lossless frames. Add `--v
 Use `GlassSlider` for a horizontal value. The view owns the current `f64`. Supply a stable ID, a label for assistive technology and a finite increasing range. In the view’s `render` method, return the new value on the next render.
 
 ```rust
-use gpui_liquidglass::GlassSlider;
+use glassloom::GlassSlider;
 
 let view = cx.weak_entity();
 let slider = GlassSlider::new(
@@ -769,7 +771,7 @@ If you round a continuous value before storing it, holding the pointer still wil
 
 For [smoother continuous dragging](research.md#continuous-slider-travel), omit `.step(5.)` and `.ticks(true)` above and add `.smooth_tracking(true)`. The thumb and filled track move together between edits. Your callback still receives each new value immediately. Keep `cx.notify()` in the callback. The slider asks for its own early redraw, so omit a manual frame request.
 
-This option works in an active three-buffer Mac window. Stepped sliders, Reduce Motion, two-buffer windows and other backends keep direct tracking. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off, name the callback’s second parameter `window` and call `gpui_liquidglass::request_glass_frame(window);` immediately after `cx.notify();`.
+This option works in an active three-buffer Mac window. Stepped sliders, Reduce Motion, two-buffer windows and other backends keep direct tracking. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off, name the callback’s second parameter `window` and call `glassloom::request_glass_frame(window);` immediately after `cx.notify();`.
 
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. For pointer gestures, `.on_editing_change(...)` reports the start and end of tracking. Escape ends tracking and keeps the last published value. Dragging past either end clamps the value.
 
@@ -778,14 +780,14 @@ Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to supp
 ```sh
 # macOS
 ./scripts/prepare
-cargo run --locked -p gpui-liquidglass --example slider
+cargo run --locked -p glassloom --example slider
 
 # Linux
 ./scripts/prepare-linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example slider
 ```
 
-[Complete example](../crates/gpui-liquidglass/examples/slider.rs) · [SwiftUI comparison and platform checks](research.md#desktop-glass-slider)
+[Complete example](../crates/glassloom/examples/slider.rs) · [SwiftUI comparison and platform checks](research.md#desktop-glass-slider)
 
 ## Add slider drag feedback
 
@@ -1062,7 +1064,7 @@ Run `./scripts/compare-touch` with XcodeGen, FFmpeg (including ffprobe), the sam
 Bind an app-owned slider to `GlassSurface::at_strength`. Store the preference once for the app and pass the same value to surfaces that should follow it. This example accepts a percentage from a settings control.
 
 ```rust
-use gpui_liquidglass::{gpui::px, GlassSurface};
+use glassloom::{gpui::px, GlassSurface};
 
 fn settings_surface(percent: u8, reduce_transparency: bool) -> GlassSurface {
     GlassSurface::at_strength(f32::from(percent) / 100.0, px(38.))
@@ -1078,14 +1080,14 @@ fn settings_surface(percent: u8, reduce_transparency: bool) -> GlassSurface {
 
 The renderer accepts any finite fraction between 0 and 1. It clamps values outside that interval and treats NaN as Regular. Changing the strength adjusts backdrop sampling, tint and rim response in the current frame. The explicit opaque setting takes precedence at every strength.
 
-The native probe lets you drag the track, choose a preset, or focus the track and use the arrow keys for 1% changes. Page Up and Page Down move by 10%. Home and End select the endpoints. The probe saves your choice in `gpui-liquidglass/probe-strength` under the platform’s config directory. Switching to SwiftUI displays the nearest reference preset. AppKit offers Clear and Regular. Measurement runs use fixed values and leave the saved choice untouched. The web showcase remembers its own setting in local browser storage and displays a captured frame every 5%.
+The native probe lets you drag the track, choose a preset, or focus the track and use the arrow keys for 1% changes. Page Up and Page Down move by 10%. Home and End select the endpoints. The probe saves your choice in `glassloom/probe-strength` under the platform’s config directory. Switching to SwiftUI displays the nearest reference preset. AppKit offers Clear and Regular. Measurement runs use fixed values and leave the saved choice untouched. The web showcase remembers its own setting in local browser storage and displays a captured frame every 5%.
 
 Apple describes its macOS 27 system control as a continuum from clear to tinted. This framework exposes an independent app preference. The Frosted reference uses public SwiftUI composition, and intermediate values are calibrated on the framework’s own scale. [Apple’s overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI Glass](https://developer.apple.com/documentation/swiftui/glass)
 
 For a control that starts at Regular and grows more tinted, use the [measured macOS 27 curve](research.md#system-tint-and-reduce-transparency). Supply the app’s tint amount from 0 to 1 and the current window appearance. Recompute on appearance changes. Pass the same strength to a button or slider with `.strength(strength)`.
 
 ```rust
-use gpui_liquidglass::{GlassMaterial, GlassSurface, gpui::{px, WindowAppearance}};
+use glassloom::{GlassMaterial, GlassSurface, gpui::{px, WindowAppearance}};
 
 fn tinted_surface(amount: f32, appearance: WindowAppearance) -> GlassSurface {
     let dark = matches!(appearance, WindowAppearance::Dark | WindowAppearance::VibrantDark);
@@ -1145,7 +1147,7 @@ Use a 2× Mac with a 120 Hz capable display, Xcode and a graphical session. Leav
 ```sh
 ./scripts/prepare
 cargo build --locked --release --features presentation-trace
-python3 scripts/frame_study.py target/my-frame-study --capture "${CARGO_TARGET_DIR:-target}/release/gpui-glass-probe"
+python3 scripts/frame_study.py target/my-frame-study --capture "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
 python3 scripts/frame_study.py target/my-frame-study --check-recorded
 ```
 
@@ -1158,7 +1160,7 @@ The [frame study](research.md#metal-frame-times) reports GPU time and the time f
 GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. With two drawables, `request_glass_frame` skips the extra layer request to avoid leaving a stale frame after a quick reversal. On unsupported backends `apply` returns false and leaves the window alone.
 
 ```rust
-use gpui_liquidglass::GlassBuffering;
+use glassloom::GlassBuffering;
 
 // After cx.open_window returns a handle
 let enabled = handle.update(cx, |_, window, _| {
@@ -1171,9 +1173,9 @@ Call this outside render, layout and paint. `GlassBuffering::Triple.apply(window
 On the measured Mac, two buffers saved about one refresh interval for the shared 4K toolbar at 120 Hz. With 24 independent surfaces, two buffers cut throughput to 70–73 updates per second. Check your own scene in both modes before opting in. The [buffering study](research.md#metal-buffering) includes the reversed launch order.
 
 ```sh
-cargo run --locked -p gpui-liquidglass --example toolbar -- --eight --double-buffered
+cargo run --locked -p glassloom --example toolbar -- --eight --double-buffered
 cargo build --locked --release --features presentation-trace
-python3 scripts/buffering.py target/my-buffer-study --capture "${CARGO_TARGET_DIR:-target}/release/gpui-glass-probe"
+python3 scripts/buffering.py target/my-buffer-study --capture "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
 python3 scripts/buffering.py evidence/performance/buffering --check-recorded
 ```
 
@@ -1181,10 +1183,10 @@ The replay uses the same Mac display setup as the frame study. It opens 48 fixtu
 
 ## Compare a change against SwiftUI
 
-In a graphical macOS session, run the probe and select **GPUI glass**, **SwiftUI**, or **AppKit**. **Shift contours** moves the same background under each surface. **Zero bend** provides the displacement control.
+In a graphical macOS session, run the probe and select **Glassloom**, **SwiftUI**, or **AppKit**. **Shift contours** moves the same background under each surface. **Zero bend** provides the displacement control.
 
 ```sh
-cargo run --locked -p gpui-glass-probe
+cargo run --locked -p glassloom-probe
 ```
 
 Install the measurement dependencies into a virtual environment and rerun the fixture. Grant the test binary window capture access if macOS prompts. The images are saved locally in a new directory under `target/`.
@@ -1196,7 +1198,7 @@ PYTHON=target/glass-python/bin/python ./scripts/compare-native
 target/glass-python/bin/python scripts/check_wgsl.py
 ```
 
-Use `GPUI_GLASS_REFERENCE_APPEARANCE=light ./scripts/compare-native` for the Aqua baseline, or set the value to `dark` to measure Dark Aqua. This override applies to the capture window. Leaving it unset follows the desktop appearance. Keep the fixture window visible during capture. If the verifier reports identical Backdrop and GPUI frames, run the comparison again when the window can redraw. Out-of-configuration captures report informational scores.
+Use `GLASSLOOM_REFERENCE_APPEARANCE=light ./scripts/compare-native` for the Aqua baseline, or set the value to `dark` to measure Dark Aqua. This override applies to the capture window. Leaving it unset follows the desktop appearance. Keep the fixture window visible during capture. If the verifier reports identical Backdrop and GPUI frames, run the comparison again when the window can redraw. Out-of-configuration captures report informational scores.
 
 Review the unchanged foreground, the bent line, material error and the separate rim error for Clear and Regular. The numeric regression limits apply to the documented active Aqua and Dark Aqua configurations. The suite also checks 21 keyboard-selected strength positions and two Frosted comparisons. The offscreen test uses the recorded configuration. To test a backend port, capture the same scene from a real GPUI window on the target OS.
 
@@ -1225,7 +1227,7 @@ Use the same Mac, scale, and OS build for both runs, with Reduce Transparency of
 The verifier checks the macOS preference, the SwiftUI environment, the interior and rim, and the foreground text at all 21 strengths. Open `verified/light-contrast.png` and `verified/dark-contrast.png` after the paired run. To reproduce the key-to-inactive window comparison while Increase Contrast is enabled, run the following command.
 
 ```sh
-GPUI_GLASS_CAPTURE_CONTRAST=increased PYTHON=target/glass-python/bin/python ./scripts/compare-native --activation
+GLASSLOOM_CAPTURE_CONTRAST=increased PYTHON=target/glass-python/bin/python ./scripts/compare-native --activation
 ```
 
 The opt-in transition test temporarily changes Increase Contrast in System Settings. It uses macOS Accessibility access for the terminal running the test so that the probe can keep keyboard focus. It opens an idle Aqua window, switches contrast, then opens an idle Dark Aqua window and switches back. It restores the original preference on exit and prints a capture directory. Substitute that directory for `TRANSITION_RUN` below.

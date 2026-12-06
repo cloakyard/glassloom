@@ -39,7 +39,7 @@ elif [ "${1:-}" = --three ]; then
     extra=--three
     flag=--capture-trio
 elif [ "${1:-}" = --motion ] || [ "${1:-}" = --reduced ] || [ "${1:-}" = --system-reduced ]; then
-    if [ "$1" = --reduced ]; then export GPUI_GLASS_APP_REDUCED=1; fi
+    if [ "$1" = --reduced ]; then export GLASSLOOM_APP_REDUCED=1; fi
     if [ "$1" != --motion ]; then extra="$1"; fi
     shift
     cases=--motion
@@ -49,8 +49,8 @@ fi
 if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--lines | --settle | --field | --live-text | --photo | --text | --layers | --scroll | --texture | --texture-vertical | --motion | --three | --mixed | --vertical | --uneven | --uneven-vertical | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
-    cargo build --locked -p gpui-glass-probe
-    probe="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+    cargo build --locked -p glassloom-probe
+    probe="${CARGO_TARGET_DIR:-target}/debug/glassloom-probe"
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/group-comparison.XXXXXX")

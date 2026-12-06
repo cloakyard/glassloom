@@ -1,5 +1,5 @@
 //! Two labels at each control size, in row-major tab order.
-use gpui_liquidglass::{
+use glassloom::{
     GlassButton, GlassButtonSize,
     gpui::{
         Context, FocusHandle, KeyDownEvent, MouseButton, Render, Window, div, prelude::*, px, rgb,
@@ -37,7 +37,7 @@ pub struct ButtonGrid {
     detail: Option<usize>,
     scroll_offset: Option<usize>,
     pub on_scroll_render: Option<fn(usize)>,
-    photos: Vec<std::sync::Arc<gpui_liquidglass::gpui::RenderImage>>,
+    photos: Vec<std::sync::Arc<glassloom::gpui::RenderImage>>,
     container: FocusHandle,
     layout: Layout,
 }
@@ -89,7 +89,7 @@ impl ButtonGrid {
     }
 
     pub fn set_detail(&mut self, sample: usize, cx: &mut Context<Self>) {
-        use gpui_liquidglass::gpui::{Image, ImageFormat};
+        use glassloom::gpui::{Image, ImageFormat};
         if self.photos.is_empty() {
             let root =
                 std::env::var("GLASS_BUTTON_ART").unwrap_or_else(|_| "reference/groups".into());
@@ -200,7 +200,7 @@ impl Render for ButtonGrid {
                 }
             }));
         if let Some(sample) = self.detail {
-            use gpui_liquidglass::gpui::{Bounds, canvas, point, size};
+            use glassloom::gpui::{Bounds, canvas, point, size};
             let offset = [0., 17., 43., 17., 0.][sample % 5];
             let offset = self.scroll_offset.map_or(offset, |x| x as f32);
             if sample < 20 || self.scroll_offset.is_some() {
@@ -250,7 +250,7 @@ impl Render for ButtonGrid {
             root = root.child(
                 div()
                     .id("status")
-                    .role(gpui_liquidglass::gpui::Role::Label)
+                    .role(glassloom::gpui::Role::Label)
                     .aria_value(status.clone())
                     .text_size(px(10.))
                     .child(status),

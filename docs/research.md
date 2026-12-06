@@ -6,7 +6,7 @@ A native Rust app can refract **live GPUI content** on macOS. This feasibility p
 
 ## Try the probe
 
-On the Mac used for the study, run `./target/debug/gpui-glass-probe` from the repository root. Select **GPUI glass**, **SwiftUI** or **AppKit**. Switch between **Clear** and **Regular**, then use **Shift contours** to move the chart underneath each material. **Zero bend** keeps the GPUI finish and turns off its refraction.
+On the Mac used for the study, run `./target/debug/glassloom-probe` from the repository root. Select **Glassloom**, **SwiftUI** or **AppKit**. Switch between **Clear** and **Regular**, then use **Shift contours** to move the chart underneath each material. **Zero bend** keeps the GPUI finish and turns off its refraction.
 
 For a fresh build, use Rust with Cargo, Xcode with the macOS 26 or newer SDK, and a logged-in graphical macOS session for the native comparison. The `prepare` script downloads the checksum-pinned GPUI 0.2.2 crate and applies the [Metal renderer patch](../patches/gpui-0.2.2-metal-glass.patch) and its [continuous-strength extension](../patches/gpui-0.2.2-glass-strength.patch). The executable compiles GPUI's Metal shader source at runtime. The native references require macOS 26 or later.
 
@@ -66,10 +66,10 @@ To repeat the experiment, follow the [two-revision capture instructions](integra
 
 ```sh
 ./scripts/compare-native
-python3 scripts/measure.py target/debug/gpui-glass-probe
+python3 scripts/measure.py target/debug/glassloom-probe
 ```
 
-The comparison script builds the app, captures both SwiftUI styles and writes labeled crops to a fresh directory under `target/`. It checks geometry, material color and the outer rim separately. Standard-Aqua regression budgets appear in the verifier. To use the prebuilt executable, pass `./target/debug/gpui-glass-probe` as the script's argument. The image checks require NumPy and Pillow 10.1 or newer in the chosen Python interpreter (set `PYTHON` if needed). The timing script uses the Python standard library. To inspect the checked-in run, pass `evidence/macos` to the image checker. The material and the backdrop change independently in the captures. An identical zero-displacement pass isolates refraction from blur, tint and the label. The shifted chart supplies a second position for each comparison. [Reference captures](../evidence/macos)
+The comparison script builds the app, captures both SwiftUI styles and writes labeled crops to a fresh directory under `target/`. It checks geometry, material color and the outer rim separately. Standard-Aqua regression budgets appear in the verifier. To use the prebuilt executable, pass `./target/debug/glassloom-probe` as the script's argument. The image checks require NumPy and Pillow 10.1 or newer in the chosen Python interpreter (set `PYTHON` if needed). The timing script uses the Python standard library. To inspect the checked-in run, pass `evidence/macos` to the image checker. The material and the backdrop change independently in the captures. An identical zero-displacement pass isolates refraction from blur, tint and the label. The shifted chart supplies a second position for each comparison. [Reference captures](../evidence/macos)
 
 ## Metal frame times
 
@@ -187,7 +187,7 @@ The [generator](../scripts/windows-shader.py) uses Naga 25.0.0 to translate [the
 
 #### What ran on the Mac
 
-The GNU Windows target passed Cargo checks for the library, public API fixture, surface example and [WARP test](../crates/gpui-liquidglass/tests/d3d11.rs), with glass both enabled and disabled. A clean preparation and an upgrade produced identical renderer sources. The Windows-only WARP test compiles in the enabled build. Its commands have yet to execute on Windows.
+The GNU Windows target passed Cargo checks for the library, public API fixture, surface example and [WARP test](../crates/glassloom/tests/d3d11.rs), with glass both enabled and disabled. A clean preparation and an upgrade produced identical renderer sources. The Windows-only WARP test compiles in the enabled build. Its commands have yet to execute on Windows.
 
 For the optical comparison, glslang 16.7.0 compiled the HLSL stages to SPIR-V. WebGPU ran them on Apple M2 Max Metal. Both appearances passed 12 ordered frames at 1× and 1.5×, with worst mean errors of 0.03 and 0.06 out of 255 against the offscreen reference. HLSL and WGSL reported the same scores at the printed precision. A second HLSL run reproduced the exported crops byte for byte.
 
@@ -220,11 +220,11 @@ The same WGSL passed both materials on all three recorded backdrops in an ARM64 
 From the repository root, reproduce the software-rendered run with Docker.
 
 ```sh
-docker build -t gpui-glass-vulkan - < scripts/vulkan.Dockerfile
+docker build -t glassloom-vulkan - < scripts/vulkan.Dockerfile
 docker run --rm --network none \
   -v "$PWD/scripts:/study/scripts:ro" -v "$PWD/shaders:/study/shaders:ro" \
   -v "$PWD/reference/groups:/study/reference/groups:ro" \
-  -v "$PWD/evidence:/study/evidence:ro" gpui-glass-vulkan
+  -v "$PWD/evidence:/study/evidence:ro" glassloom-vulkan
 ```
 
 ### Ordered GPU backdrop feasibility
@@ -426,7 +426,7 @@ To isolate the ring, we subtracted the same button at rest with focus in the opp
 
 Color errors are mean absolute differences per RGB channel. We compared focus changes across the union and sampled the resting rim within 1.05 pt of the native face edge along the middle of each side, away from the label. The held-out plum capture excludes Extra Large Soundings because it retained focus. The baseline combines size and lighting differences. At unchanged Large size, the Soundings rim error on teal fell from 19.35 to 4.63 in Aqua and 13.67 to 4.76 in Dark Aqua. Label weight and corner highlights still differ.
 
-[Light comparison](../evidence/interaction/button/sizes/light.png) · [Dark comparison](../evidence/interaction/button/sizes/dark.png) · [Measurements by size](../evidence/interaction/button/sizes/results.json) · [SwiftUI fixture](../reference/interaction/ButtonReference.swift) · [GPUI fixture](../crates/gpui-liquidglass/examples/button/grid.rs) · [Verifier](../scripts/verify-button-sizes.py)
+[Light comparison](../evidence/interaction/button/sizes/light.png) · [Dark comparison](../evidence/interaction/button/sizes/dark.png) · [Measurements by size](../evidence/interaction/button/sizes/results.json) · [SwiftUI fixture](../reference/interaction/ButtonReference.swift) · [GPUI fixture](../crates/glassloom/examples/button/grid.rs) · [Verifier](../scripts/verify-button-sizes.py)
 
 On Linux ARM64 with Mesa software Vulkan, X11 and Wayland produced identical crops for each resting and focused button at the same scale and appearance. Each run started at Mini Route, tabbed through the other nine buttons and activated all ten with Space. AT-SPI checked roles, labels and the action counter. This covers 1× and 2× in both appearances. Text widths vary by platform font. Windows and hardware Vulkan remain unmeasured. [Linux light](../evidence/interaction/button/sizes/linux/light/results.json) · [Linux dark](../evidence/interaction/button/sizes/linux/dark/results.json)
 
@@ -551,7 +551,7 @@ The launch photo exposed another issue. Blue and warm regions averaged to gray, 
 
 #### Asking AppKit to display the next update
 
-We compared GPUI’s default redraw with [request_glass_frame](../crates/gpui-liquidglass/src/frame.rs) after the same state change and notification. The [AppKit helper](../crates/gpui-liquidglass/src/frame.m) asks the key window’s layer to display on its next pass. It leaves GPUI in charge of rendering. On macOS 27.2.1 (26B131) at 2×, the same replay ran with the usual display settings, then with the two GPUI runs in reverse order. The request clock starts before the update for both paths.
+We compared GPUI’s default redraw with [request_glass_frame](../crates/glassloom/src/frame.rs) after the same state change and notification. The [AppKit helper](../crates/glassloom/src/frame.m) asks the key window’s layer to display on its next pass. It leaves GPUI in charge of rendering. On macOS 27.2.1 (26B131) at 2×, the same replay ran with the usual display settings, then with the two GPUI runs in reverse order. The request clock starts before the update for both paths.
 
 | Method | Request to view evaluation | Request to stream timestamp | Steps captured |
 | --- | ---: | ---: | ---: |
@@ -592,7 +592,7 @@ On macOS 27.2.1 (26B131) at 2×, the [driver](../reference/interaction/ButtonRep
 | GPUI default | 0.061 ms | 2.484 ms | 29.66 ms | 1,151 / 1,152 |
 | GPUI with layer request | 0.058 ms | 0.163 ms | 14.37 ms | 1,115 / 1,152 |
 
-Each column reports the median of 12 run medians across both appearances, three sequences and both orders. The [optional request](../crates/gpui-liquidglass/src/frame.rs) itself took 4.74 µs by the same measure, excluding deferred work. The two GPUI schedules produced identical crops at all 1,114 shared steps. The earlier timestamps came with more missing positions in the stream. Capture alone cannot identify where those positions were lost. Keep the default schedule until sustained device tests cover other displays and power use. The [Metal benchmark](../evidence/interaction/button/scroll/input/gpu.txt) measures full command buffers in a separate scene.
+Each column reports the median of 12 run medians across both appearances, three sequences and both orders. The [optional request](../crates/glassloom/src/frame.rs) itself took 4.74 µs by the same measure, excluding deferred work. The two GPUI schedules produced identical crops at all 1,114 shared steps. The earlier timestamps came with more missing positions in the stream. Capture alone cannot identify where those positions were lost. Keep the default schedule until sustained device tests cover other displays and power use. The [Metal benchmark](../evidence/interaction/button/scroll/input/gpu.txt) measures full command buffers in a separate scene.
 
 The [offscreen WGSL check](../scripts/check_wgsl.py) compares both settled grayscale return frames against both Mac apps, excluding label strokes. Across both appearances, the largest interior and side errors were 0.32 and 1.13 against Metal, and 5.19 and 6.88 against SwiftUI. The [light](../evidence/interaction/button/scroll/input/linux/light/results.json) and [dark](../evidence/interaction/button/scroll/input/linux/dark/results.json) Linux runs use the scripted Astronaut scroll on Mesa llvmpipe Vulkan. X11 and Wayland agreed at all 96 positions at 1× and 2×. Physical input and Windows remain untested here.
 
@@ -999,7 +999,7 @@ On Linux the public example used real Tab events to reach the starting buttons. 
 
 ### Desktop glass slider
 
-The [Rust strength probe](../src/strength.rs) now uses the public [horizontal slider](../crates/gpui-liquidglass/src/slider_control.rs). The SwiftUI reference uses a continuous slider. The probe reports integer percentages. Each crop follows its own measured thumb center at the same 2× scale on an M2 Max running macOS 27.2.1 in Aqua.
+The [Rust strength probe](../src/strength.rs) now uses the public [horizontal slider](../crates/glassloom/src/slider_control.rs). The SwiftUI reference uses a continuous slider. The probe reports integer percentages. Each crop follows its own measured thumb center at the same 2× scale on an M2 Max running macOS 27.2.1 in Aqua.
 
 ![SwiftUI and GlassSlider at rest, press, drag, hold and release](../evidence/interaction/slider/macos/slider.png)
 
@@ -1029,7 +1029,7 @@ A still taken after release missed the original GPUI thumb snapping to rest. We 
 
 The [verifier](../scripts/verify-slider-motion.py) measures the silhouette 4 pt above the track. It gives equal weight to nine phases covering two lifts, slow and fast travel, an immediate reversal, a return and two releases. For each app it samples the most recent frame at 20 evenly spaced positions in time during travel, then every 10 ms during the measured holds and releases. A phase ending in immediate reversal or release has no extra hold. The [first comparison](../evidence/interaction/slider/motion/results.json) and [repeat](../evidence/interaction/slider/motion/repeat/results.json) include center errors separately. In the first run the outward leg before reversal still averaged 3.50 pt of center error in light mode and 7.05 pt in dark mode. The score measures width independently of that difference.
 
-SwiftUI widened to 28.5–29 pt in the fast drag, briefly narrowed to 23–23.5 pt, then returned to 26 pt. GPUI reached 29, 24 and 26 pt. Both returned to 19 pt at the center. The [Rust thumb](../crates/gpui-liquidglass/src/slider.rs) uses signed movement to soften a reversal and recent distance to size the recoil. Lift and release start from the current shape. The value still follows the fixed track. Reduce Motion skips the transition in the Rust tests. This run left the desktop preference unchanged.
+SwiftUI widened to 28.5–29 pt in the fast drag, briefly narrowed to 23–23.5 pt, then returned to 26 pt. GPUI reached 29, 24 and 26 pt. Both returned to 19 pt at the center. The [Rust thumb](../crates/glassloom/src/slider.rs) uses signed movement to soften a reversal and recent distance to size the recoil. Lift and release start from the current shape. The value still follows the fixed track. Reduce Motion skips the transition in the Rust tests. This run left the desktop preference unchanged.
 
 On Linux, the stepped example moved 100 pt left and right in ten increments per direction. We requested screenshots 32, 60, 155, 205 and 440 ms after sending the final move. All 16 drags across eight windows widened to 27–30 pt, narrowed to 22–24 pt and settled at 25 pt before release. The horizontal cut on Linux avoids the ticks and cursor. Both scales and appearances passed on X11 and Wayland with llvmpipe. The JSON reports give screenshot request intervals. Hardware presentation timing, Windows input, touch and spoken output remain open.
 
@@ -1088,7 +1088,7 @@ On macOS 27.2.1 at 2× we repeated the same path twice in each appearance and re
 
 Smooth tracking reduced mean position error by 27% against direct tracking with early redraw. The average improved in all four pairs. Individual frames and legs can still diverge. SwiftUI crossed 103 of 104 measured half-steps and GPUI crossed all 104 in each configuration. These are capture timings. Physical display latency remains unmeasured. All 16 GPUI windows delivered 45 edits. Every final stream frame and independent screenshot showed a centered 19 pt thumb.
 
-The [slider](../crates/gpui-liquidglass/src/slider_control.rs) publishes the value immediately. For an accepted early redraw, the thumb and fill start about 58% of the way through a typical move and close the remaining distance with a 10 ms time constant. The gap is capped at 6 pt and clears by 40 ms. Release, cancellation, keyboard and accessibility edits clear the response. A host correction over 0.5 pt takes precedence. The existing lift and recoil animation supplies the redraws. Two-buffer windows, stepped ranges and Reduce Motion use direct positions.
+The [slider](../crates/glassloom/src/slider_control.rs) publishes the value immediately. For an accepted early redraw, the thumb and fill start about 58% of the way through a typical move and close the remaining distance with a 10 ms time constant. The gap is capped at 6 pt and clears by 40 ms. Release, cancellation, keyboard and accessibility edits clear the response. A host correction over 0.5 pt takes precedence. The existing lift and recoil animation supplies the redraws. Two-buffer windows, stepped ranges and Reduce Motion use direct positions.
 
 The Linux installation check now grades timing, stretch and recoil on each recording before comparing stable values, focus, endpoints and release frames with the reference. An [installed Wayland 1× dark run](../evidence/interaction/slider/linux/late/dark/wayland-1/motion.json) during a concurrent build still showed 55% in the first two pictures after dragging to 60%. The center reached 205 pt by the 155 ms sample and stayed there through release. We kept the failed run as a negative test. A fresh installation and the checkout both passed in light and dark modes at 1× and 2× on Wayland and X11. This is the stepped software Vulkan path. We have yet to establish its timing under load on physical GPUs.
 
@@ -1115,7 +1115,7 @@ On Linux ARM64, the same Rust example exposed the Range group and all three radi
 
 ### Desktop glass switch
 
-The [SwiftUI fixture](../reference/interaction/SwitchReference.swift) uses a standard `Toggle` with `.toggleStyle(.switch)`. The [GPUI fixture](../src/control_study.rs) uses the public [GlassSwitch](../crates/gpui-liquidglass/src/switch.rs). Both received the [same pointer and keyboard events](../reference/interaction/SwitchReplay.swift) in key windows on an M2 Max running macOS 27.2.1 (26B131) at 2×. The blue accent, standard contrast, motion and transparency were active. ScreenCaptureKit recorded complete window frames with the cursor hidden. Each 160 × 104 px crop is centered on the control to account for the 1 pt difference in window height.
+The [SwiftUI fixture](../reference/interaction/SwitchReference.swift) uses a standard `Toggle` with `.toggleStyle(.switch)`. The [GPUI fixture](../src/control_study.rs) uses the public [GlassSwitch](../crates/glassloom/src/switch.rs). Both received the [same pointer and keyboard events](../reference/interaction/SwitchReplay.swift) in key windows on an M2 Max running macOS 27.2.1 (26B131) at 2×. The blue accent, standard contrast, motion and transparency were active. ScreenCaptureKit recorded complete window frames with the cursor hidden. Each 160 × 104 px crop is centered on the control to account for the 1 pt difference in window height.
 
 **When a change commits.** All 36 checkpoints agreed on the Boolean value and cumulative change count in Aqua and Dark Aqua. Each run produced seven changes. Starting off, dragging to 1 pt left of center kept the preview off. At the midpoint the preview moved right, while the binding stayed off. Dragging back and releasing preserved the old value. Dragging straight up from the left also preserved it. Releasing 45 pt to the right of center committed the on state even though the pointer had left the track. A click toggled either way. Space worked after explicitly focusing the mounted NSSwitch and the GPUI control. A separate accessibility client found one named AXCheckBox with the AXToggle subrole and pressed it. The disabled control ignored pointer, Space and accessibility attempts.
 
@@ -1160,7 +1160,7 @@ The first two turns improved, while the latest lost accuracy. At 230 ms a [fresh
 
 ### Desktop glass menu
 
-The [SwiftUI reference](../reference/interaction/MenuReference.swift) uses a four-command `Menu` with button menu style and glass button style. It sits over a solid teal background in a 360 × 340 pt window. The trigger draws like a compact rounded rectangle. Opening it darkens the trigger in Aqua and brightens it in Dark Aqua. A separate native popup appears below it. GPUI draws the [same menu](../crates/gpui-liquidglass/src/menu.rs) in a deferred layer within the app window.
+The [SwiftUI reference](../reference/interaction/MenuReference.swift) uses a four-command `Menu` with button menu style and glass button style. It sits over a solid teal background in a 360 × 340 pt window. The trigger draws like a compact rounded rectangle. Opening it darkens the trigger in Aqua and brightens it in Dark Aqua. A separate native popup appears below it. GPUI draws the [same menu](../crates/glassloom/src/menu.rs) in a deferred layer within the app window.
 
 The [shared replay](../reference/interaction/MenuReplay.swift) posts local events into the host or its popup and captures each state after 340 ms. On macOS 27.2.1 at 2× with Keyboard Navigation enabled, both implementations kept the trigger focused throughout all 30 checkpoints in each appearance. The focus ring remained visible after Return, pointer selection, Escape and outside clicks. This tests focus retention. A sheet that takes focus needs a separate restoration test.
 
@@ -1179,7 +1179,7 @@ The [shared replay](../reference/interaction/MenuReplay.swift) posts local event
 
 The [verifier](../scripts/verify-menu.py) checks the focus receipt and a ring pixel, measures the highlight at each stop and compares the same 126 × 117 pt panel crop at the native origin. It includes glyphs, dividers and the rim. The three enabled rows had matching centers at 122, 170 and 205 pt from the window top. The light panel is less saturated than SwiftUI’s, and the rim and shadow still differ. These measurements cover Regular on a single backdrop.
 
-Linux runs used the [example](../crates/gpui-liquidglass/examples/menu.rs) with software Vulkan. X11 and Wayland produced identical pixels at each scale in [light](../evidence/interaction/menu/linux/light/results.json) and [dark](../evidence/interaction/menu/linux/dark/results.json) at 1× and 2×. AT-SPI exposed all four menu items, opened the popup and invoked Soundings once. Currents had no click action. Although GPUI sets its disabled flag, the pinned AccessKit adapter still exports the AT-SPI enabled state. These checks cover accessible actions and settled pixels. They leave keyboard and pointer replay on Linux open.
+Linux runs used the [example](../crates/glassloom/examples/menu.rs) with software Vulkan. X11 and Wayland produced identical pixels at each scale in [light](../evidence/interaction/menu/linux/light/results.json) and [dark](../evidence/interaction/menu/linux/dark/results.json) at 1× and 2×. AT-SPI exposed all four menu items, opened the popup and invoked Soundings once. Currents had no click action. Although GPUI sets its disabled flag, the pinned AccessKit adapter still exports the AT-SPI enabled state. These checks cover accessible actions and settled pixels. They leave keyboard and pointer replay on Linux open.
 
 ### Desktop confirmation sheet
 
@@ -1197,15 +1197,15 @@ The [replay](../reference/interaction/SheetReplay.swift) sends events to the hos
 
 SwiftUI and GPUI matched all 18 stops per appearance with Keyboard Navigation on. Cancel received initial focus. Tab moved to Reset and wrapped back to Cancel. Shift-Tab reversed the traversal. Clicking the opener through the modal background left focus on Reset and triggered no action. Return activated Reset even when Cancel had focus. Space followed focus. Six openings produced three confirmations and three cancellations, each followed by visible focus on the opener.
 
-The [GPUI sheet](../crates/gpui-liquidglass/src/sheet.rs) is an in-window layer. SwiftUI uses a separate attached window. The GPUI treatment draws a neutral backing under the glass, so little backdrop color comes through. Its rim and focus tint still differ. Evidence covers a single background and settled states. [Animation timing](#sheet-motion-and-focus) is measured separately. See [nested review and confirmation](#nested-review-and-confirmation) for a second level. Complex content, VoiceOver, hardware Vulkan and Windows remain open.
+The [GPUI sheet](../crates/glassloom/src/sheet.rs) is an in-window layer. SwiftUI uses a separate attached window. The GPUI treatment draws a neutral backing under the glass, so little backdrop color comes through. Its rim and focus tint still differ. Evidence covers a single background and settled states. [Animation timing](#sheet-motion-and-focus) is measured separately. See [nested review and confirmation](#nested-review-and-confirmation) for a second level. Complex content, VoiceOver, hardware Vulkan and Windows remain open.
 
-On Linux the [example](../crates/gpui-liquidglass/examples/sheet.rs) exposed a named AT-SPI dialog. The opener had no click action while the dialog was visible. Tab cycled through both buttons, Escape cancelled, Space reopened the dialog and an accessibility click confirmed once. The [light](../evidence/interaction/sheet/linux/light/results.json) and [dark](../evidence/interaction/sheet/linux/dark/results.json) runs produced identical X11 and Wayland frames at each scale using software Vulkan.
+On Linux the [example](../crates/glassloom/examples/sheet.rs) exposed a named AT-SPI dialog. The opener had no click action while the dialog was visible. Tab cycled through both buttons, Escape cancelled, Space reopened the dialog and an accessibility click confirmed once. The [light](../evidence/interaction/sheet/linux/light/results.json) and [dark](../evidence/interaction/sheet/linux/dark/results.json) runs produced identical X11 and Wayland frames at each scale using software Vulkan.
 
 ### Sheet motion and focus
 
 The [replay](../reference/interaction/SheetReplay.swift) opens the standard SwiftUI sheet with Space, closes it with Escape, repeats with Return, then opens the explicit Regular glass sheet and cancels. The same six events run against the GPUI control. ScreenCaptureKit records a 320 × 280 pt crop at 2×. Frames keep their original presentation timestamps, including repeats. Both sets of inputs use the host clock.
 
-On macOS 27.2.1 the sheet appeared about 32 pt above its resting position and moved down without a width change. The panel reached full opacity while the parent was still dimming. The blue ring stayed on the opener during entry, appeared on Cancel after settling and returned to the opener on dismissal. With Reduce Motion on the sheet appeared in place. GPUI keeps input inside the overlay during entry and blocks the opener until dismissal. [Motion implementation](../crates/gpui-liquidglass/src/sheet_motion.rs)
+On macOS 27.2.1 the sheet appeared about 32 pt above its resting position and moved down without a width change. The panel reached full opacity while the parent was still dimming. The blue ring stayed on the opener during entry, appeared on Cancel after settling and returned to the opener on dismissal. With Reduce Motion on the sheet appeared in place. GPUI keeps input inside the overlay during entry and blocks the opener until dismissal. [Motion implementation](../crates/glassloom/src/sheet_motion.rs)
 
 [Light replay](../evidence/interaction/sheet/motion/light.mp4) · [Dark replay](../evidence/interaction/sheet/motion/dark.mp4) · [Measurements](../evidence/interaction/sheet/motion/results.json)
 
@@ -1238,13 +1238,13 @@ On macOS 27.2.1 at 2×, both Regular glass sheets passed eight checkpoints per a
 
 The [recorder](../reference/interaction/SheetReplay.swift) posted the second key to its own process 90–97 ms after the first. This measures posting time. The system may deliver the key later. Main-loop focus polling can also lag during a native sheet animation. GPUI briefly assigns the old handle before checking the repainted host. The fixture has one surviving button. The [multiple-control replay](#nested-review-and-confirmation) below establishes which survivor receives focus when the opener sits between two buttons.
 
-The old GPUI sheet reversed immediately on Escape and swallowed Space during dismissal. The [motion code](../crates/gpui-liquidglass/src/sheet_motion.rs) now holds the fully open sheet for 45 ms on queued Escape. The [button](../crates/gpui-liquidglass/src/button.rs) accepts a targeted reopen action after dismissal. If its handle disappears, the queued action is discarded.
+The old GPUI sheet reversed immediately on Escape and swallowed Space during dismissal. The [motion code](../crates/glassloom/src/sheet_motion.rs) now holds the fully open sheet for 45 ms on queued Escape. The [button](../crates/glassloom/src/button.rs) accepts a targeted reopen action after dismissal. If its handle disappears, the queued action is discarded.
 
 We sampled a blank backdrop pixel every 10 ms for 700 ms, scaling its red channel between each app’s idle and open values. The mean absolute difference on early Escape was 2.55 percentage points in light and 5.10 in dark. Rapid reopening differed by 8.82 and 4.10 points respectively. A second GPUI run against the same SwiftUI frames passed, with light reopening down to 2.70 points. The clips still show different button shapes and focus ring timing. These measurements cover standard motion on Mac. Linux checks cover settled behavior only.
 
 ### Nested review and confirmation
 
-SwiftUI attached the second sheet to the first. Both occupied the same 288 × 156 pt rectangle at (36, 92) in the 360 × 340 pt window. The backdrop stayed at the same settled brightness. The [GPUI host](../crates/gpui-liquidglass/examples/sheet/nested.rs) retains both presentations and renders the top one in place. The parent’s actions leave the active view until the child closes.
+SwiftUI attached the second sheet to the first. Both occupied the same 288 × 156 pt rectangle at (36, 92) in the 360 × 340 pt window. The backdrop stayed at the same settled brightness. The [GPUI host](../crates/glassloom/examples/sheet/nested.rs) retains both presentations and renders the top one in place. The parent’s actions leave the active view until the child closes.
 
 [Aqua comparison](../evidence/interaction/sheet/nested/light.png) · [Dark Aqua comparison](../evidence/interaction/sheet/nested/dark.png) · [Measurements](../evidence/interaction/sheet/nested/results.json) · [Verifier](../scripts/verify-sheet-nested.py)
 
@@ -1280,7 +1280,7 @@ On macOS 27.2.1 at 2×, SwiftUI sent focus to **Route** when both Map options an
 | Tab, then Space | Places runs once | Route runs once |
 | Tab again | Route | Places |
 
-[GlassSheet](../crates/gpui-liquidglass/src/sheet.rs) now keeps the tab order from the last paint before presentation. It stores weak handles so controls can be released while the sheet is open. It checks the restored host after repaint and respects focus changes made by the close callback. The surviving control receives no queued action intended for the opener.
+[GlassSheet](../crates/glassloom/src/sheet.rs) now keeps the tab order from the last paint before presentation. It stores weak handles so controls can be released while the sheet is open. It checks the restored host after repaint and respects focus changes made by the close callback. The surviving control receives no queued action intended for the opener.
 
 All 12 checkpoints matched in Aqua and Dark Aqua. The verifier checks the visible ring independently of the reported focus and compares action counts after each key. The Mac captures still show rounder corners and a different rim on GPUI’s compact buttons. This test covers two adjacent removals with two surviving controls. It leaves a completely replaced tab order unmeasured.
 
@@ -1300,7 +1300,7 @@ On macOS 27.2.1 at 2×, the Regular glass confirmation travelled roughly 31 pt d
 | Parent lower edge per RGB channel, out of 255 | 3.31 | 2.98 |
 | Focus ring timing with Reduce Motion | 30.38 ms | 26.18 ms |
 
-The [GPUI implementation](../crates/gpui-liquidglass/src/sheet.rs) copies the parent’s labels, focus cue and material for drawing only. The parent has no active buttons while covered. Fading the glass and neutral backing at the same rate obscured the parent text too quickly. Slowing the backing fade and shading the exposed rim reduced the lower-edge error from 6.18 to 3.31 in Aqua and from 5.06 to 2.98 in Dark Aqua in successive runs. Timing varies between runs.
+The [GPUI implementation](../crates/glassloom/src/sheet.rs) copies the parent’s labels, focus cue and material for drawing only. The parent has no active buttons while covered. Fading the glass and neutral backing at the same rate obscured the parent text too quickly. Slowing the backing fade and shading the exposed rim reduced the lower-edge error from 6.18 to 3.31 in Aqua and from 5.06 to 2.98 in Dark Aqua in successive runs. Timing varies between runs.
 
 The [recorder](../reference/interaction/SheetReplay.swift) opens the child, cancels it with Escape, reopens it and confirms with Return. We sample the latest presented frame every 10 ms for 400 ms after each key. To separate overlapping messages, the verifier removes the stationary parent’s signed horizontal glyph edges before matching the moving child against its own settled text. It compares vertical position only above 30% of settled contrast in both recordings. The backdrop and exposed lower edge use separate blank patches. The four transitions carry equal weight.
 
@@ -1323,7 +1323,7 @@ Each 11-step run opened the parent once and the confirmation six times. Five chi
 | Child position, before → after | 1.42 → 2.67 pt | 2.00 → 2.03 pt |
 | Returning focus ring with Reduce Motion | 20.98 ms | 23.25 ms |
 
-The [Rust transition](../crates/gpui-liquidglass/src/sheet_motion.rs) keeps the settled frame for 20 ms before handing off a queued child key. Previously the child used the root sheet’s 45 ms hold after changing focus on Escape, and reopened as soon as dismissal finished on Space. Ordinary transitions and Reduce Motion skip the new hold. The timing is an estimate from these recordings.
+The [Rust transition](../crates/glassloom/src/sheet_motion.rs) keeps the settled frame for 20 ms before handing off a queued child key. Previously the child used the root sheet’s 45 ms hold after changing focus on Escape, and reopened as soon as dismissal finished on Space. Ordinary transitions and Reduce Motion skip the new hold. The timing is an estimate from these recordings.
 
 The ring timings improved on average. Position error increased, especially in Aqua. A repeat GPUI run against the same SwiftUI captures measured 10.00 and 19.73 ms for the returning ring and 2.00 and 2.06 pt for position. The linked frames and clips use the first adjusted run. For each key pair we sample the latest presented frame every 10 ms for 800 ms, using the [same text and edge measurements](#nested-sheet-motion). The intermediate ring must appear with its sheet’s text visible. The returning ring must persist. Linux tests cover settled actions and focus. Interrupted animation timing still needs Linux and Windows measurements.
 
@@ -1361,7 +1361,7 @@ ScreenCaptureKit recorded each app’s own window on the M2 Max at 2×, macOS 27
 | Peak bridge during interrupted merge | 18 pt | 18 pt | 16 pt | 18 pt |
 | Bridge breaks after reversal | 62.5 ms | 71.1 ms | 61.5 ms | 69.2 ms |
 
-GPUI uses a critically damped spring with angular frequency 2π / 0.35 per second. Preserving the full incoming velocity took the first prototype to a 10.5 pt gap on interruption. Reversing from the last rendered gap brought the closest approach within 0.5 pt of SwiftUI across both runs. Each render uses one gap for the layout, hit areas and glass. The example follows macOS Reduce Motion and the Linux GPUI app’s motion flag. A Rust test checks immediate settling. The native recordings used standard motion. [Rust implementation](../crates/gpui-liquidglass/src/pair_motion.rs) · [Aqua recording](../evidence/interaction/group-motion/light.mp4) · [Dark Aqua recording](../evidence/interaction/group-motion/dark.mp4)
+GPUI uses a critically damped spring with angular frequency 2π / 0.35 per second. Preserving the full incoming velocity took the first prototype to a 10.5 pt gap on interruption. Reversing from the last rendered gap brought the closest approach within 0.5 pt of SwiftUI across both runs. Each render uses one gap for the layout, hit areas and glass. The example follows macOS Reduce Motion and the Linux GPUI app’s motion flag. A Rust test checks immediate settling. The native recordings used standard motion. [Rust implementation](../crates/glassloom/src/pair_motion.rs) · [Aqua recording](../evidence/interaction/group-motion/light.mp4) · [Dark Aqua recording](../evidence/interaction/group-motion/dark.mp4)
 
 We compared positions every 1/60 second, holding the last presented frame between samples. Each full transition spans 500 ms and the interrupted sequence spans 650 ms. The table and videos use the first run. The largest phase-average gap error was 0.48 pt on that run and 1.15 pt on the repeat. The bridge broke 7.7–22.8 ms later in GPUI after reversal. One sample differed by 11 pt in height as the bridge disappeared. Display cadence and command delivery contribute to these differences. The Linux AT-SPI replay checks the final positions after repeated activations on X11 and Wayland. Frame timing on Linux and hardware Vulkan remains open. [First run](../evidence/interaction/group-motion/results.json) · [Repeat](../evidence/interaction/group-motion/repeat/results.json) · [Scoring and video export](../scripts/verify-group-motion.py)
 
@@ -1377,7 +1377,7 @@ We then enabled macOS Reduce Motion and ran `--system-reduced` with the app over
 
 ### Shared toolbar buttons
 
-The public [GlassToolbarGroup](../crates/gpui-liquidglass/src/toolbar_group.rs) computes the slot positions and the glass geometry from the same diameter and edge gap. The group owns one backdrop. Each button keeps its own circular hit area, action and accessibility peer.
+The public [GlassToolbarGroup](../crates/glassloom/src/toolbar_group.rs) computes the slot positions and the glass geometry from the same diameter and edge gap. The group owns one backdrop. Each button keeps its own circular hit area, action and accessibility peer.
 
 ![SwiftUI and GPUI toolbar buttons approach and merge as the gap decreases](../evidence/interaction/toolbar-group/pair/light.png)
 
