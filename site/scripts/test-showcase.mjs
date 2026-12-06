@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkShell(page, route, width, textSize) {
   await page.setViewportSize({ width, height: 900 });
@@ -45,6 +45,18 @@ async function checkShell(page, route, width, textSize) {
     const wordsFit = await page.locator(".air-segment span").evaluateAll(labels =>
       labels.every(label => label.offsetHeight < parseFloat(getComputedStyle(label).lineHeight) * 1.5));
     assert(wordsFit, "Material or appearance label broke inside a word");
+    assert.equal(await page.locator("#measurements, main .measurement-study, main video").count(), 0);
+    assert.equal(await page.locator('main a[href="/showcase/"]').count(), 1);
+  } else if (route.startsWith("/showcase/")) {
+    assert.equal(await page.locator("main details, main summary").count(), 0);
+    assert.equal(await page.locator('.desktop-nav a[href="/showcase/"][aria-current]').count(), 1);
+    if (route === "/showcase/") {
+      assert.equal(await page.locator(".highlight video:visible").count(), 4);
+    } else {
+      assert(await page.locator(".measurement-study").count() >= 38);
+      assert(await page.locator(".study-index a").evaluateAll(items =>
+        items.every(a => document.getElementById(a.hash.slice(1))?.getAttribute("tabindex") === "-1")));
+    }
   } else {
     const targets = await page.locator(".air-contents a").evaluateAll(links => links.map(a =>
       document.getElementById(a.hash.slice(1))?.getAttribute("tabindex")));
@@ -54,7 +66,7 @@ async function checkShell(page, route, width, textSize) {
 
 async function checkComponents(page) {
   await page.goto(new URL("/roadmap/", origin).href);
-  await page.locator('article a[href="/components/"]').click();
+  await page.getByRole("link", {name: "SwiftUI component parity"}).click();
   await page.waitForURL("**/components/");
   const query = page.locator("#component-query");
   const rows = page.locator(".component-row:visible");
@@ -92,7 +104,7 @@ async function checkComponents(page) {
 }
 
 async function checkPacing(page) {
-  await page.goto(new URL("/#button-pacing", origin).href);
+  await page.goto(new URL("/showcase/studies/#button-pacing", origin).href);
   const study = page.locator("#button-pacing");
   const figure = study.locator("figure:visible");
   await figure.waitFor();
@@ -124,59 +136,11 @@ async function checkPacing(page) {
   assert(await study.locator('input[name=pacing-rate][value="60"]').isChecked());
 }
 
-async function checkCaptures(page) {
+async function checkMaterials(page) {
   await page.goto(origin);
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
-  for (const study of [...studies, page.locator("#button-detail"), page.locator("#button-scroll"), page.locator("#button-validation"), page.locator("#button-contrast"), page.locator("#button-input"), page.locator("#button-stripes")]) {
-    await study.locator("summary").focus();
-    await page.keyboard.press("Enter");
-  }
-  const edges = page.locator("#button-edges");
-  await edges.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  const interruptions = page.locator("#sheet-interruptions");
-  await interruptions.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  const childTurns = page.locator("#nested-interruptions");
-  await childTurns.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  const nestedMotion = page.locator("#nested-motion");
-  await nestedMotion.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  const sheetMotion = page.locator("#sheet-motion");
-  await sheetMotion.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  const switchStudy = page.locator("#glass-switch");
-  await switchStudy.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  const turns = page.locator("#switch-motion");
-  await turns.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  const phone = turns.locator("figure").last();
-  await phone.locator("img").scrollIntoViewIfNeeded();
-  await phone.locator("img").evaluate(img => img.decode());
-  const [normalURL, reducedURL, touchURL] = await phone.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
-  assert.notEqual(normalURL, reducedURL);
-  for (const url of [normalURL, reducedURL]) assert((await page.request.head(url)).ok());
-  const touch = await (await page.request.get(touchURL)).json();
-  for (const mode of ["standard", "reduced"]) {
-    assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
-    assert(touch[mode]["switch-off"].released.center_pt < 0);
-  }
-  const interaction = page.locator("#press-and-drag");
-  await interaction.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  const video = interaction.locator("video");
-  assert(await video.isVisible());
-  assert(await video.evaluate(el => el.controls && !el.autoplay && el.paused));
-  for (const asset of [await video.getAttribute("poster"), await video.locator("source").getAttribute("src"),
-      await interaction.getByText("Watch with Reduce Motion").getAttribute("href")]) {
-    const response = await page.request.head(new URL(asset, origin).href);
-    assert(response.ok(), asset);
-  }
   const atlases = new Set();
   for (const appearance of ["light", "dark"]) {
     const frames = new Set();
@@ -198,6 +162,61 @@ async function checkCaptures(page) {
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
     assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+  }
+  assert.equal(atlases.size, 2);
+  await split.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await split.getAttribute("aria-valuetext"), "1% GPUI");
+  await amount.fill("35");
+  assert.equal(await strength.inputValue(), "35");
+  for (const draft of ["37", "101", ""]) {
+    await amount.fill(draft);
+    await amount.press("Tab");
+    assert(await page.locator("#strength-error").isVisible());
+    assert.equal(await strength.inputValue(), "35");
+    assert.equal(await amount.inputValue(), draft);
+  }
+  await page.reload();
+  assert.equal(await strength.inputValue(), "35");
+  await page.locator('input[name=material][value="50"]').check();
+  assert.equal(await amount.inputValue(), "50");
+  assert(await split.isVisible());
+}
+
+async function checkCaptures(page) {
+  await page.goto(new URL("/showcase/studies/", origin).href);
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const edges = page.locator("#button-edges");
+  const interruptions = page.locator("#sheet-interruptions");
+  const childTurns = page.locator("#nested-interruptions");
+  const nestedMotion = page.locator("#nested-motion");
+  const sheetMotion = page.locator("#sheet-motion");
+  const switchStudy = page.locator("#glass-switch");
+  const turns = page.locator("#switch-motion");
+  const phone = turns.locator("figure").last();
+  await phone.locator("img").scrollIntoViewIfNeeded();
+  await page.waitForFunction(img => img.complete && img.naturalWidth > 0, await phone.locator("img").elementHandle());
+  await phone.locator("img").evaluate(img => img.decode());
+  const [normalURL, reducedURL, touchURL] = await phone.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+  assert.notEqual(normalURL, reducedURL);
+  for (const url of [normalURL, reducedURL]) assert((await page.request.head(url)).ok());
+  const touch = await (await page.request.get(touchURL)).json();
+  for (const mode of ["standard", "reduced"]) {
+    assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
+    assert(touch[mode]["switch-off"].released.center_pt < 0);
+  }
+  const interaction = page.locator("#press-and-drag");
+  const video = interaction.locator("video");
+  assert(await video.isVisible());
+  assert(await video.evaluate(el => el.controls && !el.autoplay && el.paused));
+  for (const asset of [await video.getAttribute("poster"), await video.locator("source").getAttribute("src"),
+      await interaction.getByText("Watch with Reduce Motion").getAttribute("href")]) {
+    const response = await page.request.head(new URL(asset, origin).href);
+    assert(response.ok(), asset);
+  }
+  for (const appearance of ["light", "dark"]) {
+    await page.locator(`input[name=appearance][value=${appearance}]`).check();
     const sheet = page.locator(`#glass-sheet .capture-${appearance}`);
     const [sheetURL, sheetExample] = await sheet.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const sheetData = (await (await page.request.get(sheetURL)).json())[appearance];
@@ -630,10 +649,11 @@ async function checkCaptures(page) {
       assert.equal(await study.locator("figure:visible").count(), 1);
     }
     const lines = page.locator("#toolbar-lines");
-    if (!await lines.evaluate(el => el.open)) await lines.locator("summary").click();
+    await lines.scrollIntoViewIfNeeded();
     const comparison = lines.locator("figure:visible");
     const images = comparison.locator("img");
     assert.equal(await images.count(), 2);
+    await page.waitForFunction(el => [...el.querySelectorAll("img")].every(img => img.complete && img.naturalWidth > 0), await comparison.elementHandle());
     await images.evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
     const data = (await (await page.request.get(await comparison.getByText("Check all four widths").evaluate(a => a.href))).json())[appearance];
     const widths = [...data.slate, ...data.sand];
@@ -700,25 +720,45 @@ async function checkCaptures(page) {
       assert(measurement[appearance].bend_mae_pt.after < 1);
     }
   }
-  assert.equal(atlases.size, 2);
-  await split.focus();
-  await page.keyboard.press("Home");
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await split.getAttribute("aria-valuetext"), "1% GPUI");
-  await amount.fill("35");
-  assert.equal(await strength.inputValue(), "35");
-  for (const draft of ["37", "101", ""]) {
-    await amount.fill(draft);
-    await amount.press("Tab");
-    assert(await page.locator("#strength-error").isVisible());
-    assert.equal(await strength.inputValue(), "35");
-    assert.equal(await amount.inputValue(), draft);
+}
+
+async function checkShowcase(page) {
+  await page.goto(origin);
+  await page.locator('main a[href="/showcase/"]').click();
+  await page.waitForURL("**/showcase/");
+  for (const theme of ["light", "dark"]) {
+    await page.locator(`input[name=appearance][value=${theme}]`).check();
+    for (const feature of await page.locator(".highlight").all()) {
+      const video = feature.locator("video:visible");
+      assert.equal(await video.count(), 1);
+      assert(await video.evaluate(el => !el.autoplay && el.paused && el.getAttribute("aria-label").includes("GPUI")));
+      assert.equal(await feature.locator("a").getAttribute("href"), "/showcase/studies/#" + await feature.locator("h2").getAttribute("id"));
+      for (const url of await video.evaluate(v => [v.poster, v.querySelector("source").src])) {
+        assert((await page.request.head(url)).ok());
+      }
+    }
   }
-  await page.reload();
-  assert.equal(await strength.inputValue(), "35");
-  await page.locator('input[name=material][value="50"]').check();
-  assert.equal(await amount.inputValue(), "50");
-  assert(await split.isVisible());
+  const player = page.locator(".highlight").first();
+  const clip = player.locator("video:visible");
+  const play = player.locator("button");
+  if (await clip.evaluate(v => v.canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
+    await play.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(v => v.currentTime > 0 && v.controls && !v.paused, await clip.elementHandle());
+    assert.equal(await play.innerText(), "Pause");
+    await page.keyboard.press("Space");
+    await page.waitForFunction(v => v.paused, await clip.elementHandle());
+    await play.click();
+    await page.waitForFunction(v => !v.paused, await clip.elementHandle());
+    await page.locator('input[name=appearance][value=light]').check();
+    await page.waitForFunction(() => [...document.querySelectorAll("video")].every(v => v.paused));
+    assert.equal(await play.innerText(), "Play");
+  }
+  await page.locator(".highlight a").first().click();
+  await page.waitForURL("**/showcase/studies/#toolbar-groups");
+  assert(await page.locator("#toolbar-groups video:visible").isVisible());
+  await page.goto(new URL("/#button-pacing", origin).href);
+  await page.waitForURL("**/showcase/studies/#button-pacing");
 }
 
 for (const engine of [chromium, webkit, firefox]) {
@@ -736,7 +776,7 @@ for (const engine of [chromium, webkit, firefox]) {
     }
     await page.setViewportSize({ width: 375, height: 812 });
     for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-input", "#button-stripes", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
-      await page.goto(new URL("/" + id, origin).href);
+      await page.goto(new URL("/showcase/studies/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();
       assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
@@ -750,6 +790,8 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
     await checkPacing(page);
+    await checkMaterials(page);
+    await checkShowcase(page);
     await checkCaptures(page);
     const fallback = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, hasTouch: true });
     await fallback.goto(origin);
@@ -761,7 +803,12 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('input[name=appearance][value="dark"]').check();
     assert(await fallback.locator(".regular img.capture-dark").isVisible());
     assert(!(await fallback.locator("#split").isVisible()));
-    await fallback.locator("#button-pacing summary").click();
+    await fallback.locator('main a[href="/showcase/"]').click();
+    await fallback.waitForURL("**/showcase/");
+    assert.equal(await fallback.locator(".highlight video[controls]:visible").count(), 4);
+    await fallback.locator('main a[href="/showcase/studies/"]').click();
+    await fallback.waitForURL("**/showcase/studies/");
+    await fallback.locator('input[name=appearance][value="dark"]').check();
     await fallback.locator('input[name=pacing-rate][value="120"]').check();
     await fallback.locator('input[name=pacing-order][value=reverse]').check();
     assert(await fallback.locator('#button-pacing [data-order=reverse][data-rate="120"] .capture-dark').isVisible());

@@ -1,5 +1,4 @@
 ---
-import Icon from "./Icon.astro";
 import first from "../../../evidence/interaction/button/scroll/sustained/results.json";
 import reverse from "../../../evidence/interaction/button/scroll/sustained/repeat/results.json";
 
@@ -15,8 +14,8 @@ const orders = [
 ];
 const rates = [60, 120];
 ---
-<details id="button-pacing" class="air-contents measurement-study">
-  <summary>Did the stripes reach the last position? <Icon name="chevron" size={18} /></summary>
+<section id="button-pacing" tabindex="-1" class="measurement-study">
+  <h2>Final position after scrolling</h2>
   <div class="pacing-controls">
     <fieldset class="picker">
       <legend>Requested rate</legend>
@@ -60,4 +59,4 @@ const rates = [60, 120];
       })}
     </div>
   ))}
-</details>
+</section>

@@ -6,8 +6,9 @@ const { noindex = false, title = "GPUI Liquid Glass", description = "Glass surfa
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const repository = import.meta.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "");
 const source = repository || "/source/";
-const links = [["/", "Showcase"], ["/guide/", "Integration"], ["/components/", "Components"], ["/roadmap/", "Roadmap"], [source, "Source"]];
-const current = (href: string) => path === (href.replace(/\/$/, "") || "/") ? "page" : undefined;
+const links = [["/showcase/", "Showcase"], ["/guide/", "Integration"], ["/components/", "Components"], ["/roadmap/", "Roadmap"], [source, "Source"]];
+const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
+  : href === "/showcase/" && path.startsWith(href) ? "location" : undefined;
 ---
 <!doctype html>
 <html lang="en">

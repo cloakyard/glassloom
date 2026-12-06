@@ -85,6 +85,12 @@ Each item counts once. Partial work stays pending until the stated check passes.
 - **Pending** Publish a support matrix with reproducible visual, accessibility and performance checks.
 - **Pending** Verify a versioned release from its published installation instructions.
 
+## Launch video
+
+Once the [SwiftUI component inventory](components.md) shows full parity on macOS, Windows and Linux, produce a short launch film for the public release. Show one Rust app running on all three platforms. Follow a drag as the switch stretches, bring toolbar buttons together, then open a sheet and follow keyboard focus. Pair selected moments with native SwiftUI at the same speed and scale.
+
+Use real release-build footage, label any slow motion and include captions and a transcript. Feature the film on the landing page and link to the underlying comparisons. This is a launch deliverable after parity, separate from the engineering milestones.
+
 ## Control measurements
 
 ### Sliders and pickers

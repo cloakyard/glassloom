@@ -131,8 +131,26 @@
 .platforms dt { font-weight: 500; }
 .platforms dd { margin: 0; color: var(--air-ink-secondary); }
 .linux-specimens figcaption a { text-underline-offset: 3px; }
-.measurement-study { margin-block-start: var(--air-space-24); border-block: 1px solid var(--air-line); }
-.measurement-study + .measurement-study { margin-block-start: 0; border-block-start: 0; }
+.showcase-intro { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: var(--air-space-24); }
+.showcase-intro :is(h1, .picker) { margin-block-start: 0; }
+.showcase-intro .air-page-lede { margin-block-end: 0; }
+.highlight .air-page-actions { align-items: center; gap: var(--air-space-24); margin-block-end: 0; }
+.highlight .text-link { margin: 0; }
+.highlight video:not([controls]) { cursor: pointer; }
+.highlight figure { margin: 0; }
+.highlight video { display: block; inline-size: 100%; block-size: auto; }
+.highlight figcaption { margin-block-start: var(--air-space-16); color: var(--air-ink-secondary); font-size: var(--air-text-body); }
+.highlight figcaption span { color: var(--air-ink); font-weight: 500; }
+.study-index .picker { margin: 0 0 var(--air-space-24); }
+@media (min-width: 60.01rem) and (min-height: 45rem) {
+  .study-index { position: sticky; top: var(--air-space-24); max-block-size: calc(100dvh - 48px); overflow: auto; }
+}
+.measurement-study { scroll-margin-block-start: var(--air-space-24); }
+.measurement-study + .measurement-study {
+  margin-block-start: var(--air-space-48);
+  padding-block-start: var(--air-space-48);
+  border-block-start: 1px solid var(--air-line);
+}
 .measurement-study figure { margin: var(--air-space-12) 0 var(--air-space-16); }
 .measurement-study figure a { padding: 0; border: 0; }
 .measurement-study figure > a, .measurement-study img { display: block; }
@@ -167,6 +185,7 @@
 .measurement-study .content-clip p, .measurement-study figcaption { margin-block-start: var(--air-space-12); font-size: var(--air-text-body); color: var(--air-ink-secondary); }
 .measurement-study .study-links { display: flex; flex-wrap: wrap; column-gap: var(--air-space-16); }
 .measurement-study .content-clip a, .measurement-study figcaption a {
+  display: inline-flex; align-items: center; min-block-size: 44px; max-inline-size: 100%;
   inline-size: fit-content;
   color: var(--air-ink);
   text-decoration: underline;

@@ -1,0 +1,150 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import Icon from "../../components/Icon.astro";
+import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import motion from "../../../../evidence/interaction/group-motion/retarget/results.json";
+import switches from "../../../../evidence/interaction/switch/results.json";
+import scroll from "../../../../evidence/interaction/refraction/scroll/results.json";
+import sheets from "../../../../evidence/interaction/sheet/motion/results.json";
+
+const media = import.meta.glob<string>([
+  "../../../../evidence/interaction/group-motion/retarget/{light,dark}.{mp4,png}",
+  "../../../../evidence/interaction/switch/{light,dark}.{mp4,png}",
+  "../../../../evidence/interaction/refraction/scroll/{light,dark}.{mp4,png}",
+  "../../../../evidence/interaction/sheet/motion/{light,dark}.{mp4,png}",
+], { eager: true, query: "?url", import: "default" });
+type Theme = "light" | "dark";
+const themes: Theme[] = ["light", "dark"];
+const highlights = [
+  {
+    id: "toolbar-groups", title: "Two buttons, one surface", scene: "group-motion/retarget",
+    width: 640, height: 244, speed: "Quarter speed",
+    description: "Watch the narrow bridge of glass form between the buttons. On the final pass, the buttons reverse before they meet.",
+    result(theme: Theme) {
+      const { gpui, swiftui } = motion[theme];
+      const lag = gpui.reverse_break_ms - swiftui.reverse_break_ms;
+      return `At an 8 pt gap, both bridges span 24 pt. On reversal, the GPUI bridge breaks ${Math.abs(lag).toFixed(1)} ms ${lag < 0 ? "earlier" : "later"}.`;
+    },
+  },
+  {
+    id: "glass-switch", title: "A switch under pressure", scene: "switch",
+    width: 664, height: 312, speed: "Half speed",
+    description: "The white thumb lifts into a glass lens. Follow its leading edge as it stretches across the track and settles on release.",
+    result(theme: Theme) {
+      const passes = Object.values(switches[theme].motion);
+      const error = passes.reduce((sum, pass) => sum + pass.center_mae_pt, 0) / passes.length;
+      return `Across four passes, the centers of the two thumbs differed by ${error.toFixed(2)} pt on average.`;
+    },
+  },
+  {
+    id: "toolbar-refraction", title: "Light bending at the rim", scene: "refraction/scroll",
+    width: 664, height: 184, speed: "Half speed",
+    description: "Follow one orange stripe as it slides behind the controls. The stripe bends near the rim while the plus and minus signs stay sharp.",
+    result(theme: Theme) {
+      const matched = scroll[theme].matched_steps;
+      return matched === 128 ? "The recordings matched at all 128 scroll positions." :
+        `The recordings matched at ${matched} of 128 positions. Both showed all 128 on the repeat.`;
+    },
+  },
+  {
+    id: "sheet-motion", title: "Focus as a sheet opens", scene: "sheet/motion",
+    width: 664, height: 720, speed: "Half speed",
+    description: "Follow the blue focus ring from Map options to Cancel and back. In the bottom row, Reduce Motion keeps the sheet in place.",
+    result(theme: Theme) {
+      const { standard, reduced } = sheets[theme];
+      return `The ring appeared ${standard.ring_error_ms.toFixed(1)} ms apart on average with standard motion and ${reduced.ring_error_ms.toFixed(1)} ms apart with Reduce Motion.`;
+    },
+  },
+];
+function asset(scene: string, theme: Theme, extension: string) {
+  const path = `../../../../evidence/interaction/${scene}/${theme}.${extension}`;
+  if (!media[path]) throw new Error(`Missing showcase recording ${path}`);
+  return media[path];
+}
+---
+<Frame title="Measured against SwiftUI" description="Watch native SwiftUI and GPUI controls respond to the same gestures on macOS.">
+  <header class="air-page-intro showcase-intro">
+    <div>
+      <h1>Measured against SwiftUI</h1>
+      <p class="air-page-lede">Watch the same gestures in two Mac windows. Native SwiftUI is on the left, Rust with GPUI on the right.</p>
+    </div>
+    <CaptureAppearance />
+  </header>
+  {highlights.map(({id, title, scene, width, height, speed, description, result}) =>
+    <section class="chapter highlight" aria-labelledby={id}>
+      <div>
+        <h2 id={id}>{title}</h2>
+        <p>{description}</p>
+        <div class="air-page-actions">
+          <button class="air-button" type="button" hidden aria-describedby={id}>Play</button>
+          <a class="text-link" href={`/showcase/studies/#${id}`} aria-describedby={id}>Inspect this test <Icon name="arrow" size={16} /></a>
+        </div>
+      </div>
+      <div>
+        {themes.map(theme =>
+          <figure class={`capture-${theme}`}>
+            <video controls playsinline preload="none" width={width} height={height} poster={asset(scene, theme, "png")}
+              aria-label={`${title} in ${theme} mode, SwiftUI and GPUI at ${speed.toLowerCase()}`}>
+              <source src={asset(scene, theme, "mp4")} type="video/mp4" />
+            </video>
+            <figcaption><span>{speed}</span> · {result(theme)}</figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+  )}
+  <section class="chapter closing">
+    <div>
+      <h2>Explore the test recordings</h2>
+      <p>See the original captures, measurements and remaining differences across controls and system settings.</p>
+    </div>
+    <div class="air-page-actions">
+      <a class="air-button air-button--primary" href="/showcase/studies/">All test recordings <Icon name="arrow" size={16} /></a>
+      <a class="air-button air-button--quiet" href="/components/">Component coverage</a>
+    </div>
+  </section>
+</Frame>
+
+<script>
+  // Native controls cover much of a short, wide poster on a phone. Keep
+  // them available for scrubbing once playback begins and without script.
+  const recordings = document.querySelectorAll<HTMLVideoElement>(".highlight video");
+  for (const chapter of document.querySelectorAll<HTMLElement>(".highlight")) {
+    const button = chapter.querySelector("button")!;
+    const pair = [...chapter.querySelectorAll("video")];
+    const current = () => pair.find(clip => clip.getClientRects().length);
+    function update() {
+      const clip = current();
+      button.textContent = !clip || !clip.currentTime && clip.paused ? "Play"
+        : clip.ended ? "Replay" : clip.paused ? "Resume" : "Pause";
+    }
+    function toggle() {
+      const clip = current();
+      if (!clip) return;
+      if (!clip.paused) return clip.pause();
+      clip.play().catch(() => {
+        clip.controls = true;
+        update();
+      });
+    }
+    for (const clip of pair) {
+      clip.controls = false;
+      clip.addEventListener("click", () => { if (!clip.controls) toggle(); });
+      clip.addEventListener("play", () => {
+        for (const other of recordings) if (other !== clip) other.pause();
+        clip.controls = true;
+        update();
+      });
+      clip.addEventListener("pause", update);
+      clip.addEventListener("ended", () => {
+        clip.controls = false;
+        update();
+      });
+    }
+    button.addEventListener("click", toggle);
+    button.hidden = false;
+    for (const choice of document.querySelectorAll('input[name="appearance"]')) {
+      choice.addEventListener("change", update);
+    }
+  }
+</script>
