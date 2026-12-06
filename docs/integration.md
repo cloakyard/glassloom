@@ -105,6 +105,16 @@ Use `.disabled(true)` to let the default [disabled label follow the glass color]
 
 To show [refraction over scrolling content](research.md#button-refraction-over-photographs-and-lines), paint the photograph or list first, then place the button above it in the same window. Keep the button fixed as the content moves. The renderer scales the bend with button height. No extra texture or scroll listener is required. The [continuous comparison](research.md#continuous-scrolling-behind-a-button) shows how the disabled label changes as each photograph passes underneath.
 
+The renderer now samples across the button to balance broad light and dark regions. To try the [optional Mac redraw request](research.md#contrast-across-a-button-and-redraw-timing), add one call after your existing state change in the scroll or drag handler.
+
+```rust
+// After updating the backdrop position in your event handler
+cx.notify();
+gpui_liquidglass::request_glass_frame(window);
+```
+
+The function accepts `&Window`. It returns true when the active Mac view accepted a layer display request. On other platforms, hidden views and non-key windows, it returns false and GPUI keeps its usual scheduling. Always notify GPUI about the change. Call the helper once per input update and keep it out of render, layout and paint callbacks. It cannot guarantee when a frame will reach the screen.
+
 For a standalone button, [start the press on the rounded face](research.md#button-corners-and-drag-tracking). A press that begins in an empty corner stays inactive even if dragged inward. Once the press starts on the face, the entire rectangular bounds track the drag. Dragging out removes the pressed shading. Moving back in restores it and releasing inside fires once, including in a corner. Releasing outside cancels.
 
 An ordinary pointer press leaves keyboard focus where it was. Sheet openers handle focus separately. While focused, Space fires on key-down and on repeats. Return stays available to the window’s default action. On macOS the button exposes its label, enabled state, focus and press action through AppKit. [Complete example](../crates/gpui-liquidglass/examples/button.rs) · [SwiftUI comparison](research.md#desktop-glass-button)
@@ -711,6 +721,16 @@ Run `./scripts/compare-linux --button-scroll` and repeat with `GLASS_APPEARANCE=
 study=evidence/interaction/button/scroll/validation
 python3 scripts/verify-button-scroll.py "$study" --validation --check-recorded
 python3 scripts/verify-button-scroll.py "$study/repeat" --validation --check-recorded
+python3 scripts/verify-linux-scroll.py "$study/linux/light" --linux light
+python3 scripts/verify-linux-scroll.py "$study/linux/dark" --linux dark
+```
+
+Run `./scripts/compare-button --scroll-contrast` and repeat with `--reverse` to compare the two GPUI schedules in both orders. The report includes SwiftUI, normal GPUI and the layer request. The archived first run also includes a build with the previous shader. The command saves both appearances and exits unsuccessfully if a photo misses any limit. The Camera recording still misses limits. Check the saved evidence without changing it with these commands.
+
+```sh
+study=evidence/interaction/button/scroll/contrast
+python3 scripts/verify-button-scroll.py "$study" --contrast --check-recorded
+python3 scripts/verify-button-scroll.py "$study/repeat" --contrast --check-recorded
 python3 scripts/verify-linux-scroll.py "$study/linux/light" --linux light
 python3 scripts/verify-linux-scroll.py "$study/linux/dark" --linux dark
 ```

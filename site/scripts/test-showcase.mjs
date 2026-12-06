@@ -47,7 +47,7 @@ async function checkCaptures(page) {
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
   const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
-  for (const study of [...studies, page.locator("#button-detail"), page.locator("#button-scroll"), page.locator("#button-validation")]) {
+  for (const study of [...studies, page.locator("#button-detail"), page.locator("#button-scroll"), page.locator("#button-validation"), page.locator("#button-contrast")]) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
@@ -253,6 +253,33 @@ async function checkCaptures(page) {
     const linuxRuns = await (await page.request.get(linuxPhoto)).json();
     assert.equal(linuxRuns.appearance, appearance);
     for (const scale of ["1", "2"]) assert.equal(linuxRuns.scales[scale].matched, 96);
+    const contrastStudy = page.locator(`#button-contrast .capture-${appearance}`);
+    const contrastClip = contrastStudy.locator("video");
+    assert(await contrastClip.isVisible());
+    assert.deepEqual(await contrastClip.evaluate(async v => {
+      const image = new Image();
+      image.src = v.poster;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight, v.controls, v.autoplay, v.paused];
+    }), [744, 484, true, false, true]);
+    assert((await page.request.head(await contrastClip.locator("source").evaluate(n => n.src))).ok());
+    const [normalRun, reversedRun, frameAPI] = await contrastStudy.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    for (const url of [normalRun, reversedRun]) {
+      const study = (await (await page.request.get(url)).json())[appearance];
+      const { astronaut, camera } = study.photos;
+      assert.deepEqual(study.schedule_order, url === normalRun ? ["default", "layer"] : ["layer", "default"]);
+      assert.equal(astronaut.outside.length, 0);
+      assert(camera.outside.includes("face"));
+      for (const photo of [astronaut, camera]) {
+        assert(photo.identical_schedule_steps >= photo.matched);
+        assert.deepEqual(photo.errors.gpui, photo.errors.layer);
+      }
+      if (url === normalRun) {
+        const text = await contrastStudy.innerText();
+        assert(text.includes(astronaut.errors.gpui.ink.toFixed(2)) && text.includes(camera.errors.gpui.face.toFixed(2)));
+      }
+    }
+    assert((await (await page.request.get(frameAPI)).text()).includes("pub fn request_glass_frame"));
     const buttons = page.locator(`#button-focus .capture-${appearance}`);
     const [focusReport, focusHandler, focusReplay] = await buttons.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const { on, off } = (await (await page.request.get(focusReport)).json())[appearance];
@@ -532,7 +559,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();

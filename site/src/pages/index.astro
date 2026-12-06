@@ -145,6 +145,11 @@ import buttonValidationLight from "../../../evidence/interaction/button/scroll/v
 import buttonValidationDark from "../../../evidence/interaction/button/scroll/validation/dark.mp4?url";
 import buttonValidationPosterLight from "../../../evidence/interaction/button/scroll/validation/light.png?url";
 import buttonValidationPosterDark from "../../../evidence/interaction/button/scroll/validation/dark.png?url";
+import buttonContrast from "../../../evidence/interaction/button/scroll/contrast/results.json";
+import buttonContrastLight from "../../../evidence/interaction/button/scroll/contrast/light.mp4?url";
+import buttonContrastDark from "../../../evidence/interaction/button/scroll/contrast/dark.mp4?url";
+import buttonContrastPosterLight from "../../../evidence/interaction/button/scroll/contrast/light.png?url";
+import buttonContrastPosterDark from "../../../evidence/interaction/button/scroll/contrast/dark.png?url";
 import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
 import traversal from "../../../evidence/interaction/button/traversal/results.json";
 import traversalLight from "../../../evidence/interaction/button/traversal/light.png?url";
@@ -362,9 +367,26 @@ const references = [
               aria-label={`SwiftUI and GPUI in ${label} at half speed. A dark edge in the astronaut photograph moves under the disabled Soundings label, then returns.`}>
               <source src={light ? buttonValidationLight : buttonValidationDark} type="video/mp4" />
             </video>
-            <figcaption>We kept this photo out of calibration. In {label}, the GPUI glass looks {light ? "darker" : "lighter"} than SwiftUI. Mean label color error reached {errors.gpui.ink.toFixed(2)} out of 255, above our target of {limits.ink}. {light && "The glass behind the label also missed its target. "}
+            <figcaption>We kept this photo out of the first calibration. In {label}, the GPUI glass looks {light ? "darker" : "lighter"} than SwiftUI. Mean label color error reached {errors.gpui.ink.toFixed(2)} out of 255, above our target of {limits.ink}. {light && "The glass behind the label also missed its target. "}
               After each scroll request, the view took a median {timing("gpui")} ms to start updating in GPUI and {timing("swiftui")} ms in SwiftUI.
               <span class="study-links"><a href="/source/button-validation.txt">See the timing</a><a href="/source/button-validation-repeat.txt">Check the repeat</a><a href={`/source/button-validation-${appearance}.txt`}>Compare Linux desktops</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-contrast" class="air-contents measurement-study">
+        <summary>What happens when dark and light meet? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { astronaut, camera } = buttonContrast[appearance].photos;
+          const { previous, gpui } = astronaut.errors;
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="metadata" width="744" height="484" poster={light ? buttonContrastPosterLight : buttonContrastPosterDark}
+              aria-label={`In ${label}, the astronaut and camera photos scroll under SwiftUI, the previous GPUI button and the updated button. The recording plays at half speed.`}>
+              <source src={light ? buttonContrastLight : buttonContrastDark} type="video/mp4" />
+            </video>
+            <figcaption>Watch the dark edge cross the letters. After tuning on Astronaut, mean label error against SwiftUI in {label} fell from {previous.ink.toFixed(2)} to {gpui.ink.toFixed(2)} out of 255. On Camera, a new photo, the glass interior still missed its target of {camera.limits.face} with an error of {camera.errors.gpui.face.toFixed(2)}.
+              <span class="study-links"><a href="/source/button-contrast.txt">Compare both photos</a><a href="/source/button-contrast-repeat.txt">Check the repeat</a><a href="/source/glass-frame.rs.txt">Read the redraw API</a></span>
             </figcaption>
           </figure>;
         })}
