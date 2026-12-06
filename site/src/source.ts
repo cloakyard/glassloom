@@ -1,4 +1,6 @@
 export const sources = [
+  { path: "evidence/macos/clear-rim/results.json", file: "clear-rim", label: "Clear reflection before and after calibration" },
+  { path: "patches/gpui-0.2.2-glass-clear-rim.patch", file: "clear-rim.patch", label: "Metal Clear reflection" },
   { path: "evidence/windows/offscreen/light/results.txt", file: "windows-light", label: "Offscreen Windows shader in light appearance" },
   { path: "evidence/windows/offscreen/dark/results.txt", file: "windows-dark", label: "Offscreen Windows shader in dark appearance" },
   { path: "ports/windows/renderer/glass.hlsl", file: "glass.hlsl", label: "Windows glass shader" },

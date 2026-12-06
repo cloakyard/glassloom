@@ -6,6 +6,8 @@ import PreferenceStudy from "../../components/PreferenceStudy.astro";
 import SliderTracking from "../../components/SliderTracking.astro";
 import SliderTravel from "../../components/SliderTravel.astro";
 import RecoveryStudy from "../../components/RecoveryStudy.astro";
+import ClearRim from "../../components/ClearRim.astro";
+import clearScores from "../../../../evidence/macos/clear-rim/results.json";
 import WindowsShader from "../../components/WindowsShader.astro";
 import BackdropRegions from "../../components/BackdropRegions.astro";
 import BufferingStudy from "../../components/BufferingStudy.astro";
@@ -227,6 +229,7 @@ const measurements = [{
         <div class="air-contents">
           <nav aria-label="Test groups">
             <a href="#material-baseline">Materials</a>
+            <a href="#clear-rim">Clear edges</a>
             <a href="#system-tint">System tint</a>
             <a href="#window-focus">Window states</a>
             <a href="#glass-button">Buttons</a>
@@ -261,12 +264,13 @@ const measurements = [{
             <caption>Active window · Light appearance · Apple M2 Max</caption>
             <thead><tr><th scope="col">Material</th><th scope="col">Measurement</th><th scope="col">Error</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Clear</th><td>Mean interior RGB</td><td>5.18 / 255</td></tr>
+              <tr><th scope="row">Clear</th><td>Mean interior RGB</td><td>{clearScores.light.chart.after.interior.toFixed(2)} / 255</td></tr>
               <tr><th scope="row">Regular</th><td>Mean interior RGB</td><td>6.10 / 255</td></tr>
               <tr><th scope="row">Clear</th><td>Median line position</td><td>0.51 pt</td></tr>
             </tbody>
           </table>
         </section>
+        <ClearRim />
         <PreferenceStudy />
         {measurements.map(({id, title, description, scores, captures}) => <section id={id} tabindex="-1" class="measurement-study">
           <h2>{title}</h2>

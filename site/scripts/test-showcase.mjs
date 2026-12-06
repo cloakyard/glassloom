@@ -457,6 +457,25 @@ async function checkCaptures(page) {
     assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
     assert(touch[mode]["switch-off"].released.center_pt < 0);
   }
+  const clearRim = page.locator("#clear-rim");
+  const clearResults = await (await page.request.get(new URL("/source/clear-rim.txt", origin).href)).json();
+  for (const mode of ["dark", "light"]) {
+    await page.locator(`input[name=appearance][value=${mode}]`).check();
+    for (const scene of ["shifted", "2b8a85", "steps"]) {
+      await clearRim.locator(`input[value="${scene}"]`).check();
+      const row = clearRim.locator("[data-rim-scene]:visible");
+      assert.equal(await row.getAttribute("data-rim-scene"), scene);
+      assert.equal(await row.locator("img").count(), 3);
+      const score = clearResults[mode][scene];
+      assert(score.held_out);
+      assert((await row.innerText()).includes(score.after.rim.toFixed(2)));
+      for (const whole of [true, false]) {
+        await clearRim.locator('[name="rim-whole"]').setChecked(whole);
+        const cropped = await row.locator("img").first().evaluate(img => img.clientWidth > img.parentElement.clientWidth);
+        assert.equal(cropped, !whole);
+      }
+    }
+  }
   const windows = page.locator("#windows-shader");
   for (const mode of ["dark", "light"]) {
     await page.locator(`input[name=appearance][value=${mode}]`).check();

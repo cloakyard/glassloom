@@ -90,6 +90,19 @@ The Linux renderer now [limits each backdrop copy](research.md#linux-backdrop-co
 
 To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
 
+## Check Clear reflections
+
+The [Clear rim comparison](research.md#clear-rim-calibration) covers the ordinary active surface below Regular strength. Existing apps get the new response after preparing and rebuilding their checkout. Standalone installations can install a fresh copy into a new directory and update their Cargo path. The appearance scale and control APIs are unchanged.
+
+On a Mac with standard contrast and transparency, capture the eight backdrops and the strength sweep in both appearances. Keep the probe in front throughout. The second command checks the saved comparison without opening any windows.
+
+```sh
+GPUI_GLASS_RIM_STUDY=1 ./scripts/compare-native --contrast standard
+python3 scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
+```
+
+To compare two renderer revisions, run the first command on each with the same probe fixtures. Supply their two output directories to `python3 scripts/verify-clear-rim.py target/rim-study --record BEFORE AFTER`. The grader checks focus, backdrops and the Regular-to-Frosted controls before comparing the images.
+
 ## Try Windows D3D11
 
 Use the checkout for the experimental Windows renderer. The standalone installer supports macOS and Linux. Windows keeps the opaque fill unless you enable the `windows-glass` feature. The [shader comparison](research.md#windows-d3d11) ran offscreen on a Mac. The Windows compiler, WARP software device and GPU still need native runs.

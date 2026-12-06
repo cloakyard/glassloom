@@ -21,23 +21,46 @@ The [Rust scene](../src/main.rs) lays out a 248 × 76 pt capsule. At its paint p
 
 The [SwiftUI reference](../reference/SwiftUIGlass.swift) hosts a real SwiftUI text view with the system glass modifier. The [AppKit reference](../reference/appkit.m) uses an `NSGlassEffectView` with a label in its `contentView`. Both occupy the same window coordinates and see the same GPUI layers. Keeping the window key during capture matters for the system appearance. The stored images include the title bar so that state can be checked.
 
-On December 5, 2026, the probe captured 18 window images on an Apple M2 Max (38 GPU cores), macOS 27.2.1 build 26B131, Xcode 27.2 and Rust 1.100.1. The window was key at 2× scale in Aqua appearance, with increased contrast and reduced transparency off. The tonal steps fixture places dark, neutral, light and colored bands under the same geometry. [Capture conditions](../evidence/macos/conditions.json)
+On December 6, 2026, the probe captured 59 frames in each appearance on an Apple M2 Max (38 GPU cores), macOS 27.2.1 build 26B131, Xcode 27.2 and Rust 1.100.1. The table uses the key window at 2× in Aqua, with increased contrast and reduced transparency off. The tonal steps fixture places dark, neutral, light and colored bands under the same geometry. [Capture conditions](../evidence/macos/conditions.json)
 
 | Comparison with native SwiftUI | Original chart | Shifted chart | Tonal steps |
 | --- | ---: | ---: | ---: |
-| Clear material, mean RGB error out of 255 | 5.18 | 5.51 | 4.65 |
-| Regular material, mean RGB error out of 255 | 6.10 | 5.97 | 4.09 |
-| Clear glass, median line-position error | 0.51 pt | 0.97 pt | — |
-| Clear glass, outer 2 pt rim RGB error | 22.44 | 22.17 | 31.10 |
+| Clear material, mean RGB error out of 255 | 5.00 | 5.30 | 1.05 |
+| Regular material, mean RGB error out of 255 | 6.10 | 5.98 | 4.09 |
+| Clear glass, median line-position error | 0.51 pt | 0.96 pt | — |
+| Clear glass, outer 2 pt rim RGB error | 16.37 | 15.44 | 7.99 |
 | Regular glass, outer 2 pt rim RGB error | 17.61 | 18.45 | 16.85 |
 
-RGB error is the mean absolute difference across the three captured 8-bit channels. The material sample excludes the foreground label and outer 2 pt rim. The geometry measure compares the orange line's horizontal center on 22 rows, 2–12 pt inside the top and bottom edges. It measures a single feature in a single shape. Native regular glass retains a sharp refracted contribution over a wide frosted contribution. Blurring the whole capsule originally produced a 39.3/255 interior error on the original chart. The two-layer treatment brings that to 6.1. The largest residual is the thin highlight, particularly over tonal steps. Dark appearance, animated interaction, morphing and group optics remain open.
+RGB error is the mean absolute difference across the three captured 8-bit channels. The material sample excludes the foreground label and outer 2 pt rim. The geometry measure compares the orange line's horizontal center on 22 rows, 2–12 pt inside the top and bottom edges. It measures a single feature in a single shape. Native regular glass retains a sharp refracted contribution over a wide frosted contribution. Blurring the whole capsule originally produced a 39.3/255 interior error on the original chart. The two-layer treatment brings that to 6.1. The largest remaining error in this comparison is the Regular rim on the shifted chart.
 
-With equal frost and tint, enabling refraction changed 54.9% of the sampled rim pixels by more than eight channel levels and 0.00% of exterior pixels at that threshold. Shifting the scene changed 73.8% of the sampled glass interior. The static foreground label retained 96.7% of its sampled dark pixels within eight levels. [Image checks](../scripts/verify.py)
+With equal frost and tint, enabling refraction changed 55.2% of the sampled rim pixels by more than eight channel levels and 0.00% of exterior pixels at that threshold. Shifting the scene changed 73.8% of the sampled glass interior. The static foreground label retained 96.7% of its sampled dark pixels within eight levels. [Image checks](../scripts/verify.py)
 
-Across three runs per mode, with 20 warm-up buffers discarded and 120 samples per run, the median of the run medians was **0.556 ms bare and 0.661 ms with one clear capsule**. Glass run p95 values ranged from 0.900 to 1.035 ms. The content area was 700 × 364 pt at 2×.
+Across three runs per mode, with 20 warm-up buffers discarded and 120 samples per run, the median of the run medians was **0.641 ms bare and 0.762 ms with one clear capsule**. Glass run p95 values ranged from 0.893 to 1.129 ms. The content area was 700 × 364 pt at 2×.
 
 The GPU benchmark alternates the two chart positions on consecutive refreshes. It measures the complete GPUI Metal command buffer with GPU start and end timestamps. It excludes CPU layout, input latency, presentation and Apple's compositor work. The baseline includes the patched renderer's readable drawable setting. The full-drawable copy per element makes multi-control scaling an open question. [Recorded timings](../evidence/macos/gpu-timings.txt)
+
+### Clear rim calibration
+
+Over dark gray (`#303030`), GPUI used to clip both rows at the top center of the capsule to white. SwiftUI’s red channel measured 208 and 152 there. The revised shader measures 202 and 153. It adjusts neutral colors, draws a narrow reflection that preserves the underlying hue, then softens the halo and moves the highlight inward around the shoulders. Refraction geometry stays the same.
+
+We tuned the response on the original chart, a grayscale ramp and three gray plates. We reserved the shifted chart, teal and tonal steps for validation. The table reports mean absolute RGB error out of 255 over the outer two points. The two appearances agree to the precision shown.
+
+| Backdrop | Previous GPUI | Current GPUI |
+| --- | ---: | ---: |
+| Shifted chart, held out | 22.17 | 15.44 |
+| Teal, held out | 17.61 | 6.56 |
+| Tonal steps, held out | 31.10 | 7.99 |
+| Original chart | 22.44 | 16.37 |
+| Grayscale ramp | 21.80 | 4.99 |
+| Dark gray | 50.11 | 7.89 |
+| Mid gray | 8.41 | 4.75 |
+| Light gray | 6.77 | 1.30 |
+
+Each revision ran through 59 frames in Aqua and 59 in Dark Aqua. The native references differed by at most two levels per channel between runs. The rim and interior improved on all eight backgrounds in both appearances. All 30 GPUI control crops spanning Regular through Frosted stayed pixel-identical. The tables elsewhere on this page use fresh native references for those materials.
+
+The adjustment applies to active standard-contrast surfaces and fades out at Regular. Buttons, groups, minifying controls and inactive windows keep their separate treatments. The replay covers still capsules. The Windows shader ran offscreen on the Mac. A live Direct3D comparison and moving backdrops remain open.
+
+To repeat the experiment, follow the [two-revision capture instructions](integration.md#check-clear-reflections). To regrade the [paired crops](../evidence/macos/clear-rim) offline, run `python3 scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded`. [Results](../evidence/macos/clear-rim/results.json) · [Metal change](../patches/gpui-0.2.2-glass-clear-rim.patch) · [Grader](../scripts/verify-clear-rim.py)
 
 ### Repeat the comparison
 
@@ -94,14 +117,14 @@ All 5,760 updates reached presentation. There were no idle submissions in the fi
 
 macOS 27 offers a system-wide clear-to-tinted slider. The public `Glass` interface in the Xcode 27.2 SwiftUI SDK exposes Clear, Regular, Identity, tint and interaction. For a reproducible third landmark, the native reference places a capsule filled with SwiftUI `.thickMaterial` at 70% opacity over Regular glass and behind the text. We call that composition **Frosted**. The app scale maps Clear to 0%, Regular to 50% and Frosted to 100%. Intermediate positions describe the Rust renderer. The [system tint study](#system-tint-and-reduce-transparency) measures a separate curve for Regular glass in each appearance. [Apple’s design overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI reference implementation](../reference/SwiftUIGlass.swift)
 
-A second native run captured 42 window states under matching key-window Aqua conditions. The app drove its focused slider through all 21 five-percentage-point stops. The original chart supplied the Frosted fit. The tonal steps remained held out. The filter sample spacing grows from 0.45 pt in active Clear to 8 pt in Regular and 30 pt in Frosted. The sharp detail contribution, broad filtered layer, tint and rim interpolate around the measured anchors. The stationary foreground remains a separate GPUI element.
+The current Aqua run included the original strength sweep among its 59 captures. The app drove its focused slider through all 21 five-percentage-point stops. The original chart supplied the Frosted fit. The tonal steps remained held out. The filter sample spacing grows from 0.45 pt in active Clear to 8 pt in Regular and 30 pt in Frosted. The sharp detail contribution, broad filtered layer, tint and rim interpolate around the measured anchors. The stationary foreground remains a separate GPUI element.
 
 | Direct GPUI Metal vs native SwiftUI composition | Interior MAE / 255 | Outer 2 pt rim MAE / 255 |
 | --- | ---: | ---: |
-| Frosted, chart | 3.09 | 11.17 |
-| Frosted, tonal steps | 2.47 | 11.30 |
+| Frosted, chart | 3.61 | 11.26 |
+| Frosted, tonal steps | 3.75 | 11.25 |
 
-Across adjacent 5% positions the material changed by 2.76–8.37/255. The exterior and foreground checks passed at every stop. A lossless WebP atlas stores the original material crop from each GPUI capture for the showcase and portable verifier. To regenerate it, run `python3 scripts/pack_strength.py CAPTURE_DIR DESTINATION` after the native suite. [Strength captures and conditions](../evidence/macos/strength) · [Capture packer](../scripts/pack_strength.py)
+Across adjacent 5% positions the material changed by 2.77–8.52/255. The exterior and foreground checks passed at every stop. A lossless WebP atlas stores the original material crop from each GPUI capture for the showcase and portable verifier. To regenerate it, run `python3 scripts/pack_strength.py CAPTURE_DIR DESTINATION` after the native suite. [Strength captures and conditions](../evidence/macos/strength) · [Capture packer](../scripts/pack_strength.py)
 
 ## System tint and Reduce Transparency
 
@@ -148,7 +171,7 @@ The probe uses a published release so its small patch can be reproduced. The arc
 
 [Current Metal renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_apple/src/metal_renderer.rs) · [Native view composition](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/window/native_view.rs) · [D3D11 renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/src/directx_renderer.rs) · [Windows shader targets](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/build.rs) · [wgpu renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_wgpu/src/wgpu_renderer.rs) · [Wayland blur negotiation](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_linux/src/linux/wayland/window.rs)
 
-The portable WGSL material ran offscreen through wgpu on the M2 Max Metal adapter. The test uploads each bare chart and a four-level downsample chain, then compares both material styles against the existing GPUI and native SwiftUI captures. The material MAE against GPUI Metal ranged from 0.05 to 2.52 out of 255 across all six cases. The median clear-glass line difference was 0.00 pt at both chart positions. The original chart measured 5.11/255 against SwiftUI clear and 6.07/255 against SwiftUI regular. These are recorded pixels on the Mac. Linux window integration requires a separate test. [WGSL source](../shaders/glass.wgsl) · [Offscreen test](../scripts/check_wgsl.py) · [Adapter results](../evidence/macos/wgsl-results.txt)
+The portable WGSL material ran offscreen through wgpu on the M2 Max Metal adapter. The test uploads each bare chart and a four-level downsample chain, then compares both material styles against the existing GPUI and native SwiftUI captures. The material MAE against GPUI Metal ranged from 0.14 to 2.52 out of 255 across all six cases. The median clear-glass line difference was 0.00 pt at both chart positions. The original chart measured 4.92/255 against SwiftUI clear and 6.07/255 against SwiftUI regular. These are recorded pixels on the Mac. Linux window integration requires a separate test. [WGSL source](../shaders/glass.wgsl) · [Offscreen test](../scripts/check_wgsl.py) · [Adapter results](../evidence/macos/wgsl-results.txt)
 
 Run `python3 scripts/check_wgsl.py` with `wgpu==0.33.0`, NumPy and Pillow. Naga CLI 25.0.0 also validated the shader and emitted SPIR-V and shader-model-5 HLSL source. That HLSL target is newer than Zed's Windows target. The Windows pass adapts those bindings to the older compiler. Hardware results remain open on both desktop ports.
 
@@ -168,13 +191,13 @@ The GNU Windows target passed Cargo checks for the library, public API fixture, 
 
 For the optical comparison, glslang 16.7.0 compiled the HLSL stages to SPIR-V. WebGPU ran them on Apple M2 Max Metal. Both appearances passed 12 ordered frames at 1× and 1.5×, with worst mean errors of 0.03 and 0.06 out of 255 against the offscreen reference. HLSL and WGSL reported the same scores at the printed precision. A second HLSL run reproduced the exported crops byte for byte.
 
-The table compares 2× tonal steps with SwiftUI. Each entry is the mean absolute RGB channel difference out of 255. The interior excludes the foreground label and the outer two points. Frosted uses the thick-material composition over Regular. The largest discrepancy remains the Clear outline.
+The table compares 2× tonal steps with SwiftUI. Each entry is the mean absolute RGB channel difference out of 255. The interior excludes the foreground label and the outer two points. Frosted uses the thick-material composition over Regular. Regular now has the largest rim error on these steps.
 
 | Treatment | Light interior | Light rim | Dark interior | Dark rim |
 | --- | ---: | ---: | ---: | ---: |
-| Clear | 4.62 | 31.04 | 4.62 | 31.04 |
+| Clear | 0.93 | 8.00 | 0.93 | 8.00 |
 | Regular | 4.07 | 16.56 | 3.80 | 13.65 |
-| Frosted | 2.52 | 11.25 | 3.44 | 8.41 |
+| Frosted | 3.86 | 11.23 | 3.25 | 8.33 |
 
 [Light results](../evidence/windows/offscreen/light/results.txt) · [Dark results](../evidence/windows/offscreen/dark/results.txt) · [Crops and scores](../evidence/windows/offscreen)
 
@@ -222,11 +245,11 @@ On the labeled tonal steps at matched 2× scale, the live Linux windows scored a
 
 | Appearance | Material | Outer 2 pt rim |
 | --- | ---: | ---: |
-| Clear | 5.63 | 31.16 |
+| Clear | 2.09 | 8.55 |
 | Regular | 4.44 | 16.86 |
-| Frosted composition | 3.00 | 11.42 |
+| Frosted composition | 4.21 | 11.43 |
 
-The Clear rim is the largest optical discrepancy on this fixture. On the two contour chart positions, Regular's material error rises to 10.46 and 9.58. The native control uses platform typography. Additional controls need independent comparisons.
+Regular now has the highest rim error on this fixture. On the two contour chart positions, Regular's material error rises to 10.46 and 9.58. The native control uses platform typography. Additional controls need independent comparisons.
 
 ### Linux backdrop copies
 
@@ -283,11 +306,11 @@ The ramp showed a curved brightness response. At one sample row, native Regular 
 
 | Dark 2× tonal steps, MAE / 255 | Metal material before | Metal material now | Metal outer rim now | Linux material now | Linux outer rim now |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Clear | 4.65 | 4.65 | 31.10 | 5.63 | 31.16 |
+| Clear | 4.65 | 1.05 | 7.99 | 2.09 | 8.55 |
 | Regular | 66.99 | 3.59 | 13.89 | 4.26 | 14.19 |
-| Frosted composition | 133.03 | 3.26 | 8.49 | 3.72 | 8.75 |
+| Frosted composition | 133.03 | 3.08 | 8.42 | 3.54 | 8.68 |
 
-Regular's material error on the shifted chart was 5.81 on Metal and 11.22 on software Vulkan at 2×. Clear's outer rim remains the largest error on the tonal steps. The macOS sweep exercised all 21 recorded strengths in both appearances. GPUI owns the glass background. The host control chooses the foreground color, as shown by the white specimen label in Dark Aqua. [Native verification](../evidence/macos/dark/native-results.txt) · [Linux comparison](../evidence/linux/windows/dark/native-comparison.png)
+Regular's material error on the shifted chart was 5.81 on Metal and 11.22 on software Vulkan at 2×. Regular's rim has the largest remaining error on the tonal steps. The macOS sweep exercised all 21 recorded strengths in both appearances. GPUI owns the glass background. The host control chooses the foreground color, as shown by the white specimen label in Dark Aqua. [Native verification](../evidence/macos/dark/native-results.txt) · [Linux comparison](../evidence/linux/windows/dark/native-comparison.png)
 
 Each Linux dark run starts with a light window, switches the real settings portal to dark, renders all 18 cases and restores light. The suite compares the round-trip pixels and requires identical Wayland and X11 frames at each scale. The 80 dark-suite captures include those transition frames. All 72 light-suite captures reproduced their previous client-area hashes on the measured Mesa software Vulkan adapter. Physical GPU timing and increased contrast remain separate gates. [Linux dark measurements](../evidence/linux/windows/dark/results.json)
 

@@ -1,0 +1,66 @@
+---
+import scores from "../../../evidence/macos/clear-rim/results.json";
+const captures = import.meta.glob("../../../evidence/macos/clear-rim/*/*.png", {
+  query: "?url", import: "default", eager: true,
+}) as Record<string, string>;
+const themes = ["light", "dark"] as const;
+const scenes = [
+  ["steps", "Tonal steps"],
+  ["shifted", "Shifted chart"],
+  ["2b8a85", "Teal"],
+] as const;
+const draws = [["before", "Previous GPUI"], ["swiftui", "SwiftUI"], ["after", "Current GPUI"]] as const;
+---
+
+<section id="clear-rim" class="measurement-study" tabindex="-1">
+  <h2>How bright should the edge be?</h2>
+  <p>Clear used to draw a white line across the top of the glass. Now the reflection follows the color beneath it and narrows as the edge curves. Compare the same strip of each capture.</p>
+  <fieldset class="picker">
+    <legend>Backdrop</legend>
+    <div class="air-segments">
+      {scenes.map(([id, label]) => <label class="air-segment">
+        <input type="radio" name="rim-scene" value={id} checked={id === "steps"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <label class="whole"><input type="checkbox" name="rim-whole" /> Show the full capsule</label>
+  {themes.map(theme => <figure class={`capture-${theme}`}>
+    {scenes.map(([scene, label]) => {
+      const row = scores[theme][scene];
+      return <div data-rim-scene={scene}>
+        {draws.map(([source, name]) => <div class="rim-row">
+          <span>{name}</span>
+          <div class="crop">
+            <img src={captures[`../../../evidence/macos/clear-rim/${theme}/${scene}-${source}.png`]}
+                 loading="lazy" width="544" height="192" alt={`${name} Clear glass over ${label.toLowerCase()} in ${theme} appearance`} />
+          </div>
+        </div>)}
+        <p class="result">Rim error fell from <strong>{row.before.rim.toFixed(2)}</strong> to <strong>{row.after.rim.toFixed(2)}</strong> out of 255. Interior error fell from {row.before.interior.toFixed(2)} to {row.after.interior.toFixed(2)}.</p>
+      </div>;
+    })}
+    <figcaption>These three backdrops were kept out of the fit. Each score averages the absolute difference from SwiftUI across the RGB channels. The rim covers the outer 2 pt of the whole capsule. The interior excludes the label.
+      <span class="study-links"><a href="/source/clear-rim.txt">All eight backdrops</a><a href="/source/clear-rim.patch.txt">Metal changes</a></span>
+    </figcaption>
+  </figure>)}
+</section>
+
+<style>
+  .air-segments { flex-wrap: wrap; }
+  .whole { display: inline-flex; align-items: center; gap: var(--air-space-8); margin-block-start: var(--air-space-12); cursor: pointer; font-size: .9rem; }
+  .whole input { accent-color: var(--air-accent); margin: 0; }
+  .rim-row { display: grid; align-items: center; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--air-space-12); margin-block-start: var(--air-space-12); }
+  .rim-row span { font-size: .9rem; font-weight: 500; }
+  .crop { overflow: hidden; aspect-ratio: 6 / 1; }
+  .crop img { inline-size: 180%; max-inline-size: none; transform: translate(-4%, -4%); }
+  #clear-rim:has([name="rim-whole"]:checked) .crop { aspect-ratio: 544 / 192; }
+  #clear-rim:has([name="rim-whole"]:checked) img { inline-size: 100%; transform: none; }
+  .result { font-variant-numeric: tabular-nums; }
+  #clear-rim:has([value="steps"]:checked) [data-rim-scene]:not([data-rim-scene="steps"]),
+  #clear-rim:has([value="shifted"]:checked) [data-rim-scene]:not([data-rim-scene="shifted"]),
+  #clear-rim:has([value="2b8a85"]:checked) [data-rim-scene]:not([data-rim-scene="2b8a85"]) { display: none; }
+  @media (max-width: 32rem) {
+    .rim-row { grid-template-columns: minmax(0, 1fr); gap: var(--air-space-4); }
+    .crop { aspect-ratio: 5 / 1; }
+  }
+</style>
