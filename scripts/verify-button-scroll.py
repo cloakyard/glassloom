@@ -183,8 +183,8 @@ def compare(runs, masks_by_app, validation=False, stripes=False):
         strokes[app] = frames[app][:, ink].mean(1)
         run.stats.update(stroke_offset=offset,
                          stream_vs_still=mae((run.final-run.images[-1])[face]))
-        assert run.stats["stream_vs_still"] < 3, (app, run.stats)
         if not stripes:
+            assert run.stats["stream_vs_still"] < 3, (app, run.stats)
             run.stats["return_face"] = mae((run.images[-1].astype(int)-run.images[0])[face])
             assert run.stats["return_face"] < 1, (app, run.stats)
     if "layer" in frames:
@@ -315,6 +315,12 @@ def verify(root, theme, video, validation=False, contrast=False, input_mode=Fals
         current = errors["gpui"]
         limits = dict(ink=4 if theme == "light" else 3, face=7, side=8, face_change=2.7, side_change=1.5)
         outside = [key for key, limit in limits.items() if current[key] >= limit]
+        if stripes:
+            # The SwiftUI light face can differ from its independent still.
+            # Preserve the same limit and fail after writing the full report.
+            results[photo]["capture_limit"] = 3
+            results[photo]["capture_outside"] = [
+                app for app, run in runs.items() if run.stats["stream_vs_still"] >= 3]
         if input_mode:
             # A step missing from the optional schedule can hide a difficult
             # transition in the three-way intersection. Grade the default too.
@@ -378,6 +384,9 @@ if __name__ == "__main__":
         failed = {f"{t}/{name}": data["outside"] for t, r in result.items() for name, data in r["photos"].items()}
         if input_mode:
             failed.update({f"{t}/{name}/default": data["default_vs_swiftui"]["outside"]
+                           for t, r in result.items() for name, data in r["photos"].items()})
+        if args.stripes:
+            failed.update({f"{t}/{name}/stream_vs_still": data["capture_outside"]
                            for t, r in result.items() for name, data in r["photos"].items()})
         if any(failed.values()):
             if args.check_recorded:
