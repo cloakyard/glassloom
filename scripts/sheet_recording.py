@@ -37,7 +37,7 @@ def frames(path, info, pack):
     return np.array(ids), rgb
 
 
-def video(path, pairs, scenes, poster):
+def video(path, pairs, scenes, poster, frame_count=42):
     """Show the original captures at half speed, aligned to each keyboard event."""
     command = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                "-s", "664x720", "-r", "30", "-i", "-", "-an", "-c:v", "libx264", "-crf", "15",
@@ -46,7 +46,7 @@ def video(path, pairs, scenes, poster):
     caption = ImageFont.load_default(size=20)
     with subprocess.Popen(command, stdin=subprocess.PIPE) as writer:
         for name, label in scenes:
-            for i in range(42):
+            for i in range(frame_count):
                 board = Image.new("RGB", (664, 720), "#faf9f6")
                 pen = ImageDraw.Draw(board)
                 pen.text((332, 20), label, anchor="mm", font=title, fill="#202321")

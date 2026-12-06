@@ -14,16 +14,26 @@ EXPECTED = dict(parent=(2, 0, 0, 0, 0), review=(3, 0, 0, 0, 0), child=(2, 1, 0, 
                 close=(1, 2, 1, 1, 1))
 MOVES = ("child", "back", "reopen", "apply")
 ENTER = ("child", "reopen")
-MS = np.arange(0, 401, 10)
+INTERRUPTED = {
+    "parent": EXPECTED["parent"], "review": EXPECTED["review"],
+    "early": (3, 1, 1, 0, 0), "child": (2, 2, 1, 0, 0), "rapid": (2, 3, 2, 0, 0),
+    "back": (3, 3, 3, 0, 0), "early-late": (3, 4, 4, 0, 0),
+    "reopen": (2, 5, 4, 0, 0), "rapid-late": (2, 6, 5, 0, 0),
+    "apply": (3, 6, 5, 1, 0), "close": (1, 6, 5, 1, 1),
+}
+TURNS = ("early", "rapid", "early-late", "rapid-late")
 
 
 class Run:
-    def __init__(self, path, theme, reduced, pack=None, baseline=False):
+    def __init__(self, path, theme, reduced, pack=None, baseline=False, interrupts=False):
+        expected = INTERRUPTED if interrupts else EXPECTED
+        self.moves = TURNS if interrupts else MOVES
+        self.ms = np.arange(0, 801 if interrupts else 401, 10)
         data = json.loads((path/"timeline.json").read_text())
         self.os = data["os"]
         assert data["scale"] == 2 and data["dark"] == (theme == "dark") and data["key"]
         assert data["reduceMotion"] == reduced and not (data["increaseContrast"] or data["reduceTransparency"])
-        assert [e["name"] for e in data["events"]] == list(EXPECTED)
+        assert [e["name"] for e in data["events"]] == list(expected)
         self.events = {e["name"]: e for e in data["events"]}
         self.times = np.array(data["frames_ms"])
         assert np.all(np.diff(self.times) > 0)
@@ -32,22 +42,29 @@ class Run:
         self.focus = {}
         for name, e in self.events.items():
             receipt = tuple(e[k] for k in ("focus", "reviews", "declined", "applied", "cancelled"))
-            assert receipt == EXPECTED[name] and e["opens"] == 1 and e["key"], (path, e)
-            assert e["open"] == (name != "close") and e["reviewing"] == (name in ENTER)
+            assert receipt == expected[name] and e["opens"] == 1 and e["key"], (path, e)
+            assert e["open"] == (name != "close") and e["reviewing"] == (name in ENTER or name.startswith("rapid"))
             last = e["changes"][-1]
             assert last["focus"] == e["focus"]
             if path.name == "swiftui":
                 assert last["depth"] == int(e["open"]) + int(e["reviewing"]), e
-            if name not in MOVES:
+            if interrupts:
+                assert e["layers"] == e["places"] == 0, (path, e)
+                assert last["reviewing"] == e["reviewing"]
+            if name not in self.moves:
                 continue
             times = self.times-e["ms"]
-            assert times[0] < -100 and times[-1] > 500
-            ids = self.index(name, MS)
+            end = 800 if interrupts else 500
+            assert times[0] < -100 and times[-1] > end
+            ids = self.index(name, self.ms)
             backdrop = self.pixels[ids, 20, 320].astype(int)
             assert np.ptp(backdrop, axis=0).max() <= 2, (path, name, "double dimming")
             ink = self.ink[ids]
-            hidden, shown = (ink[0], ink[-1]) if name in ENTER else (ink[-1], ink[0])
-            assert hidden < .1 and shown > .85, (path, name, hidden, shown)
+            if interrupts:
+                intermediate = self.check_turn(path, e, ids, reduced)
+            else:
+                hidden, shown = (ink[0], ink[-1]) if name in ENTER else (ink[-1], ink[0])
+                assert hidden < .1 and shown > .85, (path, name, hidden, shown)
             travel = self.rise[ids][ink > .3]
             if reduced or baseline:
                 assert np.abs(travel).max() <= 1, (path, name, travel)
@@ -55,8 +72,8 @@ class Run:
                 assert travel.max() > 20 and np.any((ink > .2) & (self.parent[ids] > .2)), (path, name)
             # Follow the top stroke of the destination ring. A moving blue
             # default action also crosses this line, but has a stronger blue.
-            indices = np.flatnonzero((times >= 0) & (times <= 500))
-            x = 354 if name in ENTER else 497
+            indices = np.flatnonzero((times >= 0) & (times <= end))
+            x = 354 if e["reviewing"] else 497
             colors = self.pixels[self.ids[indices], 341, x].astype(int)
             blue = colors[:, 2]-colors[:, 0]
             missing = np.flatnonzero((blue < 60) | (blue > 135))
@@ -64,6 +81,38 @@ class Run:
             assert first < len(indices), (path, name, "missing destination ring")
             self.focus[name] = dict(ring_ms=round(float(times[indices[first]]), 1),
                                     observed_ms=round(last["ms"], 1))
+
+            if interrupts:
+                assert missing.size and times[indices[first]] > e["followup_ms"], (path, name)
+                self.focus[name].update(posted_ms=round(e["followup_ms"], 1),
+                                        intermediate_ms=round(intermediate, 1))
+
+    def check_turn(self, path, e, ids, reduced):
+        name = e["name"]
+        delay = 210 if name.endswith("-late") else 90
+        assert delay-5 <= e["followup_ms"] < delay+40, (path, e)
+        # The same destination is visible at both ends. Require a full visit
+        # to the other sheet between them, in the pixels and in the focus log.
+        child = e["reviewing"]
+        start, middle = (2, 3) if child else (3, 2)
+        changes = e["changes"]
+        focused = [c for c in changes if c["focus"]]
+        assert [c["focus"] for c in focused] == [start, middle, start], (path, e)
+        assert [c["reviewing"] for c in focused] == [child, not child, child], (path, e)
+        assert (focused[1]["ms"] < e["followup_ms"]) == reduced, (path, e)
+        if path.name == "swiftui":
+            assert all(c["depth"] in (1, 2) and not c["hostKey"] for c in changes)
+        destination, other = (self.ink[ids], self.parent[ids]) if child else (self.parent[ids], self.ink[ids])
+        assert destination[0] > .85 and destination[-1] > .85
+        assert other[0] < .1 and other[-1] < .1
+        assert np.any((destination < .1) & (other > .85)), (path, name, "missing intermediate sheet")
+        if not reduced:
+            # Both legs must travel, even when Escape arrives early.
+            peak = np.argmax(other)
+            for leg in (ids[:peak], ids[peak:]):
+                assert np.any((self.ink[leg] > .25) & (self.rise[leg] > 15)), (path, name, "missing leg")
+
+        return focused[1]["ms"]
 
     def index(self, name, ms):
         return self.ids[np.searchsorted(self.times, self.events[name]["ms"]+ms, side="right")-1]
@@ -93,8 +142,8 @@ class Run:
 def compare(a, b, reduced, baseline=False):
     assert a.os == b.os
     stops = {}
-    for name in MOVES:
-        x, y = a.index(name, MS), b.index(name, MS)
+    for name in a.moves:
+        x, y = a.index(name, a.ms), b.index(name, b.ms)
         visible = (a.ink[x] > .3) & (b.ink[y] > .3)
         assert visible.any()
         def error(left, right):
@@ -113,12 +162,16 @@ def compare(a, b, reduced, baseline=False):
     return dict(**result, stops=stops)
 
 
-def verify(root, theme, reduced, pack):
-    a, b = [Run(root/theme/app, theme, reduced, pack/theme/app if pack else None)
+def verify(root, theme, reduced, pack, interrupts):
+    a, b = [Run(root/theme/app, theme, reduced, pack/theme/app if pack else None, interrupts=interrupts)
             for app in ("swiftui", "gpui")]
     result = dict(os=a.os, **compare(a, b, reduced))
     previous = root.parent/"baseline"/theme/"gpui"
-    if not reduced and (previous/"timeline.json").exists():
+    if interrupts:
+        result["checkpoints"] = len(a.events)
+        result["counts"] = {key: a.events["close"][key] for key in
+                            ("opens", "reviews", "declined", "applied", "cancelled", "places", "layers")}
+    elif not reduced and (previous/"timeline.json").exists():
         archive = pack.parent/"baseline"/theme/"gpui" if pack and root.name == "standard" else None
         old = Run(previous, theme, False, archive, baseline=True)
         result["previous"] = compare(a, old, False, True)
@@ -133,6 +186,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--system-reduced", action="store_true")
     mode.add_argument("--paired", action="store_true")
+    parser.add_argument("--interrupts", action="store_true", help="Check paired Escape and Space keys")
     parser.add_argument("--pack", type=Path, help="Save raw frames as lossless atlases")
     parser.add_argument("--video", action="store_true", help="Rebuild half-speed clips with --paired")
     args = parser.parse_args()
@@ -145,14 +199,19 @@ if __name__ == "__main__":
             pairs = []
             for name in ("standard", "reduced"):
                 output[theme][name], pair = verify(args.root/name, theme, name == "reduced",
-                                                  args.pack/name if args.pack else None)
+                                                  args.pack/name if args.pack else None, args.interrupts)
                 pairs.append(pair)
-            if args.video:
+            if args.video and args.interrupts:
+                video((args.pack or args.root)/theme, pairs, (
+                    ("early", "Escape during entry  /  90 ms"), ("rapid", "Space during exit  /  90 ms"),
+                    ("early-late", "Escape during entry  /  210 ms"), ("rapid-late", "Space during exit  /  210 ms")
+                ), ("early", 19), frame_count=54)
+            elif args.video:
                 video((args.pack or args.root)/theme, pairs, (
                     ("child", "Open the confirmation"), ("back", "Escape returns to Review"),
                     ("reopen", "Reopen the confirmation"), ("apply", "Return applies Reset")
                 ), ("child", 19))
         else:
-            output[theme], _ = verify(args.root, theme, args.system_reduced, args.pack)
+            output[theme], _ = verify(args.root, theme, args.system_reduced, args.pack, args.interrupts)
     ((args.pack or args.root)/"results.json").write_text(json.dumps(output, indent=2)+"\n")
     print("Nested motion checks passed", args.root)

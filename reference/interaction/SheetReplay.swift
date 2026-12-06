@@ -77,7 +77,10 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         try await Task.sleep(for: .milliseconds(450))
         guard command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
         let phases: [String]
-        if nested {
+        if nested && interruptions {
+            phases = ["parent", "review", "early", "child", "rapid", "back",
+                      "early-late", "reopen", "rapid-late", "apply", "close"]
+        } else if nested {
             phases = ["parent", "review", "child", "back", "reopen", "apply", "close"]
         } else if interruptions {
             phases = ["early", "open", "rapid", "close", "again", "remove", "restore", "activate"]
@@ -87,7 +90,20 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         for name in phases {
             let time = elapsed()
             var followup: Task<Double, Never>?
-            if nested {
+            if ["early", "rapid", "early-late", "rapid-late"].contains(name) {
+                let opening = name.hasPrefix("early")
+                let delay = name.hasSuffix("-late") ? 210 : 90
+                key(opening ? " " : "\u{1b}", opening ? 49 : 53)
+                followup = Task.detached {
+                    try? await Task.sleep(for: .milliseconds(delay))
+                    let sent = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+                    for down in [true, false] {
+                        CGEvent(keyboardEventSource: nil, virtualKey: opening ? 53 : 49,
+                                keyDown: down)?.postToPid(getpid())
+                    }
+                    return (sent-start)*1000 - time
+                }
+            } else if nested {
                 switch name {
                 case "review": key("\t", 48)
                 case "back", "close": key("\u{1b}", 53)
@@ -96,18 +112,6 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
                 }
             } else if interruptions {
                 switch name {
-                case "early", "rapid":
-                    let opening = name == "early"
-                    key(opening ? " " : "\u{1b}", opening ? 49 : 53)
-                    followup = Task.detached {
-                        try? await Task.sleep(for: .milliseconds(90))
-                        let sent = CMClockGetTime(CMClockGetHostTimeClock()).seconds
-                        for down in [true, false] {
-                            CGEvent(keyboardEventSource: nil, virtualKey: opening ? 53 : 49,
-                                    keyDown: down)?.postToPid(getpid())
-                        }
-                        return (sent-start)*1000 - time
-                    }
                 case "open", "again":
                     if command(0) == 0 { key(" ", 49) }
                 case "close", "restore":
@@ -129,10 +133,12 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
                 let focus = Int(command(5))
                 let attached = window.attachedSheet != nil
                 let depth = attached ? (window.attachedSheet?.attachedSheet == nil ? 1 : 2) : 0
-                let state = focus + 10 * depth + (window.isKeyWindow ? 100 : 0)
+                let reviewing = nested && interruptions && command(10) == 1
+                let state = focus + 10 * depth + (window.isKeyWindow ? 100 : 0) + (reviewing ? 1000 : 0)
                 if state != previous {
                     var change: [String: Any] = ["ms": elapsed()-time, "focus": focus, "attached": attached, "hostKey": window.isKeyWindow]
                     if nested { change["depth"] = depth }
+                    if nested && interruptions { change["reviewing"] = reviewing }
                     changes.append(change)
                     previous = state
                 }
@@ -146,7 +152,12 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
                 event["declined"] = command(12)
                 event["key"] = NSApp.keyWindow == topWindow()
             }
-            if interruptions { event["fallbackActions"] = command(7) }
+            if interruptions && nested {
+                event["places"] = command(13)
+                event["layers"] = command(7)
+            } else if interruptions {
+                event["fallbackActions"] = command(7)
+            }
             if let followup { event["followup_ms"] = await followup.value }
             events.append(event)
         }
