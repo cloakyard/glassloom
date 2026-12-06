@@ -1,0 +1,430 @@
+{
+  "light": {
+    "standard": {
+      "swiftui": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 0.0,
+        "turns": {
+          "90": {
+            "outward_ms": 93.2,
+            "peak_center_pt": -0.75,
+            "peak_after_turn_ms": 40
+          },
+          "150": {
+            "outward_ms": 159.9,
+            "peak_center_pt": 4.5,
+            "peak_after_turn_ms": 40
+          },
+          "230": {
+            "outward_ms": 241.0,
+            "peak_center_pt": 8.5,
+            "peak_after_turn_ms": 20
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 101.9,
+            "distance_left_pt": 12.5
+          },
+          "off": {
+            "held_ms": 106.9,
+            "distance_left_pt": 13.5
+          }
+        }
+      },
+      "gpui": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 0.0,
+        "turns": {
+          "90": {
+            "outward_ms": 108.3,
+            "peak_center_pt": 0.25,
+            "peak_after_turn_ms": 60,
+            "center_mae_pt": 0.823
+          },
+          "150": {
+            "outward_ms": 174.9,
+            "peak_center_pt": 5.25,
+            "peak_after_turn_ms": 50,
+            "center_mae_pt": 0.591
+          },
+          "230": {
+            "outward_ms": 249.6,
+            "peak_center_pt": 8.75,
+            "peak_after_turn_ms": 30,
+            "center_mae_pt": 1.189
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 106.9,
+            "distance_left_pt": 12.75
+          },
+          "off": {
+            "held_ms": 117.4,
+            "distance_left_pt": 13.0
+          }
+        },
+        "center_mae_pt": 0.868
+      },
+      "previous": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 0.0,
+        "turns": {
+          "90": {
+            "outward_ms": 90.1,
+            "peak_center_pt": -2.75,
+            "peak_after_turn_ms": 20,
+            "center_mae_pt": 1.335
+          },
+          "150": {
+            "outward_ms": 158.1,
+            "peak_center_pt": 4.0,
+            "peak_after_turn_ms": 20,
+            "center_mae_pt": 0.756
+          },
+          "230": {
+            "outward_ms": 245.5,
+            "peak_center_pt": 8.75,
+            "peak_after_turn_ms": 20,
+            "center_mae_pt": 0.299
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 107.1,
+            "distance_left_pt": 12.75
+          },
+          "off": {
+            "held_ms": 108.3,
+            "distance_left_pt": 12.5
+          }
+        },
+        "center_mae_pt": 0.797
+      }
+    },
+    "reduced": {
+      "swiftui": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 31.5,
+        "turns": {
+          "90": {
+            "outward_ms": 93.9,
+            "peak_center_pt": -0.25,
+            "peak_after_turn_ms": 50
+          },
+          "150": {
+            "outward_ms": 152.3,
+            "peak_center_pt": 4.25,
+            "peak_after_turn_ms": 40
+          },
+          "230": {
+            "outward_ms": 243.9,
+            "peak_center_pt": 8.75,
+            "peak_after_turn_ms": 30
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 103.0,
+            "distance_left_pt": 12.25
+          },
+          "off": {
+            "held_ms": 103.7,
+            "distance_left_pt": 12.25
+          }
+        }
+      },
+      "gpui": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 31.5,
+        "turns": {
+          "90": {
+            "outward_ms": 96.3,
+            "peak_center_pt": -0.75,
+            "peak_after_turn_ms": 40,
+            "center_mae_pt": 0.232
+          },
+          "150": {
+            "outward_ms": 155.8,
+            "peak_center_pt": 4.25,
+            "peak_after_turn_ms": 50,
+            "center_mae_pt": 0.232
+          },
+          "230": {
+            "outward_ms": 246.7,
+            "peak_center_pt": 8.75,
+            "peak_after_turn_ms": 30,
+            "center_mae_pt": 0.439
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 121.9,
+            "distance_left_pt": 11.75
+          },
+          "off": {
+            "held_ms": 123.8,
+            "distance_left_pt": 11.75
+          }
+        },
+        "center_mae_pt": 0.301
+      },
+      "previous": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 0.0,
+        "turns": {
+          "90": {
+            "outward_ms": 92.2,
+            "peak_center_pt": 9.0,
+            "peak_after_turn_ms": 0,
+            "center_mae_pt": 4.018
+          },
+          "150": {
+            "outward_ms": 157.9,
+            "peak_center_pt": 9.0,
+            "peak_after_turn_ms": 0,
+            "center_mae_pt": 4.902
+          },
+          "230": {
+            "outward_ms": 249.3,
+            "peak_center_pt": 9.0,
+            "peak_after_turn_ms": 0,
+            "center_mae_pt": 4.957
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 116.1,
+            "distance_left_pt": 0.0
+          },
+          "off": {
+            "held_ms": 105.8,
+            "distance_left_pt": 0.0
+          }
+        },
+        "center_mae_pt": 4.626
+      }
+    }
+  },
+  "dark": {
+    "standard": {
+      "swiftui": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 0.0,
+        "turns": {
+          "90": {
+            "outward_ms": 96.2,
+            "peak_center_pt": 0.25,
+            "peak_after_turn_ms": 50
+          },
+          "150": {
+            "outward_ms": 160.1,
+            "peak_center_pt": 4.25,
+            "peak_after_turn_ms": 30
+          },
+          "230": {
+            "outward_ms": 234.3,
+            "peak_center_pt": 8.0,
+            "peak_after_turn_ms": 20
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 104.9,
+            "distance_left_pt": 12.5
+          },
+          "off": {
+            "held_ms": 107.7,
+            "distance_left_pt": 12.5
+          }
+        }
+      },
+      "gpui": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 0.0,
+        "turns": {
+          "90": {
+            "outward_ms": 97.2,
+            "peak_center_pt": -0.5,
+            "peak_after_turn_ms": 70,
+            "center_mae_pt": 0.421
+          },
+          "150": {
+            "outward_ms": 163.5,
+            "peak_center_pt": 5.25,
+            "peak_after_turn_ms": 50,
+            "center_mae_pt": 0.628
+          },
+          "230": {
+            "outward_ms": 239.3,
+            "peak_center_pt": 8.75,
+            "peak_after_turn_ms": 30,
+            "center_mae_pt": 0.811
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 108.2,
+            "distance_left_pt": 12.75
+          },
+          "off": {
+            "held_ms": 103.0,
+            "distance_left_pt": 13.25
+          }
+        },
+        "center_mae_pt": 0.62
+      },
+      "previous": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 0.0,
+        "turns": {
+          "90": {
+            "outward_ms": 94.2,
+            "peak_center_pt": -1.75,
+            "peak_after_turn_ms": 20,
+            "center_mae_pt": 1.573
+          },
+          "150": {
+            "outward_ms": 160.1,
+            "peak_center_pt": 4.25,
+            "peak_after_turn_ms": 30,
+            "center_mae_pt": 0.695
+          },
+          "230": {
+            "outward_ms": 241.3,
+            "peak_center_pt": 8.75,
+            "peak_after_turn_ms": 20,
+            "center_mae_pt": 0.341
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 100.8,
+            "distance_left_pt": 12.75
+          },
+          "off": {
+            "held_ms": 106.8,
+            "distance_left_pt": 12.25
+          }
+        },
+        "center_mae_pt": 0.87
+      }
+    },
+    "reduced": {
+      "swiftui": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 31.5,
+        "turns": {
+          "90": {
+            "outward_ms": 96.1,
+            "peak_center_pt": 0.75,
+            "peak_after_turn_ms": 60
+          },
+          "150": {
+            "outward_ms": 152.9,
+            "peak_center_pt": 4.25,
+            "peak_after_turn_ms": 40
+          },
+          "230": {
+            "outward_ms": 244.5,
+            "peak_center_pt": 8.75,
+            "peak_after_turn_ms": 30
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 106.0,
+            "distance_left_pt": 11.25
+          },
+          "off": {
+            "held_ms": 105.7,
+            "distance_left_pt": 12.25
+          }
+        }
+      },
+      "gpui": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 31.5,
+        "turns": {
+          "90": {
+            "outward_ms": 97.1,
+            "peak_center_pt": -0.75,
+            "peak_after_turn_ms": 60,
+            "center_mae_pt": 0.53
+          },
+          "150": {
+            "outward_ms": 165.2,
+            "peak_center_pt": 4.75,
+            "peak_after_turn_ms": 40,
+            "center_mae_pt": 0.36
+          },
+          "230": {
+            "outward_ms": 247.0,
+            "peak_center_pt": 8.75,
+            "peak_after_turn_ms": 20,
+            "center_mae_pt": 0.317
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 124.2,
+            "distance_left_pt": 11.25
+          },
+          "off": {
+            "held_ms": 106.6,
+            "distance_left_pt": 11.75
+          }
+        },
+        "center_mae_pt": 0.402
+      },
+      "previous": {
+        "changes": 2,
+        "phases": 15,
+        "min_white_width_pt": 0.0,
+        "turns": {
+          "90": {
+            "outward_ms": 95.1,
+            "peak_center_pt": 9.0,
+            "peak_after_turn_ms": 0,
+            "center_mae_pt": 4.323
+          },
+          "150": {
+            "outward_ms": 170.7,
+            "peak_center_pt": 9.0,
+            "peak_after_turn_ms": 0,
+            "center_mae_pt": 4.841
+          },
+          "230": {
+            "outward_ms": 249.7,
+            "peak_center_pt": 9.0,
+            "peak_after_turn_ms": 0,
+            "center_mae_pt": 5.091
+          }
+        },
+        "early_release": {
+          "on": {
+            "held_ms": 105.5,
+            "distance_left_pt": 0.0
+          },
+          "off": {
+            "held_ms": 121.2,
+            "distance_left_pt": 0.0
+          }
+        },
+        "center_mae_pt": 4.752
+      }
+    }
+  }
+}

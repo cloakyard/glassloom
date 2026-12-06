@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from toolbar_metrics import recorded_frames
+from switch_recording import Recording, rim
 
 PHASES = """off switch-rest press short before-center middle right cross-back reversed returned
 press-again drag-on on on-press on-middle drag-off off-again outside-press outside outside-release
@@ -53,25 +53,9 @@ def linux(root, theme):
     return dict(appearance=theme, actions=results)
 
 
-def rim(image):
-    # The darkest stroke on either side of the horizontal midline is the lifted rim.
-    row = image[50:54].mean(axis=(0, 2))
-    left, right = int(row[:80].argmin()), 80+int(row[80:].argmin())
-    assert 4 <= left <= 52 and 108 <= right <= 155, (left, right)
-    return (left+right+1-160)/4, (right-left)/2
-
-
-class Run:
+class Run(Recording):
     def __init__(self, folder, theme):
-        info = read(folder/"timeline.json")
-        self.os = info["os"]
-        assert info["key"] and info["scale"] == 2 and info["dark"] == (theme == "dark")
-        assert not any(info[k] for k in ("increaseContrast", "reduceMotion", "reduceTransparency"))
-        self.times = np.array(info["frames_ms"])
-        assert np.all(np.diff(self.times) > 0)
-        self.frames = recorded_frames(folder, len(self.times), compact=True, dimensions=(160, 104))
-        assert [e["name"] for e in info["events"]] == PHASES
-        self.events = {e["name"]: e for e in info["events"]}
+        super().__init__(folder, theme, PHASES)
         self.stops, self.geometry = {}, {}
         count, last = 0, 0
         for name, event in self.events.items():
@@ -97,10 +81,6 @@ class Run:
             switches = [n for n in nodes if n["role"] == "AXCheckBox" and n.get("subrole") == "AXToggle"]
             assert len(switches) == 1 and switches[0]["name"] == "Soundings"
             assert switches[0]["enabled"] == enabled and switches[0]["value"] == value
-
-    def at(self, name, ms):
-        idx = np.searchsorted(self.times, self.events[name]["ms"]+ms, side="right")-1
-        return self.frames[max(0, idx)]
 
     def release(self, name):
         # The resting white core reappears after the lens collapses.

@@ -12,6 +12,7 @@ struct Transition {
     from: f32,
     to: f32,
     start: Instant,
+    velocity: f32,
 }
 
 impl Transition {
@@ -20,23 +21,34 @@ impl Transition {
             from: value,
             to: value,
             start: now,
+            velocity: 0.,
         }
+    }
+
+    // Damped displacement and its derivative, in track lengths and lengths/second.
+    fn spring(self, t: f32) -> (f32, f32) {
+        const DECAY: f32 = 8.4;
+        const RATE: f32 = 9.2;
+        let (sin, cos) = (RATE * t).sin_cos();
+        let envelope = (-DECAY * t).exp();
+        let a = self.from - self.to;
+        let b = (self.velocity + DECAY * a) / RATE;
+        let offset = envelope * (a * cos + b * sin);
+        let speed = envelope * RATE * (b * cos - a * sin) - DECAY * offset;
+        (self.to + offset, speed)
     }
 
     fn sample(self, now: Instant, spring: bool) -> (f32, bool) {
         let t = now.saturating_duration_since(self.start).as_secs_f32();
         let end = if spring { 0.70 } else { 0.205 };
-        if self.from == self.to || t >= end {
+        if (self.from == self.to && self.velocity == 0.) || t >= end {
             return (self.to, false);
         }
-        let progress = if spring {
-            // The native thumb passes its target by about a point, then returns.
-            let phase = 9.2 * t;
-            1. - (-8.4 * t).exp() * (phase.cos() + (8.4 / 9.2) * phase.sin())
-        } else {
-            let u = t / end;
-            u * u * (3. - 2. * u)
-        };
+        if spring {
+            return (self.spring(t).0, true);
+        }
+        let u = t / end;
+        let progress = u * u * (3. - 2. * u);
         (self.from + (self.to - self.from) * progress, true)
     }
 
@@ -44,10 +56,20 @@ impl Transition {
         if reduced {
             *self = Self::at(to, now);
         } else if to != self.to {
+            let (from, moving) = self.sample(now, spring);
+            // Early reversals keep more momentum than turns near the far end.
+            // Weight the incoming velocity by the remaining fraction of the track.
+            let velocity = if spring && moving {
+                let t = now.saturating_duration_since(self.start).as_secs_f32();
+                self.spring(t).1 * (self.to - from).abs().min(1.)
+            } else {
+                0.
+            };
             *self = Self {
-                from: self.sample(now, spring).0,
+                from,
                 to,
                 start: now,
+                velocity,
             };
         }
     }
@@ -67,6 +89,30 @@ impl Gesture {
             Self::Idle => None,
             Self::Press => Some(!checked),
             Self::Drag(next) => (next != checked).then_some(next),
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Motion {
+    Glass,
+    Slide,
+    Instant,
+}
+
+impl Motion {
+    fn resolve(disabled: bool, local: bool, system: bool) -> Self {
+        if disabled || local {
+            Self::Instant
+        } else if system {
+            // NSSwitch keeps horizontal travel but suppresses the lifted lens.
+            if cfg!(target_os = "macos") {
+                Self::Slide
+            } else {
+                Self::Instant
+            }
+        } else {
+            Self::Glass
         }
     }
 }
@@ -93,7 +139,7 @@ impl State {
         &mut self,
         checked: bool,
         disabled: bool,
-        reduced: bool,
+        motion: Motion,
         now: Instant,
     ) -> (f32, f32, f32, bool) {
         if self.checked != checked || disabled {
@@ -106,15 +152,15 @@ impl State {
         };
         // Start the response at input time so a busy frame cannot delay the entire spring.
         let start = self.changed_at.take().unwrap_or(now);
-        let immediate = reduced || disabled;
+        let lift_enabled = motion == Motion::Glass;
         self.lift.target(
-            (self.gesture != Gesture::Idle) as u8 as f32,
+            (lift_enabled && self.gesture != Gesture::Idle) as u8 as f32,
             start,
             false,
-            immediate,
+            !lift_enabled,
         );
         self.position
-            .target(preview as u8 as f32, start, true, immediate);
+            .target(preview as u8 as f32, start, true, motion == Motion::Instant);
         let (lift, rising) = self.lift.sample(now, false);
         let (position, moving) = self.position.sample(now, true);
         let t = now
@@ -187,7 +233,8 @@ impl GlassSwitch {
         self.accent = Some(color.into());
         self
     }
-    /// Disable travel and stretch in addition to the platform's Reduce Motion preference.
+    /// Skip all animation locally. macOS Reduce Motion alone retains horizontal travel
+    /// with a white thumb and no lift or stretch.
     pub fn reduce_motion(mut self, reduce: bool) -> Self {
         self.reduce_motion = reduce;
         self
@@ -225,9 +272,9 @@ impl RenderOnce for GlassSwitch {
             #[cfg(not(gpui_accesskit))]
             window.blur();
         }
-        let reduced = self.reduce_motion || reduced_motion(cx);
+        let motion = Motion::resolve(disabled, self.reduce_motion, reduced_motion(cx));
         let (lift, position, stretch, animating) =
-            state.update(cx, |s, _| s.sample(checked, disabled, reduced, now));
+            state.update(cx, |s, _| s.sample(checked, disabled, motion, now));
         if animating {
             window.request_animation_frame();
         }
@@ -424,6 +471,37 @@ mod tests {
         position.target(0., at(120), true, false);
         assert_eq!(position.sample(at(120), true).0, middle);
         assert_eq!(position.sample(at(820), true), (0., false));
+    }
+
+    #[test]
+    fn early_reversal_carries_momentum_in_both_directions() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for initial in [0., 1.] {
+            let mut x = Transition::at(initial, start);
+            x.target(1. - initial, start, true, false);
+            let turn = (x.sample(at(90), true).0 - initial).abs();
+            x.target(initial, at(90), true, false);
+            let distance = |ms| (x.sample(at(ms), true).0 - initial).abs();
+            assert!(distance(120) > turn + 0.03);
+            assert!(distance(240) < turn);
+            assert_eq!(distance(790), 0.);
+        }
+    }
+
+    #[test]
+    fn system_motion_policy_and_explicit_override_are_distinct() {
+        assert_eq!(Motion::resolve(false, false, false), Motion::Glass);
+        let system = if cfg!(target_os = "macos") {
+            Motion::Slide
+        } else {
+            Motion::Instant
+        };
+        assert_eq!(Motion::resolve(false, false, true), system);
+        for reduced in [false, true] {
+            assert_eq!(Motion::resolve(false, true, reduced), Motion::Instant);
+            assert_eq!(Motion::resolve(true, false, reduced), Motion::Instant);
+        }
     }
 
     #[test]
