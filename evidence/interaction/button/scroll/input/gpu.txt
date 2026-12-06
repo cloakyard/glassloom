@@ -1,0 +1,6 @@
+trial 1 bare    n=120   median 0.641 ms   p95 0.976 ms
+trial 1 glass   n=120   median 0.757 ms   p95 0.966 ms
+trial 2 glass   n=120   median 0.788 ms   p95 1.286 ms
+trial 2 bare    n=120   median 0.647 ms   p95 1.160 ms
+trial 3 bare    n=120   median 0.643 ms   p95 1.013 ms
+trial 3 glass   n=120   median 0.762 ms   p95 1.144 ms

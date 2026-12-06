@@ -1,0 +1,51 @@
+{
+  "appearance": "dark",
+  "scales": {
+    "1": {
+      "matched": 96,
+      "runs": {
+        "x11": {
+          "samples": 423,
+          "observed": 96,
+          "missing": [],
+          "min_correlation": 1.0,
+          "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+          "median_command_ms": 47.22,
+          "median_sample_ms": 10.85
+        },
+        "wayland": {
+          "samples": 215,
+          "observed": 96,
+          "missing": [],
+          "min_correlation": 1.0,
+          "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+          "median_command_ms": 33.26,
+          "median_sample_ms": 16.34
+        }
+      }
+    },
+    "2": {
+      "matched": 96,
+      "runs": {
+        "x11": {
+          "samples": 352,
+          "observed": 96,
+          "missing": [],
+          "min_correlation": 0.99997,
+          "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+          "median_command_ms": 48.06,
+          "median_sample_ms": 14.37
+        },
+        "wayland": {
+          "samples": 306,
+          "observed": 96,
+          "missing": [],
+          "min_correlation": 0.99997,
+          "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+          "median_command_ms": 50.52,
+          "median_sample_ms": 16.41
+        }
+      }
+    }
+  }
+}

@@ -212,6 +212,11 @@ def movie(path, records):
     columns = [app for app in next(iter(records.values())) if app != "layer"]
     width = 520 if len(columns) == 2 else 744
     height = {1: 324, 2: 484, 3: 560}[len(records)]
+    background, ink, secondary = "#faf9f6", "#202321", "#444842"
+    if "drag" in records:
+        # Use the Air canvas around the original unmodified capture tiles.
+        background, ink, secondary = (("#101216", "#f1f3f7", "#b6becb") if path.name == "dark"
+                                      else ("#fafbfc", "#202329", "#525b68"))
     font = ImageFont.load_default(size=24)
     stop = max(r.events[-1] for group in records.values() for r in group.values())+240
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -219,21 +224,21 @@ def movie(path, records):
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as writer:
         for frame, ms in enumerate(np.arange(-100, stop, 1000/60)):
-            page = Image.new("RGB", (width, height), "#faf9f6")
+            page = Image.new("RGB", (width, height), background)
             pen = ImageDraw.Draw(page)
             for i, (photo, group) in enumerate(records.items()):
                 y = 46+128*i
                 title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea", astronaut="Astronaut", camera="Camera",
                              drag="Camera · drag", wheel="Camera · wheel", brick="Brick · wheel")[photo]
-                pen.text((width//2, y+20), title, font=font, fill="#202321", anchor="mm")
+                pen.text((width//2, y+20), title, font=font, fill=ink, anchor="mm")
                 for j, app in enumerate(columns):
                     run = group[app]
                     x = (2*j+1)*width//(2*len(columns))
                     if not i:
-                        label = dict(swiftui="SwiftUI", previous="GPUI before", gpui="GPUI now")[app]
-                        pen.text((x, 24), label, font=font, fill="#202321", anchor="mm")
+                        label = dict(swiftui="SwiftUI", previous="GPUI before", gpui="GPUI now" if "previous" in columns else "GPUI")[app]
+                        pen.text((x, 24), label, font=font, fill=ink, anchor="mm")
                     page.paste(Image.fromarray(run.at(ms)), (x-112, y+42))
-            pen.text((width//2, 194 if single else 327 if len(records) == 2 else 455), "Half speed", font=font, fill="#444842", anchor="mm")
+            pen.text((width//2, 194 if single else 327 if len(records) == 2 else 455), "Half speed", font=font, fill=secondary, anchor="mm")
             if frame == 24:
                 page.save(path.with_suffix(".png"))
             writer.stdin.write(page.tobytes())
@@ -267,6 +272,15 @@ def verify(root, theme, video, validation=False, contrast=False, input_mode=Fals
         current = errors["gpui"]
         limits = dict(ink=4 if theme == "light" else 3, face=7, side=8, face_change=2.7, side_change=1.5)
         outside = [key for key, limit in limits.items() if current[key] >= limit]
+        if input_mode:
+            # A step missing from the optional schedule can hide a difficult
+            # transition in the three-way intersection. Grade the default too.
+            pair = {app: runs[app] for app in ("swiftui", "gpui")}
+            normal = compare(pair, {app: controls[app] for app in pair})
+            values = normal["errors"]["gpui"]
+            results[photo]["default_vs_swiftui"] = dict(
+                matched=normal["matched"], consecutive=normal["consecutive"], errors=values,
+                outside=[key for key, limit in limits.items() if values[key] >= limit])
         if validation:
             assert all("timing_ms" in run.stats for run in runs.values())
             results[photo].update(limits=limits, outside=outside)
@@ -310,6 +324,9 @@ if __name__ == "__main__":
         path.write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
     if args.validation or paired:
         failed = {f"{t}/{name}": data["outside"] for t, r in result.items() for name, data in r["photos"].items()}
+        if args.input:
+            failed.update({f"{t}/{name}/default": data["default_vs_swiftui"]["outside"]
+                           for t, r in result.items() for name, data in r["photos"].items()})
         if any(failed.values()):
             if args.check_recorded:
                 print("Recorded misses confirmed", failed)

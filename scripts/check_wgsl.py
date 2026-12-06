@@ -39,13 +39,13 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False):
+def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36)):
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
     half_width, radius, offset, spacing, members = 124, 38, 0, 0, 1
     if button:
-        half_width, radius = 50, 18
+        half_width, radius = button_size[0]/2, button_size[1]/2
     if switch:
         half_width, radius = 26, 16
     if group:
@@ -79,7 +79,7 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
     render_pass.end()
 
 
-def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False):
+def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36)):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -97,7 +97,7 @@ def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightn
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
-    encode_glass(commands, texture, output, cy, strength, cx=cx, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters, switch=switch, button=button)
+    encode_glass(commands, texture, output, cy, strength, cx=cx, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters, switch=switch, button=button, button_size=button_size)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
@@ -164,6 +164,29 @@ if not increased_contrast:
                 flat = button_row(Image.new("RGBA", size, rgb))
                 assert np.array_equal(row[x*density], flat[x*density])
     print("WGSL button: neutral and colored splits, refracted stripe and 21 strengths passed at 1× and 2×")
+
+    # The exposed backdrop, button and mips share the same pixel origin
+    # as the 2× Mac replay. Exclude both apps' label strokes from the face.
+    study = root / "evidence/interaction/button/scroll/input" / ("dark" if dark else "light")
+    y, x = np.mgrid[-39.5:40, -111.5:112]
+    face = (abs(x) < 72) & (abs(y) < 21)
+    side = (abs(abs(x)-92) < 2.1) & (abs(y) < 10)
+    def crop(app, name):
+        with Image.open(study/app/(name+".crop.png")) as tile:
+            return np.asarray(tile.convert("RGB"))
+    for app in ("gpui", "swiftui"):
+        face &= (crop(app, "enabled") == crop(app, "disabled")).all(-1)
+    for photo, case in (("camera", "wheel"), ("brick", "brick")):
+        with Image.open(root / "reference/groups" / (photo+".png")) as source:
+            frame = source.convert("RGBA").resize((1024, 1024), Image.Resampling.BILINEAR).crop((0, 0, 720, 680))
+        tile = render(frame, 464, .5 if dark else .35, cx=540, scale=2,
+                      button=True, button_size=(92, 28))[424:504, 428:652]
+        for app in ("gpui", "swiftui"):
+            error = abs(tile-crop(app, case+"/return"))
+            interior, sides = error[face].mean(), error[side].mean()
+            print(f"WGSL button vs {app} on {photo}: face {interior:.3f}, sides {sides:.3f}")
+            limits = (1, 2) if app == "gpui" else (7, 8)
+            assert interior < limits[0] and sides < limits[1], (app, photo, interior, sides)
 
 
 # A signed press offset must affect only glass coverage, in both directions.
