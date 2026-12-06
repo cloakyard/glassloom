@@ -45,7 +45,13 @@ def inspect_trial(data, row):
         decoded = row[name]["missing"]
         if decoded is not None:
             assert decoded == sorted(set(range(1, 433))-seen), name
+    # Exploratory split chosen after inspecting the two orders. The last
+    # moving step has no following interval before the deliberate pause.
+    short = {i for i, gap in enumerate(gaps, 1) if gap < 4}
+    longer = set(range(1, len(gaps)+1)) - short
     return dict(missing=missing, min_gap_ms=round(min(gaps), 3),
+                under_4_ms=dict(intervals=len(short), missed_views=len(short-stages["view"])),
+                at_least_4_ms=dict(intervals=len(longer), missed_views=len(longer-stages["view"])),
                 median_gap_ms=round(median(gaps), 3),
                 step_61=timing(data, gaps, 61),
                 first_stop_step=next((s["step"] for s in data.get("repeat_stops", [])), None))

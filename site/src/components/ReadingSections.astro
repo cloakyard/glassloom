@@ -43,6 +43,7 @@ const html = (await Astro.slots.render("default"))
   .replaceAll('href="research.md#an-unseen-photo-and-view-timing"', 'href="/showcase/studies/#button-validation"')
   .replaceAll('href="research.md#contrast-across-a-button-and-redraw-timing"', 'href="/showcase/studies/#button-contrast"')
   .replaceAll('href="research.md#window-and-display-capture"', 'href="/showcase/studies/#display-step"')
+  .replaceAll('href="research.md#adaptive-redraws-in-reverse-order"', 'href="/showcase/studies/#adaptive-redraws"')
   .replaceAll('href="research.md#adaptive-redraws"', 'href="/showcase/studies/#adaptive-redraws"')
   .replaceAll('href="research.md#single-wheel-events"', 'href="/showcase/studies/#wheel-pulses"')
   .replaceAll('href="research.md#scrolling-after-idle"', 'href="/showcase/studies/#scroll-restart"')
@@ -60,11 +61,30 @@ const html = (await Astro.slots.render("default"))
   .replaceAll('href="../crates/gpui-liquidglass/examples/button/grid.rs"', 'href="/source/button-grid.rs.txt"')
   .replaceAll('href="research.md#press-drag-and-release"', 'href="/showcase/studies/#press-and-drag"')
   .replaceAll('href="research.md#liquid-glass-behavior-coverage"', 'href="/source/research.md.txt"');
-const sections = html.split(/(?=<h2\b)/).map(part => {
+// The roadmap's existing checklist is the sole source for the phase links.
+function phaseProgress(markup: string) {
+  const milestones = markup.split('<h2 id="release-milestones">')[1]?.split("<h2 ")[0];
+  if (!milestones) throw new Error("Missing release milestones");
+  const phases = [...milestones.matchAll(/<h3 id="([^"]+)">\d+ · ([^<]+)<\/h3>\s*<ul>([\s\S]*?)<\/ul>/g)];
+  if (!phases.length) throw new Error("Missing milestone phases");
+  const links = phases.map(([, id, name, list]) => {
+    const states = [...list.matchAll(/<li><strong>(Done|Pending)<\/strong>/g)];
+    if (!states.length || states.length !== list.split("<li>").length - 1) throw new Error("Unrecognized milestone in " + name);
+    const done = states.filter(([, state]) => state === "Done").length;
+    const parts = states.map((_, i) => `<span class="${i < done ? "verified" : "pending"}"></span>`).join("");
+    return `<a href="#${id}"><span>${name}</span><span>${done} of ${states.length} verified</span><span class="phase-track" aria-hidden="true">${parts}</span></a>`;
+  });
+  return `<nav class="phase-progress" aria-label="Release progress by phase">${links.join("")}</nav>`;
+}
+
+const sections = html
+  .replace("<!-- progress:end -->", () => phaseProgress(html))
+  .split(/(?=<h2\b)/).map(part => {
   const heading = part.match(/^<h2\b[^>]*\bid="([^"]+)"/);
   if (!heading) return part;
   const label = `aria-labelledby="${heading[1]}"`;
   const content = part.replace(/^<h2\b/, '<h2 tabindex="-1"')
+    .replace(/<h3 id=/g, '<h3 tabindex="-1" id=')
     .replace(/<table>/g, `<div class="table-scroll" role="region" ${label} tabindex="0"><table>`)
     .replace(/<\/table>/g, "</table></div>");
   return `<section ${label}>${content}</section>`;

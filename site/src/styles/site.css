@@ -199,6 +199,24 @@ main:has(input[name=appearance][value=dark]:checked) a.capture-dark { display: i
 .closing { align-items: center; }
 .closing .air-page-actions { justify-content: flex-end; margin: 0; }
 
+.phase-progress { display: grid; gap: var(--air-space-12); margin-block: var(--air-space-32); }
+.reading-body .phase-progress a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--air-space-4) var(--air-space-16);
+  min-block-size: 44px;
+  text-decoration: none;
+  color: var(--air-ink);
+  font-size: var(--air-text-body);
+}
+.phase-progress a > span:first-child { font-weight: 500; }
+.phase-progress a:is(:hover, :focus-visible) > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.phase-progress a > span:nth-child(2) { color: var(--air-ink-secondary); font-variant-numeric: tabular-nums; }
+.phase-track { display: flex; flex-basis: 100%; gap: var(--air-space-4); }
+.phase-track span { flex: 1; height: 6px; background: var(--air-line); }
+.phase-track .verified { background: var(--air-accent); }
 .reading-body pre, .table-scroll { max-inline-size: 100%; overflow-x: auto; }
 .reading-body pre { padding: var(--air-space-16); border: 1px solid var(--air-line); background: var(--air-surface); border-radius: var(--air-radius-control); }
 .astro-code span { color: var(--shiki-light); }

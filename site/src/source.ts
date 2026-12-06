@@ -102,6 +102,8 @@ export const sources = [
   { path: "evidence/interaction/button/scroll/stripes/linux/dark/results.json", file: "button-stripes-dark", label: "Dark stripe motion on Linux" },
   { path: "patches/gpui-0.2.2-glass-button-flank.patch", file: "button-flank.patch", label: "Metal side refraction on neutral edges" },
   { path: "evidence/interaction/button/scroll/display/results.json", file: "button-display", label: "Window and filtered display timing for one wheel step" },
+  { path: "evidence/interaction/button/scroll/adaptive/repeat/results.json", file: "button-adaptive-reverse", label: "Adaptive redraws in reverse launch order" },
+  { path: "evidence/interaction/button/scroll/adaptive/orders.json", file: "button-adaptive-orders", label: "Event spacing and missed positions across both launch orders" },
   { path: "evidence/interaction/button/scroll/adaptive/results.json", file: "button-adaptive", label: "Confirmed redraws, forced timeout and default scheduling" },
   { path: "evidence/interaction/button/scroll/pulses/results.json", file: "button-pulses", label: "Single wheel events and spaced pairs after idle" },
   { path: "evidence/interaction/button/scroll/restart/results.json", file: "button-restart", label: "Window capture and Metal presentation after two seconds idle" },

@@ -1,0 +1,940 @@
+{
+  "original": {
+    "adaptive_minus_default_ms": {
+      "dark/120": 25.031,
+      "dark/60": -0.006,
+      "light/120": 33.279,
+      "light/60": -8.37
+    },
+    "summary": {
+      "adaptive": {
+        "confirmed_stops": 8,
+        "final_stills": 4,
+        "isolated_median_ms": 78.459,
+        "moving_positions": 1727,
+        "resting_submissions": 54,
+        "submissions": 2692,
+        "timeout_stops": 0,
+        "window_changes": 1675
+      },
+      "gpui": {
+        "confirmed_stops": 0,
+        "final_stills": 4,
+        "isolated_median_ms": 66.02,
+        "moving_positions": 1728,
+        "resting_submissions": 935,
+        "submissions": 3595,
+        "timeout_stops": 0,
+        "window_changes": 1666
+      },
+      "swiftui": {
+        "final_stills": 4,
+        "window_changes": 1650
+      },
+      "timeout": {
+        "confirmed_stops": 0,
+        "final_stills": 4,
+        "isolated_median_ms": 74.305,
+        "moving_positions": 1725,
+        "resting_submissions": 119,
+        "submissions": 2760,
+        "timeout_stops": 8,
+        "window_changes": 1662
+      }
+    },
+    "trials": {
+      "dark/adaptive/120": {
+        "at_least_4_ms": {
+          "intervals": 419,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 8.332,
+        "min_gap_ms": 1.263,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 9.141,
+          "next_ms": 16.612,
+          "prior_ms": 9.132,
+          "receipt_lag_ms": 0.072,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 12,
+          "missed_views": 0
+        }
+      },
+      "dark/adaptive/60": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 16.666,
+        "min_gap_ms": 13.85,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.022,
+          "next_ms": 16.667,
+          "prior_ms": 16.661,
+          "receipt_lag_ms": 0.022,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "dark/gpui/120": {
+        "at_least_4_ms": {
+          "intervals": 424,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 8.35,
+        "min_gap_ms": 2.92,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.051,
+          "next_ms": 8.486,
+          "prior_ms": 8.267,
+          "receipt_lag_ms": 0.028,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 7,
+          "missed_views": 0
+        }
+      },
+      "dark/gpui/60": {
+        "at_least_4_ms": {
+          "intervals": 429,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 16.678,
+        "min_gap_ms": 1.702,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.036,
+          "next_ms": 16.588,
+          "prior_ms": 16.752,
+          "receipt_lag_ms": 0.035,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 2,
+          "missed_views": 0
+        }
+      },
+      "dark/swiftui/120": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 8.282,
+        "min_gap_ms": 6.698,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 1.445,
+          "next_ms": 7.532,
+          "prior_ms": 9.288,
+          "receipt_lag_ms": 0.046,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "dark/swiftui/60": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 16.665,
+        "min_gap_ms": 16.483,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.048,
+          "next_ms": 16.666,
+          "prior_ms": 16.646,
+          "receipt_lag_ms": 0.033,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "dark/timeout/120": {
+        "at_least_4_ms": {
+          "intervals": 421,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 8.361,
+        "min_gap_ms": 1.597,
+        "missing": [
+          {
+            "absent": [
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.038,
+            "next_ms": 8.995,
+            "prior_ms": null,
+            "receipt_lag_ms": 0.29,
+            "step": 1
+          },
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.598,
+            "next_ms": 1.597,
+            "prior_ms": 13.382,
+            "receipt_lag_ms": 0.04,
+            "step": 112
+          },
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.432,
+            "next_ms": 2.003,
+            "prior_ms": 13.232,
+            "receipt_lag_ms": 0.05,
+            "step": 304
+          }
+        ],
+        "step_61": {
+          "dispatch_lag_ms": 0.034,
+          "next_ms": 8.333,
+          "prior_ms": 8.324,
+          "receipt_lag_ms": 0.023,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 10,
+          "missed_views": 2
+        }
+      },
+      "dark/timeout/60": {
+        "at_least_4_ms": {
+          "intervals": 424,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 16.67,
+        "min_gap_ms": 2.948,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.036,
+          "next_ms": 16.707,
+          "prior_ms": 15.567,
+          "receipt_lag_ms": 0.05,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 7,
+          "missed_views": 0
+        }
+      },
+      "light/adaptive/120": {
+        "at_least_4_ms": {
+          "intervals": 410,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 8.335,
+        "min_gap_ms": 0.097,
+        "missing": [
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 5.139,
+            "next_ms": 0.097,
+            "prior_ms": 17.535,
+            "receipt_lag_ms": 0.046,
+            "step": 61
+          }
+        ],
+        "step_61": {
+          "dispatch_lag_ms": 5.139,
+          "next_ms": 0.097,
+          "prior_ms": 17.535,
+          "receipt_lag_ms": 0.046,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 21,
+          "missed_views": 1
+        }
+      },
+      "light/adaptive/60": {
+        "at_least_4_ms": {
+          "intervals": 425,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 16.666,
+        "min_gap_ms": 2.572,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.053,
+          "next_ms": 16.716,
+          "prior_ms": 16.684,
+          "receipt_lag_ms": 0.051,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 6,
+          "missed_views": 0
+        }
+      },
+      "light/gpui/120": {
+        "at_least_4_ms": {
+          "intervals": 426,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 8.342,
+        "min_gap_ms": 2.033,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.021,
+          "next_ms": 8.313,
+          "prior_ms": 8.424,
+          "receipt_lag_ms": 0.033,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 5,
+          "missed_views": 0
+        }
+      },
+      "light/gpui/60": {
+        "at_least_4_ms": {
+          "intervals": 427,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 16.672,
+        "min_gap_ms": 3.527,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.041,
+          "next_ms": 34.123,
+          "prior_ms": 17.795,
+          "receipt_lag_ms": 0.071,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 4,
+          "missed_views": 0
+        }
+      },
+      "light/swiftui/120": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 8.279,
+        "min_gap_ms": 6.757,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 1.129,
+          "next_ms": 7.673,
+          "prior_ms": 9.041,
+          "receipt_lag_ms": 0.059,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "light/swiftui/60": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 16.665,
+        "min_gap_ms": 16.495,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.06,
+          "next_ms": 16.668,
+          "prior_ms": 16.654,
+          "receipt_lag_ms": 0.06,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "light/timeout/120": {
+        "at_least_4_ms": {
+          "intervals": 427,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 8.362,
+        "min_gap_ms": 2.787,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.02,
+          "next_ms": 8.398,
+          "prior_ms": 8.302,
+          "receipt_lag_ms": 0.03,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 4,
+          "missed_views": 0
+        }
+      },
+      "light/timeout/60": {
+        "at_least_4_ms": {
+          "intervals": 427,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 16.664,
+        "min_gap_ms": 2.741,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.084,
+          "next_ms": 15.981,
+          "prior_ms": 16.653,
+          "receipt_lag_ms": 0.123,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 4,
+          "missed_views": 0
+        }
+      }
+    }
+  },
+  "reverse": {
+    "adaptive_minus_default_ms": {
+      "dark/120": 16.409,
+      "dark/60": 0.028,
+      "light/120": -4.824,
+      "light/60": -8.437
+    },
+    "summary": {
+      "adaptive": {
+        "confirmed_stops": 8,
+        "final_stills": 4,
+        "isolated_median_ms": 70.138,
+        "moving_positions": 1727,
+        "resting_submissions": 53,
+        "submissions": 2642,
+        "timeout_stops": 0,
+        "window_changes": 1664
+      },
+      "gpui": {
+        "confirmed_stops": 0,
+        "final_stills": 4,
+        "isolated_median_ms": 70.24,
+        "moving_positions": 1721,
+        "resting_submissions": 921,
+        "submissions": 3577,
+        "timeout_stops": 0,
+        "window_changes": 1665
+      },
+      "swiftui": {
+        "final_stills": 4,
+        "window_changes": 1648
+      },
+      "timeout": {
+        "confirmed_stops": 0,
+        "final_stills": 4,
+        "isolated_median_ms": 72.514,
+        "moving_positions": 1726,
+        "resting_submissions": 120,
+        "submissions": 2767,
+        "timeout_stops": 8,
+        "window_changes": 1666
+      }
+    },
+    "trials": {
+      "dark/adaptive/120": {
+        "at_least_4_ms": {
+          "intervals": 414,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 8.336,
+        "min_gap_ms": 1.292,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.042,
+          "next_ms": 8.598,
+          "prior_ms": 8.278,
+          "receipt_lag_ms": 0.046,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 17,
+          "missed_views": 0
+        }
+      },
+      "dark/adaptive/60": {
+        "at_least_4_ms": {
+          "intervals": 425,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 16.672,
+        "min_gap_ms": 0.978,
+        "missing": [
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 1.574,
+            "next_ms": 0.978,
+            "prior_ms": 31.007,
+            "receipt_lag_ms": 0.082,
+            "step": 124
+          }
+        ],
+        "step_61": {
+          "dispatch_lag_ms": 0.061,
+          "next_ms": 16.668,
+          "prior_ms": 15.061,
+          "receipt_lag_ms": 0.063,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 6,
+          "missed_views": 1
+        }
+      },
+      "dark/gpui/120": {
+        "at_least_4_ms": {
+          "intervals": 418,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 8.344,
+        "min_gap_ms": 0.188,
+        "missing": [
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 5.086,
+            "next_ms": 0.188,
+            "prior_ms": 15.599,
+            "receipt_lag_ms": 0.104,
+            "step": 281
+          }
+        ],
+        "step_61": {
+          "dispatch_lag_ms": 7.285,
+          "next_ms": 8.448,
+          "prior_ms": 7.242,
+          "receipt_lag_ms": 0.065,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 13,
+          "missed_views": 1
+        }
+      },
+      "dark/gpui/60": {
+        "at_least_4_ms": {
+          "intervals": 427,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 16.671,
+        "min_gap_ms": 0.861,
+        "missing": [
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 1.455,
+            "next_ms": 0.861,
+            "prior_ms": 22.329,
+            "receipt_lag_ms": 0.046,
+            "step": 93
+          },
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.615,
+            "next_ms": 2.258,
+            "prior_ms": 30.085,
+            "receipt_lag_ms": 0.061,
+            "step": 123
+          },
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.535,
+            "next_ms": 1.973,
+            "prior_ms": 22.209,
+            "receipt_lag_ms": 0.055,
+            "step": 412
+          }
+        ],
+        "step_61": {
+          "dispatch_lag_ms": 0.051,
+          "next_ms": 15.834,
+          "prior_ms": 17.49,
+          "receipt_lag_ms": 0.069,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 4,
+          "missed_views": 3
+        }
+      },
+      "dark/swiftui/120": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 8.304,
+        "min_gap_ms": 6.214,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.52,
+          "next_ms": 8.238,
+          "prior_ms": 7.355,
+          "receipt_lag_ms": 0.021,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "dark/swiftui/60": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 16.664,
+        "min_gap_ms": 16.568,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.078,
+          "next_ms": 16.657,
+          "prior_ms": 16.662,
+          "receipt_lag_ms": 0.079,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "dark/timeout/120": {
+        "at_least_4_ms": {
+          "intervals": 419,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 8.345,
+        "min_gap_ms": 2.279,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.04,
+          "next_ms": 15.922,
+          "prior_ms": 9.323,
+          "receipt_lag_ms": 0.03,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 12,
+          "missed_views": 0
+        }
+      },
+      "dark/timeout/60": {
+        "at_least_4_ms": {
+          "intervals": 426,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 16.689,
+        "min_gap_ms": 1.847,
+        "missing": [
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.484,
+            "next_ms": 1.847,
+            "prior_ms": 21.795,
+            "receipt_lag_ms": 0.042,
+            "step": 296
+          },
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.397,
+            "next_ms": 3.824,
+            "prior_ms": 28.839,
+            "receipt_lag_ms": 0.06,
+            "step": 300
+          }
+        ],
+        "step_61": {
+          "dispatch_lag_ms": 4.617,
+          "next_ms": 10.244,
+          "prior_ms": 4.571,
+          "receipt_lag_ms": 0.065,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 5,
+          "missed_views": 2
+        }
+      },
+      "light/adaptive/120": {
+        "at_least_4_ms": {
+          "intervals": 429,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 8.333,
+        "min_gap_ms": 2.595,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.042,
+          "next_ms": 8.34,
+          "prior_ms": 8.338,
+          "receipt_lag_ms": 0.039,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 2,
+          "missed_views": 0
+        }
+      },
+      "light/adaptive/60": {
+        "at_least_4_ms": {
+          "intervals": 423,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 16.668,
+        "min_gap_ms": 1.935,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 2.982,
+          "next_ms": 13.78,
+          "prior_ms": 2.967,
+          "receipt_lag_ms": 0.049,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 8,
+          "missed_views": 0
+        }
+      },
+      "light/gpui/120": {
+        "at_least_4_ms": {
+          "intervals": 421,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 8.341,
+        "min_gap_ms": 0.161,
+        "missing": [
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 5.271,
+            "next_ms": 0.161,
+            "prior_ms": 16.543,
+            "receipt_lag_ms": 0.036,
+            "step": 90
+          }
+        ],
+        "step_61": {
+          "dispatch_lag_ms": 0.034,
+          "next_ms": 9.263,
+          "prior_ms": 7.147,
+          "receipt_lag_ms": 0.02,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 10,
+          "missed_views": 1
+        }
+      },
+      "light/gpui/60": {
+        "at_least_4_ms": {
+          "intervals": 426,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 16.682,
+        "min_gap_ms": 2.002,
+        "missing": [
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.491,
+            "next_ms": 2.002,
+            "prior_ms": 30.609,
+            "receipt_lag_ms": 0.063,
+            "step": 117
+          },
+          {
+            "absent": [
+              "view",
+              "encoded",
+              "metal"
+            ],
+            "dispatch_lag_ms": 0.426,
+            "next_ms": 2.402,
+            "prior_ms": 21.711,
+            "receipt_lag_ms": 0.045,
+            "step": 198
+          }
+        ],
+        "step_61": {
+          "dispatch_lag_ms": 8.27,
+          "next_ms": 16.614,
+          "prior_ms": 16.583,
+          "receipt_lag_ms": 0.053,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 5,
+          "missed_views": 2
+        }
+      },
+      "light/swiftui/120": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 8.319,
+        "min_gap_ms": 6.243,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 1.327,
+          "next_ms": 7.485,
+          "prior_ms": 9.169,
+          "receipt_lag_ms": 0.062,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "light/swiftui/60": {
+        "at_least_4_ms": {
+          "intervals": 431,
+          "missed_views": 0
+        },
+        "first_stop_step": null,
+        "median_gap_ms": 16.666,
+        "min_gap_ms": 15.487,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.048,
+          "next_ms": 16.878,
+          "prior_ms": 16.588,
+          "receipt_lag_ms": 0.035,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 0,
+          "missed_views": 0
+        }
+      },
+      "light/timeout/120": {
+        "at_least_4_ms": {
+          "intervals": 424,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 8.359,
+        "min_gap_ms": 1.553,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.144,
+          "next_ms": 5.851,
+          "prior_ms": 10.808,
+          "receipt_lag_ms": 0.188,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 7,
+          "missed_views": 0
+        }
+      },
+      "light/timeout/60": {
+        "at_least_4_ms": {
+          "intervals": 421,
+          "missed_views": 0
+        },
+        "first_stop_step": 432,
+        "median_gap_ms": 16.673,
+        "min_gap_ms": 1.583,
+        "missing": [],
+        "step_61": {
+          "dispatch_lag_ms": 0.044,
+          "next_ms": 17.591,
+          "prior_ms": 16.673,
+          "receipt_lag_ms": 0.045,
+          "step": 61
+        },
+        "under_4_ms": {
+          "intervals": 10,
+          "missed_views": 0
+        }
+      }
+    }
+  }
+}

@@ -656,7 +656,28 @@ Each schedule has four launches. The first two count columns include the initial
 
 The first isolated presentation took 66.1–91.0 ms with adaptive redraws and 49.4–82.6 ms by default. Requested 120 Hz motion delivered 106.0–108.2 events/s by default and 109.8–111.7 with the adaptive probe. The four default trials each crossed the one-second submission threshold at least once. Both light SwiftUI streams differed from the independent screenshot by 4.891/255 on the button face. The live verifier flagged nine trials across the timing, motion and capture checks.
 
-Keep the default scheduler. Repeat in reverse launch order, compare the delivered intervals around missed view evaluations and check whether the slower isolated presentations recur before considering a public change.
+The [reverse-order replay](#adaptive-redraws-in-reverse-order) checks whether these timing differences recur.
+
+### Adaptive redraws in reverse order
+
+We repeated all 16 launches with the same probe on the same Mac. At each appearance we requested 120 Hz before 60 Hz. SwiftUI still ran first at each rate, followed by the forced timeout, adaptive and default GPUI schedules. Every [reverse trial](../evidence/interaction/button/scroll/adaptive/repeat/results.json) reached 336 pt after reversal and 335 pt after the isolated step. The live verifier flagged eight trials. Both light SwiftUI recordings again differed from the still by 4.891/255 on the face, all four default trials continued submitting past one second and six GPUI trials skipped motion steps. Some trials had multiple flags.
+
+Each row covers four launches per schedule. Rest includes both stationary positions. Metal positions count moving steps with positive presentation timestamps out of 1,728 per schedule. The [comparison](../evidence/interaction/button/scroll/adaptive/orders.json) also records the window stream separately. SwiftUI showed 1,650 changes in the original order and 1,648 in reverse.
+
+| Order | Default at rest | Adaptive at rest | Default Metal positions | Adaptive Metal positions |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 935 | 54 | 1,728 | 1,727 |
+| Reverse | 921 | 53 | 1,721 | 1,727 |
+
+**Across both orders, submissions at rest fell 94.2%**, from 1,856 to 107. Including motion, submissions fell 25.6%, from 7,172 to 5,334. All 16 adaptive stops followed confirmation. The first stop in each adaptive trial occurred at step 432. The counts alone cannot establish a power saving.
+
+**Short input intervals coincided with skipped view updates.** In the original light 120 Hz adaptive trial the handler received step 61 just 0.046 ms after dispatch. The next dispatch followed the first by 0.097 ms. In reverse, the gap was 8.340 ms and step 61 appeared at every stage. The new adaptive miss was [dark step 124 at 60 Hz requested](../evidence/interaction/button/scroll/adaptive/repeat/dark/adaptive/60/timeline.json), followed by a gap of 0.978 ms.
+
+We chose a 4 ms split after inspecting both recordings. The [analysis script](../scripts/compare-adaptive-orders.py) pairs each of the first 431 steps with the next dispatch, excluding the deliberate pause. Below 4 ms, the default missed 7 of 50 view updates, adaptive missed 2 of 72 and the timeout control missed 4 of 59. At or above 4 ms, GPUI evaluated all 10,163 steps across the three schedules. SwiftUI had no gaps below 4 ms, so the native runs cannot establish how it handles those short intervals. Input spacing was uncontrolled and the split is exploratory.
+
+**The delay after idle persisted in dark mode at 120 Hz requested.** The first adaptive Metal presentation followed the default by 25.0 ms in the original order and 16.4 ms in reverse. In light mode at that rate it shifted from 33.3 ms later to 4.8 ms earlier. At 60 Hz requested the probe was about 8.4 ms earlier in light mode and within 0.03 ms in dark mode in both orders.
+
+Keep the default scheduler. Next, replay the same positions with deliberately paired and evenly spaced inputs on SwiftUI and each GPUI schedule. Compare the delivered intervals, skipped stages and first presentation after idle before changing the public behavior.
 
 ### Button corners and drag tracking
 

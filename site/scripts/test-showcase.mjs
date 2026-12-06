@@ -29,6 +29,20 @@ async function checkShell(page, route, width, textSize) {
     assert(labels.length > 0 && labels.every(label => ["Done", "Pending"].includes(label)));
     const done = labels.filter(label => label === "Done").length;
     const percent = Math.round(100 * done / labels.length);
+    const phases = await page.locator(".phase-progress a").evaluateAll(links => links.map(link => {
+      const heading = document.getElementById(link.hash.slice(1));
+      const checks = [...heading.nextElementSibling.querySelectorAll("li > strong")];
+      const done = checks.filter(node => node.textContent === "Done").length;
+      return {
+        count: checks.length, name: heading.textContent.endsWith(link.firstElementChild.textContent),
+        total: link.querySelectorAll(".phase-track span").length, done,
+        verified: link.querySelectorAll(".verified").length,
+        label: link.children[1].textContent === `${done} of ${checks.length} verified`,
+      };
+    }));
+    assert.equal(phases.length, await page.locator('section[aria-labelledby="release-milestones"] h3').count());
+    assert(phases.every(p => p.name && p.label && p.total === p.count && p.verified === p.done));
+    assert.equal(phases.reduce((n, p) => n + p.count, 0), labels.length);
     const summary = page.locator('article a[href="#release-milestones"]').locator("..");
     const text = await summary.innerText();
     assert(text.includes(`${percent}% complete · ${100-percent}% pending`));
@@ -148,31 +162,45 @@ async function checkAdaptiveRedraws(page) {
   await page.goto(new URL("/showcase/studies/#adaptive-redraws", origin).href);
   const study = page.locator("#adaptive-redraws");
   const figure = study.locator("figure:visible");
-  const report = await (await page.request.get(await figure.getByText("All trials").evaluate(a => a.href))).json();
-  assert.equal(report.processes, 16);
-  const limit = Math.max(...Object.values(report.runs).flatMap(t =>
-    t.rest ? [t.rest.return.submitted, t.rest.isolated.submitted] : []));
-  for (const theme of ["dark", "light"]) {
-    await page.locator(`input[name=appearance][value=${theme}]`).check();
-    for (const rate of [60, 120]) {
-      await study.locator(`input[name=adaptive-rate][value="${rate}"]`).check();
-      for (const phase of ["return", "isolated"]) {
-        await study.locator(`input[name=adaptive-phase][value=${phase}]`).check();
-        assert.equal(await figure.count(), 1);
-        const bars = await figure.locator(".submission").evaluateAll(rows => rows.map(row => ({
-          count: row.querySelector("div span").textContent,
-          fraction: parseFloat(row.querySelector(".track span").style.width) / 100,
-          time: row.lastElementChild.textContent,
-        })));
-        assert.equal(bars.length, 3);
-        for (const [i, app] of ["gpui", "adaptive", "timeout"].entries()) {
-          const r = report.runs[`${theme}/${app}/${rate}`].rest[phase];
-          assert.equal(bars[i].count, r.submitted + " submissions");
-          assert(Math.abs(bars[i].fraction * limit - r.submitted) < 0.001);
-          assert.equal(bars[i].time, r.first_ms === null ? "No positive Metal timestamp" :
-            "First presentation at " + r.first_ms.toFixed(1) + " ms");
+  const load = async label => (await page.request.get(await figure.getByText(label).evaluate(a => a.href))).json();
+  const reports = [await load("Original trials"), await load("Reverse trials")];
+  const analysis = await load("Input timing");
+  const limit = Math.max(...reports.flatMap(report => Object.values(report.runs).flatMap(t =>
+    t.rest ? [t.rest.return.submitted, t.rest.isolated.submitted] : [])));
+  for (const [index, order] of ["original", "reverse"].entries()) {
+    const report = reports[index];
+    assert.equal(report.processes, 16);
+    assert.equal(report.reversed, index === 1);
+    await study.locator(`input[name=adaptive-order][value=${order}]`).check();
+    for (const theme of ["dark", "light"]) {
+      await page.locator(`input[name=appearance][value=${theme}]`).check();
+      for (const rate of [60, 120]) {
+        await study.locator(`input[name=adaptive-rate][value="${rate}"]`).check();
+        for (const phase of ["return", "isolated"]) {
+          await study.locator(`input[name=adaptive-phase][value=${phase}]`).check();
+          assert.equal(await figure.count(), 1);
+          const bars = await figure.locator(".submission").evaluateAll(rows => rows.map(row => ({
+            count: row.querySelector("div span").textContent,
+            fraction: parseFloat(row.querySelector(".track span").style.width) / 100,
+            time: row.querySelector(".track + span").textContent,
+            missed: row.querySelector(".missed")?.textContent,
+          })));
+          assert.equal(bars.length, 3);
+          for (const [i, app] of ["gpui", "adaptive", "timeout"].entries()) {
+            const r = report.runs[`${theme}/${app}/${rate}`].rest[phase];
+            const timing = analysis[order].trials[`${theme}/${app}/${rate}`];
+            const missed = timing.missing.filter(m => m.absent.includes("view"));
+            assert.equal(Boolean(bars[i].missed), missed.length > 0);
+            for (const m of missed) {
+              assert(bars[i].missed.includes(`step ${m.step} (${m.next_ms.toFixed(3)} ms`));
+            }
+            assert.equal(bars[i].count, r.submitted + " submissions");
+            assert(Math.abs(bars[i].fraction * limit - r.submitted) < 0.001);
+            assert.equal(bars[i].time, r.first_ms === null ? "No positive Metal timestamp" :
+              "First presentation at " + r.first_ms.toFixed(1) + " ms");
+          }
+          assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
         }
-        assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       }
     }
   }
@@ -976,10 +1004,11 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('input[name=display-frame][value=Before]').check();
     assert.equal(await fallback.locator("#display-step figure:visible").count(), 1);
     assert(await fallback.locator('#display-step [data-rate="60"][data-app=updates-direct] .capture-dark').isVisible());
+    await fallback.locator('input[name=adaptive-order][value=original]').check();
     await fallback.locator('input[name=adaptive-rate][value="120"]').check();
     await fallback.locator('input[name=adaptive-phase][value=return]').check();
     assert.equal(await fallback.locator("#adaptive-redraws figure:visible").count(), 1);
-    assert(await fallback.locator('#adaptive-redraws [data-rate="120"][data-phase=return] .capture-dark').isVisible());
+    assert(await fallback.locator('#adaptive-redraws [data-order=original][data-rate="120"][data-phase=return] .capture-dark').isVisible());
     await fallback.locator('input[name=pulse-rate][value="120"]').check();
     await fallback.locator('input[name=pulse-gap][value="25"]').check();
     assert.equal(await fallback.locator("#wheel-pulses figure:visible").count(), 1);

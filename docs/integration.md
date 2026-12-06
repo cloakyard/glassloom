@@ -823,11 +823,17 @@ To test [adaptive redraws](research.md#adaptive-redraws), use the same Mac displ
 
 ```sh
 ./scripts/compare-button --isolated --adaptive
+./scripts/compare-button --isolated --adaptive --reverse
 python3 scripts/verify-button-adaptive.py evidence/interaction/button/scroll/adaptive --check-recorded
+python3 scripts/verify-button-adaptive.py evidence/interaction/button/scroll/adaptive/repeat --check-recorded
+python3 scripts/compare-adaptive-orders.py evidence/interaction/button/scroll/adaptive --check-recorded
 python3 scripts/test_button_adaptive.py
+python3 scripts/test_adaptive_orders.py
 ```
 
 Each process receives 384 one-point events, reverses immediately for 48 events and pauses for two seconds. A fresh display link delivers one last event. Inspect the 336 pt return and the 335 pt isolated step separately in `rest`. The `adaptive` schedule uses a positive callback for the current input. The `timeout` control hides callbacks from the decision while retaining them in the trace. Its 120 ms fallback starts at the first encoding. Compare `metal.missing`, `encoded.missing` and `view.missing` before interpreting fewer submissions. Live failures exit nonzero after saving results.
+
+The [reverse-order comparison](research.md#adaptive-redraws-in-reverse-order) requests 120 Hz first and reverses the GPUI schedules. SwiftUI still runs first at each rate. To compare fresh recordings, place the second run in a `repeat` subdirectory of the first and pass the first directory to `scripts/compare-adaptive-orders.py` without `--check-recorded`. Inspect `orders.json` for each missed stage and the intervals around it. `next_ms` is the gap to the next dispatch. It excludes the intentional pause. A positive `adaptive_minus_default_ms` means the isolated Metal presentation was later with the adaptive probe.
 
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 

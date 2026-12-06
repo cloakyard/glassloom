@@ -25,6 +25,15 @@ class AdaptiveOrderTest(unittest.TestCase):
         self.assertEqual(result["step_61"]["prior_ms"], 10)
         self.assertEqual(result["missing"][0]["absent"], ["view", "encoded", "metal"])
         self.assertEqual(result["missing"][1]["absent"], ["metal"])
+        self.assertEqual(result["under_4_ms"], dict(intervals=1, missed_views=1))
+        self.assertEqual(result["at_least_4_ms"], dict(intervals=430, missed_views=0))
+
+    def test_exactly_four_ms_belongs_to_longer_intervals(self):
+        self.events[61].update(ms=614, callback_ms=613.75)
+        self.data["receipts"][61]["ms"] = 614.1
+        result = orders["inspect_trial"](self.data, self.row)
+        self.assertEqual(result["under_4_ms"], dict(intervals=0, missed_views=0))
+        self.assertEqual(result["at_least_4_ms"], dict(intervals=431, missed_views=1))
 
     def test_pause_does_not_inflate_interval_statistics(self):
         gaps = orders["intervals"](self.data)
