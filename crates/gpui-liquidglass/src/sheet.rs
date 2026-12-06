@@ -74,7 +74,7 @@ fn focus(handle: &FocusHandle, window: &mut Window, _cx: &mut App) {
 pub struct GlassSheet {
     opener: FocusHandle,
     successor: Option<FocusHandle>,
-    nested: bool,
+    parent: Option<Rc<PanelCopy>>,
     cancel: FocusHandle,
     confirm: FocusHandle,
     pub(crate) scope: FocusHandle,
@@ -95,7 +95,7 @@ impl GlassSheet {
             opener: opener.clone(),
             // Background actions leave the tab order on the next paint.
             successor: opener.next_tab_stop(window).filter(|h| h != opener),
-            nested: false,
+            parent: None,
             cancel,
             confirm: cx.focus_handle(),
             scope,
@@ -176,6 +176,16 @@ impl GlassSheet {
     }
 }
 
+// Only display data survives in the underlay. No parent handlers or AX peers.
+struct PanelCopy {
+    title: SharedString,
+    message: SharedString,
+    cancel: SharedString,
+    confirm: SharedString,
+    strength: Option<f32>,
+    primary_focused: bool,
+}
+
 type Review = Rc<dyn Fn(GlassSheet, &mut Window, &mut App)>;
 type Close = Rc<dyn Fn(SheetAction, &mut Window, &mut App)>;
 
@@ -198,12 +208,11 @@ impl RenderOnce for Confirmation {
         );
         let mut motion = sheet.motion.get();
         let entering = matches!(motion, Motion::Opening(_));
-        // A child replaces the contents of an already dimmed, same-size panel.
-        // Keep the backdrop and face in place on both sides of the swap.
-        let (frame, result) = if sheet.nested {
-            motion.sample_nested(Instant::now())
+        let reduced = sheet.reduced || reduced_motion(cx);
+        let (frame, result) = if sheet.parent.is_some() {
+            motion.sample_nested(Instant::now(), reduced)
         } else {
-            motion.sample(Instant::now(), sheet.reduced || reduced_motion(cx))
+            motion.sample(Instant::now(), reduced)
         };
         sheet.motion.set(motion);
         let pending = sheet.pending.clone();
@@ -243,6 +252,15 @@ impl RenderOnce for Confirmation {
         let transition = sheet.motion.clone();
         let reserved = pending.clone();
         let primary = sheet.confirm.clone();
+        let copy = Rc::new(PanelCopy {
+            title: self.title,
+            message: self.message,
+            cancel: sheet.cancel_label,
+            confirm: self.confirm,
+            strength: sheet.strength,
+            primary_focused: primary.is_focused(window),
+        });
+        let parent_copy = copy.clone();
         let scope = sheet.scope.clone();
         let reviewing = self.on_review.is_some();
         let close: Close = Rc::new(move |action, w, cx| {
@@ -255,7 +273,7 @@ impl RenderOnce for Confirmation {
             {
                 if motion == Motion::Ready && scope.contains_focused(w, cx) {
                     let mut child = GlassSheet::present(&primary, w, cx);
-                    child.nested = true;
+                    child.parent = Some(parent_copy.clone());
                     child.strength = sheet.strength;
                     child.reduced = sheet.reduced;
                     review(child, w, cx);
@@ -269,117 +287,187 @@ impl RenderOnce for Confirmation {
         });
         let leaving = matches!(motion, Motion::Closing(..) | Motion::Done);
         let text = window.text_style();
-        let action = |label: SharedString, handle: &FocusHandle, choice: SheetAction| {
-            let line = window.text_system().shape_line(
-                label.clone(),
-                px(13.),
-                &[text.to_run(label.len())],
-                None,
-            );
-            let width = (line.width + px(24.))
-                .min((window.viewport_size().width - px(70.)) * 0.5)
-                .max(px(1.));
-            let primary = choice == SheetAction::Confirm;
-            let color = if primary && !leaving {
-                0x007affff
-            } else if dark {
-                if sheet.strength.is_some() {
-                    0xffffff22
-                } else {
-                    0xffffff14
-                }
-            } else {
-                0x00000013
-            };
-            let close = close.clone();
-            div().rounded(px(6.)).bg(rgba(color)).child(
-                GlassButton::new(
-                    if primary {
-                        "sheet-confirm"
-                    } else {
-                        "sheet-cancel"
-                    },
-                    label.clone(),
-                    move |w, cx| close(choice, w, cx),
-                )
-                .track_focus(handle)
-                .when(primary && reviewing, |button| button.presenting_sheet(None))
-                .on_shared_surface(size(width, px(24.)))
-                .compact()
-                .content(
-                    div()
-                        .truncate()
-                        .text_color(rgba(if dark || (primary && !leaving) {
-                            0xffffffff
-                        } else {
-                            0x252525ff
-                        }))
-                        .child(label),
-                ),
-            )
-        };
-        let actions = div()
-            .flex()
-            .flex_none()
-            .justify_end()
-            .gap(px(10.))
-            .child(action(
-                sheet.cancel_label,
-                &sheet.cancel,
-                SheetAction::Cancel,
-            ))
-            .child(action(self.confirm, &sheet.confirm, SheetAction::Confirm));
         let viewport = window.viewport_size();
         let width = px(288.).min((viewport.width - px(16.)).max(px(1.)));
         let height = px(156.).min((viewport.height - px(16.)).max(px(1.)));
-        let base = match (dark, sheet.strength.is_some()) {
-            (true, true) => 0x272322eb,
-            (false, true) => 0xfcfcfceb,
-            (true, false) => 0x2b2928ff,
-            (false, false) => 0xffffffff,
+        let make_panel = |data: &PanelCopy, active: bool| {
+            let action = |label: SharedString, handle: &FocusHandle, choice: SheetAction| {
+                let line = window.text_system().shape_line(
+                    label.clone(),
+                    px(13.),
+                    &[text.to_run(label.len())],
+                    None,
+                );
+                let width = (line.width + px(24.))
+                    .min((window.viewport_size().width - px(70.)) * 0.5)
+                    .max(px(1.));
+                let primary = choice == SheetAction::Confirm;
+                let blue = primary
+                    && (if active {
+                        !leaving
+                    } else {
+                        leaving || frame.face == 0.
+                    });
+                let color = if blue {
+                    0x007affff
+                } else if dark {
+                    if data.strength.is_some() {
+                        0xffffff22
+                    } else {
+                        0xffffff14
+                    }
+                } else {
+                    0x00000013
+                };
+                let label_view = div()
+                    .truncate()
+                    .text_color(rgba(if dark || blue { 0xffffffff } else { 0x252525ff }))
+                    .child(label.clone());
+                let background = div().rounded(px(6.)).bg(rgba(color));
+                if !active {
+                    let ring =
+                        !leaving && primary == data.primary_focused && window.is_window_active();
+                    return background
+                        .relative()
+                        .w(width)
+                        .h(px(24.))
+                        .flex()
+                        .justify_center()
+                        .items_center()
+                        .text_size(px(13.))
+                        .child(label_view)
+                        .when(ring, |el| {
+                            el.child(
+                                div()
+                                    .absolute()
+                                    .inset(px(-3.))
+                                    .border(px(3.))
+                                    .border_color(rgba(0x2484ff82))
+                                    .rounded(px(9.)),
+                            )
+                        });
+                }
+                let close = close.clone();
+                background.child(
+                    GlassButton::new(
+                        if primary {
+                            "sheet-confirm"
+                        } else {
+                            "sheet-cancel"
+                        },
+                        label.clone(),
+                        move |w, cx| close(choice, w, cx),
+                    )
+                    .track_focus(handle)
+                    .when(primary && reviewing, |button| button.presenting_sheet(None))
+                    .on_shared_surface(size(width, px(24.)))
+                    .compact()
+                    .content(label_view),
+                )
+            };
+            let actions = div()
+                .flex()
+                .flex_none()
+                .justify_end()
+                .gap(px(10.))
+                .child(action(
+                    data.cancel.clone(),
+                    &sheet.cancel,
+                    SheetAction::Cancel,
+                ))
+                .child(action(
+                    data.confirm.clone(),
+                    &sheet.confirm,
+                    SheetAction::Confirm,
+                ));
+            let base = match (dark, data.strength.is_some()) {
+                (true, true) => 0x272322eb,
+                (false, true) => 0xfcfcfceb,
+                (true, false) => 0x2b2928ff,
+                (false, false) => 0xffffffff,
+            };
+            let content = div()
+                .flex_1()
+                .id(if active {
+                    "sheet-copy"
+                } else {
+                    "sheet-underlay"
+                })
+                .when(active, |el| el.overflow_y_scroll())
+                .when(!active, |el| el.overflow_hidden())
+                .child(
+                    div()
+                        .text_size(px(17.))
+                        .line_height(px(21.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(data.title.clone()),
+                )
+                .child(
+                    div()
+                        .mt(px(8.))
+                        .text_size(px(13.))
+                        .line_height(px(16.))
+                        .child(data.message.clone()),
+                );
+            // Glass and its neutral backing normally fade together. Over another
+            // panel that obscures the old glyphs twice, so ease in the backing.
+            let backing = if active && sheet.parent.is_some() && data.strength.is_some() {
+                frame.face * frame.face
+            } else {
+                1.
+            };
+            div()
+                .relative()
+                .flex()
+                .flex_col()
+                .w(width)
+                .h(height)
+                .when(active, |el| {
+                    el.top(-height.min(px(160.)) * (0.2 * frame.rise))
+                        .opacity(frame.face)
+                })
+                .p(px(22.))
+                .pt(px(21.5))
+                .rounded(px(18.))
+                .bg(gpui::Hsla::from(rgba(base)).opacity(backing))
+                .text_color(rgba(if dark { 0xffffffff } else { 0x262626ff }))
+                .when_some(data.strength, |el, strength| {
+                    el.child(GlassSurface::at_strength(strength, px(18.)))
+                })
+                .child(content)
+                .child(actions)
+                .when(!active && !leaving, |el| {
+                    // SwiftUI dims the exposed parent edge as the child settles.
+                    let shade = (frame.face + 1. - frame.rise) * if dark { 0.17 } else { 0.09 };
+                    el.child(
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .rounded(px(18.))
+                            .bg(gpui::Hsla::from(rgba(0x000000ff)).opacity(shade)),
+                    )
+                })
         };
-        let content = div()
-            .id("sheet-copy")
-            .flex_1()
-            .overflow_y_scroll()
-            .child(
+        let underlay = sheet
+            .parent
+            .as_ref()
+            .filter(|_| frame.face < 1. || frame.rise > 0.)
+            .map(|parent| {
                 div()
-                    .text_size(px(17.))
-                    .line_height(px(21.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(self.title.clone()),
-            )
-            .child(
-                div()
-                    .mt(px(8.))
-                    .text_size(px(13.))
-                    .line_height(px(16.))
-                    .child(self.message.clone()),
-            );
-        let panel = div()
-            .relative()
-            .flex()
-            .flex_col()
-            .w(width)
-            .h(height)
-            .top(-height.min(px(160.)) * (0.2 * frame.rise))
-            .opacity(frame.face)
-            .p(px(22.))
-            .pt(px(21.5))
-            .rounded(px(18.))
-            .bg(rgba(base))
-            .text_color(rgba(if dark { 0xffffffff } else { 0x262626ff }))
-            .when_some(sheet.strength, |el, strength| {
-                el.child(GlassSurface::at_strength(strength, px(18.)))
-            })
-            .child(content)
-            .child(actions);
+                    .absolute()
+                    .inset_0()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(make_panel(parent, false))
+            });
+        let panel = make_panel(&copy, true);
         #[cfg(gpui_accesskit)]
         let panel = panel
             .id("sheet-dialog")
             .role(gpui::Role::Dialog)
-            .aria_label(self.title)
-            .aria_description(self.message);
+            .aria_label(copy.title.clone())
+            .aria_description(copy.message.clone());
         let overlay = div()
             .id(&sheet.scope)
             .absolute()
@@ -455,6 +543,7 @@ impl RenderOnce for Confirmation {
                 w.prevent_default();
                 cx.stop_propagation();
             })
+            .children(underlay)
             .child(panel)
     }
 }

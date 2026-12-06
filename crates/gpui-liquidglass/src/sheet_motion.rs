@@ -59,9 +59,11 @@ impl Motion {
         true
     }
 
-    // Swap contents in place. The parent still owns the full backdrop on exit.
-    pub fn sample_nested(&mut self, now: Instant) -> (Frame, Option<SheetAction>) {
-        (Frame::SHOWN, self.sample(now, true).1)
+    // The parent owns the backdrop throughout the child's travel.
+    pub fn sample_nested(&mut self, now: Instant, reduced: bool) -> (Frame, Option<SheetAction>) {
+        let (mut frame, result) = self.sample(now, reduced);
+        frame.backdrop = 1.;
+        (frame, result)
     }
 
     // Sample by elapsed time so a missed frame never extends the presentation.
@@ -106,18 +108,37 @@ mod tests {
     use super::*;
 
     #[test]
-    fn nested_sheet_keeps_the_face_and_returns_one_result() {
+    fn nested_sheet_moves_over_a_steady_backdrop_and_returns_one_result() {
         for choice in [SheetAction::Cancel, SheetAction::Confirm] {
             let now = Instant::now();
+            let at = |ms| now + Duration::from_millis(ms);
             let mut child = Motion::Opening(now);
-            assert_eq!(child.sample_nested(now), (Frame::SHOWN, None));
-            assert_eq!(child, Motion::Ready);
-            assert!(child.dismiss(choice, now));
-            assert!(!child.dismiss(choice, now));
-            assert_eq!(child.sample_nested(now), (Frame::SHOWN, Some(choice)));
-            assert_eq!(child.sample_nested(now), (Frame::SHOWN, None));
-            assert_eq!(child, Motion::Done);
+            let entry = child.sample_nested(at(105), false).0;
+            assert_eq!(entry.backdrop, 1.);
+            assert!(entry.face > 0. && entry.face < 1. && entry.rise > 0.5);
+            assert_eq!(child.sample_nested(at(320), false), (Frame::SHOWN, None));
+            assert!(child.dismiss(choice, at(325)));
+            assert!(!child.dismiss(choice, at(326)));
+            let exit = child.sample_nested(at(450), false).0;
+            assert_eq!(exit.backdrop, 1.);
+            assert!((0.4..0.6).contains(&exit.face) && (0.4..0.6).contains(&exit.rise));
+            let (end, result) = child.sample_nested(at(610), false);
+            assert_eq!((end.face, end.backdrop, result), (0., 1., Some(choice)));
+            assert_eq!(child.sample_nested(at(630), false).1, None);
         }
+    }
+
+    #[test]
+    fn reducing_motion_in_flight_preserves_parent_and_finishes_child() {
+        let now = Instant::now();
+        let mut child = Motion::Opening(now);
+        assert_eq!(child.sample_nested(now, true), (Frame::SHOWN, None));
+        assert!(child.dismiss(SheetAction::Cancel, now));
+        let (end, result) = child.sample_nested(now, true);
+        assert_eq!(
+            (end.face, end.backdrop, result),
+            (0., 1., Some(SheetAction::Cancel))
+        );
     }
 
     #[test]
