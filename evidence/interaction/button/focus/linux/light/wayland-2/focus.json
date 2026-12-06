@@ -1,0 +1,125 @@
+{
+  "backend": "wayland",
+  "scale": 2,
+  "phases": [
+    {
+      "name": "open",
+      "actions": 0,
+      "focused": [
+        0
+      ]
+    },
+    {
+      "name": "initial-space",
+      "actions": 1,
+      "focused": [
+        0
+      ]
+    },
+    {
+      "name": "initial-tab",
+      "actions": 1,
+      "focused": [
+        1
+      ]
+    },
+    {
+      "name": "route",
+      "actions": 1,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "hold-soundings",
+      "actions": 1,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "click-soundings",
+      "actions": 33,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "space",
+      "actions": 49,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "tab",
+      "actions": 49,
+      "focused": [
+        5
+      ]
+    },
+    {
+      "name": "tab-space",
+      "actions": 81,
+      "focused": [
+        5
+      ]
+    },
+    {
+      "name": "back-tab",
+      "actions": 81,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "hold-route",
+      "actions": 81,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "outside",
+      "actions": 81,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "cancel",
+      "actions": 81,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "cancel-space",
+      "actions": 97,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "background",
+      "actions": 97,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "background-space",
+      "actions": 113,
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "return",
+      "actions": 113,
+      "focused": [
+        4
+      ]
+    }
+  ]
+}

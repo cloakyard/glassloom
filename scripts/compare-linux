@@ -10,6 +10,7 @@ sheet=0
 nested=0
 button_sizes=0
 button_edges=0
+button_focus=0
 recovery=0
 extra=
 if [ "${1:-}" = --sheet ]; then
@@ -22,7 +23,8 @@ if [ "${1:-}" = --sheet ]; then
         nested=1
         shift
     fi
-elif [ "${1:-}" = --button-sizes ] || [ "${1:-}" = --button-edges ]; then
+elif [ "${1:-}" = --button-sizes ] || [ "${1:-}" = --button-edges ] || [ "${1:-}" = --button-focus ]; then
+    if [ "$1" = --button-focus ]; then button_focus=1; fi
     if [ "$1" = --button-edges ]; then button_edges=1; fi
     example=button_sizes
     button_sizes=1
@@ -54,7 +56,7 @@ esac
 image=gpui-glass-linux-window
 docker build -t "$image" ports/linux
 set -- --example "$example"
-if [ "$button_edges" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v gpui-glass-linux-cargo:/usr/local/cargo/registry -v gpui-glass-linux-git:/usr/local/cargo/git \
     -v gpui-glass-linux-target:/build -w /study/ports/linux \
@@ -65,7 +67,7 @@ for backend in x11 wayland; do
         dir="$out/$backend-$scale"
         mkdir -p "$dir"
         docker run --rm -v "$PWD:/study:ro" -v "$dir:/out" -v gpui-glass-linux-target:/build:ro \
-            -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
+            -e GLASS_BUTTON_FOCUS="$button_focus" -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
                 status=0
                 runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "/build/debug/examples/$2" || status=$?
                 find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
@@ -77,6 +79,7 @@ done
 if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then
     verifier=verify-sheet.py
     if [ "$button_sizes" = 1 ]; then verifier=verify-button-sizes.py; fi
+    if [ "$button_focus" = 1 ]; then verifier=verify-button-focus.py; fi
     if [ "$nested" = 1 ]; then verifier=verify-sheet-nested.py; fi
     if [ "$recovery" = 1 ]; then verifier=verify-sheet-recovery.py; fi
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \

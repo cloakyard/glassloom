@@ -135,20 +135,24 @@ done
 focus_fixture
 if [[ ${GLASS_BUTTON_SIZES:-0} == 1 ]]; then
     sleep 1
-    for i in {0..9}; do
-        if (( i )); then key Tab; fi
-        sleep .2
-        capture "focus-$i"
-        key space
-        python3 /study/ports/linux/verify-button.py "$app_pid" --sizes "$i" >"$out/focus-$i.json"
-    done
-    if [[ ${GLASS_BUTTON_EDGES:-0} == 1 ]]; then
-        if [[ $backend == x11 ]]; then
-            geometry="$wid"
-        else
-            geometry=$(rect)
+    if [[ $backend == x11 ]]; then
+        geometry="$wid"
+    else
+        geometry=$(rect)
+    fi
+    if [[ ${GLASS_BUTTON_FOCUS:-0} == 1 ]]; then
+        python3 /study/ports/linux/button-input.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/focus.json"
+    else
+        for i in {0..9}; do
+            if (( i )); then key Tab; fi
+            sleep .2
+            capture "focus-$i"
+            key space
+            python3 /study/ports/linux/verify-button.py "$app_pid" --sizes "$i" >"$out/focus-$i.json"
+        done
+        if [[ ${GLASS_BUTTON_EDGES:-0} == 1 ]]; then
+            python3 /study/ports/linux/button-input.py "$app_pid" "$backend" "$scale" "$geometry" >"$out/edges.json"
         fi
-        python3 /study/ports/linux/button-edges.py "$app_pid" "$backend" "$scale" "$geometry" >"$out/edges.json"
     fi
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0

@@ -1,0 +1,165 @@
+{
+  "appearance": "light",
+  "checks": {
+    "x11-1": 17,
+    "x11-2": 17,
+    "wayland-1": 17,
+    "wayland-2": 17
+  },
+  "phases": {
+    "open": {
+      "focus": [
+        "Mini Route"
+      ],
+      "ring": [
+        "Mini Route"
+      ],
+      "action": null
+    },
+    "initial-space": {
+      "focus": [
+        "Mini Route"
+      ],
+      "ring": [
+        "Mini Route"
+      ],
+      "action": "Mini Route"
+    },
+    "initial-tab": {
+      "focus": [
+        "Mini Soundings"
+      ],
+      "ring": [
+        "Mini Soundings"
+      ],
+      "action": null
+    },
+    "route": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "hold-soundings": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "click-soundings": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": "Soundings"
+    },
+    "space": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": "Route"
+    },
+    "tab": {
+      "focus": [
+        "Soundings"
+      ],
+      "ring": [
+        "Soundings"
+      ],
+      "action": null
+    },
+    "tab-space": {
+      "focus": [
+        "Soundings"
+      ],
+      "ring": [
+        "Soundings"
+      ],
+      "action": "Soundings"
+    },
+    "back-tab": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "hold-route": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "outside": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "cancel": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "cancel-space": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": "Route"
+    },
+    "background": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "background-space": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": "Route"
+    },
+    "return": {
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    }
+  },
+  "matched": 68
+}
