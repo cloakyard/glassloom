@@ -1,0 +1,77 @@
+---
+import report from "../../../evidence/interaction/button/scroll/restart/results.json";
+const rates = [60, 120] as const;
+const policies = [
+  { app: "gpui", label: "Default" },
+  { app: "updates-direct", label: "No repeats" },
+  { app: "updates", label: "No repeats + layer" },
+] as const;
+const themes = ["light", "dark"] as const;
+const steps = Array.from({ length: 8 }, (_, i) => i + 1);
+---
+<section class="measurement-study" id="scroll-restart" tabindex="-1">
+  <h2>The first frames after a pause</h2>
+  <p>After two seconds at rest, the chart scrolls back 48 points. Each column tracks one of the first eight wheel events. A number means the position appeared in that trace. A dash means it didn’t.</p>
+  <div class="pacing-controls">
+    <fieldset class="picker">
+      <legend>Requested rate</legend>
+      <div class="air-segments">{rates.map(rate =>
+        <label class="air-segment"><input type="radio" name="restart-rate" value={rate} checked={rate === 120} /><span>{rate} Hz</span></label>)}</div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>GPUI redraws</legend>
+      <div class="air-segments">{policies.map(({app, label}) =>
+        <label class="air-segment"><input type="radio" name="restart-policy" value={app} checked={app === "gpui"} /><span>{label}</span></label>)}</div>
+    </fieldset>
+  </div>
+  {rates.map(rate => policies.map(({app}) =>
+    <div data-rate={rate} data-policy={app}>
+      {themes.map(theme => {
+        const swift = report.runs[`${theme}/swiftui/${rate}`];
+        const rust = report.runs[`${theme}/${app}/${rate}`];
+        const rows = [
+          ["SwiftUI window capture", swift.stream_missing, swift.restart.stream],
+          ["GPUI window capture", rust.stream_missing, rust.restart.stream],
+          ["GPUI Metal presentation", rust.metal_missing, rust.restart.metal],
+        ] as const;
+        return <figure class={"capture-" + theme}>
+          {rows.map(([label, missing, result]) => {
+            const delay = result.first_change_ms;
+            const skipped = new Set<number>(missing);
+            const seen = steps.filter(n => !skipped.has(384 + n));
+            return <div class="restart-row">
+              <div class="restart-label"><span>{label}</span><span>{delay === null ? "No change" : delay.toFixed(1) + " ms"}</span></div>
+              <div class="restart-steps" role="img" aria-label={seen.length ? "Observed steps " + seen.join(", ") : "No steps observed"}>
+                {steps.map(n => <span class:list={{observed: seen.includes(n)}}>{seen.includes(n) ? n : "–"}</span>)}
+              </div>
+            </div>;
+          })}
+          <figcaption>{app === "gpui"
+              ? "By default, GPUI keeps submitting the last frame for a second after input stops."
+              : app === "updates-direct"
+                ? "This experiment stops GPUI from resubmitting unchanged frames."
+                : "This experiment stops repeat submissions and asks the window’s layer to redraw on each wheel event."}
+            {" "}{rust.before_restart.stream !== 384
+              ? `GPUI froze at ${rust.before_restart.stream} pt before the pause. The final screenshot still showed ${rust.final.still} pt.`
+              : `Metal presented ${rust.restart.metal.positions} of 48 return positions. The final screenshot showed ${rust.final.still} pt${rust.final.still === 336 ? ", right on target" : " against a target of 336 pt"}.`}
+            <span class="study-links"><a href="/source/button-restart.txt">All schedules</a><a href="/source/button-replay.txt">Replay code</a></span>
+          </figcaption>
+        </figure>;
+      })}
+    </div>
+  ))}
+  <p>Times measure the delay from the first wheel event to the first change. A window recording can include a frame that Metal skips. For SwiftUI, only the window recording is available.</p>
+</section>
+<style>
+  #scroll-restart:has([name=restart-rate][value="60"]:checked) [data-rate="120"],
+  #scroll-restart:has([name=restart-rate][value="120"]:checked) [data-rate="60"],
+  #scroll-restart:has([value=gpui]:checked) [data-policy]:not([data-policy=gpui]),
+  #scroll-restart:has([value=updates-direct]:checked) [data-policy]:not([data-policy=updates-direct]),
+  #scroll-restart:has([value=updates]:checked) [data-policy]:not([data-policy=updates]) { display: none; }
+  .restart-row { margin-block-end: var(--air-space-24); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
+  .restart-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--air-space-8); }
+  .restart-label span:first-child { font-weight: 500; }
+  .restart-steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--air-space-8); }
+  .restart-steps span { padding-block: var(--air-space-8); border-bottom: 3px solid var(--air-line); text-align: center; color: var(--air-ink-muted); }
+  .restart-steps .observed { border-color: var(--air-accent); color: var(--air-ink); }
+</style>

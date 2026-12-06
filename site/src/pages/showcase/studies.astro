@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import ScrollRestart from "../../components/ScrollRestart.astro";
 import ButtonPacing from "../../components/ButtonPacing.astro";
 import ScrollClip from "../../components/ScrollClip.astro";
 import lightFocus from "../../../../evidence/macos/activation/light.png?url";
@@ -208,6 +209,7 @@ const measurements = [{
             <a href="#window-focus">Window states</a>
             <a href="#glass-button">Buttons</a>
             <a href="#button-scroll">Scrolling</a>
+            <a href="#scroll-restart">Scrolling after idle</a>
             <a href="#button-focus">Keyboard focus</a>
             <a href="#segmented-picker">Selection and switches</a>
             <a href="#glass-menu">Menus and sheets</a>
@@ -398,6 +400,7 @@ const measurements = [{
           })}
         </section>
         <ButtonPacing />
+        <ScrollRestart />
         <section id="button-edges" tabindex="-1" class="measurement-study">
           <h2>Rounded hit areas</h2>
           {appearances.map(({ appearance, label }) => {

@@ -789,6 +789,15 @@ python3 scripts/verify-button-presentation.py evidence/interaction/button/scroll
 
 The `-direct` schedules skip the layer hint. Compare each with its corresponding layer schedule. Check `layer_requests`, `trailing_skips` and the final view, encoded scene, presented position, stream and still. Only the diagnostic probe changes repeat behavior. Expect a nonzero live result for the recorded failures.
 
+To check [scrolling after idle](research.md#scrolling-after-idle), use the same Mac settings. Each window receives 384 wheel events, waits at least two seconds, then receives 48 reverse events and rests for another two seconds. The following live command runs 120 Hz first and reverses the GPUI schedule order. The second command regrades the archived run, including observed failures.
+
+```sh
+./scripts/compare-button --isolated --restart --reverse
+python3 scripts/verify-button-presentation.py evidence/interaction/button/scroll/restart --restart --check-recorded
+```
+
+Check `before_restart` before interpreting the return. In `restart`, `link_wait_ms` measures the wait for the new display link to dispatch input. Each stage’s `first_change_ms` starts at that first event. A missing value means no change was observed. The two appearances each have a lossless frame atlas. Keep it alongside every trial’s index, timeline, mask crops and final screenshot crop.
+
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 
 On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip. Regrade the archived runs with the following commands.

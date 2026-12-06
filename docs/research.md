@@ -559,7 +559,31 @@ Each position count covers both appearances, out of 768 requested steps. The fin
 
 Without a layer request, disabling speculative repeats eliminated idle submissions and presented 1,534 of 1,536 positions. Median dispatch to Metal presentation was 32.7–32.8 ms across the two requested rates, compared with 40.1–40.2 ms by default. At 120 Hz requested, the no-repeat trials actually averaged 114.58 and 117.25 events/s, default GPUI averaged 110.72 and SwiftUI averaged 119.99. These times describe the observed positions on one Mac. The rates differ and the order was fixed.
 
-The verifier also flagged six trials with one submission just beyond one second, the latest at 1,008.15 ms. The light SwiftUI capture discrepancy remained 4.885/255 at both rates. Keep the standard scheduler. Repeat in reverse order and test a second burst after idle before considering any change. The observation narrows the failure conditions without identifying a compositor cause.
+The verifier also flagged six trials with one submission just beyond one second, the latest at 1,008.15 ms. The light SwiftUI capture discrepancy remained 4.885/255 at both rates. Keep the standard scheduler. [Scrolling after idle](#scrolling-after-idle) tests the reverse schedule order and the first frames of a second scroll. The observation narrows the failure conditions without identifying a compositor cause.
+
+### Scrolling after idle
+
+The [reverse-order replay](../evidence/interaction/button/scroll/restart/results.json) launched 28 fresh processes on the 2× M2 Max Mac. SwiftUI ran first, followed by the six GPUI schedules in reverse order. Each appearance ran at 120 Hz requested before 60 Hz. Each trial moved the chart 384 pt, waited at least two seconds without input and moved back 48 pt. The [driver](../reference/interaction/ButtonReplay.swift) stopped the input display link during the pause and dispatched the first reverse event on the first callback of a fresh link. Window recording continued throughout. We took the independent screenshot after two more seconds at rest.
+
+The [verifier](../scripts/verify-button-presentation.py) uses the first reverse event to distinguish positions visited twice. Repeated images of the stationary chart earn no movement credit. Each count below covers 96 requested return positions across two appearances. The first Metal step is numbered from one for the first event after idle, in light / dark order. A dash means no presentation was observed or the SwiftUI fixture exposed no Metal trace.
+
+| Schedule | 60 Hz capture | 60 Hz Metal | First step | 120 Hz capture | 120 Hz Metal | First step |
+| --- | ---: | ---: | --- | ---: | ---: | --- |
+| SwiftUI | 96 | — | — | 83 | — | — |
+| GPUI default | 95 | 92 | 3 / 3 | 91 | 90 | 4 / 4 |
+| Layer request | 96 | 89 | 3 / 3 | 84 | 83 | 5 / 5 |
+| 32 ms delay alone | 96 | 92 | 3 / 3 | 89 | 89 | 4 / 4 |
+| 32 ms delay with layer request | 0 | 0 | — / — | 85 | 84 | 4 / 5 |
+| No repeats alone | 96 | 92 | 3 / 3 | 90 | 90 | 4 / 4 |
+| No repeats with layer request | 0 | 0 | — / — | 87 | 88 | 5 / 4 |
+
+**All 24 GPUI trials encoded the first reverse step. None presented it in the Metal trace.** Window recordings included that step in 20 of 24 GPUI trials and three of four SwiftUI trials. The SwiftUI window first changed 22.5–29.6 ms after the first event, compared with 21.0–25.8 ms for default GPUI. The wait for the new display link to dispatch that event is separate. These window timestamps cannot establish physical display latency.
+
+Without the layer request, disabling repeats removed 108–119 idle submissions per window. Across the four runs, both that schedule and default GPUI presented 22 of the first 32 steps and 182 of 192 return positions. Both reached 336 pt every time. The first changed Metal frame arrived after 57.7–66.0 ms with repeats disabled and 66.0–82.7 ms by default. The delivered event rates differed between trials. One run per condition cannot establish a speedup.
+
+**Four windows froze before the pause and stayed frozen through all 48 reverse events.** All four combined altered repeats with a layer request at 60 Hz requested. With the delay, the final screenshots showed [14 pt in light](../evidence/interaction/button/scroll/restart/light/deferred/60/return.crop.png) and [123 pt in dark](../evidence/interaction/button/scroll/restart/dark/deferred/60/return.crop.png). With repeats disabled they showed [244 pt in light](../evidence/interaction/button/scroll/restart/light/updates/60/return.crop.png) and [26 pt in dark](../evidence/interaction/button/scroll/restart/dark/updates/60/return.crop.png). Each matched its last Metal presentation even though the app encoded 336 pt and all command buffers completed. Across both launch orders, seven of eight trials with these combinations froze. The other 24 windows in this replay reached 336 pt.
+
+The verifier also flagged 11 trials with a submission just beyond one second after the reverse scroll, the latest at 1,009.76 ms. The light SwiftUI window capture differed from the independent still by 4.933/255 at both rates. Keep the default redraw behavior. Next, send a single wheel event after idle and wait before sending another to check whether the first position appears when it has time to settle.
 
 ### Button corners and drag tracking
 

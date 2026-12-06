@@ -103,6 +103,43 @@ async function checkComponents(page) {
   await noJS.close();
 }
 
+async function checkRestart(page) {
+  await page.goto(new URL("/showcase/studies/#scroll-restart", origin).href);
+  const study = page.locator("#scroll-restart");
+  const figure = study.locator("figure:visible");
+  const report = await (await page.request.get(await figure.getByText("All schedules").evaluate(a => a.href))).json();
+  assert.equal(report.independent_processes, 28);
+  assert.equal(report.reversed, true);
+  for (const theme of ["dark", "light"]) {
+    await page.locator(`input[name=appearance][value=${theme}]`).check();
+    for (const rate of [60, 120]) {
+      await study.locator(`input[name=restart-rate][value="${rate}"]`).check();
+      for (const app of ["gpui", "updates-direct", "updates"]) {
+        await study.locator(`input[name=restart-policy][value="${app}"]`).check();
+        assert.equal(await figure.count(), 1);
+        const rows = await figure.locator(".restart-row").evaluateAll(items => items.map(item => ({
+          steps: [...item.querySelectorAll(".observed")].map(n => Number(n.textContent)),
+          delay: item.querySelector(".restart-label span:last-child").textContent,
+        })));
+        const swift = report.runs[`${theme}/swiftui/${rate}`];
+        const rust = report.runs[`${theme}/${app}/${rate}`];
+        const expected = [[swift, "stream"], [rust, "stream"], [rust, "metal"]].map(([run, stage]) => {
+          const ms = run.restart[stage].first_change_ms;
+          return {
+            steps: [1,2,3,4,5,6,7,8].filter(n => !run[stage + "_missing"].includes(384 + n)),
+            delay: ms === null ? "No change" : ms.toFixed(1) + " ms",
+          };
+        });
+        assert.deepEqual(rows, expected);
+        const caption = await figure.locator("figcaption").innerText();
+        assert(caption.includes(`${rust.final.still} pt`));
+        assert.equal(caption.includes("froze"), rust.before_restart.stream !== 384);
+        assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
+    }
+  }
+}
+
 async function checkPacing(page) {
   await page.goto(new URL("/showcase/studies/#button-pacing", origin).href);
   const study = page.locator("#button-pacing");
@@ -794,6 +831,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
+    await checkRestart(page);
     await checkPacing(page);
     await checkMaterials(page);
     await checkShowcase(page);
@@ -814,6 +852,10 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('main a[href="/showcase/studies/"]').click();
     await fallback.waitForURL("**/showcase/studies/");
     await fallback.locator('input[name=appearance][value="dark"]').check();
+    await fallback.locator('input[name=restart-rate][value="60"]').check();
+    await fallback.locator('input[name=restart-policy][value=updates]').check();
+    assert(await fallback.locator('#scroll-restart [data-rate="60"][data-policy=updates] .capture-dark').isVisible());
+    assert.equal(await fallback.locator("#scroll-restart figure:visible").count(), 1);
     await fallback.locator('input[name=pacing-rate][value="120"]').check();
     await fallback.locator('input[name=pacing-order][value=reverse]').check();
     assert(await fallback.locator('#button-pacing [data-order=reverse][data-rate="120"] .capture-dark').isVisible());
