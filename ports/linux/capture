@@ -135,7 +135,7 @@ focus_fixture
 if [[ ${GLASS_SHEET:-0} == 1 ]]; then
     sheet_step() {
         python3 /study/ports/linux/verify-sheet.py "$app_pid" "$1" >"$out/$1.json"
-        sleep .3
+        sleep .5
         capture "$1"
     }
     sleep 1

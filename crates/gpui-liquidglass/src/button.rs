@@ -49,6 +49,7 @@ pub struct GlassButton {
     press: PressAction,
     focus: Option<FocusHandle>,
     disabled: bool,
+    presenting: Option<FocusHandle>,
     opaque: bool,
     strength: Option<f32>,
     circular: bool,
@@ -69,6 +70,7 @@ impl GlassButton {
             press: Rc::new(press),
             focus: None,
             disabled: false,
+            presenting: None,
             opaque: false,
             strength: None,
             shared_size: None,
@@ -110,6 +112,13 @@ impl GlassButton {
         self
     }
 
+    /// Block pointer, keyboard and accessible actions while this button presents a sheet.
+    /// Retain the visible focus ring until the sheet hands focus to its first action.
+    pub fn presenting_sheet(mut self, sheet: Option<&crate::GlassSheet>) -> Self {
+        self.presenting = sheet.map(|sheet| sheet.scope.clone());
+        self
+    }
+
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -147,7 +156,12 @@ impl RenderOnce for GlassButton {
                 circle: None,
             }
         });
-        let disabled = self.disabled;
+        let disabled = self.disabled || self.presenting.is_some();
+        let handoff = !self.disabled
+            && self
+                .presenting
+                .as_ref()
+                .is_some_and(|scope| scope.is_focused(window));
         if disabled && state.read(cx).tracking != Tracking::Idle {
             state.update(cx, |s, cx| s.track(Tracking::Idle, cx));
         }
@@ -166,7 +180,8 @@ impl RenderOnce for GlassButton {
         .opaque(self.opaque);
         let shared_size = self.shared_size;
         let circular = self.circular;
-        let focused = !disabled && focus.is_focused(window) && window.is_window_active();
+        let focused =
+            (handoff || (!disabled && focus.is_focused(window))) && window.is_window_active();
         let face = canvas(
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
             {
@@ -250,7 +265,7 @@ impl RenderOnce for GlassButton {
         .inset_0()
         .size_full();
 
-        let color = match (dark, disabled) {
+        let color = match (dark, disabled && !handoff) {
             (false, false) => 0x000000ff,
             (true, false) => 0xffffffff,
             (false, true) => 0x00000055,

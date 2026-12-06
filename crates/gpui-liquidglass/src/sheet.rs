@@ -1,10 +1,10 @@
 //! A window-local, two-action confirmation sheet.
-use crate::{GlassButton, GlassSurface};
+use crate::{GlassButton, GlassSurface, pair_motion::reduced_motion, sheet_motion::Motion};
 use gpui::{
     App, FocusHandle, FontWeight, KeyDownEvent, MouseButton, SharedString, Window,
     WindowAppearance, div, prelude::*, px, rgba, size,
 };
-use std::{cell::Cell, rc::Rc};
+use std::{cell::Cell, rc::Rc, time::Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SheetAction {
@@ -26,7 +26,9 @@ pub struct GlassSheet {
     opener: FocusHandle,
     cancel: FocusHandle,
     confirm: FocusHandle,
-    finished: Rc<Cell<bool>>,
+    pub(crate) scope: FocusHandle,
+    motion: Rc<Cell<Motion>>,
+    reduced: bool,
     strength: Option<f32>,
     cancel_label: SharedString,
 }
@@ -35,12 +37,15 @@ impl GlassSheet {
     /// Give Cancel initial focus. The original trigger regains focus before the callback.
     pub fn present(opener: &FocusHandle, window: &mut Window, cx: &mut App) -> Self {
         let cancel = cx.focus_handle();
-        focus(&cancel, window, cx);
+        let scope = cx.focus_handle();
+        focus(&scope, window, cx);
         Self {
             opener: opener.clone(),
             cancel,
             confirm: cx.focus_handle(),
-            finished: Rc::default(),
+            scope,
+            motion: Rc::new(Cell::new(Motion::Opening(Instant::now()))),
+            reduced: false,
             strength: None,
             cancel_label: "Cancel".into(),
         }
@@ -49,6 +54,12 @@ impl GlassSheet {
     /// Opt into the glass treatment. Without this call the sheet uses a solid system-style face.
     pub fn strength(mut self, strength: f32) -> Self {
         self.strength = Some(strength);
+        self
+    }
+
+    /// Skip travel and fading locally. Passing false still respects the system preference.
+    pub fn reduce_motion(mut self, reduced: bool) -> Self {
+        self.reduced = reduced;
         self
     }
 
@@ -98,19 +109,39 @@ struct Confirmation {
 }
 
 impl RenderOnce for Confirmation {
-    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let sheet = self.sheet;
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let close: Close = Rc::new(move |action, w, cx| {
-            // A key repeat or an accessibility action may arrive before the view redraws.
-            if !sheet.finished.replace(true) {
+        let mut motion = sheet.motion.get();
+        let entering = matches!(motion, Motion::Opening(_));
+        let (frame, result) = motion.sample(Instant::now(), sheet.reduced || reduced_motion(cx));
+        sheet.motion.set(motion);
+        if let Some(result) = result {
+            // The callback can remove this view. Run it outside the render borrow.
+            window.defer(cx, move |w, cx| {
                 focus(&sheet.opener, w, cx);
-                (self.on_close)(action, w, cx);
+                (self.on_close)(result, w, cx);
+            });
+        } else if entering && motion == Motion::Ready && sheet.scope.is_focused(window) {
+            focus(&sheet.cancel, window, cx);
+            // Refresh the opener too, even when its parent has already rendered.
+            window.request_animation_frame();
+        }
+        if matches!(motion, Motion::Opening(_) | Motion::Closing(..)) {
+            window.request_animation_frame();
+        }
+        let transition = sheet.motion.clone();
+        let close: Close = Rc::new(move |action, w, _| {
+            let mut motion = transition.get();
+            if motion.dismiss(action, Instant::now()) {
+                transition.set(motion);
+                w.refresh();
             }
         });
+        let leaving = matches!(motion, Motion::Closing(..) | Motion::Done);
         let text = window.text_style();
         let action = |label: SharedString, handle: &FocusHandle, choice: SheetAction| {
             let line = window.text_system().shape_line(
@@ -123,7 +154,7 @@ impl RenderOnce for Confirmation {
                 .min((window.viewport_size().width - px(70.)) * 0.5)
                 .max(px(1.));
             let primary = choice == SheetAction::Confirm;
-            let color = if primary {
+            let color = if primary && !leaving {
                 0x007affff
             } else if dark {
                 if sheet.strength.is_some() {
@@ -151,7 +182,7 @@ impl RenderOnce for Confirmation {
                 .content(
                     div()
                         .truncate()
-                        .text_color(rgba(if dark || primary {
+                        .text_color(rgba(if dark || (primary && !leaving) {
                             0xffffffff
                         } else {
                             0x252525ff
@@ -204,6 +235,8 @@ impl RenderOnce for Confirmation {
             .flex_col()
             .w(width)
             .h(height)
+            .top(-height.min(px(160.)) * (0.2 * frame.rise))
+            .opacity(frame.face)
             .p(px(22.))
             .pt(px(21.5))
             .rounded(px(18.))
@@ -228,7 +261,11 @@ impl RenderOnce for Confirmation {
             .items_center()
             .justify_center()
             .occlude()
-            .bg(rgba(if dark { 0x1b19199e } else { 0xaca9a99c }))
+            .track_focus(&sheet.scope)
+            .bg(
+                gpui::Hsla::from(rgba(if dark { 0x1b19199e } else { 0xaca9a99c }))
+                    .opacity(frame.backdrop),
+            )
             .on_mouse_down(MouseButton::Left, |_, w, cx| {
                 w.prevent_default();
                 cx.stop_propagation();
@@ -240,6 +277,11 @@ impl RenderOnce for Confirmation {
         let overlay = overlay.on_scroll_wheel(|_, _, cx| cx.stop_propagation());
         overlay
             .capture_key_down(move |event: &KeyDownEvent, w, cx| {
+                if leaving {
+                    w.prevent_default();
+                    cx.stop_propagation();
+                    return;
+                }
                 let key = event.keystroke.key.as_str();
                 let mut modifiers = event.keystroke.modifiers;
                 if key == "tab" {
@@ -260,7 +302,7 @@ impl RenderOnce for Confirmation {
                     "escape" | "enter" | "space" => {
                         if !event.is_held {
                             let cancel =
-                                key == "escape" || (key == "space" && sheet.cancel.is_focused(w));
+                                key == "escape" || (key == "space" && !sheet.confirm.is_focused(w));
                             close(
                                 if cancel {
                                     SheetAction::Cancel

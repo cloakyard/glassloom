@@ -13,6 +13,7 @@ mod picker;
 mod picker_access;
 pub use picker::GlassSegmentedPicker;
 mod sheet;
+mod sheet_motion;
 pub use sheet::{GlassSheet, SheetAction};
 mod slider;
 mod switch;

@@ -1,0 +1,139 @@
+//! SwiftUI's sheet travels at a fixed size. The panel fades in before the backdrop settles.
+use crate::SheetAction;
+use std::time::Instant;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Frame {
+    pub rise: f32,
+    pub face: f32,
+    pub backdrop: f32,
+}
+
+impl Frame {
+    const HIDDEN: Self = Self {
+        rise: 1.,
+        face: 0.,
+        backdrop: 0.,
+    };
+    const SHOWN: Self = Self {
+        rise: 0.,
+        face: 1.,
+        backdrop: 1.,
+    };
+
+    fn at(progress: f32, entering: bool) -> Self {
+        let p = progress.clamp(0., 1.);
+        Self {
+            rise: 1. - p * p * (3. - 2. * p),
+            face: if entering { (p * 2.).min(1.) } else { p },
+            backdrop: p,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) enum Motion {
+    Opening(Instant),
+    Ready,
+    Closing(Instant, Frame, SheetAction),
+    Done,
+}
+
+impl Motion {
+    pub fn dismiss(&mut self, action: SheetAction, now: Instant) -> bool {
+        if matches!(self, Self::Closing(..) | Self::Done) {
+            return false;
+        }
+        let from = self.sample(now, false).0;
+        *self = Self::Closing(now, from, action);
+        true
+    }
+
+    // Sample by elapsed time so a missed frame never extends the presentation.
+    pub fn sample(&mut self, now: Instant, reduced: bool) -> (Frame, Option<SheetAction>) {
+        let ms = |start| now.saturating_duration_since(start).as_secs_f32() * 1000.;
+        match *self {
+            Self::Opening(start) => {
+                let t = (ms(start) - 20.) / 262.;
+                if reduced || t >= 1. {
+                    *self = Self::Ready;
+                    (Frame::SHOWN, None)
+                } else {
+                    (Frame::at(t, true), None)
+                }
+            }
+            Self::Closing(start, from, action) => {
+                let t = ms(start) / 253.;
+                if reduced || t >= 1. {
+                    *self = Self::Done;
+                    (Frame::HIDDEN, Some(action))
+                } else {
+                    // Reverse from the current presentation even if dismissed during entry.
+                    let out = Frame::at(1. - t, false);
+                    (
+                        Frame {
+                            rise: from.rise + (1. - from.rise) * out.rise,
+                            face: from.face * out.face,
+                            backdrop: from.backdrop * out.backdrop,
+                        },
+                        None,
+                    )
+                }
+            }
+            Self::Ready => (Frame::SHOWN, None),
+            Self::Done => (Frame::HIDDEN, None),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn face_precedes_backdrop_and_motion_clamps() {
+        let start = Instant::now();
+        let mut state = Motion::Opening(start);
+        assert_eq!(state.sample(start, false).0, Frame::HIDDEN);
+        let mid = state.sample(start + Duration::from_millis(151), false).0;
+        assert_eq!(mid.face, 1.);
+        assert!((0.45..0.55).contains(&mid.rise));
+        assert!((0.45..0.55).contains(&mid.backdrop));
+        assert_eq!(
+            state.sample(start + Duration::from_secs(1), false).0,
+            Frame::SHOWN
+        );
+        assert_eq!(state, Motion::Ready);
+    }
+
+    #[test]
+    fn interrupt_preserves_position_and_only_delivers_first_result() {
+        let start = Instant::now();
+        let mut state = Motion::Opening(start);
+        let now = start + Duration::from_millis(90);
+        let frame = state.sample(now, false).0;
+        assert!(state.dismiss(SheetAction::Cancel, now));
+        assert!(!state.dismiss(SheetAction::Confirm, now));
+        assert_eq!(state.sample(now, false).0, frame);
+        let end = now + Duration::from_millis(300);
+        assert_eq!(
+            state.sample(end, false),
+            (Frame::HIDDEN, Some(SheetAction::Cancel))
+        );
+        assert_eq!(state.sample(end, false), (Frame::HIDDEN, None));
+        assert!(!state.dismiss(SheetAction::Confirm, end));
+    }
+
+    #[test]
+    fn reduce_motion_settles_both_directions_immediately() {
+        let now = Instant::now();
+        let mut state = Motion::Opening(now);
+        assert_eq!(state.sample(now, true).0, Frame::SHOWN);
+        assert!(state.dismiss(SheetAction::Confirm, now));
+        assert_eq!(
+            state.sample(now, true),
+            (Frame::HIDDEN, Some(SheetAction::Confirm))
+        );
+    }
+}

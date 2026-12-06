@@ -53,7 +53,7 @@ impl Render for Specimen {
                 });
             })
             .track_focus(&self.focus)
-            .disabled(self.sheet.is_some());
+            .presenting_sheet(self.sheet.as_ref());
             return div()
                 .size_full()
                 .relative()

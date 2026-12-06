@@ -24,7 +24,7 @@ impl Render for Example {
             });
         })
         .track_focus(&self.opener)
-        .disabled(self.sheet.is_some());
+        .presenting_sheet(self.sheet.as_ref());
         let text = format!("Reset {} / Cancel {}", self.applied, self.cancelled);
         let status = div().id("result").child(text.clone());
         #[cfg(gpui_accesskit)]
