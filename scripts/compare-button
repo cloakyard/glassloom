@@ -5,9 +5,14 @@ cd "$(dirname "$0")/.."
 toggle=no
 reverse=no
 paired=no
-unset GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
+unset GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
-if [ "${1:-}" = --scroll-contrast ] || [ "${1:-}" = --input ] || [ "${1:-}" = --stripes ]; then
+if [ "${1:-}" = --settle ]; then
+    paired=yes
+    export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=stripes GLASS_BUTTON_SETTLE=1
+    verifier=verify-button-settle.py
+    shift
+elif [ "${1:-}" = --scroll-contrast ] || [ "${1:-}" = --input ] || [ "${1:-}" = --stripes ]; then
     paired=yes
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=contrast
     if [ "$1" != --scroll-contrast ]; then export GLASS_BUTTON_SCROLL=${1#--}; fi
@@ -51,7 +56,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -80,7 +85,7 @@ for theme in light dark; do
     fi
 done
 set --
-if [ "$paired" = yes ]; then
+if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
     echo "$reverse" > "$run/reversed.txt"
     set -- "--$GLASS_BUTTON_SCROLL"
 fi

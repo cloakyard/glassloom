@@ -144,6 +144,136 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     }
 }
 
+// Compare two capture APIs with a second filter. Include only this fixture
+// window, and restrict the source rectangle to the measured button crop.
+@available(macOS 26, *)
+@MainActor private func displaySample(_ window: NSWindow, path: URL) async throws -> Bool {
+    guard CGPreflightScreenCaptureAccess() else { return false }
+    let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+    guard let source = content.windows.first(where: { $0.windowID == CGWindowID(window.windowNumber) }),
+          let display = content.displays.first(where: { $0.frame.contains(source.frame) }),
+          window.isKeyWindow else { throw ReplayError(message: "Keep the fixture on one display") }
+    let filter = SCContentFilter(display: display, including: [source])
+    filter.includeMenuBar = false
+    let config = SCStreamConfiguration()
+    config.showsCursor = false
+    config.sourceRect = CGRect(x: source.frame.minX - display.frame.minX + 214,
+                               y: source.frame.minY - display.frame.minY + 212, width: 112, height: 40)
+    config.width = 224
+    config.height = 80
+    config.pixelFormat = kCVPixelFormatType_32BGRA
+    let frames = ControlFrames(x: 0, y: 0, width: 224, height: 80, sourceWidth: 224)
+    let stream = SCStream(filter: filter, configuration: config, delegate: nil)
+    try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+    try await stream.startCapture()
+    try await Task.sleep(for: .milliseconds(300))
+    let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+    try await stream.stopCapture()
+    guard window.isKeyWindow, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]),
+          let pixels = frames.queue.sync(execute: { frames.times.isEmpty ? nil : frames.pixels.suffix(224*80*4) })
+    else { throw ReplayError(message: "Missing filtered display capture") }
+    try pixels.write(to: path.appendingPathComponent("display.bgra"))
+    try png.write(to: path.appendingPathComponent("display.crop.png"))
+    return true
+}
+
+// Keep the model fixed while sampling the original stream, a separate
+// screenshot, a fresh stream, and finally an explicit view invalidation.
+@available(macOS 26, *)
+@MainActor private func settlingStudy(_ recording: ControlRecording, window: NSWindow, directory: URL,
+                                      command: @escaping ButtonCommand, brick: Bool) async throws {
+    let path = directory.appendingPathComponent(brick ? "brick" : "stripes")
+    try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
+    _ = command(brick ? 600 : 700)
+    try await Task.sleep(for: .milliseconds(300))
+    let clock = CMClockGetHostTimeClock()
+    let start = CMClockGetTime(clock).seconds
+    func now() -> Double { (CMClockGetTime(clock).seconds - start) * 1000 }
+    var samples = [[String: Any]]()
+    var events = [[String: Double]]()
+    var frames = ControlFrames(x: 428, y: 424, width: 224, height: 80, sourceWidth: 720)
+    func begin() async throws -> SCStream {
+        let stream = SCStream(filter: recording.filter, configuration: recording.config, delegate: nil)
+        try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+        try await stream.startCapture()
+        try await Task.sleep(for: .milliseconds(220))
+        return stream
+    }
+    func sample(_ name: String, still: Bool = true) async throws {
+        guard window.isKeyWindow else { throw ReplayError(message: "Settling window lost focus") }
+        let sink = frames
+        let snapshot = sink.queue.sync { (sink.times.count, sink.times.last, sink.pixels.suffix(224*80*4)) }
+        guard let time = snapshot.1 else { throw ReplayError(message: "Missing frame at " + name) }
+        let ms = now()
+        try snapshot.2.write(to: path.appendingPathComponent(name + ".bgra"))
+        if still { try await recording.capture(to: path.appendingPathComponent(name + ".png")) }
+        samples.append(["name": name, "ms": ms, "end_ms": now(), "count": snapshot.0,
+                        "frame_ms": (time-start)*1000, "step": ScrollTrace.step,
+                        "view": ScrollTrace.views.last?["offset"] ?? -1])
+    }
+    ScrollTrace.step = 0
+    ScrollTrace.receipts = []
+    ScrollTrace.views = []
+    ScrollTrace.start = start
+    defer { ScrollTrace.start = nil }
+    let stream = try await begin()
+    try await sample("initial")
+    if brick {
+        // Vary input spacing. Every burst returns to zero with a final 1 pt step.
+        for cycle in 0..<12 {
+            let interval = [8, 12, 16][cycle % 3]
+            for step in 1...16 {
+                ScrollTrace.step += 1
+                let offset = min(step, 16-step)
+                events.append(["ms": now(), "offset": Double(offset)])
+                try sendInput(.scrollWheel, delta: step <= 8 ? 1 : -1)
+                guard ScrollTrace.receipts.count == events.count,
+                      ScrollTrace.receipts.last?["offset"] == Double(offset) else {
+                    throw ReplayError(message: "Missed Brick wheel step")
+                }
+                if step < 16 { try await Task.sleep(for: .milliseconds(interval), tolerance: .zero) }
+            }
+            try await Task.sleep(for: .milliseconds(300))
+            try await sample("rest-\(cycle)")
+            _ = command(70)
+            try await Task.sleep(for: .milliseconds(150))
+            try await sample("redraw-\(cycle)", still: false)
+        }
+    } else {
+        events = try await StripeClock().sweep(window, hz: 60, start: start)
+        for delay in [80, 300, 1000] {
+            let remaining = Double(delay) - (now() - events.last!["ms"]!)
+            if remaining > 0 { try await Task.sleep(for: .milliseconds(remaining)) }
+            try await sample("rest-\(delay)")
+        }
+    }
+    try await stream.stopCapture()
+    try await recording.capture(to: path.appendingPathComponent("stopped.png"))
+    var display = false
+    if !brick {
+        frames = ControlFrames(x: 428, y: 424, width: 224, height: 80, sourceWidth: 720)
+        let restarted = try await begin()
+        try await sample("fresh")
+        _ = command(70)
+        try await Task.sleep(for: .milliseconds(300))
+        try await sample("redraw")
+        try await restarted.stopCapture()
+        display = try await displaySample(window, path: path)
+    }
+    let ws = NSWorkspace.shared
+    let data: [String: Any] = [
+        "display": display, "events": events, "samples": samples, "receipts": ScrollTrace.receipts, "views": ScrollTrace.views,
+        "os": ProcessInfo.processInfo.operatingSystemVersionString, "scale": window.backingScaleFactor,
+        "key": window.isKeyWindow, "actions": command(0), "focus": command(6), "schedule": ScrollTrace.schedule,
+        "dark": window.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua,
+        "keyboardNavigation": NSApp.isFullKeyboardAccessEnabled,
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+    try JSONSerialization.data(withJSONObject: data, options: [.sortedKeys])
+        .write(to: path.appendingPathComponent("timeline.json"))
+}
+
 // Use the same window and grid as the settled study. Capture the Large
 // Soundings button plus exposed photo pixels for independent registration.
 @available(macOS 26, *)
@@ -160,6 +290,13 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     try await captureStrokeMask(recording, directory: directory, command: command)
     let window = NSApp.keyWindow
     let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"]
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_SETTLE"] == "1" {
+        guard let window else { throw ReplayError(message: "Missing settling window") }
+        for brick in [false, true] {
+            try await settlingStudy(recording, window: window, directory: directory, command: command, brick: brick)
+        }
+        return
+    }
     let stripes = mode == "stripes"
     let input = mode == "input" || stripes
     let validation = mode == "validation" || mode == "contrast" || input

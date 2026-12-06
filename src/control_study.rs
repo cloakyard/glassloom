@@ -361,6 +361,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                         21 => v.set_layout(grid::Layout::Wrap, w, cx),
                         22 => v.set_layout(grid::Layout::Host, w, cx),
                         23 => v.set_layout(grid::Layout::Empty, w, cx),
+                        70 => w.refresh(),
                         100..=799 => {
                             if op >= 400 {
                                 // GPUI evaluates the grid on the main thread, on the same

@@ -8,63 +8,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from button_scroll_metrics import SIDE, X, Y, mae, masks, positions_for, reference, still
 from toolbar_metrics import recorded_frames
 
 PHOTOS = ("coffee", "rocket", "chelsea")
 OFFSETS = np.r_[1:49, 47:-1:-1]
-Y, X = np.mgrid[-39.5:40, -111.5:112]
-CENTER = (abs(X) < 56) & (abs(Y) < 10)
-SIDE = (abs(abs(X)-92) < 2.1) & (abs(Y) < 10)
-
-
-def mae(diff):
-    return round(float(np.mean(abs(diff))), 3)
-
-
-def still(path):
-    # Store the same window-local crop as the stream for offline checks.
-    tile = path.with_suffix(".crop.png")
-    if path.exists():
-        with Image.open(path) as im:
-            assert im.width == 720 and im.height in (680, 682)
-            im.convert("RGB").crop((428, 424, 652, 504)).save(tile)
-    with Image.open(tile) as im:
-        assert im.size == (224, 80)
-        return np.array(im, dtype=np.int16)
-
-
-def masks(path, theme):
-    enabled, disabled = [still(path/(s+".png")) for s in ("enabled", "disabled")]
-    blank = (enabled == disabled).all(-1)
-    color = np.median(disabled[CENTER & blank], axis=0)
-    depth = ((disabled-color)*(1 if theme == "dark" else -1)).mean(-1)
-    # Strongest change between the two states can select half-covered glyph
-    # edges when enabled text clips to black. Use the flat disabled face instead.
-    ink = CENTER & (depth >= .96*depth[CENTER].max())
-    assert 200 < ink.sum() < 750 and np.min(abs(enabled-disabled)[ink].mean(-1)) > 20, path
-    offset = float(depth[ink].mean())
-    assert abs(offset-(51 if theme == "dark" else 76.5)) < 10, (path, offset)
-    return ink, blank, round(offset, 2)
-
-
-def signature(images):
-    # Outside the entire capsule, even at its widest point. Normalize
-    # brightness independently to allow for the Mac display color profile.
-    rows = images[:, [1, 3, 5, 7, 73, 75, 77, 79]].reshape(len(images), -1, 3)
-    edges = images[:, ::3, [1, 3, 5, 7, 215, 217, 219, 221]].reshape(len(images), -1, 3)
-    values = np.concatenate((rows, edges), axis=1).mean(-1)
-    values -= values.mean(axis=1, keepdims=True)
-    norm = np.linalg.norm(values, axis=1, keepdims=True)
-    assert np.all(norm > 1)
-    return values/norm
-
-
-def reference(photo):
-    x, y = (294, 242) if photo in ("coffee", "rocket") else (214, 212)
-    with Image.open(Path(__file__).resolve().parents[1]/"reference/groups"/(photo+".png")) as im:
-        src = np.asarray(im.convert("RGB").resize((2*im.width, 2*im.height), Image.Resampling.BILINEAR))
-    count = 385 if photo == "stripes" else 49
-    return signature(np.stack([src[2*y:2*y+80, 2*(x+i):2*(x+i)+224] for i in range(count)]))
 
 
 class Run:
@@ -86,10 +34,7 @@ class Run:
         assert self.times[0] < 0 and (stripes or self.events[48]-self.events[47] >= 95)
         self.images = recorded_frames(path, len(self.times), compact=True, dimensions=(224, 80))
         self.final = still(path/"return.png")
-        scores = signature(np.concatenate((self.images, self.final[None]))) @ expected.T
-        best = np.sort(scores, axis=1)[:, -2:]
-        assert best[:, 1].min() > .99 and np.diff(best).min() > .004, (path, "ambiguous photo")
-        positions = scores.argmax(1)
+        positions, correlation = positions_for(np.concatenate((self.images, self.final[None])), expected, path)
         assert positions[0] == 0, (path, "initial offset", positions[0])
         if positions[-2] != offsets[-1] or positions[-1] != offsets[-1]:
             last_view = info["views"][-1]["offset"] if info.get("views") else None
@@ -109,7 +54,7 @@ class Run:
                           missing=np.setdiff1d(all_steps, steps).tolist(),
                           median_ms=round(float(np.median(delays)), 2),
                           p95_ms=round(float(np.percentile(delays, 95)), 2),
-                          min_correlation=round(float(best[:, 1].min()), 5))
+                          min_correlation=round(correlation, 5))
 
         if gesture:
             assert "views" in info and "receipts" in info, (path, "missing input trace")

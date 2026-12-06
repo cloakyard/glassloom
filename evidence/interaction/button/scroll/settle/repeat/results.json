@@ -1,0 +1,1822 @@
+{
+  "dark/gpui/brick": {
+    "display": null,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw-0": {
+        "frame_after_input_ms": 535.1,
+        "idle_ms": 541.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-1": {
+        "frame_after_input_ms": 518.9,
+        "idle_ms": 524.5,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-10": {
+        "frame_after_input_ms": 524.1,
+        "idle_ms": 532.4,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-11": {
+        "frame_after_input_ms": 544.7,
+        "idle_ms": 549.9,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-2": {
+        "frame_after_input_ms": 526.6,
+        "idle_ms": 528.7,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-3": {
+        "frame_after_input_ms": 509.7,
+        "idle_ms": 517.4,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-4": {
+        "frame_after_input_ms": 499.7,
+        "idle_ms": 504.9,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-5": {
+        "frame_after_input_ms": 516.3,
+        "idle_ms": 520.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-6": {
+        "frame_after_input_ms": 537.2,
+        "idle_ms": 546.8,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-7": {
+        "frame_after_input_ms": 541.2,
+        "idle_ms": 543.2,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-8": {
+        "frame_after_input_ms": 528.9,
+        "idle_ms": 533.9,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-9": {
+        "frame_after_input_ms": 539.6,
+        "idle_ms": 546.7,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-0": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 315.8,
+        "idle_ms": 316.9,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-1": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 299.6,
+        "idle_ms": 308.0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-10": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 303.1,
+        "idle_ms": 307.8,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-11": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 321.7,
+        "idle_ms": 325.8,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-2": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 301.6,
+        "idle_ms": 307.0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-3": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 302.5,
+        "idle_ms": 307.0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-4": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 299.8,
+        "idle_ms": 309.2,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-5": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 312.2,
+        "idle_ms": 320.2,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-6": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 321.9,
+        "idle_ms": 325.6,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-7": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 323.2,
+        "idle_ms": 324.8,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-8": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 310.4,
+        "idle_ms": 312.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-9": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 316.6,
+        "idle_ms": 326.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      }
+    },
+    "stopped": 0
+  },
+  "dark/gpui/stripes": {
+    "display": {
+      "face_mae": 0.0,
+      "still": 384,
+      "still_vs_window": 0.0,
+      "stream": 384,
+      "stream_vs_window": 0.0
+    },
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "fresh": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1396.2,
+        "idle_ms": 1398.2,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1724.8,
+        "idle_ms": 1731.9,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-1000": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1029.5,
+        "idle_ms": 1039.3,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-300": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 296.0,
+        "idle_ms": 302.4,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-80": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 82.5,
+        "idle_ms": 85.1,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      }
+    },
+    "stopped": 384
+  },
+  "dark/layer/brick": {
+    "display": null,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw-0": {
+        "frame_after_input_ms": 527.3,
+        "idle_ms": 532.7,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-1": {
+        "frame_after_input_ms": 544.4,
+        "idle_ms": 545.5,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-10": {
+        "frame_after_input_ms": 491.6,
+        "idle_ms": 496.6,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-11": {
+        "frame_after_input_ms": 513.5,
+        "idle_ms": 514.2,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-2": {
+        "frame_after_input_ms": 538.9,
+        "idle_ms": 540.6,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-3": {
+        "frame_after_input_ms": 526.2,
+        "idle_ms": 529.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-4": {
+        "frame_after_input_ms": 525.1,
+        "idle_ms": 528.6,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-5": {
+        "frame_after_input_ms": 523.1,
+        "idle_ms": 524.5,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-6": {
+        "frame_after_input_ms": 532.4,
+        "idle_ms": 533.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-7": {
+        "frame_after_input_ms": 523.3,
+        "idle_ms": 526.2,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-8": {
+        "frame_after_input_ms": 521.7,
+        "idle_ms": 527.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-9": {
+        "frame_after_input_ms": 529.2,
+        "idle_ms": 530.1,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-0": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 305.3,
+        "idle_ms": 312.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-1": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 317.7,
+        "idle_ms": 319.0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-10": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 298.6,
+        "idle_ms": 300.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-11": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 315.0,
+        "idle_ms": 318.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-2": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 321.2,
+        "idle_ms": 324.5,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-3": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 295.8,
+        "idle_ms": 304.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-4": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 306.8,
+        "idle_ms": 310.6,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-5": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 311.0,
+        "idle_ms": 316.6,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-6": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 318.2,
+        "idle_ms": 319.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-7": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 302.7,
+        "idle_ms": 306.5,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-8": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 311.1,
+        "idle_ms": 316.9,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-9": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 302.7,
+        "idle_ms": 305.8,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      }
+    },
+    "stopped": 0
+  },
+  "dark/layer/stripes": {
+    "display": {
+      "face_mae": 0.0,
+      "still": 384,
+      "still_vs_window": 0.0,
+      "stream": 384,
+      "stream_vs_window": 0.0
+    },
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "fresh": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1399.6,
+        "idle_ms": 1405.3,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1745.5,
+        "idle_ms": 1746.1,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-1000": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1029.3,
+        "idle_ms": 1042.8,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-300": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 308.3,
+        "idle_ms": 309.5,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-80": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 80.7,
+        "idle_ms": 85.5,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      }
+    },
+    "stopped": 384
+  },
+  "dark/swiftui/brick": {
+    "display": null,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw-0": {
+        "frame_after_input_ms": 16.8,
+        "idle_ms": 536.1,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-1": {
+        "frame_after_input_ms": 12.8,
+        "idle_ms": 518.4,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-10": {
+        "frame_after_input_ms": 12.8,
+        "idle_ms": 518.0,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-11": {
+        "frame_after_input_ms": 13.9,
+        "idle_ms": 531.6,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-2": {
+        "frame_after_input_ms": 15.0,
+        "idle_ms": 514.1,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-3": {
+        "frame_after_input_ms": 11.3,
+        "idle_ms": 504.1,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-4": {
+        "frame_after_input_ms": 14.8,
+        "idle_ms": 537.0,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-5": {
+        "frame_after_input_ms": 12.0,
+        "idle_ms": 514.0,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-6": {
+        "frame_after_input_ms": 19.5,
+        "idle_ms": 526.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-7": {
+        "frame_after_input_ms": 14.8,
+        "idle_ms": 519.4,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-8": {
+        "frame_after_input_ms": 16.3,
+        "idle_ms": 537.8,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-9": {
+        "frame_after_input_ms": 13.9,
+        "idle_ms": 525.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-0": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 16.8,
+        "idle_ms": 316.5,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-1": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 12.8,
+        "idle_ms": 301.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-10": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 12.8,
+        "idle_ms": 305.5,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-11": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 13.9,
+        "idle_ms": 315.9,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-2": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 15.0,
+        "idle_ms": 308.6,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-3": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 11.3,
+        "idle_ms": 300.2,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-4": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 14.8,
+        "idle_ms": 318.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-5": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 12.0,
+        "idle_ms": 304.3,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-6": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 19.5,
+        "idle_ms": 318.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-7": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 14.8,
+        "idle_ms": 307.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-8": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 16.3,
+        "idle_ms": 318.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-9": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 13.9,
+        "idle_ms": 310.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      }
+    },
+    "stopped": 0
+  },
+  "dark/swiftui/stripes": {
+    "display": {
+      "face_mae": 0.228,
+      "still": 384,
+      "still_vs_window": 0.231,
+      "stream": 384,
+      "stream_vs_window": 0.002
+    },
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "fresh": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1172.2,
+        "idle_ms": 1405.3,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1172.2,
+        "idle_ms": 1763.6,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-1000": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 29.0,
+        "idle_ms": 1040.5,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-300": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 29.0,
+        "idle_ms": 307.4,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-80": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 29.0,
+        "idle_ms": 82.5,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      }
+    },
+    "stopped": 384
+  },
+  "light/gpui/brick": {
+    "display": null,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw-0": {
+        "frame_after_input_ms": 537.6,
+        "idle_ms": 538.7,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-1": {
+        "frame_after_input_ms": 518.1,
+        "idle_ms": 525.8,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-10": {
+        "frame_after_input_ms": 528.9,
+        "idle_ms": 530.4,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-11": {
+        "frame_after_input_ms": 534.3,
+        "idle_ms": 535.7,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-2": {
+        "frame_after_input_ms": 505.4,
+        "idle_ms": 506.0,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-3": {
+        "frame_after_input_ms": 514.2,
+        "idle_ms": 515.0,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-4": {
+        "frame_after_input_ms": 503.6,
+        "idle_ms": 508.5,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-5": {
+        "frame_after_input_ms": 540.5,
+        "idle_ms": 541.5,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-6": {
+        "frame_after_input_ms": 531.2,
+        "idle_ms": 535.5,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-7": {
+        "frame_after_input_ms": 551.0,
+        "idle_ms": 552.5,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-8": {
+        "frame_after_input_ms": 535.4,
+        "idle_ms": 541.6,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-9": {
+        "frame_after_input_ms": 545.3,
+        "idle_ms": 548.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-0": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 307.0,
+        "idle_ms": 316.2,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-1": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 306.3,
+        "idle_ms": 308.3,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-10": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 313.8,
+        "idle_ms": 320.9,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-11": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 315.8,
+        "idle_ms": 316.8,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-2": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 305.8,
+        "idle_ms": 306.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-3": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 303.7,
+        "idle_ms": 306.6,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-4": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 303.3,
+        "idle_ms": 308.5,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-5": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 315.3,
+        "idle_ms": 316.6,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-6": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 306.4,
+        "idle_ms": 316.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-7": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 311.8,
+        "idle_ms": 320.3,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-8": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 319.9,
+        "idle_ms": 325.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-9": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 318.9,
+        "idle_ms": 323.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      }
+    },
+    "stopped": 0
+  },
+  "light/gpui/stripes": {
+    "display": {
+      "face_mae": 0.0,
+      "still": 384,
+      "still_vs_window": 0.0,
+      "stream": 384,
+      "stream_vs_window": 0.0
+    },
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "fresh": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1370.9,
+        "idle_ms": 1372.8,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1728.9,
+        "idle_ms": 1738.1,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-1000": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1012.9,
+        "idle_ms": 1016.5,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-300": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 308.3,
+        "idle_ms": 309.0,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-80": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 86.4,
+        "idle_ms": 88.1,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      }
+    },
+    "stopped": 384
+  },
+  "light/layer/brick": {
+    "display": null,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw-0": {
+        "frame_after_input_ms": 507.2,
+        "idle_ms": 513.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-1": {
+        "frame_after_input_ms": 524.7,
+        "idle_ms": 527.6,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-10": {
+        "frame_after_input_ms": 531.9,
+        "idle_ms": 544.2,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-11": {
+        "frame_after_input_ms": 516.4,
+        "idle_ms": 524.6,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-2": {
+        "frame_after_input_ms": 538.4,
+        "idle_ms": 540.2,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-3": {
+        "frame_after_input_ms": 540.5,
+        "idle_ms": 545.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-4": {
+        "frame_after_input_ms": 533.7,
+        "idle_ms": 534.6,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-5": {
+        "frame_after_input_ms": 541.7,
+        "idle_ms": 542.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-6": {
+        "frame_after_input_ms": 543.5,
+        "idle_ms": 548.1,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-7": {
+        "frame_after_input_ms": 522.3,
+        "idle_ms": 523.1,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-8": {
+        "frame_after_input_ms": 532.6,
+        "idle_ms": 537.8,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-9": {
+        "frame_after_input_ms": 537.3,
+        "idle_ms": 541.4,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-0": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 297.1,
+        "idle_ms": 305.5,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-1": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 303.5,
+        "idle_ms": 308.3,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-10": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 320.3,
+        "idle_ms": 321.5,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-11": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 302.5,
+        "idle_ms": 307.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-2": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 317.3,
+        "idle_ms": 322.5,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-3": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 315.6,
+        "idle_ms": 320.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-4": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 314.2,
+        "idle_ms": 317.2,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-5": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 315.9,
+        "idle_ms": 323.3,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-6": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 315.6,
+        "idle_ms": 324.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-7": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 302.4,
+        "idle_ms": 306.7,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-8": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 319.9,
+        "idle_ms": 321.3,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-9": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 310.8,
+        "idle_ms": 316.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      }
+    },
+    "stopped": 0
+  },
+  "light/layer/stripes": {
+    "display": {
+      "face_mae": 0.0,
+      "still": 384,
+      "still_vs_window": 0.0,
+      "stream": 384,
+      "stream_vs_window": 0.0
+    },
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "fresh": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1359.7,
+        "idle_ms": 1363.7,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 1716.8,
+        "idle_ms": 1722.0,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-1000": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 997.5,
+        "idle_ms": 1005.4,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-300": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 305.7,
+        "idle_ms": 311.2,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      },
+      "rest-80": {
+        "exposed_mae": 0.0,
+        "face_bias": 0.0,
+        "face_mae": 0.0,
+        "frame_after_input_ms": 84.8,
+        "idle_ms": 85.6,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 0.0,
+        "view": 384
+      }
+    },
+    "stopped": 384
+  },
+  "light/swiftui/brick": {
+    "display": null,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [],
+    "samples": {
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw-0": {
+        "frame_after_input_ms": 14.9,
+        "idle_ms": 521.2,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-1": {
+        "frame_after_input_ms": 18.8,
+        "idle_ms": 517.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-10": {
+        "frame_after_input_ms": 11.9,
+        "idle_ms": 504.8,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-11": {
+        "frame_after_input_ms": 10.1,
+        "idle_ms": 517.9,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-2": {
+        "frame_after_input_ms": 12.6,
+        "idle_ms": 531.4,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-3": {
+        "frame_after_input_ms": 15.0,
+        "idle_ms": 524.1,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-4": {
+        "frame_after_input_ms": 14.6,
+        "idle_ms": 536.5,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-5": {
+        "frame_after_input_ms": 9.1,
+        "idle_ms": 537.0,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-6": {
+        "frame_after_input_ms": 18.3,
+        "idle_ms": 518.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-7": {
+        "frame_after_input_ms": 16.8,
+        "idle_ms": 529.3,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-8": {
+        "frame_after_input_ms": 10.0,
+        "idle_ms": 536.0,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "redraw-9": {
+        "frame_after_input_ms": 16.6,
+        "idle_ms": 517.2,
+        "still": null,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-0": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 14.9,
+        "idle_ms": 300.9,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-1": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 18.8,
+        "idle_ms": 308.8,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-10": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 11.9,
+        "idle_ms": 313.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-11": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 10.1,
+        "idle_ms": 303.3,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-2": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 12.6,
+        "idle_ms": 315.8,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-3": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 15.0,
+        "idle_ms": 308.0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-4": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 14.6,
+        "idle_ms": 320.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-5": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 9.1,
+        "idle_ms": 316.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-6": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 18.3,
+        "idle_ms": 306.1,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-7": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 16.8,
+        "idle_ms": 316.6,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-8": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 10.0,
+        "idle_ms": 319.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "rest-9": {
+        "exposed_mae": 0.0,
+        "face_bias": 1.864,
+        "face_mae": 1.864,
+        "frame_after_input_ms": 16.6,
+        "idle_ms": 303.4,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      }
+    },
+    "stopped": 0
+  },
+  "light/swiftui/stripes": {
+    "display": {
+      "face_mae": 4.798,
+      "still": 384,
+      "still_vs_window": 0.126,
+      "stream": 384,
+      "stream_vs_window": 0.006
+    },
+    "os": "Version 27.2.1 (Build 26B131)",
+    "outside": [
+      "display face",
+      "initial face",
+      "rest-80 face",
+      "rest-300 face",
+      "rest-1000 face",
+      "fresh face",
+      "redraw face"
+    ],
+    "samples": {
+      "fresh": {
+        "exposed_mae": 0.0,
+        "face_bias": 4.885,
+        "face_mae": 4.885,
+        "frame_after_input_ms": 1150.4,
+        "idle_ms": 1391.1,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 4.885,
+        "view": 384
+      },
+      "initial": {
+        "exposed_mae": 0.0,
+        "face_bias": 4.112,
+        "face_mae": 4.112,
+        "still": 0,
+        "stream": 0,
+        "view": -1
+      },
+      "redraw": {
+        "exposed_mae": 0.0,
+        "face_bias": 4.885,
+        "face_mae": 4.885,
+        "frame_after_input_ms": 1150.4,
+        "idle_ms": 1738.8,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 4.885,
+        "view": 384
+      },
+      "rest-1000": {
+        "exposed_mae": 0.0,
+        "face_bias": 4.885,
+        "face_mae": 4.885,
+        "frame_after_input_ms": 19.7,
+        "idle_ms": 1017.4,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 4.885,
+        "view": 384
+      },
+      "rest-300": {
+        "exposed_mae": 0.0,
+        "face_bias": 4.885,
+        "face_mae": 4.885,
+        "frame_after_input_ms": 19.7,
+        "idle_ms": 311.1,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 4.885,
+        "view": 384
+      },
+      "rest-80": {
+        "exposed_mae": 0.0,
+        "face_bias": 4.885,
+        "face_mae": 4.885,
+        "frame_after_input_ms": 19.7,
+        "idle_ms": 85.6,
+        "still": 384,
+        "still_vs_stopped": 0.0,
+        "stream": 384,
+        "stream_vs_stopped": 4.885,
+        "view": 384
+      }
+    },
+    "stopped": 384
+  }
+}

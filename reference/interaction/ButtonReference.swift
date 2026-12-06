@@ -143,6 +143,7 @@ private final class FixtureWindow: NSWindow {
                 model.hiddenStops = [4, 5]
                 model.target = 2
             case 23: model.hiddenStops = Set(0..<10)
+            case 70: model.objectWillChange.send()
             case 100...799:
                 model.detail = Int(op / 100 - 1) * 10
                 model.scrollOffset = CGFloat(op % 100)
