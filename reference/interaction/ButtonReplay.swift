@@ -37,6 +37,61 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     static var start: Double?
     static var step = 0
     static var views = [[String: Double]]()
+    static var receipts = [[String: Double]]()
+    static weak var inputView: NSView?
+}
+
+@MainActor func setButtonInputView(_ view: NSView) { ScrollTrace.inputView = view }
+
+@_cdecl("probe_button_input")
+@MainActor func probeButtonInput(_ kind: Int32, _ offset: Int32) {
+    guard let start = ScrollTrace.start else { return }
+    let ms = (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000
+    ScrollTrace.receipts.append(["step": Double(ScrollTrace.step), "kind": Double(kind),
+                                 "ms": ms, "offset": Double(offset)])
+}
+
+@_cdecl("probe_button_layer_cost")
+@MainActor func probeButtonLayerCost(_ micros: Double) {
+    guard let last = ScrollTrace.receipts.indices.last else { return }
+    ScrollTrace.receipts[last]["layer_us"] = micros
+}
+
+// Deliver locally to the fixture view. No global event posting or pointer movement.
+@MainActor private func sendInput(_ type: NSEvent.EventType, offset: Int = 0, delta: Int32 = 0) throws {
+    guard let view = ScrollTrace.inputView, let window = view.window, window.isKeyWindow else {
+        throw ReplayError(message: "Missing button input view")
+    }
+    let point = NSPoint(x: 170 - CGFloat(offset), y: window.contentLayoutRect.height - 137)
+    guard view.bounds.contains(view.convert(point, from: nil)) else {
+        throw ReplayError(message: "Input outside strip at \(point), view \(view.bounds)")
+    }
+    if type == .scrollWheel {
+        // Windowless pixel events retain the supplied location. Express it in
+        // the receiving window's coordinates, flipping the Core Graphics y axis.
+        guard let wheel = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
+                                  wheel1: 0, wheel2: delta, wheel3: 0) else {
+            throw ReplayError(message: "Cannot construct wheel event")
+        }
+        wheel.location = NSPoint(x: point.x, y: NSScreen.screens[0].frame.maxY - point.y)
+        guard let event = NSEvent(cgEvent: wheel), event.hasPreciseScrollingDeltas,
+              event.scrollingDeltaX == CGFloat(delta), event.locationInWindow == point else {
+            throw ReplayError(message: "Unexpected wheel geometry")
+        }
+        view.scrollWheel(with: event)
+        return
+    }
+    guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+        context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) else {
+        throw ReplayError(message: "Cannot construct mouse event")
+    }
+    switch type {
+    case .leftMouseDown: view.mouseDown(with: event)
+    case .leftMouseDragged: view.mouseDragged(with: event)
+    case .leftMouseUp: view.mouseUp(with: event)
+    default: throw ReplayError(message: "Unknown button input")
+    }
 }
 
 @_cdecl("probe_button_rendered")
@@ -63,11 +118,12 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     try await captureStrokeMask(recording, directory: directory, command: command)
     let window = NSApp.keyWindow
     let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"]
-    let validation = mode == "validation" || mode == "contrast"
-    let photos = ["coffee", "rocket", "chelsea", "astronaut", "camera"]
+    let input = mode == "input"
+    let validation = mode == "validation" || mode == "contrast" || input
+    let photos = ["coffee", "rocket", "chelsea", "astronaut", "camera", "brick"]
     let indices = mode == "contrast" ? 3..<5 : (validation ? 3..<4 : 0..<3)
-    for index in indices {
-        let name = photos[index]
+    let cases = input ? [(4, "drag"), (4, "wheel"), (5, "brick")] : indices.map { ($0, photos[$0]) }
+    for (index, name) in cases {
         let path = directory.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
         let base = Int32(100 * (index + 1))
@@ -81,20 +137,33 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
         let clock = CMClockGetHostTimeClock()
         let start = CMClockGetTime(clock).seconds
         if validation {
+            ScrollTrace.receipts = []
             ScrollTrace.views = []
             ScrollTrace.step = 0
             ScrollTrace.start = start
         }
         var events = [[String: Double]]()
+        if name == "drag" { try sendInput(.leftMouseDown) }
         for offset in Array(1...48) + Array((0..<48).reversed()) {
             guard window?.isKeyWindow == true else { throw ReplayError(message: "Button lost focus") }
             events.append(["ms": (CMClockGetTime(clock).seconds - start) * 1000, "offset": Double(offset)])
             ScrollTrace.step = events.count
-            guard command(base + Int32(offset)) == 0 else {
+            if input {
+                if name == "drag" {
+                    try sendInput(.leftMouseDragged, offset: offset)
+                } else {
+                    try sendInput(.scrollWheel, delta: events.count <= 48 ? 1 : -1)
+                }
+                guard ScrollTrace.receipts.count == events.count,
+                      ScrollTrace.receipts.last?["offset"] == Double(offset) else {
+                    throw ReplayError(message: "Unexpected \(name) delivery at step \(events.count): \(String(describing: ScrollTrace.receipts.last))")
+                }
+            } else if command(base + Int32(offset)) != 0 {
                 throw ReplayError(message: "Button action or rejected layer request")
             }
             try await Task.sleep(for: .milliseconds(offset == 48 ? 100 : 16), tolerance: .zero)
         }
+        if name == "drag" { try sendInput(.leftMouseUp) }
         try await Task.sleep(for: .milliseconds(300))
         ScrollTrace.start = nil
         try await stream.stopCapture()
@@ -111,7 +180,12 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
         if validation {
-            if mode == "contrast" {
+            if input {
+                data["input"] = name == "drag" ? "drag" : "wheel"
+                data["photo"] = photos[index]
+                data["receipts"] = ScrollTrace.receipts
+            }
+            if mode == "contrast" || input {
                 data["schedule"] = ScrollTrace.schedule
             }
             data["views"] = ScrollTrace.views
@@ -359,7 +433,7 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
-    if let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"], ["1", "validation", "contrast"].contains(mode) {
+    if let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"], ["1", "validation", "contrast", "input"].contains(mode) {
         try await replayScroll(recording, scale: scale, directory: directory, command: command)
         return
     }
@@ -495,7 +569,8 @@ public func startGPUIButtonReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
     guard #available(macOS 26, *) else { fatalError("SwiftUI button comparison requires macOS 26 or newer") }
     let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
     // Record the strategy used by the Rust probe. Timing begins before either update.
-    let requestDisplay = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] == "contrast"
+    setButtonInputView(host)
+    let requestDisplay = ["input", "contrast"].contains(ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] ?? "")
         && ProcessInfo.processInfo.environment["GLASS_BUTTON_LAYER"] == "1"
     ScrollTrace.schedule = requestDisplay ? "layer" : "default"
     startButtonReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) { op in

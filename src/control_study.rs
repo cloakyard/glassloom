@@ -41,13 +41,79 @@ struct Specimen {
     disabled: bool,
     alternate: bool,
     removed: bool,
+    input: Option<BackdropInput>,
+}
+
+#[derive(Default)]
+struct BackdropInput {
+    anchor: Option<f32>,
+    offset: i32,
+    photo: usize,
+}
+
+impl Specimen {
+    fn move_backdrop(&mut self, kind: i32, offset: i32, w: &mut Window, cx: &mut Context<Self>) {
+        let (Some(input), Some(grid)) = (&mut self.input, &self.grid) else {
+            return;
+        };
+        if !(0..=48).contains(&offset) || input.offset == offset {
+            return;
+        }
+        // A stationary drag may be repeated by GPUI during tracking.
+        input.offset = offset;
+        unsafe { probe_button_input(kind, offset) };
+        grid.update(cx, |grid, cx| {
+            grid.scroll_photo(input.photo, offset as usize, cx)
+        });
+        if std::env::var("GLASS_BUTTON_LAYER").as_deref() == Ok("1") {
+            let start = std::time::Instant::now();
+            let accepted = gpui_liquidglass::request_glass_frame(w);
+            let micros = start.elapsed().as_secs_f64() * 1e6;
+            unsafe { probe_button_layer_cost(if accepted { micros } else { -1. }) };
+        }
+    }
 }
 
 impl Render for Specimen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
         if let Some(grid) = &self.grid {
-            return div().size_full().child(grid.clone());
+            let root = div().size_full().child(grid.clone());
+            if self.input.is_none() {
+                return root;
+            }
+            return root
+                .on_mouse_down(
+                    gpui::MouseButton::Left,
+                    cx.listener(|this, e: &gpui::MouseDownEvent, _, _| {
+                        this.input.as_mut().unwrap().anchor = Some(f32::from(e.position.x));
+                    }),
+                )
+                .on_mouse_up(
+                    gpui::MouseButton::Left,
+                    cx.listener(|this, _: &gpui::MouseUpEvent, _, _| {
+                        this.input.as_mut().unwrap().anchor = None;
+                    }),
+                )
+                .on_mouse_move(cx.listener(|this, e: &gpui::MouseMoveEvent, w, cx| {
+                    if e.dragging()
+                        && let Some(start) = this.input.as_ref().and_then(|i| i.anchor)
+                    {
+                        this.move_backdrop(
+                            1,
+                            (start - f32::from(e.position.x)).round() as i32,
+                            w,
+                            cx,
+                        );
+                    }
+                }))
+                .on_scroll_wheel(cx.listener(|this, e: &gpui::ScrollWheelEvent, w, cx| {
+                    if let gpui::ScrollDelta::Pixels(delta) = e.delta {
+                        let x =
+                            this.input.as_ref().unwrap().offset + f32::from(delta.x).round() as i32;
+                        this.move_backdrop(2, x, w, cx);
+                    }
+                }));
         }
         if let Some(nested) = &self.nested {
             return div().size_full().child(nested.clone());
@@ -230,6 +296,8 @@ impl Render for Specimen {
 
 unsafe extern "C" {
     fn probe_button_rendered(offset: i32);
+    fn probe_button_input(kind: i32, offset: i32);
+    fn probe_button_layer_cost(micros: f64);
     fn probe_start_sheet_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -275,6 +343,12 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
     handle
         .update(cx, |v, w, cx| {
             if let Some(grid) = &v.grid {
+                if (100..=699).contains(&op)
+                    && let Some(input) = &mut v.input
+                {
+                    input.photo = (op / 100 - 1) as usize;
+                    input.offset = op % 100;
+                }
                 return grid.update(cx, |v, cx| {
                     match op {
                         10..=19 => {
@@ -287,7 +361,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                         21 => v.set_layout(grid::Layout::Wrap, w, cx),
                         22 => v.set_layout(grid::Layout::Host, w, cx),
                         23 => v.set_layout(grid::Layout::Empty, w, cx),
-                        100..=599 => {
+                        100..=699 => {
                             if op >= 400 {
                                 // GPUI evaluates the grid on the main thread, on the same
                                 // host clock as the SwiftUI reference and capture driver.
@@ -437,6 +511,8 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         disabled: false,
                         alternate: false,
                         removed: false,
+                        input: (std::env::var("GLASS_BUTTON_SCROLL").as_deref() == Ok("input"))
+                            .then(BackdropInput::default),
                     })
                 },
             )

@@ -60,14 +60,14 @@ def signature(images):
 
 
 def reference(photo):
-    x, y = (214, 212) if photo in ("chelsea", "astronaut", "camera") else (294, 242)
+    x, y = (214, 212) if photo in ("chelsea", "astronaut", "camera", "brick") else (294, 242)
     with Image.open(Path(__file__).resolve().parents[1]/"reference/groups"/(photo+".png")) as im:
         src = np.asarray(im.convert("RGB").resize((2*im.width, 2*im.height), Image.Resampling.BILINEAR))
     return signature(np.stack([src[2*y:2*y+80, 2*(x+i):2*(x+i)+224] for i in range(49)]))
 
 
 class Run:
-    def __init__(self, path, theme, expected):
+    def __init__(self, path, theme, expected, gesture=None):
         info = json.loads((path/"timeline.json").read_text())
         assert info["key"] and info["scale"] == 2 and info["dark"] == (theme == "dark")
         assert info["actions"] == 0 and info["focus"] == -1
@@ -99,6 +99,8 @@ class Run:
                           p95_ms=round(float(np.percentile(delays, 95)), 2),
                           min_correlation=round(float(best[:, 1].min()), 5))
 
+        if gesture:
+            assert "views" in info and "receipts" in info, (path, "missing input trace")
         if "views" in info:
             received = np.asarray(info["received_ms"])
             assert received.shape == self.times.shape and np.all(np.diff(received) > 0)
@@ -120,6 +122,26 @@ class Run:
                 view_to_pts=timing(self.times[shown]-view),
                 pts_to_callback=timing(received[shown]-self.times[shown]),
                 request_to_callback=timing(received[shown]-self.events[steps-1]))
+
+        if gesture:
+            assert info["input"] == gesture and info["photo"] == ("brick" if path.name == "brick" else "camera")
+            receipts = info["receipts"]
+            if self.schedule == "layer":
+                costs = np.array([r["layer_us"] for r in receipts])
+                assert np.isfinite(costs).all() and (costs >= 0).all(), (path, "rejected layer request")
+                self.stats["layer_call_us"] = timing(costs)
+            else:
+                assert all("layer_us" not in r for r in receipts)
+            assert [r["step"] for r in receipts] == list(range(1, 97))
+            assert np.array_equal([r["offset"] for r in receipts], OFFSETS)
+            assert all(r["kind"] == (1 if gesture == "drag" else 2) for r in receipts)
+            handlers = np.asarray([r["ms"] for r in receipts])
+            assert np.all(handlers >= self.events) and np.all(handlers[:-1] < self.events[1:])
+            assert np.all(evaluated >= handlers[ids-1])
+            self.stats["timing_ms"].update(
+                handled=len(receipts), request_to_handler=timing(handlers-self.events),
+                handler_to_view=timing(view-handlers[steps-1]),
+                handler_to_pts=timing(self.times[shown]-handlers[steps-1]))
 
     def at(self, ms):
         return self.images[max(0, np.searchsorted(self.times, ms, side="right")-1)]
@@ -201,7 +223,8 @@ def movie(path, records):
             pen = ImageDraw.Draw(page)
             for i, (photo, group) in enumerate(records.items()):
                 y = 46+128*i
-                title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea", astronaut="Astronaut", camera="Camera")[photo]
+                title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea", astronaut="Astronaut", camera="Camera",
+                             drag="Camera · drag", wheel="Camera · wheel", brick="Brick · wheel")[photo]
                 pen.text((width//2, y+20), title, font=font, fill="#202321", anchor="mm")
                 for j, app in enumerate(columns):
                     run = group[app]
@@ -219,7 +242,7 @@ def movie(path, records):
             raise RuntimeError("Scroll movie encoding failed")
 
 
-def verify(root, theme, video, validation=False, contrast=False):
+def verify(root, theme, video, validation=False, contrast=False, input_mode=False):
     apps = ["swiftui", "gpui"]
     if (root/theme/"previous").is_dir():
         apps.insert(1, "previous")
@@ -228,9 +251,12 @@ def verify(root, theme, video, validation=False, contrast=False):
     controls = {app: masks(root/theme/app, theme) for app in apps}
     records, results = {}, {}
     photos = ("astronaut", "camera") if contrast else (("astronaut",) if validation else PHOTOS)
+    if input_mode:
+        photos = ("drag", "wheel", "brick")
     for photo in photos:
-        expected = reference(photo)
-        runs = {app: Run(root/theme/app/photo, theme, expected) for app in apps}
+        expected = reference("camera" if photo in ("drag", "wheel") else photo)
+        gesture = ("drag" if photo == "drag" else "wheel") if input_mode else None
+        runs = {app: Run(root/theme/app/photo, theme, expected, gesture) for app in apps}
         if contrast:
             for app, run in runs.items():
                 expected_mode = "default" if app in ("gpui", "previous") else app
@@ -266,12 +292,15 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--input", action="store_true", help="Check local drag and precise wheel delivery through both views")
     group.add_argument("--contrast", action="store_true", help="Compare scheduling on astronaut and the unseen camera photo")
     group.add_argument("--validation", action="store_true", help="Grade the independent astronaut recording")
     parser.add_argument("--check-recorded", action="store_true",
                         help="Recompute an archived report exactly, including any failed limits")
     args = parser.parse_args()
-    result = {theme: verify(args.root, theme, args.video, args.validation or args.contrast, args.contrast) for theme in ("light", "dark")}
+    paired = args.contrast or args.input
+    result = {theme: verify(args.root, theme, args.video, args.validation or paired, paired, args.input)
+              for theme in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:
         if json.loads(path.read_text()) != result:
@@ -279,7 +308,7 @@ if __name__ == "__main__":
         print("Reproduced recorded measurements", path)
     else:
         path.write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
-    if args.validation or args.contrast:
+    if args.validation or paired:
         failed = {f"{t}/{name}": data["outside"] for t, r in result.items() for name, data in r["photos"].items()}
         if any(failed.values()):
             if args.check_recorded:
