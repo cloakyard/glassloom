@@ -1,3 +1,46 @@
+## Start a standalone app
+
+From the project checkout, create a new directory alongside it. The app opens with a working glass strength slider. Drag from Clear through Regular to Frosted to see the lens react over a stripe.
+
+```sh
+./scripts/install ../my-glass-app
+cd ../my-glass-app
+cargo run
+```
+
+Use Rust, Python 3, curl, tar and patch. On macOS install Xcode. On Linux install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port). The installer selects the host renderer. Use `--platform macos` or `--platform linux` to prepare sources for a different machine. Each installation targets one platform. Windows glass is still in development.
+
+The [installer](../scripts/install) verifies the upstream archive, applies the renderer patches and puts the source in `vendor/gpui-liquidglass`. It refuses existing destinations. The app can move independently of this checkout. Cargo still downloads third-party dependencies on a fresh machine. The first build trims the supplied lockfile to the application. Commit the resulting `Cargo.lock` and use `cargo build --locked` from then on.
+
+## Install into an existing app
+
+Use an unused sibling directory for the dependency. These commands leave your existing source files alone and let Cargo update your manifest.
+
+```sh
+./scripts/install --library-only ../glass-0.1
+cd ../my-app
+cargo add --path ../glass-0.1
+# Linux only
+cargo add --path ../glass-0.1/zed-linux/crates/gpui_linux
+```
+
+Import GPUI through `gpui_liquidglass::gpui`. On Linux start with `Application::with_platform(gpui_linux::current_platform(false))`. If you already depend on GPUI, point that dependency and any crates.io patch to the same installed source. Use `../glass-0.1/gpui` on macOS and `../glass-0.1/zed-linux/crates/gpui` on Linux. Check `cargo tree -d` for duplicates. To upgrade, install to a new path, repoint all matching dependencies together, and rebuild before removing the old copy.
+
+## API compatibility
+
+The 0.1.x series preserves the public Rust calls in the [external consumer test](../crates/gpui-liquidglass/tests/api_0_1.rs), the GPUI re-export and the material stops at 0, 0.5 and 1. Breaking changes to these calls require a new minor version and a migration guide. Pixel calibration, motion timing and the measured support of each backend can evolve. The Metal and Linux versions of GPUI have different platform APIs even though both report version 0.2.2.
+
+The [installation check](../scripts/check-consumer) moves the starter to a new path outside this checkout, builds it, runs the compatibility test and verifies that Cargo sees one local GPUI. Run the Mac check in a graphical session with Accessibility access. The Linux check uses Docker, X11 and Wayland with software Vulkan.
+
+```sh
+./scripts/check-consumer macos
+./scripts/check-consumer linux
+```
+
+The [Mac build](../evidence/installation/0.1/macos.txt) and [Linux build](../evidence/installation/0.1/linux.txt) passed. The installed slider reproduced the Mac accessibility values and the Linux interaction reports at 1× and 2× in light and dark appearances. A separate [SwiftUI slider replay](../evidence/installation/0.1/slider/slider.json) matched the thumb width at rest and after release. The maximum difference during interaction was 1 pt.
+
+The remaining examples below run from a development checkout. Use them to modify the renderer or reproduce the studies.
+
 ## Prepare the macOS Metal preview
 
 Use a stable Rust toolchain with Cargo and Python 3 for the renderer preparation scripts. The verified macOS build used Rust 1.100.1 and Xcode 27.2. Use the default GPUI Metal backend to see refraction. Building the SwiftUI comparison also requires an Xcode SDK for macOS 26 or newer and a Mac running macOS 26 or newer to capture it.
@@ -20,7 +63,7 @@ Assume `my-app/` and `gpui-liquidglass/` are sibling directories. Prepare the gl
 gpui-liquidglass = { path = "../gpui-liquidglass/crates/gpui-liquidglass" }
 ```
 
-Import GPUI through `gpui_liquidglass::gpui`. An existing application that imports GPUI directly must point its direct dependency to the same `../gpui-liquidglass/.deps/gpui` path. For transitive crates that depend on GPUI 0.2.2 from crates.io, add `[patch.crates-io]` with `gpui = { path = "../gpui-liquidglass/.deps/gpui" }` at the consuming workspace root. Git dependencies on another GPUI revision need to be aligned separately. Check `cargo tree -d` for duplicate GPUI sources if element types fail to match. Distribution is currently by local checkout.
+Import GPUI through `gpui_liquidglass::gpui`. An existing application that imports GPUI directly must point its direct dependency to the same `../gpui-liquidglass/.deps/gpui` path. For transitive crates that depend on GPUI 0.2.2 from crates.io, add `[patch.crates-io]` with `gpui = { path = "../gpui-liquidglass/.deps/gpui" }` at the consuming workspace root. Git dependencies on another GPUI revision need to be aligned separately. Check `cargo tree -d` for duplicate GPUI sources if element types fail to match. The standalone installer above packages the renderer with your app.
 
 ## Use the Linux wgpu port
 

@@ -24,10 +24,13 @@ async function checkShell(page, route, width, textSize) {
     assert(await summary.evaluate(el => !el.parentElement.open && el === document.activeElement));
   }
   if (route === "/guide/") {
+    assert((await page.locator('section[aria-labelledby="start-a-standalone-app"]').innerText()).includes("./scripts/install ../my-glass-app"));
+    assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);
     assert.equal(await page.locator("#measure-frame-times").count(), 1);
   }
   if (route === "/roadmap/") {
+    assert.equal(await page.locator('a[href="/guide/#api-compatibility"]').count(), 1);
     assert(await page.locator('a[href="/guide/#platform-support"]').count() > 0);
     assert(await page.locator('a[href="/showcase/studies/#frame-times"]').count() > 0);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');

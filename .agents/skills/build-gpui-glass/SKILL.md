@@ -17,6 +17,10 @@ Run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minima
 
 Place the material after the backdrop primitives and before its foreground children. Preserve the host’s layout, hit targets, keyboard behavior and accessibility roles. Use the opaque treatment for explicit reduced transparency. Keep macOS reference code in `reference/` and the probe so applications can depend on the Rust crate alone.
 
+## Preserve the 0.1 consumer API
+
+Keep the external calls in `crates/gpui-liquidglass/tests/api_0_1.rs` compiling on both backends. Add tests alongside the existing cases for new APIs. For installer, dependency or API changes, use `./scripts/check-consumer macos` with Accessibility access and `./scripts/check-consumer linux` with Docker. Confirm each relocated app resolves one local GPUI, test a fresh `cargo add --path` with `--library-only`, and check the installed slider against the archived interaction reports. The [integration guide](../../../docs/integration.md#api-compatibility) explains the compatibility boundary.
+
 ## Check an optical or renderer change
 
 1. Pair it with the equivalent SwiftUI fixture. Keep frame, shape, label, backdrop, scale, key state, appearance and accessibility settings aligned. Use distinct chart positions and the held-out tonal steps.

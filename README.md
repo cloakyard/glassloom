@@ -17,7 +17,7 @@
 ## Overview
 
 <!-- progress:start -->
-**67% complete · 33% pending** · [20 of 30 release milestones verified, 10 remaining](docs/roadmap.md#release-milestones).
+**70% complete · 30% pending** · [21 of 30 release milestones verified, 9 remaining](docs/roadmap.md#release-milestones).
 
 [SwiftUI component parity](docs/components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
 <!-- progress:end -->
@@ -51,7 +51,17 @@ The Rust material samples its own window on the GPU. The native comparison tool 
 
 ## Getting started
 
-From the repository root on macOS with Rust and Xcode installed, run the example.
+Create a standalone Rust app with an interactive Clear–Regular–Frosted slider. Run these commands from the repository root with Rust, Python 3 and either Xcode on macOS or the [Linux development libraries](docs/integration.md#use-the-linux-wgpu-port).
+
+```sh
+./scripts/install ../my-glass-app
+cd ../my-glass-app
+cargo run
+```
+
+The new app carries its own patched GPUI source. For an existing app, [install the library only](docs/integration.md#install-into-an-existing-app). See the [0.1 API compatibility policy](docs/integration.md#api-compatibility) for upgrade and test instructions.
+
+To run the macOS surface example from the original checkout, use the following commands.
 
 ```sh
 ./scripts/prepare
@@ -99,7 +109,7 @@ The showcase follows Cloakyard Air 1.8.13. The illustrated contour map introduce
 
 ## Deployment and releases
 
-The library is a local-path developer preview. Build the static showcase with `pnpm --dir site build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
+The library is a developer preview distributed as a standalone Cargo path dependency. Build the static showcase with `pnpm --dir site build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
 
 ## Contributing
 

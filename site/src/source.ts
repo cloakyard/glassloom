@@ -1,4 +1,10 @@
 export const sources = [
+  { path: "scripts/install", file: "install", label: "Standalone source installer" },
+  { path: "scripts/check-consumer", file: "check-consumer", label: "Relocated app and dependency checks" },
+  { path: "crates/gpui-liquidglass/tests/api_0_1.rs", file: "api-0.1.rs", label: "Rust 0.1 consumer compatibility test" },
+  { path: "evidence/installation/0.1/macos.txt", file: "install-macos", label: "Standalone Metal build" },
+  { path: "evidence/installation/0.1/linux.txt", file: "install-linux", label: "Standalone Linux build" },
+  { path: "evidence/installation/0.1/slider/slider.json", file: "install-slider", label: "SwiftUI slider recheck for the standalone preview" },
   { path: "evidence/performance/buffering/results.json", file: "buffering-results", label: "Two and three synchronized Metal drawables" },
   { path: "scripts/buffering.py", file: "buffering.py", label: "Metal buffering replay and grader" },
   { path: "crates/gpui-liquidglass/src/toolbar_group.rs", file: "toolbar-group.rs", label: "Shared circular toolbar group" },

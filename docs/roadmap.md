@@ -1,7 +1,7 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**67% complete · 33% pending** · [20 of 30 release milestones verified, 10 remaining](#release-milestones).
+**70% complete · 30% pending** · [21 of 30 release milestones verified, 9 remaining](#release-milestones).
 
 [SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
 <!-- progress:end -->
@@ -14,7 +14,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 | 1 · Developer preview — available | Share the calibrated Rust surface, a consuming example, integration instructions, contributor skill and an Astro showcase of the genuine captures. | Clean checkout builds, example consumes the same GPUI, and the extracted API reproduces the native comparison scores. |
 | 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Next, exercise hardware Vulkan and surface recovery, measure the cost of larger shared groups, and integrate Windows D3D11. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
 | 3 · Controls and system behavior — in progress | Compare buttons, pickers, switches, menus, sheets and grouped surfaces with native controls. See the [control measurements](#control-measurements) for the results and open differences. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
-| 4 · Public release — in progress | Stabilize the API and dependency distribution. Publish the supported configurations with reproducible visual and performance results. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
+| 4 · Public release — in progress | Keep the 0.1 consumer API compatible and verify a versioned distribution against the published installation instructions. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
 
 ## The parity test
 
@@ -79,7 +79,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 ### 4 · Public release
 
-- **Pending** Stabilize the API and make the GPUI dependency installable from a clean consumer project.
+- **Done** Stabilize the [0.1 Rust API](integration.md#api-compatibility) and install GPUI from clean macOS and Linux consumer projects.
 - **Done** Measure [end-to-end frame times](research.md#metal-frame-times) for 1, 8 and 24 controls at 1080p and 4K on Metal.
 - **Done** Check idle redraws and estimated missed refreshes against the 60 Hz and 120 Hz targets on Metal. All 32 runs exceeded the latency budget.
 - **Done** Publish a [support matrix](integration.md#platform-support) with reproducible visual, accessibility and performance checks.
