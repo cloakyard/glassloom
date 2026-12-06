@@ -297,4 +297,40 @@ pub async fn capture_slider(
         )
         .unwrap();
     }
+    // A fresh gesture reverses direction, crosses both track endpoints,
+    // then stops on Escape. A late move and release must stay inert.
+    let mut observed = String::from("event,percent,editing\n");
+    for (name, phase, target, expected, editing) in [
+        ("press", 0, 75, 75, true),
+        ("reverse", 1, 30, 30, true),
+        ("past-right", 1, 115, 100, true),
+        ("past-left", 1, -15, 0, true),
+        ("return", 1, 37, 37, true),
+        ("escape", 3, 37, 37, false),
+        ("late-move", 1, 80, 37, false),
+        ("late-up", 2, 90, 37, false),
+    ] {
+        if phase == 3 {
+            gpui::AnyWindowHandle::from(handle)
+                .update(cx, |_, w, app| {
+                    w.dispatch_keystroke(gpui::Keystroke::parse("escape").unwrap(), app);
+                })
+                .unwrap();
+        } else {
+            handle
+                .update(cx, |view, window, _| {
+                    let b = view.strength_bounds.unwrap();
+                    let x = b.left() + px(15.) + (b.size.width - px(30.)) * (target as f32 / 100.);
+                    crate::mac::strength_pointer(window, phase, point(x, b.center().y));
+                })
+                .unwrap();
+        }
+        cx.background_executor().timer(delay(100)).await;
+        let (value, active) = handle
+            .read_with(cx, |v, _| (v.percent, v.slider_editing))
+            .unwrap();
+        assert_eq!((value, active), (expected, editing), "{name}");
+        observed.push_str(&format!("{name},{value},{active}\n"));
+    }
+    std::fs::write(dir.join("interruption.csv"), observed).unwrap();
 }

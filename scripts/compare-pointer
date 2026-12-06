@@ -16,4 +16,5 @@ xcrun swiftc reference/interaction/Controls.swift reference/interaction/PointerA
 "$run/pointer" "$run/swiftui"
 GPUI_GLASS_REFERENCE_APPEARANCE=light "$probe" --capture-slider "$run/gpui"
 "${PYTHON:-python3}" scripts/verify-interaction.py pointer "$run"
+"${PYTHON:-python3}" scripts/verify-slider.py "$run"
 echo "Native pointer and GPUI captures: $run"

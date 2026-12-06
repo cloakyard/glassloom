@@ -59,7 +59,19 @@ impl GlassSliderThumb {
         if self.is_pressed() {
             // A lifted thumb compresses the track under the lens. The large
             // backdrop displacement used for panels duplicates its end cap.
-            if glass.paint_lens(bounds, 0., -3., window) {
+            // The Clear Aqua thumb is about 16/255 lighter than the switch
+            // lens on the reference track. Fade this correction by Regular.
+            let lift = if !glass.opaque
+                && window.is_window_active()
+                && matches!(
+                    window.appearance(),
+                    gpui::WindowAppearance::Light | gpui::WindowAppearance::VibrantLight
+                ) {
+                (1. - 2. * glass.strength).max(0.) * (16. / 255.)
+            } else {
+                0.
+            };
+            if glass.paint_lens(bounds, lift, -3., window) {
                 return;
             }
             window.paint_quad(
