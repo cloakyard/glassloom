@@ -8,7 +8,12 @@ fn main() {
             .compile("appkit_probe");
         println!("cargo:rerun-if-changed=reference/SwiftUIGlass.swift");
         println!("cargo:rerun-if-changed=reference/groups/GroupMotion.swift");
-        for file in ["ControlRecording", "ButtonReplay", "PickerReplay"] {
+        for file in [
+            "ControlRecording",
+            "ButtonReplay",
+            "PickerReplay",
+            "SwitchReplay",
+        ] {
             println!("cargo:rerun-if-changed=reference/interaction/{file}.swift");
         }
         let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
@@ -36,6 +41,7 @@ fn main() {
                 "reference/interaction/ControlRecording.swift",
                 "reference/interaction/ButtonReplay.swift",
                 "reference/interaction/PickerReplay.swift",
+                "reference/interaction/SwitchReplay.swift",
                 "reference/groups/GroupMotion.swift",
                 "-o",
             ])

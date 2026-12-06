@@ -1,0 +1,53 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -3019,7 +3019,7 @@
+             background: crate::white().opacity(self.element_opacity()).into(),
+             glass_scale: scale,
+             glass_frost: f32::from(frost.max(Pixels::ZERO)) * scale,
+-            glass_bend: f32::from(bend.max(Pixels::ZERO)) * scale,
++            glass_bend: f32::from(bend) * scale,
+             glass_strength: strength.clamp(0., 1.),
+             glass_brightness: brightness,
+             glass_center_offset: f32::from(center_offset) * scale,
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1337,7 +1337,11 @@
+     float bend = min(1.0, 1.07 * r / (45.0 * q.glass_scale));
+     reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), groupWeight);
+   }
+-  float2 sampleAt = input.position.xy - normal * (q.glass_bend * reach);
++  // Negative bend specifies outward displacement at the edge of a minifying lens.
++  bool minify = q.glass_bend < 0.0;
++  float2 ray = minify ? local / max(halfSize, float2(1.0)) : normal * reach;
++  if (minify && q.glass_vertical != 0) ray = ray.yx;
++  float2 sampleAt = input.position.xy - ray * q.glass_bend;
+-
++
+   // Integrate an area at each tap to suppress aliasing on fine contour lines.
+   float2 textureSize = float2(backdrop.get_width(), backdrop.get_height());
+@@ -1392,6 +1396,10 @@
+   float strength = mix(1.0, 0.58 - 0.06 * normal.y, regularMix);
+   constexpr float3 luma(0.2126, 0.7152, 0.0722);
+   float3 clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
++  if (minify) {
++    clear = q.glass_dark ? 0.90 * color + 0.092 : 0.90 * color;
++    strength *= 0.20;
++  }
+   if (regularMix > 0.0) {
+     // Broaden fine strokes over light and dark paper without softening colored boundaries.
+     float range = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+@@ -1469,6 +1477,14 @@
+     float3 tint = q.glass_dark ? mix(color, float3(0.42), 0.28) : color;
+     lit = mix(lit, saturate(color + tint * max(reflection, halo)), groupWeight);
+   }
++  if (minify) {
++    // The dark side rim opens into a bright reflection along the horizontal edges.
++    float inset = -distance / q.glass_scale;
++    float edge = 1.0 - smoothstep(0.65, 1.1, inset);
++    float crest = 1.0 - smoothstep(0.25, 1.0, abs(inset - 1.0));
++    lit = mix(lit, float3(1.0), 0.30 * facing * crest);
++    lit *= 1.0 - edge * mix(0.65, q.glass_dark ? 0.04 : 0.38, facing);
++  }
+   color = lit;
+   if (q.glass_increased_contrast != 0) {
+     float2 regularFit = q.glass_dark ? float2(0.33419, -2.472/255.0) : float2(0.38221, 152.344/255.0);

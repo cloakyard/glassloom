@@ -283,14 +283,13 @@ fn main() {
     }
     #[cfg(target_os = "macos")]
     if let [flag, path, appearance] = args.as_slice()
-        && matches!(flag.as_str(), "--capture-button" | "--capture-picker")
+        && matches!(
+            flag.as_str(),
+            "--capture-button" | "--capture-picker" | "--capture-switch"
+        )
         && matches!(appearance.as_str(), "light" | "dark")
     {
-        control_study::run(
-            path.into(),
-            appearance == "dark",
-            flag == "--capture-picker",
-        );
+        control_study::run(path.into(), appearance == "dark", flag);
         return;
     }
     let slider_capture = args.first().is_some_and(|arg| arg == "--capture-slider");
@@ -319,7 +318,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: gpui-glass-probe [--capture DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-switch DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }

@@ -61,9 +61,10 @@ def bridge(mask, scale, offset=0):
     return np.count_nonzero(mask[:, mask.shape[1] // 2 + offset]) / scale
 
 
-def recorded_frames(directory, count, *, compact=False):
-    """Pack or read the 2× toolbar pair cropped by GroupMotion.swift."""
-    WIDTH, HEIGHT, COLUMNS = 320, 128, 10
+def recorded_frames(directory, count, *, compact=False, dimensions=(320, 128)):
+    """Pack or read a 2× crop from ControlFrames."""
+    WIDTH, HEIGHT = dimensions
+    COLUMNS = 10
     raw = directory / "frames.bgra"
     atlas = directory / "frames.webp"
     # A return trip over a photograph often repeats whole frames exactly.

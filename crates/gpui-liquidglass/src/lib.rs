@@ -11,10 +11,12 @@ mod picker;
 mod picker_access;
 pub use picker::GlassSegmentedPicker;
 mod slider;
+mod switch;
 pub use button::GlassButton;
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 pub use slider::GlassSliderThumb;
+pub use switch::GlassSwitch;
 
 /// Named positions on the glass strength scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -240,8 +242,19 @@ impl GlassSurface {
         brightness: f32,
         window: &mut Window,
     ) {
+        self.paint_lens(bounds, brightness, 45., window);
+    }
+
+    // A negative edge displacement contracts the image under a lifted switch.
+    fn paint_lens(
+        self,
+        bounds: Bounds<Pixels>,
+        brightness: f32,
+        bend: f32,
+        window: &mut Window,
+    ) -> bool {
         let Some(geometry) = self.geometry(bounds) else {
-            return;
+            return false;
         };
         let bounds = geometry.bounds;
         let active = window.is_window_active();
@@ -255,7 +268,7 @@ impl GlassSurface {
         } else {
             regular_frost + (frosted_frost - regular_frost) * (self.strength * 2. - 1.)
         };
-        let bend = if self.refracts && active { 45. } else { 0. };
+        let bend = if self.refracts && active { bend } else { 0. };
         if self.opaque
             || !window.try_paint_glass_layout(
                 bounds,
@@ -301,7 +314,9 @@ impl GlassSurface {
                 };
                 start += len + gap;
             }
+            return false;
         }
+        true
     }
 }
 

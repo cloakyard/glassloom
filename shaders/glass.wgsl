@@ -107,7 +107,10 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         let bend = min(1.0, 1.07 * r / (45.0 * material.scale));
         reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), group_weight);
     }
-    let sample_at = position.xy - normal * material.bend * reach;
+    // Negative bend specifies outward displacement at the edge of a minifying lens.
+    let minify = material.bend < 0.0;
+    let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
+    let sample_at = position.xy - ray * material.bend;
     let lod = log2(max(material.frost, 1));
     let spread = material.frost * (1.0 + 0.5 * group_weight);
     var color = vec3f(0);
@@ -159,7 +162,11 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     let frosted_mix = saturate(2.0 * material.strength - 1.0);
     var strength = mix(1., 0.58 - 0.06 * normal.y, regular_mix);
     let luma = vec3f(0.2126, 0.7152, 0.0722);
-    let clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
+    var clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
+    if minify {
+        clear = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
+        strength *= 0.20;
+    }
     if regular_mix > 0. {
         // Broaden fine strokes over light and dark paper without softening colored boundaries.
         let range = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
@@ -237,6 +244,14 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         let halo = select(0.11, 0.16, material.dark > 0.5) * facing * facing * exp(-inset / 3.0);
         let tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5);
         lit = mix(lit, saturate(color + tint * max(reflection, halo)), group_weight);
+    }
+    if minify {
+        // The dark side rim opens into a bright reflection along the horizontal edges.
+        let inset = -distance / material.scale;
+        let edge = 1.0 - smoothstep(0.65, 1.1, inset);
+        let crest = 1.0 - smoothstep(0.25, 1.0, abs(inset - 1.0));
+        lit = mix(lit, vec3f(1.0), 0.30 * facing * crest);
+        lit *= 1.0 - edge * mix(0.65, select(0.38, 0.04, material.dark > 0.5), facing);
     }
     color = lit;
     var coverage = saturate(0.5 - distance);

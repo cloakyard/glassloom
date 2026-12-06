@@ -11,7 +11,7 @@ fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/picker-comparison.XXXXXX")
 export GLASS_PICKER_AX_CLIENT="$run/ax"
-xcrun swiftc reference/interaction/PickerAX.swift -o "$GLASS_PICKER_AX_CLIENT"
+xcrun swiftc reference/interaction/ControlAX.swift -o "$GLASS_PICKER_AX_CLIENT"
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/PickerReplay.swift \
     reference/interaction/PickerReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 for theme in light dark; do

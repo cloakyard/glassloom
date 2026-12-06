@@ -13,13 +13,17 @@ typedef void (*GlassAXAction)(void *, bool);
 @property(nonatomic) GlassAXAction bridge;
 @property(nonatomic) BOOL available;
 @property(nonatomic) BOOL keyboardFocused;
+@property(nonatomic) BOOL toggle;
+@property(nonatomic) BOOL checked;
 @property(nonatomic, copy) NSString *name;
 @end
 
 @implementation GPGGlassButtonPeer
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 - (BOOL)isAccessibilityElement { return !self.hidden; }
-- (NSString *)accessibilityRole { return NSAccessibilityButtonRole; }
+- (NSString *)accessibilityRole { return self.toggle ? NSAccessibilityCheckBoxRole : NSAccessibilityButtonRole; }
+- (NSString *)accessibilitySubrole { return self.toggle ? @"AXToggle" : nil; }
+- (id)accessibilityValue { return self.toggle ? @(self.checked) : nil; }
 - (NSString *)accessibilityLabel { return self.name; }
 - (BOOL)isAccessibilityFocused { return self.keyboardFocused; }
 - (BOOL)isAccessibilityEnabled { return self.available; }
@@ -42,16 +46,20 @@ void *gpg_button_peer_new(void *host, void *context, GlassAXAction action) {
 }
 
 void gpg_button_peer_update(void *ptr, const uint8_t *label, size_t length,
-                            double x, double y, double w, double h, bool enabled, bool focused) {
+                            double x, double y, double w, double h, bool enabled, bool focused, bool toggle, bool checked) {
     GPGGlassButtonPeer *peer = (__bridge GPGGlassButtonPeer *)ptr;
     NSString *name = [[NSString alloc] initWithBytes:label length:length encoding:NSUTF8StringEncoding];
     peer.name = name;
+    peer.toggle = toggle;
+    BOOL changed = peer.checked != checked;
+    peer.checked = checked;
     peer.available = enabled;
     peer.hidden = w <= 0 || h <= 0;
     NSView *host = peer.superview;
     NSRect frame = NSMakeRect(x, host.isFlipped ? y : NSHeight(host.bounds)-y-h, MAX(w,0), MAX(h,0));
     if (!NSEqualRects(frame, peer.frame)) peer.frame = frame;
     peer.keyboardFocused = focused;
+    if (toggle && changed) NSAccessibilityPostNotification(peer, NSAccessibilityValueChangedNotification);
 }
 void gpg_button_peer_drop(void *ptr) {
     GPGGlassButtonPeer *peer = (__bridge_transfer GPGGlassButtonPeer *)ptr;

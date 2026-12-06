@@ -5,39 +5,6 @@ import ScreenCaptureKit
 
 let appReducedMotion = ProcessInfo.processInfo.environment["GPUI_GLASS_APP_REDUCED"] == "1"
 
-// Copy only the 44 pt pair with 32 pt container spacing. Encode after the run so
-// image compression and disk I/O never block delivery of the next frame.
-@available(macOS 26, *)
-private final class ToolbarFrames: NSObject, SCStreamOutput {
-    let queue = DispatchQueue(label: "toolbar.frames")
-    let width = 320
-    let height = 128
-    var times = [Double]()
-    var pixels = Data()
-
-    func stream(_ stream: SCStream, didOutputSampleBuffer buffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard let frame = buffer.imageBuffer,
-              let info = (CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: false)
-                          as? [[SCStreamFrameInfo: Any]])?.first,
-              let status = info[.status] as? Int, status == SCFrameStatus.complete.rawValue,
-              CVPixelBufferGetPixelFormatType(frame) == kCVPixelFormatType_32BGRA,
-              CVPixelBufferGetWidth(frame) == 640, CVPixelBufferGetHeight(frame) >= 640,
-              CVPixelBufferLockBaseAddress(frame, .readOnly) == kCVReturnSuccess else { return }
-        defer { CVPixelBufferUnlockBaseAddress(frame, .readOnly) }
-        let base = CVPixelBufferGetBaseAddress(frame)!.assumingMemoryBound(to: UInt8.self)
-        let stride = CVPixelBufferGetBytesPerRow(frame)
-        for y in 336..<(336 + height) {
-            pixels.append(base + y * stride + 160 * 4, count: width * 4)
-        }
-        times.append(buffer.presentationTimeStamp.seconds)
-    }
-
-    func save(_ directory: URL) throws {
-        guard !times.isEmpty else { throw ReplayError(message: "No complete toolbar frames") }
-        try pixels.write(to: directory.appendingPathComponent("frames.bgra"))
-    }
-}
-
 @available(macOS 26, *)
 @MainActor func startGroupMotion(window: NSWindow, directory: URL,
                                  scrolling: Bool = false, settle: Bool = false, preference: (() -> Bool?)? = nil,
@@ -53,7 +20,7 @@ private final class ToolbarFrames: NSObject, SCStreamOutput {
             config.pixelFormat = kCVPixelFormatType_32BGRA
             config.queueDepth = 6
             let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
-            let frames = ToolbarFrames()
+            let frames = ControlFrames(x: 160, y: 336, width: 320, height: 128, sourceWidth: 640)
             try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
             try await stream.startCapture()
             try await Task.sleep(for: .milliseconds(300))

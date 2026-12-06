@@ -19,6 +19,8 @@ unsafe extern "C" {
         h: f64,
         enabled: bool,
         focused: bool,
+        toggle: bool,
+        checked: bool,
     );
     fn gpg_button_peer_drop(peer: *mut c_void);
 }
@@ -85,6 +87,7 @@ impl Peer {
         bounds: Bounds<Pixels>,
         enabled: bool,
         focused: bool,
+        checked: Option<bool>,
         press: super::button::PressAction,
     ) {
         self.action.press = press;
@@ -100,6 +103,8 @@ impl Peer {
                 number(bounds.size.height),
                 enabled,
                 focused,
+                checked.is_some(),
+                checked.unwrap_or(false),
             )
         }
     }

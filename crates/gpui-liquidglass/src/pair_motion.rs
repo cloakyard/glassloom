@@ -81,7 +81,7 @@ impl GlassPairMotion {
     }
 }
 
-fn reduced_motion(_cx: &App) -> bool {
+pub(crate) fn reduced_motion(_cx: &App) -> bool {
     #[cfg(gpui_accesskit)]
     return _cx.reduce_motion();
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]

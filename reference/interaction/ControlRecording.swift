@@ -52,3 +52,43 @@ struct ControlRecording {
         try png.write(to: destination)
     }
 }
+
+// Copy only the control crop. Encode after the run so
+// image compression and disk I/O never block delivery of the next frame.
+@available(macOS 26, *)
+final class ControlFrames: NSObject, SCStreamOutput {
+    let queue = DispatchQueue(label: "control.frames")
+    let width, height, x, y, sourceWidth: Int
+
+    init(x: Int, y: Int, width: Int, height: Int, sourceWidth: Int) {
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+        self.sourceWidth = sourceWidth
+    }
+    var times = [Double]()
+    var pixels = Data()
+
+    func stream(_ stream: SCStream, didOutputSampleBuffer buffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard let frame = buffer.imageBuffer,
+              let info = (CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: false)
+                          as? [[SCStreamFrameInfo: Any]])?.first,
+              let status = info[.status] as? Int, status == SCFrameStatus.complete.rawValue,
+              CVPixelBufferGetPixelFormatType(frame) == kCVPixelFormatType_32BGRA,
+              CVPixelBufferGetWidth(frame) == sourceWidth, CVPixelBufferGetHeight(frame) >= y + height,
+              CVPixelBufferLockBaseAddress(frame, .readOnly) == kCVReturnSuccess else { return }
+        defer { CVPixelBufferUnlockBaseAddress(frame, .readOnly) }
+        let base = CVPixelBufferGetBaseAddress(frame)!.assumingMemoryBound(to: UInt8.self)
+        let stride = CVPixelBufferGetBytesPerRow(frame)
+        for row in y..<(y + height) {
+            pixels.append(base + row * stride + x * 4, count: width * 4)
+        }
+        times.append(buffer.presentationTimeStamp.seconds)
+    }
+
+    func save(_ directory: URL) throws {
+        guard !times.isEmpty else { throw ReplayError(message: "No complete control frames") }
+        try pixels.write(to: directory.appendingPathComponent("frames.bgra"))
+    }
+}

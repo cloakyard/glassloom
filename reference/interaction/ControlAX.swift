@@ -20,7 +20,9 @@ func visit(_ node: AXUIElement, parentRole: String, depth: Int) {
     for (key, attribute) in [("value", kAXValueAttribute), ("enabled", kAXEnabledAttribute), ("focused", kAXFocusedAttribute)] {
         if let value = attr(node, attribute) as? NSNumber { row[key] = value }
     }
+    if let subrole = attr(node, kAXSubroleAttribute) as? String { row["subrole"] = subrole }
     items.append(row)
+    if phase.hasPrefix("switch-") && name == "Soundings" && role == "AXCheckBox" { target = node }
     if name == (phase == "disabled" ? "Far" : "Mid") && ["AXRadioButton","AXButton"].contains(role) { target = node }
     if depth < 10 {
         for child in attr(node, kAXChildrenAttribute) as? [AXUIElement] ?? [] { visit(child, parentRole: role, depth: depth+1) }
@@ -31,8 +33,8 @@ guard let window = (attr(app, kAXWindowsAttribute) as? [AXUIElement])?.first els
 visit(window, parentRole: "AXApplication", depth: 0)
 try JSONSerialization.data(withJSONObject: items, options: [.prettyPrinted,.sortedKeys])
     .write(to: directory.appendingPathComponent(phase + "-ax.json"))
-if phase != "rest" {
+if phase != "rest" && phase != "switch-rest" {
     guard let target else { exit(2) }
     let status = AXUIElementPerformAction(target, kAXPressAction as CFString)
-    if phase == "press-mid" && status != .success { exit(3) }
+    if ["press-mid", "switch-press"].contains(phase) && status != .success { exit(3) }
 }

@@ -39,11 +39,13 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None):
+def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False):
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
     half_width, radius, offset, spacing, members = 124, 38, 0, 0, 1
+    if switch:
+        half_width, radius = 26, 16
     if group:
         members, gap, spacing = group
         if diameters:
@@ -57,7 +59,7 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
     half_x, half_y = (radius, half_width) if vertical else (half_width, radius)
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
     parameters = struct.pack("20f", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
-                             0. if inactive else 45*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast),
+                             0. if inactive else (-5.25 if switch else 45)*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast),
                              brightness, offset*scale, spacing*scale, members, *sizes, float(vertical))
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
@@ -75,7 +77,7 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
     render_pass.end()
 
 
-def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None):
+def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -93,10 +95,25 @@ def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightn
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
-    encode_glass(commands, texture, output, cy, strength, cx=cx, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters)
+    encode_glass(commands, texture, output, cy, strength, cx=cx, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters, switch=switch)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
+
+
+# A lifted switch contracts the 24 pt track to about 18 pt inside its clear lens.
+if not increased_contrast:
+    for density in (1, 2):
+        panel = Image.new("RGBA", (160*density, 80*density), "#388fa3")
+        panel.paste("#0075f9", (53*density, 28*density, 107*density, 52*density))
+        for side in (-1, 1):
+            x = (80+side*9)*density
+            image = render(panel, 40*density, 0., cx=x, scale=density, switch=True)
+            column = image[:, x]
+            stripe = np.flatnonzero(column[:, 2]-column[:, 1] > 70)
+            assert abs(len(stripe)/density-18) <= 1
+            assert np.array_equal(image[:, :30], np.asarray(panel)[:, :30, :3])
+    print("WGSL switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×")
 
 
 # A signed press offset must affect only glass coverage, in both directions.

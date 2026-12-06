@@ -1,0 +1,126 @@
+import AppKit
+import ScreenCaptureKit
+
+typealias SwitchCommand = @MainActor (Int32) -> Int32
+
+// The AX client runs outside the fixture's event loop and writes what the OS reported.
+private func inspect(_ mode: String, in directory: URL) throws {
+    guard let binary = ProcessInfo.processInfo.environment["GLASS_SWITCH_AX_CLIENT"] else {
+        throw ReplayError(message: "Missing switch accessibility client")
+    }
+    let task = Process()
+    task.executableURL = URL(fileURLWithPath: binary)
+    task.arguments = [String(getpid()), mode, directory.path]
+    try task.run()
+    task.waitUntilExit()
+    guard task.terminationStatus == 0 else { throw ReplayError(message: "AX probe failed at " + mode) }
+}
+
+@available(macOS 26, *)
+private func recordSwitch(windowID: Int, scale: CGFloat, directory: URL, command: @escaping SwitchCommand) async throws {
+    let recording = try await ControlRecording(windowID: windowID, scale: scale)
+    let config = recording.config
+    config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
+    config.pixelFormat = kCVPixelFormatType_32BGRA
+    config.queueDepth = 6
+    let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
+    let frames = ControlFrames(x: config.width / 2 - 80, y: config.height / 2 - 52, width: 160, height: 104, sourceWidth: 720)
+    try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+    try await stream.startCapture()
+    let start = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+    func elapsed() -> Double { (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000 }
+    var events = [[String: Any]]()
+    func phase(_ name: String, _ event: NSEvent.EventType? = nil, _ x: CGFloat = 180,
+               _ y: CGFloat = 170, wait: Int = 360, op: Int32? = nil) async throws {
+        let time = elapsed()
+        if let event { recording.mouse(event, x, y) }
+        if let op, await command(op) < 0 { throw ReplayError(message: "Switch command failed") }
+        if name.hasPrefix("switch-") { try inspect(name, in: directory) }
+        if name == "space" || name == "disabled-space" {
+            recording.key(true, " ", 49)
+            recording.key(false, " ", 49)
+        }
+        try await Task.sleep(for: .milliseconds(wait))
+        let value = await command(0), changes = await command(5)
+        events.append(["name":name, "ms":time, "end":elapsed(), "value":value, "changes":changes])
+    }
+
+    try await phase("off")
+    try await phase("switch-rest", wait: 60)
+    try await phase("press", .leftMouseDown, 172)
+    try await phase("short", .leftMouseDragged, 175)
+    try await phase("before-center", .leftMouseDragged, 179)
+    try await phase("middle", .leftMouseDragged, 180)
+    try await phase("right", .leftMouseDragged, 188)
+    try await phase("cross-back", .leftMouseDragged, 179)
+    try await phase("reversed", .leftMouseDragged, 172)
+    try await phase("returned", .leftMouseUp, 172)
+    try await phase("press-again", .leftMouseDown, 172)
+    try await phase("drag-on", .leftMouseDragged, 190)
+    try await phase("on", .leftMouseUp, 190)
+    try await phase("on-press", .leftMouseDown, 188)
+    try await phase("on-middle", .leftMouseDragged, 180)
+    try await phase("drag-off", .leftMouseDragged, 170)
+    try await phase("off-again", .leftMouseUp, 170)
+    try await phase("outside-press", .leftMouseDown, 172)
+    try await phase("outside", .leftMouseDragged, 172, 120)
+    try await phase("outside-release", .leftMouseUp, 172, 120)
+    try await phase("far-press", .leftMouseDown, 172)
+    try await phase("beyond", .leftMouseDragged, 225)
+    try await phase("beyond-release", .leftMouseUp, 225)
+    try await phase("click-down", .leftMouseDown, 180, wait: 65)
+    try await phase("click", .leftMouseUp, 180)
+    try await phase("focused", op: 1)
+    try await phase("space")
+    try await phase("switch-press")
+    try await phase("disabled", op: 2)
+    try await phase("disabled-down", .leftMouseDown, 180)
+    try await phase("disabled-up", .leftMouseUp, 180)
+    try await phase("disabled-space")
+    try await phase("switch-disabled")
+    try await phase("alternate", op: 3)
+    try await phase("alternate-press", .leftMouseDown, 180)
+    try await phase("alternate-up", .leftMouseUp, 180)
+    try await stream.stopCapture()
+    try frames.queue.sync { try frames.save(directory) }
+    let ws = NSWorkspace.shared
+    let receipt: [String: Any] = ["events": events,
+        "dark": await MainActor.run { NSApp.keyWindow?.effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua },
+        "windowHeightPx": config.height,
+        "key": await MainActor.run { NSApp.keyWindow?.windowNumber == windowID }, "frames_ms": frames.times.map { ($0-start)*1000 },
+        "os": ProcessInfo.processInfo.operatingSystemVersionString, "scale": scale,
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast]
+    try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted,.sortedKeys])
+        .write(to: directory.appendingPathComponent("timeline.json"))
+}
+
+@available(macOS 26, *)
+@MainActor func startSwitchReplay(window: NSWindow, directory: URL, command: @escaping SwitchCommand) {
+    Task { @MainActor in
+        do {
+            try await Task.sleep(for: .milliseconds(900))
+            guard window.isKeyWindow else { throw ReplayError(message: "Switch window must be key") }
+            try await recordSwitch(windowID: window.windowNumber, scale: window.backingScaleFactor,
+                                   directory: directory, command: command)
+            guard window.isKeyWindow else { throw ReplayError(message: "Switch window lost focus") }
+            _ = command(9)
+            NSApp.terminate(nil)
+        } catch {
+            FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
+            exit(1)
+        }
+    }
+}
+
+@MainActor @_cdecl("probe_start_switch_replay")
+public func startGPUISwitchReplay(_ view: UnsafeRawPointer, _ path: UnsafePointer<CChar>,
+        _ context: UnsafeMutableRawPointer,
+        _ command: @escaping @convention(c) (UnsafeMutableRawPointer, Int32) -> Int32) {
+    guard #available(macOS 26, *) else { fatalError("Switch comparison requires macOS 26 or newer") }
+    let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
+    startSwitchReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) {
+        command(context, $0)
+    }
+}

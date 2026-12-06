@@ -3,17 +3,24 @@ use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
     WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
 };
-use gpui_liquidglass::{GlassButton, GlassSegmentedPicker};
+use gpui_liquidglass::{GlassButton, GlassSegmentedPicker, GlassSwitch};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
     ffi::{CString, c_char, c_void},
     path::PathBuf,
 };
 
+#[derive(Clone, Copy, PartialEq)]
+enum Control {
+    Button,
+    Picker,
+    Switch,
+}
+
 struct Specimen {
     focus: FocusHandle,
     actions: i32,
-    picker: bool,
+    control: Control,
     selection: usize,
     disabled: bool,
     alternate: bool,
@@ -23,7 +30,31 @@ struct Specimen {
 impl Render for Specimen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
-        if self.picker {
+        if self.control == Control::Switch {
+            return div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+                .child(
+                    GlassSwitch::new(
+                        "specimen",
+                        "Soundings",
+                        self.selection != 0,
+                        move |on, _, cx| {
+                            let _ = view.update(cx, |view, cx| {
+                                view.selection = usize::from(on);
+                                view.actions += 1;
+                                cx.notify();
+                            });
+                        },
+                    )
+                    .track_focus(&self.focus)
+                    .disabled(self.disabled),
+                );
+        }
+        if self.control == Control::Picker {
             return div()
                 .size_full()
                 .flex()
@@ -81,6 +112,12 @@ unsafe extern "C" {
         context: *mut c_void,
         command: extern "C" fn(*mut c_void, i32) -> i32,
     );
+    fn probe_start_switch_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
     fn probe_start_button_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -110,7 +147,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 }
                 4 => v.removed = true,
                 5 => return v.actions,
-                _ if v.picker => return v.selection as i32,
+                _ if v.control != Control::Button => return v.selection as i32,
                 _ => return v.actions,
             }
             cx.notify();
@@ -119,7 +156,12 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
         .unwrap_or(-1)
 }
 
-pub fn run(directory: PathBuf, dark: bool, picker: bool) {
+pub fn run(directory: PathBuf, dark: bool, flag: &str) {
+    let control = match flag {
+        "--capture-switch" => Control::Switch,
+        "--capture-picker" => Control::Picker,
+        _ => Control::Button,
+    };
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
@@ -134,7 +176,7 @@ pub fn run(directory: PathBuf, dark: bool, picker: bool) {
                     cx.new(|cx| Specimen {
                         focus: cx.focus_handle(),
                         actions: 0,
-                        picker,
+                        control,
                         selection: 0,
                         disabled: false,
                         alternate: false,
@@ -155,10 +197,10 @@ pub fn run(directory: PathBuf, dark: bool, picker: bool) {
                 };
                 let path = CString::new(directory.as_os_str().as_encoded_bytes()).unwrap();
                 unsafe {
-                    let start = if picker {
-                        probe_start_picker_replay
-                    } else {
-                        probe_start_button_replay
+                    let start = match control {
+                        Control::Button => probe_start_button_replay,
+                        Control::Picker => probe_start_picker_replay,
+                        Control::Switch => probe_start_switch_replay,
                     };
                     start(
                         host.ns_view.as_ptr(),

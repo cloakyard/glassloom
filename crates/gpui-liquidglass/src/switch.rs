@@ -1,0 +1,441 @@
+//! A controlled desktop switch. The host owns the value, the thumb owns only its preview.
+use crate::{GlassSurface, pair_motion::reduced_motion};
+use gpui::{
+    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
+    MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill, point,
+    prelude::*, px, rgb, rgba, size,
+};
+use std::{rc::Rc, time::Instant};
+
+#[derive(Clone, Copy)]
+struct Transition {
+    from: f32,
+    to: f32,
+    start: Instant,
+}
+
+impl Transition {
+    fn at(value: f32, now: Instant) -> Self {
+        Self {
+            from: value,
+            to: value,
+            start: now,
+        }
+    }
+
+    fn sample(self, now: Instant, spring: bool) -> (f32, bool) {
+        let t = now.saturating_duration_since(self.start).as_secs_f32();
+        let end = if spring { 0.70 } else { 0.205 };
+        if self.from == self.to || t >= end {
+            return (self.to, false);
+        }
+        let progress = if spring {
+            // The native thumb passes its target by about a point, then returns.
+            let phase = 9.2 * t;
+            1. - (-8.4 * t).exp() * (phase.cos() + (8.4 / 9.2) * phase.sin())
+        } else {
+            let u = t / end;
+            u * u * (3. - 2. * u)
+        };
+        (self.from + (self.to - self.from) * progress, true)
+    }
+
+    fn target(&mut self, to: f32, now: Instant, spring: bool, reduced: bool) {
+        if reduced {
+            *self = Self::at(to, now);
+        } else if to != self.to {
+            *self = Self {
+                from: self.sample(now, spring).0,
+                to,
+                start: now,
+            };
+        }
+    }
+}
+
+#[derive(Default, Clone, Copy, PartialEq)]
+enum Gesture {
+    #[default]
+    Idle,
+    Press,
+    Drag(bool),
+}
+
+impl Gesture {
+    fn release(self, checked: bool) -> Option<bool> {
+        match self {
+            Self::Idle => None,
+            Self::Press => Some(!checked),
+            Self::Drag(next) => (next != checked).then_some(next),
+        }
+    }
+}
+
+struct State {
+    focus: FocusHandle,
+    checked: bool,
+    gesture: Gesture,
+    changed_at: Option<Instant>,
+    lift: Transition,
+    position: Transition,
+}
+
+impl State {
+    fn track(&mut self, gesture: Gesture, cx: &mut Context<Self>) {
+        if self.gesture != gesture {
+            self.gesture = gesture;
+            self.changed_at = Some(Instant::now());
+            cx.notify();
+        }
+    }
+
+    fn sample(
+        &mut self,
+        checked: bool,
+        disabled: bool,
+        reduced: bool,
+        now: Instant,
+    ) -> (f32, f32, f32, bool) {
+        if self.checked != checked || disabled {
+            self.gesture = Gesture::Idle;
+            self.checked = checked;
+        }
+        let preview = match self.gesture {
+            Gesture::Drag(value) => value,
+            _ => checked,
+        };
+        // Start the response at input time so a busy frame cannot delay the entire spring.
+        let start = self.changed_at.take().unwrap_or(now);
+        let immediate = reduced || disabled;
+        self.lift.target(
+            (self.gesture != Gesture::Idle) as u8 as f32,
+            start,
+            false,
+            immediate,
+        );
+        self.position
+            .target(preview as u8 as f32, start, true, immediate);
+        let (lift, rising) = self.lift.sample(now, false);
+        let (position, moving) = self.position.sample(now, true);
+        let t = now
+            .saturating_duration_since(self.position.start)
+            .as_secs_f32();
+        let stretch = if moving {
+            let strain = (std::f32::consts::PI * (t / 0.30).min(1.)).sin().max(0.);
+            (self.position.from - self.position.to).abs() * strain * lift
+        } else {
+            0.
+        };
+        (lift, position, stretch, rising || moving)
+    }
+}
+
+/// A desktop switch with a stable 54 × 24 pt hit area. Supply an accessible
+/// name and publish the requested value from the host's change callback.
+#[derive(IntoElement)]
+pub struct GlassSwitch {
+    id: ElementId,
+    label: SharedString,
+    checked: bool,
+    change: Rc<dyn Fn(bool, &mut Window, &mut App)>,
+    focus: Option<FocusHandle>,
+    disabled: bool,
+    opaque: bool,
+    strength: f32,
+    accent: Option<Hsla>,
+    reduce_motion: bool,
+}
+
+impl GlassSwitch {
+    pub fn new(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        checked: bool,
+        on_change: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            checked,
+            change: Rc::new(on_change),
+            focus: None,
+            disabled: false,
+            opaque: false,
+            strength: 0.,
+            accent: None,
+            reduce_motion: false,
+        }
+    }
+    pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
+        self
+    }
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+    pub fn opaque(mut self, opaque: bool) -> Self {
+        self.opaque = opaque;
+        self
+    }
+    /// Set the lifted thumb's material. Clear is the closest fit to the desktop switch.
+    pub fn strength(mut self, value: f32) -> Self {
+        self.strength = value;
+        self
+    }
+    pub fn accent(mut self, color: impl Into<Hsla>) -> Self {
+        self.accent = Some(color.into());
+        self
+    }
+    /// Disable travel and stretch in addition to the platform's Reduce Motion preference.
+    pub fn reduce_motion(mut self, reduce: bool) -> Self {
+        self.reduce_motion = reduce;
+        self
+    }
+}
+
+impl RenderOnce for GlassSwitch {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let checked = self.checked;
+        let disabled = self.disabled;
+        let now = Instant::now();
+        let state = window.use_keyed_state(self.id.clone(), cx, |w, cx| {
+            let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
+            cx.on_blur(&focus, w, |s: &mut State, _, cx| s.track(Gesture::Idle, cx))
+                .detach();
+            cx.observe_window_activation(w, |s: &mut State, w, cx| {
+                if !w.is_window_active() {
+                    s.track(Gesture::Idle, cx);
+                }
+            })
+            .detach();
+            State {
+                focus,
+                checked,
+                gesture: Gesture::Idle,
+                changed_at: None,
+                lift: Transition::at(0., now),
+                position: Transition::at(checked as u8 as f32, now),
+            }
+        });
+        let focus = state.read(cx).focus.clone();
+        if disabled && focus.is_focused(window) {
+            #[cfg(gpui_accesskit)]
+            window.blur(cx);
+            #[cfg(not(gpui_accesskit))]
+            window.blur();
+        }
+        let reduced = self.reduce_motion || reduced_motion(cx);
+        let (lift, position, stretch, animating) =
+            state.update(cx, |s, _| s.sample(checked, disabled, reduced, now));
+        if animating {
+            window.request_animation_frame();
+        }
+        let dark = matches!(
+            window.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
+        let focused = !disabled && focus.is_focused(window) && window.is_window_active();
+        let accent = self.accent.unwrap_or_else(|| {
+            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+            {
+                let color = crate::picker_access::system_color(dark, false);
+                if color != 0x007affff {
+                    return rgba(color).into();
+                }
+            }
+            rgb(if dark { 0x0a7aff } else { 0x0075f9 }).into()
+        });
+        let action = self.change;
+        let tracking = state.clone();
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let peer_spec = (self.label, focus.clone(), action.clone());
+        let face = canvas(
+            |_, _, _| (),
+            move |bounds: Bounds<Pixels>, _, w, _cx| {
+                let center = bounds.center();
+                if focused {
+                    w.paint_quad(
+                        gpui::outline(bounds.dilate(px(3.)), rgba(0x2484ff88), Default::default())
+                            .corner_radii(px(15.))
+                            .border_widths(px(3.)),
+                    );
+                }
+                let base: Hsla = if self.opaque {
+                    rgb(if dark { 0x515157 } else { 0xd6d6db }).into()
+                } else if dark {
+                    rgba(if disabled { 0xffffff0d } else { 0xffffff18 }).into()
+                } else {
+                    rgba(if disabled { 0x0000000e } else { 0x0000001c }).into()
+                };
+                w.paint_quad(fill(bounds, base).corner_radii(px(12.)));
+                // The track becomes blue slightly ahead of the moving thumb.
+                let amount =
+                    (position + 0.16 * stretch).clamp(0., 1.) * if disabled { 0.5 } else { 1. };
+                w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
+                let width = 32. + 20. * lift + 1.5 * stretch;
+                let height = 20. + 12. * lift - stretch;
+                let thumb = Bounds::new(
+                    center + point(px(18. * position - 9. - width / 2.), px(-height / 2.)),
+                    size(px(width), px(height)),
+                );
+                let radius = px(height / 2.);
+                if lift > 0. {
+                    if !GlassSurface::at_strength(self.strength, radius)
+                        .opaque(self.opaque)
+                        .paint_lens(thumb, 0., -5.25 * lift, w)
+                    {
+                        w.paint_quad(
+                            gpui::outline(
+                                thumb,
+                                Hsla::from(rgba(0x04121ac0)).opacity(lift),
+                                Default::default(),
+                            )
+                            .corner_radii(radius)
+                            .border_widths(px(0.85)),
+                        );
+                    }
+                }
+                if lift < 1. {
+                    w.paint_quad(
+                        fill(thumb, Hsla::from(rgb(0xffffff)).opacity(1. - lift))
+                            .corner_radii(radius),
+                    );
+                }
+                if !disabled {
+                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
+                        if phase.capture() && tracking.read(cx).gesture != Gesture::Idle {
+                            let next = if e.pressed_button == Some(MouseButton::Left) {
+                                Gesture::Drag(e.position.x >= center.x)
+                            } else {
+                                Gesture::Idle
+                            };
+                            tracking.update(cx, |s, cx| s.track(next, cx));
+                        }
+                    });
+                }
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                {
+                    let (label, focus, change) = peer_spec;
+                    let press: crate::button::PressAction =
+                        Rc::new(move |w, cx| change(!checked, w, cx));
+                    let peer = w.use_keyed_state("glass-switch-ax", _cx, |w, cx| {
+                        crate::button_access::Peer::new(w, cx, focus.clone(), press.clone())
+                    });
+                    peer.update(_cx, |peer, _| {
+                        if let Some(peer) = peer {
+                            peer.update(
+                                &label,
+                                bounds.intersect(&w.content_mask().bounds),
+                                !disabled,
+                                focused,
+                                Some(checked),
+                                press,
+                            );
+                        }
+                    });
+                }
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full();
+        let control = div()
+            .id(self.id)
+            .relative()
+            .flex_none()
+            .w(px(54.))
+            .h(px(24.))
+            .child(face);
+        #[cfg(gpui_accesskit)]
+        let control = control
+            .role(gpui::Role::Switch)
+            .aria_label(self.label)
+            .aria_toggled(checked.into())
+            .aria_disabled(disabled)
+            .when(!disabled, |el| {
+                let change = action.clone();
+                el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {
+                    change(!checked, w, cx)
+                })
+            });
+        control.when(!disabled, |el| {
+            let up = state.clone();
+            let change = action.clone();
+            let release = move |_: &MouseUpEvent, w: &mut Window, cx: &mut App| {
+                let value = up.read(cx).gesture.release(checked);
+                up.update(cx, |s, cx| s.track(Gesture::Idle, cx));
+                if let Some(value) = value {
+                    change(value, w, cx);
+                }
+            };
+            el.track_focus(&focus)
+                .tab_stop(true)
+                .on_mouse_down(MouseButton::Left, move |_, _w, cx| {
+                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    if !crate::picker_access::pointer_takes_focus() {
+                        _w.prevent_default();
+                    }
+                    state.update(cx, |s, cx| s.track(Gesture::Press, cx));
+                    cx.stop_propagation();
+                })
+                .on_mouse_up(MouseButton::Left, release.clone())
+                .on_mouse_up_out(MouseButton::Left, release)
+                .on_key_down(move |event: &KeyDownEvent, w, cx| {
+                    if event.keystroke.key.as_str() == "space"
+                        && event.keystroke.modifiers == Default::default()
+                    {
+                        if !event.is_held {
+                            action(!checked, w, cx);
+                        }
+                        cx.stop_propagation();
+                    }
+                })
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn click_toggles_and_drag_commits_only_a_changed_preview() {
+        for initial in [false, true] {
+            assert_eq!(Gesture::Idle.release(initial), None);
+            assert_eq!(Gesture::Press.release(initial), Some(!initial));
+            assert_eq!(Gesture::Drag(initial).release(initial), None);
+            assert_eq!(Gesture::Drag(!initial).release(initial), Some(!initial));
+        }
+    }
+
+    #[test]
+    fn spring_overshoots_then_settles_and_reversals_are_continuous() {
+        let start = Instant::now();
+        let mut position = Transition::at(0., start);
+        position.target(1., start, true, false);
+        let at = |ms| start + Duration::from_millis(ms);
+        let peak = position.sample(at(320), true).0;
+        assert!((1.04..1.08).contains(&peak));
+        assert_eq!(position.sample(at(700), true), (1., false));
+        let middle = position.sample(at(120), true).0;
+        assert!((0.4..0.65).contains(&middle));
+        position.target(0., at(120), true, false);
+        assert_eq!(position.sample(at(120), true).0, middle);
+        assert_eq!(position.sample(at(820), true), (0., false));
+    }
+
+    #[test]
+    fn reduced_motion_finishes_an_in_flight_lift_and_travel() {
+        let now = Instant::now();
+        for spring in [false, true] {
+            let mut animation = Transition::at(0., now);
+            animation.target(1., now, spring, false);
+            let later = now + Duration::from_millis(50);
+            assert!(animation.sample(later, spring).1);
+            animation.target(1., later, spring, true);
+            assert_eq!(animation.sample(later, spring), (1., false));
+        }
+    }
+}
