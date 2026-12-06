@@ -31,6 +31,7 @@ pub struct ButtonGrid {
     pub stops: [FocusHandle; 10],
     pub actions: i32,
     pub alternate: bool,
+    container: FocusHandle,
     layout: Layout,
 }
 
@@ -40,16 +41,17 @@ impl ButtonGrid {
             stops: std::array::from_fn(|_| cx.focus_handle()),
             actions: 0,
             alternate: false,
+            container: cx.focus_handle().tab_stop(false),
             layout: Layout::All,
         }
     }
 
     pub fn set_layout(&mut self, layout: Layout, window: &mut Window, cx: &mut Context<Self>) {
-        for (i, stop) in self.stops.iter().enumerate() {
-            if layout.hidden(i) && !self.layout.hidden(i) {
-                GlassButton::prepare_removal(stop, window);
-            }
-        }
+        let removed =
+            self.stops.iter().enumerate().filter_map(|(i, stop)| {
+                (layout.hidden(i) && !self.layout.hidden(i)).then_some(stop)
+            });
+        GlassButton::prepare_removals(removed, &self.container, window);
         self.layout = layout;
         if layout == Layout::Host {
             GlassButton::focus_for_navigation(&self.stops[2], window, cx);
@@ -61,6 +63,7 @@ impl ButtonGrid {
 impl Render for ButtonGrid {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut root = div()
+            .track_focus(&self.container)
             .relative()
             .size_full()
             .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))

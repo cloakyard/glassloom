@@ -168,16 +168,42 @@ impl GlassButton {
     /// After repaint, move focus to the next surviving tab stop only if the
     /// removed control still owns it. Explicit host focus changes take priority.
     pub fn prepare_removal(handle: &FocusHandle, window: &mut Window) {
+        Self::recover_focus(handle, None, window);
+    }
+
+    /// Before removing a batch of buttons, pass their tracked handles and the
+    /// persistent container that handles Tab. Track the container with a
+    /// non-tab-stop handle. If the window runs out of stops, that container
+    /// can still receive Tab once the buttons return, without selecting one.
+    pub fn prepare_removals<'a>(
+        handles: impl IntoIterator<Item = &'a FocusHandle>,
+        container: &FocusHandle,
+        window: &mut Window,
+    ) {
+        if let Some(removed) = handles.into_iter().find(|h| h.is_focused(window)) {
+            Self::recover_focus(removed, Some(container), window);
+        }
+    }
+
+    fn recover_focus(handle: &FocusHandle, container: Option<&FocusHandle>, window: &mut Window) {
         if !handle.is_focused(window) {
             return;
         }
         let removed = handle.clone();
+        let container = container.map(FocusHandle::downgrade);
         let order = snapshot(handle, window);
         // Next-frame callbacks run before paint. Check the rebuilt dispatch tree.
         window.on_next_frame(move |w, _| {
             w.on_next_frame(move |w, cx| {
                 if removed.is_focused(w) && !removed.is_rendered(w) {
                     fallback(&order, w, cx);
+                    if w.focused(cx).is_none()
+                        && let Some(root) = container.and_then(|weak| weak.upgrade())
+                        && !root.tab_stop
+                        && root.is_rendered(w)
+                    {
+                        focus(&root, w, cx);
+                    }
                 }
             });
         });
