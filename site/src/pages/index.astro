@@ -145,6 +145,11 @@ import buttonValidationLight from "../../../evidence/interaction/button/scroll/v
 import buttonValidationDark from "../../../evidence/interaction/button/scroll/validation/dark.mp4?url";
 import buttonValidationPosterLight from "../../../evidence/interaction/button/scroll/validation/light.png?url";
 import buttonValidationPosterDark from "../../../evidence/interaction/button/scroll/validation/dark.png?url";
+import buttonInput from "../../../evidence/interaction/button/scroll/input/results.json";
+import buttonInputLight from "../../../evidence/interaction/button/scroll/input/light.mp4?url";
+import buttonInputDark from "../../../evidence/interaction/button/scroll/input/dark.mp4?url";
+import buttonInputPosterLight from "../../../evidence/interaction/button/scroll/input/light.png?url";
+import buttonInputPosterDark from "../../../evidence/interaction/button/scroll/input/dark.png?url";
 import buttonContrast from "../../../evidence/interaction/button/scroll/contrast/results.json";
 import buttonContrastLight from "../../../evidence/interaction/button/scroll/contrast/light.mp4?url";
 import buttonContrastDark from "../../../evidence/interaction/button/scroll/contrast/dark.mp4?url";
@@ -387,6 +392,23 @@ const references = [
             </video>
             <figcaption>Watch the dark edge cross the letters. After tuning on Astronaut, mean label error against SwiftUI in {label} fell from {previous.ink.toFixed(2)} to {gpui.ink.toFixed(2)} out of 255. On Camera, a new photo, the glass interior still missed its target of {camera.limits.face} with an error of {camera.errors.gpui.face.toFixed(2)}.
               <span class="study-links"><a href="/source/button-contrast.txt">Compare both photos</a><a href="/source/button-contrast-repeat.txt">Check the repeat</a><a href="/source/glass-frame.rs.txt">Read the redraw API</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-input" class="air-contents measurement-study">
+        <summary>Does the glass keep up with a drag? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { drag, brick } = buttonInput[appearance].photos;
+          const before = buttonContrast[appearance].photos.camera.errors.gpui.face;
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="metadata" width="520" height="560" poster={light ? buttonInputPosterLight : buttonInputPosterDark}
+              aria-label={`SwiftUI and GPUI in ${label} at half speed. A drag moves Camera behind the button. Wheel events move Camera and Brick.`}>
+              <source src={light ? buttonInputLight : buttonInputDark} type="video/mp4" />
+            </video>
+            <figcaption>Watch the bright line cross the letters at half speed. With simulated drags, the difference from SwiftUI inside the button averaged {drag.default_vs_swiftui.errors.face.toFixed(2)} out of 255, down from {before.toFixed(2)} in the earlier Camera study. {light ? "The drag and wheel both passed all five checks." : `Rim motion still differs. The error was ${drag.default_vs_swiftui.errors.side_change.toFixed(2)} against a limit of ${drag.limits.side_change.toFixed(2)}.`} Brick passed all five checks at {brick.default_vs_swiftui.matched} shared positions.
+              <span class="study-links"><a href="/source/button-input.txt">Inspect the timings</a><a href="/source/button-input-repeat.txt">Check the repeat</a><a href="/source/button-replay.txt">Read the replay</a></span>
             </figcaption>
           </figure>;
         })}

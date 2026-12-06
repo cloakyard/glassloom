@@ -47,7 +47,7 @@ async function checkCaptures(page) {
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
   const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
-  for (const study of [...studies, page.locator("#button-detail"), page.locator("#button-scroll"), page.locator("#button-validation"), page.locator("#button-contrast")]) {
+  for (const study of [...studies, page.locator("#button-detail"), page.locator("#button-scroll"), page.locator("#button-validation"), page.locator("#button-contrast"), page.locator("#button-input")]) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
@@ -279,6 +279,39 @@ async function checkCaptures(page) {
       }
     }
     assert((await (await page.request.get(frameAPI)).text()).includes("pub fn request_glass_frame"));
+    const inputStudy = page.locator(`#button-input .capture-${appearance}`);
+    const inputClip = inputStudy.locator("video");
+    assert(await inputClip.isVisible());
+    assert.deepEqual(await inputClip.evaluate(async v => {
+      const poster = new Image();
+      poster.src = v.poster;
+      await poster.decode();
+      return [poster.naturalWidth, poster.naturalHeight, v.controls, v.autoplay, v.paused];
+    }), [520, 560, true, false, true]);
+    assert((await page.request.head(await inputClip.locator("source").evaluate(n => n.src))).ok());
+    const [firstInput, repeatInput, inputReplay] = await inputStudy.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    for (const url of [firstInput, repeatInput]) {
+      const study = (await (await page.request.get(url)).json())[appearance];
+      assert.deepEqual(study.schedule_order, url === firstInput ? ["default", "layer"] : ["layer", "default"]);
+      const { drag, wheel, brick } = study.photos;
+      for (const sample of [drag, wheel, brick]) {
+        assert(sample.identical_schedule_steps >= sample.matched);
+        assert(sample.default_vs_swiftui.matched >= sample.matched);
+        const misses = appearance === "dark" && sample !== brick ? ["side_change"] : [];
+        assert.deepEqual(sample.default_vs_swiftui.outside, misses);
+        assert.deepEqual(sample.errors.gpui, sample.errors.layer);
+        assert(sample.runs.layer.layer_call_us.median > 0);
+        for (const run of Object.values(sample.runs)) assert.equal(run.timing_ms.handled, 96);
+      }
+      assert.deepEqual(brick.outside, []);
+      if (url === firstInput) {
+        const copy = await inputStudy.innerText();
+        assert(!/\.[A-Z]/.test(copy));
+        assert(copy.includes(drag.default_vs_swiftui.errors.face.toFixed(2)) && copy.includes(String(brick.default_vs_swiftui.matched)));
+        if (appearance === "dark") assert(copy.includes(drag.default_vs_swiftui.errors.side_change.toFixed(2)));
+      }
+    }
+    assert((await (await page.request.get(inputReplay)).text()).includes("probe_button_input"));
     const buttons = page.locator(`#button-focus .capture-${appearance}`);
     const [focusReport, focusHandler, focusReplay] = await buttons.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const { on, off } = (await (await page.request.get(focusReport)).json())[appearance];
@@ -558,7 +591,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-input", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();
