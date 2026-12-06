@@ -403,11 +403,32 @@ The [SwiftUI fixture](../reference/interaction/SheetReference.swift) and GPUI pa
 | Escape in the parent | Map options regains focus. |
 | Remove Map options from between Places and Layers, then close | Layers receives focus. Tab wraps to Places. Each button responds once to a separate Space. |
 
-The previous fallback picked the first available tab stop. In this three-button layout, that would select Places. The framework now saves the opener’s successor before the background controls leave the tab order. If both disappear it falls back to the first available stop. That last case still needs a native comparison.
+The previous fallback picked the first available tab stop. In this three-button layout, that would select Places. Saving the immediate successor fixed this three-button case. The [four-button replay](#focus-after-multiple-removals) shows why the sheet now remembers the remaining order too.
 
 The mean absolute RGB difference per channel across the child panel was 4.80 out of 255 in Aqua and 2.96 in Dark Aqua. After Escape the parent differed by 4.76 and 2.92 respectively. The pictures show remaining differences in the focus tint, panel edge and background button corners. This study checks settled states. The [motion replay](#nested-sheet-motion) measures the transition between them.
 
 Linux passed 15 checkpoints in each combination of X11 or Wayland, 1× or 2× and light or dark. AT-SPI opened Map options, chose Review and activated Reset. Only the active dialog exposed its actions. Keyboard input handled cancellation, reopening, removal and both surviving buttons. The captures were identical between compositors at each scale and appearance on llvmpipe. [Light receipts](../evidence/interaction/sheet/nested/linux/light/results.json) · [Dark receipts](../evidence/interaction/sheet/nested/linux/dark/results.json)
+
+### Focus after multiple removals
+
+On macOS 27.2.1 at 2×, SwiftUI sent focus to **Route** when both Map options and Layers disappeared. The earlier GPUI implementation went back to Places. Pressing Space after dismissal therefore activated a different command, even though both runs ended with exactly one activation of each surviving button.
+
+[Light comparison](../evidence/interaction/sheet/recovery/light.png) · [Dark comparison](../evidence/interaction/sheet/recovery/dark.png) · [Mac results](../evidence/interaction/sheet/recovery/results.json) · [Verifier](../scripts/verify-sheet-recovery.py)
+
+| Input | SwiftUI and corrected GPUI | Previous GPUI |
+| --- | --- | --- |
+| Four Tabs from Map options | Layers → Route → Places → Map options | Same |
+| Space, then remove Map options and Layers | Cancel in the sheet | Same |
+| Escape | Route, no action | Places, no action |
+| Space | Route runs once | Places runs once |
+| Tab, then Space | Places runs once | Route runs once |
+| Tab again | Route | Places |
+
+[GlassSheet](../crates/gpui-liquidglass/src/sheet.rs) now keeps the tab order from the last paint before presentation. It stores weak handles so controls can be released while the sheet is open. It checks the restored host after repaint and respects focus changes made by the close callback. The surviving control receives no queued action intended for the opener.
+
+All 12 checkpoints matched in Aqua and Dark Aqua. The verifier checks the visible ring independently of the reported focus and compares action counts after each key. The Mac captures still show rounder corners and a different rim on GPUI’s compact buttons. This test covers two adjacent removals with two surviving controls. It leaves a completely replaced tab order unmeasured.
+
+On Linux, the same 12 checks passed on X11 and Wayland at 1× and 2× in light and dark. The keyboard drove the replay. AT-SPI checked which buttons remained and whether their click actions were available. The client’s default cache could still report a disabled button after dismissal, so the test queries the live interfaces with caching off. These results cover the llvmpipe software renderer. [Light results](../evidence/interaction/sheet/recovery/linux/light/results.json) · [Dark results](../evidence/interaction/sheet/recovery/linux/dark/results.json)
 
 ### Nested sheet motion
 
@@ -717,7 +738,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
 | Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
-| Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. [Nested motion](#nested-sheet-motion) covers four transitions on Mac. [Interrupted confirmations](#interrupted-nested-sheets) cover two delays on Mac. Removing both the opener and its successor remains open |
+| Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. [Nested motion](#nested-sheet-motion) covers four transitions on Mac. [Interrupted confirmations](#interrupted-nested-sheets) cover two delays on Mac. [Focus recovery](#focus-after-multiple-removals) covers two missing controls with two survivors |
 | Menu selection and dismissal | [Mac comparison](#desktop-glass-menu) covers keyboard, pointer, disabled rows, drag cancellation and focus retention. Linux checks cover command dispatch and dismissal | Native opening motion, trigger-origin drag, submenus and disabled announcement on Linux |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |

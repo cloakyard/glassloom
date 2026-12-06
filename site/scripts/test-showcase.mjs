@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#nested-sheets", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -133,6 +133,22 @@ async function checkCaptures(page) {
     assert((await nested.innerText()).includes(sequence.fallback));
     assert((await (await page.request.get(rustURL)).text()).includes("parent.review("));
     assert((await (await page.request.get(swiftURL)).text()).includes(".sheet(isPresented: $model.reviewing)"));
+    const recovery = page.locator(`#sheet-recovery .capture-${appearance}`);
+    const [recoveryURL, recoveryRust, recoverySwift] = await recovery.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const order = (await (await page.request.get(recoveryURL)).json())[appearance];
+    assert.equal(order.checkpoints, 12);
+    assert.equal(order.previous.focus.fallback, order.focus.places);
+    assert.equal(order.focus.fallback, order.focus.route);
+    assert.equal(order.focus.next, order.focus.places);
+    assert.equal(order.focus.wrap, order.focus.route);
+    assert((await recovery.innerText()).includes(order.fallback));
+    assert((await (await page.request.get(recoveryRust)).text()).includes("fn successors"));
+    assert((await (await page.request.get(recoverySwift)).text()).includes('Button("Route")'));
+    await recovery.locator("img").scrollIntoViewIfNeeded();
+    await page.waitForFunction(theme => {
+      const image = document.querySelector(`#sheet-recovery .capture-${theme} img`);
+      return image.complete && image.naturalWidth === 720 && image.naturalHeight === 840;
+    }, appearance);
     await checkNestedMotion(page, nestedMotion, appearance);
     await checkChildTurns(page, childTurns, appearance);
     await checkInterruptions(page, interruptions, appearance);
@@ -363,7 +379,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible img").waitFor();

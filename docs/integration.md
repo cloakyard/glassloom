@@ -457,7 +457,7 @@ root.when_some(self.sheet.as_ref(), |root, sheet| {
 })
 ```
 
-Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback. If your callback needs a particular destination, focus it there. Otherwise, when the opener disappears or becomes disabled, the sheet checks the next tab stop it recorded at presentation. If that control also disappeared, it tries the first available stop in the repainted window. With no stops, focus clears.
+Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback. If your callback needs a particular destination, focus it there. Otherwise, when the opener disappears or becomes disabled, the sheet follows the original tab order to the next surviving control, wrapping once. If none of the recorded controls remain, it tries the first available stop in the repainted window. With no stops, focus clears.
 
 When upgrading an existing checkout, rerun `./scripts/prepare` on Mac or `./scripts/prepare-linux` for the Linux port. Both pinned GPUI versions need the new `FocusHandle::next_tab_stop` patch. Keep the opener’s focus handle stable and call `.presenting_sheet(self.sheet.as_ref())` on every render, including when the sheet is absent. This lets Space during dismissal reopen the sheet once. The queued action only runs if the window is active and that same opener is still focused and enabled. It never activates the fallback control.
 
@@ -506,6 +506,27 @@ GLASS_APPEARANCE=dark ./scripts/compare-linux --sheet --nested
 python3 scripts/verify-sheet-nested.py evidence/interaction/sheet/nested
 python3 scripts/verify-sheet-nested.py evidence/interaction/sheet/nested/linux/light --linux light
 python3 scripts/verify-sheet-nested.py evidence/interaction/sheet/nested/linux/dark --linux dark
+```
+
+### Restore focus after removing several controls
+
+Use stable focus handles for the host buttons. Keep the sheet mounted independently of the opener so removing a button does not remove the dialog. The sheet saves weak references to the original tab stops when it opens. After the callback and repaint, it skips removed handles. The fallback receives focus only. It takes a separate Space to activate it.
+
+Try the [four-button comparison](research.md#focus-after-multiple-removals) with the nested example. Open Map options and press Forward Delete to remove Map options and Layers together. Press Escape. Route gains focus, Space activates it and Tab wraps to Places.
+
+```sh
+GLASS_SHEET_RECOVERY=1 cargo run --locked -p gpui-liquidglass --example nested_sheet
+```
+
+Use the same Mac display and Keyboard Navigation settings as the nested replay. The last three commands recheck saved captures offline.
+
+```sh
+./scripts/compare-sheet --recovery
+./scripts/compare-linux --sheet --recovery
+GLASS_APPEARANCE=dark ./scripts/compare-linux --sheet --recovery
+python3 scripts/verify-sheet-recovery.py evidence/interaction/sheet/recovery
+python3 scripts/verify-sheet-recovery.py evidence/interaction/sheet/recovery/linux/light --linux light
+python3 scripts/verify-sheet-recovery.py evidence/interaction/sheet/recovery/linux/dark --linux dark
 ```
 
 ### Check sheet motion

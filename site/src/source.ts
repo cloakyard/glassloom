@@ -54,6 +54,7 @@ export const sources = [
   { path: "evidence/interaction/switch/interruptions/results.json", file: "switch-turns", label: "Switch reversal and Reduce Motion measurements" },
   { path: "evidence/interaction/switch/interruptions/repeat.json", file: "switch-repeat", label: "Repeat switch reversal measurements" },
   { path: "evidence/interaction/switch/ios/switch.json", file: "switch-touch", label: "Native iPhone switch touch measurements" },
+  { path: "evidence/interaction/sheet/recovery/results.json", file: "sheet-recovery", label: "Focus after removing two controls" },
   { path: "evidence/interaction/sheet/nested/interruptions/results.json", file: "nested-interruptions", label: "Early Escape and rapid reopening in a child sheet" },
   { path: "scripts/verify-nested-motion.py", file: "nested-motion.py", label: "Nested sheet focus and motion checks" },
   { path: "evidence/interaction/sheet/nested/motion/results.json", file: "nested-motion", label: "Nested sheet travel and focus timing" },

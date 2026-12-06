@@ -74,6 +74,9 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import recovery from "../../../evidence/interaction/sheet/recovery/results.json";
+import recoveryLight from "../../../evidence/interaction/sheet/recovery/light.png?url";
+import recoveryDark from "../../../evidence/interaction/sheet/recovery/dark.png?url";
 import nestedInterruptions from "../../../evidence/interaction/sheet/nested/interruptions/results.json";
 import nestedTurnLight from "../../../evidence/interaction/sheet/nested/interruptions/light.mp4?url";
 import nestedTurnDark from "../../../evidence/interaction/sheet/nested/interruptions/dark.mp4?url";
@@ -374,6 +377,21 @@ const references = [
             </a>
             <figcaption>Escape closes the top sheet and returns focus to Review. If Map options disappears, closing the parent moves focus to {result.fallback}. Tab wraps to {result.after_tab}. GPUI matched SwiftUI at all {result.checkpoints} keyboard and pointer checkpoints in {label}.
               <span class="study-links"><a href="/source/nested-sheets.txt">Compare the results</a><a href="/source/nested-sheet.rs.txt">Read the Rust example</a><a href="/source/nested-swiftui.txt">See the SwiftUI reference</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="sheet-recovery" class="air-contents measurement-study">
+        <summary>Where does focus go when two buttons disappear? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? recoveryLight : recoveryDark;
+          const result = recovery[appearance];
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`View the ${label} focus comparison at full size`}>
+              <img src={image} width="720" height="840" loading="lazy" alt="Map options and Layers disappear. SwiftUI focuses Route on the right. GPUI used to focus Places on the left. It now focuses Route and wraps to Places on Tab." />
+            </a>
+            <figcaption>We removed Map options and Layers while the sheet was open. After Escape, GPUI used to focus {result.previous.fallback}. Now it follows SwiftUI to {result.fallback}, so the next Space activates the right command. Tab wraps to {result.after_tab}. All {result.checkpoints} checks passed in {label}.
+              <span class="study-links"><a href="/source/sheet-recovery.txt">Compare the focus order</a><a href="/source/sheet-control.rs.txt">Read the Rust code</a><a href="/source/nested-swiftui.txt">See the SwiftUI reference</a></span>
             </figcaption>
           </figure>;
         })}
