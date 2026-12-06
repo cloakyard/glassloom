@@ -27,7 +27,7 @@ def section(frame):
 
 
 class Recording:
-    def __init__(self, path, theme):
+    def __init__(self, path, theme, *, compact=False):
         info = json.loads((path/"timeline.json").read_text())
         assert info["key"] and info["dark"] == (theme == "dark") and info["scale"] == 2
         assert info["windowHeightPx"] in (680, 682)
@@ -36,7 +36,7 @@ class Recording:
         self.os = info["os"]
         self.times = np.array(info["frames_ms"])
         assert np.all(np.diff(self.times) > 0) and self.times[0] < 150, "Invalid presentation times"
-        self.frames = recorded_frames(path, len(self.times), dimensions=(400, 80))
+        self.frames = recorded_frames(path, len(self.times), dimensions=(400, 80), compact=compact)
         self.width, self.center = np.array([section(f) for f in self.frames]).T
         self.events = {}
         last, x = 0, 0

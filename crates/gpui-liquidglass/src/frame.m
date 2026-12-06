@@ -7,6 +7,11 @@ bool gpg_request_glass_frame(void *host) {
     if (![NSThread isMainThread]) return false;
     NSView *view = (__bridge NSView *)host;
     if (!view.window.isKeyWindow || view.isHiddenOrHasHiddenAncestor || !view.layer) return false;
+    // AppKit transaction presentation with only two drawable slots can
+    // strand a stale frame after rapid reversals. Leave GPUI's normal
+    // display-link update pending. Read the live layer after replacements.
+    if ([view.layer isKindOfClass:CAMetalLayer.class] &&
+        ((CAMetalLayer *)view.layer).maximumDrawableCount == 2) return false;
     [view.layer setNeedsDisplay];
     return true;
 }

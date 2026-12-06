@@ -108,8 +108,33 @@ fn travel(bounds: Bounds<Pixels>) -> Pixels {
 
 #[derive(Clone, Copy)]
 pub(crate) enum Input {
+    Pointer(f64),
     Set(f64),
     Key(&'static str),
+}
+
+impl Input {
+    fn resolve(self, scale: Scale, old: f64, last_pointer: &mut Option<f64>) -> Option<f64> {
+        let next = match self {
+            // macOS repeats a stationary drag. The host may have rounded the
+            // last continuous request before rendering it back to us.
+            Self::Pointer(n) => {
+                if last_pointer.replace(n) == Some(n) {
+                    return None;
+                }
+                n
+            }
+            Self::Key(key) => scale.key(old, key)?,
+            Self::Set(n) => scale.snap(n),
+        };
+        if next == old {
+            return None;
+        }
+        if !matches!(self, Self::Pointer(_)) {
+            *last_pointer = None;
+        }
+        Some(next)
+    }
 }
 
 pub(crate) type Adjust = Rc<dyn Fn(Input, &mut Window, &mut App)>;
@@ -118,6 +143,7 @@ struct State {
     focus: FocusHandle,
     thumb: GlassSliderThumb,
     bounds: Bounds<Pixels>,
+    last_pointer_value: Option<f64>,
     value: f64,
     editing: Option<Editing>,
 }
@@ -251,6 +277,7 @@ impl RenderOnce for GlassSlider {
                 focus,
                 thumb: Default::default(),
                 bounds: Default::default(),
+                last_pointer_value: None,
                 value,
                 editing: None,
             }
@@ -296,16 +323,13 @@ impl RenderOnce for GlassSlider {
             let Some(target) = target.upgrade() else {
                 return;
             };
-            let old = target.read(cx).value;
-            let next = match input {
-                Input::Key(key) => scale.key(old, key).unwrap_or(old),
-                Input::Set(n) => scale.snap(n),
-            };
-            if next != old {
-                target.update(cx, |s, cx| {
-                    s.value = next;
-                    cx.notify();
-                });
+            let next = target.update(cx, |s, cx| {
+                let next = input.resolve(scale, s.value, &mut s.last_pointer_value)?;
+                s.value = next;
+                cx.notify();
+                Some(next)
+            });
+            if let Some(next) = next {
                 change(next, w, cx);
             }
         });
@@ -399,7 +423,7 @@ impl RenderOnce for GlassSlider {
                             s.thumb.move_to(e.position.x);
                             cx.notify();
                         });
-                        drag(Input::Set(scale.at(bounds, e.position.x)), w, cx);
+                        drag(Input::Pointer(scale.at(bounds, e.position.x)), w, cx);
                     });
                 }
             },
@@ -452,7 +476,7 @@ impl RenderOnce for GlassSlider {
                     return;
                 }
                 up(
-                    Input::Set(scale.at(released.read(cx).bounds, e.position.x)),
+                    Input::Pointer(scale.at(released.read(cx).bounds, e.position.x)),
                     w,
                     cx,
                 );
@@ -464,6 +488,7 @@ impl RenderOnce for GlassSlider {
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
                     focus::focus(&focus, w, cx);
                     pressed.update(cx, |s, cx| {
+                        s.last_pointer_value = None;
                         s.thumb.press(e.position.x);
                         if let Some(edit) = &s.editing {
                             edit(true, w, cx);
@@ -471,7 +496,7 @@ impl RenderOnce for GlassSlider {
                         cx.notify();
                     });
                     down(
-                        Input::Set(scale.at(pressed.read(cx).bounds, e.position.x)),
+                        Input::Pointer(scale.at(pressed.read(cx).bounds, e.position.x)),
                         w,
                         cx,
                     );
@@ -507,6 +532,30 @@ mod tests {
             max,
             step: Some(step),
         }
+    }
+
+    #[test]
+    fn rounded_host_echo_does_not_repeat_a_stationary_request() {
+        let scale = Scale::new(0.0..=100.);
+        let mut last = None;
+        let drag = Input::Pointer(37.125);
+        assert_eq!(drag.resolve(scale, 50., &mut last), Some(37.125));
+        for _ in 0..60 {
+            assert_eq!(drag.resolve(scale, 37., &mut last), None);
+        }
+        // A small motion and a reversal still publish even within the same rounded bin.
+        assert_eq!(
+            Input::Pointer(37.25).resolve(scale, 37., &mut last),
+            Some(37.25)
+        );
+        assert_eq!(drag.resolve(scale, 37., &mut last), Some(37.125));
+        assert_eq!(
+            Input::Key("right").resolve(scale, 37., &mut last),
+            Some(38.)
+        );
+        assert_eq!(drag.resolve(scale, 38., &mut last), Some(37.125));
+        assert_eq!(Input::Set(20.).resolve(scale, 37., &mut last), Some(20.));
+        assert_eq!(drag.resolve(scale, 20., &mut last), Some(37.125));
     }
 
     #[test]

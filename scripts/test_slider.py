@@ -12,6 +12,30 @@ linux = runpy.run_path(str(scripts/"verify-slider-linux.py"))
 mac = runpy.run_path(str(scripts/"verify-slider.py"))
 
 
+class TrackingTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name)/"both"
+        shutil.copytree(evidence/"tracking/first/light/both", self.path)
+        self.check = runpy.run_path(str(scripts/"verify-slider-tracking.py"))["checked"]
+
+    def test_correct_value_but_stale_still(self):
+        shutil.copyfile(evidence/"tracking/before/light/both/settled.png", self.path/"settled.png")
+        with self.assertRaisesRegex(AssertionError, "Stale final still"):
+            self.check(self.path, "light", "both")
+
+    def test_double_buffer_must_decline_extra_requests(self):
+        trace = self.path/"timeline.json"
+        data = json.loads(trace.read_text())
+        for field, value, error in [("declined", 0, "Unexpected request policy"),
+                                    ("changes", 46, "Missing or repeated edits")]:
+            with self.subTest(field=field):
+                trace.write_text(json.dumps({**data, field: value}))
+                with self.assertRaisesRegex(AssertionError, error):
+                    self.check(self.path, "light", "both")
+
+
 class SliderTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

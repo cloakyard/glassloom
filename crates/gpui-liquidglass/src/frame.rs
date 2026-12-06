@@ -7,6 +7,8 @@ use gpui::Window;
 /// best-effort hint, not an animation timer or a synchronous presentation.
 /// Returns true if the layer request was made. Other platforms, hidden views
 /// and non-key windows retain normal GPUI scheduling and return false.
+/// With [`GlassBuffering::Double`], the helper also returns false to avoid
+/// stale frames. Always notify the view before requesting a frame.
 pub fn request_glass_frame(window: &Window) -> bool {
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     {

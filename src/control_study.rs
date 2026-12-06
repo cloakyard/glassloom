@@ -221,15 +221,23 @@ impl Render for Specimen {
             );
         }
         if self.control == Control::Slider {
+            let hint = matches!(
+                std::env::var("GLASS_SLIDER_SCHEDULE").as_deref(),
+                Ok("layer" | "both")
+            );
             let slider = GlassSlider::new(
                 "specimen",
                 "Distance",
                 0.0..=10000.0,
                 self.selection as f64,
-                move |value, _, cx| {
+                move |value, w, cx| {
                     let _ = view.update(cx, |view, cx| {
                         view.selection = value.round() as usize;
                         cx.notify();
+                        view.actions += 1;
+                        if hint && !gpui_liquidglass::request_glass_frame(w) {
+                            view.cancelled += 1;
+                        }
                     });
                 },
             );
@@ -459,6 +467,13 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     _ => i32::from(v.parent.is_some()),
                 });
             }
+            if v.control == Control::Slider {
+                return match op {
+                    5 => v.actions,
+                    6 => v.cancelled,
+                    _ => v.selection as i32,
+                };
+            }
             if v.control == Control::Sheet && op != 1 {
                 return match op {
                     2 => v.selection as i32,
@@ -578,6 +593,14 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
         handle
             .update(cx, |view, window, cx| {
                 crate::mac::set_capture_appearance(window, dark);
+                if control == Control::Slider
+                    && matches!(
+                        std::env::var("GLASS_SLIDER_SCHEDULE").as_deref(),
+                        Ok("double" | "both")
+                    )
+                {
+                    assert!(gpui_liquidglass::GlassBuffering::Double.apply(window));
+                }
                 if let Some(grid) = &view.grid {
                     GlassButton::focus_for_navigation(&grid.read(cx).stops[0].clone(), window, cx);
                 } else if view.control == Control::Button {

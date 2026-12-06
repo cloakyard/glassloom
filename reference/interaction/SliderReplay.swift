@@ -47,13 +47,22 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, command
     try await stream.stopCapture()
     try frames.queue.sync { try frames.save(directory) }
     let ws = NSWorkspace.shared
-    let receipt: [String: Any] = ["events": events, "windowHeightPx": config.height, "final": await command(0),
+    var receipt: [String: Any] = ["events": events, "windowHeightPx": config.height, "final": await command(0),
         "dark": await MainActor.run { NSApp.keyWindow?.effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua },
         "key": await MainActor.run { NSApp.keyWindow?.windowNumber == windowID }, "frames_ms": frames.times.map { ($0-start)*1000 },
         "os": ProcessInfo.processInfo.operatingSystemVersionString, "scale": scale,
         "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
         "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
         "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast]
+    if let mode = ProcessInfo.processInfo.environment["GLASS_SLIDER_SCHEDULE"] {
+        receipt["schedule"] = mode
+        if mode != "swiftui" {
+            receipt["changes"] = await command(5)
+            receipt["declined"] = await command(6)
+        }
+        // A stale stream alone cannot tell whether the window also stayed stale.
+        try await recording.capture(to: directory.appendingPathComponent("settled.png"))
+    }
     try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted,.sortedKeys])
         .write(to: directory.appendingPathComponent("timeline.json"))
 }
