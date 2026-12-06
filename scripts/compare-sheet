@@ -4,12 +4,16 @@ set -eu
 cd "$(dirname "$0")/.."
 verifier=verify-sheet.py
 mode=
-unset GLASS_SHEET_NESTED GLASS_SHEET_INTERRUPTS GLASS_SHEET_MOTION
+unset GLASS_SHEET_RECOVERY GLASS_SHEET_NESTED GLASS_SHEET_INTERRUPTS GLASS_SHEET_MOTION
 case "${1:-}" in
     --motion|--system-reduced)
         export GLASS_SHEET_MOTION=1
         verifier=verify-sheet-motion.py
         if [ "$1" = --system-reduced ]; then mode=$1; fi
+        shift ;;
+    --recovery)
+        export GLASS_SHEET_NESTED=1 GLASS_SHEET_RECOVERY=1
+        verifier=verify-sheet-recovery.py
         shift ;;
     --nested)
         export GLASS_SHEET_NESTED=1
@@ -34,7 +38,7 @@ case "${1:-}" in
 esac
 toggle=no
 if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-sheet [--motion|--system-reduced|--interrupts|--nested [--motion|--system-reduced|--interrupts [--system-reduced]]] [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-sheet [--motion|--system-reduced|--interrupts|--recovery|--nested [--motion|--system-reduced|--interrupts [--system-reduced]]] [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe

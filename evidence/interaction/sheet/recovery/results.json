@@ -1,0 +1,76 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "checkpoints": 12,
+    "focus": {
+      "rest": 1,
+      "layers": 4,
+      "route": 6,
+      "places": 5,
+      "opener": 1,
+      "open": 2,
+      "remove": 2,
+      "fallback": 6,
+      "activate": 6,
+      "next": 5,
+      "other": 5,
+      "wrap": 6
+    },
+    "fallback": "Route",
+    "after_tab": "Places",
+    "previous": {
+      "fallback": "Places",
+      "focus": {
+        "rest": 1,
+        "layers": 4,
+        "route": 6,
+        "places": 5,
+        "opener": 1,
+        "open": 2,
+        "remove": 2,
+        "fallback": 5,
+        "activate": 5,
+        "next": 6,
+        "other": 6,
+        "wrap": 5
+      }
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "checkpoints": 12,
+    "focus": {
+      "rest": 1,
+      "layers": 4,
+      "route": 6,
+      "places": 5,
+      "opener": 1,
+      "open": 2,
+      "remove": 2,
+      "fallback": 6,
+      "activate": 6,
+      "next": 5,
+      "other": 5,
+      "wrap": 6
+    },
+    "fallback": "Route",
+    "after_tab": "Places",
+    "previous": {
+      "fallback": "Places",
+      "focus": {
+        "rest": 1,
+        "layers": 4,
+        "route": 6,
+        "places": 5,
+        "opener": 1,
+        "open": 2,
+        "remove": 2,
+        "fallback": 5,
+        "activate": 5,
+        "next": 6,
+        "other": 6,
+        "wrap": 5
+      }
+    }
+  }
+}
