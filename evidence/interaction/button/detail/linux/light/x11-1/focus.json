@@ -1,0 +1,351 @@
+{
+  "backend": "x11",
+  "scale": 1,
+  "phases": [
+    {
+      "name": "coffee-enabled-0",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "coffee-enabled-1",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "coffee-enabled-2",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "coffee-enabled-3",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "coffee-enabled-4",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "coffee-disabled-0",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "coffee-disabled-1",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "coffee-disabled-2",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "coffee-disabled-3",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "coffee-disabled-4",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "rocket-enabled-0",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "rocket-enabled-1",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "rocket-enabled-2",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "rocket-enabled-3",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "rocket-enabled-4",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "rocket-disabled-0",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "rocket-disabled-1",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "rocket-disabled-2",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "rocket-disabled-3",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "rocket-disabled-4",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "lines-enabled-0",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "lines-enabled-1",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "lines-enabled-2",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "lines-enabled-3",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "lines-enabled-4",
+      "actions": 0,
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "lines-disabled-0",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "lines-disabled-1",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "lines-disabled-2",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "lines-disabled-3",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "lines-disabled-4",
+      "actions": 0,
+      "focused": [],
+      "clickable": []
+    }
+  ]
+}

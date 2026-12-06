@@ -1,0 +1,161 @@
+{
+  "dark" : true,
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : [
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-enabled-0"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-enabled-1"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-enabled-2"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-enabled-3"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-enabled-4"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-disabled-0"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-disabled-1"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-disabled-2"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-disabled-3"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "coffee-disabled-4"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-enabled-0"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-enabled-1"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-enabled-2"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-enabled-3"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-enabled-4"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-disabled-0"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-disabled-1"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-disabled-2"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-disabled-3"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rocket-disabled-4"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-enabled-0"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-enabled-1"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-enabled-2"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-enabled-3"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-enabled-4"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-disabled-0"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-disabled-1"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-disabled-2"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-disabled-3"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "lines-disabled-4"
+    }
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}
