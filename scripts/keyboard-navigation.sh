@@ -13,13 +13,13 @@ if [ "$toggle" = yes ]; then
         return 1
     }
     restore() {
-        local status=$?
+        local result=$?
         trap - EXIT
         if [ -n "$initial" ] && [ "$("$control" read || true)" != "$initial" ]; then
-            open "$pane" && set_navigation "$initial" || status=1
+            open "$pane" && set_navigation "$initial" || result=1
         fi
         if [ "$was_open" = no ]; then "$control" close-settings; fi
-        exit "$status"
+        exit "$result"
     }
     trap restore EXIT
     trap 'exit 1' HUP INT TERM
