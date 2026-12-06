@@ -1,0 +1,78 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -73,6 +73,14 @@
+                                     [[buffer(QuadInputIndex_ViewportSize)]]) {
+   float2 unit_vertex = unit_vertices[unit_vertex_id];
+   Quad quad = quads[quad_id];
++  // Leave room for the thin outside edge without moving the lens or its content mask.
++  if (quad.glass_members > 1 && !quad.glass_inactive && !quad.glass_increased_contrast) {
++    float pad = ceil(quad.glass_scale);
++    quad.bounds.origin.x -= pad;
++    quad.bounds.origin.y -= pad;
++    quad.bounds.size.width += 2.0 * pad;
++    quad.bounds.size.height += 2.0 * pad;
++  }
+   float4 device_position =
+       to_device_position(unit_vertex, quad.bounds, viewport_size);
+   float4 clip_distance = distance_from_clip_rect(unit_vertex, quad.bounds,
+@@ -1307,7 +1315,18 @@
+     distance /= clamp(length(gradient), 0.15, 1.0);
+   }
+   float coverage = saturate(0.5 - distance);
+-  if (coverage == 0.0) discard_fragment();
++  bool group = q.glass_members > 1 && !q.glass_inactive && !q.glass_increased_contrast;
++  float groupWeight = group ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
++  // The outside keyline is strongest on vertical sides. Only the uncovered fraction shows.
++  float shadow = 0.0;
++  if (groupWeight > 0.0 && coverage < 1.0) {
++    float edge = mix(0.49, q.glass_dark ? 0.015 : 0.14, abs(normal.y));
++    shadow = groupWeight * edge * saturate(0.5 + 0.55 * q.glass_scale - distance);
++  }
++  if (coverage == 0.0) {
++    if (shadow == 0.0) discard_fragment();
++    return float4(0.0, 0.0, 0.0, shadow * q.background.solid.a);
++  }
+   // Fitted to the displacement of a diagonal transect across the native capsule.
+   float depth = saturate(-distance / max(0.55 * radius, q.glass_scale));
+   float reach = 1.0 - sqrt(depth * (2.0 - depth));
+@@ -1359,7 +1378,6 @@
+   float strength = mix(1.0, 0.58 - 0.06 * normal.y, regularMix);
+   constexpr float3 luma(0.2126, 0.7152, 0.0722);
+   float3 clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
+-  bool group = q.glass_members > 1 && !q.glass_increased_contrast;
+   if (regularMix > 0.0) {
+     float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(0.5)).rgb;
+     float3 regular, frosted;
+@@ -1393,9 +1411,19 @@
+   } else {
+     color = clear;
+   }
+-  float groupWeight = group ? regularMix * (1.0 - frostedMix) : 0.0;
+-  color *= 1.0 - mix(0.06, 0.02, groupWeight) * (1.0 - facing) * line;
+-  color = mix(color, float3(1.0), strength * facing * max(line, glow));
++  color *= 1.0 - 0.06 * (1.0 - groupWeight) * (1.0 - facing) * line;
++  float3 lit = mix(color, float3(1.0), strength * facing * max(line, glow));
++  if (groupWeight > 0.0) {
++    // The narrow reflection preserves the underlying hue. Its halo is more directional.
++    float inset = -min(distance, 0.0) / q.glass_scale;
++    float vertical = abs(normal.y);
++    float peak = q.glass_dark ? 0.36 - 0.025 * normal.y : 0.245;
++    float reflection = peak * vertical * vertical * saturate(2.5 * (1.10 - inset));
++    float halo = (q.glass_dark ? 0.16 : 0.11) * facing * facing * exp(-inset / 3.0);
++    float3 tint = q.glass_dark ? mix(color, float3(0.42), 0.28) : color;
++    lit = mix(lit, saturate(color + tint * max(reflection, halo)), groupWeight);
++  }
++  color = lit;
+   if (q.glass_increased_contrast != 0) {
+     float2 regularFit = q.glass_dark ? float2(0.33419, -2.472/255.0) : float2(0.38221, 152.344/255.0);
+     float2 frostedFit = q.glass_dark ? float2(0.17025, 19.152/255.0) : float2(0.18936, 195.239/255.0);
+@@ -1408,5 +1436,7 @@
+     color = mix(color, float3(1), edge.x * facing * exp(min(distance, 0.0) / (q.glass_scale * edge.y)));
+     coverage = saturate(0.5 - distance - edge.z * q.glass_scale);
+   }
+-  return float4(saturate(color + q.glass_brightness), coverage * q.background.solid.a);
+-}
++  float alpha = coverage + (1.0 - coverage) * shadow;
++  float3 face = saturate(color + q.glass_brightness);
++  return float4(face * (coverage / max(alpha, 1e-6)), alpha * q.background.solid.a);
++}

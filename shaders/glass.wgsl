@@ -87,7 +87,16 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         // Restore a pixel-wide antialiased contour near the saddle between members.
         distance /= clamp(length(gradient), 0.15, 1.0);
     }
-    if distance > 0.5 { return original; }
+    let group = material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let group_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), group);
+    // The outside keyline is strongest on vertical sides. Only the uncovered fraction shows.
+    var under = original;
+    if group_weight > 0.0 && distance > -0.5 {
+        let edge = mix(0.49, select(0.14, 0.015, material.dark > 0.5), abs(normal.y));
+        let shadow = group_weight * edge * saturate(0.5 + 0.55 * material.scale - distance);
+        under = mix(original, vec4f(0, 0, 0, 1), shadow);
+    }
+    if distance > 0.5 { return under; }
     let depth = saturate(-distance / max(0.55 * radius, material.scale));
     let reach = 1 - sqrt(depth * (2 - depth));
     let sample_at = position.xy - normal * material.bend * reach;
@@ -136,7 +145,6 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     var strength = mix(1., 0.58 - 0.06 * normal.y, regular_mix);
     let luma = vec3f(0.2126, 0.7152, 0.0722);
     let clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
-    let group = material.members > 1.0 && material.increased_contrast < 0.5;
     if regular_mix > 0. {
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, 0.5).rgb;
         var regular: vec3f;
@@ -171,9 +179,18 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     } else {
         color = clear;
     }
-    let group_weight = select(0.0, regular_mix * (1.0 - frosted_mix), group);
-    color *= 1 - mix(0.06, 0.02, group_weight) * (1 - facing) * line;
-    color = mix(color, vec3f(1), strength * facing * max(line, glow));
+    color *= 1.0 - 0.06 * (1.0 - group_weight) * (1.0 - facing) * line;
+    var lit = mix(color, vec3f(1), strength * facing * max(line, glow));
+    if group_weight > 0.0 {
+        // The narrow reflection preserves the underlying hue. Its halo is more directional.
+        let inset = -min(distance, 0.0) / material.scale;
+        let peak = select(0.245, 0.36 - 0.025 * normal.y, material.dark > 0.5);
+        let reflection = peak * normal.y * normal.y * saturate(2.5 * (1.10 - inset));
+        let halo = select(0.11, 0.16, material.dark > 0.5) * facing * facing * exp(-inset / 3.0);
+        let tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5);
+        lit = mix(lit, saturate(color + tint * max(reflection, halo)), group_weight);
+    }
+    color = lit;
     var coverage = saturate(0.5 - distance);
     if material.increased_contrast > 0.5 {
         let regular_fit = select(vec2f(0.38221, 152.344/255.0), vec2f(0.33419, -2.472/255.0), material.dark > 0.5);
@@ -186,5 +203,5 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         color = mix(color, vec3f(1), edge.x * facing * exp(min(distance, 0.0) / (material.scale * edge.y)));
         coverage = saturate(0.5 - distance - edge.z * material.scale);
     }
-    return mix(original, vec4f(saturate(color + material.brightness), 1), coverage);
+    return mix(under, vec4f(saturate(color + material.brightness), 1), coverage);
 }

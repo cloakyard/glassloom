@@ -4,7 +4,7 @@ from PIL import Image
 import wgpu
 
 
-def check_ordered_scene(device, glass_shader, sampler, encode_glass, reference_render):
+def check_ordered_scene(device, glass_shader, sampler, encode_glass, reference_render, increased_contrast):
     # Use the glass shader's fullscreen vertex output for solid draws and mip generation.
     helpers = device.create_shader_module(code="""
         @fragment fn stripe() -> @location(0) vec4f { return vec4f(1., .6, .2, 1.); }
@@ -51,7 +51,8 @@ def check_ordered_scene(device, glass_shader, sampler, encode_glass, reference_r
         ]) for view in views[:-1]]
         # Moving a stripe between frames makes a stale snapshot detectable. The
         # right-side clip crosses the lens. A final opaque sibling covers its center.
-        for percent in (0, 25, 50, 75, 100):
+        for percent, toolbar in [(p, False) for p in (0, 25, 50, 75, 100)] + [(50, True)]:
+            group = (3, 8, 32) if toolbar else None
             x = round((320 + percent / 2) * scale)
             stripe_width = round(25 * scale)
             clip_x = round(310 * scale)
@@ -59,10 +60,10 @@ def check_ordered_scene(device, glass_shader, sampler, encode_glass, reference_r
             cmd = device.create_command_encoder()
             paint(cmd, target.create_view(), stripe, clear=(.2, .4, .6, 1), rect=(x, 0, stripe_width, height))
             cmd.copy_texture_to_texture({"texture": target}, {"texture": backdrop}, size)
-            for view, group in zip(views[1:], groups):
-                paint(cmd, view, mip, clear=(0, 0, 0, 0), bindings=group)
+            for view, binding in zip(views[1:], groups):
+                paint(cmd, view, mip, clear=(0, 0, 0, 0), bindings=binding)
             encode_glass(cmd, backdrop, target, cy, percent / 100, load_op="load",
-                         clip=(clip_x, 0, width - clip_x, height), scale=scale)
+                         clip=(clip_x, 0, width - clip_x, height), scale=scale, group=group)
             paint(cmd, target.create_view(), foreground, rect=(fg_left, fg_top, 30, 8))
             device.queue.submit([cmd.finish()])
             raw = device.queue.read_texture({"texture": target}, {"bytes_per_row": width * 4}, size)
@@ -71,15 +72,25 @@ def check_ordered_scene(device, glass_shader, sampler, encode_glass, reference_r
             source = np.empty((height, width, 4), np.uint8)
             source[:] = [51, 102, 153, 255]
             source[:, x:x + stripe_width] = [255, 153, 51, 255]
-            expected = reference_render(Image.fromarray(source), cy, percent / 100, scale=scale)
+            expected = reference_render(Image.fromarray(source), cy, percent / 100, scale=scale, group=group)
             assert np.array_equal(output[:, :clip_x], source[:, :clip_x, :3]), "glass escaped its clip"
             assert np.all(output[fg_top:fg_top+8, fg_left:fg_left+30] == [0, 255, 0]), "foreground paint order"
             # Grade the lens itself, excluding its intentionally clipped side and later sibling.
             y, xcoord = np.indices((height, width))
             dx, dy = (xcoord + .5 - width / 2) / scale, (y + .5 - cy) / scale
-            mask = (np.hypot(np.maximum(abs(dx) - 86, 0), dy) < 38) & (xcoord >= clip_x)
+            if toolbar:
+                # Include the one-point margin beyond the rightmost circle.
+                mask = (np.abs(dx) <= 75) & (np.abs(dy) <= 23) & (xcoord >= clip_x)
+                edge = width // 2 + round(74 * scale)
+                if increased_contrast:
+                    assert np.array_equal(output[:, edge:], source[:, edge:, :3]), "unexpected side stroke"
+                else:
+                    assert np.all(output[height//2, edge] < source[height//2, edge, :3]), "missing side stroke"
+                assert np.array_equal(output[:, edge+2:], source[:, edge+2:, :3]), "stroke escaped its margin"
+            else:
+                mask = (np.hypot(np.maximum(abs(dx) - 86, 0), dy) < 38) & (xcoord >= clip_x)
             mask[fg_top:fg_top+8, fg_left:fg_left+30] = False
             error = np.abs(output[mask] - expected[mask]).mean()
             worst = max(worst, error)
             assert error < 1., f"ordered snapshot at {percent}% and {scale}× diverged by {error:.2f}/255"
-    print(f"Ordered GPU scene: 10 frames, moving stripe, clip and foreground passed at 1× and 1.5×; worst MAE {worst:.2f}/255")
+    print(f"Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE {worst:.2f}/255")

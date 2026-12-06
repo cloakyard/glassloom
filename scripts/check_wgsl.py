@@ -1,14 +1,15 @@
 """Compare offscreen WGSL against captured GPUI Metal and native SwiftUI surfaces."""
 from pathlib import Path
 import argparse
+from io import BytesIO
 import json
 import struct
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageCms
 import wgpu
 from ordered_scene import check_ordered_scene
-from toolbar_metrics import LAYOUTS, face_mask, lane, specimen
+from toolbar_metrics import LAYOUTS, face_mask, lane, rim_samples, specimen
 from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
@@ -172,9 +173,39 @@ def check_contours(uneven=False):
     print(f"WGSL vs SwiftUI ({layout} gaps): {len(errors)} cross-sections, mean width error {error:.3f} pt")
 
 
+def check_rims():
+    # The live window PNGs carry the display profile. The WGSL target uses sRGB values.
+    theme = "dark" if dark else "light"
+    errors = [[], []]
+    for vertical in (False, True):
+        mode = "vertical" if vertical else "mixed"
+        path = root / "evidence/interaction/contours" / mode / theme / "swiftui/apart.png"
+        with Image.open(path) as im:
+            display = ImageCms.ImageCmsProfile(BytesIO(im.info["icc_profile"]))
+            rgb = ImageCms.profileToProfile(im.convert("RGB"), display, ImageCms.createProfile("sRGB"))
+            native = np.asarray(rgb, dtype=float)[:640, im.width//2-320:im.width//2+320]
+        if vertical:
+            native = native.swapaxes(0, 1)
+        for row, sizes in enumerate(LAYOUTS):
+            color = (163, 97, 122) if row == 3 else (31, 89, 107)
+            panel = Image.new("RGBA", (640, 640), (*color, 255))
+            actual = render(panel, 320, .5, scale=2, group=(3, 48, 32),
+                            vertical=vertical, diameters=sizes if row else None)
+            if vertical:
+                actual = actual.swapaxes(0, 1)
+            for y, x, depth in rim_samples(sizes, 48):
+                diff = abs(actual[320+y, 320+x] - native[80+160*row+y, 320+x])
+                for values, mask in zip(errors, (depth < 0, depth >= 0)):
+                    values.append(diff[mask])
+    outside, inside = (np.concatenate(values).mean() for values in errors)
+    print(f"WGSL vs SwiftUI (rim, sRGB): outside {outside:.3f}, inside {inside:.3f} / 255")
+    assert outside < 6 and inside < 6, (outside, inside)
+
+
 if not increased_contrast:
     check_contours()
     check_contours(uneven=True)
+    check_rims()
 
 
 def transect(pixels, row, scale):
@@ -249,7 +280,7 @@ for bare, clear, regular, swift_clear, swift_regular in fixtures:
         print(f"{bare} Frosted vs SwiftUI composite: {error:.2f}/255")
         assert error < 8.0, "portable Frosted diverged from the SwiftUI composite"
 
-check_ordered_scene(device, shader, sampler, encode_glass, render)
+check_ordered_scene(device, shader, sampler, encode_glass, render, increased_contrast)
 
 if args.inactive:
     focus_records = json.loads((args.inactive / "conditions.json").read_text())

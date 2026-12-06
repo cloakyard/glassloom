@@ -200,7 +200,13 @@ impl GlassTarget {
         encoder: &mut gpu::CommandEncoder,
         lens: &GlassBackdrop,
     ) {
-        let rect = lens.bounds.intersect(&lens.content_mask.bounds);
+        // Match the Metal raster extent while keeping the original lens and clip.
+        let paint = if lens.members > 1 && !lens.inactive {
+            lens.bounds.dilate(gpui::ScaledPixels(lens.scale.ceil()))
+        } else {
+            lens.bounds
+        };
+        let rect = paint.intersect(&lens.content_mask.bounds);
         let x = rect.origin.x.0.floor().max(0.) as u32;
         let y = rect.origin.y.0.floor().max(0.) as u32;
         let right = (rect.right().0.ceil() as u32).min(self.color.width());
