@@ -1,6 +1,7 @@
 """Sample an animated GPUI window independently of the application's timer."""
 import io
 import json
+import os
 import subprocess
 import sys
 import time
@@ -64,4 +65,4 @@ for pixels, index in tiles.items():
     atlas.paste(Image.frombytes("RGB", size, pixels), (0, index*size[1]))
 atlas.save(root/"scroll.png")
 (root/"scroll.json").write_text(json.dumps(dict(backend=backend, scale=scale, appearance=theme,
-    events_us=events, samples_ms=frames, actions=0, clickable=[], focused=[]), indent=2)+"\n")
+    pattern=os.environ.get("GLASS_BUTTON_PATTERN", "astronaut"), events_us=events, samples_ms=frames, actions=0, clickable=[], focused=[]), indent=2)+"\n")

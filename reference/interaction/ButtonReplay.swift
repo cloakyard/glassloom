@@ -102,6 +102,48 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     ScrollTrace.views.append(["step": Double(ScrollTrace.step), "ms": ms, "offset": Double(offset)])
 }
 
+// Pace a continuous wheel sweep from this window's actual display link.
+// The requested rate is a hint. Record each target interval and callback.
+@available(macOS 26, *)
+@MainActor private final class StripeClock: NSObject {
+    let ticks = AsyncStream<(Double, Double, Double)>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    @objc func tick(_ link: CADisplayLink) {
+        ticks.continuation.yield((link.timestamp, link.targetTimestamp,
+                                  CMClockGetTime(CMClockGetHostTimeClock()).seconds))
+    }
+
+    func sweep(_ window: NSWindow, hz: Int, start: Double) async throws -> [[String: Double]] {
+        let link = window.displayLink(target: self, selector: #selector(tick(_:)))
+        let fps = Float(hz)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: fps, maximum: fps, preferred: fps)
+        link.add(to: .main, forMode: .common)
+        let timeout = Task {
+            try await Task.sleep(for: .seconds(30))
+            ticks.continuation.finish()
+        }
+        defer { timeout.cancel(); link.invalidate(); ticks.continuation.finish() }
+        var events = [[String: Double]]()
+        var warmup = 12
+        for await (stamp, target, callback) in ticks.stream {
+            guard window.isKeyWindow else { throw ReplayError(message: "Stripe window lost focus") }
+            if warmup > 0 { warmup -= 1; continue }
+            let offset = events.count + 1
+            ScrollTrace.step = offset
+            let now = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+            events.append(["ms": (now-start)*1000, "offset": Double(offset),
+                           "callback_ms": (callback-start)*1000, "interval_ms": (target-stamp)*1000,
+                           "target_ms": (target-start)*1000])
+            try sendInput(.scrollWheel, delta: 1)
+            guard ScrollTrace.receipts.count == offset,
+                  ScrollTrace.receipts.last?["offset"] == Double(offset) else {
+                throw ReplayError(message: "Stripe wheel delivery failed at \(offset)")
+            }
+            if offset == 384 { return events }
+        }
+        throw ReplayError(message: "Display link timed out")
+    }
+}
+
 // Use the same window and grid as the settled study. Capture the Large
 // Soundings button plus exposed photo pixels for independent registration.
 @available(macOS 26, *)
@@ -118,11 +160,13 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     try await captureStrokeMask(recording, directory: directory, command: command)
     let window = NSApp.keyWindow
     let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"]
-    let input = mode == "input"
+    let stripes = mode == "stripes"
+    let input = mode == "input" || stripes
     let validation = mode == "validation" || mode == "contrast" || input
-    let photos = ["coffee", "rocket", "chelsea", "astronaut", "camera", "brick"]
+    let photos = ["coffee", "rocket", "chelsea", "astronaut", "camera", "brick", "stripes"]
     let indices = mode == "contrast" ? 3..<5 : (validation ? 3..<4 : 0..<3)
-    let cases = input ? [(4, "drag"), (4, "wheel"), (5, "brick")] : indices.map { ($0, photos[$0]) }
+    let rates = ProcessInfo.processInfo.environment["GLASS_REVERSE_RATES"] == "yes" ? [120, 60] : [60, 120]
+    let cases = stripes ? rates.map { (6, String($0)) } : input ? [(4, "drag"), (4, "wheel"), (5, "brick")] : indices.map { ($0, photos[$0]) }
     for (index, name) in cases {
         let path = directory.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
@@ -143,27 +187,32 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             ScrollTrace.start = start
         }
         var events = [[String: Double]]()
-        if name == "drag" { try sendInput(.leftMouseDown) }
-        for offset in Array(1...48) + Array((0..<48).reversed()) {
-            guard window?.isKeyWindow == true else { throw ReplayError(message: "Button lost focus") }
-            events.append(["ms": (CMClockGetTime(clock).seconds - start) * 1000, "offset": Double(offset)])
-            ScrollTrace.step = events.count
-            if input {
-                if name == "drag" {
-                    try sendInput(.leftMouseDragged, offset: offset)
-                } else {
-                    try sendInput(.scrollWheel, delta: events.count <= 48 ? 1 : -1)
+        if stripes {
+            guard let window, let hz = Int(name) else { throw ReplayError(message: "Missing stripe window or rate") }
+            events = try await StripeClock().sweep(window, hz: hz, start: start)
+        } else {
+            if name == "drag" { try sendInput(.leftMouseDown) }
+            for offset in Array(1...48) + Array((0..<48).reversed()) {
+                guard window?.isKeyWindow == true else { throw ReplayError(message: "Button lost focus") }
+                events.append(["ms": (CMClockGetTime(clock).seconds - start) * 1000, "offset": Double(offset)])
+                ScrollTrace.step = events.count
+                if input {
+                    if name == "drag" {
+                        try sendInput(.leftMouseDragged, offset: offset)
+                    } else {
+                        try sendInput(.scrollWheel, delta: events.count <= 48 ? 1 : -1)
+                    }
+                    guard ScrollTrace.receipts.count == events.count,
+                          ScrollTrace.receipts.last?["offset"] == Double(offset) else {
+                        throw ReplayError(message: "Unexpected \(name) delivery at step \(events.count): \(String(describing: ScrollTrace.receipts.last))")
+                    }
+                } else if command(base + Int32(offset)) != 0 {
+                    throw ReplayError(message: "Button action or rejected layer request")
                 }
-                guard ScrollTrace.receipts.count == events.count,
-                      ScrollTrace.receipts.last?["offset"] == Double(offset) else {
-                    throw ReplayError(message: "Unexpected \(name) delivery at step \(events.count): \(String(describing: ScrollTrace.receipts.last))")
-                }
-            } else if command(base + Int32(offset)) != 0 {
-                throw ReplayError(message: "Button action or rejected layer request")
+                try await Task.sleep(for: .milliseconds(offset == 48 ? 100 : 16), tolerance: .zero)
             }
-            try await Task.sleep(for: .milliseconds(offset == 48 ? 100 : 16), tolerance: .zero)
+            if name == "drag" { try sendInput(.leftMouseUp) }
         }
-        if name == "drag" { try sendInput(.leftMouseUp) }
         try await Task.sleep(for: .milliseconds(300))
         ScrollTrace.start = nil
         try await stream.stopCapture()
@@ -180,6 +229,13 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
         if validation {
+            if stripes, let screen = window?.screen, let hz = Int(name) {
+                data["requested_hz"] = hz
+                data["rate_order"] = rates
+                data["maximum_fps"] = screen.maximumFramesPerSecond
+                data["minimum_interval_ms"] = screen.minimumRefreshInterval * 1000
+                data["maximum_interval_ms"] = screen.maximumRefreshInterval * 1000
+            }
             if input {
                 data["input"] = name == "drag" ? "drag" : "wheel"
                 data["photo"] = photos[index]
@@ -433,7 +489,7 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
-    if let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"], ["1", "validation", "contrast", "input"].contains(mode) {
+    if let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"], ["1", "validation", "contrast", "input", "stripes"].contains(mode) {
         try await replayScroll(recording, scale: scale, directory: directory, command: command)
         return
     }
@@ -570,7 +626,7 @@ public func startGPUIButtonReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
     let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
     // Record the strategy used by the Rust probe. Timing begins before either update.
     setButtonInputView(host)
-    let requestDisplay = ["input", "contrast"].contains(ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] ?? "")
+    let requestDisplay = ["input", "contrast", "stripes"].contains(ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] ?? "")
         && ProcessInfo.processInfo.environment["GLASS_BUTTON_LAYER"] == "1"
     ScrollTrace.schedule = requestDisplay ? "layer" : "default"
     startButtonReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) { op in

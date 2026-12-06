@@ -64,7 +64,7 @@ impl ButtonGrid {
     }
 
     #[cfg(gpui_accesskit)]
-    fn start_scroll(cx: &mut Context<Self>) {
+    fn start_scroll(photo: usize, cx: &mut Context<Self>) {
         // The compositor sampler runs independently of these updates.
         cx.spawn(async move |grid, cx| {
             use std::time::{Duration, Instant};
@@ -77,7 +77,7 @@ impl ButtonGrid {
                 if grid
                     .update(cx, |view, cx| {
                         println!("scroll {} {}", offset, start.elapsed().as_micros());
-                        view.scroll_photo(3, offset, cx);
+                        view.scroll_photo(photo, offset, cx);
                     })
                     .is_err()
                 {
@@ -100,6 +100,7 @@ impl ButtonGrid {
                 "astronaut",
                 "camera",
                 "brick",
+                "stripes",
             ] {
                 let png = std::fs::read(format!("{root}/{name}.png")).unwrap();
                 self.photos.push(
@@ -152,14 +153,20 @@ impl Render for ButtonGrid {
                 if event.keystroke.modifiers == Default::default() {
                     #[cfg(gpui_accesskit)]
                     if std::env::var("GLASS_BUTTON_SCROLL").as_deref() == Ok("1") {
+                        let photo =
+                            if std::env::var("GLASS_BUTTON_PATTERN").as_deref() == Ok("stripes") {
+                                6
+                            } else {
+                                3
+                            };
                         match event.keystroke.key.as_str() {
                             "s" => {
                                 window.focus(&view.container, cx);
-                                view.scroll_photo(3, 0, cx);
+                                view.scroll_photo(photo, 0, cx);
                                 return;
                             }
                             "m" if view.scroll_offset == Some(0) => {
-                                Self::start_scroll(cx);
+                                Self::start_scroll(photo, cx);
                                 return;
                             }
                             _ => {}

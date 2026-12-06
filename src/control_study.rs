@@ -56,7 +56,7 @@ impl Specimen {
         let (Some(input), Some(grid)) = (&mut self.input, &self.grid) else {
             return;
         };
-        if !(0..=48).contains(&offset) || input.offset == offset {
+        if !(0..=384).contains(&offset) || input.offset == offset {
             return;
         }
         // A stationary drag may be repeated by GPUI during tracking.
@@ -343,7 +343,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
     handle
         .update(cx, |v, w, cx| {
             if let Some(grid) = &v.grid {
-                if (100..=699).contains(&op)
+                if (100..=799).contains(&op)
                     && let Some(input) = &mut v.input
                 {
                     input.photo = (op / 100 - 1) as usize;
@@ -361,7 +361,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                         21 => v.set_layout(grid::Layout::Wrap, w, cx),
                         22 => v.set_layout(grid::Layout::Host, w, cx),
                         23 => v.set_layout(grid::Layout::Empty, w, cx),
-                        100..=699 => {
+                        100..=799 => {
                             if op >= 400 {
                                 // GPUI evaluates the grid on the main thread, on the same
                                 // host clock as the SwiftUI reference and capture driver.
@@ -511,8 +511,11 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         disabled: false,
                         alternate: false,
                         removed: false,
-                        input: (std::env::var("GLASS_BUTTON_SCROLL").as_deref() == Ok("input"))
-                            .then(BackdropInput::default),
+                        input: matches!(
+                            std::env::var("GLASS_BUTTON_SCROLL").as_deref(),
+                            Ok("input" | "stripes")
+                        )
+                        .then(BackdropInput::default),
                     })
                 },
             )

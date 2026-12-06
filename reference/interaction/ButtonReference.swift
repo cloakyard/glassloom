@@ -12,7 +12,7 @@ private final class StateModel: ObservableObject {
     @Published var detail: Int?
     @Published var scrollOffset: CGFloat?
     let photos = ProcessInfo.processInfo.environment["GLASS_BUTTON_DETAIL"] == "1"
-        ? ["coffee", "rocket", "chelsea", "astronaut", "camera", "brick"].map { NSImage(contentsOfFile: "reference/groups/" + $0 + ".png")! } : []
+        ? ["coffee", "rocket", "chelsea", "astronaut", "camera", "brick", "stripes"].map { NSImage(contentsOfFile: "reference/groups/" + $0 + ".png")! } : []
     @Published var tone: Color?
     @Published var disableAll = false
     @Published var removed = false
@@ -94,7 +94,7 @@ private struct Specimen: View {
             }
         }
         .overlay {
-            if ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] == "input" {
+            if ["input", "stripes"].contains(ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] ?? "") {
                 InputStrip(model: model).frame(width: 170, height: 14).offset(y: -33)
             }
         }
@@ -143,7 +143,7 @@ private final class FixtureWindow: NSWindow {
                 model.hiddenStops = [4, 5]
                 model.target = 2
             case 23: model.hiddenStops = Set(0..<10)
-            case 100...699:
+            case 100...799:
                 model.detail = Int(op / 100 - 1) * 10
                 model.scrollOffset = CGFloat(op % 100)
                 model.disableAll = true

@@ -10,11 +10,12 @@ from PIL import Image
 OFFSETS = np.r_[1:49, 47:-1:-1]
 
 
-def register(atlas, scale):
+def register(atlas, scale, pattern):
     # Use only the exposed top and bottom strips, outside the 28 pt button.
     s = scale
-    with Image.open(Path(__file__).resolve().parents[1]/"reference/groups/astronaut.png") as im:
-        photo = np.asarray(im.resize((im.width*s, im.height*s), Image.Resampling.BILINEAR))
+    assert pattern in ("astronaut", "stripes")
+    with Image.open(Path(__file__).resolve().parents[1]/"reference/groups"/(pattern+".png")) as im:
+        photo = np.asarray(im.convert("RGB").resize((im.width*s, im.height*s), Image.Resampling.BILINEAR))
     expected = np.stack([photo[212*s:252*s, (214+x)*s:(326+x)*s] for x in range(49)])
 
     def signature(a):
@@ -42,7 +43,8 @@ def read(path, theme, backend, scale):
         atlas = np.asarray(im).reshape(-1, 40*scale, 112*scale, 3)
     assert np.array_equal(np.unique(indices), np.arange(len(atlas)))
     frames = indices.astype(int)
-    positions, correlation = register(atlas, scale)
+    pattern = info.get("pattern", "astronaut")
+    positions, correlation = register(atlas, scale, pattern)
     travel = positions[frames]
     assert travel[0] == travel[-1] == 0 and travel.max() == 48
     assert np.array_equal(atlas[frames[0]], atlas[frames[-1]])
@@ -53,7 +55,8 @@ def read(path, theme, backend, scale):
     rest = center[frames[0]]
     # This patch in the starting photo separates the two appearances at
     # both scales. A stale portal setting must not count as a second theme.
-    assert (np.median(rest.mean(-1)) > 90) == (theme == "light"), path
+    threshold = 150 if pattern == "stripes" else 90
+    assert (np.median(rest.mean(-1)) > threshold) == (theme == "light"), path
     assert np.mean(abs(rest-center[frames[travel.argmax()]])) > 5
     # A repeated position on the way back must produce the same entire crop.
     tiles = {}
@@ -67,6 +70,8 @@ def read(path, theme, backend, scale):
                  min_correlation=correlation, adapter=driver,
                  median_command_ms=round(float(np.median(np.diff(commands))/1000), 2),
                  median_sample_ms=round(float(np.median(np.diff(start))), 2))
+    if pattern == "stripes":
+        stats["pattern"] = pattern
     return {int(step): tiles[int(OFFSETS[step-1])] for step in steps}, stats
 
 
