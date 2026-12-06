@@ -1,0 +1,206 @@
+//! Release-build measurement of a GPUI update through drawable presentation.
+use futures_channel::oneshot;
+use gpui::{
+    App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div,
+    point, prelude::*, px, size,
+};
+use gpui_liquidglass::{GlassButton, GlassMaterial, GlassSurface};
+use std::{
+    ffi::{CString, c_char, c_void},
+    path::PathBuf,
+    sync::Arc,
+    time::{Duration, Instant},
+};
+
+unsafe extern "C" {
+    fn probe_frame_start(frame: u32, active: bool);
+    fn probe_frame_drawable(
+        drawable: *mut c_void,
+        commands: *mut c_void,
+        transaction: bool,
+        x: f32,
+    );
+    fn probe_frame_finish(host: *mut c_void, path: *const c_char) -> bool;
+}
+
+const LAST: u32 = 144;
+
+struct Study {
+    frame: u32,
+    hz: u32,
+    deadline: Option<Instant>,
+    count: usize,
+    shared: bool,
+    opaque: bool,
+    image: Arc<gpui::RenderImage>,
+    end: Option<oneshot::Sender<()>>,
+}
+
+impl Study {
+    fn advance(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        // Request updates on real GPUI display callbacks. A late callback
+        // advances once and skips elapsed deadlines instead of bursting.
+        let now = Instant::now();
+        let period = Duration::from_secs_f64(1. / self.hz as f64);
+        let mut deadline = self.deadline.unwrap_or(now);
+        if now + Duration::from_millis(2) < deadline {
+            self.schedule(w, cx);
+            return;
+        }
+        while deadline <= now + Duration::from_millis(2) {
+            deadline += period;
+        }
+        self.deadline = Some(deadline);
+        self.frame += 1;
+        unsafe { probe_frame_start(self.frame, w.is_window_active()) };
+        cx.notify();
+        if self.frame == LAST {
+            self.end.take().unwrap().send(()).unwrap();
+        } else {
+            self.schedule(w, cx);
+        }
+    }
+
+    fn schedule(&self, w: &Window, cx: &Context<Self>) {
+        let view = cx.weak_entity();
+        w.on_next_frame(move |w, cx| {
+            view.update(cx, |v, cx| v.advance(w, cx)).unwrap();
+        });
+    }
+}
+
+impl Render for Study {
+    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let image = self.image.clone();
+        let offset = px(self.frame as f32);
+        let viewport = window.viewport_size();
+        // Use the one moving photo's encoded origin to match resubmitted scenes to their update.
+        let mut root = div().relative().size_full().overflow_hidden().child(
+            canvas(
+                |_, _, _| (),
+                move |b, _, w, _| {
+                    let bounds = Bounds::new(
+                        b.origin - point(offset, px(0.)),
+                        size(b.size.width + px(LAST as f32), b.size.height),
+                    );
+                    w.paint_image(bounds, Default::default(), image, 0, false)
+                        .unwrap();
+                },
+            )
+            .absolute()
+            .inset_0()
+            .size_full(),
+        );
+        let diameter = px(48.);
+        let gap = px(8.);
+        let cols = self.count.min(8);
+        let rows = self.count / cols;
+        let pitch = diameter + gap;
+        let x0 = (viewport.width - (pitch * cols as f32 - gap)) * 0.5;
+        let y0 = (viewport.height - (px(84.) * (rows - 1) as f32 + diameter)) * 0.5;
+        for i in 0..self.count {
+            let x = x0 + pitch * (i % cols) as f32;
+            let y = y0 + px(84.) * (i / cols) as f32;
+            let group = self.shared && cols > 1;
+            if !group || i % cols == 0 {
+                let surface =
+                    GlassSurface::new(GlassMaterial::Regular, diameter * 0.5).opaque(self.opaque);
+                let (width, glass) = if group {
+                    (
+                        pitch * cols as f32 - gap,
+                        surface.horizontal_group(cols as u8, gap, px(32.)),
+                    )
+                } else {
+                    (diameter, surface)
+                };
+                root = root.child(
+                    div()
+                        .absolute()
+                        .left(x)
+                        .top(y)
+                        .w(width)
+                        .h(diameter)
+                        .child(glass),
+                );
+            }
+            root = root.child(div().absolute().left(x).top(y).child(
+                GlassButton::new(i, format!("{}", i + 1), |_, _| {}).on_shared_circle(diameter),
+            ));
+        }
+        root
+    }
+}
+
+pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
+    assert!(matches!(hz, 60 | 120));
+    assert!(matches!(width, 1920 | 3840) && matches!(count, 1 | 8 | 24));
+    assert!(
+        matches!(mode, "opaque" | "independent" | "shared") && !(count == 1 && mode == "shared")
+    );
+    let shared = mode == "shared";
+    let opaque = mode == "opaque";
+    gpui::GLASS_PRESENTATION_TRACE
+        .set(probe_frame_drawable)
+        .unwrap();
+    Application::new().run(move |cx: &mut App| {
+        let (end, done) = oneshot::channel();
+        let image = gpui::Image::from_bytes(
+            gpui::ImageFormat::Png,
+            std::fs::read("reference/groups/coffee.png").unwrap(),
+        )
+        .to_image_data(cx.svg_renderer())
+        .unwrap();
+        let width = width as f32 / 2.;
+        let mut bounds = Bounds::centered(None, size(px(width), px(width * 9. / 16.)), cx);
+        // AppKit rounds the top and bottom of a half-point frame independently.
+        bounds.origin.x = bounds.origin.x.floor();
+        bounds.origin.y = bounds.origin.y.floor();
+        let handle = cx
+            .open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    titlebar: None,
+                    ..Default::default()
+                },
+                |_, cx| {
+                    cx.new(|_| Study {
+                        frame: 0,
+                        hz,
+                        deadline: None,
+                        count,
+                        shared,
+                        opaque,
+                        image,
+                        end: Some(end),
+                    })
+                },
+            )
+            .unwrap();
+        cx.activate(true);
+        handle
+            .update(cx, |_, w, _| {
+                w.resize(bounds.size);
+                crate::mac::set_capture_appearance(w, false)
+            })
+            .unwrap();
+        cx.spawn(async move |cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(450))
+                .await;
+            handle.update(cx, |v, w, cx| v.advance(w, cx)).unwrap();
+            done.await.unwrap();
+            // Leave the last scene unchanged to observe late submissions and the idle window.
+            cx.background_executor()
+                .timer(Duration::from_millis(1500))
+                .await;
+            handle
+                .update(cx, |_, w, _| {
+                    let path = CString::new(path.as_os_str().as_encoded_bytes()).unwrap();
+                    assert!(unsafe { probe_frame_finish(crate::mac::host(w), path.as_ptr()) });
+                })
+                .unwrap();
+            cx.update(|cx| cx.quit()).unwrap();
+        })
+        .detach();
+    });
+}

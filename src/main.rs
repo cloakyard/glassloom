@@ -3,6 +3,8 @@ mod activation;
 mod chart;
 #[cfg(target_os = "macos")]
 mod control_study;
+#[cfg(all(target_os = "macos", feature = "presentation-trace"))]
+mod frame_study;
 #[cfg(target_os = "macos")]
 mod group_study;
 use chart::draw_chart;
@@ -248,6 +250,19 @@ impl Render for Probe {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
+    if let [flag, path, width, count, mode, hz] = args.as_slice()
+        && flag == "--frame-study"
+    {
+        frame_study::run(
+            path.into(),
+            width.parse().unwrap(),
+            count.parse().unwrap(),
+            mode,
+            hz.parse().unwrap(),
+        );
+        return;
+    }
     #[cfg(target_os = "macos")]
     if args == ["--focus-peer"] {
         mac::run_focus_peer();
