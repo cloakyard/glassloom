@@ -1,10 +1,12 @@
-"""Compare offscreen WGSL against captured GPUI Metal and native SwiftUI surfaces."""
+"""Compare offscreen WGSL or HLSL against captured GPUI Metal and native SwiftUI surfaces."""
 from pathlib import Path
 import argparse
 import csv
 from io import BytesIO
 import json
 import struct
+import subprocess
+import tempfile
 
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw
@@ -18,18 +20,34 @@ root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("directory", nargs="?", type=Path, default=root / "evidence/macos")
 parser.add_argument("--inactive", type=Path, help="matching raw focus capture for this appearance")
+parser.add_argument("--hlsl", action="store_true",
+                    help="compile Windows HLSL through glslang and run it on the host WebGPU adapter")
+parser.add_argument("--export-steps", type=Path, help="save three tonal-step crops and their SwiftUI references")
 args = parser.parse_args()
+language = "HLSL" if args.hlsl else "WGSL"
 directory = args.directory
 conditions = json.loads((directory / "conditions.json").read_text())
 dark = conditions["glass.png"]["appearance"] == "NSAppearanceNameDarkAqua"
 increased_contrast = conditions["glass.png"]["increaseContrast"]
 adapter = wgpu.gpu.request_adapter_sync(power_preference="high-performance")
 device = adapter.request_device_sync()
-shader = device.create_shader_module(code=(root / "shaders/glass.wgsl").read_text())
+if args.hlsl:
+    def compile_stage(stage, entry):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"glass.spv"
+            subprocess.run(["glslang", "--quiet", "-D", "-V", "-S", stage, "-e", entry,
+                            root/"ports/windows/renderer/glass.hlsl", "-o", path], check=True, stdout=subprocess.DEVNULL)
+            return device.create_shader_module(code=path.read_bytes())
+
+    vertex = compile_stage("vert", "vertex")
+    fragment = compile_stage("frag", "fragment")
+    print(f"HLSL via SPIR-V on {adapter.info['device']} ({adapter.info['backend_type']})")
+else:
+    vertex = fragment = device.create_shader_module(code=(root / "shaders/glass.wgsl").read_text())
 pipeline = device.create_render_pipeline(
     layout="auto",
-    vertex={"module": shader, "entry_point": "vertex"},
-    fragment={"module": shader, "entry_point": "fragment", "targets": [{"format": "rgba8unorm"}]},
+    vertex={"module": vertex, "entry_point": "vertex"},
+    fragment={"module": fragment, "entry_point": "fragment", "targets": [{"format": "rgba8unorm"}]},
 )
 sampler = device.create_sampler(min_filter="linear", mag_filter="linear", mipmap_filter="linear")
 
@@ -115,7 +133,7 @@ if not increased_contrast:
             stripe = np.flatnonzero(column[:, 2]-column[:, 1] > 70)
             assert abs(len(stripe)/density-18) <= 1
             assert np.array_equal(image[:, :30], np.asarray(panel)[:, :30, :3])
-    print("WGSL switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×")
+    print(f"{language} switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×")
 
 
 # At the left edge of a 36 pt button, a 4 pt stripe should appear twice.
@@ -163,7 +181,7 @@ if not increased_contrast:
             for x, rgb in ((60, "#203868"), (100, "#e0c898")):
                 flat = button_row(Image.new("RGBA", size, rgb))
                 assert np.array_equal(row[x*density], flat[x*density])
-    print("WGSL button: neutral and colored splits, refracted stripe and 21 strengths passed at 1× and 2×")
+    print(f"{language} button: neutral and colored splits, refracted stripe and 21 strengths passed at 1× and 2×")
 
     # The exposed backdrop, button and mips share the same pixel origin
     # as the 2× Mac replay. Exclude both apps' label strokes from the face.
@@ -186,7 +204,7 @@ if not increased_contrast:
         for app in ("gpui", "swiftui"):
             error = abs(tile-crop(app, case+"/return"))
             interior, sides = error[face].mean(), error[side].mean()
-            print(f"WGSL button vs {app} on {photo}: face {interior:.3f}, sides {sides:.3f}")
+            print(f"{language} button vs {app} on {photo}: face {interior:.3f}, sides {sides:.3f}")
             limits = (1, 2) if app == "gpui" else (7, 8)
             assert interior < limits[0] and sides < limits[1], (app, photo, interior, sides)
 
@@ -223,7 +241,7 @@ if not increased_contrast:
             tile = render(image, 464, .5 if dark else .35, cx=540, scale=2,
                           button=True, button_size=(width, 28))[424:504, 428:652]
             errors.append(abs(tile-atlas[step])[rim].mean())
-        print(f"WGSL moving rim vs {platform} at {width} pt: {np.mean(errors):.3f} mean, {max(errors):.3f} worst")
+        print(f"{language} moving rim vs {platform} at {width} pt: {np.mean(errors):.3f} mean, {max(errors):.3f} worst")
         assert max(errors) < 1, (platform, max(errors))
 
 
@@ -234,7 +252,7 @@ for step in [-20, 20]:
     pressed = render(sample, 80, 0.5, scale=1, brightness=step/255)
     assert np.max(abs(pressed[65:95, 90:230, :3].astype(float) - rest[65:95, 90:230, :3] - step)) <= 1
     assert np.array_equal(pressed[:30], rest[:30])
-print("WGSL button face: ±20 RGB levels inside the lens, exterior unchanged")
+print(f"{language} button face: ±20 RGB levels inside the lens, exterior unchanged")
 
 
 
@@ -247,7 +265,7 @@ for gap in (8, 32):
     assert np.all(covered[288 + np.array([-3, -1, 1, 3]) * pitch // 2])
     assert np.all(covered[288 + np.array([-1, 0, 1]) * pitch] == (gap == 8))
     assert not covered[:64].any() and not covered[-64:].any()
-print("WGSL four-member row: three joins, separation and outer bounds passed at 1.5×")
+print(f"{language} four-member row: three joins, separation and outer bounds passed at 1.5×")
 
 
 for gap in (8, 32):
@@ -262,7 +280,7 @@ for gap in (8, 32):
         joins = 192 + (1.5 * np.array([-34-gap/2, 26+gap/2])).astype(int)
         assert np.all(covered[192, joins] == (gap == 8))
         assert np.all(abs(covered[:, centers].sum(axis=0) - [54, 90, 66]) <= 2)
-print("WGSL mixed circles: both axes, diameters and both joins passed at 1.5×")
+print(f"{language} mixed circles: both axes, diameters and both joins passed at 1.5×")
 
 
 # A correct midpoint can hide a sharp cusp. Sample both flanks against the actual
@@ -300,7 +318,7 @@ def check_contours(uneven=False):
     error = float(np.mean(errors))
     assert error < .6, error
     layout = "uneven" if uneven else "uniform"
-    print(f"WGSL vs SwiftUI ({layout} gaps): {len(errors)} cross-sections, mean width error {error:.3f} pt")
+    print(f"{language} vs SwiftUI ({layout} gaps): {len(errors)} cross-sections, mean width error {error:.3f} pt")
 
 
 def check_rims():
@@ -328,7 +346,7 @@ def check_rims():
                 for values, mask in zip(errors, (depth < 0, depth >= 0)):
                     values.append(diff[mask])
     outside, inside = (np.concatenate(values).mean() for values in errors)
-    print(f"WGSL vs SwiftUI (rim, sRGB): outside {outside:.3f}, inside {inside:.3f} / 255")
+    print(f"{language} vs SwiftUI (rim, sRGB): outside {outside:.3f}, inside {inside:.3f} / 255")
     assert outside < 6 and inside < 6, (outside, inside)
 
 
@@ -366,7 +384,7 @@ def check_stripes():
                 for y, x, _ in rim_samples(sizes, gaps, outer_only=True):
                     errors["rim"].append(diff[80+y, 320+x])
     face, rim = (np.concatenate(values).mean() for values in errors.values())
-    print(f"WGSL vs SwiftUI (stripes, sRGB): face {face:.3f}, rim {rim:.3f} / 255")
+    print(f"{language} vs SwiftUI (stripes, sRGB): face {face:.3f}, rim {rim:.3f} / 255")
     assert face < 10 and rim < 16, (face, rim)
 
 
@@ -396,7 +414,7 @@ def check_content():
             errors.append(abs(actual-native))
         diff = np.asarray(errors)
         interior, edge = diff[:, face].mean(), diff[:, rim].mean()
-        print(f"WGSL vs SwiftUI ({scene}, sRGB): face {interior:.3f}, rim {edge:.3f} / 255")
+        print(f"{language} vs SwiftUI ({scene}, sRGB): face {interior:.3f}, rim {edge:.3f} / 255")
         assert diff[:, :, :32].mean() < 2
         assert interior < (12 if scene == "photo" else 6) and edge < 14, (interior, edge)
 
@@ -439,7 +457,7 @@ def check_layers():
                 errors.append(abs(actual[-1]-native[-1])[overlap].mean())
             edges = [(a-b)[crossing].ravel() for a, b in (native, actual)]
             correlations.append(np.corrcoef(*edges)[0, 1])
-        print(f"WGSL layers ({scene}, sRGB): overlap {np.mean(errors):.3f} / 255, min rim correlation {min(correlations):.3f}")
+        print(f"{language} layers ({scene}, sRGB): overlap {np.mean(errors):.3f} / 255, min rim correlation {min(correlations):.3f}")
         assert np.mean(errors) < 17 and min(correlations) > .5, (errors, correlations)
 
     # Match the no-line control in each paint order before scoring the displaced
@@ -466,7 +484,7 @@ def check_layers():
                     control = diff
                 else:
                     errors.append(abs(diff-control).mean())
-    print(f"WGSL layers (line response, display RGB): {np.mean(errors):.3f} / 255")
+    print(f"{language} layers (line response, display RGB): {np.mean(errors):.3f} / 255")
     assert np.mean(errors) < 8, errors
 
 
@@ -488,7 +506,7 @@ def transect(pixels, row, scale):
     return hits.mean()
 
 
-print(f"Offscreen WGSL on {adapter.info['device']} through {adapter.info['backend_type']}")
+print(f"Offscreen {language} on {adapter.info['device']} through {adapter.info['backend_type']}")
 fixtures = [
     ("backdrop", "glass", "gpui-regular", "swiftui-clear", "swiftui-regular"),
     ("backdrop-shifted", "shifted", "gpui-regular-shifted", "swiftui-clear-shifted", "swiftui-regular-shifted"),
@@ -504,11 +522,26 @@ for bare, clear, regular, swift_clear, swift_regular in fixtures:
     dx, dy = (x - w / 2) / scale, (y - cy) / scale
     distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
     mask = (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12))
+    def export_steps(style, actual, target):
+        if bare != "steps-backdrop" or args.export_steps is None:
+            return
+        output = args.export_steps
+        output.mkdir(parents=True, exist_ok=True)
+        box = (round(w/2-136*scale), round(cy-48*scale), round(w/2+136*scale), round(cy+48*scale))
+        for label, pixels in ((language.lower(), actual), ("swiftui", target)):
+            Image.fromarray(pixels.astype(np.uint8)).crop(box).save(output / f"{style}-{label}.png")
+        (output / "conditions.json").write_text(json.dumps(dict(
+            shader=language, device=adapter.info["device"], backend=adapter.info["backend_type"],
+            dark=dark, scale=scale, crop=box, center=[w/2-box[0], cy-box[1]],
+            increased_contrast=increased_contrast), indent=2)+"\n")
+
     for style, native_name, swift_name in [("clear", clear, swift_clear), ("regular", regular, swift_regular)]:
         actual = render(source, cy, 0.5 if style == "regular" else 0.0)
         native = read_rgb(native_name)
         metal_error = np.abs(actual[mask] - native[mask]).mean()
-        swift_error = np.abs(actual[mask] - read_rgb(swift_name)[mask]).mean()
+        swift = read_rgb(swift_name)
+        swift_error = np.abs(actual[mask] - swift[mask]).mean()
+        export_steps(style, actual, swift)
         print(f"{native_name}: material MAE vs GPUI Metal {metal_error:.2f}, vs SwiftUI {swift_error:.2f} / 255")
         assert metal_error < 4.0, "portable shader diverged from GPUI Metal"
         assert swift_error < (9 if style == "clear" else 12), "portable shader diverged from SwiftUI"
@@ -547,11 +580,12 @@ for bare, clear, regular, swift_clear, swift_regular in fixtures:
         name = "swiftui-frosted" if bare == "backdrop" else "steps-swiftui-frosted"
         target = read_rgb(name if fresh else "strength/" + name)
         actual = render(source, cy, 1.)
+        export_steps("frosted", actual, target)
         error = np.abs(actual - target)[mask].mean()
         print(f"{bare} Frosted vs SwiftUI composite: {error:.2f}/255")
         assert error < 8.0, "portable Frosted diverged from the SwiftUI composite"
 
-check_ordered_scene(device, shader, sampler, encode_glass, render, increased_contrast)
+check_ordered_scene(device, vertex, sampler, encode_glass, render, increased_contrast)
 
 if args.inactive:
     focus_records = json.loads((args.inactive / "conditions.json").read_text())
@@ -571,5 +605,5 @@ if args.inactive:
             _, masks = capsule_masks(np.asarray(source), center)
             delta = np.abs(render(source, center, level, inactive=True) - metal)
             errors = [delta[mask].mean() for mask in masks.values()]
-            print(f"{name}: inactive WGSL vs Metal {errors[0]:.2f} interior, {errors[1]:.2f} rim / 255")
+            print(f"{name}: inactive {language} vs Metal {errors[0]:.2f} interior, {errors[1]:.2f} rim / 255")
             assert max(errors) < 4, (name, errors)

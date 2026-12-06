@@ -2071,9 +2071,11 @@ dependencies = [
 name = "gpui-liquidglass"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "cc",
  "gpui",
  "raw-window-handle",
+ "windows 0.61.3",
 ]
 
 [[package]]

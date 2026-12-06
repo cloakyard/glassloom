@@ -1,0 +1,112 @@
+// Installed beside GPUI's directx_renderer.rs by scripts/prepare.
+use super::*;
+#[path = "glass_d3d11.rs"]
+mod glass_d3d11;
+pub(super) use glass_d3d11::GlassPass;
+use glass_d3d11::Target;
+
+const _: () = assert!(std::mem::offset_of!(Quad, order) == 4 * 16);
+const _: () = assert!(std::mem::size_of::<Quad>() == 224);
+
+impl DirectXRenderer {
+    pub(super) fn draw_quads(&mut self, mut quads: &[Quad]) -> Result<()> {
+        if !cfg!(feature = "windows-glass") {
+            return self.draw_plain_quads(quads);
+        }
+        while let Some(index) = quads.iter().position(|q| q.glass_scale > 0.) {
+            self.draw_plain_quads(&quads[..index])?;
+            let lens = &quads[index];
+            quads = &quads[index + 1..];
+            let pass = self.resources.glass.get_or_init(|| {
+                GlassPass::new(&self.devices.device, &self.resources.render_target)
+                    .map_err(|err| {
+                        log::error!("D3D11 glass unavailable, using solid fill: {err:#}")
+                    })
+                    .ok()
+            });
+            if let Some(pass) = pass {
+                pass.draw_lens(&self.devices.device_context, &self.resources, lens);
+            } else {
+                let mut solid = lens.clone();
+                let color = if lens.glass_dark != 0 {
+                    0x303034
+                } else {
+                    0xe5e9eb
+                };
+                solid.background = solid_background(rgb(color)).opacity(lens.background.solid.a);
+                self.draw_plain_quads(&[solid])?;
+            }
+        }
+        self.draw_plain_quads(quads)
+    }
+}
+
+impl GlassPass {
+    fn draw_lens(&self, context: &ID3D11DeviceContext, resources: &DirectXResources, q: &Quad) {
+        let paint = if (q.glass_members > 1 || q.glass_button != 0) && q.glass_inactive == 0 {
+            q.bounds.dilate(ScaledPixels(q.glass_scale.ceil()))
+        } else {
+            q.bounds
+        };
+        let clip = paint.intersect(&q.content_mask.bounds);
+        let x = clip.left().0.floor().max(0.);
+        let y = clip.top().0.floor().max(0.);
+        let right = clip.right().0.ceil().min(resources.width as f32);
+        let bottom = clip.bottom().0.ceil().min(resources.height as f32);
+        let opacity = q.background.solid.a.clamp(0., 1.);
+        if right <= x || bottom <= y || opacity == 0. {
+            return;
+        }
+
+        // A full triangle in a sub-viewport clips writes. SV_Position remains in
+        // swap chain coordinates so the lens can sample outside the clip.
+        let viewport = D3D11_VIEWPORT {
+            TopLeftX: x,
+            TopLeftY: y,
+            Width: right - x,
+            Height: bottom - y,
+            MinDepth: 0.,
+            MaxDepth: 1.,
+        };
+        let hw = q.bounds.size.width.0 * 0.5;
+        let hh = q.bounds.size.height.0 * 0.5;
+        let [a, b, c] = q.glass_diameters;
+        let params: [f32; 24] = [
+            q.bounds.left().0 + hw,
+            q.bounds.top().0 + hh,
+            hw,
+            hh,
+            q.corner_radii.top_left.0,
+            q.glass_scale,
+            q.glass_bend,
+            q.glass_frost,
+            q.glass_strength,
+            q.glass_dark as f32,
+            q.glass_inactive as f32,
+            q.glass_increased_contrast as f32,
+            q.glass_brightness,
+            q.glass_center_offset,
+            q.glass_spacing,
+            q.glass_members as f32,
+            a,
+            b,
+            c,
+            q.glass_vertical as f32,
+            q.glass_button as f32,
+            0.,
+            0.,
+            0.,
+        ];
+        self.draw(
+            context,
+            Target {
+                texture: &resources.render_target,
+                view: &resources.render_target_view,
+                viewport: &resources.viewport,
+            },
+            viewport,
+            &params,
+            opacity,
+        );
+    }
+}

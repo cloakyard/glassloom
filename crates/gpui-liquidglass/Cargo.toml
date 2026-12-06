@@ -6,6 +6,9 @@ license = "MIT"
 description = "Experimental backdrop-sampling surfaces for native GPUI applications"
 publish = false
 
+[features]
+windows-glass = ["gpui/windows-glass"]
+
 [dependencies]
 gpui = { path = "../../.deps/gpui", features = ["runtime_shaders"] }
 
@@ -14,3 +17,11 @@ raw-window-handle = "0.6"
 
 [build-dependencies]
 cc = "1"
+
+[target.'cfg(target_os = "windows")'.dev-dependencies]
+anyhow = "1"
+windows = { version = "0.61", features = [
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi_Common",
+] }

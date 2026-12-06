@@ -1,0 +1,36 @@
+HLSL via SPIR-V on Apple M2 Max (Metal)
+HLSL switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×
+HLSL button: neutral and colored splits, refracted stripe and 21 strengths passed at 1× and 2×
+HLSL button vs gpui on camera: face 0.320, sides 0.225
+HLSL button vs swiftui on camera: face 5.191, sides 6.894
+HLSL button vs gpui on brick: face 0.291, sides 0.106
+HLSL button vs swiftui on brick: face 3.916, sides 3.825
+HLSL moving rim vs Metal at 92 pt: 0.053 mean, 0.250 worst
+HLSL moving rim vs wayland at 96 pt: 0.172 mean, 0.362 worst
+HLSL moving rim vs x11 at 96 pt: 0.172 mean, 0.362 worst
+HLSL button face: ±20 RGB levels inside the lens, exterior unchanged
+HLSL four-member row: three joins, separation and outer bounds passed at 1.5×
+HLSL mixed circles: both axes, diameters and both joins passed at 1.5×
+HLSL vs SwiftUI (uniform gaps): 1152 cross-sections, mean width error 0.046 pt
+HLSL vs SwiftUI (uneven gaps): 1920 cross-sections, mean width error 0.024 pt
+HLSL vs SwiftUI (rim, sRGB): outside 2.721, inside 3.821 / 255
+HLSL vs SwiftUI (stripes, sRGB): face 5.115, rim 9.690 / 255
+HLSL vs SwiftUI (photo, sRGB): face 5.708, rim 9.748 / 255
+HLSL vs SwiftUI (text, sRGB): face 2.940, rim 8.662 / 255
+HLSL layers (coffee, sRGB): overlap 5.632 / 255, min rim correlation 0.815
+HLSL layers (chelsea, sRGB): overlap 4.885 / 255, min rim correlation 0.889
+HLSL layers (rocket, sRGB): overlap 13.879 / 255, min rim correlation 0.892
+HLSL layers (line response, display RGB): 5.762 / 255
+Offscreen HLSL on Apple M2 Max through Metal
+glass: material MAE vs GPUI Metal 1.37, vs SwiftUI 5.11 / 255
+  median line position difference from live GPUI Metal 0.00 pt
+gpui-regular: material MAE vs GPUI Metal 2.45, vs SwiftUI 6.07 / 255
+Strength sweep vs live GPUI Metal: 21 positions, worst interior MAE 2.46/255
+backdrop Frosted vs SwiftUI composite: 2.19/255
+shifted: material MAE vs GPUI Metal 1.55, vs SwiftUI 5.36 / 255
+  median line position difference from live GPUI Metal 0.00 pt
+gpui-regular-shifted: material MAE vs GPUI Metal 2.52, vs SwiftUI 6.04 / 255
+steps-gpui-clear: material MAE vs GPUI Metal 0.05, vs SwiftUI 4.62 / 255
+steps-gpui-regular: material MAE vs GPUI Metal 0.83, vs SwiftUI 4.07 / 255
+steps-backdrop Frosted vs SwiftUI composite: 2.52/255
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.03/255

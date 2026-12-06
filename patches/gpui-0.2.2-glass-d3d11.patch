@@ -1,0 +1,311 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -52,6 +52,7 @@
+     "objc2-metal",
+ ]
+ glass-presentation-trace = []
++windows-glass = []
+ runtime_shaders = []
+ screen-capture = ["scap"]
+ test-support = [
+--- a/build.rs
++++ b/build.rs
+@@ -9,6 +9,12 @@
+ fn main() {
+     let target = env::var("CARGO_CFG_TARGET_OS");
+     println!("cargo::rustc-check-cfg=cfg(gles)");
++    println!("cargo::rustc-check-cfg=cfg(glass_quads)");
++    if target.as_deref() == Ok("windows")
++        || (target.as_deref() == Ok("macos") && !cfg!(feature = "macos-blade"))
++    {
++        println!("cargo::rustc-cfg=glass_quads");
++    }
+
+     #[cfg(any(
+         not(any(target_os = "macos", target_os = "windows")),
+--- a/src/platform/windows/directx_renderer.rs
++++ b/src/platform/windows/directx_renderer.rs
+@@ -57,7 +57,11 @@
+     dxgi_device: Option<IDXGIDevice>,
+ }
+
++#[path = "liquid_glass.rs"]
++mod liquid_glass;
++
+ struct DirectXResources {
++    glass: OnceLock<Option<liquid_glass::GlassPass>>,
+     // Direct3D rendering objects
+     swap_chain: IDXGISwapChain1,
+     render_target: ManuallyDrop<ID3D11Texture2D>,
+@@ -376,7 +380,7 @@
+         )
+     }
+
+-    fn draw_quads(&mut self, quads: &[Quad]) -> Result<()> {
++    fn draw_plain_quads(&mut self, quads: &[Quad]) -> Result<()> {
+         if quads.is_empty() {
+             return Ok(());
+         }
+@@ -683,6 +687,7 @@
+         set_rasterizer_state(&devices.device, &devices.device_context)?;
+
+         Ok(ManuallyDrop::new(Self {
++            glass: OnceLock::new(),
+             swap_chain,
+             render_target,
+             render_target_view,
+@@ -712,6 +717,7 @@
+             path_intermediate_msaa_view,
+             viewport,
+         ) = create_resources(devices, &self.swap_chain, width, height)?;
++        self.glass = OnceLock::new();
+         self.render_target = render_target;
+         self.render_target_view = render_target_view;
+         self.path_intermediate_texture = path_intermediate_texture;
+--- a/src/platform/windows/shaders.hlsl
++++ b/src/platform/windows/shaders.hlsl
+@@ -460,6 +460,8 @@
+ */
+
+ struct Quad {
++    // The CPU submits glass separately. Skip its 16 words on ordinary quads.
++    uint4 glass_params[4];
+     uint order;
+     uint border_style;
+     Bounds bounds;
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -454,34 +454,34 @@
+ #[derive(Default, Debug, Clone)]
+ #[repr(C)]
+ pub(crate) struct Quad {
+-    // Glass parameters are part of the CPU/Metal instance layout only.
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    // Keep this 64-byte prefix aligned with Metal and Windows shaders.hlsl.
++    #[cfg(glass_quads)]
+     pub glass_scale: f32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_frost: f32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_bend: f32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_strength: f32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_dark: u32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_inactive: u32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_increased_contrast: u32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_brightness: f32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_center_offset: f32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_spacing: f32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_members: u32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_vertical: u32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_button: u32,
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub glass_diameters: [f32; 3],
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2896,33 +2896,33 @@
+         let content_mask = self.content_mask();
+         let opacity = self.element_opacity();
+         self.next_frame.scene.insert_primitive(Quad {
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_scale: 0.,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_frost: 0.,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_bend: 0.,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_strength: 0.,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_dark: 0,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_inactive: 0,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_increased_contrast: 0,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_brightness: 0.,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_center_offset: 0.,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_spacing: 0.,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_members: 1,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_vertical: 0,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_button: 0,
+-            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            #[cfg(glass_quads)]
+             glass_diameters: [0.; 3],
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+@@ -2949,7 +2949,7 @@
+
+     /// Samples the opaque in-window scene behind a rounded rectangle.
+     /// Frost is the sample spacing and bend is the maximum rim displacement, in points.
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub fn try_paint_glass_strength(
+         &mut self,
+         bounds: Bounds<Pixels>,
+@@ -2962,7 +2962,7 @@
+     }
+
+     /// Apply a signed RGB offset to the sampled face, before coverage and foreground drawing.
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub fn try_paint_glass_with_brightness(
+         &mut self,
+         bounds: Bounds<Pixels>,
+@@ -2986,7 +2986,7 @@
+
+     /// Paint one ordered backdrop snapshot through two horizontally aligned rounded shapes.
+     /// A zero center offset draws the original single surface.
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub fn try_paint_glass_pair(
+         &mut self,
+         bounds: Bounds<Pixels>,
+@@ -3012,7 +3012,7 @@
+     }
+
+     /// The offset runs from the group midpoint to the first or last member center.
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub fn try_paint_glass_group(
+         &mut self,
+         bounds: Bounds<Pixels>,
+@@ -3041,7 +3041,7 @@
+     }
+
+     /// A uniform row or column, or three circles with explicit logical diameters.
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub fn try_paint_glass_layout(
+         &mut self,
+         bounds: Bounds<Pixels>,
+@@ -3073,7 +3073,7 @@
+     }
+
+     /// Opt a standalone button into the narrow directional edge treatment.
+-    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    #[cfg(glass_quads)]
+     pub fn try_paint_glass_layout_with_rim(
+         &mut self,
+         bounds: Bounds<Pixels>,
+@@ -3089,6 +3089,9 @@
+         diameters: [f32; 3],
+         button: bool,
+     ) -> bool {
++        if cfg!(all(target_os = "windows", not(feature = "windows-glass"))) {
++            return false;
++        }
+         self.invalidator.debug_assert_paint();
+         let scale = self.scale_factor();
+         self.next_frame.scene.insert_primitive(Quad {
+@@ -3119,7 +3122,7 @@
+     }
+
+     /// Other backends can draw an application-provided fallback at this paint position.
+-    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    #[cfg(not(glass_quads))]
+     pub fn try_paint_glass_strength(
+         &mut self,
+         _bounds: Bounds<Pixels>,
+@@ -3132,7 +3135,7 @@
+     }
+
+     /// Other backends can draw an application-provided fallback at this paint position.
+-    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    #[cfg(not(glass_quads))]
+     pub fn try_paint_glass_with_brightness(
+         &mut self,
+         _bounds: Bounds<Pixels>,
+@@ -3146,7 +3149,7 @@
+     }
+
+     /// Fallback backends let the host paint solid members.
+-    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    #[cfg(not(glass_quads))]
+     pub fn try_paint_glass_pair(
+         &mut self,
+         _bounds: Bounds<Pixels>,
+@@ -3162,7 +3165,7 @@
+     }
+
+     /// Fallback backends let the host paint solid members.
+-    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    #[cfg(not(glass_quads))]
+     pub fn try_paint_glass_group(
+         &mut self,
+         _bounds: Bounds<Pixels>,
+@@ -3179,23 +3182,7 @@
+     }
+
+     /// Fallback backends let the host paint solid members.
+-    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
+-    pub fn try_paint_glass_pair(
+-        &mut self,
+-        _bounds: Bounds<Pixels>,
+-        _radius: Pixels,
+-        _frost: Pixels,
+-        _bend: Pixels,
+-        _strength: f32,
+-        _brightness: f32,
+-        _center_offset: Pixels,
+-        _spacing: Pixels,
+-    ) -> bool {
+-        false
+-    }
+-
+-    /// Fallback backends let the host paint solid members.
+-    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    #[cfg(not(glass_quads))]
+     pub fn try_paint_glass_layout(
+         &mut self,
+         _bounds: Bounds<Pixels>,
+@@ -3214,7 +3201,7 @@
+     }
+
+     /// Fallback backends let the host paint solid members.
+-    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    #[cfg(not(glass_quads))]
+     pub fn try_paint_glass_layout_with_rim(
+         &mut self,
+         _bounds: Bounds<Pixels>,
