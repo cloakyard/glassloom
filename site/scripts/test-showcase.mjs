@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -100,6 +100,15 @@ async function checkCaptures(page) {
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
     assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+    const sheet = page.locator(`#glass-sheet .capture-${appearance}`);
+    const [sheetURL, sheetExample] = await sheet.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const sheetData = (await (await page.request.get(sheetURL)).json())[appearance];
+    assert.equal(sheetData.stops, 18);
+    assert.equal(sheetData.presentations, sheetData.confirmed + sheetData.cancelled);
+    for (const key of ["open", "glass"]) {
+      assert((await sheet.innerText()).includes(sheetData.panel_mae[key].toFixed(2)));
+    }
+    assert((await (await page.request.get(sheetExample)).text()).includes("GlassSheet::present"));
     const menu = page.locator(`#glass-menu .capture-${appearance}`);
     const [reportURL, exampleURL] = await menu.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const menuData = (await (await page.request.get(reportURL)).json())[appearance];

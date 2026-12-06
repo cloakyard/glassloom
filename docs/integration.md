@@ -426,6 +426,56 @@ python3 scripts/verify-menu.py evidence/interaction/menu/linux/dark --linux dark
 GLASS_APPEARANCE=dark ./scripts/compare-linux --menu
 ```
 
+## Present a confirmation sheet
+
+Keep an `Option<GlassSheet>` and a stable opener `FocusHandle` in your view. Give the opener that handle with `.track_focus(&self.opener)`. In the opening action, create one presentation and notify the view.
+
+```rust
+self.sheet = Some(GlassSheet::present(&self.opener, window, cx).strength(0.5));
+cx.notify();
+```
+
+Omit `.strength()` for the solid face of a standard macOS sheet. For glass, pass the app’s Clear–Regular–Frosted fraction. The paired captures cover Regular at 0.5. Use the solid face for reduced transparency. Change the secondary label with `.cancel_label("Go back")`.
+
+Place the sheet last inside a relative container that fills the window. Disable background commands, including keyboard shortcuts and accessibility actions, while it is open. The [complete example](../crates/gpui-liquidglass/examples/sheet.rs) uses `.disabled(self.sheet.is_some())` on its opener. The overlay blocks pointer input to the underlying view. This is a window-local confirmation with two actions.
+
+```rust
+let view = cx.weak_entity();
+root.when_some(self.sheet.as_ref(), |root, sheet| {
+    root.child(sheet.confirmation(
+        "Reset view?", "Restore the original map position.", "Reset",
+        move |action, _, cx| {
+            let _ = view.update(cx, |view, cx| {
+                view.sheet = None;
+                if action == SheetAction::Confirm {
+                    view.reset_map();
+                }
+                cx.notify();
+            });
+        },
+    ))
+})
+```
+
+Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Both results must remove the sheet. Cancel takes initial focus. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback, which can move focus again if it removes that opener.
+
+```sh
+# macOS
+cargo run --locked -p gpui-liquidglass --example sheet
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example sheet
+```
+
+Run `./scripts/compare-sheet` for a [SwiftUI comparison](research.md#desktop-confirmation-sheet) on a 2× Mac with the same permissions and settings as the menu replay. With Keyboard Navigation off, the optional `--keyboard-navigation` flag temporarily enables it and restores the original setting after the native run. The default leaves settings alone. Recheck saved runs with NumPy and Pillow 10.1 or newer. Fresh Linux runs require Docker.
+
+```sh
+python3 scripts/verify-sheet.py evidence/interaction/sheet
+python3 scripts/verify-sheet.py evidence/interaction/sheet/linux/light --linux light
+python3 scripts/verify-sheet.py evidence/interaction/sheet/linux/dark --linux dark
+./scripts/compare-linux --sheet
+GLASS_APPEARANCE=dark ./scripts/compare-linux --sheet
+```
+
 ## Add slider drag feedback
 
 Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `press(event.position.x)` on primary pointer down and `move_to(event.position.x)` during tracking. Update the slider's value from the fixed track each time and notify the view. Call `release()` on pointer up, cancellation or window deactivation. Continue drawing the track, handling keyboard input and exposing the slider's accessible value through its host.

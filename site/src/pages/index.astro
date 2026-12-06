@@ -74,6 +74,9 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import sheetResults from "../../../evidence/interaction/sheet/results.json";
+import sheetLight from "../../../evidence/interaction/sheet/light.png?url";
+import sheetDark from "../../../evidence/interaction/sheet/dark.png?url";
 import menuResults from "../../../evidence/interaction/menu/results.json";
 import menuLight from "../../../evidence/interaction/menu/light.png?url";
 import menuDark from "../../../evidence/interaction/menu/dark.png?url";
@@ -286,6 +289,21 @@ const references = [
             </a>
             <figcaption>Press Down twice to skip Currents. Drag from Depth contours to Reset view and release to run it once. Both menus kept focus on Layers through {result.stops} checkpoints in {label}. The average panel color difference was {result.panel_mae.toFixed(2)} out of 255 per channel.
               <span class="study-links"><a href="/source/menu-results.txt">Check the measurements</a><a href="/source/menu.rs.txt">Read the Rust example</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="glass-sheet" class="air-contents measurement-study">
+        <summary>Open a confirmation sheet <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? sheetLight : sheetDark;
+          const result = sheetResults[appearance];
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`View the ${label} sheet comparison at full size`}>
+              <img src={image} width="1280" height="864" loading="lazy" alt="SwiftUI on the left and GPUI on the right. A standard confirmation sheet sits above a Regular glass version. Cancel has keyboard focus in all four views." />
+            </a>
+            <figcaption>Cancel gets focus first. Space cancels, while Return chooses Reset. Focus returned to Map options after all {result.presentations} dismissals. In {label}, the average color difference from SwiftUI was {result.panel_mae.open.toFixed(2)} for the standard sheet and {result.panel_mae.glass.toFixed(2)} for Regular glass, out of 255 per channel.
+              <span class="study-links"><a href="/source/sheet-results.txt">Compare the measurements</a><a href="/source/sheet.rs.txt">Read the Rust example</a></span>
             </figcaption>
           </figure>;
         })}
