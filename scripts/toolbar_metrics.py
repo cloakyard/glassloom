@@ -61,40 +61,59 @@ def bridge(mask, scale, offset=0):
     return np.count_nonzero(mask[:, mask.shape[1] // 2 + offset]) / scale
 
 
+def _atlas(path, count, dimensions, pixels=None):
+    width, height = dimensions
+    columns = 10
+    rows = (count + columns - 1) // columns
+    if pixels is not None:
+        tiles = np.zeros((rows * columns, height, width, 3), dtype=np.uint8)
+        tiles[:count] = pixels
+        sheet = tiles.reshape(rows, columns, height, width, 3).transpose(0, 2, 1, 3, 4)
+        Image.fromarray(sheet.reshape(rows * height, columns * width, 3)).save(path, lossless=True)
+    with Image.open(path) as im:
+        assert im.size == (columns * width, rows * height)
+        sheet = np.asarray(im).reshape(rows, height, columns, width, 3)
+    frames = sheet.transpose(0, 2, 1, 3, 4).reshape(-1, height, width, 3)[:count]
+    if pixels is not None:
+        assert np.array_equal(frames, pixels), (path, "lossless atlas round trip")
+    return frames
+
+
+def indexed_recordings(directories, atlas, dimensions):
+    """Share exact RGB crops across trials while retaining each timeline's frame order."""
+    width, height = dimensions
+    unique, indices = {}, {}
+    packing = (directories[0]/"frames.bgra").exists()
+    for folder in directories:
+        raw, index = folder/"frames.bgra", folder/"frame-index.bin"
+        assert raw.exists() == packing, (folder, "mixed raw and archived captures")
+        if packing:
+            ids = []
+            for frame in np.fromfile(raw, np.uint8).reshape(-1, height, width, 4):
+                key = frame[:, :, 2::-1].tobytes()
+                ids.append(unique.setdefault(key, len(unique)))
+            assert len(unique) <= 65536
+            np.array(ids, dtype="<u2").tofile(index)
+        indices[folder] = np.fromfile(index, "<u2")
+    count = max(int(ids.max()) for ids in indices.values()) + 1
+    pixels = np.frombuffer(b"".join(unique), np.uint8).reshape(count, height, width, 3) if packing else None
+    frames = _atlas(atlas, count, dimensions, pixels)
+    return frames, indices
+
+
 def recorded_frames(directory, count, *, compact=False, dimensions=(320, 128)):
     """Pack or read a 2× crop from ControlFrames."""
-    WIDTH, HEIGHT = dimensions
-    COLUMNS = 10
-    raw = directory / "frames.bgra"
+    width, height = dimensions
     atlas = directory / "frames.webp"
-    # A return trip over a photograph often repeats whole frames exactly.
-    # Preserve every presentation time, even when its pixel data can be shared.
     if compact:
-        index = directory / "frame-index.bin"
-        if raw.exists():
-            unique = {}
-            for_frame = []
-            for frame in np.fromfile(raw, np.uint8).reshape(count, HEIGHT, WIDTH, 4):
-                key = frame[:, :, 2::-1].tobytes()
-                for_frame.append(unique.setdefault(key, len(unique)))
-            np.array(for_frame, dtype="<u2").tofile(index)
-            pixels = np.frombuffer(b"".join(unique), np.uint8).reshape(-1, HEIGHT, WIDTH, 3)
-        ids = np.fromfile(index, "<u2")
-        assert len(ids) == count
-        count = int(ids.max()) + 1
-    rows = (count + COLUMNS - 1) // COLUMNS
+        frames, indices = indexed_recordings([directory], atlas, dimensions)
+        assert len(indices[directory]) == count
+        return frames[indices[directory]]
+    raw = directory / "frames.bgra"
+    pixels = None
     if raw.exists():
-        if not compact:
-            pixels = np.fromfile(raw, np.uint8).reshape(count, HEIGHT, WIDTH, 4)
-            pixels = pixels[:, :, :, 2::-1]
-        tiles = np.zeros((rows * COLUMNS, HEIGHT, WIDTH, 3), dtype=np.uint8)
-        tiles[:count] = pixels
-        sheet = tiles.reshape(rows, COLUMNS, HEIGHT, WIDTH, 3).transpose(0, 2, 1, 3, 4)
-        Image.fromarray(sheet.reshape(rows * HEIGHT, COLUMNS * WIDTH, 3)).save(atlas, lossless=True)
-    with Image.open(atlas) as im:
-        sheet = np.asarray(im).reshape(rows, HEIGHT, COLUMNS, WIDTH, 3)
-    frames = sheet.transpose(0, 2, 1, 3, 4).reshape(-1, HEIGHT, WIDTH, 3)[:count]
-    return frames[ids] if compact else frames
+        pixels = np.fromfile(raw, np.uint8).reshape(count, height, width, 4)[:, :, :, 2::-1]
+    return _atlas(atlas, count, dimensions, pixels)
 
 
 def layer_masks():

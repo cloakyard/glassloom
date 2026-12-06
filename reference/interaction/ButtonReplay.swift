@@ -156,7 +156,7 @@ private final class DrawableTrace: @unchecked Sendable {
                                   CMClockGetTime(CMClockGetHostTimeClock()).seconds))
     }
 
-    func sweep(_ window: NSWindow, hz: Int, start: Double) async throws -> [[String: Double]] {
+    func sweep(_ window: NSWindow, hz: Int, start: Double, returning: Bool = false) async throws -> [[String: Double]] {
         let link = window.displayLink(target: self, selector: #selector(tick(_:)))
         let fps = Float(hz)
         link.preferredFrameRateRange = CAFrameRateRange(minimum: fps, maximum: fps, preferred: fps)
@@ -167,22 +167,25 @@ private final class DrawableTrace: @unchecked Sendable {
         }
         defer { timeout.cancel(); link.invalidate(); ticks.continuation.finish() }
         var events = [[String: Double]]()
-        var warmup = 12
+        // On restart deliver input on the first callback of a fresh link.
+        // Do not prime the display during the idle interval.
+        var warmup = returning ? 0 : 12
         for await (stamp, target, callback) in ticks.stream {
             guard window.isKeyWindow else { throw ReplayError(message: "Stripe window lost focus") }
             if warmup > 0 { warmup -= 1; continue }
-            let offset = events.count + 1
-            ScrollTrace.step = offset
+            let index = events.count + 1
+            let offset = returning ? 384 - index : index
+            ScrollTrace.step = returning ? 384 + index : index
             let now = CMClockGetTime(CMClockGetHostTimeClock()).seconds
             events.append(["ms": (now-start)*1000, "offset": Double(offset),
                            "callback_ms": (callback-start)*1000, "interval_ms": (target-stamp)*1000,
                            "target_ms": (target-start)*1000])
-            try sendInput(.scrollWheel, delta: 1)
-            guard ScrollTrace.receipts.count == offset,
+            try sendInput(.scrollWheel, delta: returning ? -1 : 1)
+            guard ScrollTrace.receipts.count == ScrollTrace.step,
                   ScrollTrace.receipts.last?["offset"] == Double(offset) else {
                 throw ReplayError(message: "Stripe wheel delivery failed at \(offset)")
             }
-            if offset == 384 { return events }
+            if index == (returning ? 48 : 384) { return events }
         }
         throw ReplayError(message: "Display link timed out")
     }
@@ -389,9 +392,17 @@ private final class DrawableTrace: @unchecked Sendable {
             if presentation && ScrollTrace.schedule != "swiftui" { ScrollTrace.drawables = DrawableTrace() }
         }
         var events = [[String: Double]]()
+        var restartRequested: Double?
         if stripes {
             guard let window, let hz = Int(name) else { throw ReplayError(message: "Missing stripe window or rate") }
             events = try await StripeClock().sweep(window, hz: hz, start: start)
+            if isolated && env["GLASS_BUTTON_RESTART"] == "1" {
+                // Leave capture running. A screenshot or view reset in the
+                // gap would change the scheduling conditions being tested.
+                try await Task.sleep(for: .seconds(2))
+                restartRequested = (CMClockGetTime(clock).seconds - start) * 1000
+                events += try await StripeClock().sweep(window, hz: hz, start: start, returning: true)
+            }
         } else {
             if name == "drag" { try sendInput(.leftMouseDown) }
             for offset in Array(1...48) + Array((0..<48).reversed()) {
@@ -434,6 +445,7 @@ private final class DrawableTrace: @unchecked Sendable {
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
         if presentation && stripes { data["observation_end_ms"] = observationEnd }
+        if let restartRequested { data["restart_requested_ms"] = restartRequested }
         if isolated {
             data["process_id"] = ProcessInfo.processInfo.processIdentifier
             data["start_host_ms"] = start * 1000
