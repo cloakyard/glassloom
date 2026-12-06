@@ -127,6 +127,11 @@ import buttonResults from "../../../evidence/interaction/button/results.json";
 import sizesLight from "../../../evidence/interaction/button/sizes/light.png?url";
 import sizesDark from "../../../evidence/interaction/button/sizes/dark.png?url";
 import buttonSizes from "../../../evidence/interaction/button/sizes/results.json";
+import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
+import edgeLight from "../../../evidence/interaction/button/edges/light.mp4?url";
+import edgeDark from "../../../evidence/interaction/button/edges/dark.mp4?url";
+import edgePosterLight from "../../../evidence/interaction/button/edges/light.png?url";
+import edgePosterDark from "../../../evidence/interaction/button/edges/dark.png?url";
 import touchPoster from "../../../evidence/interaction/ios/standard/poster.png?url";
 import touchMovie from "../../../evidence/interaction/ios/standard/gestures.mp4?url";
 import reducedMovie from "../../../evidence/interaction/ios/reduced/gestures.mp4?url";
@@ -265,6 +270,22 @@ const references = [
             </a>
             <figcaption>Follow the corners from Mini to Extra Large. They become fully round at Large. Across both labels and all five sizes, the GPUI and SwiftUI focus rings overlap by {overlap}% on average in {label}.
               <span class="study-links"><a href="/source/button-sizes.txt">Compare measurements</a><a href="/source/button-control.rs.txt">Read the Rust code</a><a href="/source/button-sizes-swiftui.txt">See the SwiftUI reference</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-edges" class="air-contents measurement-study">
+        <summary>What happens at a rounded corner? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const result = buttonEdges[appearance];
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="metadata" width="800" height="844" poster={light ? edgePosterLight : edgePosterDark}
+              aria-label={`SwiftUI and GPUI pointer drags in ${label} at quarter speed. The dot marks the pointer. A drag from the center can end in the corner. Starting in the empty corner does nothing.`}>
+              <source src={light ? edgeLight : edgeDark} type="video/mp4" />
+            </video>
+            <figcaption>Watch the dot at quarter speed. A press that starts on the face can finish in the corner. Start in the empty corner and the button stays at rest. GPUI matched {result.matched} of {result.clicks + result.drags} clicks and drags in {label}, up from {result.previous_matches}. The Mac button changes brightness. On iPhone, it stretches under a finger.
+              <span class="study-links"><a href="/source/button-edges.txt">Compare outcomes</a><a href="/source/button-control.rs.txt">Read the hit test</a><a href="#press-and-drag">Watch the iPhone drag</a></span>
             </figcaption>
           </figure>;
         })}

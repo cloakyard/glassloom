@@ -51,6 +51,9 @@ async function checkCaptures(page) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
+  const edges = page.locator("#button-edges");
+  await edges.locator("summary").focus();
+  await page.keyboard.press("Enter");
   const interruptions = page.locator("#sheet-interruptions");
   await interruptions.locator("summary").focus();
   await page.keyboard.press("Enter");
@@ -162,6 +165,15 @@ async function checkCaptures(page) {
       const image = document.querySelector(`#button-sizes .capture-${theme} img`);
       return image.complete && image.naturalWidth === 800 && image.naturalHeight === 790;
     }, appearance);
+    const edgeFigure = await checkClip(page, edges, appearance);
+    const [edgeReport, hitTest, phoneLink] = await edgeFigure.locator("a").evaluateAll(links => links.map(a => a.href));
+    const outcomes = (await (await page.request.get(edgeReport)).json())[appearance];
+    assert.equal(outcomes.matched, outcomes.clicks + outcomes.drags);
+    assert.equal(outcomes.matched, 85);
+    assert((await edgeFigure.innerText()).includes(`up from ${outcomes.previous_matches}`));
+    assert(Object.values(outcomes.rows).every(row => row.swiftui.outline_width_range_pt === 0));
+    assert((await (await page.request.get(hitTest)).text()).includes("fn admits("));
+    assert.equal(new URL(phoneLink).hash, "#press-and-drag");
     await checkNestedMotion(page, nestedMotion, appearance);
     await checkChildTurns(page, childTurns, appearance);
     await checkInterruptions(page, interruptions, appearance);
@@ -392,10 +404,10 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
-      await study.locator("figure:visible img").waitFor();
+      await study.locator("figure:visible :is(img, video)").waitFor();
       assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       assert(await study.locator("figure:visible figcaption a").evaluateAll(links =>
         links.length === 3 && links.every(link => link.getBoundingClientRect().height >= 44)));

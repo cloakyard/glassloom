@@ -163,14 +163,14 @@ def movie(path, a, b):
               "Press again", "Move below the button", "Release outside · cancels",
               "Start in an empty corner", "Move to the center", "Release · no action")
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", "800x718", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "14",
+           "-s", "800x844", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "14",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as writer:
         for phase, label in zip(PHASES, labels, strict=True):
             duration = min(r.events[i, phase]["end"]-r.events[i, phase]["ms"]
                            for r in (a, b) for i in range(5))
             for ms in np.arange(0, duration, 1000/120):
-                page = Image.new("RGB", (800, 718), "#faf9f6")
+                page = Image.new("RGB", (800, 844), "#faf9f6")
                 pen = ImageDraw.Draw(page)
                 pen.text((400, 29), label, font=title, anchor="mm", fill=ink)
                 for row, size in enumerate(SIZES):
@@ -187,6 +187,12 @@ def movie(path, a, b):
                             cy = y+60+(e["y"]-46-row*62)*8/3
                             pen.ellipse((cx-6, cy-6, cx+6, cy+6), outline="white", width=2,
                                         fill=ink if phase not in RELEASES else None)
+                # Keep the last specimen above the player's native controls.
+                pen.rectangle((0, 718, 800, 844), fill=ink)
+                for x, text, down in ((56, "Pointer down", True), (322, "Pointer up", False)):
+                    pen.ellipse((x, 765, x+16, 781), fill="white" if down else None, outline="white", width=2)
+                    pen.text((x+30, 773), text, font=font, anchor="lm", fill="white")
+                pen.text((742, 773), "Quarter speed", font=font, anchor="rm", fill="white")
                 if phase == "corner" and 120 <= ms < 128:
                     page.save(path.with_suffix(".png"))
                 writer.stdin.write(page.tobytes())
