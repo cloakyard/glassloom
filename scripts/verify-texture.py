@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from toolbar_metrics import LAYOUTS, lane, rim_samples, specimen
 
@@ -92,6 +92,23 @@ def mae(a, b):
     return round(float(np.mean(abs(a.astype(float)-b))), 3)
 
 
+def comparison(path, frames, display):
+    # Use identical crops from the 36, 60 and 44 pt row at the same 8 pt offset.
+    sheet = Image.new("RGB", (840, 512), "#faf9f6")
+    pen = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=20)
+    for col, (name, label) in enumerate((("w16-08", "Two colors"), ("color-08", "Eight colors"))):
+        x = 136 + 352*col
+        pen.text((x+172, 22), label, anchor="mm", font=font, fill="#202321")
+        for row, (app, frame) in enumerate(zip(("SwiftUI", "GPUI before", "GPUI after"), frames)):
+            y = 44 + 156*row
+            if not col:
+                pen.text((8, y+74), app, anchor="lm", font=font, fill="#202321")
+            sheet.paste(Image.fromarray(frame[NAMES.index(name), 166:314, 148:492]), (x, y))
+    sheet.save(path, icc_profile=display)
+    sheet.crop((0, 0, 488, 512)).save(path.with_name(path.stem+"-detail.png"), icc_profile=display)
+
+
 def grade(root, mode, theme):
     current = root/theme
     prior = current/"before"
@@ -143,6 +160,8 @@ def grade(root, mode, theme):
                 result["change_rgb_mae"] = dict(before=mae(change[1], change[0]), after=mae(change[2], change[0]))
                 assert result["change_rgb_mae"]["after"] < result["change_rgb_mae"]["before"]
         summary[pattern] = result
+    if mode == "texture":
+        comparison(root/(theme+".png"), frames, display)
     return summary
 
 

@@ -24,6 +24,15 @@ import motionDark from "../../../evidence/interaction/group-motion/retarget/dark
 import posterLight from "../../../evidence/interaction/group-motion/retarget/light.png?url";
 import posterDark from "../../../evidence/interaction/group-motion/retarget/dark.png?url";
 import motionResults from "../../../evidence/interaction/group-motion/retarget/results.json";
+import scrollLight from "../../../evidence/interaction/refraction/scroll/light.mp4?url";
+import scrollDark from "../../../evidence/interaction/refraction/scroll/dark.mp4?url";
+import stillLight from "../../../evidence/interaction/refraction/scroll/light.png?url";
+import stillDark from "../../../evidence/interaction/refraction/scroll/dark.png?url";
+import scrollResults from "../../../evidence/interaction/refraction/scroll/results.json";
+import textureLight from "../../../evidence/interaction/refraction/texture/light.png?url";
+import textureDark from "../../../evidence/interaction/refraction/texture/dark.png?url";
+import detailLight from "../../../evidence/interaction/refraction/texture/light-detail.png?url";
+import detailDark from "../../../evidence/interaction/refraction/texture/dark-detail.png?url";
 import curveLight from "../../../evidence/interaction/contours/light.png?url";
 import curveDark from "../../../evidence/interaction/contours/dark.png?url";
 import contours from "../../../evidence/interaction/contours/results.json";
@@ -263,8 +272,31 @@ const references = [
                 <img src={image} width="1120" height="372" loading="lazy" alt={`SwiftUI, earlier GPUI and revised GPUI toolbars in ${label}. The revised glass picks up teal and plum in its highlights and has a darker side edge.`} />
               </picture>
             </a>
-            <figcaption>Look at the sides of the buttons and the reflection across the top. The new rim keeps more of the color beneath it. On separate circles in {label}, the row’s average color error fell from {scores.before.toFixed(2)} to {scores.after.toFixed(2)} out of 255. Striped backgrounds still show larger differences.
+            <figcaption>Look at the sides of the buttons and the reflection across the top. The new rim keeps more of the color beneath it. On separate circles in {label}, the row’s average color error fell from {scores.before.toFixed(2)} to {scores.after.toFixed(2)} out of 255. The next study tracks stripes in motion.
               <a href="/source/toolbar-rim.txt">Compare solid and striped backgrounds</a>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="toolbar-refraction" class="air-contents measurement-study">
+        <summary>Watch stripes move under glass <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const image = light ? textureLight : textureDark;
+          const matched = scrollResults[appearance].matched_steps;
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Compare both patterns in ${label}, full size`}>
+              <picture>
+                <source media="(max-width: 540px)" srcset={light ? detailLight : detailDark} width="488" height="512" />
+                <img src={image} width="840" height="512" loading="lazy" alt={`SwiftUI, earlier GPUI and revised GPUI in ${label}. Stripes now curve gently near the outside of each button while the symbols stay sharp.`} />
+              </picture>
+            </a>
+            <video controls playsinline preload="none" poster={light ? stillLight : stillDark} width="664" height="184"
+              aria-label={`SwiftUI and GPUI in ${label} at half speed as the stripes scroll and reverse`}>
+              <source src={light ? scrollLight : scrollDark} type="video/mp4" />
+            </video>
+            <figcaption>Follow a stripe as it reaches the edge of a button. The earlier version bent it too far. The video plays at half speed. SwiftUI showed all 128 positions and GPUI showed {matched}. {matched < 128 && "GPUI skipped the second position on this run. Both apps showed all 128 on the repeat."}
+              <span class="study-links"><a href="/source/toolbar-scroll.txt">Scroll timings</a><a href="/source/toolbar-texture.txt">Row measurements</a><a href="/source/toolbar-texture-vertical.txt">Column measurements</a></span>
             </figcaption>
           </figure>;
         })}
@@ -340,12 +372,15 @@ const references = [
   openStudy();
   window.addEventListener("hashchange", openStudy);
 
-  const toolbar = document.querySelector<HTMLDetailsElement>("#toolbar-groups")!;
-  function pauseToolbar() {
-    toolbar.querySelectorAll("video").forEach(video => video.pause());
-  }
-  toolbar.addEventListener("toggle", () => { if (!toolbar.open) pauseToolbar(); });
-  document.querySelectorAll('input[name="appearance"]').forEach(input => input.addEventListener("change", pauseToolbar));
+  document.querySelectorAll<HTMLDetailsElement>(".measurement-study").forEach(study => {
+    const videos = study.querySelectorAll("video");
+    if (!videos.length) return;
+    const pause = () => videos.forEach(video => video.pause());
+    study.addEventListener("toggle", () => { if (!study.open) pause(); });
+    if (study.querySelector(".capture-dark")) {
+      document.querySelectorAll('input[name="appearance"]').forEach(input => input.addEventListener("change", pause));
+    }
+  });
 
   const strength = document.querySelector<HTMLInputElement>("#strength")!;
   const amount = document.querySelector<HTMLInputElement>("#strength-value")!;

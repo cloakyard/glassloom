@@ -229,6 +229,27 @@ Rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux and reb
 
 To reproduce the [rim and highlight comparison](research.md#toolbar-rim-and-highlights), run `python3 scripts/verify-rim.py evidence/interaction/rim --linux` with NumPy and Pillow 10.1 or newer. This reads saved windows from both platforms. For a new Mac run, collect `./scripts/compare-groups` results for `--mixed`, `--vertical`, `--uneven` and `--uneven-vertical` under those four names without the leading dashes. Pass their parent directory to the verifier and omit `--linux` unless you also collected compositor captures. Compare on the same display profile as the baseline.
 
+### Scroll content behind the toolbar
+
+Paint the scrolling content first, then the shared surface, then the buttons. Keep the surface and buttons outside the scrolling subtree if they should stay fixed. Invalidate the view when the backdrop changes. Rebuild after running the preparation script for your platform. The revised bend applies automatically to active Regular groups. [Refraction measurements and playback](research.md#refraction-under-moving-content)
+
+On macOS, run these comparisons one at a time in a graphical session. Keep both fixture windows in focus when they appear. Use the same macOS build and display profile as the archived baseline for the texture sweeps.
+
+```sh
+./scripts/compare-groups --texture
+./scripts/compare-groups --texture-vertical
+./scripts/compare-groups --scroll
+```
+
+To check the archived results without opening windows, use Python with NumPy and Pillow with WebP support. Add `--video` to the scroll verifier to regenerate the half-speed clips with FFmpeg.
+
+```sh
+python3 scripts/verify-texture.py evidence/interaction/refraction/texture --texture
+python3 scripts/verify-texture.py evidence/interaction/refraction/texture-vertical --texture-vertical
+python3 scripts/verify-texture.py evidence/interaction/refraction/legacy --legacy
+python3 scripts/verify-scroll.py evidence/interaction/refraction/scroll
+```
+
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.

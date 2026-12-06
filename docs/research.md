@@ -386,11 +386,45 @@ We compared the previous and revised Metal captures to the same SwiftUI frames o
 | Column | Aqua | 11.61 → 2.52 | 8.95 → 3.92 | 9.88 → 3.43 |
 | Column | Dark Aqua | 9.18 → 2.17 | 5.46 → 3.06 | 6.77 → 2.75 |
 
-For joined buttons, the [verifier](../scripts/verify-rim.py) samples only the two exposed outer semicircles. Across three partial overlaps, two axes and both appearances, mean error fell from 8.08 to 2.97. On shifted stripes the same samples include displacement error. The average fell only from 29.76 to 29.10 across 16 comparisons. Four dark cases regressed, most visibly the second stripe position in the equal-gap column (34.00 to 35.09). Detailed backgrounds remain the largest optical mismatch in this test.
+For joined buttons, the [verifier](../scripts/verify-rim.py) samples only the two exposed outer semicircles. Across three partial overlaps, two axes and both appearances, mean error fell from 8.08 to 2.97. On shifted stripes the same samples include displacement error. The average fell only from 29.76 to 29.10 across 16 comparisons. Four dark cases regressed, most visibly the second stripe position in the equal-gap column (34.00 to 35.09). This led to the [moving content study](#refraction-under-moving-content).
 
 We rechecked the joins independently. The minimum outline intersection over union across the equal-gap mixed-size sweeps rose from 95.40% to 97.76%. The dark column’s mean face width error rose from 0.146 to 0.252 pt. The face mask depends on shading even when geometry stays fixed. Both join midpoints stayed within 1 pt of SwiftUI in the mixed-size and overlap sweeps. [Join measurements](../evidence/interaction/rim/contours.json) · [Overlapping columns](../evidence/interaction/rim/uneven-vertical/results.json)
 
 For [offscreen WGSL](../evidence/interaction/rim/offscreen.txt) we converted the native images to sRGB to match the render target. On Metal and Mesa llvmpipe Vulkan, inner and outer errors stayed below 4 levels in each appearance. The ordered scene also checks clipping and foreground paint at 1× and 1.5×. In [Linux rows](../evidence/interaction/rim/mixed/linux) and [columns](../evidence/interaction/rim/vertical/linux), all 16 combinations of compositor, appearance, axis and scale showed a darker pixel immediately outside the side and the original background beyond the margin. These are software Vulkan results.
+
+### Refraction under moving content
+
+The previous shader bent detail too far into small buttons. At 0.25 pt inside an exposed 44 pt circle in Aqua, the stripe moved 17.52 pt in SwiftUI and 35.52 pt in GPUI. The revised Metal capture measured 18.10 pt. In the 36, 60 and 44 pt row, SwiftUI displaced detail by about 16 pt at **both** ends. The smallest member predicted the bend more closely than the individual radii did.
+
+For active Regular groups at standard contrast, the [Metal patch](../patches/gpui-0.2.2-glass-texture.patch) and [WGSL](../shaders/glass.wgsl) now use a common radius for refraction. Equal-size groups use the member radius. Mixed trios use half the smallest diameter. The bend is capped at 1.07 times that radius or the original 45 pt, whichever is smaller. It falls to zero over 0.48 radii. We spread the existing blur taps farther apart and gave the sharp displaced sample more weight on detailed backgrounds. The effect fades toward Clear and Frosted. These coefficients were fitted to the captured toolbars. They do not describe an Apple implementation.
+
+#### Settled positions
+
+We recorded the [same 33 positions](../reference/groups/texture.csv) in SwiftUI and both GPUI builds on macOS 27.2.1 (26B131), M2 Max Metal at 2×. For each axis and appearance, the first 16 frames move 16 pt orange and blue stripes in 2 pt increments through a 32 pt cycle. The [verifier](../scripts/verify-texture.py) measures the phase of red minus blue relative to an uncovered scanline. It follows the phase from the inside out to distinguish displacements greater than half a cycle. Each exposed end contributes 20 samples from 0.25 to 9.75 pt inside the glass. Across all 640 samples the mean absolute displacement error fell from **8.58 to 0.27 pt**. The outermost sample in some mixed-size groups still differs by about 2 pt.
+
+We calibrated on horizontal 16 pt bands. The columns and narrower and wider bands test how well the change transfers. The 10 and 20 pt cases also overlap two buttons by 8 pt. Color scores are mean absolute channel differences out of 255 in the shared display profile. The face excludes icons and the outer 2 pt. The rim covers 1 pt outside and 2 pt inside the exposed semicircles. The last column compares successive changes in face color against the corresponding changes in SwiftUI.
+
+| Pattern | Positions per run | Face | Rim | Frame-to-frame change |
+| --- | ---: | ---: | ---: | ---: |
+| 16 pt stripes | 16 | 15.57 → 5.15 | 26.96 → 8.37 | 10.28 → 2.22 |
+| 10 pt stripes | 4 | 20.35 → 6.19 | 20.54 → 8.78 | 25.85 → 5.84 |
+| 20 pt stripes | 4 | 13.37 → 5.45 | 25.94 → 9.96 | 17.95 → 3.98 |
+| Eight colors | 8 | 14.45 → 9.24 | 24.96 → 11.07 | 13.91 → 5.60 |
+
+The last capture repeats the first pattern. This exposed a 1 pt startup shift in the initial light row in both GPUI builds. We allowed 750 ms for the first layout and repeated both captures. Each accepted replay checks registration and the return to the initial image. Retesting the original two stripe positions reduced average rim error from 29.10 to 9.09 across 16 comparisons, including improvements in all four earlier dark regressions. [Aqua](../evidence/interaction/refraction/texture/light.png) · [Dark Aqua](../evidence/interaction/refraction/texture/dark.png) · [Rows](../evidence/interaction/refraction/texture/results.json) · [Columns](../evidence/interaction/refraction/texture-vertical/results.json) · [Original positions](../evidence/interaction/refraction/legacy/results.json)
+
+#### Continuous scroll and reversal
+
+We moved the background 64 pt forward and back in 1 pt steps, requesting a change about every 16 ms. ScreenCaptureKit recorded the two fixed 44 pt buttons in each window. The [scroll verifier](../scripts/verify-scroll.py) reads the visible stripe position above the glass, distinguishes the two directions and pairs matching presentations. The half-speed videos preserve the timing of each app relative to its first command.
+
+| First recording | SwiftUI positions | GPUI positions | SwiftUI median delay | GPUI median delay | Face error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Aqua](../evidence/interaction/refraction/scroll/light.mp4) | 128 | 128 | 16.2 ms | 17.3 ms | 5.96 |
+| [Dark Aqua](../evidence/interaction/refraction/scroll/dark.mp4) | 128 | 127 | 13.2 ms | 15.1 ms | 4.57 |
+
+The first dark GPUI recording missed the second requested position. Both apps showed all 128 positions in both appearances on a second run. Comparing GPUI one position late increased the error to 8.82 in Aqua and 7.83 in Dark Aqua on the first run. This supports the match between the face and the moving background. Two runs cannot establish a stable frame rate or input latency. [First run](../evidence/interaction/refraction/scroll/results.json) · [Repeat](../evidence/interaction/refraction/scroll-repeat/results.json)
+
+The [offscreen stripe tests](../evidence/interaction/refraction/offscreen.txt) converted the native captures to sRGB. Both M2 Max Metal and llvmpipe Vulkan measured under 5.7 levels of face error and 9.7 at the rim. Separate [Linux windows](../evidence/interaction/refraction/linux) passed the layout and action checks on X11 and Wayland. Continuous Linux scrolling, hardware Vulkan, photographs and overlapping independent groups remain open.
 
 ### Reduce Motion
 

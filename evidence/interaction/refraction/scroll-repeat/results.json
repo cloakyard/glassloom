@@ -1,0 +1,40 @@
+{
+  "light": {
+    "swiftui": {
+      "frames": 129,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 14.5,
+      "p95_delay_ms": 22.1
+    },
+    "gpui": {
+      "frames": 221,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 20.9,
+      "p95_delay_ms": 27.5
+    },
+    "matched_steps": 128,
+    "face_rgb_mae": 5.894,
+    "previous_step_rgb_mae": 8.759
+  },
+  "dark": {
+    "swiftui": {
+      "frames": 129,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 16.0,
+      "p95_delay_ms": 23.8
+    },
+    "gpui": {
+      "frames": 275,
+      "presented_steps": 128,
+      "missing_commands": [],
+      "median_delay_ms": 18.5,
+      "p95_delay_ms": 26.9
+    },
+    "matched_steps": 128,
+    "face_rgb_mae": 4.568,
+    "previous_step_rgb_mae": 7.836
+  }
+}

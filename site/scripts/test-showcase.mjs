@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -144,8 +144,25 @@ async function checkCaptures(page) {
       const image = study.locator(`.capture-${appearance} img`);
       assert(await image.isVisible());
       await image.scrollIntoViewIfNeeded();
+      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
       await image.evaluate(img => img.decode());
       assert.equal(await study.locator("figure:visible").count(), 1);
+    }
+    const scroll = page.locator(`#toolbar-refraction .capture-${appearance}`);
+    assert.equal(await scroll.locator("img").evaluate(el => el.naturalWidth), 488);
+    const film = scroll.locator("video");
+    assert(await film.evaluate(el => el.controls && !el.autoplay && el.paused));
+    for (const url of await film.evaluate(el => [el.poster, el.querySelector("source").src])) {
+      assert((await page.request.head(url)).ok());
+    }
+    const [timing, rowUrl, columnUrl] = await scroll.locator("figcaption a").evaluateAll(nodes => nodes.map(a => a.href));
+    const run = (await (await page.request.get(timing)).json())[appearance];
+    assert((await scroll.innerText()).includes(String(run.matched_steps)));
+    assert(run.face_rgb_mae < run.previous_step_rgb_mae);
+    for (const [axis, url] of Object.entries({ horizontal: rowUrl, vertical: columnUrl })) {
+      const measurement = await (await page.request.get(url)).json();
+      assert.equal(measurement.axis, axis);
+      assert(measurement[appearance].bend_mae_pt.after < 1);
     }
   }
   assert.equal(atlases.size, 2);
