@@ -1,0 +1,446 @@
+{
+  "appearance": "light",
+  "checkpoints": 12,
+  "receipts": {
+    "x11-1": {
+      "rest": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "layers": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "route": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "places": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "opener": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "open": {
+        "open": true,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "remove": {
+        "open": true,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "fallback": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 0"
+      },
+      "activate": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 1"
+      },
+      "next": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 1"
+      },
+      "other": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 1 / Layers 0 / Route 1"
+      },
+      "wrap": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 1 / Layers 0 / Route 1"
+      }
+    },
+    "wayland-1": {
+      "rest": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "layers": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "route": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "places": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "opener": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "open": {
+        "open": true,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "remove": {
+        "open": true,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "fallback": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 0"
+      },
+      "activate": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 1"
+      },
+      "next": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 1"
+      },
+      "other": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 1 / Layers 0 / Route 1"
+      },
+      "wrap": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 1 / Layers 0 / Route 1"
+      }
+    },
+    "x11-2": {
+      "rest": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "layers": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "route": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "places": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "opener": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "open": {
+        "open": true,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "remove": {
+        "open": true,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "fallback": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 0"
+      },
+      "activate": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 1"
+      },
+      "next": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 1"
+      },
+      "other": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 1 / Layers 0 / Route 1"
+      },
+      "wrap": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 1 / Layers 0 / Route 1"
+      }
+    },
+    "wayland-2": {
+      "rest": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "layers": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "route": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "places": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "opener": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "open": {
+        "open": true,
+        "buttons": [
+          "Places",
+          "Map options",
+          "Layers",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "remove": {
+        "open": true,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0 / Route 0"
+      },
+      "fallback": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 0"
+      },
+      "activate": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 1"
+      },
+      "next": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 0 / Layers 0 / Route 1"
+      },
+      "other": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 1 / Layers 0 / Route 1"
+      },
+      "wrap": {
+        "open": false,
+        "buttons": [
+          "Places",
+          "Route"
+        ],
+        "status": "Reset 0 / Back 0 / Close 1 / Places 1 / Layers 0 / Route 1"
+      }
+    }
+  }
+}

@@ -139,6 +139,29 @@ if [[ ${GLASS_SHEET:-0} == 1 ]]; then
         capture "$1"
     }
     sleep 1
+    if [[ ${GLASS_SHEET_RECOVERY:-0} == 1 ]]; then
+        sheet_step rest
+        for step in layers route places opener; do
+            key Tab
+            sheet_step "$step"
+        done
+        key space
+        sheet_step open
+        key Delete
+        sheet_step remove
+        key Escape
+        sheet_step fallback
+        key space
+        sheet_step activate
+        key Tab
+        sheet_step next
+        key space
+        sheet_step other
+        key Tab
+        sheet_step wrap
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    fi
     if [[ ${GLASS_SHEET_NESTED:-0} == 1 ]]; then
         sheet_step parent
         key Tab

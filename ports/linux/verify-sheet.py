@@ -28,6 +28,36 @@ def status():
 
 
 step = sys.argv[2]
+if os.environ.get("GLASS_SHEET_RECOVERY") == "1":
+    # Read the live interfaces on every poll. A cached disabled node can
+    # outlive the dialog and hide its restored click action from this client.
+    app.set_cache_mask(Atspi.Cache.NONE)
+    opened = step in ("open", "remove")
+    removed = step in ("remove", "fallback", "activate", "next", "other", "wrap")
+    names = ["Places", "Route"] if removed else ["Places", "Map options", "Layers", "Route"]
+
+    def recovered():
+        dialogs = [n.get_name() for n in descendants(app) if n.get_role() == Atspi.Role.DIALOG]
+        buttons = [name for name in ("Places", "Map options", "Layers", "Route") if find(name)]
+        if (dialogs != (["Reset view?"] if opened else []) or buttons != names
+                or bool(find("Cancel")) != opened or bool(find("Review")) != opened):
+            return None
+        # AT-SPI can remove the dialog before it refreshes the host actions.
+        for name in buttons:
+            node = find(name)
+            if not node:
+                return None
+            actions = node.get_action_iface()
+            clickable = actions and any(actions.get_action_name(i) == "click" for i in range(actions.get_n_actions()))
+            if bool(clickable) != (not opened):
+                return None
+        value = status()
+        if value:
+            return dict(open=opened, buttons=buttons, status=value)
+
+    print(json.dumps(eventually(recovered, "Wrong surviving controls or actions at " + step)))
+    sys.exit(0)
+
 if os.environ.get("GLASS_SHEET_NESTED") == "1":
     target = {"parent": "Map options", "child": "Review", "apply": "Reset"}.get(step)
     if target:
