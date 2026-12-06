@@ -20,19 +20,44 @@ enum Tracking {
 struct ButtonState {
     focus: FocusHandle,
     tracking: Tracking,
-    circle: Option<gpui::Bounds<gpui::Pixels>>,
+    target: HitTarget,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum HitTarget {
+    Shared,
+    Circle(gpui::Bounds<gpui::Pixels>),
+    Face(gpui::Bounds<gpui::Pixels>, gpui::Pixels),
+}
+
+impl HitTarget {
+    // SwiftUI tests the rounded face on mouse down. Once armed, the whole
+    // layout box tracks the drag. Overlapping toolbar circles stay circular.
+    fn admits(self, position: gpui::Point<gpui::Pixels>) -> bool {
+        let Self::Face(bounds, radius) = self else {
+            return self.tracks(position);
+        };
+        let r = f32::from(radius.min(bounds.size.width.min(bounds.size.height) * 0.5));
+        let delta = position - bounds.center();
+        let dx = f32::from(delta.x).abs() - f32::from(bounds.size.width) * 0.5 + r;
+        let dy = f32::from(delta.y).abs() - f32::from(bounds.size.height) * 0.5 + r;
+        dx.max(0.).hypot(dy.max(0.)) <= r
+    }
+
+    fn tracks(self, position: gpui::Point<gpui::Pixels>) -> bool {
+        match self {
+            Self::Shared => true, // The host hitbox already clips shared actions.
+            Self::Face(bounds, _) => bounds.contains(&position),
+            Self::Circle(bounds) => {
+                let delta = position - bounds.center();
+                f32::from(delta.x).hypot(f32::from(delta.y))
+                    <= f32::from(bounds.size.width.min(bounds.size.height)) * 0.5
+            }
+        }
+    }
 }
 
 impl ButtonState {
-    fn contains(&self, position: gpui::Point<gpui::Pixels>) -> bool {
-        let Some(bounds) = self.circle else {
-            return true;
-        };
-        let delta = position - bounds.center();
-        f32::from(delta.x).hypot(f32::from(delta.y))
-            <= f32::from(bounds.size.width.min(bounds.size.height)) * 0.5
-    }
-
     fn track(&mut self, next: Tracking, cx: &mut Context<Self>) {
         if self.tracking != next {
             self.tracking = next;
@@ -61,6 +86,15 @@ struct Metrics {
 }
 
 impl GlassButtonSize {
+    fn hit_radius(self) -> f32 {
+        // Regular rejected a 2 pt diagonal inset and accepted 3 pt. Its
+        // painted 6 pt corner would admit both. Keep the rim unchanged.
+        match self {
+            Self::Regular => 7.,
+            _ => self.metrics().radius,
+        }
+    }
+
     fn metrics(self) -> Metrics {
         let (height, padding, font, radius) = match self {
             Self::Mini => (13., 8., 9., 4.),
@@ -206,7 +240,7 @@ impl RenderOnce for GlassButton {
             ButtonState {
                 focus,
                 tracking: Tracking::Idle,
-                circle: None,
+                target: HitTarget::Shared,
             }
         });
         let disabled = self.disabled || self.presenting.is_some();
@@ -245,9 +279,15 @@ impl RenderOnce for GlassButton {
                 let (label, action, focus) =
                     (self.label.clone(), self.press.clone(), focus.clone());
                 move |bounds, hitbox: gpui::Hitbox, window, cx| {
-                    let circle = circular.then_some(bounds);
-                    if state.read(cx).circle != circle {
-                        state.update(cx, |s, _| s.circle = circle);
+                    let target = if circular {
+                        HitTarget::Circle(bounds)
+                    } else if shared_size.is_some() {
+                        HitTarget::Shared
+                    } else {
+                        HitTarget::Face(bounds, px(self.size.hit_radius()))
+                    };
+                    if state.read(cx).target != target {
+                        state.update(cx, |s, _| s.target = target);
                     }
                     let brightness = if pressed {
                         // Match the measured ~20-code-value press after display conversion.
@@ -286,7 +326,7 @@ impl RenderOnce for GlassButton {
                                 let next = if event.pressed_button == Some(MouseButton::Left) {
                                     Tracking::Pointer {
                                         inside: hitbox.is_hovered(window)
-                                            && state.read(cx).contains(event.position),
+                                            && state.read(cx).target.tracks(event.position),
                                     }
                                 } else {
                                     Tracking::Idle
@@ -378,8 +418,13 @@ impl RenderOnce for GlassButton {
                         reopen(w, cx);
                     })
                 })
-                .on_mouse_down(MouseButton::Left, move |event, _, cx| {
-                    if !down.read(cx).contains(event.position) {
+                .on_mouse_down(MouseButton::Left, move |event, window, cx| {
+                    // A desktop pointer press should not create a keyboard
+                    // ring. Sheet openers own a separate focus handoff.
+                    if shared_size.is_none() && !self.sheet_opener {
+                        window.prevent_default();
+                    }
+                    if !down.read(cx).target.admits(event.position) {
                         return;
                     }
                     if circular {
@@ -392,7 +437,7 @@ impl RenderOnce for GlassButton {
                 })
                 .on_mouse_up(MouseButton::Left, move |event, window, cx| {
                     let armed = matches!(up.read(cx).tracking, Tracking::Pointer { .. })
-                        && up.read(cx).contains(event.position);
+                        && up.read(cx).target.tracks(event.position);
                     up.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                     if armed {
                         press(window, cx);
@@ -412,7 +457,44 @@ impl RenderOnce for GlassButton {
 
 #[cfg(test)]
 mod tests {
-    use super::GlassButtonSize::*;
+    use super::{GlassButtonSize::*, HitTarget};
+    use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn rounded_down_and_rectangular_tracking_are_distinct() {
+        for (control, inset) in [
+            (Mini, 2),
+            (Small, 2),
+            (Regular, 3),
+            (Large, 5),
+            (ExtraLarge, 6),
+        ] {
+            let height = control.metrics().height;
+            let bounds = Bounds::new(point(px(16.), px(32.)), size(px(80.), px(height)));
+            let target = HitTarget::Face(bounds, px(control.hit_radius()));
+            for i in 1..=6 {
+                let offset = i as f32;
+                for x in [offset, 80. - offset] {
+                    for y in [offset, height - offset] {
+                        let p = bounds.origin + point(px(x), px(y));
+                        assert_eq!(target.admits(p), i >= inset, "{control:?} {p:?}");
+                        assert!(target.tracks(p));
+                    }
+                }
+            }
+            let outside = bounds.origin + point(px(-1.), px(height / 2.));
+            assert!(!target.admits(outside) && !target.tracks(outside));
+        }
+    }
+
+    #[test]
+    fn shared_circles_still_reject_corners_during_a_drag() {
+        let bounds = Bounds::new(point(px(0.), px(0.)), size(px(44.), px(44.)));
+        let circle = HitTarget::Circle(bounds);
+        assert!(circle.admits(bounds.center()) && circle.tracks(bounds.center()));
+        assert!(!circle.admits(bounds.origin) && !circle.tracks(bounds.origin));
+        assert!(HitTarget::Shared.admits(bounds.origin));
+    }
 
     #[test]
     fn desktop_size_metrics_preserve_the_default_and_fit_the_face() {
