@@ -116,7 +116,7 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     // The bend of a standalone button tracks its height, including the square-ended sizes.
     if button {
         let r = min(half_size.x, half_size.y);
-        let t = saturate(-distance / max(0.53 * r, material.scale));
+        let t = saturate(-distance / max(0.49 * r, material.scale));
         reach = min(1.0, r / (45.0 * material.scale)) * (1.0 - sqrt(t * (2.0 - t)));
     }
     // Negative bend specifies outward displacement at the edge of a minifying lens.
@@ -256,7 +256,19 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             weight *= 1.0 - smoothstep(0.12, 0.20, max(spread_rgb.x, max(spread_rgb.y, spread_rgb.z)));
             let inside = smoothstep(1.0, 2.6, -distance / material.scale);
             let bias = select(0.058 - 0.024 * tone, -0.042 * tone, material.dark > 0.5);
-            regular = saturate(regular + weight * inside * bias);
+            // Match the neutral tone curve and displaced side sample in Metal.
+            let saturation = max(spread_rgb.x, max(spread_rgb.y, spread_rgb.z));
+            let gray = (1.0 - smoothstep(0.006, 0.045, saturation)) * smoothstep(0.025, 0.14, contrast);
+            let midtones = smoothstep(0.365, 0.735, tone) * (1.0 - smoothstep(0.79, 1.0, tone));
+            let neutral_bias = select(0.104 * (1.0 - smoothstep(0.025, 0.40, tone)) + 0.007 - 0.015 * midtones,
+                                      -0.118 * midtones - 0.019 * tone, material.dark > 0.5);
+            let correction = mix(weight * bias, neutral_bias, gray);
+            regular = saturate(regular + mix(inside, 1.0, gray) * correction);
+            let flank = gray * abs(normal.x) * (1.0 - smoothstep(0.6, 2.4, -distance / material.scale));
+            let soft_lod = log2(max(1.0, select(2.5, 8.0, material.dark > 0.5) * material.scale));
+            let soft = dot(textureSampleLevel(backdrop, filtering, sample_at / uv_scale, soft_lod).rgb, luma);
+            let side_bias = select(0.36 * (soft - tone), 0.68 * (0.12 + 0.62 * soft - dot(regular, luma)), material.dark > 0.5);
+            regular = saturate(regular + flank * side_bias);
         }
         // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
         if group {

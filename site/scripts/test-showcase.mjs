@@ -202,9 +202,8 @@ async function checkCaptures(page) {
       assert(gpui.mae.side < previous.mae.side && gpui.mae.ink < previous.mae.ink);
     }
     assert((await buttonDetail.innerText()).includes(detailData.scenes.rocket.gpui.mae.side.toFixed(2)));
-    for (const url of [detailMetal, detailWGSL]) {
-      assert((await (await page.request.get(url)).text()).includes("0.53 * r"));
-    }
+    assert((await (await page.request.get(detailMetal)).text()).includes("0.53 * r"));
+    assert((await (await page.request.get(detailWGSL)).text()).includes("0.49 * r"));
     const scrolling = page.locator(`#button-scroll .capture-${appearance}`);
     const scrollClip = scrolling.locator("video");
     assert(await scrollClip.isVisible());

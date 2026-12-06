@@ -1,0 +1,32 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1346,7 +1346,7 @@
+   // The bend of a standalone button tracks its height, including the square-ended sizes.
+   if (button) {
+     float r = min(halfSize.x, halfSize.y);
+-    float t = saturate(-distance / max(0.53 * r, q.glass_scale));
++    float t = saturate(-distance / max(0.49 * r, q.glass_scale));
+     reach = min(1.0, r / (45.0 * q.glass_scale)) * (1.0 - sqrt(t * (2.0 - t)));
+   }
+   // Negative bend specifies outward displacement at the edge of a minifying lens.
+@@ -1489,7 +1489,19 @@
+       weight *= 1.0 - smoothstep(0.12, 0.20, max(spreadRGB.x, max(spreadRGB.y, spreadRGB.z)));
+       float inside = smoothstep(1.0, 2.6, -distance / q.glass_scale);
+       float bias = q.glass_dark ? -0.042 * tone : 0.058 - 0.024 * tone;
+-      regular = saturate(regular + weight * inside * bias);
++      // With very little chroma, dark detail needs more separation in
++      // light glass, while bright grays roll off earlier in dark glass.
++      float saturation = max(spreadRGB.x, max(spreadRGB.y, spreadRGB.z));
++      float gray = (1.0 - smoothstep(0.006, 0.045, saturation)) * smoothstep(0.025, 0.14, contrast);
++      float midtones = smoothstep(0.365, 0.735, tone) * (1.0 - smoothstep(0.79, 1.0, tone));
++      float neutralBias = q.glass_dark ? -0.118 * midtones - 0.019 * tone
++          : 0.104 * (1.0 - smoothstep(0.025, 0.40, tone)) + 0.007 - 0.015 * midtones;
++      float correction = mix(weight * bias, neutralBias, gray);
++      regular = saturate(regular + mix(inside, 1.0, gray) * correction);
++      // Average the displaced ray across the steep part of the lens.
++      float flank = gray * abs(normal.x) * (1.0 - smoothstep(0.6, 2.4, -distance / q.glass_scale));
++      float soft = dot(backdrop.sample(linear, sampleAt / textureSize, level(log2(max(1.0, (q.glass_dark ? 8.0 : 2.5) * q.glass_scale)))).rgb, luma);
++      regular = saturate(regular + flank * (q.glass_dark ? 0.68 * (0.12 + 0.62 * soft - dot(regular, luma)) : 0.36 * (soft - tone)));
+     }
+     // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
+     if (group) {

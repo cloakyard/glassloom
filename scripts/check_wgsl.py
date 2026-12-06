@@ -147,7 +147,13 @@ if not increased_contrast:
             for x, level in ((60, 48), (100, 208)):
                 flat = button_row(Image.new("RGBA", size, (level, level, level, 255)))
                 delta = (row[x*density]-flat[x*density]).mean()
-                bias = -.042*level if dark else .058*255-.024*level
+                # Both samples are deep inside the lens. This neutral split
+                # fully engages the gray curve, without any rim contribution.
+                def ramp(lo, hi):
+                    t = np.clip((level/255-lo)/(hi-lo), 0, 1)
+                    return t*t*(3-2*t)
+                mid = ramp(.365, .735)*(1-ramp(.79, 1.))
+                bias = 255*(-.118*mid-.019*level/255 if dark else .104*(1-ramp(.025, .40))+.007-.015*mid)
                 assert abs(delta-2*amount*bias) <= 1, (dark, density, x, amount, delta)
             # Blue shadow and warm highlights average to a neutral center.
             # The local saturated colors still need the original response.
