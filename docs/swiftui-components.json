@@ -1,0 +1,256 @@
+[
+  {
+    "title": "Glass and grouping",
+    "topic": "applying-liquid-glass-to-custom-views",
+    "items": [
+      {"name": "glassEffect", "check": "Compare clear, regular, tinted and interactive glass across shapes, appearances and accessibility settings.", "rust": "GlassSurface", "macOS": {"status": "Partial", "evidence": "evidence/macos/contrast/metal/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/linux/windows/results.json"}},
+      {"name": "GlassEffectContainer", "check": "Match arbitrary members, joining distance, identity, union, morphing and interrupted separation.", "rust": "GlassSurface", "macOS": {"status": "Partial", "evidence": "evidence/interaction/contours/groups/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/groups/linux/light/results.json"}},
+      {"name": "Material", "check": "Compare the five translucent thicknesses, vibrancy and opaque fallbacks separately from Liquid Glass.", "topic": "drawing-and-graphics"},
+      {"name": "ControlGroup", "topic": "view-groupings", "check": "Check grouped controls, compact menus, palettes, navigation and individual activation."},
+      {"name": "GroupBox", "topic": "view-groupings", "check": "Match labeled surfaces, content insets and nested backgrounds."},
+      {"name": "Form", "topic": "view-groupings", "check": "Compare grouped and column layouts, section spacing and label alignment."},
+      {"name": "LabeledContent", "topic": "view-groupings", "check": "Match title, subtitle, value and control alignment at narrow widths."},
+      {"name": "Divider", "topic": "layout-fundamentals", "check": "Check horizontal and vertical rules on different materials."}
+    ]
+  },
+  {
+    "title": "Buttons and links",
+    "topic": "controls-and-indicators",
+    "items": [
+      {"name": "Button", "check": "Extend the glass style to prominent, bordered, plain, destructive and default actions. Resolve moving rims and focus gaps.", "rust": "GlassButton", "macOS": {"status": "Partial", "evidence": "evidence/interaction/button/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/button/linux-atspi.json"}},
+      {"name": "Link", "check": "Match URL activation, keyboard navigation, hover and disabled behavior."},
+      {"name": "SharePreview", "check": "Match preview title, image, icon and fallback for shared items."},
+      {"name": "ShareLink", "check": "Provide a share preview, native destination choice and cancellation."},
+      {"name": "HelpLink", "check": "Compare help affordance, activation and accessibility label."},
+      {"name": "PasteButton", "check": "Check availability by clipboard type, permission denial and multiple items."},
+      {"name": "RenameButton", "check": "Start inline renaming and restore focus on commit or cancellation."},
+      {"name": "EditButton", "check": "Reproduce the Edit and Done transition with list selection using an iOS reference."}
+    ]
+  },
+  {
+    "title": "Values and selection",
+    "topic": "controls-and-indicators",
+    "items": [
+      {"name": "Toggle", "check": "Compare switch drag and reversal, checkbox, button style, mixed values and accessible state changes.", "rust": "GlassSwitch", "macOS": {"status": "Partial", "evidence": "evidence/interaction/switch/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/switch/linux/light/results.json"}},
+      {"name": "Picker", "check": "Extend segmented selection to menu, inline, radio group, palette, navigation link and wheel variants.", "rust": "GlassSegmentedPicker", "macOS": {"status": "Partial", "evidence": "evidence/interaction/picker/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/picker/linux-atspi.json"}},
+      {"name": "Slider", "check": "Complete the track, ticks, steps, range limits, keyboard control and accessible value around the measured thumb.", "rust": "GlassSliderThumb", "macOS": {"status": "Partial", "evidence": "evidence/interaction/macos/results.json"}},
+      {"name": "Stepper", "check": "Check repeat timing, increments, bound disabling and value announcements."},
+      {"name": "DatePicker", "check": "Compare field, compact, graphical and wheel presentations with locale, calendar and range changes."},
+      {"name": "MultiDatePicker", "check": "Compare multiple selection, calendar navigation and disabled dates using an iOS reference."},
+      {"name": "ColorPicker", "check": "Match swatch, color spaces, opacity, live changes and cancel."}
+    ]
+  },
+  {
+    "title": "Text and indicators",
+    "topic": "text-input-and-output",
+    "items": [
+      {"name": "Text", "check": "Check attributed text, selection, wrapping, truncation, dynamic sizing and material contrast."},
+      {"name": "Label", "check": "Compare title and icon arrangements, baseline, hidden labels and accessible name."},
+      {"name": "TextField", "check": "Match placeholder, caret, selection, validation, IME composition and submit."},
+      {"name": "SecureField", "check": "Protect input and accessibility output while matching editing and autofill behavior."},
+      {"name": "TextInputBorderShape", "check": "Compare native text input outlines, corner adaptation and focus indication.", "topic": "shapes"},
+      {"name": "TextEditor", "check": "Check multiline selection, rich text, undo, find, scrolling and composition."},
+      {"name": "ProgressView", "check": "Compare linear, circular, timed and indeterminate states with reduced motion.", "topic": "controls-and-indicators"},
+      {"name": "Gauge", "check": "Match linear, capacity, circular and accessory styles with range labels.", "topic": "controls-and-indicators"},
+      {"name": "ContentUnavailableView", "check": "Compare icon, title, description, actions and empty search states.", "topic": "controls-and-indicators"}
+    ]
+  },
+  {
+    "title": "Menus and commands",
+    "topic": "menus-and-commands",
+    "items": [
+      {"name": "Menu", "check": "Compare submenus, opening motion, press-through selection, dismissal and disabled accessibility state.", "rust": "GlassMenu", "macOS": {"status": "Partial", "evidence": "evidence/interaction/menu/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/menu/linux/light/results.json"}},
+      {"name": "contextMenu", "check": "Check secondary click, long press, preview, keyboard invocation and dismissal."},
+      {"name": "CommandMenu", "check": "Match named application menus, command availability and shortcuts."},
+      {"name": "CommandGroup", "check": "Verify insertion, replacement, standard commands and keyboard equivalents."},
+      {"name": "SidebarCommands", "check": "Toggle sidebar visibility from the menu and restore focus."},
+      {"name": "InspectorCommands", "check": "Match inspector visibility, menu state and shortcuts."},
+      {"name": "ToolbarCommands", "check": "Match toolbar visibility and customization commands."},
+      {"name": "TextEditingCommands", "check": "Route undo, clipboard and selection to the focused editor."},
+      {"name": "TextFormattingCommands", "check": "Compare font, alignment and attribute commands on mixed selections."},
+      {"name": "ImportFromDevicesCommands", "check": "Map available device import actions and unavailable states to host capabilities."}
+    ]
+  },
+  {
+    "title": "Navigation and search",
+    "topic": "navigation",
+    "items": [
+      {"name": "NavigationStack", "check": "Match path updates, back navigation, restoration and interactive transitions."},
+      {"name": "NavigationLink", "check": "Check destination activation, selection, focus and disabled states."},
+      {"name": "NavigationSplitView", "check": "Match two and three columns, collapse, compact selection and restoration."},
+      {"name": "TabView", "check": "Compare tab bar, page and sidebar variants, selection, customization and minimization."},
+      {"name": "Tab", "check": "Match tab labels, badges, roles, selection and accessibility."},
+      {"name": "tabViewBottomAccessory", "check": "Verify expanded and inline accessory placement when a tab bar minimizes."},
+      {"name": "TabSection", "check": "Compare tab grouping, headers, visibility and reordering."},
+      {"name": "inspector", "check": "Compare trailing detail presentation, resizing, dismissal and focus return."},
+      {"name": "searchable", "check": "Match field placement, focus, tokens, cancellation and submit.", "topic": "search"},
+      {"name": "searchSuggestions", "check": "Check suggestion replacement, keyboard navigation and empty results.", "topic": "search"},
+      {"name": "searchScopes", "check": "Match scope selection and activation as the search field gains focus.", "topic": "search"}
+    ]
+  },
+  {
+    "title": "Toolbars and chrome",
+    "topic": "toolbars",
+    "items": [
+      {"name": "ToolbarItem", "check": "Compare placement, overflow priority, customization and keyboard activation."},
+      {"name": "ToolbarItemGroup", "check": "Match adaptive collapse and semantics in addition to glass grouping geometry."},
+      {"name": "ToolbarSpacer", "check": "Check fixed and flexible space and separation of glass groups."},
+      {"name": "toolbar", "check": "Compare window and navigation bar placement, background visibility and item customization."},
+      {"name": "ToolbarTitleMenu", "check": "Compare title activation, menu alignment and dismissal."},
+      {"name": "ToolbarOverflowMenu", "check": "Match overflow ordering, sizing and action delivery."},
+      {"name": "DefaultToolbarItem", "check": "Check placement, removal and replacement of system-provided items."},
+      {"name": "safeAreaBar", "check": "Compare content insets, edge backgrounds and scroll overlap.", "topic": "layout-adjustments"},
+      {"name": "scrollEdgeEffectStyle", "check": "Match soft, hard and hidden edge treatments as content moves under chrome.", "topic": "scroll-views"}
+    ]
+  },
+  {
+    "title": "Presentations and files",
+    "topic": "modal-presentations",
+    "items": [
+      {"name": "sheet", "check": "Extend confirmation and nested review to arbitrary content, detents, resizing, interactive dismissal and focus recovery.", "rust": "GlassSheet", "macOS": {"status": "Partial", "evidence": "evidence/interaction/sheet/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/sheet/linux/light/results.json"}},
+      {"name": "popover", "check": "Match anchor edges, repositioning, arrow, outside click and keyboard dismissal."},
+      {"name": "alert", "check": "Compare roles, default action, text entry, Escape and accessible announcements."},
+      {"name": "confirmationDialog", "check": "Check destructive roles, cancel, anchor adaptation and keyboard selection."},
+      {"name": "fullScreenCover", "check": "Compare full-window presentation, interruption and focus restoration using an iOS reference."},
+      {"name": "presentationDetents", "check": "Compare selectable heights, dragging through stops, scroll handoff and settling."},
+      {"name": "fileImporter", "check": "Map host file selection, multiple items, type restrictions and cancellation.", "topic": "documents"},
+      {"name": "fileExporter", "check": "Verify file names, formats, overwrite confirmation and completion.", "topic": "documents"},
+      {"name": "fileMover", "check": "Match destination selection, permissions, errors and cancellation.", "topic": "documents"}
+    ]
+  },
+  {
+    "title": "Lists and tables",
+    "topic": "lists",
+    "items": [
+      {"name": "List", "check": "Match styles, selection, separators, keyboard movement, drag reordering and row reuse."},
+      {"name": "OutlineGroup", "check": "Check recursive expansion, selection and identity after edits."},
+      {"name": "DisclosureGroup", "check": "Verify expansion timing, keyboard control and accessible expanded state."},
+      {"name": "Section", "check": "Compare headers, footers, pinned content and collapse in each container.", "topic": "view-groupings"},
+      {"name": "ForEach", "check": "Preserve identity, focus and transitions through insertion, moves and deletion.", "topic": "view-groupings"},
+      {"name": "Group", "check": "Verify transparent grouping, modifier propagation and accessibility grouping.", "topic": "view-groupings"},
+      {"name": "badge", "check": "Match counts, labels, empty states and announcements in lists and tabs."},
+      {"name": "refreshable", "check": "Compare pull threshold, progress, cancellation and completion."},
+      {"name": "swipeActions", "check": "Match edge actions, full swipe, cancellation and alternate keyboard actions."},
+      {"name": "Table", "check": "Match row selection, sorting, column customization, keyboard movement and scrolling.", "topic": "tables"},
+      {"name": "TableColumn", "check": "Compare header, sorting, widths, resizing, alignment and visibility.", "topic": "tables"},
+      {"name": "TableRow", "check": "Check row identity, selection, context commands and drag behavior.", "topic": "tables"},
+      {"name": "DisclosureTableRow", "check": "Match hierarchy, disclosure, keyboard expansion and focus recovery.", "topic": "tables"}
+    ]
+  },
+  {
+    "title": "Layout and scrolling",
+    "topic": "layout-fundamentals",
+    "items": [
+      {"name": "ScrollView", "check": "Match both axes, momentum, bounce, content margins, scroll indicators and snapping.", "topic": "scroll-views"},
+      {"name": "ScrollViewReader", "check": "Check programmatic anchors and scrolling after content updates.", "topic": "scroll-views"},
+      {"name": "HStack", "check": "Compare spacing, baselines, layout priority and right-to-left order."},
+      {"name": "VStack", "check": "Match vertical spacing, alignment guides and compression."},
+      {"name": "ZStack", "check": "Verify stacking, hit testing and clipping across glass and foreground layers."},
+      {"name": "LazyHStack", "check": "Check horizontal virtualization, retained state and pinned sections."},
+      {"name": "LazyVStack", "check": "Check estimated heights, prefetching and scroll position through edits."},
+      {"name": "Grid", "check": "Verify row and column alignment, spans and unsized axes."},
+      {"name": "GridRow", "check": "Compare cell placement, baselines and implicit empty cells."},
+      {"name": "LazyHGrid", "check": "Match adaptive rows, spacing, virtualization and pinned headers."},
+      {"name": "LazyVGrid", "check": "Match adaptive columns, spacing, virtualization and pinned headers."},
+      {"name": "HSplitView", "check": "Check horizontal divider drag, minimum sizes, persistence and keyboard access."},
+      {"name": "VSplitView", "check": "Check vertical divider drag, minimum sizes, persistence and keyboard access."},
+      {"name": "ArrangementView", "check": "Compare primary and secondary content under adaptive constraints."},
+      {"name": "ViewThatFits", "check": "Match first fitting proposal and fallback without losing focus."},
+      {"name": "GeometryReader", "check": "Compare local, named and global coordinates, scale and safe area."},
+      {"name": "Spacer", "check": "Match minimum lengths, axis inference and space distribution."}
+    ]
+  },
+  {
+    "title": "Images, drawing and motion",
+    "topic": "images",
+    "items": [
+      {"name": "Image", "check": "Check asset scale, template and symbol rendering, resizing, tint and accessible labels."},
+      {"name": "AsyncImage", "check": "Match loading, failure, cancellation, replacement and transition behavior."},
+      {"name": "Canvas", "check": "Compare drawing order, clipping, symbols and color handling.", "topic": "drawing-and-graphics"},
+      {"name": "TimelineView", "check": "Match update schedules, pauses and reduced cadence.", "topic": "drawing-and-graphics"},
+      {"name": "PhaseAnimator", "check": "Verify phase progression, triggers, interruption and reduced motion.", "topic": "animations"},
+      {"name": "KeyframeAnimator", "check": "Check duration, timing curves and retargeting of independent tracks.", "topic": "animations"},
+      {"name": "Color", "check": "Compare adaptive color, gamut, opacity and compositing over glass.", "topic": "drawing-and-graphics"},
+      {"name": "LinearGradient", "check": "Check stops, interpolation and start and end points.", "topic": "drawing-and-graphics"},
+      {"name": "RadialGradient", "check": "Compare center, radii and color blending.", "topic": "drawing-and-graphics"},
+      {"name": "AngularGradient", "check": "Match angular extent, seam and antialiasing.", "topic": "drawing-and-graphics"},
+      {"name": "MeshGradient", "check": "Match moving control points, edge colors and interpolation.", "topic": "drawing-and-graphics"}
+    ]
+  },
+  {
+    "title": "Shapes and masks",
+    "topic": "shapes",
+    "items": [
+      {"name": "Rectangle", "check": "Compare fill, stroke, clipping, hit shape and pixel alignment."},
+      {"name": "RoundedRectangle", "check": "Match continuous and circular corners with independent radii."},
+      {"name": "UnevenRoundedRectangle", "check": "Verify per-corner radii, interpolation and layout direction."},
+      {"name": "ConcentricRectangle", "check": "Match nested corner relationships as insets and window geometry change."},
+      {"name": "ContainerRelativeShape", "check": "Resolve the enclosing shape and inherited margins through nested content."},
+      {"name": "DefaultGlassEffectShape", "check": "Verify the implicit glass silhouette as bounds and control size change."},
+      {"name": "Circle", "check": "Check fitting, edge highlights, clipping and circular hit testing."},
+      {"name": "Ellipse", "check": "Compare nonuniform curvature, strokes and hit geometry."},
+      {"name": "Capsule", "check": "Verify end caps, orientation, insets and optical bounds."},
+      {"name": "Path", "check": "Check curves, fill rules, strokes, masks and path-based hit testing."}
+    ]
+  },
+  {
+    "title": "Scenes and windows",
+    "topic": "windows",
+    "items": [
+      {"name": "WindowGroup", "check": "Compare multiple instances, scene identity, restoration and keyboard focus."},
+      {"name": "Window", "check": "Match single-instance opening, sizing, title bar, focus and dismissal."},
+      {"name": "UtilityWindow", "check": "Verify auxiliary window activation, floating behavior and lifetime."},
+      {"name": "WindowVisibilityToggle", "check": "Match menu state and visibility across reopen and close."},
+      {"name": "MenuBarExtra", "check": "Compare menu and panel styles, activation, focus and dismissal."},
+      {"name": "Settings", "check": "Match settings window lifecycle, shortcuts and pane navigation."},
+      {"name": "SettingsLink", "check": "Verify opening settings and restoring focus to the requesting view."},
+      {"name": "AlertScene", "check": "Check app-level alert presentation, action roles and dismissal.", "topic": "modal-presentations"},
+      {"name": "DocumentGroup", "check": "Match document lifecycle, duplicate windows, saving and restoration.", "topic": "documents"},
+      {"name": "DocumentGroupLaunchScene", "check": "Compare recent documents, templates and creation using the supported Apple reference.", "topic": "documents"},
+      {"name": "DocumentLaunchView", "check": "Verify launch actions, template selection and accessible order.", "topic": "documents"},
+      {"name": "NewDocumentButton", "check": "Match new-document action, availability and focus.", "topic": "documents"}
+    ]
+  },
+  {
+    "title": "Platform-specific references",
+    "topic": "scenes",
+    "reference": true,
+    "items": [
+      {"name": "TextFieldLink", "check": "watchOS text entry handoff.", "topic": "text-input-and-output"},
+      {"name": "TouchBar", "check": "Mac Touch Bar hardware and focus-specific controls.", "topic": "toolbars"},
+      {"name": "AssistiveAccess", "check": "Apple’s Assistive Access scene and simplified interface."},
+      {"name": "ImmersiveSpace", "check": "visionOS immersive scene presentation.", "topic": "immersive-spaces"},
+      {"name": "RemoteImmersiveSpace", "check": "Remote immersive presentation on compatible devices.", "topic": "immersive-spaces"},
+      {"name": "GeometryReader3D", "check": "Spatial coordinates and volume-dependent layout.", "topic": "layout-fundamentals"},
+      {"name": "WKNotificationScene", "check": "watchOS notification scene lifecycle.", "topic": "watchkit-integration"},
+      {"name": "CameraCaptureAccessory", "check": "Camera capture accessory integration on supported Apple devices."},
+      {"name": "ExternalNonInteractiveAccessory", "check": "External display accessory content on supported Apple devices."}
+    ]
+  },
+  {
+    "title": "Legacy SwiftUI references",
+    "topic": "navigation",
+    "reference": true,
+    "items": [
+      {"name": "NavigationView", "check": "Check migration to NavigationStack and NavigationSplitView."},
+      {"name": "MenuButton", "check": "Use Menu for new implementations.", "topic": "menus-and-commands"},
+      {"name": "ContextMenu", "check": "Compare the contextMenu modifier on current releases.", "topic": "menus-and-commands"}
+    ]
+  },
+  {
+    "title": "Companion frameworks",
+    "topic": "technology-specific-views",
+    "reference": true,
+    "items": [
+      {"name": "PhotosPicker", "check": "PhotosUI image selection and transfer.", "topic": "photosui/photospicker"},
+      {"name": "Map", "check": "MapKit map view, annotations and camera gestures.", "topic": "mapkit/map"},
+      {"name": "Chart", "check": "Swift Charts marks, scales, axes and selection.", "topic": "charts/chart"},
+      {"name": "WebView", "check": "WebKit browsing and navigation controls.", "topic": "webkit/webview"},
+      {"name": "VideoPlayer", "check": "AVKit playback and transport controls.", "topic": "avkit/videoplayer"},
+      {"name": "SignInWithAppleButton", "check": "AuthenticationServices sign-in button and account flow.", "topic": "authenticationservices/signinwithapplebutton"},
+      {"name": "StoreView", "check": "StoreKit merchandise and purchase presentation.", "topic": "storekit/storeview"},
+      {"name": "ProductView", "check": "StoreKit product and purchase control.", "topic": "storekit/productview"},
+      {"name": "SubscriptionStoreView", "check": "StoreKit subscription choices and terms.", "topic": "storekit/subscriptionstoreview"}
+    ]
+  }
+]

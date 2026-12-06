@@ -7,6 +7,7 @@ interface Props {
   category?: string;
   headings?: {slug: string; text: string}[];
   date?: string;
+  collapseContents?: boolean;
 }
 const {title, lead, category, headings = [], date} = Astro.props;
 const displayDate = date && new Intl.DateTimeFormat("en-US", {
@@ -24,7 +25,7 @@ const displayDate = date && new Intl.DateTimeFormat("en-US", {
     </header>
     <div class="air-reading-layout">
       <aside>
-        <details class="air-contents" open>
+        <details class="air-contents" open={!Astro.props.collapseContents}>
           <summary>On this page <Icon name="chevron" size={18} /></summary>
           <nav aria-label="On this page">{headings.map(({slug, text}) => <a href={'#' + slug}>{text}</a>)}</nav>
         </details>

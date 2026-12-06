@@ -2,6 +2,8 @@
 
 <!-- progress:start -->
 **57% complete · 43% pending** · [17 of 30 release milestones verified, 13 remaining](#release-milestones).
+
+[SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
 <!-- progress:end -->
 
 Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.

@@ -4,6 +4,8 @@ import argparse
 import re
 from pathlib import Path
 
+import components
+
 ROOT = Path(__file__).resolve().parents[1]
 ROADMAP = ROOT / "docs/roadmap.md"
 README = ROOT / "README.md"
@@ -31,7 +33,11 @@ def count(markdown):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="update the two published summaries")
+    parser.add_argument("--sdk", action="store_true", help="check component names against installed Apple SDKs")
     args = parser.parse_args()
+    groups = components.load_catalog()
+    if args.sdk:
+        components.audit_sdk(groups)
     phases = count(ROADMAP.read_text())
     done = sum(map(sum, phases.values()))
     total = sum(map(len, phases.values()))
@@ -41,10 +47,20 @@ def main():
     print(summary, label)
     for phase, items in phases.items():
         print(f"{phase}   {sum(items)}/{len(items)}")
+    inventory = ROOT / "docs/components.md"
+    expected = components.render(groups)
+    print("SwiftUI components", components.coverage(groups))
     stale = []
+    if not inventory.exists() or inventory.read_text() != expected:
+        if args.write:
+            inventory.write_text(expected)
+        else:
+            stale.append(inventory.name)
     for file, prefix in ((README, "docs/roadmap.md"), (ROADMAP, "")):
         content = file.read_text()
         line = f"{summary} · [{label}]({prefix}#release-milestones)."
+        target = "docs/components.md" if file == README else "components.md"
+        line += f"\n\n[SwiftUI component parity]({target}) · {components.coverage(groups)}"
         updated, n = re.subn(r"<!-- progress:start -->.*?<!-- progress:end -->",
                              f"<!-- progress:start -->\n{line}\n<!-- progress:end -->", content, flags=re.S)
         if n != 1:

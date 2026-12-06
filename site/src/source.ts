@@ -1,4 +1,10 @@
 export const sources = [
+  { path: "evidence/interaction/groups/linux/light/results.json", file: "component-glasseffectcontainer-linux", label: "GlassEffectContainer comparison on Linux" },
+  { path: "evidence/interaction/button/linux-atspi.json", file: "component-button-linux", label: "Button comparison on Linux" },
+  { path: "evidence/interaction/switch/linux/light/results.json", file: "component-toggle-linux", label: "Toggle comparison on Linux" },
+  { path: "evidence/interaction/picker/linux-atspi.json", file: "component-picker-linux", label: "Picker comparison on Linux" },
+  { path: "evidence/interaction/menu/linux/light/results.json", file: "component-menu-linux", label: "Menu comparison on Linux" },
+  { path: "evidence/interaction/sheet/linux/light/results.json", file: "component-sheet-linux", label: "sheet comparison on Linux" },
   { path: "crates/gpui-liquidglass/src/lib.rs", file: "lib.rs", label: "Rust surface API" },
   { path: "crates/gpui-liquidglass/examples/surface.rs", file: "surface.rs", label: "Complete example application" },
   { path: "patches/gpui-0.2.2-metal-glass.patch", file: "metal.patch", label: "GPUI Metal renderer patch" },

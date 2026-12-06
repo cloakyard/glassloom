@@ -196,6 +196,8 @@ main:has(input[name=appearance][value=dark]:checked) a.capture-dark { display: i
   .hero { grid-template-columns: minmax(0,1fr); padding-block: var(--air-space-32); gap: var(--air-space-16); }
   .hero-art { justify-self: center; width: min(100%, 26rem); }
   .hero-copy { max-inline-size: none; }
+}
+@container (max-width: 48rem) {
   .site-header { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--air-space-8); }
   .site-header .air-page-brand { grid-area: 1 / 1; justify-self: start; align-self: start; }
   .desktop-nav { display: none; }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/guide/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkShell(page, route, width, textSize) {
   await page.setViewportSize({ width, height: 900 });
@@ -18,7 +18,7 @@ async function checkShell(page, route, width, textSize) {
     await summary.focus();
     await page.keyboard.press("Enter");
     assert(await menu.evaluate(el => el.open));
-    assert.equal(await menu.locator("nav a").count(), 4);
+    assert.equal(await menu.locator("nav a").count(), 5);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
     await page.keyboard.press("Escape");
     assert(await summary.evaluate(el => !el.parentElement.open && el === document.activeElement));
@@ -50,6 +50,45 @@ async function checkShell(page, route, width, textSize) {
       document.getElementById(a.hash.slice(1))?.getAttribute("tabindex")));
     assert(targets.length && targets.every(value => value === "-1"), route);
   }
+}
+
+async function checkComponents(page) {
+  await page.goto(new URL("/roadmap/", origin).href);
+  await page.locator('article a[href="/components/"]').click();
+  await page.waitForURL("**/components/");
+  const query = page.locator("#component-query");
+  const rows = page.locator(".component-row:visible");
+  const count = page.locator("#matches");
+  const status = page.locator("#component-status");
+  await query.waitFor();
+  const total = await rows.count();
+  assert(total > 130);
+  assert.equal(await count.innerText(), `${total} entries`);
+  assert.equal(await page.locator("#component-clear").isVisible(), false);
+  await query.fill("glasssliderthumb");
+  assert.equal(await count.innerText(), "1 entry");
+  assert.equal(await rows.locator("dt a").innerText(), "Slider");
+  await page.locator("#component-clear").click();
+  assert.equal(await rows.count(), total);
+  assert(await query.evaluate(el => el === document.activeElement));
+  await status.selectOption("Partial");
+  const partial = await rows.count();
+  assert(partial > 0 && (await page.locator("#coverage + p").innerText()).includes(`${partial} partial`));
+  const evidence = await rows.locator(".component-evidence a").evaluateAll(items => items.map(a => a.href));
+  for (const url of new Set(evidence)) assert((await page.request.head(url)).ok(), url);
+  await query.fill("no-such-component");
+  assert.equal(await rows.count(), 0);
+  assert((await count.innerText()).includes("No matches"));
+  await page.locator("#component-reset").click();
+  assert.equal(await rows.count(), total);
+  assert.equal(await query.inputValue(), "");
+  await status.selectOption("Reference");
+  assert(await rows.locator("dt a").evaluateAll(items => items.some(a => a.textContent === "PhotosPicker")));
+  const noJS = await page.context().browser().newPage({javaScriptEnabled: false});
+  await noJS.goto(new URL("/components/", origin).href);
+  assert.equal(await noJS.locator(".component-row:visible").count(), total);
+  assert.equal(await noJS.locator("#component-tools").isVisible(), false);
+  await noJS.close();
 }
 
 async function checkCaptures(page) {
@@ -676,6 +715,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(missing.status(), 404);
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
+    await checkComponents(page);
     await checkCaptures(page);
     const fallback = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, hasTouch: true });
     await fallback.goto(origin);

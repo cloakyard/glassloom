@@ -1,0 +1,258 @@
+# SwiftUI component parity
+
+<!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
+
+**0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.**
+
+The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the desktop equivalents we want to support, including some interactions with iOS references. Platform-specific references, legacy APIs and companion frameworks appear separately at the end.
+
+Compare the native default first. Apply glass only where the reference uses it. Shared foundations, such as text and layout, can use GPUI directly when the comparison passes. A planned check can cover a capability GPUI already has.
+
+A platform is **Partial** when an implementation has recorded evidence. **Verified** requires representative native comparisons for appearance, motion, input, keyboard focus and accessibility on that platform. Full parity requires verification on macOS, Linux and Windows. Linux results currently use software Vulkan. The Windows fallback earns no glass credit.
+
+Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentation/swiftui) and the SwiftUI and SwiftUICore interfaces in Xcode 27.2. Links point to Apple’s topic guides. See each API for platform availability. This is a component inventory, not an index of overloads, protocols or every modifier.
+
+## Glass and grouping
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`glassEffect`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | `GlassSurface` | [Partial](../evidence/macos/contrast/metal/results.json) | [Partial](../evidence/linux/windows/results.json) | Planned | Compare clear, regular, tinted and interactive glass across shapes, appearances and accessibility settings. |
+| [`GlassEffectContainer`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | `GlassSurface` | [Partial](../evidence/interaction/contours/groups/results.json) | [Partial](../evidence/interaction/groups/linux/light/results.json) | Planned | Match arbitrary members, joining distance, identity, union, morphing and interrupted separation. |
+| [`Material`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Compare the five translucent thicknesses, vibrancy and opaque fallbacks separately from Liquid Glass. |
+| [`ControlGroup`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Check grouped controls, compact menus, palettes, navigation and individual activation. |
+| [`GroupBox`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Match labeled surfaces, content insets and nested backgrounds. |
+| [`Form`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Compare grouped and column layouts, section spacing and label alignment. |
+| [`LabeledContent`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Match title, subtitle, value and control alignment at narrow widths. |
+| [`Divider`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check horizontal and vertical rules on different materials. |
+
+## Buttons and links
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`Button`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassButton` | [Partial](../evidence/interaction/button/results.json) | [Partial](../evidence/interaction/button/linux-atspi.json) | Planned | Extend the glass style to prominent, bordered, plain, destructive and default actions. Resolve moving rims and focus gaps. |
+| [`Link`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match URL activation, keyboard navigation, hover and disabled behavior. |
+| [`SharePreview`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match preview title, image, icon and fallback for shared items. |
+| [`ShareLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Provide a share preview, native destination choice and cancellation. |
+| [`HelpLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare help affordance, activation and accessibility label. |
+| [`PasteButton`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Check availability by clipboard type, permission denial and multiple items. |
+| [`RenameButton`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Start inline renaming and restore focus on commit or cancellation. |
+| [`EditButton`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Reproduce the Edit and Done transition with list selection using an iOS reference. |
+
+## Values and selection
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`Toggle`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSwitch` | [Partial](../evidence/interaction/switch/results.json) | [Partial](../evidence/interaction/switch/linux/light/results.json) | Planned | Compare switch drag and reversal, checkbox, button style, mixed values and accessible state changes. |
+| [`Picker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSegmentedPicker` | [Partial](../evidence/interaction/picker/results.json) | [Partial](../evidence/interaction/picker/linux-atspi.json) | Planned | Extend segmented selection to menu, inline, radio group, palette, navigation link and wheel variants. |
+| [`Slider`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSliderThumb` | [Partial](../evidence/interaction/macos/results.json) | Planned | Planned | Complete the track, ticks, steps, range limits, keyboard control and accessible value around the measured thumb. |
+| [`Stepper`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Check repeat timing, increments, bound disabling and value announcements. |
+| [`DatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare field, compact, graphical and wheel presentations with locale, calendar and range changes. |
+| [`MultiDatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare multiple selection, calendar navigation and disabled dates using an iOS reference. |
+| [`ColorPicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match swatch, color spaces, opacity, live changes and cancel. |
+
+## Text and indicators
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Check attributed text, selection, wrapping, truncation, dynamic sizing and material contrast. |
+| [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
+| [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Match placeholder, caret, selection, validation, IME composition and submit. |
+| [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Protect input and accessibility output while matching editing and autofill behavior. |
+| [`TextInputBorderShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Compare native text input outlines, corner adaptation and focus indication. |
+| [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Check multiline selection, rich text, undo, find, scrolling and composition. |
+| [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare linear, circular, timed and indeterminate states with reduced motion. |
+| [`Gauge`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match linear, capacity, circular and accessory styles with range labels. |
+| [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare icon, title, description, actions and empty search states. |
+
+## Menus and commands
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`Menu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | `GlassMenu` | [Partial](../evidence/interaction/menu/results.json) | [Partial](../evidence/interaction/menu/linux/light/results.json) | Planned | Compare submenus, opening motion, press-through selection, dismissal and disabled accessibility state. |
+| [`contextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Check secondary click, long press, preview, keyboard invocation and dismissal. |
+| [`CommandMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Match named application menus, command availability and shortcuts. |
+| [`CommandGroup`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Verify insertion, replacement, standard commands and keyboard equivalents. |
+| [`SidebarCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Toggle sidebar visibility from the menu and restore focus. |
+| [`InspectorCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Match inspector visibility, menu state and shortcuts. |
+| [`ToolbarCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Match toolbar visibility and customization commands. |
+| [`TextEditingCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Route undo, clipboard and selection to the focused editor. |
+| [`TextFormattingCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Compare font, alignment and attribute commands on mixed selections. |
+| [`ImportFromDevicesCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | — | Planned | Planned | Planned | Map available device import actions and unavailable states to host capabilities. |
+
+## Navigation and search
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`NavigationStack`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Match path updates, back navigation, restoration and interactive transitions. |
+| [`NavigationLink`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Check destination activation, selection, focus and disabled states. |
+| [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Match two and three columns, collapse, compact selection and restoration. |
+| [`TabView`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Compare tab bar, page and sidebar variants, selection, customization and minimization. |
+| [`Tab`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Match tab labels, badges, roles, selection and accessibility. |
+| [`tabViewBottomAccessory`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Verify expanded and inline accessory placement when a tab bar minimizes. |
+| [`TabSection`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Compare tab grouping, headers, visibility and reordering. |
+| [`inspector`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Compare trailing detail presentation, resizing, dismissal and focus return. |
+| [`searchable`](https://developer.apple.com/documentation/swiftui/search) | — | Planned | Planned | Planned | Match field placement, focus, tokens, cancellation and submit. |
+| [`searchSuggestions`](https://developer.apple.com/documentation/swiftui/search) | — | Planned | Planned | Planned | Check suggestion replacement, keyboard navigation and empty results. |
+| [`searchScopes`](https://developer.apple.com/documentation/swiftui/search) | — | Planned | Planned | Planned | Match scope selection and activation as the search field gains focus. |
+
+## Toolbars and chrome
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`ToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) | — | Planned | Planned | Planned | Compare placement, overflow priority, customization and keyboard activation. |
+| [`ToolbarItemGroup`](https://developer.apple.com/documentation/swiftui/toolbars) | — | Planned | Planned | Planned | Match adaptive collapse and semantics in addition to glass grouping geometry. |
+| [`ToolbarSpacer`](https://developer.apple.com/documentation/swiftui/toolbars) | — | Planned | Planned | Planned | Check fixed and flexible space and separation of glass groups. |
+| [`toolbar`](https://developer.apple.com/documentation/swiftui/toolbars) | — | Planned | Planned | Planned | Compare window and navigation bar placement, background visibility and item customization. |
+| [`ToolbarTitleMenu`](https://developer.apple.com/documentation/swiftui/toolbars) | — | Planned | Planned | Planned | Compare title activation, menu alignment and dismissal. |
+| [`ToolbarOverflowMenu`](https://developer.apple.com/documentation/swiftui/toolbars) | — | Planned | Planned | Planned | Match overflow ordering, sizing and action delivery. |
+| [`DefaultToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) | — | Planned | Planned | Planned | Check placement, removal and replacement of system-provided items. |
+| [`safeAreaBar`](https://developer.apple.com/documentation/swiftui/layout-adjustments) | — | Planned | Planned | Planned | Compare content insets, edge backgrounds and scroll overlap. |
+| [`scrollEdgeEffectStyle`](https://developer.apple.com/documentation/swiftui/scroll-views) | — | Planned | Planned | Planned | Match soft, hard and hidden edge treatments as content moves under chrome. |
+
+## Presentations and files
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`sheet`](https://developer.apple.com/documentation/swiftui/modal-presentations) | `GlassSheet` | [Partial](../evidence/interaction/sheet/results.json) | [Partial](../evidence/interaction/sheet/linux/light/results.json) | Planned | Extend confirmation and nested review to arbitrary content, detents, resizing, interactive dismissal and focus recovery. |
+| [`popover`](https://developer.apple.com/documentation/swiftui/modal-presentations) | — | Planned | Planned | Planned | Match anchor edges, repositioning, arrow, outside click and keyboard dismissal. |
+| [`alert`](https://developer.apple.com/documentation/swiftui/modal-presentations) | — | Planned | Planned | Planned | Compare roles, default action, text entry, Escape and accessible announcements. |
+| [`confirmationDialog`](https://developer.apple.com/documentation/swiftui/modal-presentations) | — | Planned | Planned | Planned | Check destructive roles, cancel, anchor adaptation and keyboard selection. |
+| [`fullScreenCover`](https://developer.apple.com/documentation/swiftui/modal-presentations) | — | Planned | Planned | Planned | Compare full-window presentation, interruption and focus restoration using an iOS reference. |
+| [`presentationDetents`](https://developer.apple.com/documentation/swiftui/modal-presentations) | — | Planned | Planned | Planned | Compare selectable heights, dragging through stops, scroll handoff and settling. |
+| [`fileImporter`](https://developer.apple.com/documentation/swiftui/documents) | — | Planned | Planned | Planned | Map host file selection, multiple items, type restrictions and cancellation. |
+| [`fileExporter`](https://developer.apple.com/documentation/swiftui/documents) | — | Planned | Planned | Planned | Verify file names, formats, overwrite confirmation and completion. |
+| [`fileMover`](https://developer.apple.com/documentation/swiftui/documents) | — | Planned | Planned | Planned | Match destination selection, permissions, errors and cancellation. |
+
+## Lists and tables
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`List`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Match styles, selection, separators, keyboard movement, drag reordering and row reuse. |
+| [`OutlineGroup`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Check recursive expansion, selection and identity after edits. |
+| [`DisclosureGroup`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Verify expansion timing, keyboard control and accessible expanded state. |
+| [`Section`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Compare headers, footers, pinned content and collapse in each container. |
+| [`ForEach`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Preserve identity, focus and transitions through insertion, moves and deletion. |
+| [`Group`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Verify transparent grouping, modifier propagation and accessibility grouping. |
+| [`badge`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Match counts, labels, empty states and announcements in lists and tabs. |
+| [`refreshable`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Compare pull threshold, progress, cancellation and completion. |
+| [`swipeActions`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Match edge actions, full swipe, cancellation and alternate keyboard actions. |
+| [`Table`](https://developer.apple.com/documentation/swiftui/tables) | — | Planned | Planned | Planned | Match row selection, sorting, column customization, keyboard movement and scrolling. |
+| [`TableColumn`](https://developer.apple.com/documentation/swiftui/tables) | — | Planned | Planned | Planned | Compare header, sorting, widths, resizing, alignment and visibility. |
+| [`TableRow`](https://developer.apple.com/documentation/swiftui/tables) | — | Planned | Planned | Planned | Check row identity, selection, context commands and drag behavior. |
+| [`DisclosureTableRow`](https://developer.apple.com/documentation/swiftui/tables) | — | Planned | Planned | Planned | Match hierarchy, disclosure, keyboard expansion and focus recovery. |
+
+## Layout and scrolling
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`ScrollView`](https://developer.apple.com/documentation/swiftui/scroll-views) | — | Planned | Planned | Planned | Match both axes, momentum, bounce, content margins, scroll indicators and snapping. |
+| [`ScrollViewReader`](https://developer.apple.com/documentation/swiftui/scroll-views) | — | Planned | Planned | Planned | Check programmatic anchors and scrolling after content updates. |
+| [`HStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare spacing, baselines, layout priority and right-to-left order. |
+| [`VStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match vertical spacing, alignment guides and compression. |
+| [`ZStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Verify stacking, hit testing and clipping across glass and foreground layers. |
+| [`LazyHStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check horizontal virtualization, retained state and pinned sections. |
+| [`LazyVStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check estimated heights, prefetching and scroll position through edits. |
+| [`Grid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Verify row and column alignment, spans and unsized axes. |
+| [`GridRow`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare cell placement, baselines and implicit empty cells. |
+| [`LazyHGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match adaptive rows, spacing, virtualization and pinned headers. |
+| [`LazyVGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match adaptive columns, spacing, virtualization and pinned headers. |
+| [`HSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check horizontal divider drag, minimum sizes, persistence and keyboard access. |
+| [`VSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check vertical divider drag, minimum sizes, persistence and keyboard access. |
+| [`ArrangementView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare primary and secondary content under adaptive constraints. |
+| [`ViewThatFits`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match first fitting proposal and fallback without losing focus. |
+| [`GeometryReader`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare local, named and global coordinates, scale and safe area. |
+| [`Spacer`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match minimum lengths, axis inference and space distribution. |
+
+## Images, drawing and motion
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`Image`](https://developer.apple.com/documentation/swiftui/images) | — | Planned | Planned | Planned | Check asset scale, template and symbol rendering, resizing, tint and accessible labels. |
+| [`AsyncImage`](https://developer.apple.com/documentation/swiftui/images) | — | Planned | Planned | Planned | Match loading, failure, cancellation, replacement and transition behavior. |
+| [`Canvas`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Compare drawing order, clipping, symbols and color handling. |
+| [`TimelineView`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Match update schedules, pauses and reduced cadence. |
+| [`PhaseAnimator`](https://developer.apple.com/documentation/swiftui/animations) | — | Planned | Planned | Planned | Verify phase progression, triggers, interruption and reduced motion. |
+| [`KeyframeAnimator`](https://developer.apple.com/documentation/swiftui/animations) | — | Planned | Planned | Planned | Check duration, timing curves and retargeting of independent tracks. |
+| [`Color`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Compare adaptive color, gamut, opacity and compositing over glass. |
+| [`LinearGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Check stops, interpolation and start and end points. |
+| [`RadialGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Compare center, radii and color blending. |
+| [`AngularGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Match angular extent, seam and antialiasing. |
+| [`MeshGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Match moving control points, edge colors and interpolation. |
+
+## Shapes and masks
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`Rectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Compare fill, stroke, clipping, hit shape and pixel alignment. |
+| [`RoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Match continuous and circular corners with independent radii. |
+| [`UnevenRoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Verify per-corner radii, interpolation and layout direction. |
+| [`ConcentricRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Match nested corner relationships as insets and window geometry change. |
+| [`ContainerRelativeShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Resolve the enclosing shape and inherited margins through nested content. |
+| [`DefaultGlassEffectShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Verify the implicit glass silhouette as bounds and control size change. |
+| [`Circle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Check fitting, edge highlights, clipping and circular hit testing. |
+| [`Ellipse`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Compare nonuniform curvature, strokes and hit geometry. |
+| [`Capsule`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Verify end caps, orientation, insets and optical bounds. |
+| [`Path`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Check curves, fill rules, strokes, masks and path-based hit testing. |
+
+## Scenes and windows
+
+| Apple API | Rust | macOS | Linux | Windows | Next comparison |
+| --- | --- | --- | --- | --- | --- |
+| [`WindowGroup`](https://developer.apple.com/documentation/swiftui/windows) | — | Planned | Planned | Planned | Compare multiple instances, scene identity, restoration and keyboard focus. |
+| [`Window`](https://developer.apple.com/documentation/swiftui/windows) | — | Planned | Planned | Planned | Match single-instance opening, sizing, title bar, focus and dismissal. |
+| [`UtilityWindow`](https://developer.apple.com/documentation/swiftui/windows) | — | Planned | Planned | Planned | Verify auxiliary window activation, floating behavior and lifetime. |
+| [`WindowVisibilityToggle`](https://developer.apple.com/documentation/swiftui/windows) | — | Planned | Planned | Planned | Match menu state and visibility across reopen and close. |
+| [`MenuBarExtra`](https://developer.apple.com/documentation/swiftui/windows) | — | Planned | Planned | Planned | Compare menu and panel styles, activation, focus and dismissal. |
+| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | — | Planned | Planned | Planned | Match settings window lifecycle, shortcuts and pane navigation. |
+| [`SettingsLink`](https://developer.apple.com/documentation/swiftui/windows) | — | Planned | Planned | Planned | Verify opening settings and restoring focus to the requesting view. |
+| [`AlertScene`](https://developer.apple.com/documentation/swiftui/modal-presentations) | — | Planned | Planned | Planned | Check app-level alert presentation, action roles and dismissal. |
+| [`DocumentGroup`](https://developer.apple.com/documentation/swiftui/documents) | — | Planned | Planned | Planned | Match document lifecycle, duplicate windows, saving and restoration. |
+| [`DocumentGroupLaunchScene`](https://developer.apple.com/documentation/swiftui/documents) | — | Planned | Planned | Planned | Compare recent documents, templates and creation using the supported Apple reference. |
+| [`DocumentLaunchView`](https://developer.apple.com/documentation/swiftui/documents) | — | Planned | Planned | Planned | Verify launch actions, template selection and accessible order. |
+| [`NewDocumentButton`](https://developer.apple.com/documentation/swiftui/documents) | — | Planned | Planned | Planned | Match new-document action, availability and focus. |
+
+## Platform-specific references
+
+Reference only. Excluded from desktop parity totals.
+
+| Apple API | Scope |
+| --- | --- |
+| [`TextFieldLink`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | watchOS text entry handoff. |
+| [`TouchBar`](https://developer.apple.com/documentation/swiftui/toolbars) | Mac Touch Bar hardware and focus-specific controls. |
+| [`AssistiveAccess`](https://developer.apple.com/documentation/swiftui/scenes) | Apple’s Assistive Access scene and simplified interface. |
+| [`ImmersiveSpace`](https://developer.apple.com/documentation/swiftui/immersive-spaces) | visionOS immersive scene presentation. |
+| [`RemoteImmersiveSpace`](https://developer.apple.com/documentation/swiftui/immersive-spaces) | Remote immersive presentation on compatible devices. |
+| [`GeometryReader3D`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Spatial coordinates and volume-dependent layout. |
+| [`WKNotificationScene`](https://developer.apple.com/documentation/swiftui/watchkit-integration) | watchOS notification scene lifecycle. |
+| [`CameraCaptureAccessory`](https://developer.apple.com/documentation/swiftui/scenes) | Camera capture accessory integration on supported Apple devices. |
+| [`ExternalNonInteractiveAccessory`](https://developer.apple.com/documentation/swiftui/scenes) | External display accessory content on supported Apple devices. |
+
+## Legacy SwiftUI references
+
+Reference only. Excluded from desktop parity totals.
+
+| Apple API | Scope |
+| --- | --- |
+| [`NavigationView`](https://developer.apple.com/documentation/swiftui/navigation) | Check migration to NavigationStack and NavigationSplitView. |
+| [`MenuButton`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Use Menu for new implementations. |
+| [`ContextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Compare the contextMenu modifier on current releases. |
+
+## Companion frameworks
+
+Reference only. Excluded from desktop parity totals.
+
+| Apple API | Scope |
+| --- | --- |
+| [`PhotosPicker`](https://developer.apple.com/documentation/photosui/photospicker) | PhotosUI image selection and transfer. |
+| [`Map`](https://developer.apple.com/documentation/mapkit/map) | MapKit map view, annotations and camera gestures. |
+| [`Chart`](https://developer.apple.com/documentation/charts/chart) | Swift Charts marks, scales, axes and selection. |
+| [`WebView`](https://developer.apple.com/documentation/webkit/webview) | WebKit browsing and navigation controls. |
+| [`VideoPlayer`](https://developer.apple.com/documentation/avkit/videoplayer) | AVKit playback and transport controls. |
+| [`SignInWithAppleButton`](https://developer.apple.com/documentation/authenticationservices/signinwithapplebutton) | AuthenticationServices sign-in button and account flow. |
+| [`StoreView`](https://developer.apple.com/documentation/storekit/storeview) | StoreKit merchandise and purchase presentation. |
+| [`ProductView`](https://developer.apple.com/documentation/storekit/productview) | StoreKit product and purchase control. |
+| [`SubscriptionStoreView`](https://developer.apple.com/documentation/storekit/subscriptionstoreview) | StoreKit subscription choices and terms. |
+
+## Maintenance
+
+Edit [the inventory](swiftui-components.json). Add the Rust export and a platform result with its evidence path when a comparison lands. Run `python3 scripts/progress.py --write`, then `python3 scripts/progress.py`. On a Mac with the macOS, watchOS and visionOS SDKs, add `--sdk` to check the listed SwiftUI names. Review new APIs and explain any change to the denominator.

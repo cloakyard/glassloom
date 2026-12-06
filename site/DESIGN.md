@@ -9,6 +9,7 @@ The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete fami
 | Landing | A glass block refracts the lines on a folded contour map. This static illustration introduces the same optical effect studied in the captures. The primary action opens the Rust integration guide. |
 | Comparison | Presets select paired window captures. The slider and percentage field share 21 GPUI strength stops. Intermediate stops show GPUI alone. Frosted pairs with the documented SwiftUI thick-material composition. The Light and Dark controls choose the capture appearance. |
 | Measurements and platforms | Results identify the measurement, units and test conditions. A native disclosure shows captured key and inactive windows in the selected appearance. The platform table image comes from the verified Linux windows, and its caption links to the measurements for the selected appearance. |
+| Component inventory | Search SwiftUI and Rust names in the Air reading layout. Filter measured, planned, verified and reference entries. The full inventory and evidence links work without JavaScript. |
 | Integration, roadmap, source and privacy | Use the shared reading layout, native contents disclosure, focusable headings and a 65ch prose measure. Guide and roadmap sections come directly from the project Markdown. Wide code samples and tables scroll inside the reading column. |
 | Missing page | The recovery page uses the public shell and links directly to the showcase and guide. Configure a static host to serve `404.html` with HTTP 404 for unknown URLs. |
 
