@@ -8,8 +8,8 @@ use gpui::{
     WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
 };
 use gpui_liquidglass::{
-    GlassButton, GlassButtonSize, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSwitch,
-    SheetAction,
+    GlassButton, GlassButtonSize, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSlider,
+    GlassSwitch, SheetAction,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
@@ -21,6 +21,7 @@ use std::{
 enum Control {
     Button,
     Picker,
+    Slider,
     Switch,
     Menu,
     Sheet,
@@ -219,6 +220,27 @@ impl Render for Specimen {
                     ),
             );
         }
+        if self.control == Control::Slider {
+            let slider = GlassSlider::new(
+                "specimen",
+                "Distance",
+                0.0..=10000.0,
+                self.selection as f64,
+                move |value, _, cx| {
+                    let _ = view.update(cx, |view, cx| {
+                        view.selection = value.round() as usize;
+                        cx.notify();
+                    });
+                },
+            );
+            return div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(0x388fa3))
+                .child(div().w(px(252.)).child(slider));
+        }
         if self.control == Control::Switch {
             return div()
                 .size_full()
@@ -311,6 +333,12 @@ unsafe extern "C" {
         command: extern "C" fn(*mut c_void, i32) -> i32,
     );
     fn probe_start_picker_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
+    fn probe_start_slider_replay(
         view: *mut c_void,
         path: *const c_char,
         context: *mut c_void,
@@ -498,6 +526,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             .expect("install the presentation observer once");
     }
     let control = match flag {
+        "--capture-slider-motion" => Control::Slider,
         "--capture-switch" => Control::Switch,
         "--capture-menu" => Control::Menu,
         "--capture-sheet" => Control::Sheet,
@@ -531,7 +560,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         fallback_actions: 0,
                         cancelled: 0,
                         control,
-                        selection: 0,
+                        selection: if control == Control::Slider { 5000 } else { 0 },
                         disabled: false,
                         alternate: false,
                         removed: false,
@@ -564,6 +593,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     let start = match control {
                         Control::Button => probe_start_button_replay,
                         Control::Picker => probe_start_picker_replay,
+                        Control::Slider => probe_start_slider_replay,
                         Control::Switch => probe_start_switch_replay,
                         Control::Menu => probe_start_menu_replay,
                         Control::Sheet => probe_start_sheet_replay,

@@ -107,13 +107,13 @@
         ],
         "frames": {
           "press": {
-            "center_x_pt": 242.0,
-            "width_at_cut_pt": 24.0,
+            "center_x_pt": 242.5,
+            "width_at_cut_pt": 25.0,
             "upper_white_area_pt2": 0.0
           },
           "return": {
-            "center_x_pt": 142.0,
-            "width_at_cut_pt": 24.0,
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 23.0,
             "upper_white_area_pt2": 0.0
           },
           "escape": {
@@ -137,6 +137,75 @@
             "upper_white_area_pt2": 102.0
           }
         }
+      },
+      "motion": {
+        "drags": {
+          "left": {
+            "value": 20,
+            "width_pt": [
+              30.0,
+              26.0,
+              22.0,
+              24.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.33,
+                46.33
+              ],
+              [
+                60.1,
+                75.8
+              ],
+              [
+                156.37,
+                174.52
+              ],
+              [
+                205.06,
+                219.49
+              ],
+              [
+                440.9,
+                458.91
+              ]
+            ]
+          },
+          "right": {
+            "value": 60,
+            "width_pt": [
+              27.0,
+              26.0,
+              22.0,
+              24.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.06,
+                48.54
+              ],
+              [
+                60.13,
+                76.81
+              ],
+              [
+                156.91,
+                175.38
+              ],
+              [
+                205.14,
+                221.51
+              ],
+              [
+                442.05,
+                462.14
+              ]
+            ]
+          }
+        },
+        "released_width_pt": 18.0
       }
     },
     "x11-2": {
@@ -239,12 +308,12 @@
         "frames": {
           "press": {
             "center_x_pt": 242.5,
-            "width_at_cut_pt": 24.0,
+            "width_at_cut_pt": 25.0,
             "upper_white_area_pt2": 0.0
           },
           "return": {
             "center_x_pt": 142.5,
-            "width_at_cut_pt": 24.0,
+            "width_at_cut_pt": 23.0,
             "upper_white_area_pt2": 0.0
           },
           "escape": {
@@ -268,6 +337,75 @@
             "upper_white_area_pt2": 107.0
           }
         }
+      },
+      "motion": {
+        "drags": {
+          "left": {
+            "value": 20,
+            "width_pt": [
+              27.0,
+              26.0,
+              23.0,
+              23.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                34.2,
+                65.22
+              ],
+              [
+                65.34,
+                93.05
+              ],
+              [
+                155.93,
+                184.64
+              ],
+              [
+                206.81,
+                237.69
+              ],
+              [
+                440.07,
+                467.24
+              ]
+            ]
+          },
+          "right": {
+            "value": 60,
+            "width_pt": [
+              27.0,
+              25.0,
+              23.0,
+              23.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.06,
+                62.75
+              ],
+              [
+                62.82,
+                94.35
+              ],
+              [
+                157.11,
+                188.97
+              ],
+              [
+                205.08,
+                236.73
+              ],
+              [
+                441.95,
+                476.35
+              ]
+            ]
+          }
+        },
+        "released_width_pt": 17.0
       }
     },
     "wayland-1": {
@@ -369,13 +507,13 @@
         ],
         "frames": {
           "press": {
-            "center_x_pt": 242.0,
-            "width_at_cut_pt": 24.0,
+            "center_x_pt": 242.5,
+            "width_at_cut_pt": 25.0,
             "upper_white_area_pt2": 0.0
           },
           "return": {
-            "center_x_pt": 142.0,
-            "width_at_cut_pt": 24.0,
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 23.0,
             "upper_white_area_pt2": 0.0
           },
           "escape": {
@@ -399,6 +537,75 @@
             "upper_white_area_pt2": 102.0
           }
         }
+      },
+      "motion": {
+        "drags": {
+          "left": {
+            "value": 20,
+            "width_pt": [
+              30.0,
+              26.0,
+              24.0,
+              24.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                33.66,
+                39.78
+              ],
+              [
+                60.21,
+                72.77
+              ],
+              [
+                155.1,
+                169.39
+              ],
+              [
+                205.24,
+                228.55
+              ],
+              [
+                440.18,
+                452.93
+              ]
+            ]
+          },
+          "right": {
+            "value": 60,
+            "width_pt": [
+              27.0,
+              26.0,
+              24.0,
+              24.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                34.98,
+                56.02
+              ],
+              [
+                60.08,
+                75.58
+              ],
+              [
+                155.08,
+                170.14
+              ],
+              [
+                205.11,
+                228.53
+              ],
+              [
+                440.1,
+                459.49
+              ]
+            ]
+          }
+        },
+        "released_width_pt": 18.0
       }
     },
     "wayland-2": {
@@ -501,12 +708,12 @@
         "frames": {
           "press": {
             "center_x_pt": 242.5,
-            "width_at_cut_pt": 24.0,
+            "width_at_cut_pt": 25.0,
             "upper_white_area_pt2": 1.5
           },
           "return": {
             "center_x_pt": 142.5,
-            "width_at_cut_pt": 24.0,
+            "width_at_cut_pt": 23.0,
             "upper_white_area_pt2": 1.0
           },
           "escape": {
@@ -530,6 +737,75 @@
             "upper_white_area_pt2": 108.0
           }
         }
+      },
+      "motion": {
+        "drags": {
+          "left": {
+            "value": 20,
+            "width_pt": [
+              27.0,
+              26.0,
+              23.0,
+              23.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.34,
+                47.01
+              ],
+              [
+                60.08,
+                81.26
+              ],
+              [
+                156.53,
+                172.46
+              ],
+              [
+                205.09,
+                226.34
+              ],
+              [
+                442.49,
+                475.59
+              ]
+            ]
+          },
+          "right": {
+            "value": 60,
+            "width_pt": [
+              27.0,
+              26.0,
+              23.0,
+              23.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                34.24,
+                48.77
+              ],
+              [
+                60.19,
+                83.31
+              ],
+              [
+                157.73,
+                191.43
+              ],
+              [
+                206.1,
+                222.96
+              ],
+              [
+                443.56,
+                476.78
+              ]
+            ]
+          }
+        },
+        "released_width_pt": 17.0
       }
     }
   }

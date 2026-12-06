@@ -99,7 +99,7 @@
         "centerX": 411.5
       },
       "held": {
-        "width": 25.0,
+        "width": 26.0,
         "centerX": 411.5
       },
       "mid": {
@@ -107,7 +107,7 @@
         "centerX": 482.0
       },
       "dragged": {
-        "width": 25.0,
+        "width": 24.0,
         "centerX": 552.5
       },
       "released": {
@@ -118,9 +118,9 @@
   },
   "sliderWidthErrorPt": {
     "rest": 0.0,
-    "held": 1.0,
+    "held": 0.0,
     "mid": 1.0,
-    "dragged": 1.0,
+    "dragged": 0.0,
     "released": 0.0
   }
 }

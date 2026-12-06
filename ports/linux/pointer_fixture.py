@@ -12,7 +12,7 @@ def fixture_pointer(backend, scale, geometry):
         device = subprocess.Popen(["/build/debug/examples/fixture_pointer"], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True)
 
-    def pointer(action, x=0, y=0):
+    def pointer(action, x=0, y=0, *, delay=.05):
         assert action in ("move", "press", "release")
         if backend == "x11":
             args = (["mousemove", "--window", geometry, str(x*scale), str(y*scale)]
@@ -22,7 +22,7 @@ def fixture_pointer(backend, scale, geometry):
             cmd = f"move {window['x']+x} {window['y']+y}" if action == "move" else action
             print(cmd, file=device.stdin, flush=True)
             assert device.stdout.readline().strip() == "ok"
-        time.sleep(.05)
+        time.sleep(delay)
 
     try:
         if backend == "wayland":

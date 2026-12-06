@@ -266,7 +266,7 @@ impl RenderOnce for GlassSlider {
             s.value = value;
             s.editing = self.editing;
             if disabled && s.thumb.is_pressed() {
-                s.thumb.release();
+                s.thumb = GlassSliderThumb::default();
                 if let Some(edit) = s.editing.clone() {
                     window.defer(cx, move |w, cx| edit(false, w, cx));
                 }

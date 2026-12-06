@@ -53,3 +53,37 @@ class SliderTests(unittest.TestCase):
         for phase in previous:
             with self.subTest(phase=phase), self.assertRaises(AssertionError):
                 mac["verify_lens"]({**current, phase: previous[phase]}, previous)
+
+    def test_linux_rejects_a_held_thumb_substituted_for_recoil(self):
+        for index in (2, 3):
+            shutil.copyfile(self.path/"left-4.png", self.path/f"left-{index}.png")
+        with self.assertRaisesRegex(AssertionError, "missing recoil"):
+            linux["motion"](self.path, 2)
+
+    def test_linux_rejects_late_captures(self):
+        path = self.path/"motion.json"
+        trace = json.loads(path.read_text())
+        trace["samples"][0]["shots"][0] = [400, 460]
+        path.write_text(json.dumps(trace))
+        with self.assertRaises(AssertionError):
+            linux["motion"](self.path, 2)
+
+    def test_mac_rejects_an_instant_release_despite_correct_endpoint(self):
+        grading = runpy.run_path(str(scripts/"verify-slider-motion.py"))
+        runs = [grading["Recording"](evidence/"motion/light"/app, "light") for app in ("swiftui", "gpui")]
+        gpui = runs[1]
+        start = gpui.events["release"][0]
+        gpui.width[(gpui.times >= start) & (gpui.times < start + 200)] = 19
+        with self.assertRaisesRegex(AssertionError, "snapped"):
+            grading["score"](runs)
+
+    def test_mac_rejects_a_missing_reversal(self):
+        grading = runpy.run_path(str(scripts/"verify-slider-motion.py"))
+        shutil.copy(evidence/"motion/dark/gpui/timeline.json", self.path)
+        shutil.copy(evidence/"motion/dark/gpui/frames.webp", self.path)
+        path = self.path/"timeline.json"
+        timeline = json.loads(path.read_text())
+        timeline["events"][5]["to"] = 216
+        path.write_text(json.dumps(timeline))
+        with self.assertRaises(AssertionError):
+            grading["Recording"](self.path, "dark")

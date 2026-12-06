@@ -54,4 +54,31 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
     pointer("move", 55, 90)
     record("idle-move", 60, True)
 
+    # Compare the moving silhouette with the same thumb at rest. Keep the
+    # app and AT-SPI out of the timed path until the images are on disk.
+    samples = []
+    pointer("move", 205, 90)
+    pointer("press")
+    time.sleep(.4)
+    for direction, start, end in [("left", 205, 105), ("right", 105, 205)]:
+        moves = []
+        for i in range(1, 11):
+            moves.append(time.monotonic())
+            pointer("move", start + (end - start) * i // 10, 90, delay=.016)
+        last = moves[-1]
+        shots = []
+        for offset in (.032, .060, .155, .205, .440):
+            time.sleep(max(0, last + offset - time.monotonic()))
+            before = time.monotonic()
+            snapshot(backend, geometry, f"{out}/{direction}-{len(shots)}.png")
+            shots.append([round((t-last)*1000, 2) for t in (before, time.monotonic())])
+        samples.append(dict(direction=direction, moves=[round((t-last)*1000, 2) for t in moves],
+                            shots=shots, value=value.get_current_value()))
+    pointer("release")
+    time.sleep(.35)
+    snapshot(backend, geometry, f"{out}/settled.png")
+    with open(f"{out}/motion.json", "w") as file:
+        json.dump(dict(samples=samples, value=value.get_current_value()), file, indent=2)
+        file.write("\n")
+
 print(json.dumps(dict(backend=backend, scale=int(scale), events=events), indent=2))

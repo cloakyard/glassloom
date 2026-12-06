@@ -1,0 +1,87 @@
+import AppKit
+import ScreenCaptureKit
+
+typealias SliderCommand = @MainActor (Int32) -> Int32
+
+@available(macOS 26, *)
+private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, command: @escaping SliderCommand) async throws {
+    let recording = try await ControlRecording(windowID: windowID, scale: scale)
+    let config = recording.config
+    guard scale == 2, config.width == 720, [680, 682].contains(config.height) else {
+        throw ReplayError(message: "Expected a 360 × 340 pt slider window at 2×")
+    }
+    config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
+    config.pixelFormat = kCVPixelFormatType_32BGRA
+    config.queueDepth = 6
+    let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
+    let frames = ControlFrames(x: 160, y: config.height - 380, width: 400, height: 80, sourceWidth: 720)
+    try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+    try await stream.startCapture()
+    let start = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+    func elapsed() -> Double { (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000 }
+    var events = [[String: Any]]()
+    var x: CGFloat = 180
+    func phase(_ name: String, _ type: NSEvent.EventType?, _ to: CGFloat,
+               steps: Int = 1, interval: Int = 0, hold: Int = 400) async throws {
+        let from = x
+        var times = [Double]()
+        for step in 1...steps {
+            x = from + (to - from) * CGFloat(step) / CGFloat(steps)
+            times.append(elapsed())
+            if let type { recording.mouse(type, x, 170) }
+            if step < steps { try await Task.sleep(for: .milliseconds(interval)) }
+        }
+        try await Task.sleep(for: .milliseconds(hold))
+        events.append(["name": name, "from": from, "to": to, "times": times, "end": elapsed()])
+    }
+    try await phase("rest", nil, 180)
+    try await phase("lift", .leftMouseDown, 180)
+    try await phase("slow", .leftMouseDragged, 240, steps: 12, interval: 40)
+    try await phase("fast", .leftMouseDragged, 120, steps: 12, interval: 16)
+    try await phase("out", .leftMouseDragged, 216, steps: 8, interval: 16, hold: 16)
+    try await phase("back", .leftMouseDragged, 144, steps: 6, interval: 16)
+    try await phase("release", .leftMouseUp, 144, hold: 500)
+    try await phase("relift", .leftMouseDown, 144)
+    try await phase("return", .leftMouseDragged, 180, steps: 6, interval: 20, hold: 20)
+    try await phase("drop", .leftMouseUp, 180, hold: 600)
+    try await stream.stopCapture()
+    try frames.queue.sync { try frames.save(directory) }
+    let ws = NSWorkspace.shared
+    let receipt: [String: Any] = ["events": events, "windowHeightPx": config.height, "final": await command(0),
+        "dark": await MainActor.run { NSApp.keyWindow?.effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua },
+        "key": await MainActor.run { NSApp.keyWindow?.windowNumber == windowID }, "frames_ms": frames.times.map { ($0-start)*1000 },
+        "os": ProcessInfo.processInfo.operatingSystemVersionString, "scale": scale,
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast]
+    try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted,.sortedKeys])
+        .write(to: directory.appendingPathComponent("timeline.json"))
+}
+@available(macOS 26, *)
+@MainActor func startSliderReplay(window: NSWindow, directory: URL, command: @escaping SliderCommand) {
+    Task { @MainActor in
+        do {
+            try await Task.sleep(for: .milliseconds(900))
+            guard window.isKeyWindow else { throw ReplayError(message: "Slider window must be key") }
+            try await recordSlider(windowID: window.windowNumber, scale: window.backingScaleFactor,
+                                   directory: directory, command: command)
+            guard window.isKeyWindow else { throw ReplayError(message: "Slider window lost focus") }
+            _ = command(9)
+            NSApp.terminate(nil)
+        } catch {
+            FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
+            exit(1)
+        }
+    }
+}
+
+@MainActor @_cdecl("probe_start_slider_replay")
+public func startGPUISliderReplay(_ view: UnsafeRawPointer, _ path: UnsafePointer<CChar>,
+        _ context: UnsafeMutableRawPointer,
+        _ command: @escaping @convention(c) (UnsafeMutableRawPointer, Int32) -> Int32) {
+    guard #available(macOS 26, *) else { fatalError("Slider comparison requires macOS 26 or newer") }
+    let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
+    startSliderReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) {
+        command(context, $0)
+    }
+}

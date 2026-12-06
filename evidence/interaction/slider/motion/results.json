@@ -1,0 +1,166 @@
+{
+  "light": {
+    "before": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "width_mae_pt": {
+        "lift": 2.158,
+        "slow": 0.661,
+        "fast": 1.746,
+        "out": 2.95,
+        "back": 2.195,
+        "release": 2.421,
+        "relift": 1.316,
+        "return": 1.325,
+        "drop": 3.105
+      },
+      "center_mae_pt": {
+        "lift": 0.0,
+        "slow": 0.653,
+        "fast": 3.881,
+        "out": 8.55,
+        "back": 3.953,
+        "release": 0.079,
+        "relift": 0.0,
+        "return": 2.513,
+        "drop": 0.816
+      },
+      "mean_pt": 1.986,
+      "swiftui": {
+        "frames": 455,
+        "peak_pt": 29.0,
+        "recoil_pt": 23.5,
+        "final_pt": 19.0,
+        "final_offset_pt": 0.0
+      },
+      "gpui": {
+        "frames": 499,
+        "peak_pt": 31.0,
+        "recoil_pt": 25.0,
+        "final_pt": 19.0,
+        "final_offset_pt": 0.0
+      }
+    },
+    "after": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "width_mae_pt": {
+        "lift": 0.263,
+        "slow": 0.466,
+        "fast": 0.551,
+        "out": 0.35,
+        "back": 0.314,
+        "release": 0.447,
+        "relift": 0.342,
+        "return": 0.225,
+        "drop": 0.395
+      },
+      "center_mae_pt": {
+        "lift": 0.0,
+        "slow": 0.428,
+        "fast": 1.894,
+        "out": 3.5,
+        "back": 2.047,
+        "release": 0.066,
+        "relift": 0.013,
+        "return": 2.837,
+        "drop": 0.75
+      },
+      "mean_pt": 0.373,
+      "swiftui": {
+        "frames": 455,
+        "peak_pt": 28.5,
+        "recoil_pt": 23.0,
+        "final_pt": 19.0,
+        "final_offset_pt": 0.0
+      },
+      "gpui": {
+        "frames": 500,
+        "peak_pt": 29.0,
+        "recoil_pt": 24.0,
+        "final_pt": 19.0,
+        "final_offset_pt": 0.0
+      }
+    }
+  },
+  "dark": {
+    "before": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "width_mae_pt": {
+        "lift": 2.0,
+        "slow": 0.568,
+        "fast": 1.932,
+        "out": 2.4,
+        "back": 1.975,
+        "release": 2.368,
+        "relift": 1.316,
+        "return": 1.7,
+        "drop": 3.342
+      },
+      "center_mae_pt": {
+        "lift": 0.0,
+        "slow": 0.623,
+        "fast": 3.949,
+        "out": 7.5,
+        "back": 5.369,
+        "release": 0.105,
+        "relift": 0.0,
+        "return": 2.575,
+        "drop": 0.724
+      },
+      "mean_pt": 1.956,
+      "swiftui": {
+        "frames": 461,
+        "peak_pt": 28.5,
+        "recoil_pt": 23.5,
+        "final_pt": 19.0,
+        "final_offset_pt": 0.0
+      },
+      "gpui": {
+        "frames": 497,
+        "peak_pt": 31.0,
+        "recoil_pt": 25.0,
+        "final_pt": 19.0,
+        "final_offset_pt": 0.0
+      }
+    },
+    "after": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "width_mae_pt": {
+        "lift": 0.421,
+        "slow": 0.475,
+        "fast": 0.458,
+        "out": 0.2,
+        "back": 0.381,
+        "release": 0.447,
+        "relift": 0.5,
+        "return": 0.175,
+        "drop": 0.579
+      },
+      "center_mae_pt": {
+        "lift": 0.0,
+        "slow": 0.686,
+        "fast": 3.136,
+        "out": 7.05,
+        "back": 2.979,
+        "release": 0.092,
+        "relift": 0.013,
+        "return": 2.237,
+        "drop": 0.553
+      },
+      "mean_pt": 0.404,
+      "swiftui": {
+        "frames": 455,
+        "peak_pt": 29.0,
+        "recoil_pt": 23.5,
+        "final_pt": 19.0,
+        "final_offset_pt": 0.0
+      },
+      "gpui": {
+        "frames": 508,
+        "peak_pt": 29.0,
+        "recoil_pt": 24.0,
+        "final_pt": 19.0,
+        "final_offset_pt": 0.0
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ for theme in light dark; do
 done
 slider=evidence/interaction/slider
 "$python" scripts/verify-slider.py "$slider/macos" --check-recorded
+"$python" scripts/verify-slider-motion.py "$slider/motion" --check-recorded
 "$python" - "$slider/macos/ax.json" <<'PY'
 import json
 from pathlib import Path

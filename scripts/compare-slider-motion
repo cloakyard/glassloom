@@ -1,0 +1,21 @@
+#!/bin/sh
+# Record only the two fixture windows. No desktop preferences are changed.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [built-probe]" >&2; exit 2; fi
+if [ "$#" -eq 1 ]; then probe=$1; else
+    ./scripts/prepare
+    cargo build --locked -p gpui-glass-probe
+    probe="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+fi
+mkdir -p target
+run=$(mktemp -d "$PWD/target/slider-motion.XXXXXX")
+echo "Slider motion captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SliderReplay.swift \
+    reference/interaction/SliderReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui"
+    "$run/native" "$run/$theme/swiftui" "$theme"
+    "$probe" --capture-slider-motion "$run/$theme/gpui" "$theme"
+done
+"${PYTHON:-python3}" scripts/verify-slider-motion.py "$run"

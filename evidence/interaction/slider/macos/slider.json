@@ -1,15 +1,15 @@
 {
   "width_error_pt": {
     "rest": 0.0,
-    "held": 1.0,
+    "held": 0.0,
     "mid": 1.0,
-    "dragged": 1.0,
+    "dragged": 0.0,
     "released": 0.0
   },
   "interior_mae": {
-    "held": 7.061,
-    "mid": 8.489,
-    "dragged": 6.832
+    "held": 7.066,
+    "mid": 8.473,
+    "dragged": 6.73
   },
   "previous_interior_mae": {
     "held": 23.01,
