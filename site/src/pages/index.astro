@@ -1,4 +1,5 @@
 ---
+import ButtonPacing from "../components/ButtonPacing.astro";
 import ScrollClip from "../components/ScrollClip.astro";
 import Icon from "../components/Icon.astro";
 import study from "../assets/glass-study.webp?url";
@@ -446,6 +447,7 @@ const references = [
           </figure>;
         })}
       </details>
+      <ButtonPacing />
       <details id="button-edges" class="air-contents measurement-study">
         <summary>What happens at a rounded corner? <Icon name="chevron" size={18} /></summary>
         {appearances.map(({ appearance, label }) => {

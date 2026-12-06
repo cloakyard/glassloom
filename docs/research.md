@@ -511,7 +511,33 @@ The [first run](../evidence/interaction/button/scroll/deferred/results.json) and
 | Layer request | 728 / 750 | 14.4 / 15.1 ms | 736 / 750 | 24.4 / 24.4 ms | 35.3 / 35.4 ms |
 | Layer request with deferred repeats | 765 / 762 | 14.5 / 13.8 ms | 767 / 763 | 24.9 / 24.4 ms | 29.5 / 29.4 ms |
 
-The [verifier](../scripts/verify-button-presentation.py) found 831 and 876 repeat submissions within 32 ms of an event under the existing layer request. The experimental schedule eliminated those early repeats in both orders. Missed Metal positions fell from 50 to six across 1,536 requested steps per schedule. The default still delivered every position. All 64 trials returned to zero, including the independent stills. These results apply to this input cadence and this Mac. They do not explain the older one-point miss. Check sustained 60 and 120 Hz requests and idle behavior before considering a change to the library.
+The [verifier](../scripts/verify-button-presentation.py) found 831 and 876 repeat submissions within 32 ms of an event under the existing layer request. The experimental schedule eliminated those early repeats in both orders. Missed Metal positions fell from 50 to six across 1,536 requested steps per schedule. The default still delivered every position. All 64 trials returned to zero, including the independent stills. These results apply to this input cadence and this Mac. They do not explain the older one-point miss. The [longer sweeps](#sustained-input-and-idle-redraws) exposed a failure that these short reversals missed.
+
+### Sustained input and idle redraws
+
+**Keep the standard scheduler.** The 32 ms delay improved short reversals but left a frozen image in six of eight longer trials. Removing speculative repeats altogether froze five of eight. Both experiments use the optional layer request and are confined to the instrumented Mac probe.
+
+The [first recording](../evidence/interaction/button/scroll/sustained/results.json) requested 60 then 120 Hz. The [repeat](../evidence/interaction/button/scroll/sustained/repeat/results.json) reversed both the rates and the GPUI schedules. SwiftUI ran first in each appearance. Each schedule used one key window per appearance on the 2× M2 Max Mac running macOS 27.2.1 (26B131). The [driver](../reference/interaction/ButtonReplay.swift) sent 384 local wheel events per sweep. Each requested a 1 pt shift of the grayscale chart behind a disabled Large button. We observed two seconds without input, stopped the stream and took a separate window screenshot. The [verifier](../scripts/verify-button-presentation.py) identified the chart position from pixels outside the glass.
+
+Each rate column counts distinct positions across four sweeps, out of 1,536. The final column counts sweeps that reached 384 pt at every observed stage. SwiftUI exposes view, stream and still measurements. GPUI adds encoded scenes and Metal presentation timestamps.
+
+| Schedule | 60 Hz stream | 60 Hz Metal | 120 Hz stream | 120 Hz Metal | Correct stops |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 1,531 | — | 1,391 | — | 8/8 |
+| GPUI default | 1,528 | 1,530 | 1,433 | 1,532 | 8/8 |
+| Layer request | 1,536 | 1,510 | 1,373 | 1,476 | 8/8 |
+| Layer with 32 ms delay | 117 | 117 | 689 | 752 | 2/8 |
+| Layer without repeats | 696 | 697 | 689 | 741 | 3/8 |
+
+Seven of the eight experimental 60 Hz sweeps stopped between 15 and 181 pt. All seven averaged 51.87 events/s. The final view and encoded scene reached 384 pt. Every command buffer completed, but subsequent drawables returned zero presentation time. The stream and independent still agreed with the last presented position. Compare the [dark SwiftUI stop](../evidence/interaction/button/scroll/sustained/dark/swiftui/60/return.crop.png) with the [15 pt stop](../evidence/interaction/button/scroll/sustained/dark/deferred/60/return.crop.png). The measurements locate the failure after encoding. They do not establish why presentation stopped.
+
+All four experimental 120 Hz sweeps that ran **after** a freeze began on the stale chart and presented no new drawable. All four that ran **first** reached 384 pt. The table includes these carryovers. They cannot establish an independent 120 Hz failure. Next, start each rate in a fresh process and compare the same repeat policies with and without a layer request.
+
+At 120 Hz requested, SwiftUI received 119.93–119.98 events/s and default GPUI received 108.62–111.96. Default GPUI presented 3,062 of 3,072 steps overall. The layer request presented 2,986 and cut median dispatch-to-Metal delay from about 40 to 30–33 ms for observed positions. Capture timing and Metal presentation measure different stages. Neither establishes physical input latency or panel refresh rate.
+
+In the first second after the last event, default GPUI encoded the endpoint another 109–119 times per sweep. The layer request added 108–118 repeats, the delay added 111–116 and disabling repeats added zero. Across 32 GPUI sweeps, 13 had one extra submission just past one second. The last was at 1,014.34 ms. The verifier flags these boundary crossings separately from incorrect stops. The keep-alive decision precedes encoding.
+
+Registered GPUI crops were identical at shared positions within each rate, order and appearance. There were no shared moving positions across all four GPUI schedules in the contaminated 120 Hz sweeps. The light SwiftUI stream still differed from its independent screenshot by 4.885/255 inside the button, above the 3/255 limit. Dark SwiftUI and both GPUI appearances matched their stills. Offline reproduction includes these failures.
 
 ### Button corners and drag tracking
 

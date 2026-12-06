@@ -1,0 +1,63 @@
+---
+import Icon from "./Icon.astro";
+import first from "../../../evidence/interaction/button/scroll/sustained/results.json";
+import reverse from "../../../evidence/interaction/button/scroll/sustained/repeat/results.json";
+
+const stills = import.meta.glob<string>("../../../evidence/interaction/button/scroll/sustained/**/return.crop.png",
+  { eager: true, query: "?url", import: "default" });
+const schedules = [
+  ["swiftui", "SwiftUI"], ["gpui", "GPUI default"], ["layer", "Layer request"],
+  ["deferred", "32 ms delay"], ["updates", "No repeats"],
+];
+const orders = [
+  { key: "first", name: "First", prefix: "", report: first },
+  { key: "reverse", name: "Reverse", prefix: "repeat/", report: reverse },
+];
+const rates = [60, 120];
+---
+<details id="button-pacing" class="air-contents measurement-study">
+  <summary>Did the stripes reach the last position? <Icon name="chevron" size={18} /></summary>
+  <div class="pacing-controls">
+    <fieldset class="picker">
+      <legend>Requested rate</legend>
+      <div class="air-segments">{rates.map(rate =>
+        <label class="air-segment"><input type="radio" name="pacing-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Test order</legend>
+      <div class="air-segments">{orders.map(({key, name}) =>
+        <label class="air-segment"><input type="radio" name="pacing-order" value={key} checked={key === "first"} /><span>{name}</span></label>)}</div>
+    </fieldset>
+  </div>
+  {orders.map(({ key, prefix, report }) => rates.map(rate =>
+    <div data-order={key} data-rate={rate}>
+      {["light", "dark"].map(theme => {
+        const rows = schedules.map(([app, name]) => {
+          const path = `${theme}/${app}/${rate}`;
+          const run = report.runs[path as keyof typeof report.runs];
+          const image = stills[`../../../evidence/interaction/button/scroll/sustained/${prefix}${path}/return.crop.png`];
+          if (!image) throw new Error(`Missing final frame for ${key} ${path}`);
+          return { app, name, image, run };
+        });
+        const cadence = rows.find(row => row.app === "gpui")!.run.delivered_hz;
+        const stale = rows.some(row => row.run.initial_stream !== 0);
+        const reached = rows.every(row => row.run.final.still === 384);
+        return <figure class={"capture-" + theme}>
+          <table class="metrics">
+            <caption>2 s after input · Target 384 pt · {theme === "light" ? "Aqua" : "Dark Aqua"} · 2× Mac</caption>
+            <thead><tr><th scope="col">Mode</th><th scope="col">Still</th><th scope="col">End</th></tr></thead>
+            <tbody>{rows.map(({name, image, run}) =>
+              <tr><th scope="row">{name}</th>
+                <td><img src={image} width="224" height="80" loading="lazy" alt="" /></td>
+                <td>{run.final.still} pt</td>
+              </tr>)}</tbody>
+          </table>
+          <figcaption>Default GPUI received {cadence.toFixed(1)} wheel events per second. Each moved the chart by one point. {reached ? "All five schedules reached the target in this run." : "SwiftUI and default GPUI reached the target. The experiment with delayed repeats froze even though Metal finished rendering."}
+            {" "}{stale ? "Both experimental schedules started this run with a frozen frame from the previous sweep." : "Reverse order swaps the rates and the GPUI schedules."}
+            <span class="study-links"><a href="/source/button-sustained.txt">First run</a><a href="/source/button-sustained-repeat.txt">Reverse run</a><a href="/source/button-replay.txt">Replay</a></span>
+          </figcaption>
+        </figure>;
+      })}
+    </div>
+  ))}
+</details>

@@ -91,6 +91,39 @@ async function checkComponents(page) {
   await noJS.close();
 }
 
+async function checkPacing(page) {
+  await page.goto(new URL("/#button-pacing", origin).href);
+  const study = page.locator("#button-pacing");
+  const figure = study.locator("figure:visible");
+  await figure.waitFor();
+  for (const order of ["first", "reverse"]) {
+    await study.locator(`input[name=pacing-order][value="${order}"]`).check();
+    const link = figure.locator("a").nth(order === "first" ? 0 : 1);
+    const report = await (await page.request.get(new URL(await link.getAttribute("href"), origin).href)).json();
+    assert.equal(report.reversed, order === "reverse");
+    for (const rate of [60, 120]) {
+      await study.locator(`input[name=pacing-rate][value="${rate}"]`).check();
+      for (const theme of ["light", "dark"]) {
+        await page.locator(`input[name=appearance][value=${theme}]`).check();
+        const stops = ["swiftui", "gpui", "layer", "deferred", "updates"].map(app =>
+          report.runs[`${theme}/${app}/${rate}`].final.still + " pt");
+        assert.deepEqual(await figure.locator("tbody td:last-child").allTextContents(), stops);
+        assert((await figure.locator("figcaption").innerText()).includes(report.runs[`${theme}/gpui/${rate}`].delivered_hz.toFixed(1)));
+        assert.equal(await figure.locator("img").count(), 5);
+        await figure.scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => {
+          const photos = [...document.querySelectorAll("#button-pacing img")].filter(img => img.offsetWidth);
+          return photos.length === 5 && photos.every(img => img.naturalWidth === 224 && img.naturalHeight === 80);
+        });
+        assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
+    }
+  }
+  await study.locator("input[name=pacing-rate]:checked").focus();
+  await page.keyboard.press("ArrowLeft");
+  assert(await study.locator('input[name=pacing-rate][value="60"]').isChecked());
+}
+
 async function checkCaptures(page) {
   await page.goto(origin);
   const strength = page.locator("#strength");
@@ -716,6 +749,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
+    await checkPacing(page);
     await checkCaptures(page);
     const fallback = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, hasTouch: true });
     await fallback.goto(origin);
@@ -727,6 +761,11 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('input[name=appearance][value="dark"]').check();
     assert(await fallback.locator(".regular img.capture-dark").isVisible());
     assert(!(await fallback.locator("#split").isVisible()));
+    await fallback.locator("#button-pacing summary").click();
+    await fallback.locator('input[name=pacing-rate][value="120"]').check();
+    await fallback.locator('input[name=pacing-order][value=reverse]').check();
+    assert(await fallback.locator('#button-pacing [data-order=reverse][data-rate="120"] .capture-dark').isVisible());
+    assert.equal(await fallback.locator("#button-pacing figure:visible").count(), 1);
     assert.deepEqual(errors, []);
     console.log(engine.name() + " passed the layout, keyboard, capture and no-script checks.");
   } finally {

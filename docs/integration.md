@@ -115,7 +115,7 @@ gpui_liquidglass::request_glass_frame(window);
 
 The function accepts `&Window`. It returns true when the active Mac view accepted a layer display request. On other platforms, hidden views and non-key windows, it returns false and GPUI keeps its usual scheduling. Always notify GPUI about the change. Call the helper once per input update and keep it out of render, layout and paint callbacks. It cannot guarantee when a frame will reach the screen.
 
-Keep the default for motion where every intermediate position matters. In the [drag and wheel comparison](research.md#drag-and-wheel-events-behind-a-button), the Mac layer request roughly halved the median time to the recorded frame, but the capture missed 37 of 1,152 positions versus one with normal scheduling. The [Metal presentation trace](research.md#metal-presentation-after-a-scroll-reversal) confirmed that the optional request also skipped more positions on the display. A successful request only means AppKit accepted the hint. Measure both paths on the target display.
+Keep the default for motion where every intermediate position matters. In the [drag and wheel comparison](research.md#drag-and-wheel-events-behind-a-button), the Mac layer request roughly halved the median time to the recorded frame, but the capture missed 37 of 1,152 positions versus one with normal scheduling. The [Metal presentation trace](research.md#metal-presentation-after-a-scroll-reversal) confirmed that the optional request also skipped more positions on the display. A successful request only means AppKit accepted the hint. Measure both paths on the target display. Leave GPUI’s repeat submissions enabled. In the [sustained input study](research.md#sustained-input-and-idle-redraws), suppressing them in the probe sometimes left the window showing an earlier frame after scrolling stopped.
 
 For a standalone button, [start the press on the rounded face](research.md#button-corners-and-drag-tracking). A press that begins in an empty corner stays inactive even if dragged inward. Once the press starts on the face, the entire rectangular bounds track the drag. Dragging out removes the pressed shading. Moving back in restores it and releasing inside fires once, including in a corner. Releasing outside cancels.
 
@@ -768,6 +768,17 @@ The [deferred repeat experiment](research.md#deferring-repeated-presentations) a
 study=evidence/interaction/button/scroll/deferred
 python3 scripts/verify-button-presentation.py "$study" --defer-repeats --check-recorded
 python3 scripts/verify-button-presentation.py "$study/repeat" --defer-repeats --check-recorded
+```
+
+For the [sustained presentation test](research.md#sustained-input-and-idle-redraws), use a key 2× Mac window, standard display settings and Keyboard Navigation off. Each schedule receives 384 local events at each requested rate, then two seconds without input. The two rates share a window. Check the starting image before comparing the second sweep. Run the live commands separately. They save results and exit nonzero for presentation or capture failures. The offline commands succeed when they reproduce the recorded results, including failures.
+
+```sh
+./scripts/compare-button --sustained
+./scripts/compare-button --sustained --reverse
+study=evidence/interaction/button/scroll/sustained
+python3 scripts/verify-button-presentation.py "$study" --sustained --check-recorded
+python3 scripts/verify-button-presentation.py "$study/repeat" --sustained --check-recorded
+python3 scripts/test_button_presentation.py
 ```
 
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.

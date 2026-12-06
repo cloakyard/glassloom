@@ -101,6 +101,8 @@ export const sources = [
   { path: "evidence/interaction/button/scroll/stripes/linux/light/results.json", file: "button-stripes-light", label: "Light stripe motion on Linux" },
   { path: "evidence/interaction/button/scroll/stripes/linux/dark/results.json", file: "button-stripes-dark", label: "Dark stripe motion on Linux" },
   { path: "patches/gpui-0.2.2-glass-button-flank.patch", file: "button-flank.patch", label: "Metal side refraction on neutral edges" },
+  { path: "evidence/interaction/button/scroll/sustained/results.json", file: "button-sustained", label: "Sustained wheel input and idle redraws" },
+  { path: "evidence/interaction/button/scroll/sustained/repeat/results.json", file: "button-sustained-repeat", label: "Sustained input in reverse order" },
   { path: "evidence/interaction/button/scroll/deferred/results.json", file: "button-deferred", label: "Metal presentation with repeat submissions deferred for 32 ms" },
   { path: "evidence/interaction/button/scroll/deferred/repeat/results.json", file: "button-deferred-repeat", label: "Deferred repeat submissions in reverse schedule order" },
   { path: "evidence/interaction/button/scroll/presentation/repeat/results.json", file: "button-presentation-repeat", label: "Metal presentation with reversed GPUI schedule order" },

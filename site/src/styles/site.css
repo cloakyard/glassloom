@@ -139,6 +139,13 @@
 .measurement-study img { inline-size: 100%; block-size: auto; }
 .measurement-study video { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
 .measurement-study a + video { margin-block-start: var(--air-space-16); }
+.pacing-controls { display: flex; flex-wrap: wrap; column-gap: var(--air-space-24); margin-block-end: var(--air-space-24); }
+#button-pacing:has([name=pacing-rate][value="60"]:checked) [data-rate="120"],
+#button-pacing:has([name=pacing-rate][value="120"]:checked) [data-rate="60"],
+#button-pacing:has([name=pacing-order][value=first]:checked) [data-order=reverse],
+#button-pacing:has([name=pacing-order][value=reverse]:checked) [data-order=first] { display: none; }
+#button-pacing td:nth-child(2) { width: 38%; }
+#button-pacing img { max-inline-size: 112px; }
 .measurement-study .clip-stack { display: none; }
 @media (max-width: 540px) {
   .measurement-study .clip-row { display: none; }
