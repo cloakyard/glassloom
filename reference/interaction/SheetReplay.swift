@@ -41,7 +41,8 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         }
     }
     _ = command(1)
-    if ProcessInfo.processInfo.environment["GLASS_SHEET_MOTION"] == "1" {
+    let interruptions = ProcessInfo.processInfo.environment["GLASS_SHEET_INTERRUPTS"] == "1"
+    if interruptions || ProcessInfo.processInfo.environment["GLASS_SHEET_MOTION"] == "1" {
         let config = recording.config
         config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
         config.pixelFormat = kCVPixelFormatType_32BGRA
@@ -58,16 +59,44 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         func elapsed() -> Double { (CMClockGetTime(clock).seconds - start) * 1000 }
         try await Task.sleep(for: .milliseconds(450))
         guard command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
-        for name in ["open", "escape", "reopen", "return", "glass", "cancel"] {
+        let phases = interruptions
+            ? ["early", "open", "rapid", "close", "again", "remove", "restore", "activate"]
+            : ["open", "escape", "reopen", "return", "glass", "cancel"]
+        for name in phases {
             let time = elapsed()
-            switch name {
-            case "escape", "cancel": key("\u{1b}", 53)
-            case "return": key("\r", 36)
-            default: key(" ", 49)
+            var followup: Task<Double, Never>?
+            if interruptions {
+                switch name {
+                case "early", "rapid":
+                    let opening = name == "early"
+                    key(opening ? " " : "\u{1b}", opening ? 49 : 53)
+                    followup = Task.detached {
+                        try? await Task.sleep(for: .milliseconds(90))
+                        let sent = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+                        for down in [true, false] {
+                            CGEvent(keyboardEventSource: nil, virtualKey: opening ? 53 : 49,
+                                    keyDown: down)?.postToPid(getpid())
+                        }
+                        return (sent-start)*1000 - time
+                    }
+                case "open", "again":
+                    if command(0) == 0 { key(" ", 49) }
+                case "close", "restore":
+                    if command(0) == 1 { key("\u{1b}", 53) }
+                case "remove": _ = command(6)
+                case "activate": key(" ", 49)
+                default: break
+                }
+            } else {
+                switch name {
+                case "escape", "cancel": key("\u{1b}", 53)
+                case "return": key("\r", 36)
+                default: key(" ", 49)
+                }
             }
             var changes = [[String: Any]]()
             var previous = -1
-            while elapsed() - time < 720 {
+            while elapsed() - time < (followup == nil ? 720 : 950) {
                 let focus = Int(command(5))
                 let attached = window.attachedSheet != nil
                 let state = focus + (attached ? 10 : 0) + (window.isKeyWindow ? 100 : 0)
@@ -77,8 +106,11 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
                 }
                 try await Task.sleep(for: .milliseconds(8))
             }
-            events.append(["name": name, "ms": time, "focus": command(5), "changes": changes,
-                           "open": command(0) == 1, "opens": command(2), "applied": command(3), "cancelled": command(4)])
+            var event: [String: Any] = ["name": name, "ms": time, "focus": command(5), "changes": changes,
+                "open": command(0) == 1, "opens": command(2), "applied": command(3), "cancelled": command(4)]
+            if interruptions { event["fallbackActions"] = command(7) }
+            if let followup { event["followup_ms"] = await followup.value }
+            events.append(event)
         }
         try await stream.stopCapture()
         try frames.queue.sync { try frames.save(directory) }

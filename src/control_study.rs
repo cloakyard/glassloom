@@ -25,6 +25,9 @@ struct Specimen {
     focus: FocusHandle,
     actions: i32,
     sheet: Option<GlassSheet>,
+    sheet_interrupts: bool,
+    fallback: FocusHandle,
+    fallback_actions: i32,
     cancelled: i32,
     control: Control,
     selection: usize,
@@ -43,7 +46,7 @@ impl Render for Specimen {
                     if v.sheet.is_none() {
                         v.selection += 1;
                         let sheet = GlassSheet::present(&v.focus, w, cx);
-                        v.sheet = Some(if v.selection >= 3 {
+                        v.sheet = Some(if v.sheet_interrupts || v.selection >= 3 {
                             sheet.strength(0.5)
                         } else {
                             sheet
@@ -58,15 +61,36 @@ impl Render for Specimen {
                 .size_full()
                 .relative()
                 .bg(rgb(0x388fa3))
-                .child(
-                    div()
-                        .absolute()
-                        .top(px(270.))
-                        .w_full()
-                        .flex()
-                        .justify_center()
-                        .child(trigger),
-                )
+                .when(!self.removed, |el| {
+                    el.child(
+                        div()
+                            .absolute()
+                            .top(px(270.))
+                            .w_full()
+                            .flex()
+                            .justify_center()
+                            .child(trigger),
+                    )
+                })
+                .when(self.sheet_interrupts, |el| {
+                    let layers = view.clone();
+                    el.child(
+                        div()
+                            .absolute()
+                            .top(px(270.))
+                            .left(px(244.))
+                            .w(px(100.))
+                            .flex()
+                            .justify_center()
+                            .child(
+                                GlassButton::new("layers", "Layers", move |_, cx| {
+                                    let _ = layers.update(cx, |v, _| v.fallback_actions += 1);
+                                })
+                                .track_focus(&self.fallback)
+                                .disabled(self.sheet.is_some()),
+                            ),
+                    )
+                })
                 .when_some(self.sheet.as_ref(), |el, sheet| {
                     el.child(sheet.confirmation(
                         "Reset view?",
@@ -242,8 +266,15 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     5 => match v.sheet.as_ref().and_then(|s| s.focused_action(w)) {
                         Some(SheetAction::Cancel) => 2,
                         Some(SheetAction::Confirm) => 3,
+                        None if v.fallback.is_focused(w) => 4,
                         None => i32::from(v.focus.is_focused(w)),
                     },
+                    6 => {
+                        v.removed = true;
+                        cx.notify();
+                        0
+                    }
+                    7 => v.fallback_actions,
                     _ => i32::from(v.sheet.is_some()),
                 };
             }
@@ -289,6 +320,10 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         focus: cx.focus_handle(),
                         actions: 0,
                         sheet: None,
+                        sheet_interrupts: std::env::var("GLASS_SHEET_INTERRUPTS").as_deref()
+                            == Ok("1"),
+                        fallback: cx.focus_handle(),
+                        fallback_actions: 0,
                         cancelled: 0,
                         control,
                         selection: 0,

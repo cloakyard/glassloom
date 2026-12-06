@@ -1,0 +1,82 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "checkpoints": 8,
+    "swiftui": {
+      "early": {
+        "focus_ms": 597.4,
+        "second_key_ms": 91.7,
+        "return_ms": 580
+      },
+      "rapid": {
+        "focus_ms": 559.5,
+        "second_key_ms": 90.3,
+        "return_ms": 550
+      },
+      "restore": {
+        "focus_ms": 276.9
+      },
+      "layers_actions": 1
+    },
+    "gpui": {
+      "early": {
+        "focus_ms": 593.5,
+        "second_key_ms": 96.1,
+        "return_ms": 590
+      },
+      "rapid": {
+        "focus_ms": 579.4,
+        "second_key_ms": 91.1,
+        "return_ms": 580
+      },
+      "restore": {
+        "focus_ms": 293.4
+      },
+      "layers_actions": 1
+    },
+    "backdrop_mae_pp": {
+      "early": 2.55,
+      "rapid": 8.82
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "checkpoints": 8,
+    "swiftui": {
+      "early": {
+        "focus_ms": 597.4,
+        "second_key_ms": 90.6,
+        "return_ms": 580
+      },
+      "rapid": {
+        "focus_ms": 574.9,
+        "second_key_ms": 93.7,
+        "return_ms": 560
+      },
+      "restore": {
+        "focus_ms": 271.4
+      },
+      "layers_actions": 1
+    },
+    "gpui": {
+      "early": {
+        "focus_ms": 609.5,
+        "second_key_ms": 92.1,
+        "return_ms": 610
+      },
+      "rapid": {
+        "focus_ms": 576.4,
+        "second_key_ms": 91.5,
+        "return_ms": 570
+      },
+      "restore": {
+        "focus_ms": 281.7
+      },
+      "layers_actions": 1
+    },
+    "backdrop_mae_pp": {
+      "early": 5.1,
+      "rapid": 4.1
+    }
+  }
+}

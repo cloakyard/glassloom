@@ -4,6 +4,10 @@ import SwiftUI
 private final class Model: ObservableObject {
     @Published var requestFocus = false
     @Published var presented = false
+    @Published var removed = false
+    let interruptions = ProcessInfo.processInfo.environment["GLASS_SHEET_INTERRUPTS"] == "1"
+    var fallbackFocused = false
+    var fallbackActions = 0
     var triggerFocused = false
     var actionFocus = 0
     var opens = 0
@@ -46,22 +50,32 @@ private struct Confirmation: View {
 private struct SheetSpecimen: View {
     @ObservedObject var model: Model
     @FocusState private var focused: Bool
+    @FocusState private var fallback: Bool
 
     var body: some View {
         ZStack {
             Color(red: 0.22, green: 0.56, blue: 0.64)
-            Button("Map options") {
-                model.opens += 1
-                model.presented = true
+            if !model.removed {
+                Button("Map options") {
+                    model.opens += 1
+                    model.presented = true
+                }
+                .buttonStyle(.glass)
+                .focused($focused)
+                .onChange(of: model.requestFocus) { focused = model.requestFocus }
+                .onChange(of: focused) { model.triggerFocused = focused }
+                .offset(y: 114)
             }
-            .buttonStyle(.glass)
-            .focused($focused)
-            .onChange(of: model.requestFocus) { focused = model.requestFocus }
-            .onChange(of: focused) { model.triggerFocused = focused }
-            .offset(y: 114)
+            if model.interruptions {
+                Button("Layers") { model.fallbackActions += 1 }
+                    .buttonStyle(.glass)
+                    .focused($fallback)
+                    .onChange(of: fallback) { model.fallbackFocused = fallback }
+                    .offset(x: 114, y: 114)
+            }
         }
         .sheet(isPresented: $model.presented) {
-            if model.opens >= 3 {
+            if model.interruptions || model.opens >= 3 {
                 Confirmation(model: model)
                     .glassEffect(.regular, in: .rect(cornerRadius: 18))
                     .presentationBackground(.clear)
@@ -95,7 +109,12 @@ private final class SheetWindow: NSWindow {
             case 2: return Int32(model.opens)
             case 3: return Int32(model.applied)
             case 4: return Int32(model.cancelled)
-            case 5: return model.presented ? Int32(model.actionFocus) : (model.triggerFocused ? 1 : 0)
+            case 5:
+                if model.presented { return Int32(model.actionFocus) }
+                if model.fallbackFocused { return 4 }
+                return !model.removed && model.triggerFocused ? 1 : 0
+            case 6: model.removed = true
+            case 7: return Int32(model.fallbackActions)
             default: break
             }
             return model.presented ? 1 : 0
