@@ -47,7 +47,7 @@ async function checkCaptures(page) {
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
   const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
-  for (const study of [...studies, page.locator("#button-detail")]) {
+  for (const study of [...studies, page.locator("#button-detail"), page.locator("#button-scroll")]) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
@@ -205,6 +205,28 @@ async function checkCaptures(page) {
     for (const url of [detailMetal, detailWGSL]) {
       assert((await (await page.request.get(url)).text()).includes("0.53 * r"));
     }
+    const scrolling = page.locator(`#button-scroll .capture-${appearance}`);
+    const scrollClip = scrolling.locator("video");
+    assert(await scrollClip.isVisible());
+    assert.deepEqual(await scrollClip.evaluate(async video => {
+      const poster = new Image();
+      poster.src = video.poster;
+      await poster.decode();
+      return [poster.naturalWidth, poster.naturalHeight, video.controls, video.paused, video.autoplay];
+    }), [744, 560, true, true, false]);
+    assert((await page.request.head(await scrollClip.locator("source").evaluate(node => node.src))).ok());
+    const [scrollURL, scrollRepeatURL, scrollReplayURL] = await scrolling.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    for (const url of [scrollURL, scrollRepeatURL]) {
+      const photos = Object.values((await (await page.request.get(url)).json())[appearance].photos);
+      assert.equal(photos.length, 3);
+      assert(photos.every(p => p.matched >= 80 && p.errors.gpui.ink < 4));
+      if (url === scrollURL) {
+        const caption = await scrolling.innerText();
+        assert(caption.includes((photos.reduce((n, p) => n + p.errors.gpui.ink, 0) / photos.length).toFixed(2)));
+        assert(caption.includes(photos.reduce((n, p) => n + p.runs.gpui.presented, 0) + " of 288"));
+      }
+    }
+    assert((await (await page.request.get(scrollReplayURL)).text()).includes("func replayScroll"));
     const buttons = page.locator(`#button-focus .capture-${appearance}`);
     const [focusReport, focusHandler, focusReplay] = await buttons.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const { on, off } = (await (await page.request.get(focusReport)).json())[appearance];
@@ -484,7 +506,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();

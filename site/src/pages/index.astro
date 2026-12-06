@@ -135,6 +135,11 @@ import buttonDetailLight from "../../../evidence/interaction/button/detail/light
 import buttonDetailDark from "../../../evidence/interaction/button/detail/dark.mp4?url";
 import buttonDetailPosterLight from "../../../evidence/interaction/button/detail/light.png?url";
 import buttonDetailPosterDark from "../../../evidence/interaction/button/detail/dark.png?url";
+import buttonScroll from "../../../evidence/interaction/button/scroll/results.json";
+import buttonScrollLight from "../../../evidence/interaction/button/scroll/light.mp4?url";
+import buttonScrollDark from "../../../evidence/interaction/button/scroll/dark.mp4?url";
+import buttonScrollPosterLight from "../../../evidence/interaction/button/scroll/light.png?url";
+import buttonScrollPosterDark from "../../../evidence/interaction/button/scroll/dark.png?url";
 import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
 import traversal from "../../../evidence/interaction/button/traversal/results.json";
 import traversalLight from "../../../evidence/interaction/button/traversal/light.png?url";
@@ -318,6 +323,25 @@ const references = [
             </video>
             <figcaption>Follow the thin line as it bends around the left edge. Each step holds a settled frame for one second. On the launch photo, which we kept out of calibration, mean side outline error against SwiftUI fell from {previous.mae.side.toFixed(2)} to {gpui.mae.side.toFixed(2)} out of 255 in {label}.
               <span class="study-links"><a href="/source/button-detail.txt">Compare measurements</a><a href="/source/button-detail.patch.txt">Read the Metal patch</a><a href="/source/glass.wgsl.txt">Read the WGSL shader</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-scroll" class="air-contents measurement-study">
+        <summary>How does scrolling change the label color? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const photos = Object.values(buttonScroll[appearance].photos);
+          const shown = photos.reduce((n, p) => n + p.runs.gpui.presented, 0);
+          const ink = (app: "previous" | "gpui") =>
+            (photos.reduce((n, p) => n + p.errors[app].ink, 0) / photos.length).toFixed(2);
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="metadata" width="744" height="560" poster={light ? buttonScrollPosterLight : buttonScrollPosterDark}
+              aria-label={`Three photos scroll behind a disabled Soundings button in ${label}. SwiftUI is on the left, the earlier GPUI renderer in the middle and the new one on the right.`}>
+              <source src={light ? buttonScrollLight : buttonScrollDark} type="video/mp4" />
+            </video>
+            <figcaption>Watch the letters as each photo moves left and back at half speed. Across the three photos in {label}, mean label color error against SwiftUI {light ? `fell from ${ink("previous")} to ${ink("gpui")}` : `held at ${ink("gpui")}`} out of 255. The GPUI recording caught {shown} of 288 requested steps.
+              <span class="study-links"><a href="/source/button-scroll.txt">Compare measurements</a><a href="/source/button-scroll-repeat.txt">Check the second run</a><a href="/source/button-replay.txt">Read the Swift replay</a></span>
             </figcaption>
           </figure>;
         })}

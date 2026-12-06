@@ -103,7 +103,7 @@ The default face follows the measured SwiftUI glass button in light and dark app
 
 Use `.disabled(true)` to let the default [disabled label follow the glass color](research.md#disabled-labels-and-button-rims). When upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` for the Linux port and rebuild. No app code changes are needed. The treatment applies to standalone translucent buttons in the active window. Custom content, shared circles, sheet handoffs, inactive windows, opaque fallbacks and macOS Increase Contrast keep their existing text opacity.
 
-To show [refraction over scrolling content](research.md#button-refraction-over-photographs-and-lines), paint the photograph or list first, then place the button above it in the same window. Keep the button fixed as the content moves. The renderer scales the bend with button height. No extra texture or scroll listener is required.
+To show [refraction over scrolling content](research.md#button-refraction-over-photographs-and-lines), paint the photograph or list first, then place the button above it in the same window. Keep the button fixed as the content moves. The renderer scales the bend with button height. No extra texture or scroll listener is required. The [continuous comparison](research.md#continuous-scrolling-behind-a-button) shows how the disabled label changes as each photograph passes underneath.
 
 For a standalone button, [start the press on the rounded face](research.md#button-corners-and-drag-tracking). A press that begins in an empty corner stays inactive even if dragged inward. Once the press starts on the face, the entire rectangular bounds track the drag. Dragging out removes the pressed shading. Moving back in restores it and releasing inside fires once, including in a corner. Releasing outside cancels.
 
@@ -673,7 +673,7 @@ python3 scripts/verify-button-sizes.py "$study/linux/light" --linux light
 python3 scripts/verify-button-sizes.py "$study/linux/dark" --linux dark
 ```
 
-To compare disabled text and rims on four backgrounds, run `./scripts/compare-button --tones` with Keyboard Navigation off. It records both appearances without a focus ring. Run `./scripts/compare-linux --button-tones` and repeat with `GLASS_APPEARANCE=dark`. The archived Mac study includes the previous renderer for comparison. A fresh replay compares your build directly with SwiftUI. Recheck the archived images with these commands.
+To compare disabled text and rims on four backgrounds, run `./scripts/compare-button --tones` with Keyboard Navigation off. It records both appearances without a focus ring. Run `./scripts/compare-linux --button-tones` and repeat with `GLASS_APPEARANCE=dark`. The archived Mac study includes the previous renderer for comparison. A fresh replay compares your build directly with SwiftUI. Current Mac and Linux replay scripts pass `--disabled-strokes` to the tone verifier so it samples the densest disabled strokes. Omit that flag for the original recordings below. Recheck the archived images with these commands.
 
 ```sh
 study=evidence/interaction/button/tones
@@ -689,6 +689,18 @@ study=evidence/interaction/button/detail
 python3 scripts/verify-button-detail.py "$study"
 python3 scripts/verify-button-detail.py "$study/linux/light" --linux light
 python3 scripts/verify-button-detail.py "$study/linux/dark" --linux dark
+```
+
+The current Mac detail replay first captures a solid background to locate the disabled strokes. Its report includes the earlier selection method as `legacy_ink`. The archived detail study predates those reference frames.
+
+For continuous motion, use a 2× Mac with Screen Recording access, Keyboard Navigation off and standard display accessibility settings. Run `./scripts/compare-button --scroll`. It moves three photos under the Large disabled button in both appearances and leaves system settings alone. Compare positions actually seen in both recordings. Check `missing` and `median_ms` separately from the color errors. The latter time measures the interval from requesting a position to seeing it in the captured stream.
+
+Recheck both saved runs offline with NumPy and Pillow. Add `--video` to the first command to rebuild the half-speed clips with FFmpeg.
+
+```sh
+study=evidence/interaction/button/scroll
+python3 scripts/verify-button-scroll.py "$study"
+python3 scripts/verify-button-scroll.py "$study/repeat"
 ```
 
 For corner clicks and drag tracking, run `./scripts/compare-button --edges` on a 2× Mac with Keyboard Navigation off to reproduce the recorded focus conditions. The replay uses window-local pointer events and leaves the desktop preference unchanged. Run `./scripts/compare-linux --button-edges` and repeat with `GLASS_APPEARANCE=dark` to exercise the same four drag outcomes in headless X11 and Sway. Regrade the recordings offline as follows. Add `--video` to the first Python command to render the quarter-speed clips with FFmpeg.
