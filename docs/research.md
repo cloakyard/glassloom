@@ -229,17 +229,36 @@ The SwiftUI reference uses a `Button("Soundings")` with `.buttonStyle(.glass)` a
 | Measurement across the sampled pointer phases | Aqua | Dark Aqua |
 | --- | ---: | ---: |
 | SwiftUI width on the scanline 8 pt above center | 87 pt | 87 pt |
-| Largest width difference between GPUI and SwiftUI | 0 pt | 1 pt |
+| Largest width difference between GPUI and SwiftUI | 0 pt | 0 pt |
 | Pressed face brightness change, both implementations | About −20/255 per RGB channel | About +20/255 per RGB channel |
-| Largest mean channel error between median face colors, both backdrops | 7.33/255 | 5.50/255 |
+| Largest mean channel error between median face colors, both backdrops | 5.33/255 | 1.83/255 |
 
-Both faces returned to resting brightness when the pointer crossed outside, resumed the pressed brightness on re-entry and fired once on release inside. A second release outside canceled. The plum backdrop tests the face away from its teal calibration scene. Its pressed-face error was 6.50/255 in Aqua and 5.50/255 in Dark Aqua. The face metric samples two patches clear of the text. Glyphs, the focus ring and transient animation between samples require separate comparisons. [Aqua sequence](../evidence/interaction/button/light.png) · [Dark Aqua sequence](../evidence/interaction/button/dark.png) · [Measured phases and action counts](../evidence/interaction/button/results.json)
+Both faces returned to resting brightness when the pointer crossed outside, resumed the pressed brightness on re-entry and fired once on release inside. A second release outside canceled. The plum backdrop tests the face away from its teal calibration scene. Its pressed-face error was 5.33/255 in Aqua and 1.67/255 in Dark Aqua. The face metric samples two patches clear of the text. We measured the [focus ring separately](#glass-button-sizes). The face metric excludes glyphs and motion between samples. [Aqua sequence](../evidence/interaction/button/light.png) · [Dark Aqua sequence](../evidence/interaction/button/dark.png) · [Measured phases and action counts](../evidence/interaction/button/results.json)
 
 With Keyboard Navigation on and the ordinary button focused, SwiftUI and GPUI each fired on Space key-down and the repeated key-down. Key-up and Return added no action. An external client found an `AXButton` named “Soundings”, requested focus, invoked `AXPress`, read its disabled state and confirmed its removal. Both buttons suppressed disabled pointer and accessibility presses. When the fixture disabled the already-focused SwiftUI button, Space still fired once on this OS build. GPUI deliberately suppresses that disabled keyboard action as well. VoiceOver announcement order and physical assistive devices remain open checks. [SwiftUI event record](../evidence/interaction/button/light/swiftui/input.json) · [GPUI event record](../evidence/interaction/button/light/gpui/input.json) · [AppKit accessible buttons](https://developer.apple.com/documentation/appkit/nsaccessibilitybutton)
 
 The initial focus rings also differ. With Keyboard Navigation on, SwiftUI showed a ring as soon as its one-button window opened. GPUI first showed its ring after interaction. With Keyboard Navigation off, the SwiftUI fixture reported no keyboard focus after the explicit focus request. GPUI honored the host's focus handle and continued to accept Space. Both still accepted the external accessibility press. [SwiftUI with navigation off](../evidence/interaction/button/keyboard-navigation-off/swiftui.json) · [GPUI with navigation off](../evidence/interaction/button/keyboard-navigation-off/gpui.json)
 
-The same Rust example also ran in X11/Openbox and Wayland/Sway windows on Linux ARM64 with Mesa software Vulkan. An AT-SPI client found the push button by role and name, invoked its click action and read the action count change from zero to one in each window. Linux button optics, keyboard parity and screen-reader navigation still need independent comparisons. [X11 and Wayland action receipts](../evidence/interaction/button/linux-atspi.json) · [AT-SPI verifier](../ports/linux/verify-button.py)
+The same Rust example also ran in X11/Openbox and Wayland/Sway windows on Linux ARM64 with Mesa software Vulkan. An AT-SPI client found the push button by role and name, invoked its click action and read the action count change from zero to one in each window. The size study below adds Tab and Space coverage. Screen-reader navigation and hardware rendering still need independent checks. [X11 and Wayland action receipts](../evidence/interaction/button/linux-atspi.json) · [AT-SPI verifier](../ports/linux/verify-button.py)
+
+### Glass button sizes
+
+SwiftUI changes the shape of a glass button as it grows. Mini, Small and Regular have rounded corners. Large and Extra Large have capsule ends. We measured “Route” and “Soundings” at each size on macOS 27.2.1 (26B131), M2 Max at 2×, with Keyboard Navigation on and standard contrast, motion and transparency. Both apps focused each button in turn and fired its action once on Space. The previous GPUI implementation drew all ten buttons at Large.
+
+| Mean over the two labels and five sizes | Aqua, before → after | Dark Aqua, before → after |
+| --- | ---: | ---: |
+| Focus ring intersection over union | 25.7% → 94.9% | 25.7% → 94.3% |
+| Focus color change error, out of 255 | 18.53 → 3.44 | 17.01 → 2.84 |
+| Resting rim error on teal, out of 255 | 41.72 → 7.07 | 21.83 → 6.50 |
+| Resting rim error on plum, nine buttons | 45.19 → 8.70 | 26.45 → 7.64 |
+
+To isolate the ring, we subtracted the same button at rest with focus in the opposite column. A pixel belongs to the ring if any channel changes by more than 15 out of 255. We divided the shared area by the union for each button, then averaged the ten ratios. Ring heights matched and widths differed by at most 0.5 pt. The lowest overlap was 88.9% for Extra Large Route in Dark Aqua. These percentages measure keyboard focus geometry alone.
+
+Color errors are mean absolute differences per RGB channel. We compared focus changes across the union and sampled the resting rim within 1.05 pt of the native face edge along the middle of each side, away from the label. The held-out plum capture excludes Extra Large Soundings because it retained focus. The baseline combines size and lighting differences. At unchanged Large size, the Soundings rim error on teal fell from 19.35 to 4.63 in Aqua and 13.67 to 4.76 in Dark Aqua. Label weight and corner highlights still differ.
+
+[Light comparison](../evidence/interaction/button/sizes/light.png) · [Dark comparison](../evidence/interaction/button/sizes/dark.png) · [Measurements by size](../evidence/interaction/button/sizes/results.json) · [SwiftUI fixture](../reference/interaction/ButtonReference.swift) · [GPUI fixture](../crates/gpui-liquidglass/examples/button/grid.rs) · [Verifier](../scripts/verify-button-sizes.py)
+
+On Linux ARM64 with Mesa software Vulkan, X11 and Wayland produced identical crops for each resting and focused button at the same scale and appearance. Each run started at Mini Route, tabbed through the other nine buttons and activated all ten with Space. AT-SPI checked roles, labels and the action counter. This covers 1× and 2× in both appearances. Text widths vary by platform font. Windows and hardware Vulkan remain unmeasured. [Linux light](../evidence/interaction/button/sizes/linux/light/results.json) · [Linux dark](../evidence/interaction/button/sizes/linux/dark/results.json)
 
 ### Desktop segmented picker
 

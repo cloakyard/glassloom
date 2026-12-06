@@ -80,7 +80,7 @@ Radius and bounds are in logical pixels. The crate clamps the radius to half the
 Use `GlassButton` for an ordinary desktop action. Give it a stable ID unique among its siblings and a label that describes the action. In a GPUI view's `render` method, capture a weak reference to the view so the same callback can handle pointer, keyboard and accessibility activation.
 
 ```rust
-use gpui_liquidglass::{gpui::{div, prelude::*}, GlassButton};
+use gpui_liquidglass::{gpui::{div, prelude::*}, GlassButton, GlassButtonSize};
 
 let view = cx.weak_entity();
 let button = GlassButton::new("soundings", "Soundings", move |_, cx| {
@@ -88,15 +88,22 @@ let button = GlassButton::new("soundings", "Soundings", move |_, cx| {
         view.count += 1;
         cx.notify();
     });
-});
+}).control_size(GlassButtonSize::Regular);
 div().child(button)
 ```
+
+Omit `.control_size(...)` to keep the original 28 pt Large button. The [five desktop sizes](research.md#glass-button-sizes) set the face height, horizontal padding, label size and focus ring together. On a shared surface, explicit bounds take precedence and only the font size changes. The material strength is independent of button size.
+
+| `GlassButtonSize` | Mini | Small | Regular | Large | ExtraLarge |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Face height in points | 13 | 20 | 24 | 28 | 36 |
+| Corner radius in points | 4 | 5 | 6 | 14 | 18 |
 
 The default face follows the measured SwiftUI glass button in light and dark appearances. To follow your app's appearance slider, call `.strength(percent as f32 / 100.)`. Use `.opaque(reduce_transparency)` for solid glass and `.disabled(is_disabled)` to suppress activation. Supply `.track_focus(&self.focus)` when the host needs to move keyboard focus to the button.
 
 An inside release fires once, including after dragging out and back in. Releasing outside cancels. While focused, Space fires on key-down and on repeats. Return stays available to the window’s default action. On macOS the button exposes its label, enabled state, focus and press action through AppKit. [Complete example](../crates/gpui-liquidglass/examples/button.rs) · [SwiftUI comparison](research.md#desktop-glass-button)
 
-Run the example from the prepared checkout on either platform.
+After upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux for the button rim renderer. Run the example below, or replace `button` with `button_sizes` to Tab through all five sizes and activate each with Space.
 
 ```sh
 # macOS
@@ -605,6 +612,15 @@ The probe uses this helper in its strength slider. The measured desktop behavior
 Run `./scripts/compare-button` for a paired SwiftUI and GPUI button replay at 2× in standard contrast, with Reduce Motion and Reduce Transparency off. Use a graphical macOS session with Accessibility permission for input and window capture access. Set `PYTHON` to an environment with NumPy and Pillow. The runner records the current Keyboard Navigation setting and checks the action counts for the focus state each application reports.
 
 For the focused native Space and repeat comparison, enable Keyboard Navigation before running. Alternatively, `./scripts/compare-button --keyboard-navigation` temporarily operates the switch in the English System Settings Keyboard pane and restores its initial value when the run exits.
+
+To measure the five sizes, run `./scripts/compare-button --sizes` with Keyboard Navigation on. Add `--keyboard-navigation` after `--sizes` to enable it temporarily and restore it on exit. For Linux, run `./scripts/compare-linux --button-sizes` and repeat with `GLASS_APPEARANCE=dark`. To check the saved captures offline with NumPy and Pillow, run the following from the repository root.
+
+```sh
+study=evidence/interaction/button/sizes
+python3 scripts/verify-button-sizes.py "$study"
+python3 scripts/verify-button-sizes.py "$study/linux/light" --linux light
+python3 scripts/verify-button-sizes.py "$study/linux/dark" --linux dark
+```
 
 Run `./scripts/compare-pointer` on a Mac running macOS 26 or newer with the matching Xcode SDK, a graphical session, standard contrast, Reduce Motion off and Reduce Transparency off. The command captures only the fixture windows. It checks button actions, final selection and thumb geometry. To select a Python environment with NumPy and Pillow, set `PYTHON` as in the material comparison below.
 

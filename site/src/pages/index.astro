@@ -124,6 +124,9 @@ import pickerDark from "../../../evidence/interaction/picker/dark.png?url";
 import buttonLight from "../../../evidence/interaction/button/light.png?url";
 import buttonDark from "../../../evidence/interaction/button/dark.png?url";
 import buttonResults from "../../../evidence/interaction/button/results.json";
+import sizesLight from "../../../evidence/interaction/button/sizes/light.png?url";
+import sizesDark from "../../../evidence/interaction/button/sizes/dark.png?url";
+import buttonSizes from "../../../evidence/interaction/button/sizes/results.json";
 import touchPoster from "../../../evidence/interaction/ios/standard/poster.png?url";
 import touchMovie from "../../../evidence/interaction/ios/standard/gestures.mp4?url";
 import reducedMovie from "../../../evidence/interaction/ios/reduced/gestures.mp4?url";
@@ -248,6 +251,21 @@ const references = [
               <img src={image} width="816" height="180" loading="lazy" alt={`SwiftUI above GPUI in ${label}, at rest, pressed, dragged outside, back inside and released.`} />
             </a>
             <figcaption>In {label}, the face {response} while pressed inside. The largest width difference between GPUI and SwiftUI was {error} pt. <a href="/source/button-interaction.txt">View the measurements and action counts</a></figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-sizes" class="air-contents measurement-study">
+        <summary>Compare five glass button sizes <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? sizesLight : sizesDark;
+          const overlap = (buttonSizes[appearance].ring_iou * 100).toFixed(1);
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`View all five button sizes in ${label} at full size`}>
+              <img src={image} width="800" height="790" loading="lazy" alt="SwiftUI on the left and GPUI on the right, from Mini to Extra Large. Route is at rest and Soundings has keyboard focus. The two largest sizes have capsule ends." />
+            </a>
+            <figcaption>Follow the corners from Mini to Extra Large. They become fully round at Large. Across both labels and all five sizes, the GPUI and SwiftUI focus rings overlap by {overlap}% on average in {label}.
+              <span class="study-links"><a href="/source/button-sizes.txt">Compare measurements</a><a href="/source/button-control.rs.txt">Read the Rust code</a><a href="/source/button-sizes-swiftui.txt">See the SwiftUI reference</a></span>
+            </figcaption>
           </figure>;
         })}
       </details>
