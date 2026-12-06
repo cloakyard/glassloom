@@ -1,6 +1,6 @@
 //! Keep both presentations in the host. Only the visible one owns controls.
 use gpui_liquidglass::{
-    GlassButton, GlassSheet, SheetAction,
+    GlassButton, GlassButtonSize, GlassSheet, SheetAction,
     gpui::{Context, FocusHandle, KeyDownEvent, Render, Window, div, prelude::*, px, rgb},
 };
 
@@ -91,12 +91,12 @@ impl Render for NestedSheet {
         let slot = |center: f32, button: GlassButton| {
             div()
                 .absolute()
-                .top(px(270.))
+                .top(px(272.))
                 .left(px(center - 55.))
                 .w(px(110.))
                 .flex()
                 .justify_center()
-                .child(button)
+                .child(button.control_size(GlassButtonSize::Regular))
         };
         let neighbor = |index: usize, label: &'static str, focus: &FocusHandle| {
             let view = view.clone();

@@ -17,7 +17,7 @@ mod sheet_motion;
 pub use sheet::{GlassSheet, SheetAction};
 mod slider;
 mod switch;
-pub use button::GlassButton;
+pub use button::{GlassButton, GlassButtonSize};
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 pub use slider::GlassSliderThumb;
@@ -49,6 +49,7 @@ pub struct GlassSurface {
     radius: Pixels,
     opaque: bool,
     refracts: bool,
+    button_rim: bool,
     axis: Axis,
     diameters: [Pixels; 3],
     explicit_gaps: Option<[Pixels; 2]>,
@@ -84,6 +85,7 @@ impl GlassSurface {
             radius,
             opaque: false,
             refracts: true,
+            button_rim: false,
             axis: Axis::Horizontal,
             diameters: [Pixels::ZERO; 3],
             explicit_gaps: None,
@@ -275,7 +277,7 @@ impl GlassSurface {
         };
         let bend = if self.refracts && active { bend } else { 0. };
         if self.opaque
-            || !window.try_paint_glass_layout(
+            || !window.try_paint_glass_layout_with_rim(
                 bounds,
                 geometry.radius,
                 px(frost),
@@ -287,6 +289,7 @@ impl GlassSurface {
                 self.members,
                 self.axis == Axis::Vertical,
                 self.diameters.map(f32::from),
+                self.button_rim,
             )
         {
             let dark = matches!(

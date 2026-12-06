@@ -1,6 +1,6 @@
 //! A confirmation sheet shared by the Metal and Linux wgpu previews.
 use gpui_liquidglass::{
-    GlassButton, GlassSheet, SheetAction,
+    GlassButton, GlassButtonSize, GlassSheet, SheetAction,
     gpui::{
         App, Application, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
         WindowOptions, div, prelude::*, px, rgb, size,
@@ -24,6 +24,7 @@ impl Render for Example {
             });
         })
         .track_focus(&self.opener)
+        .control_size(GlassButtonSize::Regular)
         .presenting_sheet(self.sheet.as_ref());
         let text = format!("Reset {} / Cancel {}", self.applied, self.cancelled);
         let status = div().id("result").child(text.clone());
@@ -48,7 +49,7 @@ impl Render for Example {
             .child(
                 div()
                     .absolute()
-                    .top(px(270.))
+                    .top(px(272.))
                     .w_full()
                     .flex()
                     .justify_center()

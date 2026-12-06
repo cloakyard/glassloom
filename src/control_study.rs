@@ -8,7 +8,8 @@ use gpui::{
     WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
 };
 use gpui_liquidglass::{
-    GlassButton, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSwitch, SheetAction,
+    GlassButton, GlassButtonSize, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSwitch,
+    SheetAction,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
@@ -68,6 +69,7 @@ impl Render for Specimen {
                 });
             })
             .track_focus(&self.focus)
+            .control_size(GlassButtonSize::Regular)
             .presenting_sheet(self.sheet.as_ref());
             return div()
                 .size_full()
@@ -77,7 +79,7 @@ impl Render for Specimen {
                     el.child(
                         div()
                             .absolute()
-                            .top(px(270.))
+                            .top(px(272.))
                             .w_full()
                             .flex()
                             .justify_center()
@@ -89,7 +91,7 @@ impl Render for Specimen {
                     el.child(
                         div()
                             .absolute()
-                            .top(px(270.))
+                            .top(px(272.))
                             .left(px(244.))
                             .w(px(100.))
                             .flex()
@@ -98,6 +100,7 @@ impl Render for Specimen {
                                 GlassButton::new("layers", "Layers", move |_, cx| {
                                     let _ = layers.update(cx, |v, _| v.fallback_actions += 1);
                                 })
+                                .control_size(GlassButtonSize::Regular)
                                 .track_focus(&self.fallback)
                                 .disabled(self.sheet.is_some()),
                             ),

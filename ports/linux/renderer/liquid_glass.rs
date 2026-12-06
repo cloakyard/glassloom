@@ -201,7 +201,7 @@ impl GlassTarget {
         lens: &GlassBackdrop,
     ) {
         // Match the Metal raster extent while keeping the original lens and clip.
-        let paint = if lens.members > 1 && !lens.inactive {
+        let paint = if (lens.members > 1 || lens.button) && !lens.inactive {
             lens.bounds.dilate(gpui::ScaledPixels(lens.scale.ceil()))
         } else {
             lens.bounds
@@ -249,6 +249,8 @@ impl GlassTarget {
             lens.diameters[1],
             lens.diameters[2],
             f32::from(lens.vertical),
+            f32::from(lens.button),
+            0., 0., 0., // Pad the uniform to its 16-byte alignment.
         ];
         let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
             label: Some("glass material"),

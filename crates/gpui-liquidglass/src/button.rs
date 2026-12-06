@@ -41,6 +41,43 @@ impl ButtonState {
     }
 }
 
+/// Desktop sizes measured from SwiftUI's glass button style at 2×.
+/// Large preserves the original 28-point GPUI button.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum GlassButtonSize {
+    Mini,
+    Small,
+    Regular,
+    #[default]
+    Large,
+    ExtraLarge,
+}
+
+struct Metrics {
+    height: f32,
+    padding: f32,
+    font: f32,
+    radius: f32,
+}
+
+impl GlassButtonSize {
+    fn metrics(self) -> Metrics {
+        let (height, padding, font, radius) = match self {
+            Self::Mini => (13., 8., 9., 4.),
+            Self::Small => (20., 10., 11., 5.),
+            Self::Regular => (24., 12., 13., 6.),
+            Self::Large => (28., 14., 13., 14.),
+            Self::ExtraLarge => (36., 18., 13., 18.),
+        };
+        Metrics {
+            height,
+            padding,
+            font,
+            radius,
+        }
+    }
+}
+
 /// An ordinary desktop action button. Provide a stable ID unique among its siblings.
 #[derive(IntoElement)]
 pub struct GlassButton {
@@ -55,6 +92,7 @@ pub struct GlassButton {
     strength: Option<f32>,
     circular: bool,
     compact: bool,
+    size: GlassButtonSize,
     shared_size: Option<gpui::Size<gpui::Pixels>>,
     content: Option<gpui::AnyElement>,
 }
@@ -78,8 +116,16 @@ impl GlassButton {
             shared_size: None,
             circular: false,
             compact: false,
+            size: GlassButtonSize::default(),
             content: None,
         }
+    }
+
+    /// Size the face, label and focus ring together. Shared surfaces retain
+    /// their explicit geometry and use only the chosen text size.
+    pub fn control_size(mut self, size: GlassButtonSize) -> Self {
+        self.size = size;
+        self
     }
 
     /// Use an existing glass backplate. The button owns only its hit area, feedback and content.
@@ -179,12 +225,14 @@ impl RenderOnce for GlassButton {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
+        let metrics = self.size.metrics();
         // The smaller Aqua face admits more of the backdrop than the broad Regular capsule.
-        let face_material = GlassSurface::at_strength(
+        let mut face_material = GlassSurface::at_strength(
             self.strength.unwrap_or(if dark { 0.5 } else { 0.35 }),
-            px(1000.),
+            px(metrics.radius),
         )
         .opaque(self.opaque);
+        face_material.button_rim = true;
         let shared_size = self.shared_size;
         let circular = self.circular;
         let focused =
@@ -202,11 +250,14 @@ impl RenderOnce for GlassButton {
                         state.update(cx, |s, _| s.circle = circle);
                     }
                     let brightness = if pressed {
-                        if dark { 20. / 255. } else { -20. / 255. }
+                        // Match the measured ~20-code-value press after display conversion.
+                        if dark { 21. / 255. } else { -20. / 255. }
                     } else {
                         0.
                     };
-                    let radius = if self.compact {
+                    let radius = if shared_size.is_none() {
+                        px(metrics.radius)
+                    } else if self.compact {
                         px(6.)
                     } else {
                         bounds.size.height * 0.5
@@ -218,14 +269,15 @@ impl RenderOnce for GlassButton {
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
                     }
                     if focused {
+                        let (width, tint) = if shared_size.is_some() {
+                            (px(3.), 0x2484ff82)
+                        } else {
+                            (px(3.5), if dark { 0x29aaff80 } else { 0x0067fb7e })
+                        };
                         window.paint_quad(
-                            gpui::outline(
-                                bounds.dilate(px(3.)),
-                                rgba(0x2484ff82),
-                                Default::default(),
-                            )
-                            .corner_radii(radius + px(3.))
-                            .border_widths(px(3.)),
+                            gpui::outline(bounds.dilate(width), rgba(tint), Default::default())
+                                .corner_radii(radius + width)
+                                .border_widths(width),
                         );
                     }
                     if matches!(tracking, Tracking::Pointer { .. }) {
@@ -285,13 +337,14 @@ impl RenderOnce for GlassButton {
             .flex()
             .items_center()
             .justify_center()
-            .h(px(28.))
-            .px(px(14.))
+            .h(px(metrics.height))
+            .px(px(metrics.padding))
             .when_some(shared_size, |el, size| {
                 el.w(size.width).h(size.height).px_0()
             })
-            .rounded_full()
-            .text_size(px(13.))
+            .when(shared_size.is_none(), |el| el.rounded(px(metrics.radius)))
+            .when(shared_size.is_some(), |el| el.rounded_full())
+            .text_size(px(metrics.font))
             .text_color(rgba(color))
             .child(face)
             .child(
@@ -354,5 +407,27 @@ impl RenderOnce for GlassButton {
                     }
                 })
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::GlassButtonSize::*;
+
+    #[test]
+    fn desktop_size_metrics_preserve_the_default_and_fit_the_face() {
+        assert_eq!(super::GlassButtonSize::default(), Large);
+        for (size, height) in [
+            (Mini, 13.),
+            (Small, 20.),
+            (Regular, 24.),
+            (Large, 28.),
+            (ExtraLarge, 36.),
+        ] {
+            let m = size.metrics();
+            assert_eq!(m.height, height);
+            assert!(m.radius * 2. <= m.height && m.font < m.height);
+            assert!(m.padding >= m.radius);
+        }
     }
 }

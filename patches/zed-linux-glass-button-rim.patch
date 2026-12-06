@@ -1,0 +1,59 @@
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1237,6 +1237,7 @@
+     pub members: u8,
+     pub vertical: bool,
+     pub diameters: [f32; 3],
++    pub button: bool,
+     pub dark: bool,
+     pub inactive: bool,
+     pub opacity: f32,
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6064,6 +6064,38 @@
+         vertical: bool,
+         diameters: [f32; 3],
+     ) -> bool {
++        self.try_paint_glass_layout_with_rim(
++            bounds,
++            radius,
++            frost,
++            bend,
++            strength,
++            brightness,
++            center_offset,
++            spacing,
++            members,
++            vertical,
++            diameters,
++            false,
++        )
++    }
++
++    /// Opt a standalone button into the narrow directional edge treatment.
++    pub fn try_paint_glass_layout_with_rim(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
++        center_offset: Pixels,
++        spacing: Pixels,
++        members: u8,
++        vertical: bool,
++        diameters: [f32; 3],
++        button: bool,
++    ) -> bool {
+         if !cfg!(target_os = "linux") {
+             return false;
+         }
+@@ -6090,6 +6122,7 @@
+                     members,
+                     vertical,
+                     diameters: diameters.map(|d| d * scale),
++                    button,
+                     inactive: !self.is_window_active(),
+                     dark: matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark),
+                     opacity: self.element_opacity(),

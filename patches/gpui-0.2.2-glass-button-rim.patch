@@ -1,0 +1,144 @@
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -477,6 +477,8 @@
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+     pub glass_vertical: u32,
+     #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub glass_button: u32,
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+     pub glass_diameters: [f32; 3],
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2891,6 +2891,8 @@
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+             glass_vertical: 0,
+             #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++            glass_button: 0,
++            #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+             glass_diameters: [0.; 3],
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+@@ -3024,6 +3026,39 @@
+         vertical: bool,
+         diameters: [f32; 3],
+     ) -> bool {
++        self.try_paint_glass_layout_with_rim(
++            bounds,
++            radius,
++            frost,
++            bend,
++            strength,
++            brightness,
++            center_offset,
++            spacing,
++            members,
++            vertical,
++            diameters,
++            false,
++        )
++    }
++
++    /// Opt a standalone button into the narrow directional edge treatment.
++    #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
++    pub fn try_paint_glass_layout_with_rim(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
++        center_offset: Pixels,
++        spacing: Pixels,
++        members: u8,
++        vertical: bool,
++        diameters: [f32; 3],
++        button: bool,
++    ) -> bool {
+         self.invalidator.debug_assert_paint();
+         let scale = self.scale_factor();
+         self.next_frame.scene.insert_primitive(Quad {
+@@ -3040,6 +3075,7 @@
+             glass_spacing: f32::from(spacing) * scale,
+             glass_members: u32::from(members),
+             glass_vertical: u32::from(vertical),
++            glass_button: u32::from(button),
+             glass_diameters: diameters.map(|d| d * scale),
+             glass_inactive: u32::from(!self.is_window_active()),
+             glass_increased_contrast: u32::from(self.increased_contrast),
+@@ -3143,6 +3179,26 @@
+         _members: u8,
+         _vertical: bool,
+         _diameters: [f32; 3],
++    ) -> bool {
++        false
++    }
++
++    /// Fallback backends let the host paint solid members.
++    #[cfg(not(all(target_os = "macos", not(feature = "macos-blade"))))]
++    pub fn try_paint_glass_layout_with_rim(
++        &mut self,
++        _bounds: Bounds<Pixels>,
++        _radius: Pixels,
++        _frost: Pixels,
++        _bend: Pixels,
++        _strength: f32,
++        _brightness: f32,
++        _center_offset: Pixels,
++        _spacing: Pixels,
++        _members: u8,
++        _vertical: bool,
++        _diameters: [f32; 3],
++        _button: bool,
+     ) -> bool {
+         false
+     }
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -74,7 +74,7 @@
+   float2 unit_vertex = unit_vertices[unit_vertex_id];
+   Quad quad = quads[quad_id];
+   // Leave room for the thin outside edge without moving the lens or its content mask.
+-  if (quad.glass_members > 1 && !quad.glass_inactive && !quad.glass_increased_contrast) {
++  if ((quad.glass_members > 1 || quad.glass_button) && !quad.glass_inactive && !quad.glass_increased_contrast) {
+     float pad = ceil(quad.glass_scale);
+     quad.bounds.origin.x -= pad;
+     quad.bounds.origin.y -= pad;
+@@ -1317,11 +1317,13 @@
+   float coverage = saturate(0.5 - distance);
+   bool group = q.glass_members > 1 && !q.glass_inactive && !q.glass_increased_contrast;
+   float groupWeight = group ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
++  bool button = q.glass_button && !q.glass_inactive && !q.glass_increased_contrast;
++  float rimWeight = button ? 1.0 : groupWeight;
+   // The outside keyline is strongest on vertical sides. Only the uncovered fraction shows.
+   float shadow = 0.0;
+-  if (groupWeight > 0.0 && coverage < 1.0) {
++  if (rimWeight > 0.0 && coverage < 1.0) {
+     float edge = mix(0.49, q.glass_dark ? 0.015 : 0.14, abs(normal.y));
+-    shadow = groupWeight * edge * saturate(0.5 + 0.55 * q.glass_scale - distance);
++    shadow = rimWeight * edge * saturate(0.5 + 0.55 * q.glass_scale - distance);
+   }
+   if (coverage == 0.0) {
+     if (shadow == 0.0) discard_fragment();
+@@ -1467,15 +1469,16 @@
+   }
+   color *= 1.0 - 0.06 * (1.0 - groupWeight) * (1.0 - facing) * line;
+   float3 lit = mix(color, float3(1.0), strength * facing * max(line, glow));
+-  if (groupWeight > 0.0) {
++  if (rimWeight > 0.0) {
+     // The narrow reflection preserves the underlying hue. Its halo is more directional.
+     float inset = -min(distance, 0.0) / q.glass_scale;
+     float vertical = abs(normal.y);
+     float peak = q.glass_dark ? 0.36 - 0.025 * normal.y : 0.245;
++    if (button) peak = q.glass_dark ? 0.46 : 0.31;
+     float reflection = peak * vertical * vertical * saturate(2.5 * (1.10 - inset));
+     float halo = (q.glass_dark ? 0.16 : 0.11) * facing * facing * exp(-inset / 3.0);
+-    float3 tint = q.glass_dark ? mix(color, float3(0.42), 0.28) : color;
+-    lit = mix(lit, saturate(color + tint * max(reflection, halo)), groupWeight);
++    float3 tint = q.glass_dark && !button ? mix(color, float3(0.42), 0.28) : color;
++    lit = mix(lit, saturate(color + tint * max(reflection, halo)), rimWeight);
+   }
+   if (minify) {
+     // The dark side rim opens into a bright reflection along the horizontal edges.

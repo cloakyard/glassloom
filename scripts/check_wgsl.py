@@ -58,9 +58,9 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
             half_width = radius + offset
     half_x, half_y = (radius, half_width) if vertical else (half_width, radius)
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
-    parameters = struct.pack("20f", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
+    parameters = struct.pack("21f12x", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
                              0. if inactive else (-5.25 if switch else 45)*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast),
-                             brightness, offset*scale, spacing*scale, members, *sizes, float(vertical))
+                             brightness, offset*scale, spacing*scale, members, *sizes, float(vertical), 0.)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},

@@ -16,6 +16,7 @@ struct Material {
     members: f32,
     diameters: vec3f,
     vertical: f32,
+    button: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -89,11 +90,13 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     }
     let group = material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let group_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), group);
+    let button = material.button > 0.5 && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let rim_weight = select(group_weight, 1.0, button);
     // The outside keyline is strongest on vertical sides. Only the uncovered fraction shows.
     var under = original;
-    if group_weight > 0.0 && distance > -0.5 {
+    if rim_weight > 0.0 && distance > -0.5 {
         let edge = mix(0.49, select(0.14, 0.015, material.dark > 0.5), abs(normal.y));
-        let shadow = group_weight * edge * saturate(0.5 + 0.55 * material.scale - distance);
+        let shadow = rim_weight * edge * saturate(0.5 + 0.55 * material.scale - distance);
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
     if distance > 0.5 { return under; }
@@ -236,14 +239,15 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     }
     color *= 1.0 - 0.06 * (1.0 - group_weight) * (1.0 - facing) * line;
     var lit = mix(color, vec3f(1), strength * facing * max(line, glow));
-    if group_weight > 0.0 {
+    if rim_weight > 0.0 {
         // The narrow reflection preserves the underlying hue. Its halo is more directional.
         let inset = -min(distance, 0.0) / material.scale;
-        let peak = select(0.245, 0.36 - 0.025 * normal.y, material.dark > 0.5);
+        var peak = select(0.245, 0.36 - 0.025 * normal.y, material.dark > 0.5);
+        if button { peak = select(0.31, 0.46, material.dark > 0.5); }
         let reflection = peak * normal.y * normal.y * saturate(2.5 * (1.10 - inset));
         let halo = select(0.11, 0.16, material.dark > 0.5) * facing * facing * exp(-inset / 3.0);
-        let tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5);
-        lit = mix(lit, saturate(color + tint * max(reflection, halo)), group_weight);
+        let tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5 && !button);
+        lit = mix(lit, saturate(color + tint * max(reflection, halo)), rim_weight);
     }
     if minify {
         // The dark side rim opens into a bright reflection along the horizontal edges.
