@@ -19,6 +19,65 @@ import ScreenCaptureKit
 
 typealias ButtonCommand = @MainActor (Int32) -> Int32
 
+// Use the same window and grid as the settled study. Capture the Large
+// Soundings button plus exposed photo pixels for independent registration.
+@available(macOS 26, *)
+@MainActor private func replayScroll(_ recording: ControlRecording, scale: CGFloat, directory: URL,
+                                     command: @escaping ButtonCommand) async throws {
+    let config = recording.config
+    guard scale == 2, config.width == 720, (680...682).contains(config.height),
+          !NSApp.isFullKeyboardAccessEnabled else {
+        throw ReplayError(message: "Use a key 2× window with Keyboard Navigation off")
+    }
+    config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
+    config.pixelFormat = kCVPixelFormatType_32BGRA
+    config.queueDepth = 6
+    // Fix the stroke mask on a flat field before any photographic comparisons.
+    for (op, name): (Int32, String) in [(30, "enabled"), (31, "disabled")] {
+        _ = command(op)
+        try await Task.sleep(for: .milliseconds(300))
+        try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
+    }
+    let window = NSApp.keyWindow
+    for (index, name) in ["coffee", "rocket", "chelsea"].enumerated() {
+        let path = directory.appendingPathComponent(name)
+        try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
+        let base = Int32(100 * (index + 1))
+        _ = command(base)
+        try await Task.sleep(for: .milliseconds(300))
+        let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
+        let frames = ControlFrames(x: 428, y: 424, width: 224, height: 80, sourceWidth: 720)
+        try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+        try await stream.startCapture()
+        try await Task.sleep(for: .milliseconds(220))
+        let clock = CMClockGetHostTimeClock()
+        let start = CMClockGetTime(clock).seconds
+        var events = [[String: Double]]()
+        for offset in Array(1...48) + Array((0..<48).reversed()) {
+            guard window?.isKeyWindow == true else { throw ReplayError(message: "Button lost focus") }
+            events.append(["ms": (CMClockGetTime(clock).seconds - start) * 1000, "offset": Double(offset)])
+            _ = command(base + Int32(offset))
+            try await Task.sleep(for: .milliseconds(offset == 48 ? 100 : 16), tolerance: .zero)
+        }
+        try await Task.sleep(for: .milliseconds(300))
+        try await stream.stopCapture()
+        try frames.queue.sync { try frames.save(path) }
+        try await recording.capture(to: path.appendingPathComponent("return.png"))
+        let ws = NSWorkspace.shared
+        let data: [String: Any] = [
+            "events": events, "frames_ms": frames.times.map { ($0 - start) * 1000 },
+            "os": ProcessInfo.processInfo.operatingSystemVersionString, "scale": scale,
+            "key": window?.isKeyWindow == true, "actions": command(0), "focus": command(6),
+            "dark": window?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua,
+            "keyboardNavigation": NSApp.isFullKeyboardAccessEnabled,
+            "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+            "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+            "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+        try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+            .write(to: path.appendingPathComponent("timeline.json"))
+    }
+}
+
 // The same AppKit input path drives the two five-row fixtures. Use the
 // previously measured Soundings face bounds, independent of the painted rim.
 @available(macOS 26, *)
@@ -255,6 +314,10 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] == "1" {
+        try await replayScroll(recording, scale: scale, directory: directory, command: command)
+        return
+    }
     if ProcessInfo.processInfo.environment["GLASS_BUTTON_FOCUS"] == "1" {
         try await replayFocus(recording, scale: scale, directory: directory, command: command)
         return

@@ -35,6 +35,7 @@ pub struct ButtonGrid {
     pub backdrop: u32,
     disable_all: bool,
     detail: Option<usize>,
+    scroll_offset: Option<usize>,
     photos: Vec<std::sync::Arc<gpui_liquidglass::gpui::RenderImage>>,
     container: FocusHandle,
     layout: Layout,
@@ -48,10 +49,16 @@ impl ButtonGrid {
             backdrop: 0x388fa3,
             disable_all: false,
             detail: None,
+            scroll_offset: None,
             photos: Vec::new(),
             container: cx.focus_handle().tab_stop(false),
             layout: Layout::All,
         }
+    }
+
+    pub fn scroll_photo(&mut self, photo: usize, offset: usize, cx: &mut Context<Self>) {
+        self.scroll_offset = Some(offset);
+        self.set_detail(photo * 10 + 5, cx);
     }
 
     pub fn set_detail(&mut self, sample: usize, cx: &mut Context<Self>) {
@@ -59,7 +66,7 @@ impl ButtonGrid {
         if self.photos.is_empty() {
             let root =
                 std::env::var("GLASS_BUTTON_ART").unwrap_or_else(|_| "reference/groups".into());
-            for name in ["coffee", "rocket"] {
+            for name in ["coffee", "rocket", "chelsea"] {
                 let png = std::fs::read(format!("{root}/{name}.png")).unwrap();
                 self.photos.push(
                     Image::from_bytes(ImageFormat::Png, png)
@@ -136,7 +143,13 @@ impl Render for ButtonGrid {
         if let Some(sample) = self.detail {
             use gpui_liquidglass::gpui::{Bounds, canvas, point, size};
             let offset = [0., 17., 43., 17., 0.][sample % 5];
-            if sample < 20 {
+            let offset = self.scroll_offset.map_or(offset, |x| x as f32);
+            if sample < 20 || self.scroll_offset.is_some() {
+                let origin = if sample < 20 {
+                    point(px(-80.), px(-30.))
+                } else {
+                    point(px(0.), px(0.))
+                };
                 let image = self.photos[sample / 10].clone();
                 let dims = image.size(0);
                 root = root.child(
@@ -144,7 +157,7 @@ impl Render for ButtonGrid {
                         |_, _, _| (),
                         move |b, _, w, _| {
                             let bounds = Bounds::new(
-                                b.origin + point(px(-80. - offset), px(-30.)),
+                                b.origin + origin - point(px(offset), px(0.)),
                                 size(px(dims.width.0 as f32), px(dims.height.0 as f32)),
                             );
                             #[cfg(gpui_accesskit)]

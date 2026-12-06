@@ -10,8 +10,9 @@ private final class StateModel: ObservableObject {
     @Published var disabled = false
     @Published var alternate = false
     @Published var detail: Int?
+    @Published var scrollOffset: CGFloat?
     let photos = ProcessInfo.processInfo.environment["GLASS_BUTTON_DETAIL"] == "1"
-        ? ["coffee", "rocket"].map { NSImage(contentsOfFile: "reference/groups/" + $0 + ".png")! } : []
+        ? ["coffee", "rocket", "chelsea"].map { NSImage(contentsOfFile: "reference/groups/" + $0 + ".png")! } : []
     @Published var tone: Color?
     @Published var disableAll = false
     @Published var removed = false
@@ -27,14 +28,14 @@ private struct Specimen: View {
         ZStack {
             model.tone ?? (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
             if let sample = model.detail {
-                let offset = CGFloat([0, 17, 43, 17, 0][sample % 5])
+                let offset = model.scrollOffset ?? CGFloat([0, 17, 43, 17, 0][sample % 5])
                 ZStack(alignment: .topLeading) {
                     Color.clear
-                    if sample < 20 {
+                    if sample < 20 || model.scrollOffset != nil {
                         let photo = model.photos[sample / 10]
                         Image(nsImage: photo).resizable().interpolation(.low)
                             .frame(width: CGFloat(photo.representations[0].pixelsWide), height: CGFloat(photo.representations[0].pixelsHigh))
-                            .offset(x: -80 - offset, y: -30)
+                            .offset(x: (sample < 20 ? -80 : 0) - offset, y: sample < 20 ? -30 : 0)
                     } else {
                         ForEach(0..<21, id: \.self) { i in
                             Rectangle().fill(i % 2 == 0 ? Color.white : Color.black)
@@ -106,6 +107,10 @@ private final class FixtureWindow: NSWindow {
                 model.hiddenStops = [4, 5]
                 model.target = 2
             case 23: model.hiddenStops = Set(0..<10)
+            case 100...399:
+                model.detail = Int(op / 100 - 1) * 10
+                model.scrollOffset = CGFloat(op % 100)
+                model.disableAll = true
             case 40...69:
                 model.detail = Int(op - 40)
                 model.disableAll = op % 10 >= 5
