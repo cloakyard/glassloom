@@ -36,7 +36,6 @@ if [ "$mode" = linux ]; then
         "$image" sh check.sh > "$run/build.txt"
     for theme in light dark; do
         GLASS_APPEARANCE=$theme ./scripts/compare-linux --slider --installed "$run/$theme"
-        cmp "$run/$theme/results.json" "evidence/interaction/slider/linux/$theme/results.json"
     done
 else
     case "${CARGO_TARGET_DIR:-}" in

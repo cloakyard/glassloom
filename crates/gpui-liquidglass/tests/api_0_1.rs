@@ -101,6 +101,7 @@ fn materials_and_controls() {
     element(
         GlassSlider::new("amount", "Amount", 0.0..=1.0, 0.5, |_: f64, _, _| {})
             .on_editing_change(|_: bool, _, _| {})
+            .smooth_tracking(true)
             .step(0.1)
             .ticks(true)
             .disabled(false)

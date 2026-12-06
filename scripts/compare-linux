@@ -135,8 +135,12 @@ if [ "$menu" = 1 ]; then
     exit 0
 fi
 if [ "$slider" = 1 ]; then
+    set --
+    if [ "$installed" = 1 ]; then
+        set -- --compare-installed "/study/evidence/interaction/slider/linux/$appearance/results.json"
+    fi
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
-        python3 /study/scripts/verify-slider-linux.py /out "$appearance"
+        python3 /study/scripts/verify-slider-linux.py /out "$appearance" "$@"
     echo "Linux slider comparisons: $out"
     exit 0
 fi

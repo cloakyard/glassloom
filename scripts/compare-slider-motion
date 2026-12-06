@@ -2,10 +2,10 @@
 # Record only the two fixture windows. No desktop preferences are changed.
 set -eu
 cd "$(dirname "$0")/.."
-tracking=0
-if [ "${1:-}" = --tracking ]; then tracking=1; shift; fi
+tracking=
+case "${1:-}" in --tracking|--travel) tracking=$1; shift ;; esac
 unset GLASS_SLIDER_SCHEDULE
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking|--travel] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe
@@ -16,13 +16,19 @@ run=$(mktemp -d "$PWD/target/slider-motion.XXXXXX")
 echo "Slider motion captures: $run"
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SliderReplay.swift \
     reference/interaction/SliderReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
-if [ "$tracking" = 1 ]; then
+if [ -n "$tracking" ]; then
+    forward="swiftui normal layer both double"
+    backward="double both layer normal swiftui"
+    if [ "$tracking" = --travel ]; then
+        forward="swiftui normal layer smooth smooth-double"
+        backward="smooth-double smooth layer normal swiftui"
+    fi
     for order in first reverse; do
         for theme in light dark; do
             # Change launch order across appearances and again on the repeat.
             case "$order-$theme" in
-                first-light|reverse-dark) modes="swiftui normal layer both double" ;;
-                *) modes="double both layer normal swiftui" ;;
+                first-light|reverse-dark) modes=$forward ;;
+                *) modes=$backward ;;
             esac
             for mode in $modes; do
                 dir="$run/$order/$theme/$mode"
@@ -36,6 +42,9 @@ if [ "$tracking" = 1 ]; then
             done
         done
     done
+    if [ "$tracking" = --travel ]; then
+        exec "${PYTHON:-python3}" scripts/verify-slider-travel.py "$run"
+    fi
     exec "${PYTHON:-python3}" scripts/verify-slider-tracking.py "$run"
 fi
 for theme in light dark; do

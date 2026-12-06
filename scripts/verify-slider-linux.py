@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify the public slider through the AT-SPI value and the painted thumb."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -100,13 +101,31 @@ def verify(root, appearance):
     return dict(appearance=appearance, role="slider", limits=[0, 100], step=5, requested=73, runs=result)
 
 
+def stable_results(report):
+    """Compare two independently graded runs without equating their clocks."""
+    stable = deepcopy(report)
+    for run in stable["runs"].values():
+        for drag in run["motion"]["drags"].values():
+            del drag["capture_intervals_ms"]
+            # motion() checks the stretch and recoil against each run's hold.
+            drag["width_pt"] = drag["width_pt"][-1:]
+        for phase in ("press", "return"):
+            # pointer_steps() already checks held width and white area.
+            del run["pointer"]["frames"][phase]["width_at_cut_pt"]
+    return stable
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("appearance", choices=["light", "dark"])
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--compare-installed", type=Path, help="Reference report for a fresh installation")
     args = parser.parse_args()
     report = verify(args.root, args.appearance)
+    if args.compare_installed:
+        expected = json.loads(args.compare_installed.read_text())
+        assert stable_results(report) == stable_results(expected), "Installed slider behavior changed"
     dest = args.root/"results.json"
     if args.check_recorded:
         assert json.loads(dest.read_text()) == report

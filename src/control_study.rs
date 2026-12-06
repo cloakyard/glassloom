@@ -221,10 +221,9 @@ impl Render for Specimen {
             );
         }
         if self.control == Control::Slider {
-            let hint = matches!(
-                std::env::var("GLASS_SLIDER_SCHEDULE").as_deref(),
-                Ok("layer" | "both")
-            );
+            let schedule = std::env::var("GLASS_SLIDER_SCHEDULE");
+            let hint = matches!(schedule.as_deref(), Ok("layer" | "both"));
+            let smooth = matches!(schedule.as_deref(), Ok("smooth" | "smooth-double"));
             let slider = GlassSlider::new(
                 "specimen",
                 "Distance",
@@ -240,7 +239,8 @@ impl Render for Specimen {
                         }
                     });
                 },
-            );
+            )
+            .smooth_tracking(smooth);
             return div()
                 .size_full()
                 .flex()
@@ -596,7 +596,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 if control == Control::Slider
                     && matches!(
                         std::env::var("GLASS_SLIDER_SCHEDULE").as_deref(),
-                        Ok("double" | "both")
+                        Ok("double" | "both" | "smooth-double")
                     )
                 {
                     assert!(gpui_liquidglass::GlassBuffering::Double.apply(window));

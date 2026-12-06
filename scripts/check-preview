@@ -17,6 +17,7 @@ slider=evidence/interaction/slider
 "$python" scripts/verify-slider-motion.py "$slider/motion" --check-recorded
 "$python" scripts/verify-slider-motion.py "$slider/motion/repeat" --check-recorded
 "$python" scripts/verify-slider-tracking.py "$slider/tracking" --check-recorded
+"$python" scripts/verify-slider-travel.py "$slider/travel" --check-recorded
 "$python" - "$slider/macos/ax.json" <<'PY'
 import json
 from pathlib import Path

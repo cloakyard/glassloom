@@ -36,6 +36,18 @@ class TrackingTests(unittest.TestCase):
                     self.check(self.path, "light", "both")
 
 
+class TravelTests(unittest.TestCase):
+    def test_smooth_and_fallback_cannot_exchange_recordings(self):
+        travel = runpy.run_path(str(scripts/"verify-slider-travel.py"))
+        for mode, other in [("smooth", "smooth-double"), ("smooth-double", "smooth")]:
+            with self.subTest(mode=mode):
+                folder = evidence/"travel/first/light"/mode
+                run, _ = travel["tracking"]["checked"](folder, "light", mode)
+                travel["intermediate"](run, mode)
+                with self.assertRaisesRegex(AssertionError, "Unexpected smoothing|Missing intermediate"):
+                    travel["intermediate"](run, other)
+
+
 class SliderTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -45,6 +57,30 @@ class SliderTests(unittest.TestCase):
 
     def check_pointer(self):
         return linux["pointer_steps"](self.path, "wayland", 2)
+
+    def test_late_wayland_drag_fails_even_when_release_recovers(self):
+        path = evidence/"linux/late/dark/wayland-1"
+        self.assertEqual(linux["measure"](path, "settled", 1, 60)[0], 205)
+        for i in (0, 1):
+            self.assertEqual(linux["measure"](path, f"right-{i}", 1, 55)[0], 192.5)
+        with self.assertRaisesRegex(AssertionError, "right-0"):
+            linux["motion"](path, 1)
+
+    def test_installed_slider_compares_stable_results_after_motion_grading(self):
+        report = json.loads((evidence/"linux/light/results.json").read_text())
+        contract = linux["stable_results"]
+        expected = contract(report)
+        run = report["runs"]["wayland-2"]
+        drag = run["motion"]["drags"]["left"]
+        drag["capture_intervals_ms"][0][0] += .5
+        drag["width_pt"][0] -= 1
+        run["pointer"]["frames"]["return"]["width_at_cut_pt"] += .5
+        self.assertEqual(contract(report), expected)
+        drag["width_pt"][-1] += 1
+        self.assertNotEqual(contract(report), expected)
+        drag["width_pt"][-1] -= 1
+        run["steps"]["maximum"]["focused"] = False
+        self.assertNotEqual(contract(report), expected)
 
     def test_wayland_hand_is_not_the_white_thumb(self):
         frames = self.check_pointer()["frames"]

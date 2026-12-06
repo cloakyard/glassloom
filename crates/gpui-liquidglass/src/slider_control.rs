@@ -5,7 +5,7 @@ use gpui::{
     MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill, point,
     prelude::*, px, rgb, rgba, size,
 };
-use std::{ops::RangeInclusive, rc::Rc};
+use std::{ops::RangeInclusive, rc::Rc, time::Instant};
 
 type Change = Rc<dyn Fn(f64, &mut Window, &mut App)>;
 type Editing = Rc<dyn Fn(bool, &mut Window, &mut App)>;
@@ -109,6 +109,7 @@ fn travel(bounds: Bounds<Pixels>) -> Pixels {
 #[derive(Clone, Copy)]
 pub(crate) enum Input {
     Pointer(f64),
+    Drag(f64),
     Set(f64),
     Key(&'static str),
 }
@@ -118,7 +119,7 @@ impl Input {
         let next = match self {
             // macOS repeats a stationary drag. The host may have rounded the
             // last continuous request before rendering it back to us.
-            Self::Pointer(n) => {
+            Self::Pointer(n) | Self::Drag(n) => {
                 if last_pointer.replace(n) == Some(n) {
                     return None;
                 }
@@ -130,7 +131,7 @@ impl Input {
         if next == old {
             return None;
         }
-        if !matches!(self, Self::Pointer(_)) {
+        if !matches!(self, Self::Pointer(_) | Self::Drag(_)) {
             *last_pointer = None;
         }
         Some(next)
@@ -139,7 +140,34 @@ impl Input {
 
 pub(crate) type Adjust = Rc<dyn Fn(Input, &mut Window, &mut App)>;
 
+// A short visual response to a continuous edit. Store fractions so a resize
+// scales both ends together. The app and accessibility always get the real value.
+#[derive(Clone, Copy)]
+struct Follow {
+    from: f32,
+    to: f32,
+    moved: Instant,
+}
+
+impl Follow {
+    fn offset(self, target: Pixels, length: Pixels, now: Instant) -> Pixels {
+        // Ignore a host correction larger than the rounding of a rendered pixel.
+        if (target - length * self.to).abs() > px(0.5) {
+            return target;
+        }
+        let age = now.saturating_duration_since(self.moved).as_secs_f32();
+        if age >= 0.04 {
+            return target;
+        }
+        // Native moves show about 60% of a step on the first frame. Bound
+        // the initial gap before decay so a large jump also settles quickly.
+        let gap = ((length * self.from - target) * 0.42).clamp(px(-6.), px(6.));
+        target + gap * (-age / 0.010).exp()
+    }
+}
+
 struct State {
+    follow: Option<Follow>,
     focus: FocusHandle,
     thumb: GlassSliderThumb,
     bounds: Bounds<Pixels>,
@@ -151,6 +179,7 @@ struct State {
 impl State {
     fn end(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         if self.thumb.is_pressed() {
+            self.follow = None;
             self.thumb.release();
             cx.notify();
             if let Some(edit) = &self.editing {
@@ -174,6 +203,7 @@ pub struct GlassSlider {
     focus: Option<FocusHandle>,
     disabled: bool,
     ticks: bool,
+    smooth_tracking: bool,
     strength: f32,
     opaque: bool,
     reduce_motion: bool,
@@ -199,6 +229,7 @@ impl GlassSlider {
             focus: None,
             disabled: false,
             ticks: false,
+            smooth_tracking: false,
             strength: 0.,
             opaque: false,
             reduce_motion: false,
@@ -245,6 +276,13 @@ impl GlassSlider {
         self.reduce_motion = reduce;
         self
     }
+    /// Ask for an earlier frame and ease the thumb and track together on continuous
+    /// drags. Opt-in on macOS with three drawables. Stepped sliders, Reduce Motion
+    /// and windows without an early frame request keep direct tracking.
+    pub fn smooth_tracking(mut self, enabled: bool) -> Self {
+        self.smooth_tracking = enabled;
+        self
+    }
     pub fn accent(mut self, color: impl Into<Hsla>) -> Self {
         self.accent = Some(color.into());
         self
@@ -274,6 +312,7 @@ impl RenderOnce for GlassSlider {
             })
             .detach();
             State {
+                follow: None,
                 focus,
                 thumb: Default::default(),
                 bounds: Default::default(),
@@ -289,7 +328,12 @@ impl RenderOnce for GlassSlider {
             #[cfg(not(gpui_accesskit))]
             window.blur();
         }
-        let thumb = state.update(cx, |s, cx| {
+        let reduced = self.reduce_motion || reduced_motion(cx);
+        let smooth = self.smooth_tracking && scale.step.is_none() && !reduced && !disabled;
+        let (thumb, follow) = state.update(cx, |s, cx| {
+            if !smooth {
+                s.follow = None;
+            }
             s.value = value;
             s.editing = self.editing;
             if disabled && s.thumb.is_pressed() {
@@ -298,10 +342,9 @@ impl RenderOnce for GlassSlider {
                     window.defer(cx, move |w, cx| edit(false, w, cx));
                 }
             }
-            s.thumb
+            (s.thumb, s.follow)
         });
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
-        let reduced = self.reduce_motion || reduced_motion(cx);
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -325,12 +368,25 @@ impl RenderOnce for GlassSlider {
             };
             let next = target.update(cx, |s, cx| {
                 let next = input.resolve(scale, s.value, &mut s.last_pointer_value)?;
+                let previous = s.value;
+                s.follow = None;
                 s.value = next;
                 cx.notify();
-                Some(next)
+                Some((previous, next))
             });
-            if let Some(next) = next {
+            if let Some((previous, next)) = next {
                 change(next, w, cx);
+                if smooth && matches!(input, Input::Drag(_)) && crate::request_glass_frame(w) {
+                    target.update(cx, |s, _| {
+                        if s.thumb.is_pressed() {
+                            s.follow = Some(Follow {
+                                from: scale.fraction(previous),
+                                to: scale.fraction(next),
+                                moved: Instant::now(),
+                            });
+                        }
+                    });
+                }
             }
         });
         let tracking = state.clone();
@@ -343,7 +399,8 @@ impl RenderOnce for GlassSlider {
                 let length = travel(bounds);
                 let x = bounds.left() + px(15.);
                 let y = bounds.center().y;
-                let offset = length * scale.fraction(value);
+                let target = length * scale.fraction(value);
+                let offset = follow.map_or(target, |f| f.offset(target, length, Instant::now()));
                 if focused {
                     w.paint_quad(
                         gpui::outline(bounds, rgba(0x2484ff98), Default::default())
@@ -423,7 +480,7 @@ impl RenderOnce for GlassSlider {
                             s.thumb.move_to(e.position.x);
                             cx.notify();
                         });
-                        drag(Input::Pointer(scale.at(bounds, e.position.x)), w, cx);
+                        drag(Input::Drag(scale.at(bounds, e.position.x)), w, cx);
                     });
                 }
             },
@@ -488,6 +545,7 @@ impl RenderOnce for GlassSlider {
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
                     focus::focus(&focus, w, cx);
                     pressed.update(cx, |s, cx| {
+                        s.follow = None;
                         s.last_pointer_value = None;
                         s.thumb.press(e.position.x);
                         if let Some(edit) = &s.editing {
@@ -535,10 +593,50 @@ mod tests {
     }
 
     #[test]
+    fn tracking_is_bounded_monotone_and_settles_in_both_directions() {
+        use std::time::Duration;
+        let moved = Instant::now();
+        for (from, to, direction) in [(0., 1., 1.), (1., 0., -1.)] {
+            let follow = Follow { from, to, moved };
+            let error = |ms| {
+                let target = px(500.) * to;
+                let x = follow.offset(target, px(500.), moved + Duration::from_millis(ms));
+                f32::from(target - x) * direction
+            };
+            assert_eq!(error(0), 6.);
+            for ms in 1..=40 {
+                assert!(error(ms) >= 0. && error(ms) <= error(ms - 1));
+            }
+            assert_eq!(error(40), 0.);
+        }
+    }
+
+    #[test]
+    fn tracking_uses_the_published_position_and_respects_host_corrections() {
+        let moved = Instant::now();
+        let follow = Follow {
+            from: 0.4,
+            to: 0.5,
+            moved,
+        };
+        let x = follow.offset(px(50.), px(100.), moved);
+        assert!((x - px(45.8)).abs() < px(0.001));
+        // A reversal starts on the opposite side of its new destination.
+        let reverse = Follow {
+            from: 0.5,
+            to: 0.4,
+            moved,
+        };
+        assert!(reverse.offset(px(40.), px(100.), moved) > px(40.));
+        assert_eq!(follow.offset(px(49.), px(100.), moved), px(49.));
+        assert_eq!(follow.offset(px(0.), px(0.), moved), px(0.));
+    }
+
+    #[test]
     fn rounded_host_echo_does_not_repeat_a_stationary_request() {
         let scale = Scale::new(0.0..=100.);
         let mut last = None;
-        let drag = Input::Pointer(37.125);
+        let drag = Input::Drag(37.125);
         assert_eq!(drag.resolve(scale, 50., &mut last), Some(37.125));
         for _ in 0..60 {
             assert_eq!(drag.resolve(scale, 37., &mut last), None);

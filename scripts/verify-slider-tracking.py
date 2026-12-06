@@ -85,19 +85,27 @@ def timing(run):
 
 
 def verify(root):
-    report = {"before": {}, "runs": {}, "summary": {}}
+    report = {"before": {}}
     for theme in ("light", "dark"):
         report["before"][theme] = {
             label: historical(BASE/theme/label, theme, mode)
             for label, mode in (("double", "double"), ("both", "both"),
                                 ("dedup-first", "both"), ("dedup-reverse", "both"))}
+    report.update(matrix(root, MODES))
+    return report
+
+
+def matrix(root, modes, detail=None):
+    report = {"runs": {}, "summary": {}}
     for order in ("first", "reverse"):
         for theme in ("light", "dark"):
             path = root/order/theme
             native, row = checked(path/"swiftui", theme, "swiftui")
             row.update(timing(native))
             report["runs"][f"{order}-{theme}"] = rows = dict(swiftui=row, os=native.os)
-            for mode in MODES:
+            if detail:
+                row.update(detail(native, "swiftui"))
+            for mode in modes:
                 run, result = checked(path/mode, theme, mode)
                 scores = motion["score"]([native, run])
                 # Compare the travel part of each leg, without padding the
@@ -107,8 +115,10 @@ def verify(root):
                     a, b = [r.sample(name, center=True)[:20] for r in (native, run)]
                     travel[name] = round(float(np.abs(a-b).mean()), 3)
                 result.update(timing(run), travel_mae_pt=travel, width_mae_pt=scores["mean_pt"])
+                if detail:
+                    result.update(detail(run, mode))
                 rows[mode] = result
-    for mode in ("swiftui", *MODES):
+    for mode in ("swiftui", *modes):
         samples = [run[mode] for run in report["runs"].values()]
         summary = dict(median_ms=round(float(np.median([r["median_ms"] for r in samples])), 2),
                        observed=sum(r["observed"] for r in samples))
