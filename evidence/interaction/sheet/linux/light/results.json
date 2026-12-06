@@ -1,0 +1,133 @@
+{
+  "appearance": "light",
+  "receipts": {
+    "x11-1": {
+      "open": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "tab": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "wrap": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "escape": {
+        "open": false,
+        "status": "Reset 0 / Cancel 1",
+        "dialog": null
+      },
+      "reopen": {
+        "open": true,
+        "status": "Reset 0 / Cancel 1",
+        "dialog": "Reset view?"
+      },
+      "reset": {
+        "open": false,
+        "status": "Reset 1 / Cancel 1",
+        "dialog": null
+      }
+    },
+    "wayland-1": {
+      "open": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "tab": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "wrap": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "escape": {
+        "open": false,
+        "status": "Reset 0 / Cancel 1",
+        "dialog": null
+      },
+      "reopen": {
+        "open": true,
+        "status": "Reset 0 / Cancel 1",
+        "dialog": "Reset view?"
+      },
+      "reset": {
+        "open": false,
+        "status": "Reset 1 / Cancel 1",
+        "dialog": null
+      }
+    },
+    "x11-2": {
+      "open": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "tab": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "wrap": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "escape": {
+        "open": false,
+        "status": "Reset 0 / Cancel 1",
+        "dialog": null
+      },
+      "reopen": {
+        "open": true,
+        "status": "Reset 0 / Cancel 1",
+        "dialog": "Reset view?"
+      },
+      "reset": {
+        "open": false,
+        "status": "Reset 1 / Cancel 1",
+        "dialog": null
+      }
+    },
+    "wayland-2": {
+      "open": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "tab": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "wrap": {
+        "open": true,
+        "status": "Reset 0 / Cancel 0",
+        "dialog": "Reset view?"
+      },
+      "escape": {
+        "open": false,
+        "status": "Reset 0 / Cancel 1",
+        "dialog": null
+      },
+      "reopen": {
+        "open": true,
+        "status": "Reset 0 / Cancel 1",
+        "dialog": "Reset view?"
+      },
+      "reset": {
+        "open": false,
+        "status": "Reset 1 / Cancel 1",
+        "dialog": null
+      }
+    }
+  }
+}
