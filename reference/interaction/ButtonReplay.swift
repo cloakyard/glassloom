@@ -157,7 +157,7 @@ private final class DrawableTrace: @unchecked Sendable {
     }
 
     func sweep(_ window: NSWindow, hz: Int, start: Double, returning: Bool = false,
-               gapMS: Int? = nil) async throws -> [[String: Double]] {
+               gapMS: Int? = nil, singleFrom: Int? = nil) async throws -> [[String: Double]] {
         let link = window.displayLink(target: self, selector: #selector(tick(_:)))
         let fps = Float(hz)
         link.preferredFrameRateRange = CAFrameRateRange(minimum: fps, maximum: fps, preferred: fps)
@@ -173,8 +173,8 @@ private final class DrawableTrace: @unchecked Sendable {
         let base = returning ? ScrollTrace.step : 0
         // A negative gap is the single-event control. Keep the display link
         // alive only until the last requested event in each burst.
-        let count = gapMS.map { $0 < 0 ? 1 : 2 } ?? (returning ? 48 : 384)
-        var warmup = returning ? 0 : 12
+        let count = singleFrom != nil ? 1 : (gapMS.map { $0 < 0 ? 1 : 2 } ?? (returning ? 48 : 384))
+        var warmup = returning || singleFrom != nil ? 0 : 12
         for await (stamp, target, callback) in ticks.stream {
             guard window.isKeyWindow else { throw ReplayError(message: "Stripe window lost focus") }
             if warmup > 0 { warmup -= 1; continue }
@@ -183,12 +183,12 @@ private final class DrawableTrace: @unchecked Sendable {
             }
             let index = events.count + 1
             ScrollTrace.step = base + index
-            let offset = returning ? 768 - ScrollTrace.step : index
+            let offset = singleFrom.map { $0 - 1 } ?? (returning ? 768 - ScrollTrace.step : index)
             let now = CMClockGetTime(CMClockGetHostTimeClock()).seconds
             events.append(["ms": (now-start)*1000, "offset": Double(offset),
                            "callback_ms": (callback-start)*1000, "interval_ms": (target-stamp)*1000,
                            "target_ms": (target-start)*1000])
-            try sendInput(.scrollWheel, delta: returning ? -1 : 1)
+            try sendInput(.scrollWheel, delta: returning || singleFrom != nil ? -1 : 1)
             guard ScrollTrace.receipts.count == ScrollTrace.step,
                   ScrollTrace.receipts.last?["offset"] == Double(offset) else {
                 throw ReplayError(message: "Stripe wheel delivery failed at \(offset)")
@@ -202,8 +202,8 @@ private final class DrawableTrace: @unchecked Sendable {
 // Compare two capture APIs with a second filter. Include only this fixture
 // window, and restrict the source rectangle to the measured button crop.
 @available(macOS 26, *)
-@MainActor private func displaySample(_ window: NSWindow, path: URL) async throws -> Bool {
-    guard CGPreflightScreenCaptureAccess() else { return false }
+@MainActor private func displayCrop(_ window: NSWindow) async throws -> (SCContentFilter, SCStreamConfiguration) {
+    guard CGPreflightScreenCaptureAccess() else { throw ReplayError(message: "Filtered display capture unavailable") }
     let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
     guard let source = content.windows.first(where: { $0.windowID == CGWindowID(window.windowNumber) }),
           let display = content.displays.first(where: { $0.frame.contains(source.frame) }),
@@ -217,6 +217,13 @@ private final class DrawableTrace: @unchecked Sendable {
     config.width = 224
     config.height = 80
     config.pixelFormat = kCVPixelFormatType_32BGRA
+    return (filter, config)
+}
+
+@available(macOS 26, *)
+@MainActor private func displaySample(_ window: NSWindow, path: URL) async throws -> Bool {
+    guard CGPreflightScreenCaptureAccess() else { return false }
+    let (filter, config) = try await displayCrop(window)
     let frames = ControlFrames(x: 0, y: 0, width: 224, height: 80, sourceWidth: 224)
     let stream = SCStream(filter: filter, configuration: config, delegate: nil)
     try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
@@ -369,8 +376,11 @@ private final class DrawableTrace: @unchecked Sendable {
     } else {
         rates = env["GLASS_REVERSE_RATES"] == "yes" ? [120, 60] : [60, 120]
     }
+    let compareDisplay = isolated && env["GLASS_BUTTON_DISPLAY"] == "1"
     let cases: [(Int, String)]
-    if presentation && !stripes {
+    if compareDisplay {
+        cases = Array(repeating: (6, String(rates[0])), count: 4)
+    } else if presentation && !stripes {
         cases = (1...4).map { (5, "brick-\($0)") }
     } else if stripes {
         cases = rates.map { (6, String($0)) }
@@ -379,17 +389,40 @@ private final class DrawableTrace: @unchecked Sendable {
     } else {
         cases = indices.map { ($0, photos[$0]) }
     }
-    for (index, name) in cases {
-        let path = isolated ? directory : directory.appendingPathComponent(name)
+    for (trial, item) in cases.enumerated() {
+        let (index, name) = item
+        let path = compareDisplay ? directory.appendingPathComponent(String(trial))
+            : (isolated ? directory : directory.appendingPathComponent(name))
         try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
         let base = Int32(100 * (index + 1))
         _ = command(base)
         try await Task.sleep(for: .milliseconds(300))
+        var display: (SCStream, ControlFrames)?
+        if compareDisplay {
+            guard let window else { throw ReplayError(message: "Missing display fixture") }
+            // Match the unpaired step of the pulse study. Reset input and
+            // establish the same chart position before each observation.
+            try sendInput(.scrollWheel, delta: 376)
+            try await Task.sleep(for: .milliseconds(250))
+            // ABBA at 60 Hz and BAAB at 120 Hz. Do not start or stop
+            // either recording during idle or while measuring presentation.
+            if (trial == 1 || trial == 2) == (rates[0] == 60) {
+                let (filter, crop) = try await displayCrop(window)
+                crop.minimumFrameInterval = config.minimumFrameInterval
+                crop.queueDepth = config.queueDepth
+                let second = SCStream(filter: filter, configuration: crop, delegate: nil)
+                let sink = ControlFrames(x: 0, y: 0, width: 224, height: 80, sourceWidth: 224)
+                try second.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.queue)
+                try await second.startCapture()
+                display = (second, sink)
+            }
+        }
         let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
         let frames = ControlFrames(x: 428, y: 424, width: 224, height: 80, sourceWidth: 720)
         try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
         try await stream.startCapture()
-        try await Task.sleep(for: .milliseconds(220))
+        let idleStart = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+        try await Task.sleep(for: .milliseconds(compareDisplay ? 2000 : 220))
         let clock = CMClockGetHostTimeClock()
         let start = CMClockGetTime(clock).seconds
         if validation {
@@ -404,7 +437,7 @@ private final class DrawableTrace: @unchecked Sendable {
         var pulses = [[String: Double]]()
         if stripes {
             guard let window, let hz = Int(name) else { throw ReplayError(message: "Missing stripe window or rate") }
-            events = try await StripeClock().sweep(window, hz: hz, start: start)
+            events = try await StripeClock().sweep(window, hz: hz, start: start, singleFrom: compareDisplay ? 376 : nil)
             if isolated && env["GLASS_BUTTON_PULSES"] == "1" {
                 // Mirror the order around an unpaired step. Each burst starts
                 // on the first callback after two seconds without input.
@@ -450,6 +483,12 @@ private final class DrawableTrace: @unchecked Sendable {
         let observationEnd = (CMClockGetTime(clock).seconds - start) * 1000
         ScrollTrace.start = nil
         try await stream.stopCapture()
+        if let (second, sink) = display {
+            try await second.stopCapture()
+            let folder = path.appendingPathComponent("display")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try sink.queue.sync { try sink.save(folder) }
+        }
         try frames.queue.sync { try frames.save(path) }
         try await recording.capture(to: path.appendingPathComponent("return.png"))
         let ws = NSWorkspace.shared
@@ -465,6 +504,14 @@ private final class DrawableTrace: @unchecked Sendable {
         if presentation && stripes { data["observation_end_ms"] = observationEnd }
         if let restartRequested { data["restart_requested_ms"] = restartRequested }
         if !pulses.isEmpty { data["pulses"] = pulses }
+        if compareDisplay {
+            data["trial"] = trial
+            data["idle_ms"] = (start - idleStart) * 1000
+            if let (_, sink) = display {
+                data["display_ms"] = sink.times.map { ($0 - start) * 1000 }
+                data["display_received_ms"] = sink.received.map { ($0 - start) * 1000 }
+            }
+        }
         if isolated {
             data["process_id"] = ProcessInfo.processInfo.processIdentifier
             data["start_host_ms"] = start * 1000

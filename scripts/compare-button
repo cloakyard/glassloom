@@ -8,7 +8,7 @@ paired=no
 defer=no
 sustained=no
 isolated=no
-unset GLASS_BUTTON_PULSES GLASS_BUTTON_RESTART GLASS_BUTTON_SINGLE_RATE GLASS_BUTTON_DEFER_REPEATS GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
+unset GLASS_BUTTON_DISPLAY GLASS_BUTTON_PULSES GLASS_BUTTON_RESTART GLASS_BUTTON_SINGLE_RATE GLASS_BUTTON_DEFER_REPEATS GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
 if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = --isolated ]; then
     paired=yes
@@ -24,6 +24,7 @@ if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = -
     if [ "$isolated" = yes ]; then
         case "${1:-}" in
             --restart) export GLASS_BUTTON_RESTART=1; shift ;;
+            --display) export GLASS_BUTTON_DISPLAY=1; verifier=verify-button-display.py; shift ;;
             --pulses) export GLASS_BUTTON_PULSES=1; shift ;;
         esac
     fi
@@ -79,7 +80,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--sustained|--isolated [--restart|--pulses]|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--sustained|--isolated [--restart|--pulses|--display]|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -139,7 +140,7 @@ if [ "$sustained" = yes ]; then schedules+=(updates); fi
 rates=(both)
 if [ "$isolated" = yes ]; then
     schedules=(gpui layer deferred-direct deferred updates-direct updates)
-    if [ "${GLASS_BUTTON_PULSES:-}" = 1 ]; then schedules=(gpui updates-direct); fi
+    if [ -n "${GLASS_BUTTON_PULSES:-}${GLASS_BUTTON_DISPLAY:-}" ]; then schedules=(gpui updates-direct); fi
     rates=(60 120)
     if [ "$reverse" = yes ]; then rates=(120 60); fi
 fi
@@ -153,12 +154,13 @@ for theme in light dark; do
         done
     done
 done
-set --
-if [ "${GLASS_BUTTON_PULSES:-}" = 1 ]; then set -- --pulses
+if [ "${GLASS_BUTTON_DISPLAY:-}" = 1 ]; then set --
+elif [ "${GLASS_BUTTON_PULSES:-}" = 1 ]; then set -- --pulses
 elif [ "${GLASS_BUTTON_RESTART:-}" = 1 ]; then set -- --restart
 elif [ "$isolated" = yes ]; then set -- --isolated
 elif [ "$sustained" = yes ]; then set -- --sustained
-elif [ "$defer" = yes ]; then set -- --defer-repeats; fi
+elif [ "$defer" = yes ]; then set -- --defer-repeats
+else set --; fi
 if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
     echo "$reverse" > "$run/reversed.txt"
     if [ -z "${GLASS_BUTTON_PRESENTATION:-}" ]; then set -- "--$GLASS_BUTTON_SCROLL"; fi
