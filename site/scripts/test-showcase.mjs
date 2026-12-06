@@ -853,7 +853,7 @@ async function checkCaptures(page) {
       poster.src = v.poster;
       await poster.decode();
       return [poster.naturalWidth, poster.naturalHeight, v.controls, v.autoplay, v.paused];
-    }), [744, 484, true, false, true]);
+    }), [744, 356, true, false, true]);
     assert((await page.request.head(await stripeClip.locator("source").evaluate(n => n.src))).ok());
     const [firstStripe, repeatStripe, linuxStripe, restingFrames] = await stripes.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const settled = (await (await page.request.get(restingFrames)).json())[`${appearance}/swiftui/stripes`];
@@ -872,7 +872,10 @@ async function checkCaptures(page) {
       assert.deepEqual(study.rate_order, url === firstStripe ? [60, 120] : [120, 60]);
       for (const rate of [60, 120]) {
         const sample = study.photos[rate];
-        assert(sample.outside.includes("side_change"));
+        for (const group of [sample, sample.default_vs_swiftui]) {
+          assert.deepEqual(group.outside, ["side_change"]);
+        }
+        assert.deepEqual(sample.capture_outside, appearance === "light" ? ["swiftui"] : []);
         assert(sample.identical_schedule_steps >= sample.matched);
         for (const run of Object.values(sample.runs)) {
           assert.equal(run.timing_ms.handled, 384);
@@ -880,9 +883,17 @@ async function checkCaptures(page) {
         }
         if (url === firstStripe) {
           const { previous, gpui } = sample.errors;
-          assert(gpui.side < previous.side && gpui.side_change < previous.side_change);
+          for (const key of ["ink", "face", "face_change", "side_change"]) assert(gpui[key] < previous[key]);
           const copy = await stripes.innerText();
-          if (rate === 60) assert(copy.includes(gpui.side.toFixed(2)) && copy.includes(gpui.side_change.toFixed(2)));
+          if (rate === 60) {
+            const rows = stripes.locator("tbody tr");
+            const keys = ["ink", "face", "face_change", "side", "side_change"];
+            assert.equal(await rows.count(), keys.length);
+            for (const [i, key] of keys.entries()) {
+              assert.deepEqual(await rows.nth(i).locator("td").allTextContents(),
+                [previous[key].toFixed(2), gpui[key].toFixed(2), "< " + sample.limits[key].toFixed(2)]);
+            }
+          }
           if (rate === 120) assert(copy.includes(sample.runs.gpui.display_link.delivered_hz.toFixed(1)));
         }
       }
