@@ -6,6 +6,7 @@ example=linux_glass
 toolbar=0
 switch=0
 slider=0
+installed=0
 menu=0
 sheet=0
 nested=0
@@ -51,6 +52,7 @@ elif [ "${1:-}" = --slider ]; then
     example=slider
     slider=1
     shift
+    if [ "${1:-}" = --installed ]; then installed=1; shift; fi
 elif [ "${1:-}" = --switch ]; then
     example=switch
     switch=1
@@ -73,7 +75,13 @@ case "$appearance" in
 esac
 image=gpui-glass-linux-window
 docker build -t "$image" ports/linux
+binary="/build/debug/examples/$example"
 set -- --example "$example"
+if [ "$installed" = 1 ]; then
+    # The consumer check built this binary in the Linux target volume.
+    binary=/build/debug/glass-app
+    set --
+fi
 if [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v gpui-glass-linux-cargo:/usr/local/cargo/registry -v gpui-glass-linux-git:/usr/local/cargo/git \
@@ -88,11 +96,11 @@ for backend in x11 wayland; do
             -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
             -e GLASS_BUTTON_RECOVERY="$button_recovery" -e GLASS_BUTTON_FOCUS="$button_focus" -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SLIDER="$slider" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
                 status=0
-                runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "/build/debug/examples/$2" || status=$?
+                runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "$2" || status=$?
                 find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
                     -o "$(stat -c %u /out)" -g "$(stat -c %g /out)" -t /out {} +
                 exit "$status"
-            ' capture "$backend" "$example"
+            ' capture "$backend" "$binary"
     done
 done
 if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then

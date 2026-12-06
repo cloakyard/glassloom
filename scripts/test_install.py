@@ -1,0 +1,48 @@
+"""Failure paths must never leave a half-installed renderer or overwrite an app."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+INSTALL = Path(__file__).resolve().with_name("install")
+
+
+class Installer(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.dest = self.root / "My App"
+        self.bad = self.root / "bad archive"
+        self.bad.write_bytes(b"untrusted bytes")
+
+    def reject(self, platform, message):
+        env = dict(os.environ, GLASS_GPUI_ARCHIVE=str(self.bad), GLASS_ZED_ARCHIVE=str(self.bad))
+        before = set(self.root.iterdir())
+        result = subprocess.run([INSTALL, "--platform", platform, self.dest], cwd=self.root,
+                                env=env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(message, result.stderr)
+        self.assertEqual(before, set(self.root.iterdir()))
+
+    def test_existing_directory(self):
+        self.dest.mkdir()
+        marker = self.dest / "Cargo.toml"
+        marker.write_text("my application")
+        self.reject("macos", "destination already exists")
+        self.assertEqual(marker.read_text(), "my application")
+
+    def test_dangling_link(self):
+        self.dest.symlink_to(self.root / "missing")
+        self.reject("linux", "destination already exists")
+        self.assertTrue(self.dest.is_symlink())
+
+    def test_bad_mac_archive(self):
+        self.reject("macos", "GPUI archive checksum mismatch")
+
+    def test_bad_linux_archive(self):
+        self.reject("linux", "Zed archive checksum mismatch")
+
+    def test_unsupported_backend(self):
+        self.reject("windows", "invalid choice")

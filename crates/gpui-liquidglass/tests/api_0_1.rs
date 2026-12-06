@@ -1,0 +1,156 @@
+//! Frozen consumer of the 0.1 API. Keep these calls working throughout 0.1.x.
+//! Installed as an external integration test, with no access to crate internals.
+use gpui_liquidglass::{
+    GlassBuffering, GlassButton, GlassButtonSize, GlassMaterial, GlassMenu, GlassPairMotion,
+    GlassSegmentedPicker, GlassSheet, GlassSlider, GlassSliderThumb, GlassSurface, GlassSwitch,
+    GlassToolbarGroup, SheetAction,
+    gpui::{
+        App, Axis, Bounds, FocusHandle, IntoElement, KeyDownEvent, Pixels, Window, div, point, px,
+        rgb, size,
+    },
+    request_glass_frame,
+};
+
+fn element(_: impl IntoElement) {}
+
+#[test]
+fn materials_and_controls() {
+    const STOPS: [f32; 3] = [
+        GlassMaterial::Clear.strength(),
+        GlassMaterial::Regular.strength(),
+        GlassMaterial::Frosted.strength(),
+    ];
+    assert_eq!(STOPS, [0., 0.5, 1.]);
+    let face = GlassSurface::at_strength(0.35, px(18.))
+        .opaque(false)
+        .refraction(true);
+    let gap = px(8.);
+    let spacing = px(32.);
+    let diameters = [px(36.), px(48.), px(44.)];
+    element(face.horizontal_pair(gap, spacing));
+    element(face.horizontal_group(8, gap, spacing));
+    element(face.vertical_group(3, gap, spacing));
+    element(face.circle_trio(Axis::Horizontal, diameters, spacing));
+    element(face.circle_trio_with_gaps(Axis::Vertical, diameters, [gap, gap], spacing));
+    let mut motion = GlassPairMotion::new(gap);
+    motion.set_target(spacing);
+    motion.finish();
+    assert_eq!(motion.target(), spacing);
+    let mut thumb = GlassSliderThumb::default();
+    thumb.press(px(30.));
+    thumb.move_to(px(90.));
+    assert!(thumb.is_pressed());
+    thumb.release();
+    assert!(!thumb.is_pressed());
+
+    let button = || GlassButton::new("save", "Save", |_, _| {});
+    assert_eq!(GlassButtonSize::default(), GlassButtonSize::Large);
+    for size in [
+        GlassButtonSize::Mini,
+        GlassButtonSize::Small,
+        GlassButtonSize::Regular,
+        GlassButtonSize::Large,
+        GlassButtonSize::ExtraLarge,
+    ] {
+        element(
+            button()
+                .control_size(size)
+                .content(div())
+                .disabled(false)
+                .strength(0.3)
+                .opaque(false),
+        );
+    }
+    element(button().on_shared_surface(size(px(60.), px(28.))));
+    element(button().on_shared_circle(px(44.)));
+    element(
+        GlassToolbarGroup::new("tools", px(44.))
+            .axis(Axis::Horizontal)
+            .gap(gap)
+            .spacing(spacing)
+            .opaque(false)
+            .strength(0.6)
+            .button(button()),
+    );
+    element(
+        GlassSwitch::new("wifi", "Wi-Fi", false, |_: bool, _, _| {})
+            .accent(rgb(0x00aaff))
+            .disabled(false)
+            .reduce_motion(false)
+            .strength(0.)
+            .opaque(false),
+    );
+    element(
+        GlassMenu::new("file", "File")
+            .item("New", |_, _| {})
+            .separator()
+            .disabled_item("Close")
+            .accent(rgb(0x00aaff))
+            .disabled(false)
+            .strength(0.5)
+            .opaque(false),
+    );
+    element(
+        GlassSegmentedPicker::new("sort", "Sort", ["Date", "Name"], 0, |_: usize, _, _| {})
+            .accent(rgb(0x00aaff))
+            .disabled(false)
+            .strength(0.5)
+            .opaque(false),
+    );
+    element(
+        GlassSlider::new("amount", "Amount", 0.0..=1.0, 0.5, |_: f64, _, _| {})
+            .on_editing_change(|_: bool, _, _| {})
+            .step(0.1)
+            .ticks(true)
+            .disabled(false)
+            .reduce_motion(false)
+            .strength(0.5)
+            .opaque(false)
+            .accent(rgb(0x00aaff))
+            .track_color(rgb(0x666666)),
+    );
+}
+
+// Type-check calls requiring a real window without synthesizing input or a display.
+#[allow(dead_code)]
+fn in_window(focus: &FocusHandle, window: &mut Window, cx: &mut App) {
+    let _: fn(&KeyDownEvent, &mut Window, &mut App) = GlassButton::handle_tab;
+    GlassButton::focus_for_navigation(focus, window, cx);
+    GlassButton::prepare_removal(focus, window);
+    GlassButton::prepare_removals([focus], focus, window);
+    let sheet = GlassSheet::present(focus, window, cx)
+        .cancel_label("Back")
+        .strength(0.5)
+        .reduce_motion(false);
+    let _: Option<SheetAction> = sheet.focused_action(window);
+    element(
+        sheet.confirmation("Title", "Message", "Save", |action, _, _| match action {
+            SheetAction::Confirm | SheetAction::Cancel => (),
+        }),
+    );
+    element(sheet.review(
+        "Title",
+        "Message",
+        "Next",
+        |_: GlassSheet, _, _| {},
+        |_, _| {},
+    ));
+    element(
+        GlassButton::new("save", "Save", |_, _| {})
+            .track_focus(focus)
+            .presenting_sheet(Some(&sheet)),
+    );
+    element(GlassSlider::new("s", "Amount", 0.0..=1.0, 0.5, |_, _, _| {}).track_focus(focus));
+    element(GlassSwitch::new("t", "Wi-Fi", true, |_, _, _| {}).track_focus(focus));
+    element(GlassSegmentedPicker::new("p", "Sort", ["A", "B"], 1, |_, _, _| {}).track_focus(focus));
+    element(GlassMenu::new("m", "Menu").track_focus(focus));
+    let face = GlassSurface::new(GlassMaterial::Regular, px(22.));
+    let origin = point(px(0.), px(0.));
+    face.paint(Bounds::new(origin, size(px(44.), px(44.))), window);
+    GlassSliderThumb::default().paint(origin, rgb(0xffffff).into(), face, false, window);
+    let _: Pixels = GlassPairMotion::new(px(4.)).gap(window, cx);
+    let _: bool = request_glass_frame(window);
+    for mode in [GlassBuffering::Double, GlassBuffering::Triple] {
+        let _: bool = mode.apply(window);
+    }
+}

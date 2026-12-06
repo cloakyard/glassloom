@@ -1,5 +1,12 @@
 //! Liquid Glass surfaces for content painted in a GPUI window.
 //! Add the surface to a sized, relative container before its foreground children.
+//!
+//! # Compatibility
+//!
+//! The 0.1.x series preserves the public Rust calls exercised in
+//! `tests/api_0_1.rs`, the GPUI re-export, and the Clear, Regular and Frosted
+//! positions. Breaking changes require a new minor version. Pin the matching
+//! renderer for each platform. Pixel calibration and timing can change.
 
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]

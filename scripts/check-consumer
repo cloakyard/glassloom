@@ -1,0 +1,57 @@
+#!/bin/sh
+# Build the installed application outside the checkout, then replay the actual binary.
+set -eu
+cd "$(dirname "$0")/.."
+mode=${1:-macos}
+case "$mode" in macos|linux) ;; *) echo "Usage: scripts/check-consumer [macos|linux]" >&2; exit 2 ;; esac
+work=$(mktemp -d "${TMPDIR:-/tmp}/glass-consumer.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+mkdir -p target
+run=$(mktemp -d "$PWD/target/consumer-$mode.XXXXXX")
+./scripts/install --platform "$mode" "$work/starter"
+app="$work/relocated app"
+mv "$work/starter" "$app"
+mkdir "$app/tests"
+cp crates/gpui-liquidglass/tests/api_0_1.rs "$app/tests/"
+cat > "$app/check.sh" <<'CHECK'
+set -eu
+rustc -V
+cargo build
+cargo test --locked --test api_0_1
+cargo tree --locked --prefix none --format '{p}' > tree.txt
+# Reject duplicate versions and mixed registry, git or checkout dependencies.
+for crate in gpui gpui-liquidglass; do
+    grep "^$crate v" tree.txt | sed 's/ (\*)$//' | sort -u > "$crate.txt"
+    [ "$(wc -l < "$crate.txt")" -eq 1 ]
+    grep -F "($(pwd -P)/vendor/gpui-liquidglass" "$crate.txt"
+done
+CHECK
+if [ "$mode" = linux ]; then
+    image=gpui-glass-linux-window
+    docker build -t "$image" ports/linux
+    docker run --rm -v "$app:/app" -w /app \
+        -v gpui-glass-linux-cargo:/usr/local/cargo/registry -v gpui-glass-linux-git:/usr/local/cargo/git \
+        -v gpui-glass-linux-target:/build -e CARGO_TARGET_DIR=/build -e CARGO_BUILD_JOBS=6 \
+        -e CARGO_NET_GIT_FETCH_WITH_CLI=true -e CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-false}" \
+        "$image" sh check.sh > "$run/build.txt"
+    for theme in light dark; do
+        GLASS_APPEARANCE=$theme ./scripts/compare-linux --slider --installed "$run/$theme"
+        cmp "$run/$theme/results.json" "evidence/interaction/slider/linux/$theme/results.json"
+    done
+else
+    case "${CARGO_TARGET_DIR:-}" in
+        "") export CARGO_TARGET_DIR="$app/target" ;;
+        /*) ;;
+        *) export CARGO_TARGET_DIR="$PWD/$CARGO_TARGET_DIR" ;;
+    esac
+    (cd "$app" && sh check.sh) > "$run/build.txt"
+    ./scripts/check-slider-access "$CARGO_TARGET_DIR/debug/glass-app" > "$run/ax.json"
+    python3 - "$run/ax.json" <<'PY'
+import json, sys
+from pathlib import Path
+if json.loads(Path(sys.argv[1]).read_text()) != json.loads(Path("evidence/interaction/slider/macos/ax.json").read_text()):
+    sys.exit("Installed slider accessibility differs from the reference")
+PY
+fi
+cat "$run/build.txt"
+echo "Standalone $mode consumer verified in $run"

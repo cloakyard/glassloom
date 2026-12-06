@@ -2,12 +2,13 @@
 # Prepare the pinned modern Zed workspace for the isolated Linux window port.
 set -eu
 cd "$(dirname "$0")/.."
+deps=${GLASS_DEPS_DIR:-"$PWD/.deps"}
 rev=36c5ebed81ffafb8593696b29364ec3daaf1ade5
 sha=f84f22c328be635cd5e737f2b07effce0a3dcd9b4098661d905e3143c53178eb
-dest="$PWD/.deps/zed-linux"
+dest="$deps/zed-linux"
 patchfile="$PWD/patches/zed-linux-wgpu-glass.patch"
-mkdir -p .deps
-stage=$(mktemp -d "$PWD/.deps/linux-prepare.XXXXXX")
+mkdir -p "$deps"
+stage=$(mktemp -d "$deps/linux-prepare.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 apply_patches() {
     python3 scripts/renderer-patches.py "$1" "$patchfile" "$PWD/patches/zed-linux-glass-appearance.patch" \

@@ -57,3 +57,7 @@ path = "../../crates/gpui-liquidglass/examples/button_sizes.rs"
 [[example]]
 name = "slider"
 path = "../../crates/gpui-liquidglass/examples/slider.rs"
+
+[[test]]
+name = "api_0_1"
+path = "../../crates/gpui-liquidglass/tests/api_0_1.rs"

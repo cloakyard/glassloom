@@ -2,11 +2,12 @@
 # Materialize the exact published GPUI source in a local build directory.
 set -eu
 cd "$(dirname "$0")/.."
+deps=${GLASS_DEPS_DIR:-"$PWD/.deps"}
 patchfile="$PWD/patches/gpui-0.2.2-metal-glass.patch"
-destination="$PWD/.deps/gpui"
+destination="$deps/gpui"
 strength_patch="$PWD/patches/gpui-0.2.2-glass-strength.patch"
-mkdir -p .deps
-stage=$(mktemp -d "$PWD/.deps/stage.XXXXXX")
+mkdir -p "$deps"
+stage=$(mktemp -d "$deps/stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 apply_patches() {
     python3 scripts/renderer-patches.py "$1" "$patchfile" "$strength_patch" "$PWD/patches/gpui-0.2.2-glass-appearance.patch" \
@@ -19,9 +20,16 @@ if [ -d "$destination" ]; then
     apply_patches "$destination"
     exit 0
 fi
-curl --fail --location --retry 2 --silent --show-error \
-    https://static.crates.io/crates/gpui/gpui-0.2.2.crate -o "$stage/gpui.crate"
-(cd "$stage" && echo '979b45cfa6ec723b6f42330915a1b3769b930d02b2d505f9697f8ca602bee707  gpui.crate' | shasum -a 256 -c -)
-tar -xzf "$stage/gpui.crate" -C "$stage"
+archive=${GLASS_GPUI_ARCHIVE:-"$stage/gpui.crate"}
+if [ -z "${GLASS_GPUI_ARCHIVE:-}" ]; then
+    curl --fail --location --retry 2 --silent --show-error \
+        https://static.crates.io/crates/gpui/gpui-0.2.2.crate -o "$archive"
+fi
+actual=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())' < "$archive")
+[ "$actual" = 979b45cfa6ec723b6f42330915a1b3769b930d02b2d505f9697f8ca602bee707 ] || {
+    echo "GPUI archive checksum mismatch" >&2
+    exit 1
+}
+tar -xzf "$archive" -C "$stage"
 apply_patches "$stage/gpui-0.2.2"
 mv "$stage/gpui-0.2.2" "$destination"
