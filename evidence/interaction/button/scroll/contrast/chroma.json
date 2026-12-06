@@ -1,0 +1,66 @@
+{
+  "light": {
+    "astronaut": {
+      "shared": 96,
+      "unchanged": 96,
+      "max_delta": 0,
+      "mae": 0.0
+    },
+    "camera": {
+      "shared": 96,
+      "unchanged": 96,
+      "max_delta": 0,
+      "mae": 0.0
+    },
+    "coffee": {
+      "shared": 96,
+      "unchanged": 96,
+      "max_delta": 0,
+      "mae": 0.0
+    },
+    "chelsea": {
+      "shared": 95,
+      "unchanged": 95,
+      "max_delta": 0,
+      "mae": 0.0
+    },
+    "rocket": {
+      "shared": 95,
+      "unchanged": 70,
+      "max_delta": 7,
+      "mae": 0.37131
+    }
+  },
+  "dark": {
+    "astronaut": {
+      "shared": 94,
+      "unchanged": 94,
+      "max_delta": 0,
+      "mae": 0.0
+    },
+    "camera": {
+      "shared": 96,
+      "unchanged": 96,
+      "max_delta": 0,
+      "mae": 0.0
+    },
+    "coffee": {
+      "shared": 96,
+      "unchanged": 96,
+      "max_delta": 0,
+      "mae": 0.0
+    },
+    "chelsea": {
+      "shared": 95,
+      "unchanged": 95,
+      "max_delta": 0,
+      "mae": 0.0
+    },
+    "rocket": {
+      "shared": 95,
+      "unchanged": 71,
+      "max_delta": 6,
+      "mae": 0.15866
+    }
+  }
+}

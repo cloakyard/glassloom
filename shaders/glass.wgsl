@@ -249,7 +249,11 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             let contrast = max(levels.x, max(levels.y, levels.z)) - min(levels.x, min(levels.y, levels.z));
             let field = (a + b + c) / 3.0;
             let chroma = max(field.r, max(field.g, field.b)) - min(field.r, min(field.g, field.b));
-            let weight = smoothstep(0.18, 0.48, contrast) * (1.0 - smoothstep(0.06, 0.17, chroma));
+            var weight = smoothstep(0.18, 0.48, contrast) * (1.0 - smoothstep(0.06, 0.17, chroma));
+            // Opposing hues can average to gray. Keep a saturated part of the
+            // backdrop from being mistaken for a neutral edge.
+            let spread_rgb = max(abs(a - a.yzx), max(abs(b - b.yzx), abs(c - c.yzx)));
+            weight *= 1.0 - smoothstep(0.12, 0.20, max(spread_rgb.x, max(spread_rgb.y, spread_rgb.z)));
             let inside = smoothstep(1.0, 2.6, -distance / material.scale);
             let bias = select(0.058 - 0.024 * tone, -0.042 * tone, material.dark > 0.5);
             regular = saturate(regular + weight * inside * bias);

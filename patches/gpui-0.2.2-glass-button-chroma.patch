@@ -1,0 +1,13 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1483,6 +1483,10 @@
+       float3 field = (a + b + c) / 3.0;
+       float chroma = max(field.r, max(field.g, field.b)) - min(field.r, min(field.g, field.b));
+       float weight = smoothstep(0.18, 0.48, contrast) * (1.0 - smoothstep(0.06, 0.17, chroma));
++      // Opposing hues can average to gray. Keep a saturated part of the
++      // backdrop from being mistaken for a neutral edge.
++      float3 spreadRGB = max(abs(a - a.yzx), max(abs(b - b.yzx), abs(c - c.yzx)));
++      weight *= 1.0 - smoothstep(0.12, 0.20, max(spreadRGB.x, max(spreadRGB.y, spreadRGB.z)));
+       float inside = smoothstep(1.0, 2.6, -distance / q.glass_scale);
+       float bias = q.glass_dark ? -0.042 * tone : 0.058 - 0.024 * tone;
+       regular = saturate(regular + weight * inside * bias);

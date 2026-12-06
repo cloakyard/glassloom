@@ -149,7 +149,15 @@ if not increased_contrast:
                 delta = (row[x*density]-flat[x*density]).mean()
                 bias = -.042*level if dark else .058*255-.024*level
                 assert abs(delta-2*amount*bias) <= 1, (dark, density, x, amount, delta)
-    print("WGSL button: neutral split, refracted stripe and 21 strengths passed at 1× and 2×")
+            # Blue shadow and warm highlights average to a neutral center.
+            # The local saturated colors still need the original response.
+            colorful = Image.new("RGBA", size, "#203868")
+            colorful.paste("#e0c898", (80*density, 0, *size))
+            row = button_row(colorful)
+            for x, rgb in ((60, "#203868"), (100, "#e0c898")):
+                flat = button_row(Image.new("RGBA", size, rgb))
+                assert np.array_equal(row[x*density], flat[x*density])
+    print("WGSL button: neutral and colored splits, refracted stripe and 21 strengths passed at 1× and 2×")
 
 
 # A signed press offset must affect only glass coverage, in both directions.

@@ -1,0 +1,255 @@
+{
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "photos": {
+      "chelsea": {
+        "consecutive": 91,
+        "errors": {
+          "gpui": {
+            "face": 2.573,
+            "face_change": 0.936,
+            "ink": 1.487,
+            "outward_ink": 1.489,
+            "return_ink": 1.485,
+            "side": 4.322,
+            "side_change": 0.785
+          }
+        },
+        "matched": 94,
+        "runs": {
+          "gpui": {
+            "frames": 182,
+            "median_ms": 21.96,
+            "min_correlation": 0.99967,
+            "missing": [
+              5
+            ],
+            "p95_ms": 27.76,
+            "presented": 95,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 13.78,
+            "min_correlation": 0.99938,
+            "missing": [
+              13
+            ],
+            "p95_ms": 21.65,
+            "presented": 95,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94
+          }
+        }
+      },
+      "coffee": {
+        "consecutive": 95,
+        "errors": {
+          "gpui": {
+            "face": 4.32,
+            "face_change": 1.662,
+            "ink": 0.925,
+            "outward_ink": 0.92,
+            "return_ink": 0.931,
+            "side": 4.757,
+            "side_change": 0.935
+          }
+        },
+        "matched": 96,
+        "runs": {
+          "gpui": {
+            "frames": 185,
+            "median_ms": 21.19,
+            "min_correlation": 0.99893,
+            "missing": [],
+            "p95_ms": 26.88,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 13.83,
+            "min_correlation": 0.99883,
+            "missing": [],
+            "p95_ms": 18.56,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94
+          }
+        }
+      },
+      "rocket": {
+        "consecutive": 94,
+        "errors": {
+          "gpui": {
+            "face": 2.157,
+            "face_change": 0.478,
+            "ink": 1.962,
+            "outward_ink": 1.929,
+            "return_ink": 1.995,
+            "side": 4.856,
+            "side_change": 0.883
+          }
+        },
+        "matched": 95,
+        "runs": {
+          "gpui": {
+            "frames": 186,
+            "median_ms": 20.86,
+            "min_correlation": 0.9983,
+            "missing": [],
+            "p95_ms": 27.3,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 14.22,
+            "min_correlation": 0.99546,
+            "missing": [
+              1
+            ],
+            "p95_ms": 18.29,
+            "presented": 95,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94
+          }
+        }
+      }
+    }
+  },
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "photos": {
+      "chelsea": {
+        "consecutive": 95,
+        "errors": {
+          "gpui": {
+            "face": 5.106,
+            "face_change": 1.194,
+            "ink": 1.149,
+            "outward_ink": 1.149,
+            "return_ink": 1.148,
+            "side": 5.747,
+            "side_change": 0.883
+          }
+        },
+        "matched": 96,
+        "runs": {
+          "gpui": {
+            "frames": 185,
+            "median_ms": 20.12,
+            "min_correlation": 0.99967,
+            "missing": [],
+            "p95_ms": 28.04,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 14.59,
+            "min_correlation": 0.99938,
+            "missing": [],
+            "p95_ms": 21.53,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 1.186,
+            "stroke_offset": 75.74
+          }
+        }
+      },
+      "coffee": {
+        "consecutive": 91,
+        "errors": {
+          "gpui": {
+            "face": 5.083,
+            "face_change": 2.026,
+            "ink": 1.62,
+            "outward_ink": 1.661,
+            "return_ink": 1.581,
+            "side": 6.236,
+            "side_change": 0.98
+          }
+        },
+        "matched": 94,
+        "runs": {
+          "gpui": {
+            "frames": 183,
+            "median_ms": 19.75,
+            "min_correlation": 0.99893,
+            "missing": [],
+            "p95_ms": 27.29,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 14.2,
+            "min_correlation": 0.99883,
+            "missing": [
+              3,
+              34
+            ],
+            "p95_ms": 20.9,
+            "presented": 94,
+            "return_face": 0.0,
+            "stream_vs_still": 1.007,
+            "stroke_offset": 75.74
+          }
+        }
+      },
+      "rocket": {
+        "consecutive": 95,
+        "errors": {
+          "gpui": {
+            "face": 4.51,
+            "face_change": 0.671,
+            "ink": 3.454,
+            "outward_ink": 3.439,
+            "return_ink": 3.469,
+            "side": 6.242,
+            "side_change": 0.986
+          }
+        },
+        "matched": 96,
+        "runs": {
+          "gpui": {
+            "frames": 186,
+            "median_ms": 17.03,
+            "min_correlation": 0.9983,
+            "missing": [],
+            "p95_ms": 27.0,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 14.39,
+            "min_correlation": 0.99546,
+            "missing": [],
+            "p95_ms": 20.56,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 1.553,
+            "stroke_offset": 75.74
+          }
+        }
+      }
+    }
+  }
+}
