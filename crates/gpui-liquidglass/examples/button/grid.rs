@@ -1,7 +1,9 @@
 //! Two labels at each control size, in row-major tab order.
 use gpui_liquidglass::{
     GlassButton, GlassButtonSize,
-    gpui::{Context, FocusHandle, KeyDownEvent, Render, Window, div, prelude::*, px, rgb},
+    gpui::{
+        Context, FocusHandle, KeyDownEvent, MouseButton, Render, Window, div, prelude::*, px, rgb,
+    },
 };
 
 #[derive(Clone, Copy, PartialEq)]
@@ -64,6 +66,9 @@ impl Render for ButtonGrid {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut root = div()
             .track_focus(&self.container)
+            // This container receives keys only. Clicking the backdrop must
+            // leave the previous button focused, even when a slot is empty.
+            .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
             .relative()
             .size_full()
             .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
