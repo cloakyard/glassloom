@@ -652,11 +652,56 @@ python3 scripts/verify-sheet-interrupts.py evidence/interaction/sheet/interrupti
 
 Use `--pack DEST` on a fresh capture directory to save lossless frames. Add `--video` to generate the half-speed clips.
 
+## Add a glass slider
+
+Use `GlassSlider` for a horizontal value. The view owns the current `f64`. Supply a stable ID, a label for assistive technology and a finite increasing range. In the view’s `render` method, return the new value on the next render.
+
+```rust
+use gpui_liquidglass::GlassSlider;
+
+let view = cx.weak_entity();
+let slider = GlassSlider::new(
+    "strength",
+    "Glass strength",
+    0.0..=100.0,
+    self.value,
+    move |value, _, cx| {
+        let _ = view.update(cx, |view, cx| {
+            view.value = value;
+            cx.notify();
+        });
+    },
+)
+.step(5.)
+.ticks(true)
+.strength((self.value / 100.) as f32);
+```
+
+Add `slider` as a child of a container with room for a 26 pt row. Here the thumb’s material follows the value from Clear through Regular to Frosted. To update a separate panel, give `GlassSurface::at_strength` the same normalized value. Omit `.step(5.)` for continuous dragging. A positive step snaps from the lower bound and keeps both endpoints reachable. Ticks appear when they fit.
+
+Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. For pointer gestures, `.on_editing_change(...)` reports the start and end of tracking. Escape ends tracking and keeps the last published value. Dragging past either end clamps the value.
+
+Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to suppress stretch while retaining the held lens. Use `.disabled(true)` to disable input.
+
+```sh
+# macOS
+./scripts/prepare
+cargo run --locked -p gpui-liquidglass --example slider
+
+# Linux
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example slider
+```
+
+[Complete example](../crates/gpui-liquidglass/examples/slider.rs) · [SwiftUI comparison and platform checks](research.md#desktop-glass-slider)
+
 ## Add slider drag feedback
+
+For a custom slider that already handles input and accessibility, use the lower-level thumb on its own.
 
 Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `press(event.position.x)` on primary pointer down and `move_to(event.position.x)` during tracking. Update the slider's value from the fixed track each time and notify the view. Call `release()` on pointer up, cancellation or window deactivation. Continue drawing the track, handling keyboard input and exposing the slider's accessible value through its host.
 
-Paint the thumb after the track. `center` is the value’s logical position on that track. Reserve 15 pt on either end for the widest thumb. The host supplies its accessibility preferences. The thumb schedules redraws while its stretch relaxes.
+Paint the thumb after the track. `center` is the value’s logical position on that track. Reserve 16 pt on either end for the widest thumb. The host supplies its accessibility preferences. The thumb schedules redraws while its stretch relaxes.
 
 ```rust
 thumb.paint(
@@ -668,7 +713,7 @@ thumb.paint(
 );
 ```
 
-The probe uses this helper in its strength slider. The measured desktop behavior belongs to the horizontal thumb. Buttons and segmented pickers have their own native profiles. [Working host](../src/strength.rs) · [Measured behavior](research.md#press-drag-and-release)
+The strength probe now uses the complete `GlassSlider` control. The measured desktop behavior belongs to the horizontal thumb. Buttons and segmented pickers have their own native profiles. [Working host](../src/strength.rs) · [Measured behavior](research.md#press-drag-and-release)
 
 ### Replay the interaction study
 

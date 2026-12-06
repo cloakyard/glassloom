@@ -33,7 +33,7 @@
     "items": [
       {"name": "Toggle", "check": "Compare switch drag and reversal, checkbox, button style, mixed values and accessible state changes.", "rust": "GlassSwitch", "macOS": {"status": "Partial", "evidence": "evidence/interaction/switch/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/switch/linux/light/results.json"}},
       {"name": "Picker", "check": "Extend segmented selection to menu, inline, radio group, palette, navigation link and wheel variants.", "rust": "GlassSegmentedPicker", "macOS": {"status": "Partial", "evidence": "evidence/interaction/picker/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/picker/linux-atspi.json"}},
-      {"name": "Slider", "check": "Complete the track, ticks, steps, range limits, keyboard control and accessible value around the measured thumb.", "rust": "GlassSliderThumb", "macOS": {"status": "Partial", "evidence": "evidence/interaction/macos/results.json"}},
+      {"name": "Slider", "check": "Compare drag and release on Linux and Windows, then check focus recovery and screen reader announcements.", "rust": "GlassSlider", "macOS": {"status": "Partial", "evidence": "evidence/interaction/slider/macos/slider.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/slider/linux/light/results.json"}},
       {"name": "Stepper", "check": "Check repeat timing, increments, bound disabling and value announcements."},
       {"name": "DatePicker", "check": "Compare field, compact, graphical and wheel presentations with locale, calendar and range changes."},
       {"name": "MultiDatePicker", "check": "Compare multiple selection, calendar navigation and disabled dates using an iOS reference."},

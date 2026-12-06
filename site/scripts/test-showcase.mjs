@@ -91,7 +91,8 @@ async function checkComponents(page) {
   assert(total > 130);
   assert.equal(await count.innerText(), `${total} entries`);
   assert.equal(await page.locator("#component-clear").isVisible(), false);
-  await query.fill("glasssliderthumb");
+  await query.fill("glassslider");
+  assert.equal(await rows.locator(".component-evidence a").count(), 2);
   assert.equal(await count.innerText(), "1 entry");
   assert.equal(await rows.locator("dt a").innerText(), "Slider");
   await page.locator("#component-clear").click();
@@ -447,6 +448,17 @@ async function checkCaptures(page) {
     assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
     assert(touch[mode]["switch-off"].released.center_pt < 0);
   }
+  const slider = page.locator("#glass-slider");
+  const sheet = slider.locator("img");
+  await sheet.scrollIntoViewIfNeeded();
+  await sheet.evaluate(img => img.decode());
+  assert.equal(await sheet.evaluate(img => img.naturalWidth), 808);
+  const sliderLinks = await slider.locator("a[href^='/source/']").evaluateAll(links => links.map(a => a.href));
+  assert.equal(sliderLinks.length, 5);
+  for (const url of sliderLinks) assert((await page.request.head(url)).ok(), url);
+  const measurement = await (await page.request.get(sliderLinks[0])).json();
+  assert.equal(Object.keys(measurement.width_error_pt).length, 5);
+  assert((await slider.locator("figcaption").innerText()).includes(`at most ${Math.max(...Object.values(measurement.width_error_pt))} pt`));
   const interaction = page.locator("#press-and-drag");
   const video = interaction.locator("video");
   assert(await video.isVisible());

@@ -804,6 +804,34 @@ On Linux the public example used real Tab events to reach the starting buttons. 
 
 [Light comparison](../evidence/interaction/button/traversal/light.png) · [Dark comparison](../evidence/interaction/button/traversal/dark.png) · [Mac results](../evidence/interaction/button/traversal/results.json) · [Linux light](../evidence/interaction/button/traversal/linux/light/results.json) · [Linux dark](../evidence/interaction/button/traversal/linux/dark/results.json) · [Verifier](../scripts/verify-button-traversal.py)
 
+### Desktop glass slider
+
+The [Rust strength probe](../src/strength.rs) now uses the public [horizontal slider](../crates/gpui-liquidglass/src/slider_control.rs). The SwiftUI reference uses a continuous slider. The probe reports integer percentages. Each crop follows its own measured thumb center at the same 2× scale on an M2 Max running macOS 27.2.1 in Aqua.
+
+![SwiftUI and GlassSlider at rest, press, drag, hold and release](../evidence/interaction/slider/macos/slider.png)
+
+| Width in points | Rest | Press | Drag | Hold | Release |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 19 | 26 | 28 | 24 | 19 |
+| GlassSlider | 19 | 25 | 27 | 25 | 19 |
+
+The thumb widens during movement and begins to relax before release. All five [sampled widths](../evidence/interaction/slider/macos/results.json) were within 1 pt. The GPUI focus ring is visible above and below the thumb. SwiftUI’s rim and shadow still differ. The track lengths and event timing differ too, so these frames measure thumb shape and interior color only.
+
+The earlier panel refraction repeated the blue end of the filled track inside the lens. A shallower reverse bend and a small lift in brightness for the active Clear lens reduced [mean absolute RGB error](../evidence/interaction/slider/macos/slider.json) from 22.9 to 7.5 on a 0–255 scale. This averages the centered 16 × 12 pt interior across press, drag and hold. The [earlier captures](../evidence/interaction/macos/results.json) remain the baseline. This result covers one backdrop and appearance.
+
+The [GPUI interruption replay](../evidence/interaction/slider/macos/gpui/interruption.csv) pressed at 75, reversed to 30, crossed both limits and returned to 37. Escape stopped editing. A late move and release left the value at 37. An [external Mac accessibility client](../evidence/interaction/slider/macos/ax.json) found a focused AXSlider, incremented 50 to 55, decremented to 50, set 73 to 75 and verified both limits.
+
+The [light](../evidence/interaction/slider/linux/light/results.json) and [dark](../evidence/interaction/slider/linux/dark/results.json) Linux runs covered X11 and Wayland at 1× and 2× on llvmpipe. Each window received an AT-SPI set followed by Tab, Home, Right, End and Left. The six reported values and painted positions matched 50, 75, 0, 5, 100 and 95. These checks leave hardware rendering, Linux pointer travel, Windows, touch and spoken output open.
+
+Run `./scripts/compare-pointer` on the Mac and `./scripts/check-slider-access` with Accessibility access. Run `./scripts/compare-linux --slider` in both appearances, setting `GLASS_APPEARANCE=dark` for the second pass. To check the archived captures offline, use the measurement environment from the integration guide.
+
+```sh
+python3 scripts/verify-slider.py evidence/interaction/slider/macos --check-recorded
+for mode in light dark; do
+  python3 scripts/verify-slider-linux.py "evidence/interaction/slider/linux/$mode" "$mode" --check-recorded
+done
+```
+
 ### Desktop segmented picker
 
 The native fixture uses SwiftUI’s single-selection segmented picker with three text options. GPUI’s equivalent drives the Clear, Regular and Frosted choices in the preview. Both applications received the same pointer events on macOS 27.2.1 (26B131), M2 Max at 2×, with the blue accent, standard contrast, Reduce Transparency off and Reduce Motion off. The fixture focused the mounted AppKit segmented control for keyboard input. Keyboard Navigation stayed off throughout. [SwiftUI fixture](../reference/interaction/PickerReference.swift) · [Shared replay](../reference/interaction/PickerReplay.swift) · [Apple’s segmented control guidance](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)
