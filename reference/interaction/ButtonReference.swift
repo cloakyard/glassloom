@@ -22,11 +22,14 @@ private struct Specimen: View {
             (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
             if model.sizes {
                 ForEach(0..<10, id: \.self) { i in
-                    Button(i % 2 == 0 ? "Route" : "Soundings") { model.actions += 1 << i }
-                        .buttonStyle(.glass)
-                        .controlSize(sizes[i / 2])
-                        .focused($selected, equals: i)
-                        .offset(x: i % 2 == 0 ? -90 : 90, y: CGFloat(i / 2 - 2) * 62)
+                    if i != 4 || !model.removed {
+                        Button(i % 2 == 0 ? "Route" : "Soundings") { model.actions += 1 << i }
+                            .buttonStyle(.glass)
+                            .controlSize(sizes[i / 2])
+                            .disabled(i == 4 && model.disabled)
+                            .focused($selected, equals: i)
+                            .offset(x: i % 2 == 0 ? -90 : 90, y: CGFloat(i / 2 - 2) * 62)
+                    }
                 }
             } else if !model.removed {
                 Button("Soundings") { model.actions += 1 }
@@ -69,6 +72,7 @@ private final class FixtureWindow: NSWindow {
             case 2: model.disabled = true
             case 3: model.disabled = false; model.alternate = true
             case 4: model.removed = true
+            case 5: model.disabled = false; model.removed = false
             default: break
             }
             return model.actions

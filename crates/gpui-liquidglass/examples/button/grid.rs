@@ -8,6 +8,8 @@ pub struct ButtonGrid {
     pub stops: [FocusHandle; 10],
     pub actions: i32,
     pub alternate: bool,
+    pub disabled: bool,
+    pub removed: bool,
 }
 
 impl ButtonGrid {
@@ -16,6 +18,8 @@ impl ButtonGrid {
             stops: std::array::from_fn(|_| cx.focus_handle()),
             actions: 0,
             alternate: false,
+            disabled: false,
+            removed: false,
         }
     }
 }
@@ -42,6 +46,9 @@ impl Render for ButtonGrid {
         use GlassButtonSize::*;
         let sizes = [Mini, Small, Regular, Large, ExtraLarge];
         for (i, focus) in self.stops.iter().enumerate() {
+            if i == 4 && self.removed {
+                continue;
+            }
             let view = cx.weak_entity();
             let label = if i % 2 == 0 { "Route" } else { "Soundings" };
             let button = GlassButton::new(("sample", i), label, move |_, cx| {
@@ -51,6 +58,7 @@ impl Render for ButtonGrid {
                 });
             })
             .control_size(sizes[i / 2])
+            .disabled(i == 4 && self.disabled)
             .track_focus(focus);
             root = root.child(
                 div()
