@@ -107,9 +107,80 @@ private func replayEdges(_ recording: ControlRecording, scale: CGFloat, director
         .write(to: directory.appendingPathComponent("edges.json"))
 }
 
+// Keep the actual focus, visible ring and invoked action independent. The
+// regular row is Route (index 4) and Soundings (5) in the five-size grid.
+@available(macOS 26, *)
+private func replayFocus(_ recording: ControlRecording, scale: CGFloat, directory: URL,
+                         command: @escaping ButtonCommand) async throws {
+    var phases = [[String: Any]]()
+    func capture(_ name: String) async throws {
+        try await Task.sleep(for: .milliseconds(220))
+        try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
+        let focus = await command(6), actions = await command(0)
+        phases.append(["name": name, "focus": focus, "actions": actions])
+    }
+    func key(_ character: String, _ code: UInt16, _ modifiers: NSEvent.ModifierFlags = []) {
+        recording.key(true, character, code, modifiers: modifiers)
+        recording.key(false, character, code, modifiers: modifiers)
+    }
+    let navigation = await MainActor.run { NSApp.isFullKeyboardAccessEnabled }
+    try await capture("open")
+    key(" ", 49)
+    try await capture("initial-space")
+    key("\t", 48)
+    try await capture("initial-tab")
+    _ = await command(14)
+    try await capture("request-route")
+    recording.mouse(.leftMouseDown, 270, 170)
+    try await capture("hold-soundings")
+    recording.mouse(.leftMouseUp, 270, 170)
+    try await capture("click-soundings")
+    recording.key(true, " ", 49)
+    try await capture("space-down")
+    recording.key(false, " ", 49)
+    try await capture("space-up")
+    key("\t", 48)
+    try await capture("tab")
+    key(" ", 49)
+    try await capture("tab-space")
+    key("\u{19}", 48, .shift)
+    try await capture("back-tab")
+    recording.mouse(.leftMouseDown, 90, 170)
+    try await capture("hold-route")
+    recording.mouse(.leftMouseDragged, 180, 170)
+    try await capture("outside")
+    recording.mouse(.leftMouseUp, 180, 170)
+    try await capture("cancel")
+    key(" ", 49)
+    try await capture("cancel-space")
+    recording.mouse(.leftMouseDown, 180, 170)
+    recording.mouse(.leftMouseUp, 180, 170)
+    try await capture("background")
+    key(" ", 49)
+    try await capture("background-space")
+    key("\r", 36)
+    try await capture("return")
+    guard await MainActor.run(body: { NSApp.isFullKeyboardAccessEnabled == navigation }) else {
+        throw ReplayError(message: "Keyboard Navigation changed during capture")
+    }
+    let ws = NSWorkspace.shared
+    let data: [String: Any] = ["phases": phases, "scale": scale, "keyboardNavigation": navigation,
+        "dark": await MainActor.run { NSApp.keyWindow?.effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua },
+        "os": ProcessInfo.processInfo.operatingSystemVersionString,
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+    try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+        .write(to: directory.appendingPathComponent("focus.json"))
+}
+
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_FOCUS"] == "1" {
+        try await replayFocus(recording, scale: scale, directory: directory, command: command)
+        return
+    }
     if ProcessInfo.processInfo.environment["GLASS_BUTTON_EDGES"] == "1" {
         try await replayEdges(recording, scale: scale, directory: directory, command: command)
         return
