@@ -131,11 +131,12 @@ if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then
     resize 320 200
     sleep 1
     capture joined
+    # Let the final spring reach its exact target before comparing the restored pixels.
     python3 /study/ports/linux/press-toolbar.py "$app_pid" Increase
-    sleep .35
+    sleep .65
     capture apart
     python3 /study/ports/linux/press-toolbar.py "$app_pid" Decrease
-    sleep .35
+    sleep .65
     capture restored
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0

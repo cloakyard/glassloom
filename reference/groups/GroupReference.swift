@@ -69,10 +69,14 @@ private final class FixtureWindow: NSWindow {
         let args = CommandLine.arguments
         let directory = URL(fileURLWithPath: args[1])
         let dark = args[2] == "dark"
-        let cases = try! String(contentsOfFile: args[3], encoding: .utf8).split(separator: "\n").dropFirst()
+        let motion = args[3] == "--motion"
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
         let model = Model()
+        if motion {
+            model.gap = 32
+            model.bare = false
+        }
         let window = FixtureWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 320),
                                    styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -80,6 +84,14 @@ private final class FixtureWindow: NSWindow {
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
+        if motion {
+            startGroupMotion(window: window, directory: directory) { gap in
+                withAnimation(.smooth(duration: 0.35)) { model.gap = CGFloat(gap) }
+            }
+            app.run()
+            return
+        }
+        let cases = try! String(contentsOfFile: args[3], encoding: .utf8).split(separator: "\n").dropFirst()
         Task { @MainActor in
             do {
                 try await Task.sleep(for: .milliseconds(700))

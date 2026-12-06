@@ -59,7 +59,7 @@ pub fn check_contrast(increased: bool) -> bool {
     unsafe { probe_check_contrast(increased) }
 }
 
-fn host(window: &Window) -> *mut c_void {
+pub(crate) fn host(window: &Window) -> *mut c_void {
     let RawWindowHandle::AppKit(handle) = HasWindowHandle::window_handle(window).unwrap().as_raw()
     else {
         unreachable!("macOS GPUI window must be backed by an NSView");

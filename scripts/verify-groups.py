@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from toolbar_metrics import bridge, face_mask
+
 CASES = Path(__file__).resolve().parents[1] / "reference/groups/cases.csv"
 DIAMETERS = (44, 44, 44, 60)
 SPACINGS = (0, 16, 32, 32)
@@ -17,20 +19,6 @@ ACTIONS = [[1, 0], [1, 0], [1, 1]]
 def read_rgb(path):
     with Image.open(path) as im:
         return np.asarray(im.convert("RGB"), dtype=float)
-
-
-def face_mask(pixels, bare, cx, cy, left, diameter, scale):
-    # Project the midline color onto the local backdrop-to-face color difference.
-    face = np.median(pixels[cy-9*scale:cy-7*scale, left-scale:left+scale], axis=(0, 1))
-    delta = face - bare
-    assert np.linalg.norm(delta) > 4, (face, bare)
-    radius = (diameter // 2 + 2) * scale
-    area = pixels[cy-radius:cy+radius, cx-90*scale:cx+90*scale]
-    return ((area - bare) @ delta) / np.dot(delta, delta) > .45
-
-
-def bridge(mask, scale):
-    return np.count_nonzero(mask[:, mask.shape[1] // 2]) / scale
 
 
 def stripe_response(directory):

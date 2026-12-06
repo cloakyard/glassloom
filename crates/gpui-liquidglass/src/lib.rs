@@ -4,6 +4,8 @@
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
+mod pair_motion;
+pub use pair_motion::GlassPairMotion;
 mod picker;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod picker_access;

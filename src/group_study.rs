@@ -5,16 +5,22 @@ use gpui::{
     App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div,
     fill, point, prelude::*, px, rgb, size,
 };
-use std::{path::PathBuf, time::Duration};
+use gpui_liquidglass::GlassPairMotion;
+use std::{
+    ffi::{CString, c_char, c_void},
+    path::PathBuf,
+    time::Duration,
+};
 
 struct Specimen {
     bare: bool,
-    gap: f32,
+    motion: GlassPairMotion,
     stripes: u8,
     actions: [u32; 2],
 }
 impl Render for Specimen {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let gap = self.motion.gap(window, cx).into();
         let mut column = div().size_full().flex().flex_col();
         for (row, spacing) in [0., 16., 32., 32.].into_iter().enumerate() {
             let diameter = if row == 3 { 60. } else { 44. };
@@ -57,7 +63,7 @@ impl Render for Specimen {
                     .when(!self.bare, |el| {
                         el.child(pair::toolbar_pair(
                             diameter,
-                            self.gap,
+                            gap,
                             spacing,
                             move |i, _, cx| {
                                 let _ = view.update(cx, |view, _| view.actions[i] += 1);
@@ -69,7 +75,31 @@ impl Render for Specimen {
         column
     }
 }
-pub fn run(directory: PathBuf, dark: bool) {
+unsafe extern "C" {
+    fn probe_start_group_motion(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32),
+    );
+}
+
+type Replay = (gpui::WindowHandle<Specimen>, gpui::AsyncApp);
+
+extern "C" fn change_gap(context: *mut c_void, gap: i32) {
+    // Swift calls synchronously on the main actor and releases the handle after its last frame.
+    if gap < 0 {
+        unsafe { drop(Box::from_raw(context.cast::<Replay>())) };
+        return;
+    }
+    let (handle, cx) = unsafe { &mut *context.cast::<Replay>() };
+    let _ = handle.update(cx, |view, _, cx| {
+        view.motion.set_target(px(gap as f32));
+        cx.notify();
+    });
+}
+
+pub fn run(directory: PathBuf, dark: bool, animated: bool) {
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(320.), px(320.)), cx);
@@ -83,8 +113,8 @@ pub fn run(directory: PathBuf, dark: bool) {
                 |w, cx| {
                     crate::mac::set_capture_appearance(w, dark);
                     cx.new(|_| Specimen {
-                        bare: true,
-                        gap: 48.,
+                        bare: !animated,
+                        motion: GlassPairMotion::new(px(32.)),
                         stripes: 0,
                         actions: [0; 2],
                     })
@@ -92,6 +122,23 @@ pub fn run(directory: PathBuf, dark: bool) {
             )
             .unwrap();
         cx.activate(true);
+        if animated {
+            let context = Box::new((handle, cx.to_async()));
+            handle
+                .update(cx, |_, w, _| {
+                    let path = CString::new(directory.as_os_str().as_encoded_bytes()).unwrap();
+                    unsafe {
+                        probe_start_group_motion(
+                            crate::mac::host(w),
+                            path.as_ptr(),
+                            Box::into_raw(context).cast(),
+                            change_gap,
+                        )
+                    };
+                })
+                .unwrap();
+            return;
+        }
         cx.spawn(async move |cx| {
             for entry in include_str!("../reference/groups/cases.csv")
                 .lines()
@@ -103,7 +150,7 @@ pub fn run(directory: PathBuf, dark: bool) {
                 let stripes = fields.next().unwrap().parse().unwrap();
                 handle
                     .update(cx, |v, _, cx| {
-                        v.gap = gap;
+                        v.motion = GlassPairMotion::new(px(gap));
                         v.stripes = stripes;
                         v.bare = name == "backdrop";
                         cx.notify();

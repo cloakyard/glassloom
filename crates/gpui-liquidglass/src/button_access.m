@@ -1,5 +1,9 @@
 #import <AppKit/AppKit.h>
 
+bool gpg_reduce_motion(void) {
+    return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
+}
+
 typedef void (*GlassAXAction)(void *, bool);
 
 // GPUI 0.2.2 paints the button and owns all mouse and keyboard input. This peer

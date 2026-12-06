@@ -1,16 +1,17 @@
 //! Click either tool to vary the gap. Both can also be activated by keyboard or accessibility.
 #[path = "toolbar/pair.rs"]
 mod pair;
+use gpui_liquidglass::GlassPairMotion;
 use gpui_liquidglass::gpui::{
     App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, div,
     prelude::*, px, rgb, size,
 };
 
 struct Toolbar {
-    gap: f32,
+    motion: GlassPairMotion,
 }
 impl Render for Toolbar {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
         div()
             .size_full()
@@ -20,11 +21,13 @@ impl Render for Toolbar {
             .bg(rgb(0x388fa3))
             .child(pair::toolbar_pair(
                 44.,
-                self.gap,
+                self.motion.gap(window, cx).into(),
                 32.,
                 move |index, _, cx| {
                     let _ = view.update(cx, |view, cx| {
-                        view.gap = (view.gap + if index == 0 { -4. } else { 4. }).clamp(0., 48.);
+                        let delta = if index == 0 { -4. } else { 4. };
+                        let gap = f32::from(view.motion.target()) + delta;
+                        view.motion.set_target(px(gap.clamp(0., 48.)));
                         cx.notify();
                     });
                 },
@@ -45,7 +48,9 @@ fn main() {
             },
             |window, cx| {
                 window.set_window_title("Glass toolbar");
-                cx.new(|_| Toolbar { gap: 8. })
+                cx.new(|_| Toolbar {
+                    motion: GlassPairMotion::new(px(8.)),
+                })
             },
         );
         #[cfg(gpui_accesskit)]

@@ -7,6 +7,7 @@ fn main() {
             .flag("-fblocks")
             .compile("appkit_probe");
         println!("cargo:rerun-if-changed=reference/SwiftUIGlass.swift");
+        println!("cargo:rerun-if-changed=reference/groups/GroupMotion.swift");
         for file in ["ControlRecording", "ButtonReplay", "PickerReplay"] {
             println!("cargo:rerun-if-changed=reference/interaction/{file}.swift");
         }
@@ -35,6 +36,7 @@ fn main() {
                 "reference/interaction/ControlRecording.swift",
                 "reference/interaction/ButtonReplay.swift",
                 "reference/interaction/PickerReplay.swift",
+                "reference/groups/GroupMotion.swift",
                 "-o",
             ])
             .arg(out.join("libswiftui_probe.a"))
@@ -46,7 +48,13 @@ fn main() {
         println!("cargo:rustc-link-search=native=/usr/lib/swift");
         println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
         println!("cargo:rustc-link-lib=static=swiftui_probe");
-        for framework in ["AppKit", "SwiftUI", "ScreenCaptureKit"] {
+        for framework in [
+            "AppKit",
+            "SwiftUI",
+            "ScreenCaptureKit",
+            "CoreMedia",
+            "CoreVideo",
+        ] {
             println!("cargo:rustc-link-lib=framework={framework}");
         }
     }
