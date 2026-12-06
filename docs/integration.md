@@ -103,6 +103,8 @@ The default face follows the measured SwiftUI glass button in light and dark app
 
 Use `.disabled(true)` to let the default [disabled label follow the glass color](research.md#disabled-labels-and-button-rims). When upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` for the Linux port and rebuild. No app code changes are needed. The treatment applies to standalone translucent buttons in the active window. Custom content, shared circles, sheet handoffs, inactive windows, opaque fallbacks and macOS Increase Contrast keep their existing text opacity.
 
+To show [refraction over scrolling content](research.md#button-refraction-over-photographs-and-lines), paint the photograph or list first, then place the button above it in the same window. Keep the button fixed as the content moves. The renderer scales the bend with button height. No extra texture or scroll listener is required.
+
 For a standalone button, [start the press on the rounded face](research.md#button-corners-and-drag-tracking). A press that begins in an empty corner stays inactive even if dragged inward. Once the press starts on the face, the entire rectangular bounds track the drag. Dragging out removes the pressed shading. Moving back in restores it and releasing inside fires once, including in a corner. Releasing outside cancels.
 
 An ordinary pointer press leaves keyboard focus where it was. Sheet openers handle focus separately. While focused, Space fires on key-down and on repeats. Return stays available to the window’s default action. On macOS the button exposes its label, enabled state, focus and press action through AppKit. [Complete example](../crates/gpui-liquidglass/examples/button.rs) · [SwiftUI comparison](research.md#desktop-glass-button)
@@ -678,6 +680,15 @@ study=evidence/interaction/button/tones
 python3 scripts/verify-button-tones.py "$study"
 python3 scripts/verify-button-tones.py "$study/linux/light" --linux light
 python3 scripts/verify-button-tones.py "$study/linux/dark" --linux dark
+```
+
+Run `./scripts/compare-button --detail` with Keyboard Navigation off to shift two photographs and fine lines behind the same grid. For Linux run `./scripts/compare-linux --button-detail` in both appearances. The saved crops include the exposed registration strip and both return positions. Use the following to verify them without access to a desktop. Add `--video` to the first Python command to regenerate the five-second clips with FFmpeg.
+
+```sh
+study=evidence/interaction/button/detail
+python3 scripts/verify-button-detail.py "$study"
+python3 scripts/verify-button-detail.py "$study/linux/light" --linux light
+python3 scripts/verify-button-detail.py "$study/linux/dark" --linux dark
 ```
 
 For corner clicks and drag tracking, run `./scripts/compare-button --edges` on a 2× Mac with Keyboard Navigation off to reproduce the recorded focus conditions. The replay uses window-local pointer events and leaves the desktop preference unchanged. Run `./scripts/compare-linux --button-edges` and repeat with `GLASS_APPEARANCE=dark` to exercise the same four drag outcomes in headless X11 and Sway. Regrade the recordings offline as follows. Add `--video` to the first Python command to render the quarter-speed clips with FFmpeg.

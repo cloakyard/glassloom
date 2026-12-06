@@ -150,24 +150,31 @@ def board(path, frames, video):
     font = ImageFont.load_default(size=24)
     pages = []
     for step, offset in enumerate(OFFSETS):
-        page = Image.new("RGB", (800, 512), "#faf9f6")
+        page = Image.new("RGB", (800, 604), "#faf9f6")
         pen = ImageDraw.Draw(page)
         for j, (app, (_, crops)) in enumerate(frames.items()):
             x = (2*j+1)*400//len(frames)
             title = dict(swiftui="SwiftUI", previous="GPUI before", gpui="GPUI now")[app]
             pen.text((x, 24), title, font=font, fill="#202321", anchor="mm")
-            for i, scene in enumerate(("Coffee", "Launch · held out", "Fine lines")):
-                y = 48+138*i
+            for row, i in enumerate((2, 0, 1)):
+                scene = ("Coffee", "Launch · held out", "Fine lines")[i]
+                y = 48+138*row
                 if not j:
                     pen.text((400, y+22), scene, font=font, fill="#202321", anchor="mm")
                 tile = crops[i, 1, step, 9]
                 page.paste(Image.fromarray(tile.astype("uint8")), (x-112, y+44))
-        pen.text((400, 484), f"Backdrop shifted left by {offset} pt", font=font, fill="#444842", anchor="mm")
+        # Leave space below the last crop for native playback controls on narrow screens.
+        caption = "Starting position" if step == 0 else ("Back at the start" if step == 4 else f"{offset} pt left of start")
+        pen.text((400, 486), caption, font=font, fill="#444842", anchor="mm")
+        pen.line((142, 523, 658, 523), fill="#c1c3c2", width=2)
+        for stop in set(OFFSETS):
+            x = 658-stop*12
+            pen.ellipse((x-6, 517, x+6, 529), fill="#202321" if offset == stop else "#c1c3c2")
         pages.append(page)
     pages[0].save(path.with_suffix(".png"))
     if video:
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                        "-s", "800x512", "-framerate", "1", "-i", "-", "-r", "24", "-c:v", "libx264",
+                        "-s", "800x604", "-framerate", "1", "-i", "-", "-r", "24", "-c:v", "libx264",
                         "-crf", "12", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))],
                        input=b"".join(page.tobytes() for page in pages), check=True)
 

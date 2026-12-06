@@ -79,6 +79,8 @@ export const sources = [
   { path: "evidence/interaction/button/tones/results.json", file: "button-tones", label: "Disabled label and rim colors against SwiftUI" },
   { path: "patches/gpui-0.2.2-glass-button-tones.patch", file: "button-tones-metal.patch", label: "Disabled button text and reflections on Metal" },
   { path: "patches/zed-linux-glass-button-tones.patch", file: "button-tones-wgpu.patch", label: "Disabled button text on Linux wgpu" },
+  { path: "evidence/interaction/button/detail/results.json", file: "button-detail", label: "Button refraction over photos and fine lines" },
+  { path: "patches/gpui-0.2.2-glass-button-detail.patch", file: "button-detail.patch", label: "Metal button refraction and side outlines" },
   { path: "evidence/interaction/button/edges/results.json", file: "button-edges", label: "Button corner clicks, drags and shape changes" },
   { path: "evidence/interaction/button/focus/results.json", file: "button-focus", label: "Button focus and actions with Keyboard Navigation on and off" },
   { path: "evidence/interaction/button/recovery/results.json", file: "button-recovery", label: "Focus when a button is disabled, removed or restored" },

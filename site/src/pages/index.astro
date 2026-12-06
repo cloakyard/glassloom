@@ -130,6 +130,11 @@ import buttonSizes from "../../../evidence/interaction/button/sizes/results.json
 import buttonTones from "../../../evidence/interaction/button/tones/results.json";
 import tonesLight from "../../../evidence/interaction/button/tones/light.png?url";
 import tonesDark from "../../../evidence/interaction/button/tones/dark.png?url";
+import buttonDetail from "../../../evidence/interaction/button/detail/results.json";
+import buttonDetailLight from "../../../evidence/interaction/button/detail/light.mp4?url";
+import buttonDetailDark from "../../../evidence/interaction/button/detail/dark.mp4?url";
+import buttonDetailPosterLight from "../../../evidence/interaction/button/detail/light.png?url";
+import buttonDetailPosterDark from "../../../evidence/interaction/button/detail/dark.png?url";
 import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
 import traversal from "../../../evidence/interaction/button/traversal/results.json";
 import traversalLight from "../../../evidence/interaction/button/traversal/light.png?url";
@@ -297,6 +302,22 @@ const references = [
             </a>
             <figcaption>Each pair shows the enabled button above the disabled one. Across five sizes and four backgrounds in {label}, mean RGB error against SwiftUI fell from {previous.ink.toFixed(2)} to {gpui.ink.toFixed(2)} out of 255 for disabled text and from {previous.rim.toFixed(2)} to {gpui.rim.toFixed(2)} for the rim. We saved plum for the final check.
               <span class="study-links"><a href="/source/button-tones.txt">Compare measurements</a><a href="/source/button-tones-metal.patch.txt">Read the Metal patch</a><a href="/source/button-tones-wgpu.patch.txt">Read the wgpu patch</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-detail" class="air-contents measurement-study">
+        <summary>What bends at the edge of a button? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { previous, gpui } = buttonDetail[appearance].scenes.rocket;
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="metadata" width="800" height="604" poster={light ? buttonDetailPosterLight : buttonDetailPosterDark}
+              aria-label={`Disabled buttons in ${label} over vertical lines and two photographs. Each step shows SwiftUI, the previous GPUI renderer and the updated renderer.`}>
+              <source src={light ? buttonDetailLight : buttonDetailDark} type="video/mp4" />
+            </video>
+            <figcaption>Follow the thin line as it bends around the left edge. Each step holds a settled frame for one second. On the launch photo, which we kept out of calibration, mean side outline error against SwiftUI fell from {previous.mae.side.toFixed(2)} to {gpui.mae.side.toFixed(2)} out of 255 in {label}.
+              <span class="study-links"><a href="/source/button-detail.txt">Compare measurements</a><a href="/source/button-detail.patch.txt">Read the Metal patch</a><a href="/source/glass.wgsl.txt">Read the WGSL shader</a></span>
             </figcaption>
           </figure>;
         })}
