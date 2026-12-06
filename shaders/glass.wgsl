@@ -93,6 +93,7 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     let button = material.button > 0.5 && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let rim_weight = select(group_weight, 1.0, button);
     // The outside keyline is strongest on vertical sides. Only the uncovered fraction shows.
+    var coverage = saturate(0.5 - distance);
     var under = original;
     if rim_weight > 0.0 && distance > -0.5 {
         var edge = mix(0.49, select(0.14, 0.015, material.dark > 0.5), abs(normal.y));
@@ -267,8 +268,17 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             let flank = gray * abs(normal.x) * (1.0 - smoothstep(0.6, 2.4, -distance / material.scale));
             let soft_lod = log2(max(1.0, select(2.5, 8.0, material.dark > 0.5) * material.scale));
             let soft = dot(textureSampleLevel(backdrop, filtering, sample_at / uv_scale, soft_lod).rgb, luma);
-            let side_bias = select(0.36 * (soft - tone), 0.68 * (0.12 + 0.62 * soft - dot(regular, luma)), material.dark > 0.5);
-            regular = saturate(regular + flank * side_bias);
+            // Blend reflected detail into the broad sample at the silhouette.
+            let inset = -distance / material.scale;
+            let sharp = smoothstep(0.0, 1.25, inset);
+            let fine = dot(detail, luma);
+            let edge_tone = select(0.76 + 0.15 * soft + mix(-0.20, 0.07, sharp) * fine,
+                                   0.19 + 0.23 * soft + 0.15 * (1.0 - sharp) + mix(0.08, 0.32, sharp) * fine,
+                                   material.dark > 0.5);
+            let broad_bias = select(0.36 * (soft - tone), 0.68 * (0.12 + 0.62 * soft - dot(regular, luma)), material.dark > 0.5);
+            regular = saturate(regular + flank * mix(vec3f(broad_bias), vec3f(edge_tone) - regular, 0.65));
+            coverage = saturate(coverage - 0.078 * regular_mix * (1.0 - frosted_mix)
+                                * flank * (1.0 - smoothstep(0.10, 0.40, inset)));
         }
         // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
         if group {
@@ -342,7 +352,6 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         lit *= 1.0 - edge * mix(0.65, select(0.38, 0.04, material.dark > 0.5), facing);
     }
     color = lit;
-    var coverage = saturate(0.5 - distance);
     if material.increased_contrast > 0.5 {
         let regular_fit = select(vec2f(0.38221, 152.344/255.0), vec2f(0.33419, -2.472/255.0), material.dark > 0.5);
         let frosted_fit = select(vec2f(0.18936, 195.239/255.0), vec2f(0.17025, 19.152/255.0), material.dark > 0.5);

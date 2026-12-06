@@ -11,7 +11,7 @@ from PIL import Image, ImageCms, ImageDraw
 import wgpu
 from ordered_scene import check_ordered_scene
 from scroll_metrics import Recording, COMMANDS, registration
-from toolbar_metrics import LAYOUTS, face_mask, lane, layer_masks, line_mask, rim_samples, specimen
+from toolbar_metrics import recorded_frames, LAYOUTS, face_mask, lane, layer_masks, line_mask, rim_samples, specimen
 from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
@@ -167,7 +167,9 @@ if not increased_contrast:
 
     # The exposed backdrop, button and mips share the same pixel origin
     # as the 2× Mac replay. Exclude both apps' label strokes from the face.
-    study = root / "evidence/interaction/button/scroll/input" / ("dark" if dark else "light")
+    shade = "dark" if dark else "light"
+    stripes = root / "evidence/interaction/button/scroll/stripes"
+    study = stripes / "photos" / shade
     y, x = np.mgrid[-39.5:40, -111.5:112]
     face = (abs(x) < 72) & (abs(y) < 21)
     side = (abs(abs(x)-92) < 2.1) & (abs(y) < 10)
@@ -187,6 +189,42 @@ if not increased_contrast:
             print(f"WGSL button vs {app} on {photo}: face {interior:.3f}, sides {sides:.3f}")
             limits = (1, 2) if app == "gpui" else (7, 8)
             assert interior < limits[0] and sides < limits[1], (app, photo, interior, sides)
+
+
+    # The measured label makes this button 92 pt wide on Mac, 96 on
+    # Linux. Check each recorded silhouette before comparing its sides.
+    with Image.open(root / "reference/groups/stripes.png") as im:
+        chart = im.convert("RGBA").resize((1536, 720), Image.Resampling.BILINEAR)
+    reference = np.asarray(chart)[424, :, 0].astype(float)
+    strips = np.stack([reference[428+2*i:652+2*i] for i in range(385)])
+
+    def normalized(rows):
+        centered = rows - rows.mean(1, keepdims=True)
+        return centered / np.linalg.norm(centered, axis=1, keepdims=True)
+
+    mac = stripes / shade / "gpui/60"
+    count = len(json.loads((mac/"timeline.json").read_text())["frames_ms"])
+    captures = {"Metal": recorded_frames(mac, count, compact=True, dimensions=(224, 80))}
+    for desktop in ("wayland", "x11"):
+        with Image.open(stripes / "linux" / shade / (desktop+"-2") / "scroll.png") as im:
+            captures[desktop] = np.asarray(im).reshape(-1, 80, 224, 3)
+    for platform, frames in captures.items():
+        width = 92 if platform == "Metal" else 96
+        scores = normalized(frames[:, 2, :, 0]) @ normalized(strips).T
+        assert np.all(scores.max(1) > .99)
+        atlas = dict(zip(scores.argmax(1), frames, strict=True))
+        exposed = abs(frames[:, 40].astype(float)-frames[:, 2]).mean(axis=(0, 2))
+        span = np.flatnonzero(exposed > 1)
+        assert (span[0], span[-1]) == (110-width, 113+width), (platform, span)
+        rim = (abs(abs(x)-width) < 2.1) & (abs(y) < 10)
+        errors = []
+        for step in range(1, 49):
+            image = chart.crop((step*2, 0, step*2+720, 680))
+            tile = render(image, 464, .5 if dark else .35, cx=540, scale=2,
+                          button=True, button_size=(width, 28))[424:504, 428:652]
+            errors.append(abs(tile-atlas[step])[rim].mean())
+        print(f"WGSL moving rim vs {platform} at {width} pt: {np.mean(errors):.3f} mean, {max(errors):.3f} worst")
+        assert max(errors) < 1, (platform, max(errors))
 
 
 # A signed press offset must affect only glass coverage, in both directions.

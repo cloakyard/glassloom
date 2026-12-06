@@ -1,0 +1,23 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1501,7 +1501,19 @@
+       // Average the displaced ray across the steep part of the lens.
+       float flank = gray * abs(normal.x) * (1.0 - smoothstep(0.6, 2.4, -distance / q.glass_scale));
+       float soft = dot(backdrop.sample(linear, sampleAt / textureSize, level(log2(max(1.0, (q.glass_dark ? 8.0 : 2.5) * q.glass_scale)))).rgb, luma);
+-      regular = saturate(regular + flank * (q.glass_dark ? 0.68 * (0.12 + 0.62 * soft - dot(regular, luma)) : 0.36 * (soft - tone)));
++      // Near the silhouette, narrow reflected detail fades into a
++      // broader sample. Retain a little of the unbent backdrop there.
++      float inset = -distance / q.glass_scale;
++      float sharp = smoothstep(0.0, 1.25, inset);
++      float fine = dot(detail, luma);
++      float edgeTone = q.glass_dark
++          ? 0.19 + 0.23 * soft + 0.15 * (1.0 - sharp) + mix(0.08, 0.32, sharp) * fine
++          : 0.76 + 0.15 * soft + mix(-0.20, 0.07, sharp) * fine;
++      // Keep some of the broad ray so settled high-contrast edges
++      // retain their shading as the sharp reflection passes.
++      float broadBias = q.glass_dark ? 0.68 * (0.12 + 0.62 * soft - dot(regular, luma)) : 0.36 * (soft - tone);
++      regular = saturate(regular + flank * mix(float3(broadBias), float3(edgeTone) - regular, 0.65));
++      coverage = saturate(coverage - 0.078 * regularMix * (1.0 - frostedMix) * flank * (1.0 - smoothstep(0.10, 0.40, inset)));
+     }
+     // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
+     if (group) {
