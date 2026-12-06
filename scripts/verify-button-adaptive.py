@@ -159,11 +159,11 @@ def grade(path, theme, app, rate, chart, face, recordings, pixels, *, spacing_or
             issues.append("submission after one second")
     assert ("spacing_order" in d) == (spacing_order is not None), "use --spacing only for controlled pairs"
     if spacing_order is not None:
-        result["spacing"] = input_pairs(d, result, spacing_order == "yes")
+        result["spacing"] = input_pairs(d, result, spacing_order == "yes", positions[:-1])
     return result, d["start_host_ms"], d["start_host_ms"]+d["observation_end_ms"]
 
 
-def input_pairs(data, row, reverse):
+def input_pairs(data, row, reverse, positions):
     """Grade the first and second steps separately, even when the stream misses the turn."""
     assert data["spacing_order"] == ("short-first" if reverse else "even-first")
     events = data["events"]
@@ -195,6 +195,18 @@ def input_pairs(data, row, reverse):
             issue in row["outside"] for issue in ("window out of order", "window unrelated to input")):
         stages["window"] = set(range(1, 433))-set(row["window"]["missing"])
 
+    # The first six 48-step blocks never recur on the return leg.
+    # They remain identifiable even when the recording misses the apex.
+    assert len(positions) == len(data["frames_ms"])
+    outward = set()
+    previous = 0
+    for x, stamp in zip(positions, data["frames_ms"]):
+        if 1 <= x <= 288:
+            assert previous <= x and stamp >= events[int(x)-1]["ms"], "unrelated outward frame"
+            outward.add(int(x))
+        previous = max(x, previous)
+    if "window" in stages:
+        assert outward == stages["window"].intersection(range(1, 289)), "inconsistent outward decode"
     result = {}
     for name, first in groups.items():
         assert len(first) == 108 and sum(s > 384 for s in first) == 12
@@ -206,6 +218,12 @@ def input_pairs(data, row, reverse):
             bucket[stage] = dict(first=sum(s in seen for s in first),
                                  second=sum(s+1 in seen for s in first),
                                  both=sum(s in seen and s+1 in seen for s in first))
+        early = [s for s in first if s <= 288]
+        assert len(early) == 72
+        bucket["outward"] = dict(pairs=len(early), median_ms=round(float(np.median(gaps[:72])), 3))
+        for stage, seen in {**stages, "window": outward}.items():
+            bucket["outward"][stage] = dict(first=sum(s in seen for s in early),
+                                            second=sum(s+1 in seen for s in early))
         # Retain both intended and delivered spacing. SwiftUI and GPUI
         # can resume at different times after the same requested sleep.
         bucket["gap_bins"] = []

@@ -835,6 +835,16 @@ Each process receives 384 one-point events, reverses immediately for 48 events a
 
 The [reverse-order comparison](research.md#adaptive-redraws-in-reverse-order) requests 120 Hz first and reverses the GPUI schedules. SwiftUI still runs first at each rate. To compare fresh recordings, place the second run in a `repeat` subdirectory of the first and pass the first directory to `scripts/compare-adaptive-orders.py` without `--check-recorded`. Inspect `orders.json` for each missed stage and the intervals around it. `next_ms` is the gap to the next dispatch. It excludes the intentional pause. A positive `adaptive_minus_default_ms` means the isolated Metal presentation was later with the adaptive probe.
 
+For [paired wheel input](research.md#paired-wheel-input), run the following on the same 2× Mac. Rebuild the trace-enabled probe after changing the Swift driver.
+
+```sh
+./scripts/compare-button --isolated --spacing
+python3 scripts/verify-button-adaptive.py evidence/interaction/button/scroll/spacing --spacing --check-recorded
+python3 scripts/test_button_spacing.py
+```
+
+Each process interleaves 108 pairs driven by separate display ticks with 108 pairs that request a 1 ms pause after the first event. Add `--reverse` to the live command to swap the spacing at every position and reverse the rate and GPUI launch orders. Inspect `spacing.even` and `spacing.short` separately. The measured dispatch gaps include handler and scheduling time. The `gap_bins` boundaries are inclusive at the lower end. Use `outward` for a consistent window comparison across trials, including those with a missing turn. An absent full-sweep window count means the sequence could not be assigned reliably. Keep the nonzero live results and regrade the saved run with `--spacing`.
+
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 
 On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip. Regrade the archived runs with the following commands.

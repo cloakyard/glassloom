@@ -677,7 +677,28 @@ We chose a 4 ms split after inspecting both recordings. The [analysis script](..
 
 **The delay after idle persisted in dark mode at 120 Hz requested.** The first adaptive Metal presentation followed the default by 25.0 ms in the original order and 16.4 ms in reverse. In light mode at that rate it shifted from 33.3 ms later to 4.8 ms earlier. At 60 Hz requested the probe was about 8.4 ms earlier in light mode and within 0.03 ms in dark mode in both orders.
 
-Keep the default scheduler. Next, replay the same positions with deliberately paired and evenly spaced inputs on SwiftUI and each GPUI schedule. Compare the delivered intervals, skipped stages and first presentation after idle before changing the public behavior.
+The [paired input replay](#paired-wheel-input) tests the effect of spacing directly.
+
+### Paired wheel input
+
+**SwiftUI evaluated both inputs even when its window recording showed only the second position.** A missing intermediate view update in GPUI does not by itself establish a visible stutter. Track the last position of each pair and the final resting position independently.
+
+The [16 trials](../evidence/interaction/button/scroll/spacing/results.json) used the same 2× Mac and stripe path, with fresh processes in light and dark at 60 and 120 Hz requested. The [shared driver](../reference/interaction/ButtonReplay.swift) interleaved 108 pairs on separate display ticks with 108 close pairs per trial. In each 48-step block, six separate pairs preceded twelve close pairs and six separate pairs followed. For close pairs the driver requested a 1 ms sleep after dispatching the first event and skipped the next display tick. Every handler received all 433 inputs, including the isolated restart.
+
+Two recordings missed the 384 pt turn. The [scorer](../scripts/verify-button-adaptive.py) therefore uses the first six complete blocks for every window comparison. These 288 positions occur only once on the path. Each column below covers 72 pairs per condition per trial, pooled over four trials per schedule. Counts are out of 288. Window columns count distinct positions in the captured stream. The display itself was not recorded.
+
+| Schedule | Separate ticks, first in window | Close, first view evaluated | Close, first in window | Close, second in window |
+| --- | ---: | ---: | ---: | ---: |
+| SwiftUI | 270 | 288 | 0 | 286 |
+| GPUI default | 276 | 50 | 44 | 288 |
+| Stop on confirmation | 277 | 29 | 27 | 288 |
+| Forced timeout | 283 | 71 | 69 | 288 |
+
+**The delivered intervals varied by app.** Across the full 432-step motion, the median close gap ranged from 1.47 to 4.00 ms for SwiftUI and 1.38 to 1.53 ms for default GPUI. For close gaps below 2 ms, SwiftUI evaluated the first step in 167 of 167 pairs, default GPUI in 0 of 362, the adaptive probe in 4 of 379 and the timeout control in 0 of 323. Each evaluated all 432 second steps of close pairs. With separate ticks, all four evaluated every first step. Default GPUI missed one second step. The gap distributions differ even within each requested mode, so these counts cannot establish a universal timing threshold.
+
+**All 16 windows reached 336 pt after reversal and 335 pt after the isolated step.** Independent stills agreed on the final position. The first isolated GPUI Metal timestamp took 54.0–74.3 ms by default and 66.0–74.4 ms with adaptive redraws. The live checks flagged 14 trials. All GPUI runs skipped intermediate positions in encoding and presentation, and the default continued submitting past one second. Both light SwiftUI streams differed from their stills. Light SwiftUI and adaptive window streams missed the turn at 120 Hz requested.
+
+Keep the default scheduler. Next, swap which positions receive close pairs, match the measured intervals and check the same movement with a filtered display recording. Verify whether the extra intermediate positions under GPUI survive compositing before changing redraw behavior.
 
 ### Button corners and drag tracking
 

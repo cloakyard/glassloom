@@ -1,0 +1,64 @@
+---
+import study from "../../../evidence/interaction/button/scroll/spacing/results.json";
+const rates = [60, 120] as const;
+const modes = [["short", "Close together"], ["even", "Separate ticks"]] as const;
+const apps = [["swiftui", "SwiftUI"], ["gpui", "GPUI default"], ["adaptive", "Stop on confirmation"], ["timeout", "Timeout control"]] as const;
+const stages = [["view", "View updates"], ["window", "Recorded positions"]] as const;
+---
+<section id="input-pairs" class="measurement-study" tabindex="-1">
+  <h2>Which steps reach the window?</h2>
+  <p>Two wheel events move the stripes one point each. The bars show how often the app evaluated the first position and how often that position appeared in the window recording. The second event can arrive before the next frame.</p>
+  <div class="pacing-controls">
+    <fieldset class="picker">
+      <legend>Requested rate</legend>
+      <div class="air-segments">{rates.map(rate =>
+        <label class="air-segment"><input type="radio" name="pair-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Input spacing</legend>
+      <div class="air-segments">{modes.map(([mode, name]) =>
+        <label class="air-segment"><input type="radio" name="pair-mode" value={mode} checked={mode === "short"} /><span>{name}</span></label>)}</div>
+    </fieldset>
+  </div>
+  {rates.map(rate => modes.map(([mode]) =>
+    <div data-pair-rate={rate} data-pair-mode={mode}>
+      {(["light", "dark"] as const).map(theme =>
+        <figure class={"capture-" + theme}>
+          {apps.map(([app, label]) => {
+            const sample = study.runs[`${theme}/${app}/${rate}`].spacing[mode].outward;
+            return <div class="pair-run">
+              <div><strong>{label}</strong><span>Median gap {sample.median_ms.toFixed(2)} ms</span></div>
+              {stages.map(([stage, name]) =>
+                <div class="pair-count">
+                  <span>{name}</span>
+                  <span class="pair-track" aria-hidden="true"><span style={{width: sample[stage].first / sample.pairs * 100 + "%"}}></span></span>
+                  <span>{sample[stage].first} of {sample.pairs}</span>
+                </div>)}
+              <small>The recording caught {sample.window.second} of {sample.pairs} second positions.</small>
+            </div>;
+          })}
+          <figcaption>{mode === "short" ? "The driver requested a 1 ms pause after the first event. Actual gaps varied by app." : "Each event started on its own display tick. The display can vary the interval."}
+            {" "}These 72 pairs per app come from the first 288 steps, where each stripe position occurs only once. A window recording can miss a displayed frame.
+            <span class="study-links"><a href="/source/button-spacing.txt">All pairs</a><a href="/source/button-replay.txt">Replay code</a><a href="/source/button-adaptive-verifier.txt">Scoring code</a></span>
+          </figcaption>
+        </figure>)}
+    </div>
+  ))}
+</section>
+<style>
+  #input-pairs:has([name=pair-rate][value="60"]:checked) [data-pair-rate="120"],
+  #input-pairs:has([name=pair-rate][value="120"]:checked) [data-pair-rate="60"],
+  #input-pairs:has([name=pair-mode][value=short]:checked) [data-pair-mode=even],
+  #input-pairs:has([name=pair-mode][value=even]:checked) [data-pair-mode=short] { display: none; }
+  .pair-run { margin-block-end: var(--air-space-24); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
+  .pair-run > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--air-space-12); }
+  .pair-run strong { font-weight: 500; }
+  .pair-run small, .pair-run > div:first-child span { color: var(--air-ink-secondary); font-size: inherit; }
+  .pair-count { display: grid; grid-template-columns: min(10em, 40%) 1fr auto; align-items: center; gap: var(--air-space-12); margin-block: var(--air-space-8); overflow-wrap: anywhere; }
+  .pair-track { height: var(--air-space-8); background: var(--air-line); }
+  .pair-track span { display: block; height: 100%; background: var(--air-accent); }
+  @media (max-width: 30rem) {
+    .pair-count { grid-template-columns: 1fr auto; gap: var(--air-space-4); }
+    .pair-track { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
