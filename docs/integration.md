@@ -223,6 +223,12 @@ The renderer applies the curve change automatically. Rerun the preparation scrip
 
 With NumPy and Pillow 10.1 or newer installed, run `python3 scripts/verify-contours.py evidence/interaction/contours` to regenerate the comparison sheets and scores. To test your own build, run `./scripts/compare-groups --mixed` and `./scripts/compare-groups --vertical` in sequence. Put the two printed output directories in one folder as `mixed` and `vertical`. Pass that parent to the verifier. It compares both GPUI versions against one SwiftUI reference per layout and appearance. [Join curvature and shading](research.md#join-curvature-and-shading)
 
+### Keep the toolbar rim visible
+
+Rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux and rebuild. Active Regular groups now draw a thin outer edge. The effect needs up to 1 pt of room around the group at 1× and 2×. If a parent clips the toolbar tightly, add the space to that parent. Keep the lens dimensions, button margins and hit areas unchanged.
+
+To reproduce the [rim and highlight comparison](research.md#toolbar-rim-and-highlights), run `python3 scripts/verify-rim.py evidence/interaction/rim --linux` with NumPy and Pillow 10.1 or newer. This reads saved windows from both platforms. For a new Mac run, collect `./scripts/compare-groups` results for `--mixed`, `--vertical`, `--uneven` and `--uneven-vertical` under those four names without the leading dashes. Pass their parent directory to the verifier and omit `--linux` unless you also collected compositor captures. Compare on the same display profile as the baseline.
+
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.

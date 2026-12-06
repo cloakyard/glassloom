@@ -44,19 +44,26 @@ def comparison(root, theme):
     # Two backgrounds and the exact same crop for each renderer. Preserve the display profile.
     sheet = Image.new("RGB", (1120, 372), "#faf9f6")
     draw = ImageDraw.Draw(sheet)
+    mobile = Image.new("RGB", (336, 608), "#faf9f6")
+    mobile_draw = ImageDraw.Draw(mobile)
     font = ImageFont.load_default(size=24)
+    mobile_font = ImageFont.load_default(size=18)
     current = root / "mixed" / theme
     for col, (label, folder) in enumerate((("SwiftUI", current/"swiftui"),
                                           ("GPUI before", BASE/"contours/mixed"/theme/"gpui"),
                                           ("GPUI after", current/"gpui"))):
         x = 8 + 372*col
         draw.text((x+180, 26), label, fill="#202321", font=font, anchor="mm")
+        mobile_draw.text((168, 24+200*col), label, fill="#202321", font=mobile_font, anchor="mm")
         with Image.open(folder/"approach-8.png") as im:
             for index, cy in enumerate((240, 560)):
                 cx = im.width//2
                 sheet.paste(im.crop((cx-180, cy-76, cx+180, cy+76)), (x, 52+160*index))
+                # Keep the exposed left edge and the first join at native resolution.
+                mobile.paste(im.crop((cx-180, cy-76, cx-24, cy+76)), (8+164*index, 48+200*col))
             profile = im.info["icc_profile"]
     sheet.save(root/(theme+".png"), icc_profile=profile)
+    mobile.save(root/(theme+"-detail.png"), icc_profile=profile)
 
 
 def linux_edges(folder, vertical):

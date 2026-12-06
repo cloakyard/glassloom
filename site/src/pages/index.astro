@@ -27,14 +27,19 @@ import motionResults from "../../../evidence/interaction/group-motion/retarget/r
 import curveLight from "../../../evidence/interaction/contours/light.png?url";
 import curveDark from "../../../evidence/interaction/contours/dark.png?url";
 import contours from "../../../evidence/interaction/contours/results.json";
-import overlapLight from "../../../evidence/interaction/gaps/horizontal/light.png?url";
-import overlapDark from "../../../evidence/interaction/gaps/horizontal/dark.png?url";
-import stackLight from "../../../evidence/interaction/gaps/vertical/light.png?url";
-import stackDark from "../../../evidence/interaction/gaps/vertical/dark.png?url";
-import columnLight from "../../../evidence/interaction/contours/vertical/light.png?url";
-import columnDark from "../../../evidence/interaction/contours/vertical/dark.png?url";
-import rowLight from "../../../evidence/interaction/contours/mixed/light.png?url";
-import rowDark from "../../../evidence/interaction/contours/mixed/dark.png?url";
+import rimLight from "../../../evidence/interaction/rim/light.png?url";
+import rimDark from "../../../evidence/interaction/rim/dark.png?url";
+import rimDetailLight from "../../../evidence/interaction/rim/light-detail.png?url";
+import rimDetailDark from "../../../evidence/interaction/rim/dark-detail.png?url";
+import rims from "../../../evidence/interaction/rim/results.json";
+import overlapLight from "../../../evidence/interaction/rim/uneven/light.png?url";
+import overlapDark from "../../../evidence/interaction/rim/uneven/dark.png?url";
+import stackLight from "../../../evidence/interaction/rim/uneven-vertical/light.png?url";
+import stackDark from "../../../evidence/interaction/rim/uneven-vertical/dark.png?url";
+import columnLight from "../../../evidence/interaction/rim/vertical/light.png?url";
+import columnDark from "../../../evidence/interaction/rim/vertical/dark.png?url";
+import rowLight from "../../../evidence/interaction/rim/mixed/light.png?url";
+import rowDark from "../../../evidence/interaction/rim/mixed/dark.png?url";
 import trioLight from "../../../evidence/interaction/contours/trio/light.png?url";
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
@@ -224,7 +229,7 @@ const references = [
             <a href={column} aria-label={`Vertical toolbar in ${label}, full size`}>
               <img src={column} width="570" height="450" loading="lazy" alt={`SwiftUI above GPUI in ${label}. Three stacked circles measuring 36, 60 and 44 points merge as the gaps close from 20 points to zero.`} />
             </a>
-            <figcaption>With 8 pt gaps, both lower bridges measure 26 pt. {appearance === "light" ? "The upper bridge measures 24 pt in SwiftUI and 25 pt in GPUI." : "Both upper bridges measure 24 pt."}
+            <figcaption>With 8 pt gaps, the upper bridge measures 24 pt and the lower bridge measures 26 pt in both apps.
               <span class="study-links"><a href={row}>View the horizontal layout</a><a href="/source/toolbar-column.txt">Column measurements</a><a href="/source/toolbar-row.txt">Row measurements</a></span>
             </figcaption>
           </figure>;
@@ -239,8 +244,27 @@ const references = [
             <a href={image} aria-label={`Join curvature in ${label}, full size`}>
               <img src={image} width="808" height="516" loading="lazy" alt={`Three unequal buttons at an 8 pt gap and at contact in ${label}. SwiftUI is above the older pointed GPUI joins and the revised rounded joins.`} />
             </a>
-            <figcaption>Follow the edge on either side of the center button. Across four rows and six gaps in {label}, the mean width error fell from {before.profile_mae_pt.toFixed(2)} to {after.profile_mae_pt.toFixed(2)} pt. SwiftUI still draws a darker outer rim.
+            <figcaption>Follow the edge on either side of the center button. Across four rows and six gaps in {label}, the mean width error fell from {before.profile_mae_pt.toFixed(2)} to {after.profile_mae_pt.toFixed(2)} pt. This earlier comparison also shows the bright GPUI rim we adjusted next.
               <a href="/source/toolbar-contours.txt">View the curve and color measurements</a>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="toolbar-rim" class="air-contents measurement-study">
+        <summary>Compare the light along the rim <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? rimLight : rimDark;
+          const detail = appearance === "light" ? rimDetailLight : rimDetailDark;
+          const scores = rims.mixed[appearance].apart.rim;
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Toolbar highlights in ${label}, full size`}>
+              <picture>
+                <source media="(max-width: 540px)" srcset={detail} width="336" height="608" />
+                <img src={image} width="1120" height="372" loading="lazy" alt={`SwiftUI, earlier GPUI and revised GPUI toolbars in ${label}. The revised glass picks up teal and plum in its highlights and has a darker side edge.`} />
+              </picture>
+            </a>
+            <figcaption>Look at the sides of the buttons and the reflection across the top. The new rim keeps more of the color beneath it. On separate circles in {label}, the row’s average color error fell from {scores.before.toFixed(2)} to {scores.after.toFixed(2)} out of 255. Striped backgrounds still show larger differences.
+              <a href="/source/toolbar-rim.txt">Compare solid and striped backgrounds</a>
             </figcaption>
           </figure>;
         })}

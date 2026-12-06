@@ -354,7 +354,7 @@ Offscreen WGSL sampled 1,152 cross-sections per appearance on the first two trio
 
 ### Uneven gaps and overlapping buttons
 
-Can one side of a toolbar merge while the other stays separate? At 32 pt container spacing, an 8 pt gap formed a bridge while the 32 pt gap on the other side stayed clear. Swapping the gaps swapped the bridge. At −8 pt on both sides, all four trios merged into one surface each. The GPUI rim still looks brighter than SwiftUI’s.
+Can one side of a toolbar merge while the other stays separate? At 32 pt container spacing, an 8 pt gap formed a bridge while the 32 pt gap on the other side stayed clear. Swapping the gaps swapped the bridge. At −8 pt on both sides, all four trios merged into one surface each. This recording predates the [rim and highlight adjustment](#toolbar-rim-and-highlights).
 
 We replayed [the same gap pairs](../reference/groups/gaps.csv) in SwiftUI and GPUI Metal on an M2 Max running macOS 27.2.1 (26B131). Both windows were key at 2× with standard contrast, motion and transparency. Each appearance and orientation covers 15 settled frames, including the separated controls. We measured 48 cross-sections across a 24 pt interval around each of two joins in four trios per frame. The mean absolute width difference across all 23,040 samples was 0.088 pt. The largest difference at a join midpoint was 1 pt.
 
@@ -370,6 +370,27 @@ When Increase owned the press, releasing over Reset alone canceled it. Dragging 
 The [offscreen WGSL test](../evidence/interaction/gaps/offscreen.txt) sampled five gap pairs and two trios on both axes. M2 Max Metal and Mesa llvmpipe Vulkan each measured 0.133 pt mean error in light and 0.084 pt in dark across 1,920 samples per appearance. In separate Linux windows, AT-SPI moved the middle button from gaps of −8 and 8 pt to 16 and −16 pt. Minus and Reset both restored the original pixels in all 16 combinations of layout, appearance, compositor and scale. Linux pointer routing and hardware Vulkan remain unverified.
 
 [Row in Aqua](../evidence/interaction/gaps/horizontal/light.png) · [Column in Dark Aqua](../evidence/interaction/gaps/vertical/dark.png) · [Linux rows](../evidence/interaction/gaps/horizontal/linux) · [Linux columns](../evidence/interaction/gaps/vertical/linux)
+
+### Toolbar rim and highlights
+
+On the Mac, the exposed sides of SwiftUI’s Regular toolbar have a thin dark outline. The reflection across the top keeps the color of the surface. GPUI previously mixed in white and ended at the layout bounds. The [Metal patch](../patches/gpui-0.2.2-glass-rim.patch) and [WGSL shader](../shaders/glass.wgsl) now shade the uncovered area just outside the lens, brighten the face in its own hue and let the reflection fade faster around the sides. The clip stays fixed. Strength scales the change from zero at Clear to full at Regular and back to zero at Frosted. Inactive and increased-contrast rendering keep their existing treatment.
+
+[Aqua comparison](../evidence/interaction/rim/light.png) · [Dark Aqua comparison](../evidence/interaction/rim/dark.png) · [Measurements](../evidence/interaction/rim/results.json)
+
+We compared the previous and revised Metal captures to the same SwiftUI frames on an M2 Max at 2×, macOS 27.2.1 (26B131). Key windows used standard contrast, motion and transparency. The table gives the mean absolute RGB channel error out of 255, using the same embedded display profile for all three images. A 48 pt gap isolates all twelve circles on teal and plum. We measured from 1 pt outside to 2 pt inside their nominal boundaries, independent of pixel brightness. Across 85,824 pixels, error fell from **8.05 to 2.92**, a 64% reduction.
+
+| Layout | Appearance | Outside 1 pt | Inside 2 pt | Combined rim |
+| --- | --- | ---: | ---: | ---: |
+| Row | Aqua | 11.74 → 2.55 | 7.85 → 3.37 | 9.22 → 3.08 |
+| Row | Dark Aqua | 8.98 → 2.04 | 4.88 → 2.64 | 6.32 → 2.43 |
+| Column | Aqua | 11.61 → 2.52 | 8.95 → 3.92 | 9.88 → 3.43 |
+| Column | Dark Aqua | 9.18 → 2.17 | 5.46 → 3.06 | 6.77 → 2.75 |
+
+For joined buttons, the [verifier](../scripts/verify-rim.py) samples only the two exposed outer semicircles. Across three partial overlaps, two axes and both appearances, mean error fell from 8.08 to 2.97. On shifted stripes the same samples include displacement error. The average fell only from 29.76 to 29.10 across 16 comparisons. Four dark cases regressed, most visibly the second stripe position in the equal-gap column (34.00 to 35.09). Detailed backgrounds remain the largest optical mismatch in this test.
+
+We rechecked the joins independently. The minimum outline intersection over union across the equal-gap mixed-size sweeps rose from 95.40% to 97.76%. The dark column’s mean face width error rose from 0.146 to 0.252 pt. The face mask depends on shading even when geometry stays fixed. Both join midpoints stayed within 1 pt of SwiftUI in the mixed-size and overlap sweeps. [Join measurements](../evidence/interaction/rim/contours.json) · [Overlapping columns](../evidence/interaction/rim/uneven-vertical/results.json)
+
+For [offscreen WGSL](../evidence/interaction/rim/offscreen.txt) we converted the native images to sRGB to match the render target. On Metal and Mesa llvmpipe Vulkan, inner and outer errors stayed below 4 levels in each appearance. The ordered scene also checks clipping and foreground paint at 1× and 1.5×. In [Linux rows](../evidence/interaction/rim/mixed/linux) and [columns](../evidence/interaction/rim/vertical/linux), all 16 combinations of compositor, appearance, axis and scale showed a darker pixel immediately outside the side and the original background beyond the margin. These are software Vulkan results.
 
 ### Reduce Motion
 

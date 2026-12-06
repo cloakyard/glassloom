@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -98,6 +98,21 @@ async function checkCaptures(page) {
     const { before, after } = report.mixed[appearance];
     assert(after.profile_mae_pt < before.profile_mae_pt);
     assert((await contour.innerText()).includes(after.profile_mae_pt.toFixed(2)));
+    const rim = page.locator(`#toolbar-rim .capture-${appearance}`);
+    const detail = rim.locator("picture img");
+    await detail.scrollIntoViewIfNeeded();
+    await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await detail.elementHandle());
+    await detail.evaluate(img => img.decode());
+    assert.equal(await detail.evaluate(img => img.naturalWidth), 336);
+    assert.notEqual(await detail.evaluate(img => img.currentSrc), await rim.locator("a").first().evaluate(a => a.href));
+    const measurements = await (await page.request.get(await rim.locator("figcaption a").evaluate(el => el.href))).json();
+    for (const mode of ["mixed", "vertical"]) {
+      const result = measurements[mode][appearance];
+      for (const score of Object.values(result.apart)) assert(score.after < score.before);
+      assert.equal(result.apart.rim.pixels, 21456);
+      assert.equal(Object.keys(result.linux_side_drop_rgb).length, 4);
+      if (mode === "mixed") assert((await rim.innerText()).includes(result.apart.rim.after.toFixed(2)));
+    }
     const overlap = page.locator(`#toolbar-overlap .capture-${appearance}`);
     const [stack, horizontal, vertical] = await overlap.locator("figcaption a").evaluateAll(items => items.map(a => a.href));
     const column = await page.request.get(stack);
