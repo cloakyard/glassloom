@@ -34,6 +34,8 @@ pub struct ButtonGrid {
     pub actions: i32,
     pub backdrop: u32,
     disable_all: bool,
+    detail: Option<usize>,
+    photos: Vec<std::sync::Arc<gpui_liquidglass::gpui::RenderImage>>,
     container: FocusHandle,
     layout: Layout,
 }
@@ -45,9 +47,30 @@ impl ButtonGrid {
             actions: 0,
             backdrop: 0x388fa3,
             disable_all: false,
+            detail: None,
+            photos: Vec::new(),
             container: cx.focus_handle().tab_stop(false),
             layout: Layout::All,
         }
+    }
+
+    pub fn set_detail(&mut self, sample: usize, cx: &mut Context<Self>) {
+        use gpui_liquidglass::gpui::{Image, ImageFormat};
+        if self.photos.is_empty() {
+            let root =
+                std::env::var("GLASS_BUTTON_ART").unwrap_or_else(|_| "reference/groups".into());
+            for name in ["coffee", "rocket"] {
+                let png = std::fs::read(format!("{root}/{name}.png")).unwrap();
+                self.photos.push(
+                    Image::from_bytes(ImageFormat::Png, png)
+                        .to_image_data(cx.svg_renderer())
+                        .unwrap(),
+                );
+            }
+        }
+        self.detail = Some(sample);
+        self.disable_all = sample % 10 >= 5;
+        cx.notify();
     }
 
     pub fn set_tone(&mut self, sample: usize, cx: &mut Context<Self>) {
@@ -84,6 +107,14 @@ impl Render for ButtonGrid {
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
                 if event.keystroke.modifiers == Default::default() {
                     #[cfg(gpui_accesskit)]
+                    if event.keystroke.key == "n"
+                        && std::env::var("GLASS_BUTTON_DETAIL").as_deref() == Ok("1")
+                    {
+                        window.focus(&view.container, cx);
+                        view.set_detail(view.detail.map_or(0, |i| (i + 1) % 30), cx);
+                        return;
+                    }
+                    #[cfg(gpui_accesskit)]
                     if let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>() {
                         window.focus(&view.container, cx);
                         view.set_tone(sample - 1, cx);
@@ -102,6 +133,45 @@ impl Render for ButtonGrid {
                     view.set_layout(layout, window, cx);
                 }
             }));
+        if let Some(sample) = self.detail {
+            use gpui_liquidglass::gpui::{Bounds, canvas, point, size};
+            let offset = [0., 17., 43., 17., 0.][sample % 5];
+            if sample < 20 {
+                let image = self.photos[sample / 10].clone();
+                let dims = image.size(0);
+                root = root.child(
+                    canvas(
+                        |_, _, _| (),
+                        move |b, _, w, _| {
+                            let bounds = Bounds::new(
+                                b.origin + point(px(-80. - offset), px(-30.)),
+                                size(px(dims.width.0 as f32), px(dims.height.0 as f32)),
+                            );
+                            #[cfg(gpui_accesskit)]
+                            w.paint_image(bounds, bounds, Default::default(), image, 0, false)
+                                .unwrap();
+                            #[cfg(not(gpui_accesskit))]
+                            w.paint_image(bounds, Default::default(), image, 0, false)
+                                .unwrap();
+                        },
+                    )
+                    .absolute()
+                    .inset_0()
+                    .size_full(),
+                );
+            } else {
+                for i in 0..21 {
+                    root = root.child(
+                        div()
+                            .absolute()
+                            .left(px((i * 21) as f32 - offset))
+                            .w(px((1 << (i % 3)) as f32))
+                            .h_full()
+                            .bg(rgb(if i % 2 == 0 { 0xffffff } else { 0 })),
+                    );
+                }
+            }
+        }
         #[cfg(gpui_accesskit)]
         {
             let status = format!("Actions {}", self.actions);

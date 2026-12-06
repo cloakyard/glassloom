@@ -127,8 +127,19 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
     }
     let navigation = await MainActor.run { NSApp.isFullKeyboardAccessEnabled }
     let tones = ProcessInfo.processInfo.environment["GLASS_BUTTON_TONES"] == "1"
-    if !tones { try await capture("open") }
-    if tones {
+    let detail = ProcessInfo.processInfo.environment["GLASS_BUTTON_DETAIL"] == "1"
+    if !tones && !detail { try await capture("open") }
+    if detail {
+        guard !navigation else { throw ReplayError(message: "Use Keyboard Navigation off for unfocused buttons") }
+        for (index, scene) in ["coffee", "rocket", "lines"].enumerated() {
+            for (state, label) in ["enabled", "disabled"].enumerated() {
+                for frame in 0..<5 {
+                    _ = await command(Int32(40 + index * 10 + state * 5 + frame))
+                    try await capture("\(scene)-\(label)-\(frame)")
+                }
+            }
+        }
+    } else if tones {
         guard !navigation else { throw ReplayError(message: "Use Keyboard Navigation off for unfocused button tones") }
         for (index, color) in ["teal", "graphite", "ivory", "plum"].enumerated() {
             _ = await command(Int32(30 + 2 * index))

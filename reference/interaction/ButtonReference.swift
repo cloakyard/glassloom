@@ -9,6 +9,9 @@ private final class StateModel: ObservableObject {
     @Published var focus = false
     @Published var disabled = false
     @Published var alternate = false
+    @Published var detail: Int?
+    let photos = ProcessInfo.processInfo.environment["GLASS_BUTTON_DETAIL"] == "1"
+        ? ["coffee", "rocket"].map { NSImage(contentsOfFile: "reference/groups/" + $0 + ".png")! } : []
     @Published var tone: Color?
     @Published var disableAll = false
     @Published var removed = false
@@ -23,6 +26,24 @@ private struct Specimen: View {
     var body: some View {
         ZStack {
             model.tone ?? (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
+            if let sample = model.detail {
+                let offset = CGFloat([0, 17, 43, 17, 0][sample % 5])
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                    if sample < 20 {
+                        let photo = model.photos[sample / 10]
+                        Image(nsImage: photo).resizable().interpolation(.low)
+                            .frame(width: CGFloat(photo.representations[0].pixelsWide), height: CGFloat(photo.representations[0].pixelsHigh))
+                            .offset(x: -80 - offset, y: -30)
+                    } else {
+                        ForEach(0..<21, id: \.self) { i in
+                            Rectangle().fill(i % 2 == 0 ? Color.white : Color.black)
+                                .frame(width: CGFloat(1 << (i % 3)), height: 340)
+                                .offset(x: CGFloat(i * 21) - offset)
+                        }
+                    }
+                }.frame(width: 360, height: 340, alignment: .topLeading).clipped()
+            }
             if model.sizes {
                 ForEach(0..<10, id: \.self) { i in
                     if !model.hiddenStops.contains(i) && (i != 4 || !model.removed) {
@@ -85,6 +106,9 @@ private final class FixtureWindow: NSWindow {
                 model.hiddenStops = [4, 5]
                 model.target = 2
             case 23: model.hiddenStops = Set(0..<10)
+            case 40...69:
+                model.detail = Int(op - 40)
+                model.disableAll = op % 10 >= 5
             case 30...37:
                 let colors = [0x388fa3, 0x252830, 0xeee7d6, 0xa3617a]
                 let rgb = colors[Int(op - 30) / 2]
