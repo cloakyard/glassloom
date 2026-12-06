@@ -6,7 +6,22 @@ private final class Model: ObservableObject {
     @Published var gap: CGFloat = 48
     @Published var secondGap: CGFloat?
     @Published var bare = true
-    @Published var stripes = 0
+    @Published var stripeWidth: CGFloat = 0
+    @Published var stripeOffset: CGFloat = 0
+    var wrapStripes = false
+    @Published var varied = false
+
+    func color(_ index: Int) -> Color {
+        let palette = [0x24324b, 0xf2ede0, 0x158f81, 0xb495d9, 0x953855, 0x60c9e7, 0xf7cd5b, 0x46444a]
+        if varied {
+            // The wrapping pattern starts two bands before the visible lane.
+            let rgb = palette[(index + palette.count - 2) % palette.count]
+            return Color(red: Double(rgb >> 16) / 255, green: Double((rgb >> 8) & 255) / 255,
+                         blue: Double(rgb & 255) / 255)
+        }
+        return index.isMultiple(of: 2) ? Color(red: 0.95, green: 0.62, blue: 0.15) :
+            Color(red: 0.18, green: 0.33, blue: 0.55)
+    }
     let tools: [String]
     var actions: [Int]
 
@@ -57,14 +72,14 @@ private struct Specimen: View {
                     } else {
                         Color(red: 0.22, green: 0.56, blue: 0.64)
                     }
-                    if model.stripes > 0 {
+                    if model.stripeWidth > 0 {
+                        let count = Int(320 / model.stripeWidth) + (model.wrapStripes ? 4 : 0)
                         stripes {
-                            ForEach(0..<20) { i in
-                                Rectangle().fill(i.isMultiple(of: 2) ? Color(red: 0.95, green: 0.62, blue: 0.15) :
-                                                    Color(red: 0.18, green: 0.33, blue: 0.55))
-                                    .frame(width: vertical ? nil : 16, height: vertical ? 16 : nil)
+                            ForEach(0..<count, id: \.self) { i in
+                                Rectangle().fill(model.color(i))
+                                    .frame(width: vertical ? nil : model.stripeWidth, height: vertical ? model.stripeWidth : nil)
                             }
-                        }.offset(x: !vertical && model.stripes == 2 ? 8 : 0, y: vertical && model.stripes == 2 ? 8 : 0)
+                        }.offset(x: vertical ? 0 : model.stripeOffset, y: vertical ? model.stripeOffset : 0)
                     }
                     if !model.bare {
                         GlassEffectContainer(spacing: spacing) {
@@ -102,15 +117,19 @@ private final class FixtureWindow: NSWindow {
         let args = CommandLine.arguments
         let directory = URL(fileURLWithPath: args[1])
         let dark = args[2] == "dark"
-        let motion = args[3] == "--motion"
+        let scrolling = args[3] == "--scroll"
+        let motion = scrolling || args[3] == "--motion"
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
-        let vertical = args.contains("--vertical") || args.contains("--uneven-vertical")
-        let mixed = vertical || args.contains("--mixed") || args.contains("--uneven")
+        let texture = args.contains("--texture") || args.contains("--texture-vertical")
+        let vertical = args.contains("--vertical") || args.contains("--uneven-vertical") || args.contains("--texture-vertical")
+        let mixed = texture || vertical || args.contains("--mixed") || args.contains("--uneven")
         let trio = mixed || args.contains("--three")
         let model = Model(trio: trio)
+        model.wrapStripes = texture || scrolling
         if motion {
-            model.gap = 32
+            model.gap = scrolling ? 8 : 32
+            model.stripeWidth = scrolling ? 16 : 0
             model.bare = false
         }
         let margin: CGFloat = trio ? 64 : 0
@@ -123,7 +142,12 @@ private final class FixtureWindow: NSWindow {
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
         if motion {
-            startGroupMotion(window: window, directory: directory, preference: { model.systemReduceMotion }) { gap in
+            startGroupMotion(window: window, directory: directory, scrolling: scrolling,
+                             preference: { model.systemReduceMotion }) { gap in
+                if scrolling {
+                    model.stripeOffset = CGFloat(gap % 32)
+                    return
+                }
                 let reduced = model.systemReduceMotion == true || appReducedMotion
                 withAnimation(reduced ? nil : .smooth(duration: 0.35)) { model.gap = CGFloat(gap) }
             }
@@ -145,10 +169,13 @@ private final class FixtureWindow: NSWindow {
                     let fields = entry.split(separator: ",")
                     let name = String(fields[0])
                     model.gap = CGFloat(Int(fields[1])!)
-                    model.stripes = Int(fields[2])!
-                    model.secondGap = fields.count == 4 ? CGFloat(Int(fields[3])!) : nil
+                    let stripe = Int(fields[2])!
+                    model.varied = texture && fields[5] == "varied"
+                    model.stripeWidth = texture ? CGFloat(stripe) : (stripe == 0 ? 0 : 16)
+                    model.stripeOffset = texture ? CGFloat(Int(fields[4])!) : (stripe == 2 ? 8 : 0)
+                    model.secondGap = fields.count >= 4 ? CGFloat(Int(fields[3])!) : nil
                     model.bare = name == "backdrop"
-                    try await Task.sleep(for: .milliseconds(360))
+                    try await Task.sleep(for: .milliseconds(texture ? 180 : 360))
                     guard window.isKeyWindow else { throw ReplayError(message: "Glass group fixture lost focus") }
                     try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
                     for probe in pointers where probe[1] == name {

@@ -10,7 +10,7 @@ stage=$(mktemp -d "$PWD/.deps/stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 apply_patches() {
     python3 scripts/renderer-patches.py "$1" "$patchfile" "$strength_patch" "$PWD/patches/gpui-0.2.2-glass-appearance.patch" \
-        "$PWD/patches/gpui-0.2.2-glass-activation.patch" "$PWD/patches/gpui-0.2.2-glass-contrast.patch" "$PWD/patches/gpui-0.2.2-glass-button.patch" "$PWD/patches/gpui-0.2.2-glass-pair.patch" "$PWD/patches/gpui-0.2.2-glass-group.patch" "$PWD/patches/gpui-0.2.2-glass-layout.patch" "$PWD/patches/gpui-0.2.2-glass-contour.patch" "$PWD/patches/gpui-0.2.2-glass-gaps.patch" "$PWD/patches/gpui-0.2.2-glass-rim.patch"
+        "$PWD/patches/gpui-0.2.2-glass-activation.patch" "$PWD/patches/gpui-0.2.2-glass-contrast.patch" "$PWD/patches/gpui-0.2.2-glass-button.patch" "$PWD/patches/gpui-0.2.2-glass-pair.patch" "$PWD/patches/gpui-0.2.2-glass-group.patch" "$PWD/patches/gpui-0.2.2-glass-layout.patch" "$PWD/patches/gpui-0.2.2-glass-contour.patch" "$PWD/patches/gpui-0.2.2-glass-gaps.patch" "$PWD/patches/gpui-0.2.2-glass-rim.patch" "$PWD/patches/gpui-0.2.2-glass-texture.patch"
 }
 if [ -d "$destination" ]; then
     apply_patches "$destination"

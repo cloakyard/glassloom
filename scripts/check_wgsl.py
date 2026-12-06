@@ -202,10 +202,49 @@ def check_rims():
     assert outside < 6 and inside < 6, (outside, inside)
 
 
+def check_stripes():
+    # Recreate both historical stripe positions, including the exposed start of the shifted lane.
+    theme = "dark" if dark else "light"
+    errors = {"face": [], "rim": []}
+    for mode in ("mixed", "vertical", "uneven", "uneven-vertical"):
+        vertical = mode.endswith("vertical")
+        gaps = (8, -8) if mode.startswith("uneven") else (8, 8)
+        for name, shift in (("striped-a", 0), ("striped-b", 16)):
+            path = root / "evidence/interaction/rim" / mode / theme / "swiftui" / (name+".png")
+            with Image.open(path) as im:
+                display = ImageCms.ImageCmsProfile(BytesIO(im.info["icc_profile"]))
+                rgb = ImageCms.profileToProfile(im.convert("RGB"), display, ImageCms.createProfile("sRGB"))
+                native = np.asarray(rgb, dtype=float)[:640, im.width//2-320:im.width//2+320]
+            if vertical:
+                native = native.swapaxes(0, 1)
+            for row, sizes in enumerate(LAYOUTS):
+                panel = Image.new("RGBA", (640, 160), (163, 97, 122) if row == 3 else (31, 89, 107))
+                for i in range(20):
+                    x = i*32+shift
+                    panel.paste((46, 84, 140, 255) if i%2 else (242, 158, 38, 255), (x, 0, x+32, 160))
+                if vertical:
+                    panel = panel.transpose(Image.Transpose.TRANSPOSE)
+                actual = render(panel, panel.height/2, .5, scale=2, group=(3, gaps, 32),
+                                vertical=vertical, diameters=sizes)
+                if vertical:
+                    actual = actual.swapaxes(0, 1)
+                diff = abs(actual-native[160*row:160*(row+1)])
+                y, x = np.ogrid[:160, :640]
+                for offset, r in zip(lane(sizes, gaps, 2)[0], sizes):
+                    d = np.hypot(x+.5-320-offset, y+.5-80)
+                    errors["face"].append(diff[(d > 14) & (d < r-4)])
+                for y, x, _ in rim_samples(sizes, gaps, outer_only=True):
+                    errors["rim"].append(diff[80+y, 320+x])
+    face, rim = (np.concatenate(values).mean() for values in errors.values())
+    print(f"WGSL vs SwiftUI (stripes, sRGB): face {face:.3f}, rim {rim:.3f} / 255")
+    assert face < 10 and rim < 16, (face, rim)
+
+
 if not increased_contrast:
     check_contours()
     check_contours(uneven=True)
     check_rims()
+    check_stripes()
 
 
 def transect(pixels, row, scale):

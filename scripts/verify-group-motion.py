@@ -8,27 +8,11 @@ import subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from toolbar_metrics import bridge, face_mask
+from toolbar_metrics import bridge, face_mask, recorded_frames
 
-WIDTH, HEIGHT, COLUMNS = 320, 128, 10
+WIDTH = 320
 # Time since each command, with the interrupted merge and its reversal kept together.
 PHASES = (("merge", 0, 500), ("separate", 1, 500), ("reverse", 2, 650))
-
-
-def frames(directory, count):
-    raw = directory / "frames.bgra"
-    atlas = directory / "frames.webp"
-    rows = (count + COLUMNS - 1) // COLUMNS
-    if raw.exists():
-        pixels = np.fromfile(raw, np.uint8).reshape(count, HEIGHT, WIDTH, 4)
-        rgb = pixels[:, :, :, 2::-1]
-        tiles = np.zeros((rows * COLUMNS, HEIGHT, WIDTH, 3), dtype=np.uint8)
-        tiles[:count] = rgb
-        sheet = tiles.reshape(rows, COLUMNS, HEIGHT, WIDTH, 3).transpose(0, 2, 1, 3, 4)
-        Image.fromarray(sheet.reshape(rows * HEIGHT, COLUMNS * WIDTH, 3)).save(atlas, lossless=True)
-    with Image.open(atlas) as im:
-        sheet = np.asarray(im).reshape(rows, HEIGHT, COLUMNS, WIDTH, 3)
-    return sheet.transpose(0, 2, 1, 3, 4).reshape(-1, HEIGHT, WIDTH, 3)[:count]
 
 
 def geometry(frame):
@@ -58,7 +42,7 @@ class Recording:
         self.times = np.array(info["frames_ms"])
         assert self.times[0] < -70 and np.all(np.diff(self.times) > 0)
         assert 135 <= self.events[3] - self.events[2] <= 165
-        self.images = frames(directory, len(self.times))
+        self.images = recorded_frames(directory, len(self.times))
         self.values = np.array([geometry(frame) for frame in self.images])
 
     def indices(self, phase, offsets):

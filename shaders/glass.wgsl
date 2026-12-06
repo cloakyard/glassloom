@@ -98,14 +98,23 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     }
     if distance > 0.5 { return under; }
     let depth = saturate(-distance / max(0.55 * radius, material.scale));
-    let reach = 1 - sqrt(depth * (2 - depth));
+    var reach = 1 - sqrt(depth * (2 - depth));
+    if group_weight > 0.0 {
+        // A shared Regular toolbar bends near the edge on the scale of its smallest circle.
+        let sizes = material.diameters;
+        let r = select(radius, 0.5 * min(sizes.x, min(sizes.y, sizes.z)), trio);
+        let t = saturate(-distance / max(0.48 * r, material.scale));
+        let bend = min(1.0, 1.07 * r / (45.0 * material.scale));
+        reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), group_weight);
+    }
     let sample_at = position.xy - normal * material.bend * reach;
     let lod = log2(max(material.frost, 1));
+    let spread = material.frost * (1.0 + 0.5 * group_weight);
     var color = vec3f(0);
     for (var y = -1; y <= 1; y++) {
         for (var x = -1; x <= 1; x++) {
             let weight = select(1., 2., x == 0) * select(1., 2., y == 0) / 16.;
-            let uv = (sample_at + vec2f(f32(x), f32(y)) * material.frost) / uv_scale;
+            let uv = (sample_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
             color += weight * textureSampleLevel(backdrop, filtering, uv, lod).rgb;
         }
     }
@@ -170,10 +179,13 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             let correction = select(0.12 * chroma + (-7.0 + 3.0 * interior) / 255.0,
                                     0.03 * chroma + (-1.25 + 3.0 * interior) / 255.0, material.dark > 0.5);
             let contrast = detail - color;
-            let flat = 1.0 - smoothstep(0.0025, 0.04, dot(contrast, contrast));
-            let texture_response = select(0.09 * abs(contrast) - 0.055 * contrast,
-                                          0.12 * contrast - 0.075 * abs(contrast), material.dark > 0.5);
-            regular = saturate(regular + flat * correction + texture_response);
+            // Retain the solid material on quiet backdrops. Fine detail follows the displaced sample.
+            let amount = smoothstep(0.0025, 0.04, dot(contrast, contrast));
+            let d = dot(detail, luma);
+            let w = dot(color, luma);
+            let textured = select(0.61 * detail - 0.39 * d + 0.58 * color - 0.22 * w + 0.453,
+                                  0.72 * detail - 0.30 * d - 0.07 * color + 0.14 * w + 0.228, material.dark > 0.5);
+            regular = saturate(mix(regular + correction, textured, amount));
         }
         color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);
     } else {

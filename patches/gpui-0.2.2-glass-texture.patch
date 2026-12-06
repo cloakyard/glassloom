@@ -1,0 +1,45 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1330,16 +1330,24 @@
+   // Fitted to the displacement of a diagonal transect across the native capsule.
+   float depth = saturate(-distance / max(0.55 * radius, q.glass_scale));
+   float reach = 1.0 - sqrt(depth * (2.0 - depth));
++  if (groupWeight > 0.0) {
++    // A shared Regular toolbar bends near the edge on the scale of its smallest circle.
++    float r = trio ? 0.5 * min(q.glass_diameters[0], min(q.glass_diameters[1], q.glass_diameters[2])) : radius;
++    float t = saturate(-distance / max(0.48 * r, q.glass_scale));
++    float bend = min(1.0, 1.07 * r / (45.0 * q.glass_scale));
++    reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), groupWeight);
++  }
+   float2 sampleAt = input.position.xy - normal * (q.glass_bend * reach);
+ 
+   // Integrate an area at each tap to suppress aliasing on fine contour lines.
+   float2 textureSize = float2(backdrop.get_width(), backdrop.get_height());
+   float lod = log2(max(q.glass_frost, 1.0));
++  float spread = q.glass_frost * (1.0 + 0.5 * groupWeight);
+   float3 color = 0.0;
+   for (int y = -1; y <= 1; y++) {
+     for (int x = -1; x <= 1; x++) {
+       float w = (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0) / 16.0;
+-      float2 uv = (sampleAt + float2(x, y) * q.glass_frost) / textureSize;
++      float2 uv = (sampleAt + float2(x, y) * spread) / textureSize;
+       color += w * backdrop.sample(linear, uv, level(lod)).rgb;
+     }
+   }
+@@ -1402,10 +1410,12 @@
+       float3 correction = q.glass_dark ? 0.03 * chroma + (-1.25 + 3.0 * interior) / 255.0
+                                        : 0.12 * chroma + (-7.0 + 3.0 * interior) / 255.0;
+       float3 contrast = detail - color;
+-      float flat = 1.0 - smoothstep(0.0025, 0.04, dot(contrast, contrast));
+-      float3 textureResponse = q.glass_dark ? 0.12 * contrast - 0.075 * abs(contrast)
+-                                            : 0.09 * abs(contrast) - 0.055 * contrast;
+-      regular = saturate(regular + flat * correction + textureResponse);
++      // Retain the solid material on quiet backdrops. Fine detail follows the displaced sample.
++      float amount = smoothstep(0.0025, 0.04, dot(contrast, contrast));
++      float d = dot(detail, luma), w = dot(color, luma);
++      float3 textured = q.glass_dark ? 0.72 * detail - 0.30 * d - 0.07 * color + 0.14 * w + 0.228
++                                       : 0.61 * detail - 0.39 * d + 0.58 * color - 0.22 * w + 0.453;
++      regular = saturate(mix(regular + correction, textured, amount));
+     }
+     color = mix(mix(clear, regular, regularMix), frosted, frostedMix);
+   } else {

@@ -6,7 +6,18 @@ cases=reference/groups/cases.csv
 flag=--capture-groups
 verify=scripts/verify-groups.py
 extra=
-if [ "${1:-}" = --uneven ] || [ "${1:-}" = --uneven-vertical ]; then
+if [ "${1:-}" = --scroll ]; then
+    cases=--scroll
+    flag=--capture-scroll
+    verify=scripts/verify-scroll.py
+    shift
+elif [ "${1:-}" = --texture ] || [ "${1:-}" = --texture-vertical ]; then
+    cases=reference/groups/texture.csv
+    extra=$1
+    flag="--capture-${1#--}"
+    verify=scripts/verify-texture.py
+    shift
+elif [ "${1:-}" = --uneven ] || [ "${1:-}" = --uneven-vertical ]; then
     cases=reference/groups/gaps.csv
     extra=$1
     flag="--capture-${1#--}"
@@ -27,7 +38,7 @@ elif [ "${1:-}" = --motion ] || [ "${1:-}" = --reduced ] || [ "${1:-}" = --syste
     flag=--capture-group-motion
     verify=scripts/verify-group-motion.py
 fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--motion | --three | --mixed | --vertical | --uneven | --uneven-vertical | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--scroll | --texture | --texture-vertical | --motion | --three | --mixed | --vertical | --uneven | --uneven-vertical | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe

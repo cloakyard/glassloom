@@ -1,0 +1,199 @@
+{
+  "axis": "horizontal",
+  "light": {
+    "bend_mae_pt": {
+      "before": 8.589,
+      "after": 0.284
+    },
+    "outermost_pt": {
+      "swiftui": [
+        17.52,
+        17.52,
+        16.01,
+        15.99,
+        16.0,
+        16.0,
+        16.72,
+        16.71
+      ],
+      "before": [
+        35.52,
+        35.52,
+        33.96,
+        35.19,
+        36.28,
+        36.06,
+        35.84,
+        36.35
+      ],
+      "gpui": [
+        18.1,
+        18.1,
+        14.09,
+        14.09,
+        13.88,
+        13.88,
+        16.11,
+        16.11
+      ]
+    },
+    "w16": {
+      "frames": 16,
+      "face_rgb_mae": {
+        "before": 14.458,
+        "after": 5.686
+      },
+      "change_rgb_mae": {
+        "before": 9.901,
+        "after": 2.317
+      },
+      "rim_rgb_mae": {
+        "before": 26.059,
+        "after": 8.425
+      }
+    },
+    "w10": {
+      "frames": 4,
+      "face_rgb_mae": {
+        "before": 19.267,
+        "after": 7.239
+      },
+      "change_rgb_mae": {
+        "before": 24.74,
+        "after": 7.996
+      },
+      "rim_rgb_mae": {
+        "before": 20.028,
+        "after": 8.83
+      }
+    },
+    "w20": {
+      "frames": 4,
+      "face_rgb_mae": {
+        "before": 12.481,
+        "after": 6.459
+      },
+      "change_rgb_mae": {
+        "before": 17.649,
+        "after": 4.647
+      },
+      "rim_rgb_mae": {
+        "before": 25.013,
+        "after": 10.481
+      }
+    },
+    "color": {
+      "frames": 8,
+      "face_rgb_mae": {
+        "before": 14.159,
+        "after": 8.989
+      },
+      "change_rgb_mae": {
+        "before": 14.284,
+        "after": 6.457
+      },
+      "rim_rgb_mae": {
+        "before": 24.428,
+        "after": 10.359
+      }
+    }
+  },
+  "dark": {
+    "bend_mae_pt": {
+      "before": 8.578,
+      "after": 0.259
+    },
+    "outermost_pt": {
+      "swiftui": [
+        17.57,
+        17.57,
+        16.01,
+        16.01,
+        16.02,
+        16.02,
+        16.78,
+        16.78
+      ],
+      "before": [
+        35.51,
+        35.51,
+        33.93,
+        35.18,
+        36.3,
+        36.08,
+        35.81,
+        36.34
+      ],
+      "gpui": [
+        17.99,
+        17.99,
+        13.98,
+        13.98,
+        14.01,
+        14.01,
+        15.98,
+        15.98
+      ]
+    },
+    "w16": {
+      "frames": 16,
+      "face_rgb_mae": {
+        "before": 16.804,
+        "after": 4.526
+      },
+      "change_rgb_mae": {
+        "before": 10.765,
+        "after": 2.116
+      },
+      "rim_rgb_mae": {
+        "before": 27.66,
+        "after": 8.066
+      }
+    },
+    "w10": {
+      "frames": 4,
+      "face_rgb_mae": {
+        "before": 21.7,
+        "after": 5.07
+      },
+      "change_rgb_mae": {
+        "before": 27.173,
+        "after": 3.652
+      },
+      "rim_rgb_mae": {
+        "before": 21.077,
+        "after": 8.431
+      }
+    },
+    "w20": {
+      "frames": 4,
+      "face_rgb_mae": {
+        "before": 14.307,
+        "after": 4.354
+      },
+      "change_rgb_mae": {
+        "before": 18.354,
+        "after": 3.263
+      },
+      "rim_rgb_mae": {
+        "before": 26.509,
+        "after": 9.166
+      }
+    },
+    "color": {
+      "frames": 8,
+      "face_rgb_mae": {
+        "before": 14.865,
+        "after": 9.575
+      },
+      "change_rgb_mae": {
+        "before": 13.683,
+        "after": 4.756
+      },
+      "rim_rgb_mae": {
+        "before": 25.444,
+        "after": 11.86
+      }
+    }
+  }
+}

@@ -59,3 +59,21 @@ def face_mask(pixels, bare, cx, cy, left, diameter, scale, width_pt=90):
 
 def bridge(mask, scale, offset=0):
     return np.count_nonzero(mask[:, mask.shape[1] // 2 + offset]) / scale
+
+
+def recorded_frames(directory, count):
+    """Pack or read the 2× toolbar pair cropped by GroupMotion.swift."""
+    WIDTH, HEIGHT, COLUMNS = 320, 128, 10
+    raw = directory / "frames.bgra"
+    atlas = directory / "frames.webp"
+    rows = (count + COLUMNS - 1) // COLUMNS
+    if raw.exists():
+        pixels = np.fromfile(raw, np.uint8).reshape(count, HEIGHT, WIDTH, 4)
+        rgb = pixels[:, :, :, 2::-1]
+        tiles = np.zeros((rows * COLUMNS, HEIGHT, WIDTH, 3), dtype=np.uint8)
+        tiles[:count] = rgb
+        sheet = tiles.reshape(rows, COLUMNS, HEIGHT, WIDTH, 3).transpose(0, 2, 1, 3, 4)
+        Image.fromarray(sheet.reshape(rows * HEIGHT, COLUMNS * WIDTH, 3)).save(atlas, lossless=True)
+    with Image.open(atlas) as im:
+        sheet = np.asarray(im).reshape(rows, HEIGHT, COLUMNS, WIDTH, 3)
+    return sheet.transpose(0, 2, 1, 3, 4).reshape(-1, HEIGHT, WIDTH, 3)[:count]

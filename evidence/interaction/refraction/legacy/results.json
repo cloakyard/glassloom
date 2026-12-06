@@ -1,0 +1,90 @@
+{
+  "mixed": {
+    "light": {
+      "striped-a.png": {
+        "before": 25.17,
+        "after": 8.715
+      },
+      "striped-b.png": {
+        "before": 28.12,
+        "after": 9.223
+      }
+    },
+    "dark": {
+      "striped-a.png": {
+        "before": 26.639,
+        "after": 8.222
+      },
+      "striped-b.png": {
+        "before": 34.861,
+        "after": 8.29
+      }
+    }
+  },
+  "vertical": {
+    "light": {
+      "striped-a.png": {
+        "before": 24.569,
+        "after": 8.877
+      },
+      "striped-b.png": {
+        "before": 27.363,
+        "after": 8.874
+      }
+    },
+    "dark": {
+      "striped-a.png": {
+        "before": 27.462,
+        "after": 8.38
+      },
+      "striped-b.png": {
+        "before": 35.09,
+        "after": 8.085
+      }
+    }
+  },
+  "uneven": {
+    "light": {
+      "striped-a.png": {
+        "before": 30.294,
+        "after": 9.795
+      },
+      "striped-b.png": {
+        "before": 25.379,
+        "after": 9.634
+      }
+    },
+    "dark": {
+      "striped-a.png": {
+        "before": 32.786,
+        "after": 9.199
+      },
+      "striped-b.png": {
+        "before": 29.221,
+        "after": 9.134
+      }
+    }
+  },
+  "uneven-vertical": {
+    "light": {
+      "striped-a.png": {
+        "before": 29.809,
+        "after": 9.89
+      },
+      "striped-b.png": {
+        "before": 25.236,
+        "after": 10.353
+      }
+    },
+    "dark": {
+      "striped-a.png": {
+        "before": 33.387,
+        "after": 9.392
+      },
+      "striped-b.png": {
+        "before": 30.188,
+        "after": 9.329
+      }
+    }
+  }
+}

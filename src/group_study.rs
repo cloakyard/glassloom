@@ -18,7 +18,10 @@ struct Specimen {
     bare: bool,
     motion: GlassPairMotion,
     second_gap: Option<f32>,
-    stripes: u8,
+    stripe_width: i32,
+    stripe_offset: i32,
+    wrap_stripes: bool,
+    varied: bool,
     actions: Vec<u32>,
     app_reduced_motion: bool,
 }
@@ -42,7 +45,16 @@ impl Render for Specimen {
                 [diameter; 3]
             };
             let view = cx.weak_entity();
-            let stripes = self.stripes;
+            let width = self.stripe_width;
+            let offset = self.stripe_offset;
+            let wrap = self.wrap_stripes;
+            let palette: &[u32] = if self.varied {
+                &[
+                    0x24324b, 0xf2ede0, 0x158f81, 0xb495d9, 0x953855, 0x60c9e7, 0xf7cd5b, 0x46444a,
+                ]
+            } else {
+                &[0xf29e26, 0x2e548c]
+            };
             column = column.child(
                 div()
                     .id(row)
@@ -61,26 +73,28 @@ impl Render for Specimen {
                     } else {
                         0x388fa3
                     }))
-                    .when(stripes > 0, |el| {
+                    .when(width > 0, |el| {
                         el.child(
                             canvas(
                                 |_, _, _| (),
                                 move |b, _, w, _| {
-                                    for i in 0..20 {
-                                        let x = (16 * i + if stripes == 1 { 0 } else { 8 }) as f32;
+                                    let start = if wrap { -2 } else { 0 };
+                                    for i in start..320 / width {
+                                        let x = (width * i + offset) as f32;
                                         w.paint_quad(fill(
                                             if vertical {
                                                 Bounds::new(
                                                     b.origin + point(px(0.), px(x)),
-                                                    size(b.size.width, px(16.)),
+                                                    size(b.size.width, px(width as f32)),
                                                 )
                                             } else {
                                                 Bounds::new(
                                                     b.origin + point(px(x), px(0.)),
-                                                    size(px(16.), b.size.height),
+                                                    size(px(width as f32), b.size.height),
                                                 )
                                             },
-                                            rgb(if i % 2 == 0 { 0xf29e26 } else { 0x2e548c }),
+                                            rgb(palette
+                                                [i.rem_euclid(palette.len() as i32) as usize]),
                                         ));
                                     }
                                 },
@@ -110,6 +124,7 @@ unsafe extern "C" {
     fn probe_start_group_motion(
         view: *mut c_void,
         path: *const c_char,
+        scrolling: u8,
         context: *mut c_void,
         command: extern "C" fn(*mut c_void, i32),
     );
@@ -125,6 +140,11 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
     }
     let (handle, cx) = unsafe { &mut *context.cast::<Replay>() };
     let _ = handle.update(cx, |view, _, cx| {
+        if view.wrap_stripes {
+            view.stripe_offset = gap % 32;
+            cx.notify();
+            return;
+        }
         view.motion.set_target(px(gap as f32));
         if view.app_reduced_motion {
             view.motion.finish();
@@ -134,10 +154,15 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
 }
 
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
-    let animated = flag == "--capture-group-motion";
+    let scrolling = flag == "--capture-scroll";
+    let animated = scrolling || flag == "--capture-group-motion";
     let uneven = matches!(flag, "--capture-uneven" | "--capture-uneven-vertical");
-    let vertical = matches!(flag, "--capture-vertical" | "--capture-uneven-vertical");
-    let mixed = uneven || vertical || flag == "--capture-mixed";
+    let texture = matches!(flag, "--capture-texture" | "--capture-texture-vertical");
+    let vertical = matches!(
+        flag,
+        "--capture-vertical" | "--capture-uneven-vertical" | "--capture-texture-vertical"
+    );
+    let mixed = texture || uneven || vertical || flag == "--capture-mixed";
     let trio = mixed || flag == "--capture-trio";
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
@@ -161,9 +186,12 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         },
                         mixed,
                         bare: !animated,
-                        motion: GlassPairMotion::new(px(32.)),
+                        motion: GlassPairMotion::new(px(if scrolling { 8. } else { 32. })),
                         second_gap: None,
-                        stripes: 0,
+                        stripe_width: if scrolling { 16 } else { 0 },
+                        stripe_offset: 0,
+                        wrap_stripes: texture || scrolling,
+                        varied: false,
                         app_reduced_motion: std::env::var("GPUI_GLASS_APP_REDUCED").as_deref()
                             == Ok("1"),
                         actions: vec![0; if trio { 3 } else { 2 }],
@@ -181,6 +209,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         probe_start_group_motion(
                             crate::mac::host(w),
                             path.as_ptr(),
+                            u8::from(scrolling),
                             Box::into_raw(context).cast(),
                             change_gap,
                         )
@@ -190,7 +219,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             return;
         }
         cx.spawn(async move |cx| {
-            let cases = if uneven {
+            let cases = if texture {
+                include_str!("../reference/groups/texture.csv")
+            } else if uneven {
                 include_str!("../reference/groups/gaps.csv")
             } else {
                 include_str!("../reference/groups/cases.csv")
@@ -219,19 +250,35 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 let mut fields = entry.split(',');
                 let name = fields.next().unwrap();
                 let gap = fields.next().unwrap().parse().unwrap();
-                let stripes = fields.next().unwrap().parse().unwrap();
+                let stripes: i32 = fields.next().unwrap().parse().unwrap();
                 let second_gap = fields.next().map(|v| v.parse().unwrap());
+                let offset = fields.next().map(|s| s.parse().unwrap());
+                let varied = fields.next() == Some("varied");
                 handle
                     .update(cx, |v, _, cx| {
                         v.motion = GlassPairMotion::new(px(gap));
-                        v.stripes = stripes;
+                        v.stripe_width = if texture {
+                            stripes
+                        } else if stripes > 0 {
+                            16
+                        } else {
+                            0
+                        };
+                        v.varied = varied;
+                        v.stripe_offset = offset.unwrap_or(if stripes == 2 { 8 } else { 0 });
                         v.second_gap = second_gap;
                         v.bare = name == "backdrop";
                         cx.notify();
                     })
                     .unwrap();
                 cx.background_executor()
-                    .timer(Duration::from_millis(360))
+                    .timer(Duration::from_millis(if !texture {
+                        360
+                    } else if name == "w16-00" {
+                        750
+                    } else {
+                        180
+                    }))
                     .await;
                 let captured = handle
                     .update(cx, |_, w, _| {
