@@ -238,6 +238,21 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
                 regular = saturate(regular + interior * (shadow * (0.062 + 1.25 * (field - value))
                                    + (0.043 + 0.085 * (field - value)) * mid * textured));
             }
+            // Broad neutral edges change the apparent brightness of the entire
+            // button. Sample across its face so moving detail can't toggle the fit.
+            let arm = vec2f(0.70 * half_size.x, 0.0);
+            let broad = log2(max(1.0, min(8.0 * material.scale, 0.60 * half_size.y)));
+            let a = textureSampleLevel(backdrop, filtering, (material.center - arm) / uv_scale, broad).rgb;
+            let b = textureSampleLevel(backdrop, filtering, material.center / uv_scale, broad).rgb;
+            let c = textureSampleLevel(backdrop, filtering, (material.center + arm) / uv_scale, broad).rgb;
+            let levels = vec3f(dot(a, luma), dot(b, luma), dot(c, luma));
+            let contrast = max(levels.x, max(levels.y, levels.z)) - min(levels.x, min(levels.y, levels.z));
+            let field = (a + b + c) / 3.0;
+            let chroma = max(field.r, max(field.g, field.b)) - min(field.r, min(field.g, field.b));
+            let weight = smoothstep(0.18, 0.48, contrast) * (1.0 - smoothstep(0.06, 0.17, chroma));
+            let inside = smoothstep(1.0, 2.6, -distance / material.scale);
+            let bias = select(0.058 - 0.024 * tone, -0.042 * tone, material.dark > 0.5);
+            regular = saturate(regular + weight * inside * bias);
         }
         // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
         if group {

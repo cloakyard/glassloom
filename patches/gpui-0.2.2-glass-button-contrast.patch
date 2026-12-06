@@ -1,0 +1,25 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1470,6 +1470,22 @@
+         regular = saturate(regular + interior * (shadow * (0.062 + 1.25 * (field - value))
+                            + (0.043 + 0.085 * (field - value)) * mid * textured));
+       }
++      // Broad neutral edges change the apparent brightness of the entire
++      // button. Sample across its face so moving detail can't toggle the fit.
++      float2 center = input.position.xy - local;
++      float2 arm = float2(0.70 * halfSize.x, 0.0);
++      float broad = log2(max(1.0, min(8.0 * q.glass_scale, 0.60 * halfSize.y)));
++      float3 a = backdrop.sample(linear, (center - arm) / textureSize, level(broad)).rgb;
++      float3 b = backdrop.sample(linear, center / textureSize, level(broad)).rgb;
++      float3 c = backdrop.sample(linear, (center + arm) / textureSize, level(broad)).rgb;
++      float3 levels = float3(dot(a, luma), dot(b, luma), dot(c, luma));
++      float contrast = max(levels.x, max(levels.y, levels.z)) - min(levels.x, min(levels.y, levels.z));
++      float3 field = (a + b + c) / 3.0;
++      float chroma = max(field.r, max(field.g, field.b)) - min(field.r, min(field.g, field.b));
++      float weight = smoothstep(0.18, 0.48, contrast) * (1.0 - smoothstep(0.06, 0.17, chroma));
++      float inside = smoothstep(1.0, 2.6, -distance / q.glass_scale);
++      float bias = q.glass_dark ? -0.042 * tone : 0.058 - 0.024 * tone;
++      regular = saturate(regular + weight * inside * bias);
+     }
+     // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
+     if (group) {
