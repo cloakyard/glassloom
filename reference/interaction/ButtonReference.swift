@@ -10,6 +10,7 @@ private final class StateModel: ObservableObject {
     @Published var disabled = false
     @Published var alternate = false
     @Published var removed = false
+    @Published var hiddenStops = Set<Int>()
 }
 
 private struct Specimen: View {
@@ -22,7 +23,7 @@ private struct Specimen: View {
             (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
             if model.sizes {
                 ForEach(0..<10, id: \.self) { i in
-                    if i != 4 || !model.removed {
+                    if !model.hiddenStops.contains(i) && (i != 4 || !model.removed) {
                         Button(i % 2 == 0 ? "Route" : "Soundings") { model.actions += 1 << i }
                             .buttonStyle(.glass)
                             .controlSize(sizes[i / 2])
@@ -72,7 +73,16 @@ private final class FixtureWindow: NSWindow {
             case 2: model.disabled = true
             case 3: model.disabled = false; model.alternate = true
             case 4: model.removed = true
-            case 5: model.disabled = false; model.removed = false
+            case 5:
+                model.disabled = false
+                model.removed = false
+                model.hiddenStops = []
+            case 20: model.hiddenStops = [4, 5]
+            case 21: model.hiddenStops = [8, 9, 0]
+            case 22:
+                model.hiddenStops = [4, 5]
+                model.target = 2
+            case 23: model.hiddenStops = Set(0..<10)
             default: break
             }
             return model.actions

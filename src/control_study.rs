@@ -279,7 +279,13 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                         10..=19 => {
                             GlassButton::focus_for_navigation(&v.stops[(op - 10) as usize], w, cx)
                         }
-                        2 | 4 | 5 => v.set_route(op == 2, op == 4, w, cx),
+                        2 => v.set_layout(grid::Layout::Disabled, w, cx),
+                        4 => v.set_layout(grid::Layout::Removed, w, cx),
+                        5 => v.set_layout(grid::Layout::All, w, cx),
+                        20 => v.set_layout(grid::Layout::Pair, w, cx),
+                        21 => v.set_layout(grid::Layout::Wrap, w, cx),
+                        22 => v.set_layout(grid::Layout::Host, w, cx),
+                        23 => v.set_layout(grid::Layout::Empty, w, cx),
                         3 => {
                             v.alternate = true;
                             cx.notify();

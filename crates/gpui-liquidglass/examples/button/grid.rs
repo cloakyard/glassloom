@@ -4,12 +4,34 @@ use gpui_liquidglass::{
     gpui::{Context, FocusHandle, KeyDownEvent, Render, Window, div, prelude::*, px, rgb},
 };
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum Layout {
+    All,
+    Disabled,
+    Removed,
+    Pair,
+    Wrap,
+    Host,
+    Empty,
+}
+
+impl Layout {
+    fn hidden(self, index: usize) -> bool {
+        match self {
+            Self::All | Self::Disabled => false,
+            Self::Removed => index == 4,
+            Self::Pair | Self::Host => matches!(index, 4 | 5),
+            Self::Wrap => matches!(index, 8 | 9 | 0),
+            Self::Empty => true,
+        }
+    }
+}
+
 pub struct ButtonGrid {
     pub stops: [FocusHandle; 10],
     pub actions: i32,
     pub alternate: bool,
-    disabled: bool,
-    removed: bool,
+    layout: Layout,
 }
 
 impl ButtonGrid {
@@ -18,22 +40,20 @@ impl ButtonGrid {
             stops: std::array::from_fn(|_| cx.focus_handle()),
             actions: 0,
             alternate: false,
-            disabled: false,
-            removed: false,
+            layout: Layout::All,
         }
     }
-    pub fn set_route(
-        &mut self,
-        disabled: bool,
-        removed: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if removed && !self.removed {
-            GlassButton::prepare_removal(&self.stops[4], window);
+
+    pub fn set_layout(&mut self, layout: Layout, window: &mut Window, cx: &mut Context<Self>) {
+        for (i, stop) in self.stops.iter().enumerate() {
+            if layout.hidden(i) && !self.layout.hidden(i) {
+                GlassButton::prepare_removal(stop, window);
+            }
         }
-        self.disabled = disabled;
-        self.removed = removed;
+        self.layout = layout;
+        if layout == Layout::Host {
+            GlassButton::focus_for_navigation(&self.stops[2], window, cx);
+        }
         cx.notify();
     }
 }
@@ -47,12 +67,17 @@ impl Render for ButtonGrid {
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
                 if event.keystroke.modifiers == Default::default() {
-                    match event.keystroke.key.as_str() {
-                        "d" => view.set_route(true, false, window, cx),
-                        "r" => view.set_route(false, true, window, cx),
-                        "e" => view.set_route(false, false, window, cx),
-                        _ => {}
-                    }
+                    let layout = match event.keystroke.key.as_str() {
+                        "d" => Layout::Disabled,
+                        "r" => Layout::Removed,
+                        "e" => Layout::All,
+                        "p" => Layout::Pair,
+                        "w" => Layout::Wrap,
+                        "h" => Layout::Host,
+                        "x" => Layout::Empty,
+                        _ => return,
+                    };
+                    view.set_layout(layout, window, cx);
                 }
             }));
         #[cfg(gpui_accesskit)]
@@ -70,7 +95,7 @@ impl Render for ButtonGrid {
         use GlassButtonSize::*;
         let sizes = [Mini, Small, Regular, Large, ExtraLarge];
         for (i, focus) in self.stops.iter().enumerate() {
-            if i == 4 && self.removed {
+            if self.layout.hidden(i) {
                 continue;
             }
             let view = cx.weak_entity();
@@ -82,7 +107,7 @@ impl Render for ButtonGrid {
                 });
             })
             .control_size(sizes[i / 2])
-            .disabled(i == 4 && self.disabled)
+            .disabled(i == 4 && self.layout == Layout::Disabled)
             .track_focus(focus);
             root = root.child(
                 div()

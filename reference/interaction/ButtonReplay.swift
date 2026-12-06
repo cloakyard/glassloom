@@ -125,7 +125,33 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
     }
     let navigation = await MainActor.run { NSApp.isFullKeyboardAccessEnabled }
     try await capture("open")
-    if ProcessInfo.processInfo.environment["GLASS_BUTTON_RECOVERY"] == "1" {
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_TRAVERSAL"] == "1" {
+        // Hide the focused stop and its successor in one update. In the wrap
+        // case the first stop also vanishes. Host chooses a surviving stop.
+        let cases: [(String, Int32, Int32)] = [
+            ("pair", 4, 20), ("wrap", 8, 21), ("host", 4, 22), ("empty", 6, 23)
+        ]
+        for (name, start, op) in cases {
+            _ = await command(10 + start)
+            try await capture(name + "-start")
+            _ = await command(op)
+            try await capture(name)
+            key(" ", 49)
+            try await capture(name + "-space")
+            key("\u{19}", 48, .shift)
+            try await capture(name + "-back")
+            key("\t", 48)
+            try await capture(name + "-tab")
+            _ = await command(5)
+            try await capture(name + "-restore")
+            key(" ", 49)
+            try await capture(name + "-restore-space")
+            key("\t", 48)
+            try await capture(name + "-next")
+            key(" ", 49)
+            try await capture(name + "-next-space")
+        }
+    } else if ProcessInfo.processInfo.environment["GLASS_BUTTON_RECOVERY"] == "1" {
         for (name, op) in [("disable", Int32(2)), ("remove", Int32(4))] {
             // Reset the request via another enabled target. Reassigning the
             // same FocusState value would not trigger SwiftUI's onChange.
