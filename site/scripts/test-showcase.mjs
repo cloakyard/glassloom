@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -98,6 +98,20 @@ async function checkCaptures(page) {
     const { before, after } = report.mixed[appearance];
     assert(after.profile_mae_pt < before.profile_mae_pt);
     assert((await contour.innerText()).includes(after.profile_mae_pt.toFixed(2)));
+    const overlap = page.locator(`#toolbar-overlap .capture-${appearance}`);
+    const [stack, horizontal, vertical] = await overlap.locator("figcaption a").evaluateAll(items => items.map(a => a.href));
+    const column = await page.request.get(stack);
+    assert(column.ok() && column.headers()["content-type"].startsWith("image/png"));
+    for (const [axis, url] of Object.entries({ horizontal, vertical })) {
+      const data = await (await page.request.get(url)).json();
+      assert.equal(data.axis, axis);
+      const sample = data[appearance];
+      assert.equal(sample.cross_sections, 5760);
+      assert(sample.profile_mae_pt < 0.6);
+      assert.deepEqual(sample.gpui.click_counts, sample.swiftui.click_counts);
+      assert.equal(sample.gpui.click_counts.length, 15);
+      assert.deepEqual(sample.gpui.click_counts.slice(-3), [[2, 4, 3], [2, 4, 4], [2, 5, 4]]);
+    }
     const motion = page.locator(`#toolbar-groups .capture-${appearance} video`);
     assert(await motion.isVisible());
     assert(await motion.evaluate(el => el.controls && !el.autoplay && el.paused));
@@ -147,12 +161,14 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(new URL("/#toolbar-layouts", origin).href);
-    const column = page.locator("#toolbar-layouts");
-    await column.locator("figure:visible img").waitFor();
-    assert(await column.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-    assert(await column.locator("figure:visible figcaption a").evaluateAll(links =>
-      links.length === 3 && links.every(link => link.getBoundingClientRect().height >= 44)));
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap"]) {
+      await page.goto(new URL("/" + id, origin).href);
+      const study = page.locator(id);
+      await study.locator("figure:visible img").waitFor();
+      assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert(await study.locator("figure:visible figcaption a").evaluateAll(links =>
+        links.length === 3 && links.every(link => link.getBoundingClientRect().height >= 44)));
+    }
     const missing = await page.goto(new URL("/missing-glass-example/", origin).href);
     assert.equal(missing.status(), 404);
     assert.equal(await page.locator("main h1").innerText(), "Page not found");

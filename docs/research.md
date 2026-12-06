@@ -350,6 +350,25 @@ At the 48 pt gap, the side samples cover horizontal sectors 2–8 pt in from the
 
 Offscreen WGSL sampled 1,152 cross-sections per appearance on the first two trios at 0, 8 and 16 pt. Both M2 Max Metal and Mesa llvmpipe Vulkan measured 0.135 pt mean width error in light and 0.148 pt in dark. Separate GPUI windows passed the 16 layout, scale, appearance and compositor combinations on Linux software Vulkan. The center reset and minus actions each restored the original toolbar pixels. Hardware Vulkan and Windows glass are still open. [Offscreen results](../evidence/interaction/contours/offscreen.txt) · [Linux rows](../evidence/interaction/contours/mixed/linux) · [Linux columns](../evidence/interaction/contours/vertical/linux)
 
+### Uneven gaps and overlapping buttons
+
+Can one side of a toolbar merge while the other stays separate? At 32 pt container spacing, an 8 pt gap formed a bridge while the 32 pt gap on the other side stayed clear. Swapping the gaps swapped the bridge. At −8 pt on both sides, all four trios merged into one surface each. The GPUI rim still looks brighter than SwiftUI’s.
+
+We replayed [the same gap pairs](../reference/groups/gaps.csv) in SwiftUI and GPUI Metal on an M2 Max running macOS 27.2.1 (26B131). Both windows were key at 2× with standard contrast, motion and transparency. Each appearance and orientation covers 15 settled frames, including the separated controls. We measured 48 cross-sections across a 24 pt interval around each of two joins in four trios per frame. The mean absolute width difference across all 23,040 samples was 0.088 pt. The largest difference at a join midpoint was 1 pt.
+
+| Layout | Aqua mean error | Dark Aqua mean error | Lowest face IoU | Lowest outline IoU |
+| --- | --- | --- | --- | --- |
+| [Row](../evidence/interaction/gaps/horizontal/results.json) | 0.081 pt | 0.059 pt | 99.34% | 96.92% |
+| [Column](../evidence/interaction/gaps/vertical/results.json) | 0.099 pt | 0.112 pt | 95.04% | 96.88% |
+
+The [pointer replay](../reference/groups/pointers.csv) used 36, 60 and 44 pt buttons with explicit circular hit areas. All 12 clicks and three drags produced the same action counts in both apps, orientations and appearances. The last painted circle won where two circles intersected. A transparent corner passed the press to the circle behind it. Empty glass between buttons triggered no action.
+
+When Increase owned the press, releasing over Reset alone canceled it. Dragging back into Increase before release activated it once. Starting on Reset and releasing where Reset and Increase overlapped still activated Reset. The final counts were two decreases, five resets and four increases. These tests cover action delivery. The settled frames do not measure elastic deformation during the drag.
+
+The [offscreen WGSL test](../evidence/interaction/gaps/offscreen.txt) sampled five gap pairs and two trios on both axes. M2 Max Metal and Mesa llvmpipe Vulkan each measured 0.133 pt mean error in light and 0.084 pt in dark across 1,920 samples per appearance. In separate Linux windows, AT-SPI moved the middle button from gaps of −8 and 8 pt to 16 and −16 pt. Minus and Reset both restored the original pixels in all 16 combinations of layout, appearance, compositor and scale. Linux pointer routing and hardware Vulkan remain unverified.
+
+[Row in Aqua](../evidence/interaction/gaps/horizontal/light.png) · [Column in Dark Aqua](../evidence/interaction/gaps/vertical/dark.png) · [Linux rows](../evidence/interaction/gaps/horizontal/linux) · [Linux columns](../evidence/interaction/gaps/vertical/linux)
+
 ### Reduce Motion
 
 The disposable iOS simulator reported Reduce Motion through UIKit before each replay. With it enabled, the button measured 118 pt throughout. The picker kept its 75.3 pt resting highlight on press. During the drag it faded the selection, leaving no clear traveling rim to grade in the two sampled moving states. The slider still enlarged from 35 to 56 pt on press and returned to 35.3 pt on release. GPUI's thumb accepts a host-supplied motion preference and skips velocity-driven stretch at reduced motion. The 460 pt/s saturation speed and 120 ms decay window are implementation choices. These five samples constrain the visible widths but do not uniquely determine the timing curve. The probe reads the live macOS preference. Desktop Reduce Motion captures and physical touch tests remain open. [Reduced-motion replay](../evidence/interaction/ios/reduced/gestures.mp4) · [UIKit conditions](../evidence/interaction/ios/reduced/conditions.json)
@@ -360,7 +379,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | --- | --- | --- |
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset | Photos, different surface sizes, additional GPUs and scale factors |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
-| Materialization, merging and morphing | Equal rows and columns and mixed-size trios share a backdrop. Timed SwiftUI and Metal pair recordings cover a full merge, separation and mid-merge reversal | Uneven gaps, animated identities and menu or popover transitions |
+| Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal | Overlap between separate groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
 | Placement and hierarchy | Paint-order and clipping fixtures keep foreground content sharp | Concentric geometry, scroll-edge legibility and transitions between toolbar, sidebar, sheet and content |
 | Accessibility and input | Native Reduce Motion touch replay, GPUI slider input, macOS contrast and focus transitions, external accessibility focus and press on the desktop glass button | VoiceOver navigation and announcements, Reduce Transparency, desktop motion captures and platform-specific keyboard and touch behavior |

@@ -188,6 +188,35 @@ cargo run --locked -p gpui-liquidglass --example toolbar -- --mixed
 
 On Linux, replace `-p gpui-liquidglass` with `--manifest-path ports/linux/Cargo.toml` after running `./scripts/prepare-linux`. Pass either layout flag to `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` for the Linux replay. [Working layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [SwiftUI comparisons](research.md#vertical-and-mixed-size-toolbars)
 
+### Set each gap independently
+
+Use `circle_trio_with_gaps` to move the middle button while the outer buttons stay fixed. The two gaps run from left to right or top to bottom. A negative gap overlaps adjacent circles. The last argument controls how far the glass blends across a gap.
+
+```rust
+use gpui_liquidglass::{GlassMaterial, GlassSurface, gpui::{Axis, px}};
+
+let glass = GlassSurface::new(GlassMaterial::Regular, px(30.))
+    .circle_trio_with_gaps(
+        Axis::Horizontal,
+        [px(36.), px(60.), px(44.)],
+        [px(-8.), px(8.)],
+        px(32.),
+    );
+```
+
+Place the surface first in a 140 × 60 pt relative flex row with centered cross-axis alignment and zero flex gap. Wrap each button in `div().flex_none()`. Give the second wrapper `.ml(px(-8.))` and the third `.ml(px(8.))`. For a column, swap the dimensions, use `Axis::Vertical` and `.flex_col()`, and change both margins to `.mt()`.
+
+Call `.on_shared_circle(diameter)` on each `GlassButton`. The last circle painted under the pointer receives the press. Its transparent corners let clicks reach a circle behind it. Dragging outside and releasing cancels the action. Moving back inside before release restores it.
+
+The group spans the sum of the diameters and both signed gaps. Center the button wrappers along the main axis if the host is larger. An undersized host, invalid diameter, nonfinite gap or overlap as large as the smaller neighbor skips surface painting.
+
+```sh
+cargo run --locked -p gpui-liquidglass --example toolbar -- --uneven
+cargo run --locked -p gpui-liquidglass --example toolbar -- --uneven-vertical
+```
+
+Minus and plus move the middle button by 4 pt. The square restores the original position. Use the same flags with `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` on Linux. [Working layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [Overlap and drag measurements](research.md#uneven-gaps-and-overlapping-buttons)
+
 ### Check the curve of a join
 
 The renderer applies the curve change automatically. Rerun the preparation script for your backend before rebuilding. The surface API and button layout stay the same.
