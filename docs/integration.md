@@ -8,7 +8,7 @@ cd ../my-glass-app
 cargo run
 ```
 
-Use Rust, Python 3, curl, tar and patch. On macOS install Xcode. On Linux install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port). The installer selects the host renderer. Use `--platform macos` or `--platform linux` to prepare sources for a different machine. Each installation targets one platform. Windows glass is still in development.
+Use Rust, Python 3, curl, tar and patch. On macOS install Xcode. On Linux install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port). The installer selects the host renderer. Use `--platform macos` or `--platform linux` to prepare sources for a different machine. Each installation targets one platform. Windows uses a separate checkout workflow below.
 
 The [installer](../scripts/install) verifies the upstream archive, applies the renderer patches and puts the source in `vendor/gpui-liquidglass`. It refuses existing destinations. The app can move independently of this checkout. Cargo still downloads third-party dependencies on a fresh machine. The first build trims the supplied lockfile to the application. Commit the resulting `Cargo.lock` and use `cargo build --locked` from then on.
 
@@ -89,6 +89,29 @@ gpui_linux = { path = "../gpui-liquidglass/.deps/zed-linux/crates/gpui_linux" }
 The Linux renderer now [limits each backdrop copy](research.md#linux-backdrop-copies) to the area the lens samples. Run `./scripts/prepare-linux` and rebuild an existing checkout. New installations include the change. Application code and the strength scale stay the same. Run `./scripts/compare-linux --regions` with Docker to compare the full and limited copies on software Vulkan.
 
 To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
+
+## Try Windows D3D11
+
+Use the checkout for the experimental Windows renderer. The standalone installer supports macOS and Linux. Windows keeps the opaque fill unless you enable the `windows-glass` feature. The [shader comparison](research.md#windows-d3d11) ran offscreen on a Mac. The Windows compiler, WARP software device and GPU still need native runs.
+
+Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK. In Git Bash, make sure `python3`, `curl`, `tar`, `patch`, and `cargo` are available. Run these commands from the repository root.
+
+```sh
+./scripts/prepare
+cargo test --locked -p gpui-liquidglass --features windows-glass --test d3d11
+cargo run --locked -p gpui-liquidglass --features windows-glass --example surface
+```
+
+The test calls the Windows shader compiler and reads back a striped image from Direct3D WARP at feature level 10.1. Check that one test ran. A non-Windows host skips it. It checks clipping, half opacity, overlapping lenses and three target allocations. It fails on shader errors even if an app could fall back to solid paint.
+
+In the example, look for the orange stripe bending through the capsule behind “Soundings”. Resize the window and move it between displays. Run again without `--features windows-glass` for the opaque control. Record the adapter, display scale and any shader errors with the captures. The WARP test alone cannot establish window behavior or hardware performance.
+
+For an existing app, use a path to the checked-out crate after preparation. Import GPUI through `gpui_liquidglass::gpui` to share the same renderer.
+
+```toml
+[dependencies]
+gpui-liquidglass = { path = "../gpui-liquidglass/crates/gpui-liquidglass", features = ["windows-glass"] }
+```
 
 ## Put glass behind content
 
@@ -1082,7 +1105,7 @@ Use this matrix to choose a preview backend. The archived checks cover the confi
 | --- | --- | --- | --- |
 | macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
 | Linux wgpu | Separate port. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
-| Windows | Opaque fallback selected in code. D3D11 glass has no live test yet. | No verified Windows interaction or accessibility results. | Unmeasured. |
+| Windows | Opaque by default. Opt-in D3D11 glass awaits Windows execution. | No verified Windows interaction or accessibility results. | Unmeasured. |
 
 To check the archived results on a clean checkout, use Python 3 with Pillow and NumPy. Run these commands from the repository root.
 

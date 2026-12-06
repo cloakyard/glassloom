@@ -143,14 +143,52 @@ The probe uses a published release so its small patch can be reproduced. The arc
 | Target | Integration point on the inspected revision | Evidence and remaining test |
 | --- | --- | --- |
 | macOS | Metal in `gpui_apple`. Current `NativeView` composites an opaque native view underneath GPUI and opens a hole for it. A transparent glass view there cannot be assumed to see foreground Metal content. | Actual custom GPUI render and native SwiftUI/AppKit overlays tested on the published GPUI release. The reference overlay sits above its host. Port the material to the current Metal renderer and preserve ordering around its opaque-quad prepass. |
-| Windows | `gpui_windows` owns a Direct3D 11 renderer and HLSL. Render into a shader-readable intermediate or copy to an SRV at the group boundary. Unbind conflicting render-target and shader-resource bindings. | Shader translation is available. Compile with upstream's `ps_4_1` target and run the live window test on a real D3D11 device, including resize and device recovery. |
+| Windows | The pinned GPUI Direct3D 11 renderer now contains an [ordered glass pass](#windows-d3d11) behind a Cargo feature. | Execute the WARP comparison, then verify a live device, including resize and recovery. |
 | Linux | Wayland and X11 use `gpui_wgpu` on this revision. Sample a texture with the required render/copy/binding usages after closing the preceding pass. Use an intermediate if the presentation surface lacks the needed usages. | The WGSL kernel passed all six offscreen fixtures on Linux software Vulkan. Still run the integrated app on Linux Vulkan under Wayland and X11, including fractional scaling. Desktop blur availability depends on the compositor. |
 
 [Current Metal renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_apple/src/metal_renderer.rs) · [Native view composition](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/window/native_view.rs) · [D3D11 renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/src/directx_renderer.rs) · [Windows shader targets](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/build.rs) · [wgpu renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_wgpu/src/wgpu_renderer.rs) · [Wayland blur negotiation](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_linux/src/linux/wayland/window.rs)
 
 The portable WGSL material ran offscreen through wgpu on the M2 Max Metal adapter. The test uploads each bare chart and a four-level downsample chain, then compares both material styles against the existing GPUI and native SwiftUI captures. The material MAE against GPUI Metal ranged from 0.05 to 2.52 out of 255 across all six cases. The median clear-glass line difference was 0.00 pt at both chart positions. The original chart measured 5.11/255 against SwiftUI clear and 6.07/255 against SwiftUI regular. These are recorded pixels on the Mac. Linux window integration requires a separate test. [WGSL source](../shaders/glass.wgsl) · [Offscreen test](../scripts/check_wgsl.py) · [Adapter results](../evidence/macos/wgsl-results.txt)
 
-Run `python3 scripts/check_wgsl.py` with `wgpu==0.33.0`, NumPy and Pillow. Naga CLI 25.0.0 also validated the shader and emitted SPIR-V and shader-model-5 HLSL source. That HLSL target is newer than Zed's Windows target. Both desktop ports still need integration and hardware results.
+Run `python3 scripts/check_wgsl.py` with `wgpu==0.33.0`, NumPy and Pillow. Naga CLI 25.0.0 also validated the shader and emitted SPIR-V and shader-model-5 HLSL source. That HLSL target is newer than Zed's Windows target. The Windows pass adapts those bindings to the older compiler. Hardware results remain open on both desktop ports.
+
+### Windows D3D11
+
+The [GPUI patch](../patches/gpui-0.2.2-glass-d3d11.patch) adds an opt-in Direct3D 11 pass to the pinned 0.2.2 renderer. The [Windows integration guide](integration.md#try-windows-d3d11) covers the feature and the native test. The standalone installer still targets macOS and Linux.
+
+The [quad handler](../ports/windows/renderer/liquid_glass.rs) submits ordinary quads up to each glass surface. The [D3D11 pass](../ports/windows/renderer/glass_d3d11.rs) unbinds the render target, copies its current pixels into the base level of an independent texture and builds up to four smaller levels before rebinding the destination. This follows Microsoft's [subresource copy](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-copysubresourceregion) and [mipmap generation](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-generatemips) requirements. A clipped viewport bounds writes while the shader can sample across the clip. The blend factor carries element opacity. Each successive lens sees earlier paint, including earlier lenses. GPUI recreates the snapshot with the target after a resize or device change. This first pass copies the full window. The smaller Linux copies are a separate optimization.
+
+Ordinary Windows quads and their structured buffer share a 64-byte parameter prefix and a 224-byte stride. Rust checks both at compile time. glslang reflected the same offsets for the GPUI quad shader. The glass pass binds the backdrop at `t0`, a clamped trilinear sampler at `s1` and a 96-byte material at `b2`. Failed initialization logs the error and paints a solid fill until the target is recreated.
+
+The [generator](../scripts/windows-shader.py) uses Naga 25.0.0 to translate [the shared material](../shaders/glass.wgsl) into [HLSL](../ports/windows/renderer/glass.hlsl). It replaces descriptor heaps with fixed slots and expands the nine blur samples before translation. The original nested loop translation compiled but rendered solid magenta in the offscreen replay. The switch stripe test caught that failure. The D3D11 path requests `vs_4_1` and `ps_4_1` from D3DCompile.
+
+#### What ran on the Mac
+
+The GNU Windows target passed Cargo checks for the library, public API fixture, surface example and [WARP test](../crates/gpui-liquidglass/tests/d3d11.rs), with glass both enabled and disabled. A clean preparation and an upgrade produced identical renderer sources. The Windows-only WARP test compiles in the enabled build. Its commands have yet to execute on Windows.
+
+For the optical comparison, glslang 16.7.0 compiled the HLSL stages to SPIR-V. WebGPU ran them on Apple M2 Max Metal. Both appearances passed 12 ordered frames at 1× and 1.5×, with worst mean errors of 0.03 and 0.06 out of 255 against the offscreen reference. HLSL and WGSL reported the same scores at the printed precision. A second HLSL run reproduced the exported crops byte for byte.
+
+The table compares 2× tonal steps with SwiftUI. Each entry is the mean absolute RGB channel difference out of 255. The interior excludes the foreground label and the outer two points. Frosted uses the thick-material composition over Regular. The largest discrepancy remains the Clear outline.
+
+| Treatment | Light interior | Light rim | Dark interior | Dark rim |
+| --- | ---: | ---: | ---: | ---: |
+| Clear | 4.62 | 31.04 | 4.62 | 31.04 |
+| Regular | 4.07 | 16.56 | 3.80 | 13.65 |
+| Frosted | 2.52 | 11.25 | 3.44 | 8.41 |
+
+[Light results](../evidence/windows/offscreen/light/results.txt) · [Dark results](../evidence/windows/offscreen/dark/results.txt) · [Crops and scores](../evidence/windows/offscreen)
+
+Run with Naga CLI 25.0.0, glslang and the Python dependencies from the WGSL comparison. The last command regrades the archived pairs without a GPU.
+
+```sh
+python3 scripts/windows-shader.py --check
+python3 scripts/check_wgsl.py --hlsl evidence/macos --export-steps target/windows-study/light
+python3 scripts/check_wgsl.py --hlsl evidence/macos/dark --export-steps target/windows-study/dark
+python3 scripts/verify-windows.py target/windows-study
+python3 scripts/verify-windows.py evidence/windows/offscreen --check-recorded
+```
+
+The offscreen run uses the host test's uploaded mips, scissor rectangles and render passes. It cannot verify Microsoft's shader compiler, Direct3D mip filtering, WARP output, swap chain behavior, live Windows input or hardware frame time. Native verification remains a separate milestone.
 
 ### Linux software Vulkan
 

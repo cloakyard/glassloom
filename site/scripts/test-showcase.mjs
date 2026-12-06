@@ -457,6 +457,20 @@ async function checkCaptures(page) {
     assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
     assert(touch[mode]["switch-off"].released.center_pt < 0);
   }
+  const windows = page.locator("#windows-shader");
+  for (const mode of ["dark", "light"]) {
+    await page.locator(`input[name=appearance][value=${mode}]`).check();
+    for (const style of ["regular", "frosted", "clear"]) {
+      await windows.locator(`input[value=${style}]`).check();
+      const visible = windows.locator("figure:visible [data-style]:visible");
+      assert.equal(await visible.getAttribute("data-style"), style);
+      const files = await visible.locator("img").evaluateAll(images => images.map(img => img.src));
+      assert.equal(files.length, 2);
+      assert(files[0].includes(`${style}-swiftui`) && files[1].includes(`${style}-hlsl`));
+      const href = await windows.locator("figure:visible a").first().getAttribute("href");
+      assert.equal(href, `/source/windows-${mode}.txt`);
+    }
+  }
   const regions = page.locator("#linux-regions");
   const raw = await (await page.request.get(new URL("/source/region-samples.txt", origin).href)).json();
   assert.equal(await regions.locator("[data-region]:visible").getAttribute("data-region"), "1280");

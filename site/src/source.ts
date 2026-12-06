@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/windows/offscreen/light/results.txt", file: "windows-light", label: "Offscreen Windows shader in light appearance" },
+  { path: "evidence/windows/offscreen/dark/results.txt", file: "windows-dark", label: "Offscreen Windows shader in dark appearance" },
+  { path: "ports/windows/renderer/glass.hlsl", file: "glass.hlsl", label: "Windows glass shader" },
   { path: "evidence/macos/preferences/results.json", file: "preferences", label: "System tint and Reduce Transparency measurements" },
   { path: "evidence/macos/preferences/settings.json", file: "preference-settings", label: "macOS slider readings and restoration" },
   { path: "scripts/verify-preferences.py", file: "verify-preferences.py", label: "Glass preference comparison checks" },

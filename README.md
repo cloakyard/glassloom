@@ -17,12 +17,12 @@
 ## Overview
 
 <!-- progress:start -->
-**77% complete · 23% pending** · [23 of 30 release milestones verified, 7 remaining](docs/roadmap.md#release-milestones).
+**80% complete · 20% pending** · [24 of 30 release milestones verified, 6 remaining](docs/roadmap.md#release-milestones).
 
 [SwiftUI component parity](docs/components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
 <!-- progress:end -->
 
-GPUI Liquid Glass lets a Rust app bend and frost the content already painted in its window. This Cloakyard project starts with a reusable surface with adjustable glass strength and a native macOS reference app. The macOS preview uses Metal. An experimental Linux port runs the same surface API in Wayland and X11 windows using wgpu. Windows currently uses the opaque treatment. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
+GPUI Liquid Glass lets a Rust app bend and frost the content already painted in its window. This Cloakyard project starts with a reusable surface with adjustable glass strength and a native macOS reference app. The macOS preview uses Metal. An experimental Linux port runs the same surface API in Wayland and X11 windows using wgpu. Windows defaults to an opaque fill. The [experimental D3D11 pass](docs/integration.md#try-windows-d3d11) is ready for native testing. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
 
 ## Features
 

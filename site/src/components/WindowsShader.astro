@@ -1,0 +1,53 @@
+---
+import scores from "../../../evidence/windows/offscreen/summary.json";
+const files = import.meta.glob("../../../evidence/windows/offscreen/*/*.png", {
+  query: "?url", import: "default", eager: true,
+}) as Record<string, string>;
+const styles = ["clear", "regular", "frosted"] as const;
+const themes = ["light", "dark"] as const;
+const image = (theme: string, style: string, source: string) =>
+  files[`../../../evidence/windows/offscreen/${theme}/${style}-${source}.png`];
+---
+
+<section id="windows-shader" class="measurement-study" tabindex="-1">
+  <h2>Where does the Windows shader differ?</h2>
+  <p>Look at the outline where it crosses a dark stripe. Clear comes close to SwiftUI inside the glass, but its rim shows the largest difference. Frosted softens that edge.</p>
+  <p>We ran the Windows shader offscreen on an Apple M2 Max through Metal. A live Windows comparison is still pending.</p>
+  <fieldset class="picker">
+    <legend>Glass material</legend>
+    <div class="air-segments">
+      {styles.map(style => <label class="air-segment">
+        <input type="radio" name="windows-style" value={style} checked={style === "clear"} />
+        <span>{style[0].toUpperCase() + style.slice(1)}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {themes.map(theme => <figure class={`capture-${theme}`}>
+    {styles.map(style => {
+      const score = scores[theme][style];
+      return <div data-style={style}>
+        <div class="windows-pair">
+          {["swiftui", "hlsl"].map(source => <div>
+            <img loading="lazy" width="544" height="192" src={image(theme, style, source)}
+              alt={`${style} capsule over tonal steps, ${theme} appearance, ${source === "swiftui" ? "SwiftUI" : "offscreen Windows shader"}`} />
+            <span>{source === "swiftui" ? "SwiftUI" : "Offscreen HLSL"}</span>
+          </div>)}
+        </div>
+        <p class="scores">Interior <strong>{score.interior.toFixed(2)}</strong> · Rim <strong>{score.rim.toFixed(2)}</strong></p>
+      </div>;
+    })}
+    <figcaption>Mean absolute difference per color channel, out of 255. Lower is closer. We exclude the label and measure the outer 2 pt separately. The Frosted reference combines SwiftUI thick material with Regular glass.
+      <span class="study-links"><a href={`/source/windows-${theme}.txt`}>Read the results</a><a href="/source/glass.hlsl.txt">View the shader</a><a href="/guide/#try-windows-d3d11">Test on Windows</a></span>
+    </figcaption>
+  </figure>)}
+</section>
+
+<style>
+  .windows-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
+  .windows-pair span { display: block; margin-block-start: var(--air-space-8); font-weight: 500; text-align: center; }
+  .scores { font-variant-numeric: tabular-nums; }
+  #windows-shader:has([value="clear"]:checked) [data-style]:not([data-style="clear"]),
+  #windows-shader:has([value="regular"]:checked) [data-style]:not([data-style="regular"]),
+  #windows-shader:has([value="frosted"]:checked) [data-style]:not([data-style="frosted"]) { display: none; }
+  @media (max-width: 32rem) { .windows-pair { grid-template-columns: minmax(0, 1fr); } }
+</style>

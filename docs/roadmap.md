@@ -1,18 +1,18 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**77% complete · 23% pending** · [23 of 30 release milestones verified, 7 remaining](#release-milestones).
+**80% complete · 20% pending** · [24 of 30 release milestones verified, 6 remaining](#release-milestones).
 
 [SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
 <!-- progress:end -->
 
-Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
+Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. The Windows D3D11 pass is opt-in and awaits its first native run. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
 
 | Phase | Work | Evidence required to advance |
 | --- | --- | --- |
 | 0 · Feasibility — complete for the baseline | Render one live surface, isolate refraction, compare both materials with SwiftUI and AppKit. | Eighteen matched macOS captures, six material comparisons against SwiftUI, two line-position tests and timings for one capsule. |
 | 1 · Developer preview — available | Share the calibrated Rust surface, a consuming example, integration instructions, contributor skill and an Astro showcase of the genuine captures. | Clean checkout builds, example consumes the same GPUI, and the extracted API reproduces the native comparison scores. |
-| 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Metal and Linux now pass the live surface replacement checks. Next, exercise hardware Vulkan and device loss, measure larger shared groups, and integrate Windows D3D11. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
+| 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Metal and Linux now pass the live surface replacement checks. Next, exercise hardware Vulkan and device loss, measure larger shared groups, and verify Windows D3D11 on WARP and hardware. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
 | 3 · Controls and system behavior — in progress | Compare buttons, pickers, switches, menus, sheets and grouped surfaces with native controls. See the [control measurements](#control-measurements) for the results and open differences. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
 | 4 · Public release — in progress | Keep the 0.1 consumer API compatible and verify a versioned distribution against the published installation instructions. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
 
@@ -34,7 +34,7 @@ Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to
 | --- | --- | --- |
 | macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, in key windows, inactive windows and background apps. Verified 21 strength stops in each state in Aqua and Dark Aqua at 2×. The Metal material follows Increase Contrast across 21 strengths in key and inactive windows. Idle windows followed Increase Contrast and Reduce Transparency in both directions. Calibrated Regular at five tint positions in both appearances. | Improve the reduced Clear treatment and repeat the contrast and rim checks on another GPU and OS build. Measure larger groups, overlapping controls and animation timing. |
 | Linux | Wayland and X11 GPUI windows rendered the same 18 states in light and dark at 1× and 2× on Mesa llvmpipe Vulkan, including an idle-window theme round trip. A second client took and returned keyboard focus for all three presets. Paint order, clipping, overlapping lenses, backdrop motion, fine strength adjustment and resize were checked. Controlled surface loss and replacement passed at both scales. | Connect desktop contrast preferences and measure on hardware Vulkan, including fractional desktop scaling, suspend/resume or device loss, scroll and grouped-surface cost. |
-| Windows | The shader translated to shader-model-5 HLSL in the study. The crate selects an opaque fallback for Windows. | Build for the GPUI D3D11 shader target and inspect a running Windows app on hardware. |
+| Windows | The opt-in D3D11 pass cross-checks for Windows. The [HLSL comparison](research.md#windows-d3d11) ran on Metal. Opaque remains the default. | Run the Windows shader compiler and WARP readback test, then verify GPUI windows on hardware. |
 
 ## Release milestones
 
@@ -60,7 +60,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 - **Done** Run Wayland and X11 window comparisons on software Vulkan at 1× and 2×.
 - **Pending** Verify hardware Vulkan, including fractional scaling on a supported desktop.
 - **Done** Exercise window resize, [surface loss and recovery](research.md#drawing-surface-recovery) on Metal and Linux wgpu. All 60 controlled replacements matched their pre-loss controls.
-- **Pending** Implement the ordered D3D11 glass pass in GPUI.
+- **Done** Implement the [ordered D3D11 glass pass](research.md#windows-d3d11) in GPUI. Both the default and opt-in paths pass a Windows Rust cross-check.
 - **Pending** Verify live Windows output, clip order and scaling on hardware.
 
 ### 3 · Controls and system behavior
