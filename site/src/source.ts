@@ -26,6 +26,7 @@ export const sources = [
   { path: "evidence/interaction/contours/mixed/results.json", file: "toolbar-row", label: "Mixed-size toolbar comparisons" },
   { path: "evidence/interaction/contours/trio/results.json", file: "toolbar-trio", label: "Three-button bridges and action counts" },
   { path: "evidence/interaction/group-motion/retarget/trials.json", file: "reversal-trials", label: "Six toolbar reversal comparisons" },
+  { path: "evidence/interaction/group-motion/reduced-system/results.json", file: "toolbar-reduced-system", label: "Toolbar destinations with macOS Reduce Motion enabled" },
   { path: "evidence/interaction/group-motion/reduced-app/results.json", file: "reduced-toolbar", label: "Toolbar motion disabled in both apps" },
   { path: "evidence/interaction/group-motion/retarget/results.json", file: "toolbar-motion", label: "Toolbar merge, separation and reversal timings" },
   { path: "evidence/interaction/contours/groups/results.json", file: "toolbar-groups", label: "Toolbar gap and silhouette measurements" },

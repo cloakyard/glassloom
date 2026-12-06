@@ -113,6 +113,13 @@ async function checkCaptures(page) {
       assert.deepEqual(sample.gpui.click_counts.slice(-3), [[2, 4, 3], [2, 4, 4], [2, 5, 4]]);
     }
     const motion = page.locator(`#toolbar-groups .capture-${appearance} video`);
+    const reduced = page.locator(`#toolbar-groups .capture-${appearance}`).getByText("Check macOS Reduce Motion");
+    const recording = (await (await page.request.get(await reduced.evaluate(el => el.href))).json())[appearance];
+    assert.equal(recording.reduced_by, "system");
+    for (const app of [recording.swiftui, recording.gpui]) {
+      assert.equal(app.intermediate_frames, 0);
+      assert.deepEqual(app.presented_gaps_pt, [4, 32, 4, 32]);
+    }
     assert(await motion.isVisible());
     assert(await motion.evaluate(el => el.controls && !el.autoplay && el.paused));
     for (const asset of [await motion.getAttribute("poster"), await motion.locator("source").getAttribute("src")]) {
