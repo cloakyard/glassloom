@@ -154,13 +154,25 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example toolbar
 
 The example starts at an 8 pt gap. Use its minus and plus buttons to change the gap by 4 pt. Replay both native appearances with `./scripts/compare-groups` in a graphical macOS session at 2× with standard contrast, motion and transparency. For the Linux window replay, run `./scripts/compare-linux --toolbar` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --toolbar` with Docker running.
 
+### Add a center reset button
+
+Use `horizontal_group(3, px(gap), px(32.))` for three buttons. Set the container width to `px(3. * 44. + 2. * gap)`, give the center button a unique ID and use `.on_shared_surface(button)` on all three. For any uniform row, the width is the sum of the button widths and all intervening gaps. The first argument is a `u8`. Zero skips painting and one fills the host. The opaque fallback paints each member separately.
+
+```sh
+# Run the example after preparing the chosen port
+cargo run --locked -p gpui-liquidglass --example toolbar -- --three
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example toolbar -- --three
+```
+
+Use minus and plus to change both gaps together. The square button restores the initial 8 pt gap. Run `./scripts/compare-groups --three` for the SwiftUI comparison or `./scripts/compare-linux --toolbar --three` for the Linux accessibility and window checks. [Group layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [Three-button measurements](research.md#three-button-toolbar)
+
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.
 
 Changing the target during a transition starts a new smooth spring from the last displayed gap. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion or the Linux GPUI app’s motion flag is enabled. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/gpui-liquidglass/examples/toolbar.rs) · [Motion implementation](../crates/gpui-liquidglass/src/pair_motion.rs)
 
-Use `./scripts/compare-groups --motion` under the same conditions as the settled comparison. Set `PYTHON` to an environment with NumPy and Pillow with WebP support. To grade the saved frames again, run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion`. Add `--video` to regenerate the quarter-speed clips with FFmpeg and a recent Pillow version. [Motion measurements](research.md#toolbar-motion-and-interruption)
+Use `./scripts/compare-groups --motion` under the same conditions as the settled comparison. With the desktop preference off, `--reduced` exercises an app-level request for immediate changes in both windows. With macOS Reduce Motion already enabled, `--system-reduced` checks the system preference and the SwiftUI environment. Set `PYTHON` to an environment with NumPy and Pillow with WebP support. To grade the saved frames again, run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion/retarget`. Add `--video` to regenerate the quarter-speed clips with FFmpeg and a recent Pillow version. [Motion measurements](research.md#toolbar-motion-and-interruption)
 
 ## Add a segmented picker
 

@@ -19,11 +19,13 @@ import lightContrast from "../../../evidence/macos/contrast/metal/light-contrast
 import darkContrast from "../../../evidence/macos/contrast/metal/dark-contrast.png?url";
 import contrastResults from "../../../evidence/macos/contrast/metal/results.json";
 import pointerStudy from "../../../evidence/interaction/macos/comparison.png?url";
-import motionLight from "../../../evidence/interaction/group-motion/light.mp4?url";
-import motionDark from "../../../evidence/interaction/group-motion/dark.mp4?url";
-import posterLight from "../../../evidence/interaction/group-motion/light.png?url";
-import posterDark from "../../../evidence/interaction/group-motion/dark.png?url";
-import motionResults from "../../../evidence/interaction/group-motion/results.json";
+import motionLight from "../../../evidence/interaction/group-motion/retarget/light.mp4?url";
+import motionDark from "../../../evidence/interaction/group-motion/retarget/dark.mp4?url";
+import posterLight from "../../../evidence/interaction/group-motion/retarget/light.png?url";
+import posterDark from "../../../evidence/interaction/group-motion/retarget/dark.png?url";
+import motionResults from "../../../evidence/interaction/group-motion/retarget/results.json";
+import trioLight from "../../../evidence/interaction/trio/light.png?url";
+import trioDark from "../../../evidence/interaction/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/groups/dark.png?url";
 import pickerLight from "../../../evidence/interaction/picker/light.png?url";
@@ -177,7 +179,7 @@ const references = [
           const movie = appearance === "light" ? motionLight : motionDark;
           const poster = appearance === "light" ? posterLight : posterDark;
           const timing = motionResults[appearance];
-          const lag = (timing.gpui.reverse_break_ms - timing.swiftui.reverse_break_ms).toFixed(1);
+          const lag = timing.gpui.reverse_break_ms - timing.swiftui.reverse_break_ms;
           return <figure class={"capture-" + appearance}>
             <a href={image} aria-label={`Toolbar gap comparison in ${label}, full size`}>
               <img src={image} width="710" height="170" loading="lazy" alt={`SwiftUI above GPUI in ${label}. Two circular buttons draw closer from a 20 pt gap to contact, forming a widening bridge.`} />
@@ -186,7 +188,19 @@ const references = [
               aria-label={`SwiftUI and GPUI in ${label} at quarter speed, merging, separating and reversing mid-merge`}>
               <source src={movie} type="video/mp4" />
             </video>
-            <figcaption>At an 8 pt gap, both pairs form a 24 pt bridge. Watch the last pass at quarter speed. When the buttons reverse, the GPUI bridge breaks {lag} ms later than SwiftUI in this recording. <a href="/source/toolbar-motion.txt">Compare timings</a> · <a href="/source/toolbar-groups.txt">Compare gaps</a></figcaption>
+            <figcaption>At an 8 pt gap, both pairs form a 24 pt bridge. Watch the last pass at quarter speed. When the buttons reverse, the GPUI bridge breaks {Math.abs(lag).toFixed(1)} ms {lag < 0 ? "earlier" : "later"} than SwiftUI in this recording. <a href="/source/toolbar-motion.txt">Compare timings</a> · <a href="/source/toolbar-groups.txt">Compare gaps</a></figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="toolbar-trio" class="air-contents measurement-study">
+        <summary>Compare three buttons sharing one surface <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? trioLight : trioDark;
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Three toolbar buttons in ${label}, full size`}>
+              <img src={image} width="1080" height="170" loading="lazy" alt={`SwiftUI above GPUI in ${label}. Two bridges widen together around a central reset button as the gaps close.`} />
+            </a>
+            <figcaption>Both bridges measure 24 pt at an 8 pt gap. The middle button resets the spacing. Each bridge stays outside the buttons’ hit areas. <a href="/source/toolbar-trio.txt">Compare both joins and the click counts</a></figcaption>
           </figure>;
         })}
       </details>

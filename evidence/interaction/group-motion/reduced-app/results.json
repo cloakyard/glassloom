@@ -1,0 +1,72 @@
+{
+  "light": {
+    "reduced_by": "app",
+    "swiftui": {
+      "frame_count": 5,
+      "presented_gaps_pt": [
+        4.0,
+        32.0,
+        4.0,
+        32.0
+      ],
+      "presentation_delay_ms": [
+        13.7,
+        18.5,
+        32.8,
+        23.4
+      ],
+      "intermediate_frames": 0
+    },
+    "gpui": {
+      "frame_count": 178,
+      "presented_gaps_pt": [
+        4.0,
+        32.0,
+        4.0,
+        32.0
+      ],
+      "presentation_delay_ms": [
+        14.0,
+        20.1,
+        16.3,
+        17.0
+      ],
+      "intermediate_frames": 0
+    }
+  },
+  "dark": {
+    "reduced_by": "app",
+    "swiftui": {
+      "frame_count": 5,
+      "presented_gaps_pt": [
+        4.0,
+        32.0,
+        4.0,
+        32.0
+      ],
+      "presentation_delay_ms": [
+        22.2,
+        22.6,
+        21.7,
+        22.3
+      ],
+      "intermediate_frames": 0
+    },
+    "gpui": {
+      "frame_count": 182,
+      "presented_gaps_pt": [
+        4.0,
+        32.0,
+        4.0,
+        32.0
+      ],
+      "presentation_delay_ms": [
+        14.3,
+        19.0,
+        19.1,
+        16.5
+      ],
+      "intermediate_frames": 0
+    }
+  }
+}

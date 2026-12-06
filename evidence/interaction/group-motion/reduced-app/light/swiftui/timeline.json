@@ -1,0 +1,36 @@
+{
+  "appReducedMotion" : true,
+  "dark" : false,
+  "events" : [
+    {
+      "gap" : 4,
+      "ms" : 0.058833000366576016
+    },
+    {
+      "gap" : 32,
+      "ms" : 801.8052080005873
+    },
+    {
+      "gap" : 4,
+      "ms" : 1604.0599160041893
+    },
+    {
+      "gap" : 32,
+      "ms" : 1746.5519580000546
+    }
+  ],
+  "frames_ms" : [
+    -313.52483399678022,
+    13.714208005694672,
+    820.31816600647289,
+    1636.8335830047727,
+    1769.9341250117868
+  ],
+  "increaseContrast" : false,
+  "key" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2,
+  "swiftUIReduceMotion" : false
+}
