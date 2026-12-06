@@ -3,6 +3,9 @@ import AppKit
 
 private final class StateModel: ObservableObject {
     var actions: Int32 = 0
+    let sizes = ProcessInfo.processInfo.environment["GLASS_BUTTON_SIZES"] == "1"
+    @Published var target: Int?
+    var current: Int?
     @Published var focus = false
     @Published var disabled = false
     @Published var alternate = false
@@ -12,15 +15,27 @@ private final class StateModel: ObservableObject {
 private struct Specimen: View {
     @ObservedObject var model: StateModel
     @FocusState var focused: Bool
+    @FocusState var selected: Int?
+    let sizes: [ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
     var body: some View {
         ZStack {
             (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
-            if !model.removed {
+            if model.sizes {
+                ForEach(0..<10, id: \.self) { i in
+                    Button(i % 2 == 0 ? "Route" : "Soundings") { model.actions += 1 << i }
+                        .buttonStyle(.glass)
+                        .controlSize(sizes[i / 2])
+                        .focused($selected, equals: i)
+                        .offset(x: i % 2 == 0 ? -90 : 90, y: CGFloat(i / 2 - 2) * 62)
+                }
+            } else if !model.removed {
                 Button("Soundings") { model.actions += 1 }
                     .buttonStyle(.glass).controlSize(.large).focused($focused)
                     .disabled(model.disabled).offset(y: -80)
             }
         }
+        .onChange(of: model.target) { _, value in selected = value }
+        .onChange(of: selected) { _, value in model.current = value }
         .onChange(of: model.focus) { _, value in focused = value }
     }
 }
@@ -45,6 +60,8 @@ private final class FixtureWindow: NSWindow {
         app.activate(ignoringOtherApps: true)
         startButtonReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1])) { op in
             switch op {
+            case 10...19: model.target = Int(op - 10)
+            case 6: return Int32(model.current ?? -1)
             case 1:
                 model.focus = true
                 window.makeFirstResponder(window.contentView)

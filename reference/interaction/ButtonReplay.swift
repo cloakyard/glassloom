@@ -30,6 +30,30 @@ private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @esc
         try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
         counts[name] = await command(0)
     }
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_SIZES"] == "1" {
+        var focus: [String: Int32] = [:]
+        for i in 0..<10 {
+            _ = await command(Int32(10+i))
+            let name = "focus-\(i)"
+            try await frame(name)
+            focus[name] = await command(6)
+            recording.key(true, " ", 49)
+            recording.key(false, " ", 49)
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        _ = await command(3)
+        try await frame("alternate")
+        let ws = NSWorkspace.shared
+        let data: [String: Any] = ["actions": counts, "focus": focus, "scale": scale,
+            "os": ProcessInfo.processInfo.operatingSystemVersionString,
+            "keyboardNavigation": await MainActor.run { NSApp.isFullKeyboardAccessEnabled },
+            "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+            "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+            "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+        try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+            .write(to: directory.appendingPathComponent("sizes.json"))
+        return
+    }
     try await frame("rest")
     recording.mouse(.leftMouseDown, 180, 90)
     try await frame("held")

@@ -1,4 +1,6 @@
 //! Live comparison using the public Rust control and the SwiftUI fixture's event driver.
+#[path = "../crates/gpui-liquidglass/examples/button/grid.rs"]
+mod grid;
 #[path = "../crates/gpui-liquidglass/examples/sheet/nested.rs"]
 mod nested;
 use gpui::{
@@ -29,6 +31,7 @@ struct Specimen {
     sheet: Option<GlassSheet>,
     sheet_interrupts: bool,
     nested: Option<gpui::Entity<nested::NestedSheet>>,
+    grid: Option<gpui::Entity<grid::ButtonGrid>>,
     fallback: FocusHandle,
     fallback_actions: i32,
     cancelled: i32,
@@ -42,6 +45,9 @@ struct Specimen {
 impl Render for Specimen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
+        if let Some(grid) = &self.grid {
+            return div().size_full().child(grid.clone());
+        }
         if let Some(nested) = &self.nested {
             return div().size_full().child(nested.clone());
         }
@@ -264,6 +270,26 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
     let (handle, cx) = unsafe { &mut *context.cast::<(WindowHandle<Specimen>, AsyncApp)>() };
     handle
         .update(cx, |v, w, cx| {
+            if let Some(grid) = &v.grid {
+                return grid.update(cx, |v, cx| {
+                    match op {
+                        10..=19 => w.focus(&v.stops[(op - 10) as usize]),
+                        3 => {
+                            v.alternate = true;
+                            cx.notify();
+                        }
+                        6 => {
+                            return v
+                                .stops
+                                .iter()
+                                .position(|h| h.is_focused(w))
+                                .map_or(-1, |i| i as i32);
+                        }
+                        _ => {}
+                    }
+                    v.actions
+                });
+            }
             if let Some(nested) = &v.nested {
                 return nested.update(cx, |v, cx| match op {
                     1 => {
@@ -362,6 +388,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         focus: cx.focus_handle(),
                         actions: 0,
                         sheet: None,
+                        grid: (control == Control::Button
+                            && std::env::var("GLASS_BUTTON_SIZES").as_deref() == Ok("1"))
+                        .then(|| cx.new(grid::ButtonGrid::new)),
                         nested: (control == Control::Sheet
                             && std::env::var("GLASS_SHEET_NESTED").as_deref() == Ok("1"))
                         .then(|| cx.new(nested::NestedSheet::new)),
