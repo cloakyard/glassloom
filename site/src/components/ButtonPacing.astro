@@ -1,4 +1,5 @@
 ---
+import isolated from "../../../evidence/interaction/button/scroll/isolated/results.json";
 import first from "../../../evidence/interaction/button/scroll/sustained/results.json";
 import reverse from "../../../evidence/interaction/button/scroll/sustained/repeat/results.json";
 
@@ -38,6 +39,7 @@ const rates = [60, 120];
           if (!image) throw new Error(`Missing final frame for ${key} ${path}`);
           return { app, name, image, run };
         });
+        const stop = (app: string) => isolated.runs[`${theme}/${app}/${rate}` as keyof typeof isolated.runs].final.still;
         const cadence = rows.find(row => row.app === "gpui")!.run.delivered_hz;
         const stale = rows.some(row => row.run.initial_stream !== 0);
         const reached = rows.every(row => row.run.final.still === 384);
@@ -53,7 +55,8 @@ const rates = [60, 120];
           </table>
           <figcaption>Default GPUI received {cadence.toFixed(1)} wheel events per second. Each moved the chart by one point. {reached ? "All five schedules reached the target in this run." : "SwiftUI and default GPUI reached the target. The experiment with delayed repeats froze even though Metal finished rendering."}
             {" "}{stale ? "Both experimental schedules started this run with a frozen frame from the previous sweep." : "Reverse order swaps the rates and the GPUI schedules."}
-            <span class="study-links"><a href="/source/button-sustained.txt">First run</a><a href="/source/button-sustained-repeat.txt">Reverse run</a><a href="/source/button-replay.txt">Replay</a></span>
+            {" "}In a separate test with fresh windows and the same 32 ms delay, the chart stopped at {stop("deferred-direct")} pt without a layer request and {stop("deferred")} pt with one.
+            <span class="study-links"><a href="/source/button-sustained.txt">First run</a><a href="/source/button-sustained-repeat.txt">Reverse run</a><a href="/source/button-isolated.txt">Fresh windows</a><a href="/source/button-replay.txt">Replay</a></span>
           </figcaption>
         </figure>;
       })}

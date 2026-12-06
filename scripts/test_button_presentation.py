@@ -53,6 +53,22 @@ class PresentationTest(unittest.TestCase):
         self.assertIn("still final offset", result["outside"])
         self.assertEqual(result["repeats_first_second"] + result["repeats_second_second"], 0)
 
+    def test_isolated_launch_rejects_reuse_and_overlap(self):
+        launches = {}
+        launch = VERIFY["isolated_launch"]
+        trial = dict(process_id=7, start_host_ms=10, observation_end_ms=5000)
+        launch(trial, launches, "first")
+        with self.assertRaisesRegex(AssertionError, "reused process"):
+            launch(dict(trial, start_host_ms=5100), launches, "reuse")
+        with self.assertRaisesRegex(AssertionError, "overlap"):
+            launch(dict(trial, process_id=9, start_host_ms=5009), launches, "overlap")
+        launch(dict(trial, process_id=9, start_host_ms=5100), launches, "second")
+        self.assertEqual(launches, {7: 5010, 9: 10100})
+
+    def test_default_cannot_silently_request_layer(self):
+        with self.assertRaisesRegex(AssertionError, "unexpected layer request"):
+            self.grade("gpui", 60, lambda d: d["receipts"][0].update(layer_us=2))
+
     def test_incomplete_observation_cannot_pass(self):
         with self.assertRaises(AssertionError):
             self.grade("gpui", 60, lambda d: d.update(observation_end_ms=d["events"][-1]["ms"] + 1500))

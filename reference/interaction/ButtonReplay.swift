@@ -346,8 +346,18 @@ private final class DrawableTrace: @unchecked Sendable {
     let validation = mode == "validation" || mode == "contrast" || input
     let photos = ["coffee", "rocket", "chelsea", "astronaut", "camera", "brick", "stripes"]
     let indices = mode == "contrast" ? 3..<5 : (validation ? 3..<4 : 0..<3)
-    let rates = ProcessInfo.processInfo.environment["GLASS_REVERSE_RATES"] == "yes" ? [120, 60] : [60, 120]
-    let presentation = ProcessInfo.processInfo.environment["GLASS_BUTTON_PRESENTATION"] == "1"
+    let env = ProcessInfo.processInfo.environment
+    let presentation = env["GLASS_BUTTON_PRESENTATION"] == "1"
+    let isolated = env["GLASS_BUTTON_SINGLE_RATE"] != nil
+    let rates: [Int]
+    if let single = env["GLASS_BUTTON_SINGLE_RATE"] {
+        guard presentation && stripes, let hz = Int(single), [60, 120].contains(hz) else {
+            throw ReplayError(message: "Expected a single 60 or 120 Hz presentation sweep")
+        }
+        rates = [hz]
+    } else {
+        rates = env["GLASS_REVERSE_RATES"] == "yes" ? [120, 60] : [60, 120]
+    }
     let cases: [(Int, String)]
     if presentation && !stripes {
         cases = (1...4).map { (5, "brick-\($0)") }
@@ -359,7 +369,7 @@ private final class DrawableTrace: @unchecked Sendable {
         cases = indices.map { ($0, photos[$0]) }
     }
     for (index, name) in cases {
-        let path = directory.appendingPathComponent(name)
+        let path = isolated ? directory : directory.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
         let base = Int32(100 * (index + 1))
         _ = command(base)
@@ -424,6 +434,10 @@ private final class DrawableTrace: @unchecked Sendable {
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
         if presentation && stripes { data["observation_end_ms"] = observationEnd }
+        if isolated {
+            data["process_id"] = ProcessInfo.processInfo.processIdentifier
+            data["start_host_ms"] = start * 1000
+        }
         if let trace = ScrollTrace.drawables {
             let rows = trace.snapshot()
             guard !rows.isEmpty else { throw ReplayError(message: "Build the probe with --features presentation-trace") }
@@ -830,14 +844,10 @@ public func startGPUIButtonReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
     setButtonInputView(host)
     let requestDisplay = ["input", "contrast", "stripes"].contains(ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] ?? "")
         && ProcessInfo.processInfo.environment["GLASS_BUTTON_LAYER"] == "1"
-    if requestDisplay {
-        switch ProcessInfo.processInfo.environment["GLASS_BUTTON_DEFER_REPEATS"] {
-        case "1": ScrollTrace.schedule = "deferred"
-        case "off": ScrollTrace.schedule = "updates"
-        default: ScrollTrace.schedule = "layer"
-        }
-    } else {
-        ScrollTrace.schedule = "default"
+    switch ProcessInfo.processInfo.environment["GLASS_BUTTON_DEFER_REPEATS"] {
+    case "1": ScrollTrace.schedule = requestDisplay ? "deferred" : "deferred-direct"
+    case "off": ScrollTrace.schedule = requestDisplay ? "updates" : "updates-direct"
+    default: ScrollTrace.schedule = requestDisplay ? "layer" : "default"
     }
     startButtonReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) { op in
         command(context, op)

@@ -14,6 +14,14 @@ OFFSETS = np.r_[1:49, 47:-1:-1]
 APPS = {"swiftui": "swiftui", "gpui": "default", "layer": "layer"}
 
 
+def isolated_launch(data, launches, path):
+    """Check single-rate process ownership and sequential, non-overlapping observation."""
+    pid, start = data["process_id"], data["start_host_ms"]
+    assert isinstance(pid, int) and pid > 0 and pid not in launches, (path, "reused process")
+    assert start > max(launches.values(), default=0), (path, "overlap or wrong launch order")
+    launches[pid] = start + data["observation_end_ms"]
+
+
 def changes(offsets, times, sustained=False, initial=0):
     """Decode a sweep or reversal without assuming one frame per event."""
     assert len(times) == len(offsets)
@@ -54,6 +62,8 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
         assert events[48]["ms"] - events[47]["ms"] >= 95
     if app in ("layer", "deferred", "updates"):
         assert all(r["layer_us"] >= 0 for r in receipts)
+    else:
+        assert all("layer_us" not in r for r in receipts), (path, "unexpected layer request")
     assert np.all(np.diff([v["step"] for v in views]) > 0)
     assert all(1 <= v["step"] <= count and v["offset"] == expected[v["step"]-1]
                and v["ms"] >= receipts[v["step"]-1]["ms"] for v in views)
@@ -74,6 +84,10 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
     issues = []
     timings = {}
     if sustained:
+        if "launches" in sweep:
+            isolated_launch(data, sweep["launches"], path)
+            result["process_id"] = data["process_id"]
+            result["layer_requests"] = sum("layer_us" in r for r in receipts)
         result["initial_stream"] = initial
         if initial:
             issues.append("stale initial frame")
@@ -139,7 +153,7 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
             result["repeats_under_32ms"] = sum(
                 a["step"] == b["step"] and b["encoded_ms"] - events[int(b["step"])-1]["ms"] < 32
                 for a, b in zip(rows, rows[1:]))
-            if app in ("deferred", "updates") and result["repeats_under_32ms"]:
+            if app.removesuffix("-direct") in ("deferred", "updates") and result["repeats_under_32ms"]:
                 issues.append("early repeated submission")
         if sustained:
             # Subtract the first encoding of the requested endpoint. Count
@@ -153,8 +167,17 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
             # crossing the one-second boundary in the measured second bin.
             if any(ms >= 1000 for ms in repeats):
                 issues.append("submission after one second")
-            if app == "updates" and repeats:
+            if app.removesuffix("-direct") == "updates" and repeats:
                 issues.append("unexpected repeat after final input")
+            if "launches" in sweep:
+                # Count the uninterrupted tail of zero presentation callbacks.
+                # A missing callback is a separate failure, never a confirmed skip.
+                tail = 0
+                for row in reversed(rows):
+                    if row.get("presented_ms") != 0:
+                        break
+                    tail += 1
+                result["trailing_skips"] = tail
         result.update(submitted=len(rows), transactions=int(sum(r["transaction"] for r in rows)),
                       transaction_skips=sum(r["transaction"] == 1 and r.get("presented_ms") == 0 for r in rows),
                       presented=len(shown), skipped=sum(r.get("presented_ms") == 0 for r in rows),
@@ -201,35 +224,50 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--defer-repeats", action="store_true")
     mode.add_argument("--sustained", action="store_true")
+    mode.add_argument("--isolated", action="store_true", help="One process per schedule, appearance and rate")
     args = parser.parse_args()
-    defer = args.defer_repeats or args.sustained
+    sustained = args.sustained or args.isolated
+    defer = args.defer_repeats or sustained
     if defer:
         APPS["deferred"] = "deferred"
-    if args.sustained:
+    if sustained:
         APPS["updates"] = "updates"
+    if args.isolated:
+        APPS.update({"deferred-direct": "deferred-direct", "updates-direct": "updates-direct"})
+    assert (args.root/"light"/"updates-direct").exists() == args.isolated, "Check --isolated"
     assert (args.root/"light"/"deferred").exists() == defer, "Check --defer-repeats"
-    assert (args.root/"light"/"updates").exists() == args.sustained, "Check --sustained"
-    chart = reference("stripes" if args.sustained else "brick")
+    assert (args.root/"light"/"updates").exists() == sustained, "Check --sustained"
+    chart = reference("stripes" if sustained else "brick")
     order = (args.root/"reversed.txt").read_text().strip()
     assert order in ("yes", "no")
     rates = [120, 60] if order == "yes" else [60, 120]
-    runs, timings, shared = {}, {}, {}
+    runs, timings, shared, launches = {}, {}, {}, {}
+    apps = list(APPS)
+    if args.isolated:
+        schedules = ["gpui", "layer", "deferred-direct", "deferred", "updates-direct", "updates"]
+        apps = ["swiftui", *(reversed(schedules) if order == "yes" else schedules)]
     for theme in ("light", "dark"):
-        if args.sustained:
-            face = (abs(X) < 72) & (abs(Y) < 21)
-            for app in APPS:
-                face &= masks(args.root/theme/app, theme)[1]
-            assert face.sum() > 2500
-        for case in (rates if args.sustained else [f"brick-{i}" for i in range(1, 5)]):
-            sweep = dict(order=rates, face=face, pixels={}, sets=[]) if args.sustained else None
-            for app in APPS:
+        for case in (rates if sustained else [f"brick-{i}" for i in range(1, 5)]):
+            sweep = None
+            if sustained:
+                face = (abs(X) < 72) & (abs(Y) < 21)
+                for app in apps:
+                    folder = args.root/theme/app
+                    face &= masks(folder/str(case) if args.isolated else folder, theme)[1]
+                assert face.sum() > 2500
+                sweep = dict(order=[case] if args.isolated else rates, face=face, pixels={}, sets=[])
+                if args.isolated:
+                    sweep["launches"] = launches
+            for app in apps:
                 key = f"{theme}/{app}/{case}"
                 runs[key], timings[key] = measure(args.root/key, theme, app, chart, defer, sweep)
             if sweep:
                 shared[f"{theme}/{case}"] = len(set.intersection(*sweep["sets"])-{0})
     assert len({t["os"] for t in runs.values()}) == 1
     result = dict(reversed=order == "yes", runs=runs)
-    if args.sustained:
+    if args.isolated:
+        result["independent_processes"] = len(launches)
+    if sustained:
         result["shared_gpui_positions"] = shared
         result["summary"] = {str(rate): {app: summary(runs, timings, app, rate) for app in APPS} for rate in rates}
         result["capture_outside"] = [key for key in sorted(runs) if runs[key]["stream_vs_still"] >= 3]

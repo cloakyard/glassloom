@@ -108,6 +108,8 @@ async function checkPacing(page) {
   const study = page.locator("#button-pacing");
   const figure = study.locator("figure:visible");
   await figure.waitFor();
+  const isolated = await (await page.request.get(await figure.getByText("Fresh windows").evaluate(a => a.href))).json();
+  assert.equal(isolated.independent_processes, 28);
   for (const order of ["first", "reverse"]) {
     await study.locator(`input[name=pacing-order][value="${order}"]`).check();
     const link = figure.locator("a").nth(order === "first" ? 0 : 1);
@@ -121,6 +123,9 @@ async function checkPacing(page) {
           report.runs[`${theme}/${app}/${rate}`].final.still + " pt");
         assert.deepEqual(await figure.locator("tbody td:last-child").allTextContents(), stops);
         assert((await figure.locator("figcaption").innerText()).includes(report.runs[`${theme}/gpui/${rate}`].delivered_hz.toFixed(1)));
+        const direct = isolated.runs[`${theme}/deferred-direct/${rate}`].final.still;
+        const layer = isolated.runs[`${theme}/deferred/${rate}`].final.still;
+        assert((await figure.innerText()).includes(`${direct} pt without a layer request and ${layer} pt with one`));
         assert.equal(await figure.locator("img").count(), 5);
         await figure.scrollIntoViewIfNeeded();
         await page.waitForFunction(() => {

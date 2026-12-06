@@ -781,6 +781,14 @@ python3 scripts/verify-button-presentation.py "$study/repeat" --sustained --chec
 python3 scripts/test_button_presentation.py
 ```
 
+To [isolate each rate and layer request](research.md#fresh-windows-and-layer-requests), run `./scripts/compare-button --isolated` in the same Mac session. It launches 28 fresh processes and takes several minutes. Keep the test window active. If focus changes, the driver saves the interrupted attempt separately and retries that case up to twice. Add `--reverse` to swap both rates and GPUI schedule order. The archived run uses the original order.
+
+```sh
+python3 scripts/verify-button-presentation.py evidence/interaction/button/scroll/isolated --isolated --check-recorded
+```
+
+The `-direct` schedules skip the layer hint. Compare each with its corresponding layer schedule. Check `layer_requests`, `trailing_skips` and the final view, encoded scene, presented position, stream and still. Only the diagnostic probe changes repeat behavior. Expect a nonzero live result for the recorded failures.
+
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 
 On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip. Regrade the archived runs with the following commands.

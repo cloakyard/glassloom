@@ -7,13 +7,15 @@ reverse=no
 paired=no
 defer=no
 sustained=no
-unset GLASS_BUTTON_DEFER_REPEATS GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
+isolated=no
+unset GLASS_BUTTON_SINGLE_RATE GLASS_BUTTON_DEFER_REPEATS GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
-if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ]; then
+if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = --isolated ]; then
     paired=yes
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=input GLASS_BUTTON_PRESENTATION=1
     verifier=verify-button-presentation.py
-    if [ "$1" = --sustained ]; then
+    if [ "$1" = --isolated ]; then isolated=yes; fi
+    if [ "$1" != --presentation ]; then
         sustained=yes
         defer=yes
         export GLASS_BUTTON_SCROLL=stripes
@@ -71,7 +73,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--sustained|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--sustained|--isolated|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -92,27 +94,61 @@ fi
 xcrun swiftc reference/interaction/{ControlRecording,ButtonReplay,ButtonReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 
 . ./scripts/keyboard-navigation.sh
+# Each invocation owns its environment and its reference crops.
+capture() (
+    local app=$1 directory="$run/$theme/$1"
+    if [ "$isolated" = yes ]; then
+        export GLASS_BUTTON_SINGLE_RATE=$2
+        directory="$directory/$2"
+    fi
+    mkdir -p "$directory"
+    case "$app" in layer|deferred|updates) export GLASS_BUTTON_LAYER=1 ;; esac
+    case "$app" in
+        deferred|deferred-direct) export GLASS_BUTTON_DEFER_REPEATS=1 ;;
+        updates|updates-direct) export GLASS_BUTTON_DEFER_REPEATS=off ;;
+    esac
+    local command=("$probe" --capture-button)
+    if [ "$app" = swiftui ]; then command=("$run/native"); fi
+    if [ "$isolated" != yes ]; then
+        "${command[@]}" "$directory" "$theme"
+        exit
+    fi
+    # Never mix a lost-focus capture with its replacement.
+    for attempt in 1 2 3; do
+        if "${command[@]}" "$directory" "$theme" 2>"$directory/replay.log"; then exit 0; fi
+        cat "$directory/replay.log" >&2
+        if [ "$attempt" -eq 3 ] || ! grep -Eq 'key window|lost key status|lost focus' "$directory/replay.log"; then
+            exit 1
+        fi
+        mv "$directory" "$run/interrupted-$theme-$app-$2-$attempt"
+        mkdir "$directory"
+        sleep 2
+    done
+)
+
+schedules=(gpui)
+if [ "$paired" = yes ]; then schedules+=(layer); fi
+if [ "$defer" = yes ]; then schedules+=(deferred); fi
+if [ "$sustained" = yes ]; then schedules+=(updates); fi
+rates=(both)
+if [ "$isolated" = yes ]; then
+    schedules=(gpui layer deferred-direct deferred updates-direct updates)
+    rates=(60 120)
+    if [ "$reverse" = yes ]; then rates=(120 60); fi
+fi
 for theme in light dark; do
-    mkdir -p "$run/$theme/swiftui"
-    "$run/native" "$run/$theme/swiftui" "$theme"
-    schedules=(gpui)
-    if [ "$paired" = yes ]; then schedules+=(layer); fi
-    if [ "$defer" = yes ]; then schedules+=(deferred); fi
-    if [ "$sustained" = yes ]; then schedules+=(updates); fi
-    for ((i=0; i<${#schedules[@]}; i++)); do
-        index=$i
-        if [ "$reverse" = yes ]; then index=$((${#schedules[@]}-1-i)); fi
-        app=${schedules[$index]}
-        (
-            if [ "$app" != gpui ]; then export GLASS_BUTTON_LAYER=1; fi
-            if [ "$app" = deferred ]; then export GLASS_BUTTON_DEFER_REPEATS=1; fi
-            if [ "$app" = updates ]; then export GLASS_BUTTON_DEFER_REPEATS=off; fi
-            "$probe" --capture-button "$run/$theme/$app" "$theme"
-        )
+    for rate in "${rates[@]}"; do
+        capture swiftui "$rate"
+        for ((i=0; i<${#schedules[@]}; i++)); do
+            index=$i
+            if [ "$reverse" = yes ]; then index=$((${#schedules[@]}-1-i)); fi
+            capture "${schedules[$index]}" "$rate"
+        done
     done
 done
 set --
-if [ "$sustained" = yes ]; then set -- --sustained
+if [ "$isolated" = yes ]; then set -- --isolated
+elif [ "$sustained" = yes ]; then set -- --sustained
 elif [ "$defer" = yes ]; then set -- --defer-repeats; fi
 if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
     echo "$reverse" > "$run/reversed.txt"
