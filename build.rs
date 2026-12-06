@@ -14,6 +14,7 @@ fn main() {
             "PickerReplay",
             "SwitchReplay",
             "MenuReplay",
+            "SheetReplay",
         ] {
             println!("cargo:rerun-if-changed=reference/interaction/{file}.swift");
         }
@@ -44,6 +45,7 @@ fn main() {
                 "reference/interaction/PickerReplay.swift",
                 "reference/interaction/SwitchReplay.swift",
                 "reference/interaction/MenuReplay.swift",
+                "reference/interaction/SheetReplay.swift",
                 "reference/groups/GroupMotion.swift",
                 "-o",
             ])

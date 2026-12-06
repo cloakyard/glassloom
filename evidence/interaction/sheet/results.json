@@ -1,0 +1,92 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "stops": 18,
+    "presentations": 6,
+    "confirmed": 3,
+    "cancelled": 3,
+    "focus": {
+      "rest": 1,
+      "open": 2,
+      "tab": 3,
+      "wrap": 2,
+      "back": 3,
+      "outside": 3,
+      "escape": 1,
+      "reopen": 2,
+      "return": 1,
+      "glass": 2,
+      "cancel": 1,
+      "again": 2,
+      "reset": 1,
+      "space-open": 2,
+      "space-cancel": 1,
+      "space-again": 2,
+      "space-tab": 3,
+      "space-reset": 1
+    },
+    "panel_size_pt": [
+      288,
+      156
+    ],
+    "panel_mae": {
+      "open": 1.729,
+      "tab": 1.621,
+      "wrap": 1.729,
+      "back": 1.621,
+      "outside": 1.621,
+      "reopen": 1.729,
+      "glass": 4.936,
+      "again": 4.936,
+      "space-open": 4.936,
+      "space-again": 4.936,
+      "space-tab": 4.827
+    },
+    "backdrop_mae": 0.333
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "stops": 18,
+    "presentations": 6,
+    "confirmed": 3,
+    "cancelled": 3,
+    "focus": {
+      "rest": 1,
+      "open": 2,
+      "tab": 3,
+      "wrap": 2,
+      "back": 3,
+      "outside": 3,
+      "escape": 1,
+      "reopen": 2,
+      "return": 1,
+      "glass": 2,
+      "cancel": 1,
+      "again": 2,
+      "reset": 1,
+      "space-open": 2,
+      "space-cancel": 1,
+      "space-again": 2,
+      "space-tab": 3,
+      "space-reset": 1
+    },
+    "panel_size_pt": [
+      288,
+      156
+    ],
+    "panel_mae": {
+      "open": 2.272,
+      "tab": 2.18,
+      "wrap": 2.272,
+      "back": 2.18,
+      "outside": 2.18,
+      "reopen": 2.272,
+      "glass": 3.054,
+      "again": 3.054,
+      "space-open": 3.054,
+      "space-again": 3.054,
+      "space-tab": 2.986
+    },
+    "backdrop_mae": 0.333
+  }
+}

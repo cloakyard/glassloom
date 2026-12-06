@@ -52,6 +52,7 @@ pub struct GlassButton {
     opaque: bool,
     strength: Option<f32>,
     circular: bool,
+    compact: bool,
     shared_size: Option<gpui::Size<gpui::Pixels>>,
     content: Option<gpui::AnyElement>,
 }
@@ -72,6 +73,7 @@ impl GlassButton {
             strength: None,
             shared_size: None,
             circular: false,
+            compact: false,
             content: None,
         }
     }
@@ -80,6 +82,11 @@ impl GlassButton {
     pub fn on_shared_surface(mut self, size: gpui::Size<gpui::Pixels>) -> Self {
         self.circular = false;
         self.shared_size = Some(size);
+        self
+    }
+
+    pub(crate) fn compact(mut self) -> Self {
+        self.compact = true;
         self
     }
 
@@ -177,13 +184,16 @@ impl RenderOnce for GlassButton {
                     } else {
                         0.
                     };
+                    let radius = if self.compact {
+                        px(6.)
+                    } else {
+                        bounds.size.height * 0.5
+                    };
                     if shared_size.is_none() {
                         face_material.paint_with_brightness(bounds, brightness, window);
                     } else if pressed {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
-                        window.paint_quad(
-                            gpui::fill(bounds, shade).corner_radii(bounds.size.height * 0.5),
-                        );
+                        window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
                     }
                     if focused {
                         window.paint_quad(
@@ -192,7 +202,7 @@ impl RenderOnce for GlassButton {
                                 rgba(0x2484ff82),
                                 Default::default(),
                             )
-                            .corner_radii(bounds.size.height * 0.5 + px(3.))
+                            .corner_radii(radius + px(3.))
                             .border_widths(px(3.)),
                         );
                     }

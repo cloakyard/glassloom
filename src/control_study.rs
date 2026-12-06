@@ -3,7 +3,9 @@ use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
     WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
 };
-use gpui_liquidglass::{GlassButton, GlassMenu, GlassSegmentedPicker, GlassSwitch};
+use gpui_liquidglass::{
+    GlassButton, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSwitch, SheetAction,
+};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
     ffi::{CString, c_char, c_void},
@@ -16,11 +18,14 @@ enum Control {
     Picker,
     Switch,
     Menu,
+    Sheet,
 }
 
 struct Specimen {
     focus: FocusHandle,
     actions: i32,
+    sheet: Option<GlassSheet>,
+    cancelled: i32,
     control: Control,
     selection: usize,
     disabled: bool,
@@ -31,6 +36,55 @@ struct Specimen {
 impl Render for Specimen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
+        if self.control == Control::Sheet {
+            let opener = view.clone();
+            let trigger = GlassButton::new("map-options", "Map options", move |w, cx| {
+                let _ = opener.update(cx, |v, cx| {
+                    if v.sheet.is_none() {
+                        v.selection += 1;
+                        let sheet = GlassSheet::present(&v.focus, w, cx);
+                        v.sheet = Some(if v.selection >= 3 {
+                            sheet.strength(0.5)
+                        } else {
+                            sheet
+                        });
+                        cx.notify();
+                    }
+                });
+            })
+            .track_focus(&self.focus)
+            .disabled(self.sheet.is_some());
+            return div()
+                .size_full()
+                .relative()
+                .bg(rgb(0x388fa3))
+                .child(
+                    div()
+                        .absolute()
+                        .top(px(270.))
+                        .w_full()
+                        .flex()
+                        .justify_center()
+                        .child(trigger),
+                )
+                .when_some(self.sheet.as_ref(), |el, sheet| {
+                    el.child(sheet.confirmation(
+                        "Reset view?",
+                        "Restore the original map position.",
+                        "Reset",
+                        move |action, _, cx| {
+                            let _ = view.update(cx, |v, cx| {
+                                v.sheet = None;
+                                match action {
+                                    SheetAction::Cancel => v.cancelled += 1,
+                                    SheetAction::Confirm => v.actions += 1,
+                                }
+                                cx.notify();
+                            });
+                        },
+                    ))
+                });
+        }
         if self.control == Control::Menu {
             let select = |index| {
                 let view = view.clone();
@@ -136,6 +190,12 @@ impl Render for Specimen {
 }
 
 unsafe extern "C" {
+    fn probe_start_sheet_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
     fn probe_start_menu_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -174,6 +234,19 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
     let (handle, cx) = unsafe { &mut *context.cast::<(WindowHandle<Specimen>, AsyncApp)>() };
     handle
         .update(cx, |v, w, cx| {
+            if v.control == Control::Sheet && op != 1 {
+                return match op {
+                    2 => v.selection as i32,
+                    3 => v.actions,
+                    4 => v.cancelled,
+                    5 => match v.sheet.as_ref().and_then(|s| s.focused_action(w)) {
+                        Some(SheetAction::Cancel) => 2,
+                        Some(SheetAction::Confirm) => 3,
+                        None => i32::from(v.focus.is_focused(w)),
+                    },
+                    _ => i32::from(v.sheet.is_some()),
+                };
+            }
             match op {
                 1 => w.focus(&v.focus),
                 2 => v.disabled = true,
@@ -197,6 +270,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let control = match flag {
         "--capture-switch" => Control::Switch,
         "--capture-menu" => Control::Menu,
+        "--capture-sheet" => Control::Sheet,
         "--capture-picker" => Control::Picker,
         _ => Control::Button,
     };
@@ -214,6 +288,8 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     cx.new(|cx| Specimen {
                         focus: cx.focus_handle(),
                         actions: 0,
+                        sheet: None,
+                        cancelled: 0,
                         control,
                         selection: 0,
                         disabled: false,
@@ -240,6 +316,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         Control::Picker => probe_start_picker_replay,
                         Control::Switch => probe_start_switch_replay,
                         Control::Menu => probe_start_menu_replay,
+                        Control::Sheet => probe_start_sheet_replay,
                     };
                     start(
                         host.ns_view.as_ptr(),
