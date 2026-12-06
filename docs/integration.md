@@ -703,6 +703,18 @@ python3 scripts/verify-button-scroll.py "$study"
 python3 scripts/verify-button-scroll.py "$study/repeat"
 ```
 
+For the [independent photo and timing test](research.md#an-unseen-photo-and-view-timing), run `./scripts/compare-button --scroll-validation` in the same Mac session. It saves both appearances before returning a failure if any metric exceeds the calibration limits. The recorded build missed the label limits in both appearances and the light interior limit. Use `--check-recorded` only to verify saved measurements, including those misses. It compares the full report without overwriting it.
+
+Run `./scripts/compare-linux --button-scroll` and repeat with `GLASS_APPEARANCE=dark`. The test starts the animation in a GPUI window and separately samples the moving button on X11 and Wayland. It compares equal positions across desktops at each scale. Recheck the archived Mac and Linux recordings with the following commands.
+
+```sh
+study=evidence/interaction/button/scroll/validation
+python3 scripts/verify-button-scroll.py "$study" --validation --check-recorded
+python3 scripts/verify-button-scroll.py "$study/repeat" --validation --check-recorded
+python3 scripts/verify-linux-scroll.py "$study/linux/light" --linux light
+python3 scripts/verify-linux-scroll.py "$study/linux/dark" --linux dark
+```
+
 For corner clicks and drag tracking, run `./scripts/compare-button --edges` on a 2× Mac with Keyboard Navigation off to reproduce the recorded focus conditions. The replay uses window-local pointer events and leaves the desktop preference unchanged. Run `./scripts/compare-linux --button-edges` and repeat with `GLASS_APPEARANCE=dark` to exercise the same four drag outcomes in headless X11 and Sway. Regrade the recordings offline as follows. Add `--video` to the first Python command to render the quarter-speed clips with FFmpeg.
 
 ```sh

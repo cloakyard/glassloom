@@ -170,7 +170,7 @@ def movie(path, records):
     # Replay by presentation time relative to the first command, including
     # holds and misses. The measurement above instead pairs equal positions.
     single = len(records) == 1
-    width, height = (520, 244) if single else (744, 560)
+    width, height = (520, 324) if single else (744, 560)
     font = ImageFont.load_default(size=24)
     stop = max(r.events[-1] for group in records.values() for r in group.values())+240
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -183,15 +183,14 @@ def movie(path, records):
             for i, (photo, group) in enumerate(records.items()):
                 y = 46+128*i
                 title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea", astronaut="Astronaut")[photo]
-                pen.text((width//2, y+20), "Half speed" if single else title, font=font, fill="#202321", anchor="mm")
+                pen.text((width//2, y+20), title, font=font, fill="#202321", anchor="mm")
                 for j, (app, run) in enumerate(group.items()):
                     x = (2*j+1)*width//(2*len(group))
                     if not i:
                         label = dict(swiftui="SwiftUI", previous="GPUI before", gpui="GPUI now")[app]
                         pen.text((x, 24), label, font=font, fill="#202321", anchor="mm")
                     page.paste(Image.fromarray(run.at(ms)), (x-112, y+42))
-            if not single:
-                pen.text((372, 455), "Half speed", font=font, fill="#444842", anchor="mm")
+            pen.text((width//2, 194 if single else 455), "Half speed", font=font, fill="#444842", anchor="mm")
             if frame == 24:
                 page.save(path.with_suffix(".png"))
             writer.stdin.write(page.tobytes())

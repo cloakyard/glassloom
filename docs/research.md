@@ -325,7 +325,42 @@ In light mode a partially covered enabled stroke can already be black. Ranking b
 
 For the settled ten-button grid we select the 30 densest disabled pixels per label on teal. Regrading the [earlier launch captures](../evidence/interaction/button/scroll/settled-before.json) with the original teal controls gave 8.91. The [updated renderer](../evidence/interaction/button/scroll/settled.json) scored 6.06. The original method instead went from 16.90 to 19.18, above its limit of 19. On [flat graphite](../evidence/interaction/button/scroll/tones.json) the older method also exceeded its limit, scoring 9.03 against 7, while the disabled sample scored 0.42. Both reports retain the earlier score as `legacy_ink`. The original archived studies still reproduce with their original methods. These ten-button results and the continuous single-button scores cover different pixels and positions.
 
-The settled photo and solid-color checks passed again on X11 and Wayland at 1× and 2× in both appearances using software Vulkan. Continuous motion on Linux, hardware Vulkan and Windows remain unverified. Next, test an unseen photograph and separate GPUI scheduling from screen capture delay.
+The settled photo and solid-color checks passed again on X11 and Wayland at 1× and 2× in both appearances using software Vulkan. The [independent study](#an-unseen-photo-and-view-timing) below adds continuous Linux playback and separates view timing from capture delivery.
+
+### An unseen photo and view timing
+
+We froze the renderer and the five error limits from the three-photo study before trying the [astronaut photograph](../THIRD_PARTY.md). A dark edge and a pale background cross the same disabled Large button during the 48 pt trip out and back. The [light](../evidence/interaction/button/scroll/validation/light.mp4) and [dark](../evidence/interaction/button/scroll/validation/dark.mp4) clips show the SwiftUI and GPUI recordings at half speed. Both runs used a key 2× window on macOS 27.2.1 (26B131), with Keyboard Navigation, Increase Contrast, Reduce Motion and Reduce Transparency off.
+
+| Mean absolute RGB error out of 255 | Light, first / repeat | Light limit | Dark, first / repeat | Dark limit |
+| --- | ---: | ---: | ---: | ---: |
+| Disabled strokes | **6.64 / 6.64** | 4 | **3.64 / 3.61** | 3 |
+| Interior | **8.39 / 8.39** | 7 | 5.19 / 5.19 | 7 |
+| Sides | 4.06 / 4.06 | 8 | 4.14 / 4.09 | 8 |
+| Interior change between steps | 2.61 / 2.61 | 2.7 | 2.18 / 2.19 | 2.7 |
+| Side change between steps | 0.73 / 0.73 | 1.5 | 1.05 / 1.01 | 1.5 |
+
+The [first comparison](../evidence/interaction/button/scroll/validation/results.json) and [repeat](../evidence/interaction/button/scroll/validation/repeat/results.json) missed the same three limits in bold. Both matched 96 light steps. Dark matched 93 and 95 respectively. In the first run the GPUI interior averaged 7.52 levels darker than SwiftUI in light mode and 4.39 lighter in dark mode. These are signed differences across the face away from the letters. A label-only change would leave that discrepancy in place.
+
+To locate the largest differences, we grouped interior pixels by the mean of the three SwiftUI channels in bands 64 levels wide. In light mode the 64–127 band had the largest error at 11.64. In dark mode the 128–191 band had the largest error at 7.76. Next, test how the glass responds to nearby dark and bright regions together. Reserve a different photograph for the next independent check if the astronaut image informs the fit.
+
+#### Where the time went
+
+The [replay](../reference/interaction/ButtonReplay.swift) records each request and the first SwiftUI body or GPUI grid evaluation for its step on the same host clock. The [recorder](../reference/interaction/ControlRecording.swift) also keeps the stream presentation timestamp and the time the sample callback began. The [verifier](../scripts/verify-button-scroll.py) matches the depicted position and direction before attributing a frame to a request. Each interval below is the range of four separate medians across both runs and appearances.
+
+| Interval in milliseconds | SwiftUI | GPUI |
+| --- | ---: | ---: |
+| Request to first view evaluation | 0.36–0.46 | 4.04–6.24 |
+| View evaluation to stream timestamp | 13.78–15.11 | 14.63–15.73 |
+| Stream timestamp to callback entry | 0.56–0.61 | 0.46–0.53 |
+| Request to stream timestamp | 14.34–15.40 | 20.57–20.84 |
+
+The clearest separation occurs before the view evaluates. GPUI normally redraws a dirty window on its frame callback. A comparison synchronized with that callback would help isolate scheduling cost. The view hooks mark different framework entry points. These timings include compositor work and do not isolate GPU cost or physical display latency. Medians of separate stages need not add up to the median total.
+
+#### Continuous Linux window check
+
+The same photograph moved beneath live GPUI buttons on X11 with Xvfb and Wayland with headless Sway. We ran Mesa llvmpipe on ARM64. The app requested a 32 ms timer and a 120 ms pause before turning. Median intervals between actual requests ranged from 33.22 to 64.05 ms. An [independent sampler](../ports/linux/scroll.py) captured the moving window without waiting for the app to finish each step. Its sample intervals and application timestamps have separate origins. These are slower playback conditions than the Mac test.
+
+The [Linux verifier](../scripts/verify-linux-scroll.py) locates the photo using the strips above and below the button. In both [light](../evidence/interaction/button/scroll/validation/linux/light/results.json) and [dark](../evidence/interaction/button/scroll/validation/linux/dark/results.json), the two desktops captured all 96 changes at 1× and 2×. Every matched crop agreed pixel for pixel at its own scale. The return matched the initial crop. AT-SPI showed no focused button or click action and the action counter stayed at zero at both ends. This covers Linux consistency on one software driver. Hardware Vulkan, Windows and Linux presentation timing remain open.
 
 ### Button corners and drag tracking
 
@@ -904,7 +939,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | --- | --- | --- |
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | [Corner presses and drags](#button-corners-and-drag-tracking) match SwiftUI across five desktop button sizes. The darkest outline stayed fixed. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
-| Disabled text and rims | [Paired captures](#disabled-labels-and-button-rims) cover five sizes and four solid backgrounds in both appearances. X11 and Wayland agree at each scale | [Photographs and lines](#button-refraction-over-photographs-and-lines) cover three distinct positions and the return. [Continuous scrolling](#continuous-scrolling-behind-a-button) covers three calibration photos. Check an unseen background and the timing gap |
+| Disabled text and rims | [Paired captures](#disabled-labels-and-button-rims) cover five sizes and four solid backgrounds in both appearances. X11 and Wayland agree at each scale | [Photographs and lines](#button-refraction-over-photographs-and-lines) cover three distinct positions and the return. [Continuous scrolling](#continuous-scrolling-behind-a-button) covers three calibration photos. The [unseen photo](#an-unseen-photo-and-view-timing) missed both label targets. Check the signed interior errors and scheduling before changing label contrast |
 | Button focus | [Click and Space](#button-focus-after-a-click) and [removal and restoration](#disabling-and-removing-a-focused-button) cover pointer, keyboard, rings and action delivery. GPUI blocks Space on disabled buttons | [Several removals](#focus-after-removing-several-buttons) cover wraparound, explicit host focus and an empty grid. Linux still reports disabled controls as enabled |
 | Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
 | Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. [Nested motion](#nested-sheet-motion) covers four transitions on Mac. [Interrupted confirmations](#interrupted-nested-sheets) cover two delays on Mac. [Focus recovery](#focus-after-multiple-removals) covers two missing controls with two survivors |

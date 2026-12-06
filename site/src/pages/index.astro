@@ -140,6 +140,11 @@ import buttonScrollLight from "../../../evidence/interaction/button/scroll/light
 import buttonScrollDark from "../../../evidence/interaction/button/scroll/dark.mp4?url";
 import buttonScrollPosterLight from "../../../evidence/interaction/button/scroll/light.png?url";
 import buttonScrollPosterDark from "../../../evidence/interaction/button/scroll/dark.png?url";
+import buttonValidation from "../../../evidence/interaction/button/scroll/validation/results.json";
+import buttonValidationLight from "../../../evidence/interaction/button/scroll/validation/light.mp4?url";
+import buttonValidationDark from "../../../evidence/interaction/button/scroll/validation/dark.mp4?url";
+import buttonValidationPosterLight from "../../../evidence/interaction/button/scroll/validation/light.png?url";
+import buttonValidationPosterDark from "../../../evidence/interaction/button/scroll/validation/dark.png?url";
 import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
 import traversal from "../../../evidence/interaction/button/traversal/results.json";
 import traversalLight from "../../../evidence/interaction/button/traversal/light.png?url";
@@ -342,6 +347,24 @@ const references = [
             </video>
             <figcaption>Watch the letters as each photo moves left and back at half speed. Across the three photos in {label}, mean label color error against SwiftUI {light ? `fell from ${ink("previous")} to ${ink("gpui")}` : `held at ${ink("gpui")}`} out of 255. The GPUI recording caught {shown} of 288 requested steps.
               <span class="study-links"><a href="/source/button-scroll.txt">Compare measurements</a><a href="/source/button-scroll-repeat.txt">Check the second run</a><a href="/source/button-replay.txt">Read the Swift replay</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-validation" class="air-contents measurement-study">
+        <summary>What changes on a new photograph? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { errors, limits, runs } = buttonValidation[appearance].photos.astronaut;
+          const timing = (app: "swiftui" | "gpui") => runs[app].timing_ms.request_to_view.median.toFixed(1);
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="metadata" width="520" height="324" poster={light ? buttonValidationPosterLight : buttonValidationPosterDark}
+              aria-label={`SwiftUI and GPUI in ${label} at half speed. A dark edge in the astronaut photograph moves under the disabled Soundings label, then returns.`}>
+              <source src={light ? buttonValidationLight : buttonValidationDark} type="video/mp4" />
+            </video>
+            <figcaption>We kept this photo out of calibration. In {label}, the GPUI glass looks {light ? "darker" : "lighter"} than SwiftUI. Mean label color error reached {errors.gpui.ink.toFixed(2)} out of 255, above our target of {limits.ink}. {light && "The glass behind the label also missed its target. "}
+              After each scroll request, the view took a median {timing("gpui")} ms to start updating in GPUI and {timing("swiftui")} ms in SwiftUI.
+              <span class="study-links"><a href="/source/button-validation.txt">See the timing</a><a href="/source/button-validation-repeat.txt">Check the repeat</a><a href={`/source/button-validation-${appearance}.txt`}>Compare Linux desktops</a></span>
             </figcaption>
           </figure>;
         })}
