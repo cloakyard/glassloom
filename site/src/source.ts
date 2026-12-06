@@ -54,6 +54,7 @@ export const sources = [
   { path: "evidence/interaction/switch/interruptions/results.json", file: "switch-turns", label: "Switch reversal and Reduce Motion measurements" },
   { path: "evidence/interaction/switch/interruptions/repeat.json", file: "switch-repeat", label: "Repeat switch reversal measurements" },
   { path: "evidence/interaction/switch/ios/switch.json", file: "switch-touch", label: "Native iPhone switch touch measurements" },
+  { path: "evidence/interaction/sheet/nested/motion/results.json", file: "nested-motion", label: "Nested sheet travel and focus timing" },
   { path: "evidence/interaction/sheet/nested/results.json", file: "nested-sheets", label: "Nested sheet focus and panel measurements" },
   { path: "crates/gpui-liquidglass/examples/sheet/nested.rs", file: "nested-sheet.rs", label: "Nested confirmation example" },
   { path: "reference/interaction/SheetReference.swift", file: "nested-swiftui", label: "Native SwiftUI sheet reference" },

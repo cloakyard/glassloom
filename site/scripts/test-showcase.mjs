@@ -54,6 +54,9 @@ async function checkCaptures(page) {
   const interruptions = page.locator("#sheet-interruptions");
   await interruptions.locator("summary").focus();
   await page.keyboard.press("Enter");
+  const nestedMotion = page.locator("#nested-motion");
+  await nestedMotion.locator("summary").focus();
+  await page.keyboard.press("Enter");
   const sheetMotion = page.locator("#sheet-motion");
   await sheetMotion.locator("summary").focus();
   await page.keyboard.press("Enter");
@@ -127,6 +130,7 @@ async function checkCaptures(page) {
     assert((await nested.innerText()).includes(sequence.fallback));
     assert((await (await page.request.get(rustURL)).text()).includes("parent.review("));
     assert((await (await page.request.get(swiftURL)).text()).includes(".sheet(isPresented: $model.reviewing)"));
+    await checkNestedMotion(page, nestedMotion, appearance);
     await checkInterruptions(page, interruptions, appearance);
     const transition = sheetMotion.locator(`.capture-${appearance}`);
     const movie = transition.locator("video");
@@ -385,14 +389,33 @@ for (const engine of [chromium, webkit, firefox]) {
   }
 }
 
-async function checkInterruptions(page, interruptions, appearance) {
-  const interrupted = interruptions.locator(`.capture-${appearance}`);
+async function checkClip(page, study, appearance) {
+  const interrupted = study.locator(`.capture-${appearance}`);
   const clip = interrupted.locator("video");
-  assert.equal(await interruptions.locator("video:visible").count(), 1);
+  assert.equal(await study.locator("video:visible").count(), 1);
   assert(await clip.isVisible() && await clip.evaluate(el => el.controls && !el.autoplay && el.paused));
   for (const asset of [await clip.getAttribute("poster"), await clip.locator("source").getAttribute("src")]) {
     assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
   }
+  return interrupted;
+}
+
+async function checkNestedMotion(page, study, appearance) {
+  const figure = await checkClip(page, study, appearance);
+  const [report, code] = await figure.locator("a").evaluateAll(links => links.map(a => a.href));
+  const { standard, reduced } = (await (await page.request.get(report)).json())[appearance];
+  assert.equal(Object.keys(standard.stops).length, 4);
+  assert(standard.ring_error_ms < standard.previous.ring_error_ms);
+  assert(standard.parent_ink_mae < standard.previous.parent_ink_mae);
+  assert.equal(reduced.travel_mae_pt, 0);
+  const caption = await figure.innerText();
+  assert(caption.includes(standard.travel_mae_pt.toFixed(2)));
+  assert(caption.includes(reduced.ring_error_ms.toFixed(0)));
+  assert((await (await page.request.get(code)).text()).includes("sample_nested"));
+}
+
+async function checkInterruptions(page, study, appearance) {
+  const interrupted = await checkClip(page, study, appearance);
   const [report, code] = await interrupted.locator("a").evaluateAll(links => links.map(a => a.href));
   const events = (await (await page.request.get(report)).json())[appearance];
   assert.equal(events.checkpoints, 8);

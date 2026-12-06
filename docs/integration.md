@@ -493,7 +493,7 @@ Open Map options, press Tab to reach Review and press Space. Escape dismisses th
 
 Store the parent and child as separate `Option<GlassSheet>` fields. Keep background controls disabled for the parent’s entire lifetime. Render only the top sheet so the hidden actions leave the keyboard and accessibility trees.
 
-1. Call `parent.review(title, message, label, on_review, on_cancel)`. The primary action supplies a new child to `on_review(child, window, cx)`. Store it, keep the parent and notify the view. The child inherits the parent’s glass strength and local motion preference.
+1. Call `parent.review(title, message, label, on_review, on_cancel)`. The primary action supplies a new child to `on_review(child, window, cx)`. Store it, keep the parent and notify the view. The child inherits the parent’s glass strength and local motion preference. GPUI draws an inactive copy of the parent during travel, so the host still renders only the child.
 2. While the child exists, render `child.confirmation(...)`. Handle the result, clear only the child and notify the view. The parent resumes with its primary action focused.
 3. Clear the parent in `on_cancel(window, cx)` and notify the view. This restores focus to the host. If the app needs a different destination, set focus inside that callback.
 
@@ -521,6 +521,20 @@ python3 scripts/verify-sheet-motion.py evidence/interaction/sheet/motion --paire
 ```
 
 The last command checks the saved frames with NumPy and Pillow. Add `--video` with FFmpeg and Pillow 10.1 or newer to regenerate the half-speed clips. To save a fresh raw run as lossless frames, pass its capture directory to the verifier with `--pack DEST`. Add `--system-reduced` for a reduced run. Use sibling `standard` and `reduced` destinations for a paired comparison.
+
+### Check nested sheet motion
+
+The confirmation slides down over the review sheet. The backdrop stays dimmed once throughout the transition. With Reduce Motion on, the contents change in place. Keep the child in your view until the result callback fires. Returning focus to Review and revealing the parent happen automatically when the callback removes the child and notifies the view.
+
+Use the same settings as the [single sheet replay](research.md#sheet-motion-and-focus). Record the first run with Reduce Motion off and the second with it on. Neither command changes the system motion setting. Append `--keyboard-navigation` for temporary keyboard access if needed.
+
+```sh
+./scripts/compare-sheet --nested --motion
+./scripts/compare-sheet --nested --system-reduced
+python3 scripts/verify-nested-motion.py evidence/interaction/sheet/nested/motion --paired
+```
+
+The last command rechecks the [saved comparison](research.md#nested-sheet-motion) offline. Add `--video` to rebuild both half-speed clips with FFmpeg. To compare fresh runs, put their capture directories under `standard` and `reduced` in the same folder. Pass that folder to the verifier with `--paired --pack DEST` for lossless storage.
 
 ### Test interrupted presentations
 

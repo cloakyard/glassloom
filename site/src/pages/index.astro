@@ -74,6 +74,11 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import nestedMotion from "../../../evidence/interaction/sheet/nested/motion/results.json";
+import nestedEntryLight from "../../../evidence/interaction/sheet/nested/motion/light.mp4?url";
+import nestedEntryDark from "../../../evidence/interaction/sheet/nested/motion/dark.mp4?url";
+import nestedFrameLight from "../../../evidence/interaction/sheet/nested/motion/light.png?url";
+import nestedFrameDark from "../../../evidence/interaction/sheet/nested/motion/dark.png?url";
 import nestedSheets from "../../../evidence/interaction/sheet/nested/results.json";
 import nestedLight from "../../../evidence/interaction/sheet/nested/light.png?url";
 import nestedDark from "../../../evidence/interaction/sheet/nested/dark.png?url";
@@ -364,6 +369,22 @@ const references = [
             </a>
             <figcaption>Escape closes the top sheet and returns focus to Review. If Map options disappears, closing the parent moves focus to {result.fallback}. Tab wraps to {result.after_tab}. GPUI matched SwiftUI at all {result.checkpoints} keyboard and pointer checkpoints in {label}.
               <span class="study-links"><a href="/source/nested-sheets.txt">Compare the results</a><a href="/source/nested-sheet.rs.txt">Read the Rust example</a><a href="/source/nested-swiftui.txt">See the SwiftUI reference</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="nested-motion" class="air-contents measurement-study">
+        <summary>Watch one sheet slide over another <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { standard, reduced } = nestedMotion[appearance];
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="none" width="664" height="720" poster={light ? nestedFrameLight : nestedFrameDark}
+              aria-label={`SwiftUI and GPUI at half speed in ${label}. The confirmation slides over Review in the top row. With Reduce Motion on, both sheets stay in place in the bottom row.`}>
+              <source src={light ? nestedEntryLight : nestedEntryDark} type="video/mp4" />
+            </video>
+            <figcaption>Watch the lower edge of the first sheet as the confirmation slides into place. In {label}, the second sheet’s position differed from SwiftUI by {standard.travel_mae_pt.toFixed(2)} pt on average. With Reduce Motion on, neither sheet moved. The focus ring appeared {reduced.ring_error_ms.toFixed(0)} ms earlier on average in GPUI.
+              <span class="study-links"><a href="/source/nested-motion.txt">Compare four transitions</a><a href="/source/sheet-control.rs.txt">Read the Rust code</a></span>
             </figcaption>
           </figure>;
         })}

@@ -405,9 +405,29 @@ The [SwiftUI fixture](../reference/interaction/SheetReference.swift) and GPUI pa
 
 The previous fallback picked the first available tab stop. In this three-button layout, that would select Places. The framework now saves the opener’s successor before the background controls leave the tab order. If both disappear it falls back to the first available stop. That last case still needs a native comparison.
 
-The mean absolute RGB difference per channel across the child panel was 4.80 out of 255 in Aqua and 2.96 in Dark Aqua. After Escape the parent differed by 4.76 and 2.92 respectively. The pictures show remaining differences in the focus tint, panel edge and background button corners. GPUI swaps the nested content immediately. This study checks settled states only.
+The mean absolute RGB difference per channel across the child panel was 4.80 out of 255 in Aqua and 2.96 in Dark Aqua. After Escape the parent differed by 4.76 and 2.92 respectively. The pictures show remaining differences in the focus tint, panel edge and background button corners. This study checks settled states. The [motion replay](#nested-sheet-motion) measures the transition between them.
 
 Linux passed 15 checkpoints in each combination of X11 or Wayland, 1× or 2× and light or dark. AT-SPI opened Map options, chose Review and activated Reset. Only the active dialog exposed its actions. Keyboard input handled cancellation, reopening, removal and both surviving buttons. The captures were identical between compositors at each scale and appearance on llvmpipe. [Light receipts](../evidence/interaction/sheet/nested/linux/light/results.json) · [Dark receipts](../evidence/interaction/sheet/nested/linux/dark/results.json)
+
+### Nested sheet motion
+
+On macOS 27.2.1 at 2×, the Regular glass confirmation travelled roughly 31 pt down over the parent. As it moved, the exposed lower edge of the parent darkened and the backdrop stayed steady. Escape and Return both revealed Review in its original position. With system Reduce Motion on, both SwiftUI and GPUI changed the contents in place.
+
+[Light replay](../evidence/interaction/sheet/nested/motion/light.mp4) · [Dark replay](../evidence/interaction/sheet/nested/motion/dark.mp4) · [Measurements](../evidence/interaction/sheet/nested/motion/results.json) · [Verifier](../scripts/verify-nested-motion.py)
+
+| Mean absolute difference from SwiftUI | Aqua | Dark Aqua |
+| --- | ---: | ---: |
+| Focus ring timing before animation | 281.15 ms | 274.30 ms |
+| Focus ring timing with animation | 13.30 ms | 9.13 ms |
+| Child position while visible in both | 1.47 pt | 0.84 pt |
+| Parent lower edge per RGB channel, out of 255 | 3.31 | 2.98 |
+| Focus ring timing with Reduce Motion | 30.38 ms | 26.18 ms |
+
+The [GPUI implementation](../crates/gpui-liquidglass/src/sheet.rs) copies the parent’s labels, focus cue and material for drawing only. The parent has no active buttons while covered. Fading the glass and neutral backing at the same rate obscured the parent text too quickly. Slowing the backing fade and shading the exposed rim reduced the lower-edge error from 6.18 to 3.31 in Aqua and from 5.06 to 2.98 in Dark Aqua in successive runs. Timing varies between runs.
+
+The [recorder](../reference/interaction/SheetReplay.swift) opens the child, cancels it with Escape, reopens it and confirms with Return. We sample the latest presented frame every 10 ms for 400 ms after each key. To separate overlapping messages, the verifier removes the stationary parent’s signed horizontal glyph edges before matching the moving child against its own settled text. It compares vertical position only above 30% of settled contrast in both recordings. The backdrop and exposed lower edge use separate blank patches. The four transitions carry equal weight.
+
+Focus timing uses the first sustained stroke of the destination ring. The timelines also record main-loop focus and native attachment depth. The baseline is the old instant swap recorded with standard motion. Under Reduce Motion, both implementations measured zero travel, but GPUI showed the ring earlier in every replay. Rim highlights and text tint still differ. Linux repeated the settled dialog and action checks on X11 and Wayland at 1× and 2× in both appearances. Nested motion timing on Linux and Windows remains unverified.
 
 ### Toolbar controls merging and separating
 
@@ -676,7 +696,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
 | Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
-| Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. Nested motion remains open |
+| Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. [Nested motion](#nested-sheet-motion) covers four transitions on Mac. Interrupting a child in flight remains open |
 | Menu selection and dismissal | [Mac comparison](#desktop-glass-menu) covers keyboard, pointer, disabled rows, drag cancellation and focus retention. Linux checks cover command dispatch and dismissal | Native opening motion, trigger-origin drag, submenus and disabled announcement on Linux |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
