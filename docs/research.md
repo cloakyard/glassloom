@@ -276,11 +276,31 @@ The [SwiftUI fixture](../reference/interaction/SwitchReference.swift) uses a sta
 
 The [verifier](../scripts/verify-switch.py) samples the last presented frame every 10 ms through 350 ms after each of four drag commands. It measures the darkest stroke on each side across four central pixel rows. The RGB scores cover the entire 70 × 36 pt area around the control, including the background. For two longer holds per appearance we followed travel through 700 ms. Both implementations overshot by 1.25 pt. Settling is the first presentation after which the center stayed within 0.5 pt of the target for the rest of the hold. GPUI settled 17.5–34.8 ms later. After four releases per appearance, the time to recover at least 31 pt of white differed by at most 4.7 ms. The half-speed clips align input commands and show excerpts, with all timestamps retained in the frame archives.
 
-GPUI’s spring is an empirical fit. The GPUI rim remains more uniform and the blue transition differs, especially while held. The comparison covers two solid backgrounds on one display. Rapid reversals before the spring settles, system Reduce Motion, touch, VoiceOver announcements and Windows still need dedicated switch measurements.
+GPUI’s spring is an empirical fit. The GPUI rim remains more uniform and the blue transition differs, especially while held. The comparison covers two solid backgrounds on one display. VoiceOver announcements, physical touch and Windows still need dedicated switch measurements.
 
 On Linux, an external AT-SPI client found the AccessKit switch as a toggle button and checked the pressed state before and after two actions. The initial and restored switch pixels matched. X11 and Wayland crops agreed in light and dark at 1× and 2× on Mesa llvmpipe. The [offscreen checks](../evidence/interaction/switch/offscreen.txt) exercise lens contraction on Metal and software Vulkan. The Linux window captures cover resting geometry and accessibility actions. They leave the pointer trajectory unverified.
 
 [Measurements](../evidence/interaction/switch/results.json) · [Aqua replay](../evidence/interaction/switch/light.mp4) · [Dark Aqua replay](../evidence/interaction/switch/dark.mp4) · [Linux light](../evidence/interaction/switch/linux/light/results.json) · [Linux dark](../evidence/interaction/switch/linux/dark/results.json)
+
+### Switch reversals and Reduce Motion
+
+In this [second desktop replay](../reference/interaction/SwitchReplay.swift) the pointer crossed the center, then reversed after a requested 90, 150 or 230 ms. The script allowed the thumb to settle before the next turn. Releasing on the original side caused no change. Two more drags released about 100 ms into travel, one in each direction. Both implementations committed exactly once per early release and agreed on the binding at all 15 checkpoints in both appearances and motion settings. The input times in the [results](../evidence/interaction/switch/interruptions/results.json) include scheduling delays.
+
+**Momentum.** At the earliest reversal the native thumb continued briefly in its original direction. The old GPUI spring restarted with zero velocity. The new spring carries velocity from the current trajectory, weighted by the remaining distance to the original destination. This empirical fit gives earlier turns more momentum. Each score below is mean absolute center error in points. We used the last presented frame at 10 ms intervals from the reversal through 400 ms, including both endpoints, without shifting either recording to align peaks.
+
+| Standard motion | Aqua before → after | Dark Aqua before → after |
+| --- | ---: | ---: |
+| Reverse at 90 ms | 1.34 → 0.82 | 1.57 → 0.42 |
+| Reverse at 150 ms | 0.76 → 0.59 | 0.70 → 0.63 |
+| Reverse at 230 ms | 0.30 → 1.19 | 0.34 → 0.81 |
+
+The first two turns improved, while the latest lost accuracy. At 230 ms a [fresh repeat](../evidence/interaction/switch/interruptions/repeat.json) measured 0.29 pt in Aqua and 1.38 pt in Dark Aqua. Repeating both windows also changes frame delivery and the actual reversal time. These runs cannot isolate a cause for the variation.
+
+**Mac Reduce Motion.** On macOS 27.2.1 at 2× the native switch still traveled, with a 31.5–32 pt white core throughout the recording. The previous GPUI implementation instantly moved a lifted lens. The new Mac implementation keeps the white thumb and suppresses lift and stretch. Across three turns, average center error dropped from 4.63 to 0.30 pt in Aqua and from 4.75 to 0.40 pt in Dark Aqua. The verifier follows the white core under Reduce Motion and the midline rim while lifted. Both apps recorded the system preference as enabled. The app’s explicit instant mode remains available separately.
+
+**iPhone touch.** On the iPhone 17 Pro simulator running iOS 26.2 at 3×, XCTest dragged the SwiftUI switch from left to right and back. The accessible value went from off to on and back to off. The white resting core measured 37 pt and the held glass rim spanned 58 pt in both directions, even with Reduce Motion enabled. UIKit confirmed the setting before each replay. These are distinct measures of the white core and lifted rim from the simulator movie. Touch behavior still needs physical device validation. The Rust switch currently targets desktop input.
+
+[Mac half-speed replay in Aqua](../evidence/interaction/switch/interruptions/light.mp4) · [Dark Aqua](../evidence/interaction/switch/interruptions/dark.mp4) · [iPhone measurements](../evidence/interaction/switch/ios/switch.json) · [Standard touch](../evidence/interaction/switch/ios/standard/switch.mp4) · [Reduced touch](../evidence/interaction/switch/ios/reduced/switch.mp4)
 
 ### Toolbar controls merging and separating
 
@@ -548,7 +568,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | --- | --- | --- |
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
-| Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | Rapid retargeting, system motion preference, touch and Linux pointer travel |
+| Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
 | Placement and hierarchy | Paint-order and clipping fixtures keep foreground content sharp | Concentric geometry, scroll-edge legibility and transitions between toolbar, sidebar, sheet and content |

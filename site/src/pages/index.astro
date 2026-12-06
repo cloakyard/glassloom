@@ -74,6 +74,14 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import turnResults from "../../../evidence/interaction/switch/interruptions/results.json";
+import turnsLight from "../../../evidence/interaction/switch/interruptions/light.mp4?url";
+import turnsDark from "../../../evidence/interaction/switch/interruptions/dark.mp4?url";
+import turnsPosterLight from "../../../evidence/interaction/switch/interruptions/light.png?url";
+import turnsPosterDark from "../../../evidence/interaction/switch/interruptions/dark.png?url";
+import phoneSwitch from "../../../evidence/interaction/switch/ios/switch.png?url";
+import phoneStandard from "../../../evidence/interaction/switch/ios/standard/switch.mp4?url";
+import phoneReduced from "../../../evidence/interaction/switch/ios/reduced/switch.mp4?url";
 import switchResults from "../../../evidence/interaction/switch/results.json";
 import switchLight from "../../../evidence/interaction/switch/light.mp4?url";
 import switchDark from "../../../evidence/interaction/switch/dark.mp4?url";
@@ -239,6 +247,30 @@ const references = [
             </figcaption>
           </figure>;
         })}
+      </details>
+      <details id="switch-motion" class="air-contents measurement-study">
+        <summary>Reverse a switch mid-drag <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { standard, reduced } = turnResults[appearance];
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="none" width="664" height="556" poster={light ? turnsPosterLight : turnsPosterDark}
+              aria-label={`SwiftUI and GPUI in ${label} at half speed. Three rapid reversals and an early release, with standard motion above and Reduce Motion below.`}>
+              <source src={light ? turnsLight : turnsDark} type="video/mp4" />
+            </video>
+            <figcaption>At half speed, watch the thumb carry on briefly after the pointer turns. With Reduce Motion on, the Mac keeps the white thumb and lets it slide. In {label}, the average position difference across three reversals was {standard.gpui.center_mae_pt.toFixed(2)} pt with standard motion and {reduced.gpui.center_mae_pt.toFixed(2)} pt with Reduce Motion. The earliest turn improved after tuning. The latest lost accuracy in this run.
+              <span class="study-links"><a href="/source/switch-turns.txt">Compare before and after</a><a href="/source/switch-repeat.txt">Check the repeat run</a></span>
+            </figcaption>
+          </figure>;
+        })}
+        <figure>
+          <a href={phoneSwitch} aria-label="View the iPhone switch comparison at full size">
+            <img src={phoneSwitch} width="932" height="447" loading="lazy" alt="In both iOS motion settings the white thumb lifts into glass under a finger, then returns to white at the other end." />
+          </a>
+          <figcaption>The iPhone 17 Pro simulator kept the glass lift in both settings. The resting thumb measured 37 pt across and the raised rim spanned 58 pt. These are native SwiftUI touch captures.
+            <span class="study-links"><a href={phoneStandard}>Watch the iPhone drag</a><a href={phoneReduced}>Watch with Reduce Motion</a><a href="/source/switch-touch.txt">View touch measurements</a></span>
+          </figcaption>
+        </figure>
       </details>
       <details id="toolbar-groups" class="air-contents measurement-study">
         <summary>Compare two toolbar buttons merging <Icon name="chevron" size={18} /></summary>

@@ -54,6 +54,20 @@ async function checkCaptures(page) {
   const switchStudy = page.locator("#glass-switch");
   await switchStudy.locator("summary").focus();
   await page.keyboard.press("Enter");
+  const turns = page.locator("#switch-motion");
+  await turns.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  const phone = turns.locator("figure").last();
+  await phone.locator("img").scrollIntoViewIfNeeded();
+  await phone.locator("img").evaluate(img => img.decode());
+  const [normalURL, reducedURL, touchURL] = await phone.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+  assert.notEqual(normalURL, reducedURL);
+  for (const url of [normalURL, reducedURL]) assert((await page.request.head(url)).ok());
+  const touch = await (await page.request.get(touchURL)).json();
+  for (const mode of ["standard", "reduced"]) {
+    assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
+    assert(touch[mode]["switch-off"].released.center_pt < 0);
+  }
   const interaction = page.locator("#press-and-drag");
   await interaction.locator("summary").focus();
   await page.keyboard.press("Enter");
@@ -102,6 +116,23 @@ async function checkCaptures(page) {
     const switchMean = passes.reduce((sum, pass) => sum + pass.center_mae_pt, 0) / passes.length;
     assert((await toggle.innerText()).includes(switchMean.toFixed(2)));
     assert((await (await page.request.get(example)).text()).includes("GlassSwitch::new"));
+    const reversal = turns.locator(`.capture-${appearance}`);
+    assert.equal(await turns.locator("video:visible").count(), 1);
+    const replay = reversal.locator("video");
+    assert(await replay.isVisible() && await replay.evaluate(el => el.controls && !el.autoplay && el.paused));
+    for (const asset of [await replay.getAttribute("poster"), await replay.locator("source").getAttribute("src")]) {
+      assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+    }
+    const [turnURL, repeatURL] = await reversal.locator("a").evaluateAll(links => links.map(a => a.href));
+    const turnsData = (await (await page.request.get(turnURL)).json())[appearance];
+    const repeat = (await (await page.request.get(repeatURL)).json())[appearance];
+    assert.equal(repeat.standard.gpui.changes, 2);
+    for (const entry of [turnsData.standard, turnsData.reduced]) {
+      assert((await reversal.innerText()).includes(entry.gpui.center_mae_pt.toFixed(2)));
+      assert.equal(entry.gpui.changes, entry.swiftui.changes);
+    }
+    assert(turnsData.reduced.gpui.min_white_width_pt >= 31);
+    assert(turnsData.reduced.gpui.center_mae_pt < turnsData.reduced.previous.center_mae_pt);
     const layout = page.locator(`#toolbar-layouts .capture-${appearance}`);
     const links = await layout.locator("figcaption a").evaluateAll(items => items.map(a => a.href));
     assert.equal(links.length, 3);

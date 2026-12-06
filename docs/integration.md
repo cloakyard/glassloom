@@ -368,7 +368,7 @@ GlassSwitch::new("soundings", "Soundings", self.selected, move |on, _, cx| {
 
 Click or press Space while focused to toggle. During a drag, crossing the midpoint changes the preview. The callback runs on release if the value changed. Dragging back to the original side cancels the change. Releasing past the far end can still commit. Allow room around the 54 × 24 pt track for the lifted thumb, which extends outside the hit area.
 
-The thumb uses Clear by default. Pass your app’s fraction to `.strength(fraction)` for the continuous Clear–Regular–Frosted scale. Use `.opaque(true)` for reduced transparency, `.accent(color)` for a custom tint and `.disabled(true)` to block interaction. Supply a stable `.track_focus(&handle)` if your view needs to focus the switch. The Mac and Linux builds read the platform motion preference. With `.reduce_motion(true)` you can also skip travel and stretch locally.
+The thumb uses Clear by default. Pass your app’s fraction to `.strength(fraction)` for the continuous Clear–Regular–Frosted scale. Use `.opaque(true)` for reduced transparency, `.accent(color)` for a custom tint and `.disabled(true)` to block interaction. Supply a stable `.track_focus(&handle)` if your view needs to focus the switch. On macOS, system Reduce Motion keeps the white thumb and lets it slide without lifting or stretching. On Linux the reduced setting skips travel as well. Use `.reduce_motion(true)` on either platform to disable animation locally. Passing `false` still respects the system setting.
 
 ```sh
 # macOS
@@ -380,6 +380,13 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example switch
 [Complete example](../crates/gpui-liquidglass/examples/switch.rs) · [Native comparison](research.md#desktop-glass-switch)
 
 Run `./scripts/compare-switch` with the button replay’s macOS permissions on a 2× display with blue accent, standard contrast, transparency and motion. Leave both windows focused during their turns. The script prints the capture directory. With NumPy and Pillow installed, use `python3 scripts/verify-switch.py evidence/interaction/switch` to check the saved run offline. Add `--video` with FFmpeg and Pillow 10.1 or newer to regenerate both half-speed clips. For fresh Linux accessibility and pixel checks, run `./scripts/compare-linux --switch` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --switch` with Docker.
+
+For the [interruption comparison](research.md#switch-reversals-and-reduce-motion), run `./scripts/compare-switch --interrupts` with standard motion. Use `./scripts/compare-switch --system-reduced` in a Mac session with Reduce Motion already enabled. Neither command changes the desktop preference. To recheck the saved runs and the separate iPhone simulator reference, use the following commands. Add `--video` to the first command to rebuild the paired Mac clips.
+
+```sh
+python3 scripts/verify-switch-motion.py evidence/interaction/switch/interruptions --paired
+python3 scripts/verify-touch-switch.py evidence/interaction/switch/ios
+```
 
 ## Add slider drag feedback
 
