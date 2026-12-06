@@ -32,7 +32,8 @@ impl Layout {
 pub struct ButtonGrid {
     pub stops: [FocusHandle; 10],
     pub actions: i32,
-    pub alternate: bool,
+    pub backdrop: u32,
+    disable_all: bool,
     container: FocusHandle,
     layout: Layout,
 }
@@ -42,10 +43,17 @@ impl ButtonGrid {
         Self {
             stops: std::array::from_fn(|_| cx.focus_handle()),
             actions: 0,
-            alternate: false,
+            backdrop: 0x388fa3,
+            disable_all: false,
             container: cx.focus_handle().tab_stop(false),
             layout: Layout::All,
         }
+    }
+
+    pub fn set_tone(&mut self, sample: usize, cx: &mut Context<Self>) {
+        self.backdrop = [0x388fa3, 0x252830, 0xeee7d6, 0xa3617a][sample / 2];
+        self.disable_all = sample % 2 == 1;
+        cx.notify();
     }
 
     pub fn set_layout(&mut self, layout: Layout, window: &mut Window, cx: &mut Context<Self>) {
@@ -71,7 +79,7 @@ impl Render for ButtonGrid {
             .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
             .relative()
             .size_full()
-            .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+            .bg(rgb(self.backdrop))
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
                 if event.keystroke.modifiers == Default::default() {
@@ -115,7 +123,7 @@ impl Render for ButtonGrid {
                 });
             })
             .control_size(sizes[i / 2])
-            .disabled(i == 4 && self.layout == Layout::Disabled)
+            .disabled(self.disable_all || (i == 4 && self.layout == Layout::Disabled))
             .track_focus(focus);
             root = root.child(
                 div()

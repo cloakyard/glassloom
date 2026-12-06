@@ -9,6 +9,8 @@ private final class StateModel: ObservableObject {
     @Published var focus = false
     @Published var disabled = false
     @Published var alternate = false
+    @Published var tone: Color?
+    @Published var disableAll = false
     @Published var removed = false
     @Published var hiddenStops = Set<Int>()
 }
@@ -20,14 +22,14 @@ private struct Specimen: View {
     let sizes: [ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
     var body: some View {
         ZStack {
-            (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
+            model.tone ?? (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
             if model.sizes {
                 ForEach(0..<10, id: \.self) { i in
                     if !model.hiddenStops.contains(i) && (i != 4 || !model.removed) {
                         Button(i % 2 == 0 ? "Route" : "Soundings") { model.actions += 1 << i }
                             .buttonStyle(.glass)
                             .controlSize(sizes[i / 2])
-                            .disabled(i == 4 && model.disabled)
+                            .disabled(model.disableAll || (i == 4 && model.disabled))
                             .focused($selected, equals: i)
                             .offset(x: i % 2 == 0 ? -90 : 90, y: CGFloat(i / 2 - 2) * 62)
                     }
@@ -83,6 +85,12 @@ private final class FixtureWindow: NSWindow {
                 model.hiddenStops = [4, 5]
                 model.target = 2
             case 23: model.hiddenStops = Set(0..<10)
+            case 30...37:
+                let colors = [0x388fa3, 0x252830, 0xeee7d6, 0xa3617a]
+                let rgb = colors[Int(op - 30) / 2]
+                model.tone = Color(red: Double(rgb >> 16) / 255, green: Double(rgb >> 8 & 255) / 255,
+                                   blue: Double(rgb & 255) / 255)
+                model.disableAll = op % 2 == 1
             default: break
             }
             return model.actions

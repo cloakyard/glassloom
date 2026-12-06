@@ -286,8 +286,9 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                         21 => v.set_layout(grid::Layout::Wrap, w, cx),
                         22 => v.set_layout(grid::Layout::Host, w, cx),
                         23 => v.set_layout(grid::Layout::Empty, w, cx),
+                        30..=37 => v.set_tone((op - 30) as usize, cx),
                         3 => {
-                            v.alternate = true;
+                            v.backdrop = 0xa3617a;
                             cx.notify();
                         }
                         6 => {

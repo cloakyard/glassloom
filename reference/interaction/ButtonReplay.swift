@@ -126,8 +126,17 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
         recording.key(false, character, code, modifiers: modifiers)
     }
     let navigation = await MainActor.run { NSApp.isFullKeyboardAccessEnabled }
-    try await capture("open")
-    if ProcessInfo.processInfo.environment["GLASS_BUTTON_TRAVERSAL"] == "1" {
+    let tones = ProcessInfo.processInfo.environment["GLASS_BUTTON_TONES"] == "1"
+    if !tones { try await capture("open") }
+    if tones {
+        guard !navigation else { throw ReplayError(message: "Use Keyboard Navigation off for unfocused button tones") }
+        for (index, color) in ["teal", "graphite", "ivory", "plum"].enumerated() {
+            _ = await command(Int32(30 + 2 * index))
+            try await capture(color + "-enabled")
+            _ = await command(Int32(31 + 2 * index))
+            try await capture(color + "-disabled")
+        }
+    } else if ProcessInfo.processInfo.environment["GLASS_BUTTON_TRAVERSAL"] == "1" {
         // Hide the focused stop and its successor in one update. In the wrap
         // case the first stop also vanishes. Host chooses a surviving stop.
         let cases: [(String, Int32, Int32)] = [
