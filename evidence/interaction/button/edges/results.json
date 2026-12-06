@@ -1,0 +1,1098 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "clicks": 65,
+    "drags": 20,
+    "matched": 85,
+    "rows": {
+      "Mini": {
+        "first_inset_pt": 2,
+        "accepted_clicks": [
+          "inset-2",
+          "inset-3",
+          "inset-4",
+          "inset-5",
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            62.5,
+            13.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 1.0,
+            "back": -19.0,
+            "release": 1.0,
+            "second": -19.0,
+            "opposite": -19.0,
+            "corner-up": 1.0,
+            "third": -19.0,
+            "outside": 1.0,
+            "cancel": 1.0,
+            "miss": 1.0,
+            "enter": 1.0,
+            "unarmed": 1.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            63.0,
+            13.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 342
+        }
+      },
+      "Small": {
+        "first_inset_pt": 2,
+        "accepted_clicks": [
+          "inset-2",
+          "inset-3",
+          "inset-4",
+          "inset-5",
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            75.5,
+            20.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            76.0,
+            20.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 340
+        }
+      },
+      "Regular": {
+        "first_inset_pt": 3,
+        "accepted_clicks": [
+          "inset-3",
+          "inset-4",
+          "inset-5",
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            88.0,
+            24.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            88.0,
+            24.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 335
+        }
+      },
+      "Large": {
+        "first_inset_pt": 5,
+        "accepted_clicks": [
+          "inset-5",
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            92.0,
+            28.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            92.0,
+            28.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 338
+        }
+      },
+      "Extra Large": {
+        "first_inset_pt": 6,
+        "accepted_clicks": [
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            100.0,
+            36.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            100.0,
+            36.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": -20.0,
+            "side": -20.0,
+            "corner": -20.0,
+            "out": 0.0,
+            "back": -20.0,
+            "release": 0.0,
+            "second": -20.0,
+            "opposite": -20.0,
+            "corner-up": 0.0,
+            "third": -20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 338
+        }
+      }
+    },
+    "previous_matches": 52,
+    "previous_mismatches": [
+      [
+        0,
+        "events",
+        "unarmed"
+      ],
+      [
+        1,
+        "events",
+        "unarmed"
+      ],
+      [
+        2,
+        "events",
+        "unarmed"
+      ],
+      [
+        3,
+        "events",
+        "unarmed"
+      ],
+      [
+        4,
+        "events",
+        "unarmed"
+      ],
+      [
+        0,
+        "clicks",
+        "top-left"
+      ],
+      [
+        0,
+        "clicks",
+        "top-right"
+      ],
+      [
+        0,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        0,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        1,
+        "clicks",
+        "top-left"
+      ],
+      [
+        1,
+        "clicks",
+        "top-right"
+      ],
+      [
+        1,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        1,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        2,
+        "clicks",
+        "top-left"
+      ],
+      [
+        2,
+        "clicks",
+        "top-right"
+      ],
+      [
+        2,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        2,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        2,
+        "clicks",
+        "inset-2"
+      ],
+      [
+        3,
+        "clicks",
+        "top-left"
+      ],
+      [
+        3,
+        "clicks",
+        "top-right"
+      ],
+      [
+        3,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        3,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        3,
+        "clicks",
+        "inset-2"
+      ],
+      [
+        3,
+        "clicks",
+        "inset-3"
+      ],
+      [
+        3,
+        "clicks",
+        "inset-4"
+      ],
+      [
+        4,
+        "clicks",
+        "top-left"
+      ],
+      [
+        4,
+        "clicks",
+        "top-right"
+      ],
+      [
+        4,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        4,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        4,
+        "clicks",
+        "inset-2"
+      ],
+      [
+        4,
+        "clicks",
+        "inset-3"
+      ],
+      [
+        4,
+        "clicks",
+        "inset-4"
+      ],
+      [
+        4,
+        "clicks",
+        "inset-5"
+      ]
+    ]
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "clicks": 65,
+    "drags": 20,
+    "matched": 85,
+    "rows": {
+      "Mini": {
+        "first_inset_pt": 2,
+        "accepted_clicks": [
+          "inset-2",
+          "inset-3",
+          "inset-4",
+          "inset-5",
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            62.5,
+            13.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 20.0,
+            "side": 20.0,
+            "corner": 20.0,
+            "out": 0.0,
+            "back": 20.0,
+            "release": 0.0,
+            "second": 20.0,
+            "opposite": 20.0,
+            "corner-up": 0.0,
+            "third": 20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            63.0,
+            13.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 21.0,
+            "side": 21.0,
+            "corner": 21.0,
+            "out": 0.0,
+            "back": 21.0,
+            "release": 0.0,
+            "second": 21.0,
+            "opposite": 21.0,
+            "corner-up": 0.0,
+            "third": 21.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 334
+        }
+      },
+      "Small": {
+        "first_inset_pt": 2,
+        "accepted_clicks": [
+          "inset-2",
+          "inset-3",
+          "inset-4",
+          "inset-5",
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            75.5,
+            20.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 20.0,
+            "side": 20.0,
+            "corner": 20.0,
+            "out": 0.0,
+            "back": 20.0,
+            "release": 0.0,
+            "second": 20.0,
+            "opposite": 20.0,
+            "corner-up": 0.0,
+            "third": 20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            76.0,
+            20.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 21.0,
+            "side": 21.0,
+            "corner": 21.0,
+            "out": 0.0,
+            "back": 21.0,
+            "release": 0.0,
+            "second": 21.0,
+            "opposite": 21.0,
+            "corner-up": 0.0,
+            "third": 21.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 337
+        }
+      },
+      "Regular": {
+        "first_inset_pt": 3,
+        "accepted_clicks": [
+          "inset-3",
+          "inset-4",
+          "inset-5",
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            88.0,
+            24.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 20.0,
+            "side": 20.0,
+            "corner": 20.0,
+            "out": 0.0,
+            "back": 20.0,
+            "release": 0.0,
+            "second": 20.0,
+            "opposite": 20.0,
+            "corner-up": 0.0,
+            "third": 20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            88.0,
+            24.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 21.0,
+            "side": 21.0,
+            "corner": 21.0,
+            "out": 0.0,
+            "back": 21.0,
+            "release": 0.0,
+            "second": 21.0,
+            "opposite": 21.0,
+            "corner-up": 0.0,
+            "third": 21.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 338
+        }
+      },
+      "Large": {
+        "first_inset_pt": 5,
+        "accepted_clicks": [
+          "inset-5",
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            92.0,
+            28.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 20.0,
+            "side": 20.0,
+            "corner": 20.0,
+            "out": 0.0,
+            "back": 20.0,
+            "release": 0.0,
+            "second": 20.0,
+            "opposite": 20.0,
+            "corner-up": 0.0,
+            "third": 20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            93.0,
+            28.0
+          ],
+          "max_change_pt": [
+            1.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 21.0,
+            "side": 21.0,
+            "corner": 21.0,
+            "out": 0.0,
+            "back": 21.0,
+            "release": 0.0,
+            "second": 21.0,
+            "opposite": 21.0,
+            "corner-up": 0.0,
+            "third": 21.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 339
+        }
+      },
+      "Extra Large": {
+        "first_inset_pt": 6,
+        "accepted_clicks": [
+          "inset-6",
+          "side",
+          "top"
+        ],
+        "accepted_drags": [
+          "release",
+          "corner-up"
+        ],
+        "swiftui": {
+          "rest_pt": [
+            100.0,
+            36.0
+          ],
+          "max_change_pt": [
+            0.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 20.0,
+            "side": 20.0,
+            "corner": 20.0,
+            "out": 0.0,
+            "back": 20.0,
+            "release": 0.0,
+            "second": 20.0,
+            "opposite": 20.0,
+            "corner-up": 0.0,
+            "third": 20.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 9
+        },
+        "gpui": {
+          "rest_pt": [
+            101.0,
+            36.0
+          ],
+          "max_change_pt": [
+            1.0,
+            0.0
+          ],
+          "outline_width_range_pt": 0.0,
+          "brightness": {
+            "rest": 0.0,
+            "held": 21.0,
+            "side": 21.0,
+            "corner": 21.0,
+            "out": 0.0,
+            "back": 21.0,
+            "release": 0.0,
+            "second": 21.0,
+            "opposite": 21.0,
+            "corner-up": 0.0,
+            "third": 21.0,
+            "outside": 0.0,
+            "cancel": 0.0,
+            "miss": 0.0,
+            "enter": 0.0,
+            "unarmed": 0.0
+          },
+          "frames": 333
+        }
+      }
+    },
+    "previous_matches": 52,
+    "previous_mismatches": [
+      [
+        0,
+        "events",
+        "unarmed"
+      ],
+      [
+        1,
+        "events",
+        "unarmed"
+      ],
+      [
+        2,
+        "events",
+        "unarmed"
+      ],
+      [
+        3,
+        "events",
+        "unarmed"
+      ],
+      [
+        4,
+        "events",
+        "unarmed"
+      ],
+      [
+        0,
+        "clicks",
+        "top-left"
+      ],
+      [
+        0,
+        "clicks",
+        "top-right"
+      ],
+      [
+        0,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        0,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        1,
+        "clicks",
+        "top-left"
+      ],
+      [
+        1,
+        "clicks",
+        "top-right"
+      ],
+      [
+        1,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        1,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        2,
+        "clicks",
+        "top-left"
+      ],
+      [
+        2,
+        "clicks",
+        "top-right"
+      ],
+      [
+        2,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        2,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        2,
+        "clicks",
+        "inset-2"
+      ],
+      [
+        3,
+        "clicks",
+        "top-left"
+      ],
+      [
+        3,
+        "clicks",
+        "top-right"
+      ],
+      [
+        3,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        3,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        3,
+        "clicks",
+        "inset-2"
+      ],
+      [
+        3,
+        "clicks",
+        "inset-3"
+      ],
+      [
+        3,
+        "clicks",
+        "inset-4"
+      ],
+      [
+        4,
+        "clicks",
+        "top-left"
+      ],
+      [
+        4,
+        "clicks",
+        "top-right"
+      ],
+      [
+        4,
+        "clicks",
+        "bottom-left"
+      ],
+      [
+        4,
+        "clicks",
+        "bottom-right"
+      ],
+      [
+        4,
+        "clicks",
+        "inset-2"
+      ],
+      [
+        4,
+        "clicks",
+        "inset-3"
+      ],
+      [
+        4,
+        "clicks",
+        "inset-4"
+      ],
+      [
+        4,
+        "clicks",
+        "inset-5"
+      ]
+    ]
+  }
+}

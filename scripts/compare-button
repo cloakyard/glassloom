@@ -3,15 +3,22 @@
 set -eu
 cd "$(dirname "$0")/.."
 toggle=no
-unset GLASS_BUTTON_SIZES
+unset GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES
 verifier=verify-button.py
-if [ "${1:-}" = --sizes ]; then
+if [ "${1:-}" = --edges ]; then
+    export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_EDGES=1
+    verifier=verify-button-edges.py
+    shift
+elif [ "${1:-}" = --sizes ]; then
     export GLASS_BUTTON_SIZES=1
     verifier=verify-button-sizes.py
     shift
 fi
 if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-button [--sizes] [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
+    echo "Usage: scripts/compare-button [--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    exit 2
+fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe
@@ -19,8 +26,10 @@ if [ "$#" -eq 1 ]; then probe=$1; else
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/button-comparison.XXXXXX")
-export GLASS_BUTTON_AX_CLIENT="$run/ax"
-xcrun swiftc reference/interaction/ButtonAX.swift -o "$GLASS_BUTTON_AX_CLIENT"
+if [ "$verifier" = verify-button.py ]; then
+    export GLASS_BUTTON_AX_CLIENT="$run/ax"
+    xcrun swiftc reference/interaction/ButtonAX.swift -o "$GLASS_BUTTON_AX_CLIENT"
+fi
 xcrun swiftc reference/interaction/{ControlRecording,ButtonReplay,ButtonReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 
 . ./scripts/keyboard-navigation.sh
