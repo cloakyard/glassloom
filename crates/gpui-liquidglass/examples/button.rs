@@ -57,10 +57,7 @@ fn main() {
             |window, cx| {
                 cx.new(|cx| {
                     let focus = cx.focus_handle();
-                    #[cfg(gpui_accesskit)]
-                    window.focus(&focus, cx);
-                    #[cfg(not(gpui_accesskit))]
-                    window.focus(&focus);
+                    GlassButton::focus_for_navigation(&focus, window, cx);
                     Example { count: 0, focus }
                 })
             },

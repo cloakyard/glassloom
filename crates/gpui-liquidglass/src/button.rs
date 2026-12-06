@@ -8,6 +8,26 @@ use std::rc::Rc;
 
 pub(crate) type PressAction = Rc<dyn Fn(&mut Window, &mut App)>;
 
+fn keyboard_navigation(_cx: &App) -> bool {
+    // Read AppKit on the UI thread at the time of the request. Explicit
+    // accessibility focus and modal focus restoration use their own paths.
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    unsafe {
+        unsafe extern "C" {
+            fn gpg_keyboard_navigation() -> bool;
+        }
+        gpg_keyboard_navigation()
+    }
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    true
+}
+
+fn tab_direction(key: &str, mut modifiers: gpui::Modifiers) -> Option<bool> {
+    let backward = modifiers.shift;
+    modifiers.shift = false;
+    (key == "tab" && modifiers == Default::default()).then_some(backward)
+}
+
 #[derive(Clone, Copy, PartialEq, Default)]
 enum Tracking {
     #[default]
@@ -132,6 +152,42 @@ pub struct GlassButton {
 }
 
 impl GlassButton {
+    /// Request ordinary keyboard focus, respecting macOS Keyboard Navigation.
+    /// Call this for the first enabled button in a button-only window or when
+    /// selecting a particular button. Direct GPUI and AX focus remain available.
+    pub fn focus_for_navigation(handle: &FocusHandle, window: &mut Window, cx: &mut App) {
+        if keyboard_navigation(cx) {
+            #[cfg(gpui_accesskit)]
+            window.focus(handle, cx);
+            #[cfg(not(gpui_accesskit))]
+            window.focus(handle);
+        }
+    }
+
+    /// Optional root key handler for button-only views without Tab bindings.
+    /// Follow the window's tab order in either direction. Leave shortcuts alone.
+    pub fn handle_tab(event: &KeyDownEvent, window: &mut Window, cx: &mut App) {
+        let Some(backward) = tab_direction(&event.keystroke.key, event.keystroke.modifiers) else {
+            return;
+        };
+        if !keyboard_navigation(cx) {
+            return;
+        }
+        if backward {
+            #[cfg(gpui_accesskit)]
+            window.focus_prev(cx);
+            #[cfg(not(gpui_accesskit))]
+            window.focus_prev();
+        } else {
+            #[cfg(gpui_accesskit)]
+            window.focus_next(cx);
+            #[cfg(not(gpui_accesskit))]
+            window.focus_next();
+        }
+        window.prevent_default();
+        cx.stop_propagation();
+    }
+
     pub fn new(
         id: impl Into<ElementId>,
         label: impl Into<SharedString>,
@@ -459,6 +515,19 @@ impl RenderOnce for GlassButton {
 mod tests {
     use super::{GlassButtonSize::*, HitTarget};
     use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn only_plain_tab_and_backtab_move_focus() {
+        let mut keys = gpui::Modifiers::default();
+        assert_eq!(super::tab_direction("tab", keys), Some(false));
+        keys.shift = true;
+        assert_eq!(super::tab_direction("tab", keys), Some(true));
+        assert_eq!(super::tab_direction("space", keys), None);
+        keys.control = true;
+        assert_eq!(super::tab_direction("tab", keys), None);
+        keys.shift = false;
+        assert_eq!(super::tab_direction("tab", keys), None);
+    }
 
     #[test]
     fn rounded_down_and_rectangular_tracking_are_distinct() {

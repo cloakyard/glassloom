@@ -1,7 +1,7 @@
 //! Two labels at each control size, in row-major tab order.
 use gpui_liquidglass::{
     GlassButton, GlassButtonSize,
-    gpui::{Context, FocusHandle, KeyDownEvent, Render, Window, div, prelude::*, px, rgb},
+    gpui::{Context, FocusHandle, Render, Window, div, prelude::*, px, rgb},
 };
 
 pub struct ButtonGrid {
@@ -26,16 +26,7 @@ impl Render for ButtonGrid {
             .relative()
             .size_full()
             .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
-            .on_key_down(cx.listener(|_, event: &KeyDownEvent, w, cx| {
-                if event.keystroke.key == "tab" && event.keystroke.modifiers == Default::default() {
-                    #[cfg(gpui_accesskit)]
-                    w.focus_next(cx);
-                    #[cfg(not(gpui_accesskit))]
-                    w.focus_next();
-                    w.prevent_default();
-                    cx.stop_propagation();
-                }
-            }));
+            .on_key_down(GlassButton::handle_tab);
         #[cfg(gpui_accesskit)]
         {
             let status = format!("Actions {}", self.actions);

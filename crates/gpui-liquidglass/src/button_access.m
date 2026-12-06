@@ -4,6 +4,10 @@ bool gpg_reduce_motion(void) {
     return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
 }
 
+bool gpg_keyboard_navigation(void) {
+    return NSApp.isFullKeyboardAccessEnabled;
+}
+
 typedef void (*GlassAXAction)(void *, bool);
 
 // GPUI 0.2.2 paints the button and owns all mouse and keyboard input. This peer

@@ -1,8 +1,9 @@
 //! Tab through two labels at each of the five desktop button sizes.
 #[path = "button/grid.rs"]
 mod grid;
-use gpui_liquidglass::gpui::{
-    App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size,
+use gpui_liquidglass::{
+    GlassButton,
+    gpui::{App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size},
 };
 
 fn main() {
@@ -20,10 +21,7 @@ fn main() {
             |window, cx| {
                 window.set_window_title("Glass button sizes");
                 let view = cx.new(grid::ButtonGrid::new);
-                #[cfg(gpui_accesskit)]
-                window.focus(&view.read(cx).stops[0].clone(), cx);
-                #[cfg(not(gpui_accesskit))]
-                window.focus(&view.read(cx).stops[0]);
+                GlassButton::focus_for_navigation(&view.read(cx).stops[0].clone(), window, cx);
                 view
             },
         );

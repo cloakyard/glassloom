@@ -276,7 +276,9 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
             if let Some(grid) = &v.grid {
                 return grid.update(cx, |v, cx| {
                     match op {
-                        10..=19 => w.focus(&v.stops[(op - 10) as usize]),
+                        10..=19 => {
+                            GlassButton::focus_for_navigation(&v.stops[(op - 10) as usize], w, cx)
+                        }
                         3 => {
                             v.alternate = true;
                             cx.notify();
@@ -350,6 +352,9 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 };
             }
             match op {
+                1 if v.control == Control::Button => {
+                    GlassButton::focus_for_navigation(&v.focus, w, cx)
+                }
                 1 => w.focus(&v.focus),
                 2 => v.disabled = true,
                 3 => {
@@ -414,8 +419,13 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
         cx.activate(true);
         let context = Box::new((handle, cx.to_async()));
         handle
-            .update(cx, |_, window, _| {
+            .update(cx, |view, window, cx| {
                 crate::mac::set_capture_appearance(window, dark);
+                if let Some(grid) = &view.grid {
+                    GlassButton::focus_for_navigation(&grid.read(cx).stops[0].clone(), window, cx);
+                } else if view.control == Control::Button {
+                    GlassButton::focus_for_navigation(&view.focus, window, cx);
+                }
                 let RawWindowHandle::AppKit(host) =
                     HasWindowHandle::window_handle(window).unwrap().as_raw()
                 else {
