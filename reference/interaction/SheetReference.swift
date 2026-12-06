@@ -6,6 +6,13 @@ private final class Model: ObservableObject {
     @Published var presented = false
     @Published var removed = false
     let interruptions = ProcessInfo.processInfo.environment["GLASS_SHEET_INTERRUPTS"] == "1"
+    let nested = ProcessInfo.processInfo.environment["GLASS_SHEET_NESTED"] == "1"
+    @Published var reviewing = false
+    var reviewFocus = 0
+    var reviews = 0
+    var declined = 0
+    var placesFocused = false
+    var placesActions = 0
     var fallbackFocused = false
     var fallbackActions = 0
     var triggerFocused = false
@@ -17,25 +24,36 @@ private final class Model: ObservableObject {
 
 private struct Confirmation: View {
     @ObservedObject var model: Model
+    var child = false
     @FocusState private var focus: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Reset view?").font(.system(size: 17, weight: .semibold))
-            Text("Restore the original map position.")
+            Text(child ? "Reset map?" : "Reset view?").font(.system(size: 17, weight: .semibold))
+            Text(child ? "This will clear the current zoom." : "Restore the original map position.")
                 .font(.system(size: 13)).padding(.top, 8)
             Spacer()
             HStack(spacing: 10) {
                 Spacer()
                 Button("Cancel") {
-                    model.cancelled += 1
-                    model.presented = false
+                    if child {
+                        model.declined += 1
+                        model.reviewing = false
+                    } else {
+                        model.cancelled += 1
+                        model.presented = false
+                    }
                 }
                 .keyboardShortcut(.cancelAction)
                 .focused($focus, equals: 2)
-                Button("Reset") {
-                    model.applied += 1
-                    model.presented = false
+                Button(model.nested && !child ? "Review" : "Reset") {
+                    if model.nested && !child {
+                        model.reviews += 1
+                        model.reviewing = true
+                    } else {
+                        model.applied += 1
+                        if child { model.reviewing = false } else { model.presented = false }
+                    }
                 }
                 .keyboardShortcut(.defaultAction)
                 .focused($focus, equals: 3)
@@ -43,7 +61,9 @@ private struct Confirmation: View {
         }
         .padding(22)
         .frame(width: 288, height: 156)
-        .onChange(of: focus, initial: true) { model.actionFocus = focus ?? 0 }
+        .onChange(of: focus, initial: true) {
+            if child { model.reviewFocus = focus ?? 0 } else { model.actionFocus = focus ?? 0 }
+        }
     }
 }
 
@@ -51,10 +71,18 @@ private struct SheetSpecimen: View {
     @ObservedObject var model: Model
     @FocusState private var focused: Bool
     @FocusState private var fallback: Bool
+    @FocusState private var places: Bool
 
     var body: some View {
         ZStack {
             Color(red: 0.22, green: 0.56, blue: 0.64)
+            if model.nested {
+                Button("Places") { model.placesActions += 1 }
+                    .buttonStyle(.glass)
+                    .focused($places)
+                    .onChange(of: places) { model.placesFocused = places }
+                    .offset(x: -114, y: 114)
+            }
             if !model.removed {
                 Button("Map options") {
                     model.opens += 1
@@ -66,7 +94,7 @@ private struct SheetSpecimen: View {
                 .onChange(of: focused) { model.triggerFocused = focused }
                 .offset(y: 114)
             }
-            if model.interruptions {
+            if model.interruptions || model.nested {
                 Button("Layers") { model.fallbackActions += 1 }
                     .buttonStyle(.glass)
                     .focused($fallback)
@@ -75,7 +103,16 @@ private struct SheetSpecimen: View {
             }
         }
         .sheet(isPresented: $model.presented) {
-            if model.interruptions || model.opens >= 3 {
+            if model.nested {
+                Confirmation(model: model)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                    .presentationBackground(.clear)
+                    .sheet(isPresented: $model.reviewing) {
+                        Confirmation(model: model, child: true)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                            .presentationBackground(.clear)
+                    }
+            } else if model.interruptions || model.opens >= 3 {
                 Confirmation(model: model)
                     .glassEffect(.regular, in: .rect(cornerRadius: 18))
                     .presentationBackground(.clear)
@@ -110,11 +147,17 @@ private final class SheetWindow: NSWindow {
             case 3: return Int32(model.applied)
             case 4: return Int32(model.cancelled)
             case 5:
+                if model.reviewing { return Int32(model.reviewFocus) }
                 if model.presented { return Int32(model.actionFocus) }
+                if model.placesFocused { return 5 }
                 if model.fallbackFocused { return 4 }
                 return !model.removed && model.triggerFocused ? 1 : 0
             case 6: model.removed = true
             case 7: return Int32(model.fallbackActions)
+            case 10: return model.reviewing ? 1 : 0
+            case 11: return Int32(model.reviews)
+            case 12: return Int32(model.declined)
+            case 13: return Int32(model.placesActions)
             default: break
             }
             return model.presented ? 1 : 0

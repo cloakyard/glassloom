@@ -8,16 +8,33 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
     let scale = window.backingScaleFactor
     let recording = try await ControlRecording(windowID: window.windowNumber, scale: scale)
     var events = [[String: Any]]()
+    let nested = ProcessInfo.processInfo.environment["GLASS_SHEET_NESTED"] == "1"
+    func topWindow() -> NSWindow {
+        var top = window
+        while let next = top.attachedSheet { top = next }
+        return top
+    }
     func snap(_ name: String) async throws {
         try await Task.sleep(for: .milliseconds(610))
         try await recording.capture(to: directory.appendingPathComponent(name+".png"))
         let child = window.attachedSheet
         var event: [String: Any] = ["name": name, "open": command(0) == 1, "opens": command(2),
             "applied": command(3), "cancelled": command(4), "focus": command(5),
-            "key": NSApp.keyWindow == (child ?? window)]
+            "key": NSApp.keyWindow == topWindow()]
         if let child {
             event["frame"] = [child.frame.minX-window.frame.minX, window.frame.maxY-child.frame.maxY,
                               child.frame.width, child.frame.height]
+        }
+        if nested {
+            event["reviewing"] = command(10) == 1
+            event["reviews"] = command(11)
+            event["declined"] = command(12)
+            event["places"] = command(13)
+            event["layers"] = command(7)
+            if let review = child?.attachedSheet {
+                event["childFrame"] = [review.frame.minX-window.frame.minX, window.frame.maxY-review.frame.maxY,
+                                       review.frame.width, review.frame.height]
+            }
         }
         events.append(event)
     }
@@ -33,7 +50,7 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         }
     }
     func key(_ character: String, _ code: UInt16, shift: Bool = false) {
-        let target = window.attachedSheet ?? window
+        let target = topWindow()
         for type in [NSEvent.EventType.keyDown, .keyUp] {
             recording.post(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: shift ? [.shift] : [],
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: target.windowNumber,
@@ -126,40 +143,57 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         return
     }
     try await snap("rest")
-    try await click(180, 284)
-    try await snap("open")
-    key("\t", 48)
-    try await snap("tab")
-    key("\t", 48)
-    try await snap("wrap")
-    key("\u{19}", 48, shift: true)
-    try await snap("back")
-    try await click(180, 284)
-    try await snap("outside")
-    key("\u{1b}", 53)
-    try await snap("escape")
-    key(" ", 49)
-    try await snap("reopen")
-    key("\r", 36)
-    try await snap("return")
-    try await click(180, 284)
-    try await snap("glass")
-    try await click(200, 214)
-    try await snap("cancel")
-    try await click(180, 284)
-    try await snap("again")
-    try await click(273, 214)
-    try await snap("reset")
-    key(" ", 49)
-    try await snap("space-open")
-    key(" ", 49)
-    try await snap("space-cancel")
-    key(" ", 49)
-    try await snap("space-again")
-    key("\t", 48)
-    try await snap("space-tab")
-    key(" ", 49)
-    try await snap("space-reset")
+    if nested {
+        guard command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
+        for name in ["parent", "review", "child", "tab", "wrap", "outside", "back", "reopen",
+                     "apply", "close", "again", "remove", "fallback", "activate", "next", "other"] {
+            switch name {
+            case "parent", "child", "reopen", "again", "activate", "other": key(" ", 49)
+            case "review", "tab", "wrap", "next": key("\t", 48)
+            case "back", "close", "fallback": key("\u{1b}", 53)
+            case "outside": try await click(66, 284)
+            case "apply": key("\r", 36)
+            case "remove": _ = command(6)
+            default: break
+            }
+            try await snap(name)
+        }
+    } else {
+        try await click(180, 284)
+        try await snap("open")
+        key("\t", 48)
+        try await snap("tab")
+        key("\t", 48)
+        try await snap("wrap")
+        key("\u{19}", 48, shift: true)
+        try await snap("back")
+        try await click(180, 284)
+        try await snap("outside")
+        key("\u{1b}", 53)
+        try await snap("escape")
+        key(" ", 49)
+        try await snap("reopen")
+        key("\r", 36)
+        try await snap("return")
+        try await click(180, 284)
+        try await snap("glass")
+        try await click(200, 214)
+        try await snap("cancel")
+        try await click(180, 284)
+        try await snap("again")
+        try await click(273, 214)
+        try await snap("reset")
+        key(" ", 49)
+        try await snap("space-open")
+        key(" ", 49)
+        try await snap("space-cancel")
+        key(" ", 49)
+        try await snap("space-again")
+        key("\t", 48)
+        try await snap("space-tab")
+        key(" ", 49)
+        try await snap("space-reset")
+    }
     let ws = NSWorkspace.shared
     let receipt: [String: Any] = ["events": events, "scale": scale, "os": ProcessInfo.processInfo.operatingSystemVersionString,
         "dark": window.effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua,

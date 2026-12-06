@@ -1,0 +1,344 @@
+{
+  "dark" : false,
+  "events" : [
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "declined" : 0,
+      "focus" : 1,
+      "key" : true,
+      "layers" : 0,
+      "name" : "rest",
+      "open" : false,
+      "opens" : 0,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 0
+    },
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "declined" : 0,
+      "focus" : 2,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "parent",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 0
+    },
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "declined" : 0,
+      "focus" : 3,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "review",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 0
+    },
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "childFrame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "declined" : 0,
+      "focus" : 2,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "child",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : true,
+      "reviews" : 1
+    },
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "childFrame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "declined" : 0,
+      "focus" : 3,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "tab",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : true,
+      "reviews" : 1
+    },
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "childFrame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "declined" : 0,
+      "focus" : 2,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "wrap",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : true,
+      "reviews" : 1
+    },
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "childFrame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "declined" : 0,
+      "focus" : 2,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "outside",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : true,
+      "reviews" : 1
+    },
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "declined" : 1,
+      "focus" : 3,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "back",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 1
+    },
+    {
+      "applied" : 0,
+      "cancelled" : 0,
+      "childFrame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "declined" : 1,
+      "focus" : 2,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "reopen",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : true,
+      "reviews" : 2
+    },
+    {
+      "applied" : 1,
+      "cancelled" : 0,
+      "declined" : 1,
+      "focus" : 3,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "apply",
+      "open" : true,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 2
+    },
+    {
+      "applied" : 1,
+      "cancelled" : 1,
+      "declined" : 1,
+      "focus" : 1,
+      "key" : true,
+      "layers" : 0,
+      "name" : "close",
+      "open" : false,
+      "opens" : 1,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 2
+    },
+    {
+      "applied" : 1,
+      "cancelled" : 1,
+      "declined" : 1,
+      "focus" : 2,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "again",
+      "open" : true,
+      "opens" : 2,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 2
+    },
+    {
+      "applied" : 1,
+      "cancelled" : 1,
+      "declined" : 1,
+      "focus" : 2,
+      "frame" : [
+        36,
+        92,
+        288,
+        156
+      ],
+      "key" : true,
+      "layers" : 0,
+      "name" : "remove",
+      "open" : true,
+      "opens" : 2,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 2
+    },
+    {
+      "applied" : 1,
+      "cancelled" : 2,
+      "declined" : 1,
+      "focus" : 4,
+      "key" : true,
+      "layers" : 0,
+      "name" : "fallback",
+      "open" : false,
+      "opens" : 2,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 2
+    },
+    {
+      "applied" : 1,
+      "cancelled" : 2,
+      "declined" : 1,
+      "focus" : 4,
+      "key" : true,
+      "layers" : 1,
+      "name" : "activate",
+      "open" : false,
+      "opens" : 2,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 2
+    },
+    {
+      "applied" : 1,
+      "cancelled" : 2,
+      "declined" : 1,
+      "focus" : 5,
+      "key" : true,
+      "layers" : 1,
+      "name" : "next",
+      "open" : false,
+      "opens" : 2,
+      "places" : 0,
+      "reviewing" : false,
+      "reviews" : 2
+    },
+    {
+      "applied" : 1,
+      "cancelled" : 2,
+      "declined" : 1,
+      "focus" : 5,
+      "key" : true,
+      "layers" : 1,
+      "name" : "other",
+      "open" : false,
+      "opens" : 2,
+      "places" : 1,
+      "reviewing" : false,
+      "reviews" : 2
+    }
+  ],
+  "increaseContrast" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

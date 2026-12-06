@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Open and operate the running GPUI confirmation sheet over AT-SPI."""
 import json
+import os
 import sys
 from atspi_fixture import Atspi, descendants, eventually, example_application
 
@@ -27,6 +28,30 @@ def status():
 
 
 step = sys.argv[2]
+if os.environ.get("GLASS_SHEET_NESTED") == "1":
+    target = {"parent": "Map options", "child": "Review", "apply": "Reset"}.get(step)
+    if target:
+        click(eventually(lambda: find(target), "Missing " + target))
+    child = step in ("child", "tab", "wrap", "reopen")
+    parent = step in ("parent", "review", "back", "apply", "again", "remove")
+    title = "Reset map?" if child else "Reset view?" if parent else None
+    removed = step in ("remove", "fallback", "activate", "next", "other")
+
+    def settled():
+        dialogs = [n.get_name() for n in descendants(app) if n.get_role() == Atspi.Role.DIALOG]
+        return (dialogs == ([title] if title else []) and
+                bool(find("Map options")) != removed and
+                bool(find("Review")) == parent and bool(find("Reset")) == child and
+                bool(find("Cancel")) == bool(title))
+
+    eventually(settled, "Expected only the active dialog at " + step)
+    if title:
+        for label in ["Places", "Layers"] + ([] if removed else ["Map options"]):
+            actions = find(label).get_action_iface()
+            assert not actions or actions.get_n_actions() == 0, (step, label)
+    print(json.dumps(dict(dialog=title, status=status(), removed=removed)))
+    sys.exit(0)
+
 if step == "open":
     click(eventually(lambda: find("Map options"), "Missing opener"))
 elif step == "reset":

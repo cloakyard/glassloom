@@ -1,4 +1,6 @@
 //! Live comparison using the public Rust control and the SwiftUI fixture's event driver.
+#[path = "../crates/gpui-liquidglass/examples/sheet/nested.rs"]
+mod nested;
 use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
     WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
@@ -26,6 +28,7 @@ struct Specimen {
     actions: i32,
     sheet: Option<GlassSheet>,
     sheet_interrupts: bool,
+    nested: Option<gpui::Entity<nested::NestedSheet>>,
     fallback: FocusHandle,
     fallback_actions: i32,
     cancelled: i32,
@@ -39,6 +42,9 @@ struct Specimen {
 impl Render for Specimen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
+        if let Some(nested) = &self.nested {
+            return div().size_full().child(nested.clone());
+        }
         if self.control == Control::Sheet {
             let opener = view.clone();
             let trigger = GlassButton::new("map-options", "Map options", move |w, cx| {
@@ -258,6 +264,40 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
     let (handle, cx) = unsafe { &mut *context.cast::<(WindowHandle<Specimen>, AsyncApp)>() };
     handle
         .update(cx, |v, w, cx| {
+            if let Some(nested) = &v.nested {
+                return nested.update(cx, |v, cx| match op {
+                    1 => {
+                        w.focus(&v.opener);
+                        0
+                    }
+                    2 => v.opens,
+                    3 => v.applied,
+                    4 => v.cancelled,
+                    5 => match v
+                        .child
+                        .as_ref()
+                        .or(v.parent.as_ref())
+                        .and_then(|s| s.focused_action(w))
+                    {
+                        Some(SheetAction::Cancel) => 2,
+                        Some(SheetAction::Confirm) => 3,
+                        None if v.layers.is_focused(w) => 4,
+                        None if v.places.is_focused(w) => 5,
+                        None => i32::from(v.opener.is_focused(w)),
+                    },
+                    6 => {
+                        v.removed = true;
+                        cx.notify();
+                        0
+                    }
+                    7 => v.visits[1],
+                    10 => i32::from(v.child.is_some()),
+                    11 => v.reviews,
+                    12 => v.declined,
+                    13 => v.visits[0],
+                    _ => i32::from(v.parent.is_some()),
+                });
+            }
             if v.control == Control::Sheet && op != 1 {
                 return match op {
                     2 => v.selection as i32,
@@ -320,6 +360,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         focus: cx.focus_handle(),
                         actions: 0,
                         sheet: None,
+                        nested: (control == Control::Sheet
+                            && std::env::var("GLASS_SHEET_NESTED").as_deref() == Ok("1"))
+                        .then(|| cx.new(nested::NestedSheet::new)),
                         sheet_interrupts: std::env::var("GLASS_SHEET_INTERRUPTS").as_deref()
                             == Ok("1"),
                         fallback: cx.focus_handle(),

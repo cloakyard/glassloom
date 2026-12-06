@@ -139,6 +139,37 @@ if [[ ${GLASS_SHEET:-0} == 1 ]]; then
         capture "$1"
     }
     sleep 1
+    if [[ ${GLASS_SHEET_NESTED:-0} == 1 ]]; then
+        sheet_step parent
+        key Tab
+        sheet_step review
+        sheet_step child
+        key Tab
+        sheet_step tab
+        key Tab
+        sheet_step wrap
+        key Escape
+        sheet_step back
+        key space
+        sheet_step reopen
+        sheet_step apply
+        key Escape
+        sheet_step close
+        key space
+        sheet_step again
+        key Delete
+        sheet_step remove
+        key Escape
+        sheet_step fallback
+        key space
+        sheet_step activate
+        key Tab
+        sheet_step next
+        key space
+        sheet_step other
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    fi
     sheet_step open
     key Tab
     sheet_step tab

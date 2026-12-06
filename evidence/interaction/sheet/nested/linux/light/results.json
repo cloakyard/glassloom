@@ -1,0 +1,314 @@
+{
+  "appearance": "light",
+  "checkpoints": 15,
+  "receipts": {
+    "x11-1": {
+      "parent": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "review": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "child": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "tab": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "wrap": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "back": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "reopen": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "apply": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "close": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "again": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "remove": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": true
+      },
+      "fallback": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 0",
+        "removed": true
+      },
+      "activate": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 1",
+        "removed": true
+      },
+      "next": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 1",
+        "removed": true
+      },
+      "other": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 1 / Layers 1",
+        "removed": true
+      }
+    },
+    "wayland-1": {
+      "parent": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "review": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "child": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "tab": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "wrap": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "back": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "reopen": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "apply": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "close": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "again": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "remove": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": true
+      },
+      "fallback": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 0",
+        "removed": true
+      },
+      "activate": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 1",
+        "removed": true
+      },
+      "next": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 1",
+        "removed": true
+      },
+      "other": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 1 / Layers 1",
+        "removed": true
+      }
+    },
+    "x11-2": {
+      "parent": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "review": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "child": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "tab": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "wrap": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "back": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "reopen": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "apply": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "close": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "again": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "remove": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": true
+      },
+      "fallback": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 0",
+        "removed": true
+      },
+      "activate": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 1",
+        "removed": true
+      },
+      "next": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 1",
+        "removed": true
+      },
+      "other": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 1 / Layers 1",
+        "removed": true
+      }
+    },
+    "wayland-2": {
+      "parent": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "review": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "child": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "tab": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "wrap": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 0 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "back": {
+        "dialog": "Reset view?",
+        "status": "Reset 0 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "reopen": {
+        "dialog": "Reset map?",
+        "status": "Reset 0 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "apply": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 0 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "close": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "again": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": false
+      },
+      "remove": {
+        "dialog": "Reset view?",
+        "status": "Reset 1 / Back 1 / Close 1 / Places 0 / Layers 0",
+        "removed": true
+      },
+      "fallback": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 0",
+        "removed": true
+      },
+      "activate": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 1",
+        "removed": true
+      },
+      "next": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 0 / Layers 1",
+        "removed": true
+      },
+      "other": {
+        "dialog": null,
+        "status": "Reset 1 / Back 1 / Close 2 / Places 1 / Layers 1",
+        "removed": true
+      }
+    }
+  }
+}

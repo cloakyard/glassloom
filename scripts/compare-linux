@@ -7,11 +7,17 @@ toolbar=0
 switch=0
 menu=0
 sheet=0
+nested=0
 extra=
 if [ "${1:-}" = --sheet ]; then
     example=sheet
     sheet=1
     shift
+    if [ "${1:-}" = --nested ]; then
+        example=nested_sheet
+        nested=1
+        shift
+    fi
 elif [ "${1:-}" = --menu ]; then
     example=menu
     menu=1
@@ -48,7 +54,7 @@ for backend in x11 wayland; do
         dir="$out/$backend-$scale"
         mkdir -p "$dir"
         docker run --rm -v "$PWD:/study:ro" -v "$dir:/out" -v gpui-glass-linux-target:/build:ro \
-            -e GLASS_SHEET="$sheet" -e GLASS_MENU="$menu" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
+            -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_MENU="$menu" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
                 status=0
                 runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "/build/debug/examples/$2" || status=$?
                 find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
@@ -58,8 +64,10 @@ for backend in x11 wayland; do
     done
 done
 if [ "$sheet" = 1 ]; then
+    verifier=verify-sheet.py
+    if [ "$nested" = 1 ]; then verifier=verify-sheet-nested.py; fi
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
-        python3 /study/scripts/verify-sheet.py /out --linux "$appearance"
+        python3 "/study/scripts/$verifier" /out --linux "$appearance"
     echo "Linux sheet comparisons: $out"
     exit 0
 fi
