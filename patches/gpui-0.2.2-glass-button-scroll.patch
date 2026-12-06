@@ -1,0 +1,52 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -3341,7 +3341,7 @@
+             let (ink, color) = match self.glass_label {
+                 #[cfg(all(target_os = "macos", not(feature = "macos-blade")))]
+                 Some(dark) if !self.increased_contrast => {
+-                    let amount = if dark { 51.0 } else { 72.0 };
++                    let amount = if dark { 51.0 } else { 76.5 };
+                     (
+                         if dark { 1 } else { -1 },
+                         Hsla::white().opacity(amount / 255.0),
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1362,6 +1362,7 @@
+   if (button) {
+     float amount = 1.0 - 0.91 * (1.0 - saturate(2.0 * q.glass_strength - 1.0));
+     frost = max(0.45 * q.glass_scale, frost * amount);
++    if (!q.glass_dark) frost = max(frost, 0.75 * q.glass_scale * saturate(q.glass_strength / 0.35));
+   }
+   float lod = log2(max(frost, 1.0));
+   float spread = frost * (1.0 + 0.5 * groupWeight);
+@@ -1424,6 +1425,7 @@
+     float tone = dot(color, luma);
+     float neutral = (1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.10, 0.22, abs(tone - 0.5));
+     float detailLod = 0.5 + groupWeight * neutral * (log2(max(q.glass_scale, 1.0)) - 0.25);
++    if (button && !q.glass_dark) detailLod = log2(max(q.glass_scale, 1.0));
+     float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(detailLod)).rgb;
+     float3 regular, frosted;
+     if (q.glass_dark != 0) {
+@@ -1451,6 +1453,22 @@
+         float vivid = smoothstep(0.43, 0.64, range) * (1.0 - smoothstep(0.42, 0.76, tone));
+         float dim = smoothstep(0.08, 0.22, range) * (1.0 - smoothstep(0.18, 0.43, tone));
+         regular = saturate(regular + max(vivid, dim) * (0.090 + 0.27 * (color - tone)));
++        // Estimate local color from a broader neighborhood. A per-pixel
++        // contrast gate shimmers as fine detail crosses the sampling grid.
++        float levelWidth = log2(max(4.0 * q.glass_scale, 1.0));
++        float2 span = float2(4.0, 3.0) * q.glass_scale;
++        float3 low = backdrop.sample(linear, (sampleAt - span) / textureSize, level(levelWidth)).rgb;
++        float3 high = backdrop.sample(linear, (sampleAt + span) / textureSize, level(levelWidth)).rgb;
++        float3 field = 0.5 * (low + high);
++        float value = dot(field, luma);
++        float chroma = max(field.r, max(field.g, field.b)) - min(field.r, min(field.g, field.b));
++        float shadow = (1.0 - smoothstep(0.09, 0.22, value)) * smoothstep(0.045, 0.11, chroma)
++                     * (1.0 - smoothstep(0.15, 0.26, chroma));
++        float textured = smoothstep(0.00001, 0.00055, dot(high - low, high - low));
++        float mid = smoothstep(0.21, 0.34, value) * (1.0 - smoothstep(0.61, 0.78, value));
++        float interior = smoothstep(0.8, 2.4, -distance / q.glass_scale);
++        regular = saturate(regular + interior * (shadow * (0.062 + 1.25 * (field - value))
++                           + (0.043 + 0.085 * (field - value)) * mid * textured));
+       }
+     }
+     // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.

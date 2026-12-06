@@ -128,6 +128,7 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     if button {
         let amount = 1.0 - 0.91 * (1.0 - saturate(2.0 * material.strength - 1.0));
         frost = max(0.45 * material.scale, frost * amount);
+        if material.dark < 0.5 { frost = max(frost, 0.75 * material.scale * saturate(material.strength / 0.35)); }
     }
     let lod = log2(max(frost, 1));
     let spread = frost * (1.0 + 0.5 * group_weight);
@@ -190,7 +191,8 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         let range = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
         let tone = dot(color, luma);
         let neutral = (1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.10, 0.22, abs(tone - 0.5));
-        let detail_lod = 0.5 + group_weight * neutral * (log2(max(material.scale, 1.0)) - 0.25);
+        var detail_lod = 0.5 + group_weight * neutral * (log2(max(material.scale, 1.0)) - 0.25);
+        if button && material.dark < 0.5 { detail_lod = log2(max(material.scale, 1.0)); }
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, detail_lod).rgb;
         var regular: vec3f;
         var frosted: vec3f;
@@ -219,6 +221,22 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
                 let vivid = smoothstep(0.43, 0.64, range) * (1.0 - smoothstep(0.42, 0.76, tone));
                 let dim = smoothstep(0.08, 0.22, range) * (1.0 - smoothstep(0.18, 0.43, tone));
                 regular = saturate(regular + max(vivid, dim) * (0.090 + 0.27 * (color - tone)));
+                // Estimate local color from a broader neighborhood. A per-pixel
+                // contrast gate shimmers as fine detail crosses the sampling grid.
+                let level_width = log2(max(4.0 * material.scale, 1.0));
+                let span = vec2f(4.0, 3.0) * material.scale;
+                let low = textureSampleLevel(backdrop, filtering, (sample_at - span) / uv_scale, level_width).rgb;
+                let high = textureSampleLevel(backdrop, filtering, (sample_at + span) / uv_scale, level_width).rgb;
+                let field = 0.5 * (low + high);
+                let value = dot(field, luma);
+                let chroma = max(field.r, max(field.g, field.b)) - min(field.r, min(field.g, field.b));
+                let shadow = (1.0 - smoothstep(0.09, 0.22, value)) * smoothstep(0.045, 0.11, chroma)
+                             * (1.0 - smoothstep(0.15, 0.26, chroma));
+                let textured = smoothstep(0.00001, 0.00055, dot(high - low, high - low));
+                let mid = smoothstep(0.21, 0.34, value) * (1.0 - smoothstep(0.61, 0.78, value));
+                let interior = smoothstep(0.8, 2.4, -distance / material.scale);
+                regular = saturate(regular + interior * (shadow * (0.062 + 1.25 * (field - value))
+                                   + (0.043 + 0.085 * (field - value)) * mid * textured));
             }
         }
         // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.

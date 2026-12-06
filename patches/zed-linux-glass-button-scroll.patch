@@ -1,0 +1,11 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -5675,7 +5675,7 @@
+             } else {
+                 let (animation, color) = match self.glass_label {
+                     Some(true) => (SpriteAnimationId::GLASS_ADD, Hsla::white().opacity(51.0 / 255.0)),
+-                    Some(false) => (SpriteAnimationId::GLASS_SUBTRACT, Hsla::white().opacity(72.0 / 255.0)),
++                    Some(false) => (SpriteAnimationId::GLASS_SUBTRACT, Hsla::white().opacity(76.5 / 255.0)),
+                     None => (SpriteAnimationId::NONE, color),
+                 };
+                 self.next_frame.scene.insert_primitive(MonochromeSprite {
