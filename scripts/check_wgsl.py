@@ -135,7 +135,21 @@ if not increased_contrast:
                 assert base-profile[30*density:33*density].min() > 15
                 assert abs(base-profile[36*density]) < 10
         assert contrast[0] > contrast[10] > contrast[20], contrast
-    print("WGSL button: refracted stripe, exposed background and 21 strengths passed at 1× and 2×")
+        # Keep the local pixel unchanged while the far end of the button
+        # crosses a neutral edge. Flat and split fills must agree at Clear.
+        size = (160*density, 80*density)
+        split = Image.new("RGBA", size, "#303030")
+        split.paste("#d0d0d0", (80*density, 0, *size))
+        for amount in (0., .35, .5):
+            def button_row(image):
+                return render(image, 40*density, amount, scale=density, button=True)[40*density]
+            row = button_row(split)
+            for x, level in ((60, 48), (100, 208)):
+                flat = button_row(Image.new("RGBA", size, (level, level, level, 255)))
+                delta = (row[x*density]-flat[x*density]).mean()
+                bias = -.042*level if dark else .058*255-.024*level
+                assert abs(delta-2*amount*bias) <= 1, (dark, density, x, amount, delta)
+    print("WGSL button: neutral split, refracted stripe and 21 strengths passed at 1× and 2×")
 
 
 # A signed press offset must affect only glass coverage, in both directions.

@@ -3,9 +3,15 @@
 set -eu
 cd "$(dirname "$0")/.."
 toggle=no
-unset GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
+reverse=no
+unset GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
-if [ "${1:-}" = --scroll ] || [ "${1:-}" = --scroll-validation ]; then
+if [ "${1:-}" = --scroll-contrast ]; then
+    export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=contrast
+    verifier=verify-button-scroll.py
+    shift
+    if [ "${1:-}" = --reverse ]; then reverse=yes; shift; fi
+elif [ "${1:-}" = --scroll ] || [ "${1:-}" = --scroll-validation ]; then
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=1
     if [ "$1" = --scroll-validation ]; then export GLASS_BUTTON_SCROLL=validation; fi
     verifier=verify-button-scroll.py
@@ -41,7 +47,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --tones|--detail|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -61,9 +67,19 @@ xcrun swiftc reference/interaction/{ControlRecording,ButtonReplay,ButtonReferenc
 for theme in light dark; do
     mkdir -p "$run/$theme/swiftui"
     "$run/native" "$run/$theme/swiftui" "$theme"
+    if [ "${GLASS_BUTTON_SCROLL:-}" = contrast ] && [ "$reverse" = yes ]; then
+        GLASS_BUTTON_LAYER=1 "$probe" --capture-button "$run/$theme/layer" "$theme"
+    fi
     "$probe" --capture-button "$run/$theme/gpui" "$theme"
+    if [ "${GLASS_BUTTON_SCROLL:-}" = contrast ] && [ "$reverse" = no ]; then
+        GLASS_BUTTON_LAYER=1 "$probe" --capture-button "$run/$theme/layer" "$theme"
+    fi
 done
 set --
+if [ "${GLASS_BUTTON_SCROLL:-}" = contrast ]; then
+    echo "$reverse" > "$run/reversed.txt"
+    set -- --contrast
+fi
 if [ "${GLASS_BUTTON_SCROLL:-}" = validation ]; then set -- --validation; fi
 if [ "$verifier" = verify-button-tones.py ]; then set -- --disabled-strokes; fi
 "${PYTHON:-python3}" "scripts/$verifier" "$run" "$@"

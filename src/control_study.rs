@@ -287,14 +287,20 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                         21 => v.set_layout(grid::Layout::Wrap, w, cx),
                         22 => v.set_layout(grid::Layout::Host, w, cx),
                         23 => v.set_layout(grid::Layout::Empty, w, cx),
-                        100..=499 => {
+                        100..=599 => {
                             if op >= 400 {
                                 // GPUI evaluates the grid on the main thread, on the same
                                 // host clock as the SwiftUI reference and capture driver.
                                 v.on_scroll_render =
                                     Some(|x| unsafe { probe_button_rendered(x as i32) });
                             }
-                            v.scroll_photo((op / 100 - 1) as usize, (op % 100) as usize, cx)
+                            v.scroll_photo((op / 100 - 1) as usize, (op % 100) as usize, cx);
+                            if op >= 400
+                                && std::env::var("GLASS_BUTTON_LAYER").as_deref() == Ok("1")
+                                && !gpui_liquidglass::request_glass_frame(w)
+                            {
+                                return -1;
+                            }
                         }
                         40..=69 => v.set_detail((op - 40) as usize, cx),
                         30..=37 => v.set_tone((op - 30) as usize, cx),

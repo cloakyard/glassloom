@@ -93,7 +93,7 @@ impl ButtonGrid {
         if self.photos.is_empty() {
             let root =
                 std::env::var("GLASS_BUTTON_ART").unwrap_or_else(|_| "reference/groups".into());
-            for name in ["coffee", "rocket", "chelsea", "astronaut"] {
+            for name in ["coffee", "rocket", "chelsea", "astronaut", "camera"] {
                 let png = std::fs::read(format!("{root}/{name}.png")).unwrap();
                 self.photos.push(
                     Image::from_bytes(ImageFormat::Png, png)

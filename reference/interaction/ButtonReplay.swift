@@ -33,6 +33,7 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
 // Both entry points evaluate their view on the main thread. Record only
 // the first evaluation of each requested step, including coalesced updates.
 @MainActor private enum ScrollTrace {
+    static var schedule = "swiftui"
     static var start: Double?
     static var step = 0
     static var views = [[String: Double]]()
@@ -61,9 +62,12 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     config.queueDepth = 6
     try await captureStrokeMask(recording, directory: directory, command: command)
     let window = NSApp.keyWindow
-    let validation = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] == "validation"
-    let photos = ["coffee", "rocket", "chelsea", "astronaut"]
-    for (index, name) in photos.enumerated() where (index == 3) == validation {
+    let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"]
+    let validation = mode == "validation" || mode == "contrast"
+    let photos = ["coffee", "rocket", "chelsea", "astronaut", "camera"]
+    let indices = mode == "contrast" ? 3..<5 : (validation ? 3..<4 : 0..<3)
+    for index in indices {
+        let name = photos[index]
         let path = directory.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
         let base = Int32(100 * (index + 1))
@@ -86,7 +90,9 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             guard window?.isKeyWindow == true else { throw ReplayError(message: "Button lost focus") }
             events.append(["ms": (CMClockGetTime(clock).seconds - start) * 1000, "offset": Double(offset)])
             ScrollTrace.step = events.count
-            _ = command(base + Int32(offset))
+            guard command(base + Int32(offset)) == 0 else {
+                throw ReplayError(message: "Button action or rejected layer request")
+            }
             try await Task.sleep(for: .milliseconds(offset == 48 ? 100 : 16), tolerance: .zero)
         }
         try await Task.sleep(for: .milliseconds(300))
@@ -105,6 +111,9 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
         if validation {
+            if mode == "contrast" {
+                data["schedule"] = ScrollTrace.schedule
+            }
             data["views"] = ScrollTrace.views
             data["received_ms"] = frames.received.map { ($0 - start) * 1000 }
         }
@@ -350,7 +359,7 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
-    if let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"], ["1", "validation"].contains(mode) {
+    if let mode = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"], ["1", "validation", "contrast"].contains(mode) {
         try await replayScroll(recording, scale: scale, directory: directory, command: command)
         return
     }
@@ -485,7 +494,11 @@ public func startGPUIButtonReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
         _ command: @escaping @convention(c) (UnsafeMutableRawPointer, Int32) -> Int32) {
     guard #available(macOS 26, *) else { fatalError("SwiftUI button comparison requires macOS 26 or newer") }
     let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
-    startButtonReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) {
-        command(context, $0)
+    // Record the strategy used by the Rust probe. Timing begins before either update.
+    let requestDisplay = ProcessInfo.processInfo.environment["GLASS_BUTTON_SCROLL"] == "contrast"
+        && ProcessInfo.processInfo.environment["GLASS_BUTTON_LAYER"] == "1"
+    ScrollTrace.schedule = requestDisplay ? "layer" : "default"
+    startButtonReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) { op in
+        command(context, op)
     }
 }

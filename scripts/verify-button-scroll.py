@@ -60,9 +60,9 @@ def signature(images):
 
 
 def reference(photo):
-    x, y = (214, 212) if photo in ("chelsea", "astronaut") else (294, 242)
+    x, y = (214, 212) if photo in ("chelsea", "astronaut", "camera") else (294, 242)
     with Image.open(Path(__file__).resolve().parents[1]/"reference/groups"/(photo+".png")) as im:
-        src = np.asarray(im.resize((2*im.width, 2*im.height), Image.Resampling.BILINEAR))
+        src = np.asarray(im.convert("RGB").resize((2*im.width, 2*im.height), Image.Resampling.BILINEAR))
     return signature(np.stack([src[2*y:2*y+80, 2*(x+i):2*(x+i)+224] for i in range(49)]))
 
 
@@ -73,6 +73,7 @@ class Run:
         assert info["actions"] == 0 and info["focus"] == -1
         assert not any(info[k] for k in ("increaseContrast", "reduceMotion", "reduceTransparency", "keyboardNavigation"))
         self.os = info["os"]
+        self.schedule = info.get("schedule")
         self.times = np.array(info["frames_ms"])
         self.events = np.array([e["ms"] for e in info["events"]])
         assert np.array_equal([e["offset"] for e in info["events"]], OFFSETS)
@@ -140,6 +141,13 @@ def compare(runs, masks_by_app, validation=False):
         run.stats.update(stroke_offset=offset, return_face=mae((run.images[-1].astype(int)-run.images[0])[face]),
                          stream_vs_still=mae((run.final-run.images[-1])[face]))
         assert run.stats["return_face"] < 1 and run.stats["stream_vs_still"] < 3, (app, run.stats)
+    if "layer" in frames:
+        # Compare every shared position of the two schedules, even if
+        # SwiftUI or the previous build missed a request.
+        default, layer = runs["gpui"], runs["layer"]
+        paired = default.index.keys() & layer.index.keys()
+        for i in paired:
+            assert np.array_equal(default.images[default.index[i]], layer.images[layer.index[i]]), i
     errors = {}
     for app in runs.keys()-{"swiftui"}:
         delta = frames[app]-frames["swiftui"]
@@ -148,6 +156,10 @@ def compare(runs, masks_by_app, validation=False):
                            face=mae(delta[:, face]), side=mae(delta[:, SIDE]),
                            face_change=mae(np.diff(delta[:, face], axis=0)[consecutive]),
                            side_change=mae(np.diff(delta[:, SIDE], axis=0)[consecutive]))
+        if "layer" in frames:
+            outside = (abs(Y) >= 34) | (abs(X) > 105)
+            errors[app]["exposed"] = mae(delta[:, outside])
+            assert errors[app]["exposed"] < 1, (app, "misaligned or mismatched backdrop")
         if validation:
             # Bin by the reference only. Preserve the sign of GPUI minus
             # SwiftUI to distinguish a dark bias from extra contrast.
@@ -162,15 +174,22 @@ def compare(runs, masks_by_app, validation=False):
                                           mae=mae(residual[selected]))
             errors[app]["face_by_native_rgb"] = bands
             errors[app]["face_bias"] = round(float(residual.mean()), 3)
-    return dict(matched=len(steps), consecutive=int(consecutive.sum()),
-                runs={app: r.stats for app, r in runs.items()}, errors=errors)
+    result = dict(matched=len(steps), consecutive=int(consecutive.sum()),
+                  runs={app: r.stats for app, r in runs.items()}, errors=errors)
+    if "layer" in frames:
+        result["identical_schedule_steps"] = len(paired)
+    return result
 
 
 def movie(path, records):
     # Replay by presentation time relative to the first command, including
     # holds and misses. The measurement above instead pairs equal positions.
     single = len(records) == 1
-    width, height = (520, 324) if single else (744, 560)
+    # Layer and default renders agree pixel for pixel at shared positions.
+    # Show default timing here. Compare scheduling in the separate report.
+    columns = [app for app in next(iter(records.values())) if app != "layer"]
+    width = 520 if len(columns) == 2 else 744
+    height = {1: 324, 2: 484, 3: 560}[len(records)]
     font = ImageFont.load_default(size=24)
     stop = max(r.events[-1] for group in records.values() for r in group.values())+240
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -182,15 +201,16 @@ def movie(path, records):
             pen = ImageDraw.Draw(page)
             for i, (photo, group) in enumerate(records.items()):
                 y = 46+128*i
-                title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea", astronaut="Astronaut")[photo]
+                title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea", astronaut="Astronaut", camera="Camera")[photo]
                 pen.text((width//2, y+20), title, font=font, fill="#202321", anchor="mm")
-                for j, (app, run) in enumerate(group.items()):
-                    x = (2*j+1)*width//(2*len(group))
+                for j, app in enumerate(columns):
+                    run = group[app]
+                    x = (2*j+1)*width//(2*len(columns))
                     if not i:
                         label = dict(swiftui="SwiftUI", previous="GPUI before", gpui="GPUI now")[app]
                         pen.text((x, 24), label, font=font, fill="#202321", anchor="mm")
                     page.paste(Image.fromarray(run.at(ms)), (x-112, y+42))
-            pen.text((width//2, 194 if single else 455), "Half speed", font=font, fill="#444842", anchor="mm")
+            pen.text((width//2, 194 if single else 327 if len(records) == 2 else 455), "Half speed", font=font, fill="#444842", anchor="mm")
             if frame == 24:
                 page.save(path.with_suffix(".png"))
             writer.stdin.write(page.tobytes())
@@ -199,15 +219,22 @@ def movie(path, records):
             raise RuntimeError("Scroll movie encoding failed")
 
 
-def verify(root, theme, video, validation=False):
+def verify(root, theme, video, validation=False, contrast=False):
     apps = ["swiftui", "gpui"]
     if (root/theme/"previous").is_dir():
         apps.insert(1, "previous")
+    if contrast:
+        apps.append("layer")
     controls = {app: masks(root/theme/app, theme) for app in apps}
     records, results = {}, {}
-    for photo in (("astronaut",) if validation else PHOTOS):
+    photos = ("astronaut", "camera") if contrast else (("astronaut",) if validation else PHOTOS)
+    for photo in photos:
         expected = reference(photo)
         runs = {app: Run(root/theme/app/photo, theme, expected) for app in apps}
+        if contrast:
+            for app, run in runs.items():
+                expected_mode = "default" if app in ("gpui", "previous") else app
+                assert run.schedule == expected_mode, (photo, app, run.schedule)
         records[photo] = runs
         results[photo] = compare(runs, controls, validation)
         errors = results[photo]["errors"]
@@ -217,25 +244,34 @@ def verify(root, theme, video, validation=False):
         if validation:
             assert all("timing_ms" in run.stats for run in runs.values())
             results[photo].update(limits=limits, outside=outside)
+            if contrast and "previous" in errors:
+                assert all(current[k] < errors["previous"][k] for k in ("ink", "face")), (photo, errors)
         else:
             assert not outside, (theme, photo, outside, current)
-        if theme == "light" and "previous" in errors:
+        if not contrast and theme == "light" and "previous" in errors:
             for key in ("ink", "face", "side_change"):
                 assert current[key] < errors["previous"][key], (theme, photo, key, errors)
     if video:
         movie(root/theme, records)
-    return dict(os=runs["swiftui"].os, photos=results)
+    report = dict(os=runs["swiftui"].os, photos=results)
+    if contrast:
+        reversed_order = (root/"reversed.txt").read_text().strip()
+        assert reversed_order in ("yes", "no")
+        report["schedule_order"] = ["layer", "default"] if reversed_order == "yes" else ["default", "layer"]
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true")
-    parser.add_argument("--validation", action="store_true", help="Grade the independent astronaut recording")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--contrast", action="store_true", help="Compare scheduling on astronaut and the unseen camera photo")
+    group.add_argument("--validation", action="store_true", help="Grade the independent astronaut recording")
     parser.add_argument("--check-recorded", action="store_true",
                         help="Recompute an archived report exactly, including any failed limits")
     args = parser.parse_args()
-    result = {theme: verify(args.root, theme, args.video, args.validation) for theme in ("light", "dark")}
+    result = {theme: verify(args.root, theme, args.video, args.validation or args.contrast, args.contrast) for theme in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:
         if json.loads(path.read_text()) != result:
@@ -243,8 +279,8 @@ if __name__ == "__main__":
         print("Reproduced recorded measurements", path)
     else:
         path.write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
-    if args.validation:
-        failed = {t: r["photos"]["astronaut"]["outside"] for t, r in result.items()}
+    if args.validation or args.contrast:
+        failed = {f"{t}/{name}": data["outside"] for t, r in result.items() for name, data in r["photos"].items()}
         if any(failed.values()):
             if args.check_recorded:
                 print("Recorded misses confirmed", failed)
