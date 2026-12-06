@@ -760,6 +760,16 @@ python3 scripts/verify-button-presentation.py "$study" --check-recorded
 python3 scripts/verify-button-presentation.py "$study/repeat" --check-recorded
 ```
 
+The [deferred repeat experiment](research.md#deferring-repeated-presentations) adds a fourth schedule to this probe. The 32 ms interval applies only to repeat submissions of a clean scene. To compare it against the existing schedules in both orders, run the following commands. This is a diagnostic option for the probe.
+
+```sh
+./scripts/compare-button --presentation --defer-repeats
+./scripts/compare-button --presentation --defer-repeats --reverse
+study=evidence/interaction/button/scroll/deferred
+python3 scripts/verify-button-presentation.py "$study" --defer-repeats --check-recorded
+python3 scripts/verify-button-presentation.py "$study/repeat" --defer-repeats --check-recorded
+```
+
 To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 
 On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip. Regrade the archived runs with the following commands.

@@ -496,7 +496,22 @@ Each pair gives the first run followed by the repeat. Delays start at local even
 
 Both GPUI schedules evaluated and encoded every requested step. Every traced command buffer completed and every presentation handler returned. Default GPUI lost one redundant drawable across both orders and presented all 1,536 distinct steps. The layer request lost 559 drawables and 64 distinct steps. In the first order three steps appeared only in the capture and three only in the Metal trace, despite equal totals. Capture alone cannot identify every presented position.
 
-All 48 trials ended at zero in the last view, stream and still, including all 32 GPUI trials in the encoded scene and on Metal. The [earlier one-point miss](../evidence/interaction/button/scroll/stripes/stale-layer/brick/) predates the observer. Its cause remains unknown. Leave the normal scheduler in place. Next, compare an isolated change to repeated presentations after a transaction and retain both speed and position coverage as checks.
+All 48 trials ended at zero in the last view, stream and still, including all 32 GPUI trials in the encoded scene and on Metal. The [earlier one-point miss](../evidence/interaction/button/scroll/stripes/stale-layer/brick/) predates the observer. Its cause remains unknown. Leave the normal scheduler in place. The [repeat scheduling experiment](#deferring-repeated-presentations) compares both speed and position coverage.
+
+### Deferring repeated presentations
+
+GPUI normally resubmits a clean scene for one second after input to keep the display active. The [experimental patch](../patches/gpui-0.2.2-glass-repeats.patch) defers only these speculative repeats for the first 32 ms after each input. A new wheel event restarts the interval. Dirty scenes and explicit presentation requests still run immediately. Only the instrumented Mac probe opts in. The ordinary library and the public layer request keep their current behavior.
+
+The [first run](../evidence/interaction/button/scroll/deferred/results.json) and [reverse-order run](../evidence/interaction/button/scroll/deferred/repeat/results.json) used the same 48 pt Brick reversal, 96 local wheel events and two appearances. SwiftUI ran first. The three GPUI schedules then ran in opposite orders. Each value below covers eight trials per order. Times start at local dispatch and cover observed steps only.
+
+| Schedule | Stream positions out of 768 | Median to stream | Metal positions out of 768 | Median to Metal | p95 to Metal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 759 / 761 | 15.0 / 15.3 ms | — | — | — |
+| GPUI default | 767 / 768 | 28.5 / 29.6 ms | 768 / 768 | 37.5 / 38.5 ms | 45.4 / 45.1 ms |
+| Layer request | 728 / 750 | 14.4 / 15.1 ms | 736 / 750 | 24.4 / 24.4 ms | 35.3 / 35.4 ms |
+| Layer request with deferred repeats | 765 / 762 | 14.5 / 13.8 ms | 767 / 763 | 24.9 / 24.4 ms | 29.5 / 29.4 ms |
+
+The [verifier](../scripts/verify-button-presentation.py) found 831 and 876 repeat submissions within 32 ms of an event under the existing layer request. The experimental schedule eliminated those early repeats in both orders. Missed Metal positions fell from 50 to six across 1,536 requested steps per schedule. The default still delivered every position. All 64 trials returned to zero, including the independent stills. These results apply to this input cadence and this Mac. They do not explain the older one-point miss. Check sustained 60 and 120 Hz requests and idle behavior before considering a change to the library.
 
 ### Button corners and drag tracking
 
