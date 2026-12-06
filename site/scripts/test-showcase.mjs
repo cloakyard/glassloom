@@ -530,6 +530,16 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const travel = await checkClip(page, page.locator("#slider-travel"), appearance);
+    assert(await travel.locator("video").evaluate(el => el.clientHeight - el.clientWidth * 684 / 848 >= 50));
+    const travelURL = await travel.locator("a").first().evaluate(link => link.href);
+    const { summary } = await (await page.request.get(travelURL)).json();
+    const text = await travel.innerText();
+    for (const mode of ["layer", "smooth"]) {
+      assert(text.includes(summary[mode].travel_mae_pt.toFixed(2)));
+    }
+    assert(summary.smooth.intermediate > 0 && summary["smooth-double"].intermediate === 0);
+    assert(summary.smooth.travel_mae_pt < summary.layer.travel_mae_pt);
     const tracking = page.locator("#slider-tracking figure:visible");
     assert.equal(await tracking.count(), 1);
     assert(await tracking.evaluate((el, theme) => el.classList.contains("capture-" + theme), appearance));

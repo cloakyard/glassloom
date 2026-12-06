@@ -1,0 +1,38 @@
+---
+import report from "../../../evidence/interaction/slider/travel/results.json";
+import lightMovie from "../../../evidence/interaction/slider/travel/light.mp4?url";
+import darkMovie from "../../../evidence/interaction/slider/travel/dark.mp4?url";
+import lightPoster from "../../../evidence/interaction/slider/travel/light.png?url";
+import darkPoster from "../../../evidence/interaction/slider/travel/dark.png?url";
+
+const { layer, smooth } = report.summary;
+---
+
+<section id="slider-travel" tabindex="-1" class="measurement-study">
+  <h2>Between pointer moves</h2>
+  <p>Watch the thumb as the pointer changes direction. Direct tracking jumps to each new position. With smooth tracking, the glass and the filled track move together through the space between edits.</p>
+  {(["light", "dark"] as const).map(theme =>
+    <figure class={"capture-" + theme}>
+      <video controls playsinline preload="none" width="848" height="684"
+             aria-label={"SwiftUI, direct and smooth tracking during a fast drag and reversal in " + theme + " mode, one-eighth speed"}
+             poster={theme === "light" ? lightPoster : darkPoster}>
+        <source src={theme === "light" ? lightMovie : darkMovie} type="video/mp4" />
+      </video>
+      <figcaption>At one-eighth speed, the numbers show each thumb’s distance from the midpoint. Across four Mac comparisons in light and dark modes, smooth tracking reduced the mean position error against SwiftUI from {layer.travel_mae_pt.toFixed(2)} to {smooth.travel_mae_pt.toFixed(2)} pt. Both GPUI versions requested an early redraw.
+        <span class="study-links"><a href="/source/slider-travel.txt">Read the measurements</a><a href="/guide/#add-a-glass-slider">Enable smooth tracking</a></span>
+      </figcaption>
+    </figure>
+  )}
+</section>
+
+<style>
+  /* Keep native playback controls below the third thumb, even on narrow screens. */
+  figure { container-type: inline-size; }
+  .measurement-study video {
+    inline-size: 100%;
+    block-size: calc(100cqi * 684 / 848 + var(--air-space-64));
+    object-fit: contain;
+    object-position: center top;
+    background: var(--air-surface-soft);
+  }
+</style>

@@ -959,6 +959,31 @@ The extra request remains opt-in. Even with the smaller position error, the thum
 python3 scripts/verify-slider-tracking.py evidence/interaction/slider/tracking --check-recorded
 ```
 
+#### Continuous slider travel
+
+The native thumb crossed the space between pointer events. GPUI previously drew each requested position directly. An early redraw shortened the delay but left those jumps visible. The [light](../evidence/interaction/slider/travel/light.mp4) and [dark](../evidence/interaction/slider/travel/dark.mp4) clips replay the first trial at one-eighth speed. Each row starts 50 ms before its first fast move. The numbers show the signed center position relative to the track midpoint. We kept each recorded frame on screen until the next one arrived.
+
+On macOS 27.2.1 at 2× we repeated the same path twice in each appearance and reversed the launch order. This [20-window comparison](../evidence/interaction/slider/travel/results.json) uses fresh SwiftUI references. The center metric gives the fast drag, outward turn and return equal weight. Width includes all nine phases. An intermediate frame has a center more than 0.75 pt from the nearest commanded position on that leg. The count covers frames from the first command up to the last, excluding the hold.
+
+| Path | Center error | Width error | Intermediate frames | Median half-step delay |
+| --- | ---: | ---: | ---: | ---: |
+| SwiftUI | Reference | Reference | 149/178 | 18.98 ms |
+| GPUI default | 8.47 pt | 0.40 pt | 0/175 | 34.05 ms |
+| Direct with early redraw | 4.33 pt | 0.44 pt | 0/165 | 14.66 ms |
+| Smooth with early redraw | 3.18 pt | 0.42 pt | 159/173 | 14.08 ms |
+| Smooth requested on two buffers | 5.99 pt | 0.36 pt | 0/173 | 27.56 ms |
+
+Smooth tracking reduced mean position error by 27% against direct tracking with early redraw. The average improved in all four pairs. Individual frames and legs can still diverge. SwiftUI crossed 103 of 104 measured half-steps and GPUI crossed all 104 in each configuration. These are capture timings. Physical display latency remains unmeasured. All 16 GPUI windows delivered 45 edits. Every final stream frame and independent screenshot showed a centered 19 pt thumb.
+
+The [slider](../crates/gpui-liquidglass/src/slider_control.rs) publishes the value immediately. For an accepted early redraw, the thumb and fill start about 58% of the way through a typical move and close the remaining distance with a 10 ms time constant. The gap is capped at 6 pt and clears by 40 ms. Release, cancellation, keyboard and accessibility edits clear the response. A host correction over 0.5 pt takes precedence. The existing lift and recoil animation supplies the redraws. Two-buffer windows, stepped ranges and Reduce Motion use direct positions.
+
+The Linux installation check now grades timing, stretch and recoil on each recording before comparing stable values, focus, endpoints and release frames with the reference. An [installed Wayland 1× dark run](../evidence/interaction/slider/linux/late/dark/wayland-1/motion.json) during a concurrent build still showed 55% in the first two pictures after dragging to 60%. The center reached 205 pt by the 155 ms sample and stayed there through release. We kept the failed run as a negative test. A fresh installation and the checkout both passed in light and dark modes at 1× and 2× on Wayland and X11. This is the stepped software Vulkan path. We have yet to establish its timing under load on physical GPUs.
+
+```sh
+./scripts/compare-slider-motion --travel
+python3 scripts/verify-slider-travel.py evidence/interaction/slider/travel --check-recorded
+```
+
 ### Desktop segmented picker
 
 The native fixture uses SwiftUI’s single-selection segmented picker with three text options. GPUI’s equivalent drives the Clear, Regular and Frosted choices in the preview. Both applications received the same pointer events on macOS 27.2.1 (26B131), M2 Max at 2×, with the blue accent, standard contrast, Reduce Transparency off and Reduce Motion off. The fixture focused the mounted AppKit segmented control for keyboard input. Keyboard Navigation stayed off throughout. [SwiftUI fixture](../reference/interaction/PickerReference.swift) · [Shared replay](../reference/interaction/PickerReplay.swift) · [Apple’s segmented control guidance](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)

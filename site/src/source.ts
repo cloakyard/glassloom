@@ -101,6 +101,7 @@ export const sources = [
   { path: "crates/gpui-liquidglass/src/slider_control.rs", file: "slider-control.rs", label: "Glass slider control" },
   { path: "evidence/interaction/slider/motion/results.json", file: "slider-motion", label: "Slider lift, reversal, recoil and release against SwiftUI" },
   { path: "evidence/interaction/slider/tracking/results.json", file: "slider-tracking", label: "Slider position and final redraw against SwiftUI" },
+  { path: "evidence/interaction/slider/travel/results.json", file: "slider-travel", label: "Smooth slider tracking and intermediate frames against SwiftUI" },
   { path: "evidence/interaction/slider/macos/slider.json", file: "slider-results", label: "SwiftUI slider width, color and GPUI interruptions" },
   { path: "evidence/interaction/slider/macos/ax.json", file: "slider-ax", label: "Mac slider accessibility actions" },
   { path: "evidence/interaction/slider/linux/light/results.json", file: "slider-linux-light", label: "Linux slider keyboard and accessibility in light mode" },
