@@ -95,7 +95,10 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     // The outside keyline is strongest on vertical sides. Only the uncovered fraction shows.
     var under = original;
     if rim_weight > 0.0 && distance > -0.5 {
-        let edge = mix(0.49, select(0.14, 0.015, material.dark > 0.5), abs(normal.y));
+        var edge = mix(0.49, select(0.14, 0.015, material.dark > 0.5), abs(normal.y));
+        if button && material.dark < 0.5 {
+            edge *= 1.0 - 0.44 * smoothstep(0.55, 0.88, dot(original.rgb, vec3f(0.2126, 0.7152, 0.0722))) * (1.0 - abs(normal.y));
+        }
         let shadow = rim_weight * edge * saturate(0.5 + 0.55 * material.scale - distance);
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
@@ -110,12 +113,24 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         let bend = min(1.0, 1.07 * r / (45.0 * material.scale));
         reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), group_weight);
     }
+    // The bend of a standalone button tracks its height, including the square-ended sizes.
+    if button {
+        let r = min(half_size.x, half_size.y);
+        let t = saturate(-distance / max(0.53 * r, material.scale));
+        reach = min(1.0, r / (45.0 * material.scale)) * (1.0 - sqrt(t * (2.0 - t)));
+    }
     // Negative bend specifies outward displacement at the edge of a minifying lens.
     let minify = material.bend < 0.0;
     let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
     let sample_at = position.xy - ray * material.bend;
-    let lod = log2(max(material.frost, 1));
-    let spread = material.frost * (1.0 + 0.5 * group_weight);
+    // Keep the sharper response of small controls at the default glass strength.
+    var frost = material.frost;
+    if button {
+        let amount = 1.0 - 0.91 * (1.0 - saturate(2.0 * material.strength - 1.0));
+        frost = max(0.45 * material.scale, frost * amount);
+    }
+    let lod = log2(max(frost, 1));
+    let spread = frost * (1.0 + 0.5 * group_weight);
     var color = vec3f(0);
     var energy = 0.0;
     for (var y = -1; y <= 1; y++) {
@@ -200,6 +215,11 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             // Leave the pale outer reflection intact as the bright face darkens.
             if shift < 0.0 { shift *= smoothstep(0.8, 2.0, -distance / material.scale); }
             regular = saturate(regular + quiet * shift);
+            if material.dark < 0.5 {
+                let vivid = smoothstep(0.43, 0.64, range) * (1.0 - smoothstep(0.42, 0.76, tone));
+                let dim = smoothstep(0.08, 0.22, range) * (1.0 - smoothstep(0.18, 0.43, tone));
+                regular = saturate(regular + max(vivid, dim) * (0.090 + 0.27 * (color - tone)));
+            }
         }
         // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
         if group {
@@ -245,7 +265,7 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     } else {
         color = clear;
     }
-    color *= 1.0 - 0.06 * (1.0 - group_weight) * (1.0 - facing) * line;
+    color *= 1.0 - 0.06 * (1.0 - rim_weight) * (1.0 - facing) * line;
     var lit = mix(color, vec3f(1), strength * facing * max(line, glow));
     if rim_weight > 0.0 {
         // The narrow reflection preserves the underlying hue. Its halo is more directional.

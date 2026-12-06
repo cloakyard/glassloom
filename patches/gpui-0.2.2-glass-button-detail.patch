@@ -1,0 +1,64 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1323,6 +1323,10 @@
+   float shadow = 0.0;
+   if (rimWeight > 0.0 && coverage < 1.0) {
+     float edge = mix(0.49, q.glass_dark ? 0.015 : 0.14, abs(normal.y));
++    if (button && !q.glass_dark) {
++      float3 outside = backdrop.sample(linear, input.position.xy / float2(backdrop.get_width(), backdrop.get_height()), level(0.0)).rgb;
++      edge *= 1.0 - 0.44 * smoothstep(0.55, 0.88, dot(outside, float3(0.2126, 0.7152, 0.0722))) * (1.0 - abs(normal.y));
++    }
+     shadow = rimWeight * edge * saturate(0.5 + 0.55 * q.glass_scale - distance);
+   }
+   if (coverage == 0.0) {
+@@ -1339,6 +1343,12 @@
+     float bend = min(1.0, 1.07 * r / (45.0 * q.glass_scale));
+     reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), groupWeight);
+   }
++  // The bend of a standalone button tracks its height, including the square-ended sizes.
++  if (button) {
++    float r = min(halfSize.x, halfSize.y);
++    float t = saturate(-distance / max(0.53 * r, q.glass_scale));
++    reach = min(1.0, r / (45.0 * q.glass_scale)) * (1.0 - sqrt(t * (2.0 - t)));
++  }
+   // Negative bend specifies outward displacement at the edge of a minifying lens.
+   bool minify = q.glass_bend < 0.0;
+   float2 ray = minify ? local / max(halfSize, float2(1.0)) : normal * reach;
+@@ -1347,8 +1357,14 @@
+
+   // Integrate an area at each tap to suppress aliasing on fine contour lines.
+   float2 textureSize = float2(backdrop.get_width(), backdrop.get_height());
+-  float lod = log2(max(q.glass_frost, 1.0));
+-  float spread = q.glass_frost * (1.0 + 0.5 * groupWeight);
++  // Keep the sharper response of small controls at the default glass strength.
++  float frost = q.glass_frost;
++  if (button) {
++    float amount = 1.0 - 0.91 * (1.0 - saturate(2.0 * q.glass_strength - 1.0));
++    frost = max(0.45 * q.glass_scale, frost * amount);
++  }
++  float lod = log2(max(frost, 1.0));
++  float spread = frost * (1.0 + 0.5 * groupWeight);
+   float3 color = 0.0;
+   float energy = 0.0;
+   for (int y = -1; y <= 1; y++) {
+@@ -1431,6 +1447,11 @@
+       // Leave the pale outer reflection intact as the bright face darkens.
+       if (shift < 0.0) shift *= smoothstep(0.8, 2.0, -distance / q.glass_scale);
+       regular = saturate(regular + quiet * shift);
++      if (!q.glass_dark) {
++        float vivid = smoothstep(0.43, 0.64, range) * (1.0 - smoothstep(0.42, 0.76, tone));
++        float dim = smoothstep(0.08, 0.22, range) * (1.0 - smoothstep(0.18, 0.43, tone));
++        regular = saturate(regular + max(vivid, dim) * (0.090 + 0.27 * (color - tone)));
++      }
+     }
+     // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
+     if (group) {
+@@ -1475,7 +1496,7 @@
+   } else {
+     color = clear;
+   }
+-  color *= 1.0 - 0.06 * (1.0 - groupWeight) * (1.0 - facing) * line;
++  color *= 1.0 - 0.06 * (1.0 - rimWeight) * (1.0 - facing) * line;
+   float3 lit = mix(color, float3(1.0), strength * facing * max(line, glow));
+   if (rimWeight > 0.0) {
+     // The narrow reflection preserves the underlying hue. Its halo is more directional.

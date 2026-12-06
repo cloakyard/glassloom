@@ -376,6 +376,12 @@ impl RenderOnce for GlassButton {
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
             && window.is_window_active();
+        let label_for_width = (shared_size.is_none()
+            && self.content.is_none()
+            && !self.opaque
+            && window.scale_factor() > 1.
+            && !self.label.contains('\n'))
+        .then(|| self.label.clone());
         let face = canvas(
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
             {
@@ -408,7 +414,28 @@ impl RenderOnce for GlassButton {
                         bounds.size.height * 0.5
                     };
                     if shared_size.is_none() {
-                        face_material.paint_with_brightness(bounds, brightness, window);
+                        // GPUI rounds an intrinsic text width up to whole points.
+                        // Snap the face to the glyph advance in device pixels while
+                        // leaving layout, the hit area and keyboard ring untouched.
+                        let mut face = bounds;
+                        if let Some(label) = label_for_width {
+                            let run = window.text_style().to_run(label.len());
+                            let line = window.text_system().layout_line(
+                                &label,
+                                px(metrics.font),
+                                &[run],
+                                None,
+                            );
+                            let scale = window.scale_factor();
+                            let width = (f32::from(line.width) * scale).ceil() / scale
+                                + 2. * metrics.padding;
+                            let excess = f32::from(bounds.size.width) - width;
+                            if (0.0..1.0).contains(&excess) {
+                                face.origin.x += px(excess);
+                                face.size.width = px(width);
+                            }
+                        }
+                        face_material.paint_with_brightness(face, brightness, window);
                     } else if pressed {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
