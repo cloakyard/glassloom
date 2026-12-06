@@ -1,0 +1,53 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1344,11 +1344,17 @@
+   float lod = log2(max(q.glass_frost, 1.0));
+   float spread = q.glass_frost * (1.0 + 0.5 * groupWeight);
+   float3 color = 0.0;
++  float energy = 0.0;
+   for (int y = -1; y <= 1; y++) {
+     for (int x = -1; x <= 1; x++) {
+       float w = (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0) / 16.0;
+       float2 uv = (sampleAt + float2(x, y) * spread) / textureSize;
+-      color += w * backdrop.sample(linear, uv, level(lod)).rgb;
++      float3 tap = backdrop.sample(linear, uv, level(lod)).rgb;
++      color += w * tap;
++      if (group) {
++        float3 chroma = tap - dot(tap, float3(1.0 / 3.0));
++        energy += w * dot(chroma, chroma);
++      }
+     }
+   }
+   if (q.glass_inactive != 0) {
+@@ -1387,7 +1393,12 @@
+   constexpr float3 luma(0.2126, 0.7152, 0.0722);
+   float3 clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
+   if (regularMix > 0.0) {
+-    float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(0.5)).rgb;
++    // Broaden fine strokes over light and dark paper without softening colored boundaries.
++    float range = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
++    float tone = dot(color, luma);
++    float neutral = (1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.10, 0.22, abs(tone - 0.5));
++    float detailLod = 0.5 + groupWeight * neutral * (log2(max(q.glass_scale, 1.0)) - 0.25);
++    float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(detailLod)).rgb;
+     float3 regular, frosted;
+     if (q.glass_dark != 0) {
+         float wide_luma = dot(color, luma);
+@@ -1415,6 +1426,17 @@
+       float d = dot(detail, luma), w = dot(color, luma);
+       float3 textured = q.glass_dark ? 0.72 * detail - 0.30 * d - 0.07 * color + 0.14 * w + 0.228
+                                        : 0.61 * detail - 0.39 * d + 0.58 * color - 0.22 * w + 0.453;
++      // Saturated surrounds contribute more broad color in dark mode and finer detail in light mode.
++      float3 rich = q.glass_dark ? 0.48 * detail - 0.12 * d + 0.62 * color - 0.30 * w + 0.126
++                                 : 1.04 * detail - 0.56 * d + 0.17 * color - 0.03 * w + 0.438;
++      // Keep the original response where several different hues cross the lens.
++      float3 meanChroma = color - dot(color, float3(1.0 / 3.0));
++      float variance = energy - dot(meanChroma, meanChroma);
++      float uniformHue = 1.0 - smoothstep(0.008, 0.026, variance);
++      textured = mix(textured, rich, uniformHue * smoothstep(0.22, 0.35, range));
++      amount = mix(amount, smoothstep(0.0002, 0.005, dot(contrast, contrast)), neutral);
++      float ink = q.glass_dark ? 0.42 * d + 0.185 : 0.32 * d + 0.69;
++      textured = mix(textured, ink + 0.7 * (detail - d) + 0.4 * (color - w), neutral);
+       regular = saturate(mix(regular + correction, textured, amount));
+     }
+     color = mix(mix(clear, regular, regularMix), frosted, frostedMix);

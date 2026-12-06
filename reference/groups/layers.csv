@@ -1,0 +1,9 @@
+name,gap,stripe_width_pt,second_gap,offset_pt
+backdrop,8,0,8,0
+left,8,0,8,0
+right,8,0,8,0
+left-right,8,0,8,0
+right-left,8,0,8,0
+left-right-shift,8,0,8,48
+right-left-shift,8,0,8,48
+backdrop-return,8,0,8,0

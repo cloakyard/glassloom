@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageCms
 import wgpu
 from ordered_scene import check_ordered_scene
+from scroll_metrics import Recording, COMMANDS, registration
 from toolbar_metrics import LAYOUTS, face_mask, lane, rim_samples, specimen
 from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position
 
@@ -240,11 +241,43 @@ def check_stripes():
     assert face < 10 and rim < 16, (face, rim)
 
 
+def check_content():
+    # ScreenCaptureKit delivered display-space RGB. The layer still carries the same profile.
+    theme = "dark" if dark else "light"
+    base = root/"evidence/interaction/content"
+    with Image.open(base/"layers"/(theme+".png")) as still:
+        display = ImageCms.ImageCmsProfile(BytesIO(still.info["icc_profile"]))
+    y, x = np.ogrid[:128, :320]
+    r = np.hypot(abs(x+.5-160)-52, y+.5-64)
+    face = (r < 40) & (r > 12)
+    rim = (r >= 40) & (r < 46) & (abs(x+.5-160) > 52)
+    for scene, name in (("photo", "coffee"), ("text", "page-"+theme)):
+        source = Image.open(root/"reference/groups"/(name+".png")).convert("RGBA")
+        register = registration(scene, theme)
+        record = Recording(base/scene/theme/"swiftui", theme, register)
+        positions = np.r_[0, COMMANDS[record.steps-1]]
+        errors = []
+        for offset in (0, 16, 32, 48, 64):
+            frame = np.flatnonzero(positions == offset)[0]
+            rgb = Image.fromarray(record.images[np.r_[0, record.presented][frame]])
+            native = np.asarray(ImageCms.profileToProfile(rgb, display, ImageCms.createProfile("sRGB")), dtype=float)
+            panel = Image.new("RGBA", (640, 640))
+            panel.paste(source, (20, 264-2*offset))
+            actual = render(panel, 400, .5, scale=2, group=(2, 8, 32))[336:464, 160:480]
+            errors.append(abs(actual-native))
+        diff = np.asarray(errors)
+        interior, edge = diff[:, face].mean(), diff[:, rim].mean()
+        print(f"WGSL vs SwiftUI ({scene}, sRGB): face {interior:.3f}, rim {edge:.3f} / 255")
+        assert diff[:, :, :32].mean() < 2
+        assert interior < (12 if scene == "photo" else 6) and edge < 14, (interior, edge)
+
+
 if not increased_contrast:
     check_contours()
     check_contours(uneven=True)
     check_rims()
     check_stripes()
+    check_content()
 
 
 def transect(pixels, row, scale):

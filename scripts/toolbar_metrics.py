@@ -61,19 +61,36 @@ def bridge(mask, scale, offset=0):
     return np.count_nonzero(mask[:, mask.shape[1] // 2 + offset]) / scale
 
 
-def recorded_frames(directory, count):
+def recorded_frames(directory, count, *, compact=False):
     """Pack or read the 2× toolbar pair cropped by GroupMotion.swift."""
     WIDTH, HEIGHT, COLUMNS = 320, 128, 10
     raw = directory / "frames.bgra"
     atlas = directory / "frames.webp"
+    # A return trip over a photograph often repeats whole frames exactly.
+    # Preserve every presentation time, even when its pixel data can be shared.
+    if compact:
+        index = directory / "frame-index.bin"
+        if raw.exists():
+            unique = {}
+            for_frame = []
+            for frame in np.fromfile(raw, np.uint8).reshape(count, HEIGHT, WIDTH, 4):
+                key = frame[:, :, 2::-1].tobytes()
+                for_frame.append(unique.setdefault(key, len(unique)))
+            np.array(for_frame, dtype="<u2").tofile(index)
+            pixels = np.frombuffer(b"".join(unique), np.uint8).reshape(-1, HEIGHT, WIDTH, 3)
+        ids = np.fromfile(index, "<u2")
+        assert len(ids) == count
+        count = int(ids.max()) + 1
     rows = (count + COLUMNS - 1) // COLUMNS
     if raw.exists():
-        pixels = np.fromfile(raw, np.uint8).reshape(count, HEIGHT, WIDTH, 4)
-        rgb = pixels[:, :, :, 2::-1]
+        if not compact:
+            pixels = np.fromfile(raw, np.uint8).reshape(count, HEIGHT, WIDTH, 4)
+            pixels = pixels[:, :, :, 2::-1]
         tiles = np.zeros((rows * COLUMNS, HEIGHT, WIDTH, 3), dtype=np.uint8)
-        tiles[:count] = rgb
+        tiles[:count] = pixels
         sheet = tiles.reshape(rows, COLUMNS, HEIGHT, WIDTH, 3).transpose(0, 2, 1, 3, 4)
         Image.fromarray(sheet.reshape(rows * HEIGHT, COLUMNS * WIDTH, 3)).save(atlas, lossless=True)
     with Image.open(atlas) as im:
         sheet = np.asarray(im).reshape(rows, HEIGHT, COLUMNS, WIDTH, 3)
-    return sheet.transpose(0, 2, 1, 3, 4).reshape(-1, HEIGHT, WIDTH, 3)[:count]
+    frames = sheet.transpose(0, 2, 1, 3, 4).reshape(-1, HEIGHT, WIDTH, 3)[:count]
+    return frames[ids] if compact else frames

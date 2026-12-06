@@ -22,6 +22,8 @@ struct Specimen {
     stripe_offset: i32,
     wrap_stripes: bool,
     varied: bool,
+    artwork: Option<std::sync::Arc<gpui::RenderImage>>,
+    layers: Vec<i32>,
     actions: Vec<u32>,
     app_reduced_motion: bool,
 }
@@ -36,6 +38,55 @@ impl Render for Specimen {
             .when(!vertical, |el| el.flex_col())
             .items_center()
             .justify_center();
+        if let Some(image) = self.artwork.clone() {
+            let offset = self.stripe_offset as f32;
+            let mut scene = column.relative().overflow_hidden().child(
+                canvas(
+                    |_, _, _| (),
+                    move |b, _, window, _| {
+                        let bounds = Bounds::new(
+                            b.origin + point(px(10.), px(132. - offset)),
+                            size(px(300.), px(200.)),
+                        );
+                        window
+                            .paint_image(bounds, Default::default(), image, 0, false)
+                            .unwrap();
+                    },
+                )
+                .absolute()
+                .inset_0()
+                .size_full(),
+            );
+            for &side in &self.layers {
+                let view = cx.weak_entity();
+                scene = scene.child(
+                    div()
+                        .id(("pair", (side + 1) as usize))
+                        .absolute()
+                        .left(px((112 + 36 * side) as f32))
+                        .top(px((178 + 8 * side) as f32))
+                        .child(pair::toolbar(
+                            Axis::Horizontal,
+                            &[44., 44.],
+                            [8.; 2],
+                            32.,
+                            move |i, _, cx| {
+                                let _ = view.update(cx, |view, _| view.actions[i] += 1);
+                            },
+                        )),
+                );
+            }
+            return scene.when(!self.layers.contains(&0), |el| {
+                el.child(
+                    div()
+                        .absolute()
+                        .left(px(158.))
+                        .top(px(198.))
+                        .size(px(4.))
+                        .bg(rgb(0x33cc99)),
+                )
+            });
+        }
         for (row, spacing) in [0., 16., 32., 32.].into_iter().enumerate() {
             let diameter = if row == 3 { 60. } else { 44. };
             let sizes = [[44.; 3], [36., 60., 44.], [60., 36., 52.], [52., 40., 64.]];
@@ -141,7 +192,11 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
     let (handle, cx) = unsafe { &mut *context.cast::<Replay>() };
     let _ = handle.update(cx, |view, _, cx| {
         if view.wrap_stripes {
-            view.stripe_offset = gap % 32;
+            view.stripe_offset = if view.artwork.is_some() {
+                gap
+            } else {
+                gap % 32
+            };
             cx.notify();
             return;
         }
@@ -154,7 +209,14 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
 }
 
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
-    let scrolling = flag == "--capture-scroll";
+    let layers = flag == "--capture-layers";
+    let artwork = match flag {
+        "--capture-layers" | "--capture-photo" => Some("coffee"),
+        "--capture-text" if dark => Some("page-dark"),
+        "--capture-text" => Some("page-light"),
+        _ => None,
+    };
+    let scrolling = flag == "--capture-scroll" || (artwork.is_some() && !layers);
     let animated = scrolling || flag == "--capture-group-motion";
     let uneven = matches!(flag, "--capture-uneven" | "--capture-uneven-vertical");
     let texture = matches!(flag, "--capture-texture" | "--capture-texture-vertical");
@@ -166,6 +228,12 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let trio = mixed || flag == "--capture-trio";
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
+        let artwork = artwork.map(|name| {
+            let bytes = std::fs::read(format!("reference/groups/{name}.png")).unwrap();
+            gpui::Image::from_bytes(gpui::ImageFormat::Png, bytes)
+                .to_image_data(cx.svg_renderer())
+                .unwrap()
+        });
         // Reserve a side margin so macOS titlebar buttons stay outside the measured image.
         let margin = if trio { 64. } else { 0. };
         let bounds = Bounds::centered(None, size(px(320. + 2. * margin), px(320.)), cx);
@@ -192,6 +260,8 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         stripe_offset: 0,
                         wrap_stripes: texture || scrolling,
                         varied: false,
+                        artwork,
+                        layers: vec![0],
                         app_reduced_motion: std::env::var("GPUI_GLASS_APP_REDUCED").as_deref()
                             == Ok("1"),
                         actions: vec![0; if trio { 3 } else { 2 }],
@@ -219,7 +289,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             return;
         }
         cx.spawn(async move |cx| {
-            let cases = if texture {
+            let cases = if layers {
+                include_str!("../reference/groups/layers.csv")
+            } else if texture {
                 include_str!("../reference/groups/texture.csv")
             } else if uneven {
                 include_str!("../reference/groups/gaps.csv")
@@ -267,12 +339,24 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         v.varied = varied;
                         v.stripe_offset = offset.unwrap_or(if stripes == 2 { 8 } else { 0 });
                         v.second_gap = second_gap;
+                        if layers {
+                            v.layers = name
+                                .split('-')
+                                .filter_map(|part| match part {
+                                    "left" => Some(-1),
+                                    "right" => Some(1),
+                                    _ => None,
+                                })
+                                .collect();
+                        }
                         v.bare = name == "backdrop";
                         cx.notify();
                     })
                     .unwrap();
                 cx.background_executor()
-                    .timer(Duration::from_millis(if !texture {
+                    .timer(Duration::from_millis(if layers && name == "backdrop" {
+                        750
+                    } else if !texture {
                         360
                     } else if name == "w16-00" {
                         750

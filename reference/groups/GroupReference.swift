@@ -8,6 +8,8 @@ private final class Model: ObservableObject {
     @Published var bare = true
     @Published var stripeWidth: CGFloat = 0
     @Published var stripeOffset: CGFloat = 0
+    var artwork: NSImage?
+    @Published var layers = [0]
     var wrapStripes = false
     @Published var varied = false
 
@@ -53,7 +55,41 @@ private struct Specimen: View {
         .glassEffect(.regular, in: Circle())
     }
 
+    // Each pair has its own GlassEffectContainer. Preserve layer identity across order changes.
+    private func content(_ image: NSImage) -> some View {
+        ZStack {
+            Image(nsImage: image).resizable().interpolation(.none)
+                .frame(width: 300, height: 200).offset(y: 72 - model.stripeOffset)
+            ForEach(model.layers, id: \.self) { side in
+                GlassEffectContainer(spacing: 32) {
+                    HStack(spacing: 8) {
+                        tool(0, diameter: 44)
+                        tool(1, diameter: 44)
+                    }
+                }.offset(x: CGFloat(side * 36), y: CGFloat(40 + side * 8))
+            }
+            if !model.layers.contains(0) {
+                Rectangle().fill(Color(red: 0.2, green: 0.8, blue: 0.6))
+                    .frame(width: 4, height: 4).offset(y: 40)
+            }
+        }.frame(width: 320, height: 320).clipped()
+    }
+
     var body: some View {
+        return Group {
+            if let image = model.artwork {
+                content(image)
+            } else {
+                toolbar
+            }
+        }
+        .environment(\.colorScheme, dark ? .dark : .light)
+        .onChange(of: reduceMotion, initial: true) { _, value in
+            model.systemReduceMotion = value
+        }
+    }
+
+    private var toolbar: some View {
         let lanes = vertical ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         let stripes = vertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         let uniform = model.secondGap == nil ? model.gap : 0
@@ -100,10 +136,6 @@ private struct Specimen: View {
                 .frame(width: vertical ? 80 : 320, height: vertical ? 320 : 80).clipped()
             }
         }
-        .environment(\.colorScheme, dark ? .dark : .light)
-        .onChange(of: reduceMotion, initial: true) { _, value in
-            model.systemReduceMotion = value
-        }
     }
 }
 
@@ -117,7 +149,9 @@ private final class FixtureWindow: NSWindow {
         let args = CommandLine.arguments
         let directory = URL(fileURLWithPath: args[1])
         let dark = args[2] == "dark"
-        let scrolling = args[3] == "--scroll"
+        let layers = args.contains("--layers")
+        let page = args[3] == "--text"
+        let scrolling = page || args[3] == "--photo" || args[3] == "--scroll"
         let motion = scrolling || args[3] == "--motion"
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
@@ -126,6 +160,10 @@ private final class FixtureWindow: NSWindow {
         let mixed = texture || vertical || args.contains("--mixed") || args.contains("--uneven")
         let trio = mixed || args.contains("--three")
         let model = Model(trio: trio)
+        if layers || page || args[3] == "--photo" {
+            let name = page ? "page-" + args[2] : "coffee"
+            model.artwork = NSImage(contentsOfFile: "reference/groups/" + name + ".png")!
+        }
         model.wrapStripes = texture || scrolling
         if motion {
             model.gap = scrolling ? 8 : 32
@@ -145,7 +183,7 @@ private final class FixtureWindow: NSWindow {
             startGroupMotion(window: window, directory: directory, scrolling: scrolling,
                              preference: { model.systemReduceMotion }) { gap in
                 if scrolling {
-                    model.stripeOffset = CGFloat(gap % 32)
+                    model.stripeOffset = CGFloat(model.artwork == nil ? gap % 32 : gap)
                     return
                 }
                 let reduced = model.systemReduceMotion == true || appReducedMotion
@@ -174,6 +212,10 @@ private final class FixtureWindow: NSWindow {
                     model.stripeWidth = texture ? CGFloat(stripe) : (stripe == 0 ? 0 : 16)
                     model.stripeOffset = texture ? CGFloat(Int(fields[4])!) : (stripe == 2 ? 8 : 0)
                     model.secondGap = fields.count >= 4 ? CGFloat(Int(fields[3])!) : nil
+                    if layers {
+                        model.stripeOffset = CGFloat(Int(fields[4])!)
+                        model.layers = name.split(separator: "-").compactMap { ["left": -1, "right": 1][$0.description] }
+                    }
                     model.bare = name == "backdrop"
                     try await Task.sleep(for: .milliseconds(texture ? 180 : 360))
                     guard window.isKeyWindow else { throw ReplayError(message: "Glass group fixture lost focus") }

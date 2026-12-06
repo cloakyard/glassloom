@@ -111,11 +111,17 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     let lod = log2(max(material.frost, 1));
     let spread = material.frost * (1.0 + 0.5 * group_weight);
     var color = vec3f(0);
+    var energy = 0.0;
     for (var y = -1; y <= 1; y++) {
         for (var x = -1; x <= 1; x++) {
             let weight = select(1., 2., x == 0) * select(1., 2., y == 0) / 16.;
             let uv = (sample_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
-            color += weight * textureSampleLevel(backdrop, filtering, uv, lod).rgb;
+            let tap = textureSampleLevel(backdrop, filtering, uv, lod).rgb;
+            color += weight * tap;
+            if group {
+                let chroma = tap - dot(tap, vec3f(1.0 / 3.0));
+                energy += weight * dot(chroma, chroma);
+            }
         }
     }
     if material.inactive > 0.5 {
@@ -155,7 +161,12 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     let luma = vec3f(0.2126, 0.7152, 0.0722);
     let clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
     if regular_mix > 0. {
-        let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, 0.5).rgb;
+        // Broaden fine strokes over light and dark paper without softening colored boundaries.
+        let range = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+        let tone = dot(color, luma);
+        let neutral = (1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.10, 0.22, abs(tone - 0.5));
+        let detail_lod = 0.5 + group_weight * neutral * (log2(max(material.scale, 1.0)) - 0.25);
+        let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, detail_lod).rgb;
         var regular: vec3f;
         var frosted: vec3f;
         if material.dark > 0.5 {
@@ -180,11 +191,22 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
                                     0.03 * chroma + (-1.25 + 3.0 * interior) / 255.0, material.dark > 0.5);
             let contrast = detail - color;
             // Retain the solid material on quiet backdrops. Fine detail follows the displaced sample.
-            let amount = smoothstep(0.0025, 0.04, dot(contrast, contrast));
+            var amount = smoothstep(0.0025, 0.04, dot(contrast, contrast));
             let d = dot(detail, luma);
             let w = dot(color, luma);
-            let textured = select(0.61 * detail - 0.39 * d + 0.58 * color - 0.22 * w + 0.453,
+            var textured = select(0.61 * detail - 0.39 * d + 0.58 * color - 0.22 * w + 0.453,
                                   0.72 * detail - 0.30 * d - 0.07 * color + 0.14 * w + 0.228, material.dark > 0.5);
+            // Saturated surrounds contribute more broad color in dark mode and finer detail in light mode.
+            let rich = select(1.04 * detail - 0.56 * d + 0.17 * color - 0.03 * w + 0.438,
+                              0.48 * detail - 0.12 * d + 0.62 * color - 0.30 * w + 0.126, material.dark > 0.5);
+            // Keep the original response where several different hues cross the lens.
+            let mean_chroma = color - dot(color, vec3f(1.0 / 3.0));
+            let variance = energy - dot(mean_chroma, mean_chroma);
+            let uniform_hue = 1.0 - smoothstep(0.008, 0.026, variance);
+            textured = mix(textured, rich, uniform_hue * smoothstep(0.22, 0.35, range));
+            amount = mix(amount, smoothstep(0.0002, 0.005, dot(contrast, contrast)), neutral);
+            let ink = select(0.32 * d + 0.69, 0.42 * d + 0.185, material.dark > 0.5);
+            textured = mix(textured, ink + 0.7 * (detail - d) + 0.4 * (color - w), neutral);
             regular = saturate(mix(regular + correction, textured, amount));
         }
         color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);

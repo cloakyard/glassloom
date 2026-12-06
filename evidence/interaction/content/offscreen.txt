@@ -1,0 +1,20 @@
+WGSL vs SwiftUI (stripes, sRGB): face 5.115, rim 9.690 / 255
+WGSL vs SwiftUI (photo, sRGB): face 6.039, rim 9.660 / 255
+WGSL vs SwiftUI (text, sRGB): face 2.940, rim 8.662 / 255
+Offscreen WGSL on Apple M2 Max through Metal
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.03/255
+WGSL vs SwiftUI (stripes, sRGB): face 5.661, rim 9.636 / 255
+WGSL vs SwiftUI (photo, sRGB): face 9.151, rim 9.994 / 255
+WGSL vs SwiftUI (text, sRGB): face 4.235, rim 8.779 / 255
+Offscreen WGSL on Apple M2 Max through Metal
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.06/255
+WGSL vs SwiftUI (stripes, sRGB): face 5.118, rim 9.675 / 255
+WGSL vs SwiftUI (photo, sRGB): face 6.117, rim 9.673 / 255
+WGSL vs SwiftUI (text, sRGB): face 2.909, rim 8.658 / 255
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.06/255
+WGSL vs SwiftUI (stripes, sRGB): face 5.657, rim 9.635 / 255
+WGSL vs SwiftUI (photo, sRGB): face 9.011, rim 9.969 / 255
+WGSL vs SwiftUI (text, sRGB): face 4.163, rim 8.761 / 255
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.08/255
