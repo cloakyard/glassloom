@@ -1,9 +1,10 @@
 """Lossless storage for the 2× sheet replay crop."""
 import hashlib
 import json
+import subprocess
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 
 def frames(path, info, pack):
@@ -34,3 +35,34 @@ def frames(path, info, pack):
                 rgb[k:k+80] = tiles[:len(rgb)-k]
     assert len(ids) == len(info["frames_ms"]) and min(ids) == 0
     return np.array(ids), rgb
+
+
+def video(path, pairs, scenes, poster):
+    """Show the original captures at half speed, aligned to each keyboard event."""
+    command = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+               "-s", "664x720", "-r", "30", "-i", "-", "-an", "-c:v", "libx264", "-crf", "15",
+               "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))]
+    title = ImageFont.load_default(size=23)
+    caption = ImageFont.load_default(size=20)
+    with subprocess.Popen(command, stdin=subprocess.PIPE) as writer:
+        for name, label in scenes:
+            for i in range(42):
+                board = Image.new("RGB", (664, 720), "#faf9f6")
+                pen = ImageDraw.Draw(board)
+                pen.text((332, 20), label, anchor="mm", font=title, fill="#202321")
+                for row, pair in enumerate(pairs):
+                    top = 105 + 320*row
+                    for col, run in enumerate(pair):
+                        x = 8+328*col
+                        if not row:
+                            pen.text((x+160, 55), ("SwiftUI", "GPUI")[col], anchor="mm", font=title, fill="#202321")
+                        index = run.index(name, i*1000/60-100)
+                        image = Image.fromarray(run.pixels[index])
+                        board.paste(image.resize((320, 280), Image.Resampling.LANCZOS), (x, top))
+                    pen.text((332, top-17), ("Standard motion", "Reduce Motion")[row], anchor="mm",
+                             font=caption, fill="#202321")
+                if (name, i) == poster:
+                    board.save(path.with_suffix(".png"))
+                writer.stdin.write(board.tobytes())
+        writer.stdin.close()
+        assert writer.wait() == 0

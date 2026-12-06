@@ -1,0 +1,304 @@
+{
+  "dark": true,
+  "events": [
+    {
+      "applied": 0,
+      "cancelled": 0,
+      "changes": [
+        {
+          "attached": false,
+          "depth": 0,
+          "focus": 1,
+          "hostKey": true,
+          "ms": 0.3100830072071403
+        },
+        {
+          "attached": true,
+          "depth": 1,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 73.23175000783522
+        }
+      ],
+      "declined": 0,
+      "focus": 2,
+      "key": true,
+      "ms": 476.69254199718125,
+      "name": "parent",
+      "open": true,
+      "opens": 1,
+      "reviewing": false,
+      "reviews": 0
+    },
+    {
+      "applied": 0,
+      "cancelled": 0,
+      "changes": [
+        {
+          "attached": true,
+          "depth": 1,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 0.07070900755934417
+        },
+        {
+          "attached": true,
+          "depth": 1,
+          "focus": 3,
+          "hostKey": false,
+          "ms": 14.965750000556
+        }
+      ],
+      "declined": 0,
+      "focus": 3,
+      "key": true,
+      "ms": 1203.2274579978548,
+      "name": "review",
+      "open": true,
+      "opens": 1,
+      "reviewing": false,
+      "reviews": 0
+    },
+    {
+      "applied": 0,
+      "cancelled": 0,
+      "changes": [
+        {
+          "attached": true,
+          "depth": 1,
+          "focus": 3,
+          "hostKey": false,
+          "ms": 0.059165991842746735
+        },
+        {
+          "attached": true,
+          "depth": 2,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 58.3161660033511
+        }
+      ],
+      "declined": 0,
+      "focus": 2,
+      "key": true,
+      "ms": 1931.8116670037853,
+      "name": "child",
+      "open": true,
+      "opens": 1,
+      "reviewing": true,
+      "reviews": 1
+    },
+    {
+      "applied": 0,
+      "cancelled": 0,
+      "changes": [
+        {
+          "attached": true,
+          "depth": 2,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 0.05224999040365219
+        },
+        {
+          "attached": true,
+          "depth": 1,
+          "focus": 3,
+          "hostKey": false,
+          "ms": 24.546833999920636
+        }
+      ],
+      "declined": 1,
+      "focus": 3,
+      "key": true,
+      "ms": 2654.8188330052653,
+      "name": "back",
+      "open": true,
+      "opens": 1,
+      "reviewing": false,
+      "reviews": 1
+    },
+    {
+      "applied": 0,
+      "cancelled": 0,
+      "changes": [
+        {
+          "attached": true,
+          "depth": 1,
+          "focus": 3,
+          "hostKey": false,
+          "ms": 0.06929101073183119
+        },
+        {
+          "attached": true,
+          "depth": 2,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 62.71137500880286
+        }
+      ],
+      "declined": 1,
+      "focus": 2,
+      "key": true,
+      "ms": 3378.6804169940297,
+      "name": "reopen",
+      "open": true,
+      "opens": 1,
+      "reviewing": true,
+      "reviews": 2
+    },
+    {
+      "applied": 1,
+      "cancelled": 0,
+      "changes": [
+        {
+          "attached": true,
+          "depth": 2,
+          "focus": 2,
+          "hostKey": false,
+          "ms": 0.01479098864365369
+        },
+        {
+          "attached": true,
+          "depth": 1,
+          "focus": 3,
+          "hostKey": false,
+          "ms": 9.82508299057372
+        }
+      ],
+      "declined": 1,
+      "focus": 3,
+      "key": true,
+      "ms": 4105.550167005276,
+      "name": "apply",
+      "open": true,
+      "opens": 1,
+      "reviewing": false,
+      "reviews": 2
+    },
+    {
+      "applied": 1,
+      "cancelled": 1,
+      "changes": [
+        {
+          "attached": true,
+          "depth": 1,
+          "focus": 3,
+          "hostKey": false,
+          "ms": 0.06595799641218036
+        },
+        {
+          "attached": false,
+          "depth": 0,
+          "focus": 1,
+          "hostKey": true,
+          "ms": 21.22599999711383
+        }
+      ],
+      "declined": 1,
+      "focus": 1,
+      "key": true,
+      "ms": 4834.126375004416,
+      "name": "close",
+      "open": false,
+      "opens": 1,
+      "reviewing": false,
+      "reviews": 2
+    }
+  ],
+  "frames_ms": [
+    -5.443166999612004,
+    541.2854169990169,
+    568.6861249996582,
+    577.1183330070926,
+    584.8015420051524,
+    593.3159169944702,
+    602.5523749995045,
+    610.8298330073012,
+    619.2191669979366,
+    632.4364169995533,
+    639.3107920011971,
+    647.4127080000471,
+    655.9785830031615,
+    664.333082997473,
+    672.8445829940028,
+    681.1934580036905,
+    690.6545420060866,
+    699.3868749996182,
+    709.3750420026481,
+    716.7428329994436,
+    724.9549999978626,
+    734.8474580066977,
+    744.1088329942431,
+    756.7207920073997,
+    774.3831249972573,
+    783.0529579950962,
+    791.5661669976544,
+    800.7243750034831,
+    809.6597499970812,
+    1233.1160419998923,
+    1973.3162500051549,
+    1989.5335830078693,
+    2010.952416996588,
+    2043.3140420063864,
+    2682.626124995295,
+    2698.049375001574,
+    3424.895792006282,
+    3435.339000003296,
+    3453.639542000019,
+    3501.7673330003163,
+    4122.50079200021,
+    4137.339042004896,
+    4873.2977920008125
+  ],
+  "increaseContrast": false,
+  "key": true,
+  "os": "Version 27.2.1 (Build 26B131)",
+  "reduceMotion": true,
+  "reduceTransparency": false,
+  "scale": 2,
+  "frame_index": [
+    0,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    8,
+    8,
+    6,
+    6,
+    6,
+    7,
+    9
+  ]
+}

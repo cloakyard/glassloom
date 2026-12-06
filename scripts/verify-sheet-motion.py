@@ -2,13 +2,11 @@
 """Compare presented sheet frames against local key timestamps and observed focus."""
 import argparse
 import json
-import subprocess
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
 
-from sheet_recording import frames
+from sheet_recording import frames, video
 
 NAMES = ("open", "escape", "reopen", "return", "glass", "cancel")
 ENTER = NAMES[::2]
@@ -116,38 +114,6 @@ def verify(path, theme, reduced, pack):
     return result, (a, b)
 
 
-def video(path, pairs):
-    """Show the original captures at half speed, aligned to each keyboard event."""
-    command = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", "664x720", "-r", "30", "-i", "-", "-an", "-c:v", "libx264", "-crf", "15",
-               "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))]
-    title = ImageFont.load_default(size=23)
-    caption = ImageFont.load_default(size=20)
-    with subprocess.Popen(command, stdin=subprocess.PIPE) as writer:
-        for name, label in (("open", "Standard sheet  /  Open"), ("escape", "Standard sheet  /  Escape"),
-                            ("glass", "Regular glass  /  Open"), ("cancel", "Regular glass  /  Escape")):
-            for i in range(42):
-                board = Image.new("RGB", (664, 720), "#faf9f6")
-                pen = ImageDraw.Draw(board)
-                pen.text((332, 20), label, anchor="mm", font=title, fill="#202321")
-                for row, pair in enumerate(pairs):
-                    top = 105 + 320*row
-                    for col, run in enumerate(pair):
-                        x = 8+328*col
-                        if not row:
-                            pen.text((x+160, 55), ("SwiftUI", "GPUI")[col], anchor="mm", font=title, fill="#202321")
-                        index = run.index(name, i*1000/60-100)
-                        image = Image.fromarray(run.pixels[index])
-                        board.paste(image.resize((320, 280), Image.Resampling.LANCZOS), (x, top))
-                    pen.text((332, top-17), ("Standard motion", "Reduce Motion")[row], anchor="mm",
-                             font=caption, fill="#202321")
-                if name == "glass" and i == 15:
-                    board.save(path.with_suffix(".png"))
-                writer.stdin.write(board.tobytes())
-        writer.stdin.close()
-        assert writer.wait() == 0
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -169,7 +135,10 @@ if __name__ == "__main__":
                 output[theme][name] = result
                 pairs.append(pair)
             if args.video:
-                video(args.root/theme, pairs)
+                video(args.root/theme, pairs, (
+                    ("open", "Standard sheet  /  Open"), ("escape", "Standard sheet  /  Escape"),
+                    ("glass", "Regular glass  /  Open"), ("cancel", "Regular glass  /  Escape")
+                ), ("glass", 15))
         else:
             output[theme], _ = verify(args.root, theme, args.system_reduced, args.pack)
     (args.root/"results.json").write_text(json.dumps(output, indent=2)+"\n")

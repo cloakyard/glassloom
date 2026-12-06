@@ -76,13 +76,25 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         func elapsed() -> Double { (CMClockGetTime(clock).seconds - start) * 1000 }
         try await Task.sleep(for: .milliseconds(450))
         guard command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
-        let phases = interruptions
-            ? ["early", "open", "rapid", "close", "again", "remove", "restore", "activate"]
-            : ["open", "escape", "reopen", "return", "glass", "cancel"]
+        let phases: [String]
+        if nested {
+            phases = ["parent", "review", "child", "back", "reopen", "apply", "close"]
+        } else if interruptions {
+            phases = ["early", "open", "rapid", "close", "again", "remove", "restore", "activate"]
+        } else {
+            phases = ["open", "escape", "reopen", "return", "glass", "cancel"]
+        }
         for name in phases {
             let time = elapsed()
             var followup: Task<Double, Never>?
-            if interruptions {
+            if nested {
+                switch name {
+                case "review": key("\t", 48)
+                case "back", "close": key("\u{1b}", 53)
+                case "apply": key("\r", 36)
+                default: key(" ", 49)
+                }
+            } else if interruptions {
                 switch name {
                 case "early", "rapid":
                     let opening = name == "early"
@@ -116,15 +128,24 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
             while elapsed() - time < (followup == nil ? 720 : 950) {
                 let focus = Int(command(5))
                 let attached = window.attachedSheet != nil
-                let state = focus + (attached ? 10 : 0) + (window.isKeyWindow ? 100 : 0)
+                let depth = attached ? (window.attachedSheet?.attachedSheet == nil ? 1 : 2) : 0
+                let state = focus + 10 * depth + (window.isKeyWindow ? 100 : 0)
                 if state != previous {
-                    changes.append(["ms": elapsed()-time, "focus": focus, "attached": attached, "hostKey": window.isKeyWindow])
+                    var change: [String: Any] = ["ms": elapsed()-time, "focus": focus, "attached": attached, "hostKey": window.isKeyWindow]
+                    if nested { change["depth"] = depth }
+                    changes.append(change)
                     previous = state
                 }
                 try await Task.sleep(for: .milliseconds(8))
             }
             var event: [String: Any] = ["name": name, "ms": time, "focus": command(5), "changes": changes,
                 "open": command(0) == 1, "opens": command(2), "applied": command(3), "cancelled": command(4)]
+            if nested {
+                event["reviewing"] = command(10) == 1
+                event["reviews"] = command(11)
+                event["declined"] = command(12)
+                event["key"] = NSApp.keyWindow == topWindow()
+            }
             if interruptions { event["fallbackActions"] = command(7) }
             if let followup { event["followup_ms"] = await followup.value }
             events.append(event)
