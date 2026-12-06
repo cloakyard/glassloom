@@ -19,6 +19,11 @@ import lightContrast from "../../../evidence/macos/contrast/metal/light-contrast
 import darkContrast from "../../../evidence/macos/contrast/metal/dark-contrast.png?url";
 import contrastResults from "../../../evidence/macos/contrast/metal/results.json";
 import pointerStudy from "../../../evidence/interaction/macos/comparison.png?url";
+import motionLight from "../../../evidence/interaction/group-motion/light.mp4?url";
+import motionDark from "../../../evidence/interaction/group-motion/dark.mp4?url";
+import posterLight from "../../../evidence/interaction/group-motion/light.png?url";
+import posterDark from "../../../evidence/interaction/group-motion/dark.png?url";
+import motionResults from "../../../evidence/interaction/group-motion/results.json";
 import toolbarLight from "../../../evidence/interaction/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/groups/dark.png?url";
 import pickerLight from "../../../evidence/interaction/picker/light.png?url";
@@ -169,11 +174,19 @@ const references = [
         <summary>Compare two toolbar buttons merging <Icon name="chevron" size={18} /></summary>
         {appearances.map(({ appearance, label }) => {
           const image = appearance === "light" ? toolbarLight : toolbarDark;
+          const movie = appearance === "light" ? motionLight : motionDark;
+          const poster = appearance === "light" ? posterLight : posterDark;
+          const timing = motionResults[appearance];
+          const lag = (timing.gpui.reverse_break_ms - timing.swiftui.reverse_break_ms).toFixed(1);
           return <figure class={"capture-" + appearance}>
             <a href={image} aria-label={`Toolbar gap comparison in ${label}, full size`}>
               <img src={image} width="710" height="170" loading="lazy" alt={`SwiftUI above GPUI in ${label}. Two circular buttons draw closer from a 20 pt gap to contact, forming a widening bridge.`} />
             </a>
-            <figcaption>Two 44 pt tools form a 24 pt bridge at an 8 pt gap in both apps. Clicking the bridge activates neither tool. <a href="/source/toolbar-groups.txt">View the gap measurements</a></figcaption>
+            <video controls playsinline preload="none" poster={poster} width="640" height="244"
+              aria-label={`SwiftUI and GPUI in ${label} at quarter speed, merging, separating and reversing mid-merge`}>
+              <source src={movie} type="video/mp4" />
+            </video>
+            <figcaption>At an 8 pt gap, both pairs form a 24 pt bridge. Watch the last pass at quarter speed. When the buttons reverse, the GPUI bridge breaks {lag} ms later than SwiftUI in this recording. <a href="/source/toolbar-motion.txt">Compare timings</a> · <a href="/source/toolbar-groups.txt">Compare gaps</a></figcaption>
           </figure>;
         })}
       </details>
@@ -224,6 +237,13 @@ const references = [
   </section>
 </Frame>
 <script>
+  const toolbar = document.querySelector<HTMLDetailsElement>("#toolbar-groups")!;
+  function pauseToolbar() {
+    toolbar.querySelectorAll("video").forEach(video => video.pause());
+  }
+  toolbar.addEventListener("toggle", () => { if (!toolbar.open) pauseToolbar(); });
+  document.querySelectorAll('input[name="appearance"]').forEach(input => input.addEventListener("change", pauseToolbar));
+
   const strength = document.querySelector<HTMLInputElement>("#strength")!;
   const amount = document.querySelector<HTMLInputElement>("#strength-value")!;
   const error = document.querySelector<HTMLElement>("#strength-error")!;

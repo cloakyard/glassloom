@@ -83,6 +83,12 @@ async function checkCaptures(page) {
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
     assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+    const motion = page.locator(`#toolbar-groups .capture-${appearance} video`);
+    assert(await motion.isVisible());
+    assert(await motion.evaluate(el => el.controls && !el.autoplay && el.paused));
+    for (const asset of [await motion.getAttribute("poster"), await motion.locator("source").getAttribute("src")]) {
+      assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+    }
     for (const study of studies) {
       const image = study.locator(`.capture-${appearance} img`);
       assert(await image.isVisible());

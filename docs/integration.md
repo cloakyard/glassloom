@@ -154,6 +154,14 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example toolbar
 
 The example starts at an 8 pt gap. Use its minus and plus buttons to change the gap by 4 pt. Replay both native appearances with `./scripts/compare-groups` in a graphical macOS session at 2× with standard contrast, motion and transparency. For the Linux window replay, run `./scripts/compare-linux --toolbar` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --toolbar` with Docker running.
 
+### Animate the gap
+
+Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.
+
+Changing the target during a transition starts a new smooth spring from the last displayed gap. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion or the Linux GPUI app’s motion flag is enabled. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/gpui-liquidglass/examples/toolbar.rs) · [Motion implementation](../crates/gpui-liquidglass/src/pair_motion.rs)
+
+Use `./scripts/compare-groups --motion` under the same conditions as the settled comparison. Set `PYTHON` to an environment with NumPy and Pillow with WebP support. To grade the saved frames again, run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion`. Add `--video` to regenerate the quarter-speed clips with FFmpeg and a recent Pillow version. [Motion measurements](research.md#toolbar-motion-and-interruption)
+
 ## Add a segmented picker
 
 `GlassSegmentedPicker` shows one choice from a list of text labels. Give it a stable ID, an accessible group name, the options in display order, and the selected index. Store the index in your view. The callback receives the new index once per change.

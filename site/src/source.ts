@@ -16,6 +16,8 @@ export const sources = [
   { path: "evidence/macos/contrast/metal/results.json", file: "contrast-increased", label: "Calibrated Metal and SwiftUI contrast measurements" },
   { path: "evidence/macos/conditions.json", file: "conditions.json", label: "Capture conditions" },
   { path: "evidence/linux/windows/dark/results.json", file: "linux-dark-windows", label: "Dark Linux window measurements" },
+  { path: "crates/gpui-liquidglass/src/pair_motion.rs", file: "pair-motion.rs", label: "Interruptible toolbar motion" },
+  { path: "evidence/interaction/group-motion/results.json", file: "toolbar-motion", label: "Toolbar merge, separation and reversal timings" },
   { path: "evidence/interaction/groups/results.json", file: "toolbar-groups", label: "Toolbar gap and silhouette measurements" },
   { path: "crates/gpui-liquidglass/examples/toolbar.rs", file: "toolbar.rs", label: "Toolbar example application" },
   { path: "crates/gpui-liquidglass/examples/toolbar/pair.rs", file: "toolbar-pair.rs", label: "Two-button toolbar layout" },

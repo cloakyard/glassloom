@@ -23,7 +23,7 @@ For focus changes, run `./scripts/compare-native --activation` for same-app wind
 
 ## Check control behavior
 
-Run `./scripts/compare-groups` for a horizontal toolbar pair. Match the layout gap, container spacing, member diameter and appearance independently. Grade the central bridge, full silhouettes, displaced backdrop and separate click counters. Run `./scripts/compare-linux --toolbar` in light and dark for AT-SPI actions and real X11 and Wayland captures. The current evidence grades settled gap changes.
+Run `./scripts/compare-groups` for a horizontal toolbar pair. Match the layout gap, container spacing, member diameter and appearance independently. Grade the central bridge, full silhouettes, displaced backdrop and separate click counters. Run `./scripts/compare-linux --toolbar` in light and dark for AT-SPI actions and real X11 and Wayland captures. Use `./scripts/compare-groups --motion` for animated gaps. Compare actual command and presentation times, the center gap and the bridge separately. Repeat the run to expose variation around reversal. Retain the lossless frame atlases and timelines. Generate the optional videos with `python3 scripts/verify-group-motion.py RUN --video`.
 
 Run `./scripts/compare-picker` for segmented selection. Check the pressed segment, committed value, callback count and keyboard focus ring independently. An outside release and reselecting the same option both preserve the value. Keep the macOS pointer captures alongside the iPhone touch measurements. Use `ports/linux/verify-picker.py PID` on X11 and Wayland to exercise the radio group in a running example.
 
