@@ -39,6 +39,8 @@ const html = (await Astro.slots.render("default"))
   .replaceAll('href="research.md#button-corners-and-drag-tracking"', 'href="/#button-edges"')
   .replaceAll('href="research.md#button-focus-after-a-click"', 'href="/#button-focus"')
   .replaceAll('href="research.md#disabling-and-removing-a-focused-button"', 'href="/#button-recovery"')
+  .replaceAll('href="research.md#focus-after-removing-several-buttons"', 'href="/#button-traversal"')
+  .replaceAll('href="../crates/gpui-liquidglass/examples/button/grid.rs"', 'href="/source/button-grid.rs.txt"')
   .replaceAll('href="research.md#press-drag-and-release"', 'href="/#press-and-drag"')
   .replaceAll('href="research.md#liquid-glass-behavior-coverage"', 'href="/source/research.md.txt"');
 const sections = html.split(/(?=<h2\b)/).map(part => {

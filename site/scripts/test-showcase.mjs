@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-focus", "#button-recovery", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -189,6 +189,22 @@ async function checkCaptures(page) {
     assert((await availability.innerText()).includes("45 of 46"));
     assert((await (await page.request.get(handlerUrl)).text()).includes("fn prepare_removal"));
     assert((await (await page.request.get(replayUrl)).text()).includes("GLASS_BUTTON_RECOVERY"));
+    const grid = page.locator(`#button-traversal .capture-${appearance}`);
+    const [keysUrl, gridUrl, nativeGridUrl] = await grid.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const gridData = (await (await page.request.get(keysUrl)).json())[appearance];
+    assert.equal(gridData.on.matched + gridData.off.matched, 74);
+    assert.deepEqual(gridData.on.previous_mismatches, ["empty-next", "empty-next-space"]);
+    const phases = gridData.on.phases;
+    assert.equal(phases["pair-space"].action, "Large Route");
+    assert.equal(phases["wrap-space"].action, "Mini Soundings");
+    assert.equal(phases["host-space"].action, "Small Route");
+    assert.deepEqual(phases["empty-restore"].ring, []);
+    assert.equal(phases["empty-restore-space"].action, null);
+    assert.equal(phases["empty-next-space"].action, "Mini Route");
+    assert.equal(gridData.off.phases["empty-next-space"].action, null);
+    assert((await grid.innerText()).includes("74 checkpoints"));
+    assert((await (await page.request.get(gridUrl)).text()).includes("GlassButton::prepare_removals"));
+    assert((await (await page.request.get(nativeGridUrl)).text()).includes("model.hiddenStops"));
     const edgeFigure = await checkClip(page, edges, appearance);
     const [edgeReport, hitTest, phoneLink] = await edgeFigure.locator("a").evaluateAll(links => links.map(a => a.href));
     const outcomes = (await (await page.request.get(edgeReport)).json())[appearance];
@@ -428,7 +444,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-focus", "#button-recovery", "#button-edges"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();

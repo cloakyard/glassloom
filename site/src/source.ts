@@ -79,6 +79,8 @@ export const sources = [
   { path: "evidence/interaction/button/edges/results.json", file: "button-edges", label: "Button corner clicks, drags and shape changes" },
   { path: "evidence/interaction/button/focus/results.json", file: "button-focus", label: "Button focus and actions with Keyboard Navigation on and off" },
   { path: "evidence/interaction/button/recovery/results.json", file: "button-recovery", label: "Focus when a button is disabled, removed or restored" },
+  { path: "evidence/interaction/button/traversal/results.json", file: "button-traversal", label: "Button traversal across missing rows and an empty grid" },
+  { path: "crates/gpui-liquidglass/examples/button/grid.rs", file: "button-grid.rs", label: "Rust button grid with a persistent keyboard container" },
   { path: "crates/gpui-liquidglass/src/focus.rs", file: "focus.rs", label: "Tab order and fallback after removal" },
   { path: "reference/interaction/ButtonReplay.swift", file: "button-replay", label: "SwiftUI and GPUI pointer and keyboard replay" },
   { path: "crates/gpui-liquidglass/src/button.rs", file: "button-control.rs", label: "Glass button sizing, focus and activation" },

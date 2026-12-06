@@ -128,6 +128,28 @@ cx.notify();
 
 The helper remembers the old tab order and checks which stops survived the repaint. It leaves an explicit focus change alone. When the button returns, reuse its handle and let the current button keep focus. In the `button_sizes` example, focus Regular Route, then press D to disable it, R to remove it or E to restore it. See the [SwiftUI comparison and disabled Space exception](research.md#disabling-and-removing-a-focused-button).
 
+If an update can remove the **last button**, use `GlassButton::prepare_removals` even for a single item. Store a separate `container` handle created once with `cx.focus_handle().tab_stop(false)`. Keep its element mounted while the list is empty. In a button-only view, prevent a background click from moving focus to the container.
+
+```rust
+// In render, attach the buttons to this persistent container.
+div()
+    .track_focus(&self.container)
+    .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
+    .on_key_down(GlassButton::handle_tab)
+    .children(buttons)
+```
+
+```rust
+// Before changing the list, pass only the handles leaving in this update.
+GlassButton::prepare_removals([&self.route, &self.soundings], &self.container, window);
+self.show_pair = false;
+cx.notify();
+```
+
+Focus follows the old tab order and wraps past missing controls. To choose a different surviving button, call `GlassButton::focus_for_navigation(&self.preferred, window, cx)` in the same update. If no stops survive, the container receives keys without a button ring. Bringing buttons back leaves Space idle until the user presses Tab.
+
+Try the [button grid](../crates/gpui-liquidglass/examples/button/grid.rs) with Keyboard Navigation enabled on Mac or in a Linux session. P removes the Regular row. W removes the last row and the first button. H removes the Regular row and focuses Small Route. X clears the grid. E restores it. [Compare these changes with SwiftUI](research.md#focus-after-removing-several-buttons).
+
 After upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux for the button rim renderer. Run the example below, or replace `button` with `button_sizes` to Tab through all five sizes and activate each with Space.
 
 ```sh
@@ -672,6 +694,15 @@ study=evidence/interaction/button/recovery
 python3 scripts/verify-button-recovery.py "$study" --paired
 python3 scripts/verify-button-recovery.py "$study/linux/light" --linux light
 python3 scripts/verify-button-recovery.py "$study/linux/dark" --linux dark
+```
+
+For simultaneous removals, run `./scripts/compare-button --traversal` on Mac. Use `--traversal --keyboard-navigation` for the temporary enabled run. Run `./scripts/compare-linux --button-traversal` in light and dark. To check the archived frames, run the following.
+
+```sh
+study=evidence/interaction/button/traversal
+python3 scripts/verify-button-traversal.py "$study" --paired
+python3 scripts/verify-button-traversal.py "$study/linux/light" --linux light
+python3 scripts/verify-button-traversal.py "$study/linux/dark" --linux dark
 ```
 
 Run `./scripts/compare-pointer` on a Mac running macOS 26 or newer with the matching Xcode SDK, a graphical session, standard contrast, Reduce Motion off and Reduce Transparency off. The command captures only the fixture windows. It checks button actions, final selection and thumb geometry. To select a Python environment with NumPy and Pillow, set `PYTHON` as in the material comparison below.

@@ -128,6 +128,9 @@ import sizesLight from "../../../evidence/interaction/button/sizes/light.png?url
 import sizesDark from "../../../evidence/interaction/button/sizes/dark.png?url";
 import buttonSizes from "../../../evidence/interaction/button/sizes/results.json";
 import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
+import traversal from "../../../evidence/interaction/button/traversal/results.json";
+import traversalLight from "../../../evidence/interaction/button/traversal/light.png?url";
+import traversalDark from "../../../evidence/interaction/button/traversal/dark.png?url";
 import buttonRecovery from "../../../evidence/interaction/button/recovery/results.json";
 import recoveredLight from "../../../evidence/interaction/button/recovery/light.png?url";
 import recoveredDark from "../../../evidence/interaction/button/recovery/dark.png?url";
@@ -322,6 +325,21 @@ const references = [
             </a>
             <figcaption>Remove Route and Soundings takes focus. Bring Route back and Soundings keeps it. Disabling Route leaves the ring in place. Space still fired the disabled action on this Mac. GPUI blocks it and matched {on.matched + off.matched} of {Object.keys(on.gpui).length + Object.keys(off.gpui).length} checkpoints in {label}.
               <span class="study-links"><a href="/source/button-recovery.txt">Compare the actions</a><a href="/source/button-control.rs.txt">Read the Rust code</a><a href="/source/button-replay.txt">See the input sequence</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-traversal" class="air-contents measurement-study">
+        <summary>What happens when every button disappears? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? traversalLight : traversalDark;
+          const { on, off } = traversal[appearance];
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Compare keyboard focus after several removals in ${label} at full size`}>
+              <img src={image} width="800" height="752" loading="lazy" alt="SwiftUI and GPUI skip the missing row, wrap to Mini Soundings and respect the app’s choice of Small Route. After every button returns, the ring appears on Mini Route only when Tab is pressed." />
+            </a>
+            <figcaption>When the grid returns, Space does nothing until Tab selects the first button. GPUI used to miss both keys. It now matches SwiftUI at {on.matched + off.matched} checkpoints in {label}, including cases where focus wraps or the app chooses a different button.
+              <span class="study-links"><a href="/source/button-traversal.txt">Trace each key</a><a href="/source/button-grid.rs.txt">Try the Rust example</a><a href="/source/button-sizes-swiftui.txt">See the SwiftUI reference</a></span>
             </figcaption>
           </figure>;
         })}
