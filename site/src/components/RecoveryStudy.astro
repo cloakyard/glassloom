@@ -1,0 +1,51 @@
+---
+import metal from "../../../evidence/renderer/recovery/metal/results.json";
+import light from "../../../evidence/renderer/recovery/linux/light/results.json";
+import dark from "../../../evidence/renderer/recovery/linux/dark/results.json";
+import beforeLight from "../../../evidence/renderer/recovery/linux/light/x11-2/initial-b.png?url";
+import beforeDark from "../../../evidence/renderer/recovery/linux/dark/x11-2/initial-b.png?url";
+import linuxLight from "../../../evidence/renderer/recovery/linux/light/x11-2/initial-recovered-a.png?url";
+import linuxDark from "../../../evidence/renderer/recovery/linux/dark/x11-2/initial-recovered-a.png?url";
+import metalLight from "../../../evidence/renderer/recovery/metal/light/initial-recovered-a.png?url";
+import metalDark from "../../../evidence/renderer/recovery/metal/dark/initial-recovered-a.png?url";
+import swiftLight from "../../../evidence/renderer/recovery/metal/light/initial-swiftui-a.png?url";
+import swiftDark from "../../../evidence/renderer/recovery/metal/dark/initial-swiftui-a.png?url";
+const captures = [
+  ["before", "Before", beforeLight, beforeDark, "The stripe starts near the right edge of the glass on X11."],
+  ["linux", "Linux", linuxLight, linuxDark, "After replacement, the stripe has moved left behind the label. An earlier X11 build kept showing the previous position."],
+  ["metal", "Metal", metalLight, metalDark, "The same move on macOS after GPUI replaced the Metal layer and its pool of drawables."],
+  ["swift", "SwiftUI", swiftLight, swiftDark, "Native Regular glass at the destination. Compare the bend in the stripe and the brightness of the rim."]
+] as const;
+const frames = [...Object.values(metal), ...Object.values(light), ...Object.values(dark)].flatMap(run => run.frames);
+const matched = frames.filter(frame => frame.changed_pixels === 0).length;
+---
+<section class="measurement-study" id="surface-recovery" tabindex="-1">
+  <h2>Did the glass catch up?</h2>
+  <p>Follow the orange stripe. We moved the chart as the window lost its drawing surface. A stale frame can look perfectly sharp and still show the stripe in the wrong place.</p>
+  <fieldset class="picker">
+    <legend>Window capture at 2×</legend>
+    <div class="air-segments">{captures.map(([key, label]) =>
+      <label class="air-segment"><input name="recovery-view" type="radio" value={key} checked={key === "before"} /><span>{label}</span></label>)}</div>
+  </fieldset>
+  {captures.map(([key, label, aqua, night, caption]) =>
+    <figure data-capture={key}>
+      <div class="chart">
+        {[["light", aqua], ["dark", night]].map(([theme, src]) =>
+          <img class={"capture-" + theme} src={src} alt={label + " · " + caption}
+               width="1400" height={key === "metal" || key === "swift" ? 792 : 728} loading="lazy" />)}
+      </div>
+      <figcaption>{caption}</figcaption>
+    </figure>)}
+  <p>{matched} of {frames.length} recovered frames matched their reference images pixel for pixel. We replaced real Metal layers on Mac and injected a surface loss on Linux, where GPUI rebuilt the surface on X11 and Wayland using software Vulkan.</p>
+  <p><a href="/guide/#test-surface-recovery">Run the comparison</a> · <a href="/source/recovery-metal.txt">Metal</a> · <a href="/source/recovery-light.txt">Linux light</a> · <a href="/source/recovery-dark.txt">Linux dark</a></p>
+</section>
+<style>
+  .air-segments { flex-wrap: wrap; }
+  #surface-recovery:has([value=before]:checked) figure:not([data-capture=before]),
+  #surface-recovery:has([value=linux]:checked) figure:not([data-capture=linux]),
+  #surface-recovery:has([value=metal]:checked) figure:not([data-capture=metal]),
+  #surface-recovery:has([value=swift]:checked) figure:not([data-capture=swift]) { display: none; }
+  .chart { aspect-ratio: 7 / 3; overflow: hidden; }
+  /* Align the same 700 × 300 pt canvas. The Mac title bar adds 32 pt. */
+  [data-capture=metal] img, [data-capture=swift] img { margin-block-start: -4.57142857%; }
+</style>

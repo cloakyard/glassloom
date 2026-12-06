@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import RecoveryStudy from "../../components/RecoveryStudy.astro";
 import BufferingStudy from "../../components/BufferingStudy.astro";
 import FrameStudy from "../../components/FrameStudy.astro";
 import DisplayStep from "../../components/DisplayStep.astro";
@@ -223,6 +224,7 @@ const measurements = [{
             <a href="#wheel-pulses">Single wheel events</a>
             <a href="#frame-times">Frame times</a>
             <a href="#metal-buffering">Metal buffering</a>
+            <a href="#surface-recovery">Surface recovery</a>
             <a href="#display-step">Display capture</a>
             <a href="#adaptive-redraws">Adaptive redraws</a>
             <a href="#input-pairs">Paired wheel input</a>
@@ -421,6 +423,7 @@ const measurements = [{
         <WheelPulses />
         <FrameStudy />
         <BufferingStudy />
+        <RecoveryStudy />
         <DisplayStep />
         <AdaptiveRedraws />
         <InputPairs />

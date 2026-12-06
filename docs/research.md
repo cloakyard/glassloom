@@ -170,6 +170,24 @@ On the labeled tonal steps at matched 2× scale, the live Linux windows scored a
 
 The Clear rim is the largest optical discrepancy on this fixture. On the two contour chart positions, Regular's material error rises to 10.46 and 9.58. The native control uses platform typography. Additional controls need independent comparisons.
 
+### Drawing surface recovery
+
+A window can survive the loss of the surface it draws into. The [Mac replay](../scripts/compare-recovery) asks the same NSView for a new CAMetalLayer, installs it, and checks that the old layer is detached. The replacement keeps the Metal device, size, scale, buffering limit and framebuffer access. GPUI retires the cached backdrop. A fresh drawable must show a different chart position without any further input. The probe tests both directions at 700 × 364 pt, at 804 × 404 pt with two buffers, and after returning to the original size and three buffers.
+
+On Linux the development fixture injects the wgpu `Lost` acquisition result. GPUI drops the real surface, makes a new one from the same native window and instance, and retries the same scene once. The underlying device stays alive. The renderer keeps the selected alpha mode, atlas and offscreen glass target. The render pass checks the actual texture dimensions before reusing that target. An outdated surface still follows the lighter reconfiguration path. The fault trigger belongs to the development dependency and is absent from the installed application build.
+
+The first X11 attempt reported success but the [1×](../evidence/renderer/recovery/first/x11-1/initial-recovered-a.png) and [2×](../evidence/renderer/recovery/first/x11-2/initial-recovered-a.png) captures exactly matched the previous position. Requesting another redraw alone reproduced the failure. The working version preserves the selected surface alpha mode instead of interpreting every non-opaque mode as transparent. In a separate X11 1× comparison with that fix in place, the median time inside the recovery draw call across six replacements was 112.30 ms when [rebuilding the glass target](../evidence/renderer/recovery/discard.log) and 11.23 ms when [retaining it](../evidence/renderer/recovery/retained.log). This includes CPU encoding and submission and does not measure time to screen. The timing comparison uses one run per configuration on software Vulkan.
+
+| Replay | Replacements | Recovered frames matching their own control |
+| --- | ---: | ---: |
+| [Metal](../evidence/renderer/recovery/metal/results.json), 2×, Aqua and Dark Aqua | 12 | 12 |
+| [Linux light](../evidence/renderer/recovery/linux/light/results.json), X11 and Wayland at 1× and 2× | 24 | 24 |
+| [Linux dark](../evidence/renderer/recovery/linux/dark/results.json), same configurations | 24 | 24 |
+
+The [grader](../scripts/verify-recovery.py) requires changed pixels behind the lens between chart positions, matching window sizes and exact RGB equality after replacement. Linux adds two overlapping lenses and a foreground marker in the larger window. Its archived window logs retain fixture and recovery lines, and adapter logs retain the device and driver fields. On the M2 Max at 2×, the mean absolute error against the six corresponding SwiftUI Regular frames was 5.95/255 inside the material and 18.11/255 at the rim in light mode, and 5.53 and 12.87 in dark mode. The central label is excluded from the material score. Matching the pre-loss image preserves those optical differences.
+
+The test covers controlled surface replacement in a live window. A physical GPU reset, suspend and resume, hardware Vulkan and Windows remain separate work.
+
 ### Dark Aqua calibration
 
 The initial held-out tonal-step capture showed how much the fixed light formula missed in Dark Aqua. The follow-up used system SwiftUI Regular and the project's existing Frosted composition, in an active 2× window on the same M2 Max and macOS 27.2.1 build 26B131. The fit used the original contour chart and a new 225 pt black-to-white ramp. The shifted chart and six tonal steps remained independent checks. [Original mismatch](../evidence/macos/dark/before) · [Calibrated captures](../evidence/macos/dark)

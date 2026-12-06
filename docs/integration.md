@@ -1028,6 +1028,20 @@ The native probe lets you drag the track, choose a preset, or focus the track an
 
 Apple describes its macOS 27 system control as a continuum from clear to tinted. This framework exposes an independent app preference. The Frosted reference uses public SwiftUI composition, and intermediate values are calibrated on the framework’s own scale. [Apple’s overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI Glass](https://developer.apple.com/documentation/swiftui/glass)
 
+## Test surface recovery
+
+The patched renderers automatically handle a replacement backing layer on Metal and a lost surface on Linux. Keep your view state in the application. Existing checkouts should rerun the appropriate preparation script. Standalone apps can install the updated dependency into a new directory and repoint Cargo.
+
+Run the [surface recovery study](research.md#drawing-surface-recovery) from the checkout. Use a 2× Mac with the same capture permissions as the native comparisons, standard contrast and transparency, and Pillow and NumPy installed. The Linux commands use the Docker window environment.
+
+```sh
+./scripts/compare-recovery
+./scripts/compare-linux --surface-loss
+GLASS_APPEARANCE=dark ./scripts/compare-linux --surface-loss
+```
+
+Each command prints the capture directory. The [verification script](../scripts/verify-recovery.py) compares two chart positions before and after replacement, repeats at a larger size and checks the return to the original dimensions. The Mac test requests new Metal layers and records native SwiftUI alongside GPUI. The Linux fixture injects a loss into the next acquisition and checks the real replacement surface. Run `./scripts/check-preview` to regrade all 60 saved comparisons without changing any desktop settings. These checks leave GPU device loss and hardware Vulkan unverified.
+
 ## Platform support
 
 Use this matrix to choose a preview backend. The archived checks cover the configurations listed here. The [component inventory](components.md) tracks individual SwiftUI behaviors.

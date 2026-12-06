@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/renderer/recovery/metal/results.json", file: "recovery-metal", label: "Metal layer replacement and SwiftUI comparison" },
+  { path: "evidence/renderer/recovery/linux/light/results.json", file: "recovery-light", label: "X11 and Wayland surface replacement in light mode" },
+  { path: "evidence/renderer/recovery/linux/dark/results.json", file: "recovery-dark", label: "X11 and Wayland surface replacement in dark mode" },
+  { path: "scripts/verify-recovery.py", file: "verify-recovery.py", label: "Drawing surface recovery checks" },
   { path: "scripts/install", file: "install", label: "Standalone source installer" },
   { path: "scripts/check-consumer", file: "check-consumer", label: "Relocated app and dependency checks" },
   { path: "crates/gpui-liquidglass/tests/api_0_1.rs", file: "api-0.1.rs", label: "Rust 0.1 consumer compatibility test" },

@@ -526,6 +526,17 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const surfaceRecovery = page.locator("#surface-recovery");
+    for (const key of ["before", "linux", "metal", "swift"]) {
+      await surfaceRecovery.locator(`input[value="${key}"]`).check();
+      const still = surfaceRecovery.locator("img:visible");
+      assert.equal(await still.count(), 1);
+      assert.equal(await still.getAttribute("class"), "capture-" + appearance);
+      assert.equal(await surfaceRecovery.locator("figure:visible").getAttribute("data-capture"), key);
+      await still.scrollIntoViewIfNeeded();
+      await still.evaluate(img => img.decode());
+      assert.equal(await still.evaluate(img => img.naturalWidth), 1400);
+    }
     const sheet = page.locator(`#glass-sheet .capture-${appearance}`);
     const [sheetURL, sheetExample] = await sheet.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const sheetData = (await (await page.request.get(sheetURL)).json())[appearance];
