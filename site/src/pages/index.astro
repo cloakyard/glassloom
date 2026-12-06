@@ -127,6 +127,9 @@ import buttonResults from "../../../evidence/interaction/button/results.json";
 import sizesLight from "../../../evidence/interaction/button/sizes/light.png?url";
 import sizesDark from "../../../evidence/interaction/button/sizes/dark.png?url";
 import buttonSizes from "../../../evidence/interaction/button/sizes/results.json";
+import buttonTones from "../../../evidence/interaction/button/tones/results.json";
+import tonesLight from "../../../evidence/interaction/button/tones/light.png?url";
+import tonesDark from "../../../evidence/interaction/button/tones/dark.png?url";
 import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
 import traversal from "../../../evidence/interaction/button/traversal/results.json";
 import traversalLight from "../../../evidence/interaction/button/traversal/light.png?url";
@@ -279,6 +282,21 @@ const references = [
             </a>
             <figcaption>Follow the corners from Mini to Extra Large. They become fully round at Large. Across both labels and all five sizes, the GPUI and SwiftUI focus rings overlap by {overlap}% on average in {label}.
               <span class="study-links"><a href="/source/button-sizes.txt">Compare measurements</a><a href="/source/button-control.rs.txt">Read the Rust code</a><a href="/source/button-sizes-swiftui.txt">See the SwiftUI reference</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-tones" class="air-contents measurement-study">
+        <summary>How does disabled text pick up the glass color? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? tonesLight : tonesDark;
+          const { previous, gpui } = buttonTones[appearance].mean_rgb_error;
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`View the ${label} button colors at full size`}>
+              <img src={image} width="800" height="816" loading="lazy" alt="SwiftUI, the previous GPUI renderer and the updated renderer on teal, graphite, ivory and plum. The disabled Soundings label follows the color beneath it." />
+            </a>
+            <figcaption>Each pair shows the enabled button above the disabled one. Across five sizes and four backgrounds in {label}, mean RGB error against SwiftUI fell from {previous.ink.toFixed(2)} to {gpui.ink.toFixed(2)} out of 255 for disabled text and from {previous.rim.toFixed(2)} to {gpui.rim.toFixed(2)} for the rim. We saved plum for the final check.
+              <span class="study-links"><a href="/source/button-tones.txt">Compare measurements</a><a href="/source/button-tones-metal.patch.txt">Read the Metal patch</a><a href="/source/button-tones-wgpu.patch.txt">Read the wgpu patch</a></span>
             </figcaption>
           </figure>;
         })}

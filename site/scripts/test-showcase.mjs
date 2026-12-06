@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -164,6 +164,22 @@ async function checkCaptures(page) {
     await page.waitForFunction(theme => {
       const image = document.querySelector(`#button-sizes .capture-${theme} img`);
       return image.complete && image.naturalWidth === 800 && image.naturalHeight === 790;
+    }, appearance);
+    const tones = page.locator(`#button-tones .capture-${appearance}`);
+    const [toneURL, metalURL, wgpuURL] = await tones.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const { mean_rgb_error, backdrops } = (await (await page.request.get(toneURL)).json())[appearance];
+    assert(backdrops.plum.gpui.mae.ink < backdrops.plum.previous.mae.ink);
+    for (const metric of ["ink", "rim"]) {
+      const before = mean_rgb_error.previous[metric], after = mean_rgb_error.gpui[metric];
+      assert(after < before);
+      assert((await tones.innerText()).includes(`from ${before.toFixed(2)} to ${after.toFixed(2)}`));
+    }
+    assert((await (await page.request.get(metalURL)).text()).includes("MTLBlendOperation::ReverseSubtract"));
+    assert((await (await page.request.get(wgpuURL)).text()).includes("wgpu::BlendOperation::ReverseSubtract"));
+    await tones.locator("img").scrollIntoViewIfNeeded();
+    await page.waitForFunction(theme => {
+      const image = document.querySelector(`#button-tones .capture-${theme} img`);
+      return image.complete && image.naturalWidth === 800 && image.naturalHeight === 816;
     }, appearance);
     const buttons = page.locator(`#button-focus .capture-${appearance}`);
     const [focusReport, focusHandler, focusReplay] = await buttons.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
@@ -444,7 +460,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();

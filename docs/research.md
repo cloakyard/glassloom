@@ -260,6 +260,27 @@ Color errors are mean absolute differences per RGB channel. We compared focus ch
 
 On Linux ARM64 with Mesa software Vulkan, X11 and Wayland produced identical crops for each resting and focused button at the same scale and appearance. Each run started at Mini Route, tabbed through the other nine buttons and activated all ten with Space. AT-SPI checked roles, labels and the action counter. This covers 1× and 2× in both appearances. Text widths vary by platform font. Windows and hardware Vulkan remain unmeasured. [Linux light](../evidence/interaction/button/sizes/linux/light/results.json) · [Linux dark](../evidence/interaction/button/sizes/linux/dark/results.json)
 
+### Disabled labels and button rims
+
+On macOS 27.2.1 (26B131) at 2×, we captured the same SwiftUI and GPUI buttons enabled and disabled in an active window. Keyboard Navigation, Increase Contrast, Reduce Motion and Reduce Transparency were off. Each appearance has 40 pairs across five sizes, two labels and four solid backgrounds. We calibrated on teal, graphite and ivory and reserved plum for validation.
+
+| Mean absolute RGB error against SwiftUI, out of 255 | Light, before → after | Dark, before → after |
+| --- | ---: | ---: |
+| Disabled text | 13.35 → 4.37 | 17.04 → 1.82 |
+| Glass behind the label | 7.22 → 2.57 | 2.80 → 1.37 |
+| Straight sections of the rim | 9.04 → 7.71 | 8.44 → 4.88 |
+| Top and bottom reflections alone | 6.66 → 5.19 | 7.18 → 2.90 |
+
+SwiftUI kept a roughly constant brightness difference between the disabled strokes and the glass beneath them. Blending a fixed translucent black or white changed that difference with the background. In the new renderer, a fully covered monochrome glyph subtracts 72 levels per channel in light mode or adds 51 in dark mode. Glyph coverage and element opacity scale that change. Both renderers preserve destination alpha. We also adjusted the glass on near-neutral backgrounds and narrowed the dark reflections along the top and bottom.
+
+For each renderer, we selected the 4% of pixels with the strongest ink in a central 24 × 8 pt sample of each enabled label and measured the same pixels after disabling. We compared the mean RGB values of those samples and took the median of unchanged pixels for the face. The rim measurement uses the straight sections within 1.05 pt of the native edge, excluding the corners. Each button contributes equally. These measurements isolate color. They do not score type weight, letter shape or the full outline.
+
+On plum, disabled text error fell from 12.41 to 2.51 in light mode and from 9.54 to 2.42 in dark mode. The dark rim went from 7.24 to 5.87. The thin line along the sides still looks darker in GPUI on some backgrounds. A second Mac replay reproduced the four-background averages. Moving content needs a separate check.
+
+[Light comparison](../evidence/interaction/button/tones/light.png) · [Dark comparison](../evidence/interaction/button/tones/dark.png) · [Per-button measurements](../evidence/interaction/button/tones/results.json) · [Verifier](../scripts/verify-button-tones.py)
+
+On Linux ARM64 with Mesa software Vulkan, we sampled 320 enabled and disabled pairs across X11 and Wayland at 1× and 2× in both appearances. The aligned button crops were identical across desktops at each scale. Mean stroke offsets were 71.77 darker in light mode and 50.05 lighter in dark mode. AT-SPI exposed a click action only on enabled buttons. This checks the action separately from the known discrepancy in the reported enabled state. Hardware Vulkan and Windows remain unmeasured. [Linux light](../evidence/interaction/button/tones/linux/light/results.json) · [Linux dark](../evidence/interaction/button/tones/linux/dark/results.json)
+
 ### Button corners and drag tracking
 
 A press that starts in the empty corner of a SwiftUI glass button does nothing, even after dragging to the center. A press that starts in the center can finish in that same corner and fire. Moving beyond the rectangular bounds removes the pressed shading. Re-entering restores it. Releasing outside cancels.
@@ -837,6 +858,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | --- | --- | --- |
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | [Corner presses and drags](#button-corners-and-drag-tracking) match SwiftUI across five desktop button sizes. The darkest outline stayed fixed. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
+| Disabled text and rims | [Paired captures](#disabled-labels-and-button-rims) cover five sizes and four solid backgrounds in both appearances. X11 and Wayland agree at each scale | Side outlines, moving photographs and fine detail behind the label |
 | Button focus | [Click and Space](#button-focus-after-a-click) and [removal and restoration](#disabling-and-removing-a-focused-button) cover pointer, keyboard, rings and action delivery. GPUI blocks Space on disabled buttons | [Several removals](#focus-after-removing-several-buttons) cover wraparound, explicit host focus and an empty grid. Linux still reports disabled controls as enabled |
 | Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
 | Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. [Nested motion](#nested-sheet-motion) covers four transitions on Mac. [Interrupted confirmations](#interrupted-nested-sheets) cover two delays on Mac. [Focus recovery](#focus-after-multiple-removals) covers two missing controls with two survivors |

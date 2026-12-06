@@ -101,6 +101,8 @@ Omit `.control_size(...)` to keep the original 28 pt Large button. The [five des
 
 The default face follows the measured SwiftUI glass button in light and dark appearances. To follow your app's appearance slider, call `.strength(percent as f32 / 100.)`. Use `.opaque(reduce_transparency)` for solid glass and `.disabled(is_disabled)` to suppress activation. Supply `.track_focus(&self.focus)` when the host needs to move keyboard focus to the button.
 
+Use `.disabled(true)` to let the default [disabled label follow the glass color](research.md#disabled-labels-and-button-rims). When upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` for the Linux port and rebuild. No app code changes are needed. The treatment applies to standalone translucent buttons in the active window. Custom content, shared circles, sheet handoffs, inactive windows, opaque fallbacks and macOS Increase Contrast keep their existing text opacity.
+
 For a standalone button, [start the press on the rounded face](research.md#button-corners-and-drag-tracking). A press that begins in an empty corner stays inactive even if dragged inward. Once the press starts on the face, the entire rectangular bounds track the drag. Dragging out removes the pressed shading. Moving back in restores it and releasing inside fires once, including in a corner. Releasing outside cancels.
 
 An ordinary pointer press leaves keyboard focus where it was. Sheet openers handle focus separately. While focused, Space fires on key-down and on repeats. Return stays available to the window’s default action. On macOS the button exposes its label, enabled state, focus and press action through AppKit. [Complete example](../crates/gpui-liquidglass/examples/button.rs) · [SwiftUI comparison](research.md#desktop-glass-button)
@@ -667,6 +669,15 @@ study=evidence/interaction/button/sizes
 python3 scripts/verify-button-sizes.py "$study"
 python3 scripts/verify-button-sizes.py "$study/linux/light" --linux light
 python3 scripts/verify-button-sizes.py "$study/linux/dark" --linux dark
+```
+
+To compare disabled text and rims on four backgrounds, run `./scripts/compare-button --tones` with Keyboard Navigation off. It records both appearances without a focus ring. Run `./scripts/compare-linux --button-tones` and repeat with `GLASS_APPEARANCE=dark`. The archived Mac study includes the previous renderer for comparison. A fresh replay compares your build directly with SwiftUI. Recheck the archived images with these commands.
+
+```sh
+study=evidence/interaction/button/tones
+python3 scripts/verify-button-tones.py "$study"
+python3 scripts/verify-button-tones.py "$study/linux/light" --linux light
+python3 scripts/verify-button-tones.py "$study/linux/dark" --linux dark
 ```
 
 For corner clicks and drag tracking, run `./scripts/compare-button --edges` on a 2× Mac with Keyboard Navigation off to reproduce the recorded focus conditions. The replay uses window-local pointer events and leaves the desktop preference unchanged. Run `./scripts/compare-linux --button-edges` and repeat with `GLASS_APPEARANCE=dark` to exercise the same four drag outcomes in headless X11 and Sway. Regrade the recordings offline as follows. Add `--video` to the first Python command to render the quarter-speed clips with FFmpeg.
