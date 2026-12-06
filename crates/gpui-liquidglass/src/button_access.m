@@ -14,6 +14,9 @@ typedef void (*GlassAXAction)(void *, bool);
 @property(nonatomic) BOOL available;
 @property(nonatomic) BOOL keyboardFocused;
 @property(nonatomic) BOOL toggle;
+@property(nonatomic) BOOL menuButton;
+@property(nonatomic) BOOL menuItem;
+@property(nonatomic) BOOL expanded;
 @property(nonatomic) BOOL checked;
 @property(nonatomic, copy) NSString *name;
 @end
@@ -21,7 +24,12 @@ typedef void (*GlassAXAction)(void *, bool);
 @implementation GPGGlassButtonPeer
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 - (BOOL)isAccessibilityElement { return !self.hidden; }
-- (NSString *)accessibilityRole { return self.toggle ? NSAccessibilityCheckBoxRole : NSAccessibilityButtonRole; }
+- (NSString *)accessibilityRole {
+    if (self.menuButton) return NSAccessibilityMenuButtonRole;
+    if (self.menuItem) return NSAccessibilityMenuItemRole;
+    return self.toggle ? NSAccessibilityCheckBoxRole : NSAccessibilityButtonRole;
+}
+- (BOOL)isAccessibilityExpanded { return self.expanded; }
 - (NSString *)accessibilitySubrole { return self.toggle ? @"AXToggle" : nil; }
 - (id)accessibilityValue { return self.toggle ? @(self.checked) : nil; }
 - (NSString *)accessibilityLabel { return self.name; }
@@ -60,6 +68,12 @@ void gpg_button_peer_update(void *ptr, const uint8_t *label, size_t length,
     if (!NSEqualRects(frame, peer.frame)) peer.frame = frame;
     peer.keyboardFocused = focused;
     if (toggle && changed) NSAccessibilityPostNotification(peer, NSAccessibilityValueChangedNotification);
+}
+void gpg_button_peer_menu(void *ptr, bool item, bool expanded) {
+    GPGGlassButtonPeer *peer = (__bridge GPGGlassButtonPeer *)ptr;
+    peer.menuItem = item;
+    peer.menuButton = !item;
+    peer.expanded = expanded;
 }
 void gpg_button_peer_drop(void *ptr) {
     GPGGlassButtonPeer *peer = (__bridge_transfer GPGGlassButtonPeer *)ptr;

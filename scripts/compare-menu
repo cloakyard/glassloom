@@ -1,0 +1,27 @@
+#!/bin/bash
+# --keyboard-navigation opts into temporarily operating the macOS Keyboard settings pane.
+set -eu
+cd "$(dirname "$0")/.."
+toggle=no
+if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-menu [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
+if [ "$#" -eq 1 ]; then probe=$1; else
+    ./scripts/prepare
+    cargo build --locked -p gpui-glass-probe
+    probe="${CARGO_TARGET_DIR:-target}/debug/gpui-glass-probe"
+fi
+mkdir -p target
+run=$(mktemp -d "$PWD/target/menu-comparison.XXXXXX")
+echo "Menu captures: $run"
+xcrun swiftc reference/interaction/{ControlRecording,MenuReplay,MenuReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+(
+    . ./scripts/keyboard-navigation.sh
+    for theme in light dark; do
+        mkdir -p "$run/$theme/swiftui"
+        "$run/native" "$run/$theme/swiftui" "$theme"
+    done
+)
+for theme in light dark; do
+    "$probe" --capture-menu "$run/$theme/gpui" "$theme"
+done
+"${PYTHON:-python3}" scripts/verify-menu.py "$run"

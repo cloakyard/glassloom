@@ -23,6 +23,7 @@ unsafe extern "C" {
         checked: bool,
     );
     fn gpg_button_peer_drop(peer: *mut c_void);
+    fn gpg_button_peer_menu(peer: *mut c_void, item: bool, expanded: bool);
 }
 
 struct Action {
@@ -80,6 +81,9 @@ impl Peer {
             view: NonNull::new(view)?,
             action,
         })
+    }
+    pub fn menu_role(&self, item: bool, expanded: bool) {
+        unsafe { gpg_button_peer_menu(self.view.as_ptr(), item, expanded) }
     }
     pub fn update(
         &mut self,

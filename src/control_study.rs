@@ -3,7 +3,7 @@ use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
     WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
 };
-use gpui_liquidglass::{GlassButton, GlassSegmentedPicker, GlassSwitch};
+use gpui_liquidglass::{GlassButton, GlassMenu, GlassSegmentedPicker, GlassSwitch};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
     ffi::{CString, c_char, c_void},
@@ -15,6 +15,7 @@ enum Control {
     Button,
     Picker,
     Switch,
+    Menu,
 }
 
 struct Specimen {
@@ -30,6 +31,35 @@ struct Specimen {
 impl Render for Specimen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
+        if self.control == Control::Menu {
+            let select = |index| {
+                let view = view.clone();
+                move |_: &mut Window, cx: &mut App| {
+                    let _ = view.update(cx, |view, cx| {
+                        view.selection = index;
+                        view.actions += 1;
+                        cx.notify();
+                    });
+                }
+            };
+            return div().size_full().relative().bg(rgb(0x388fa3)).child(
+                div()
+                    .absolute()
+                    .top(px(78.))
+                    .w_full()
+                    .flex()
+                    .justify_center()
+                    .child(
+                        GlassMenu::new("layers", "Layers")
+                            .track_focus(&self.focus)
+                            .item("Depth contours", select(1))
+                            .disabled_item("Currents")
+                            .item("Soundings", select(3))
+                            .separator()
+                            .item("Reset view", select(4)),
+                    ),
+            );
+        }
         if self.control == Control::Switch {
             return div()
                 .size_full()
@@ -106,6 +136,12 @@ impl Render for Specimen {
 }
 
 unsafe extern "C" {
+    fn probe_start_menu_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
     fn probe_start_picker_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -147,6 +183,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 }
                 4 => v.removed = true,
                 5 => return v.actions,
+                6 => return i32::from(v.focus.is_focused(w)),
                 _ if v.control != Control::Button => return v.selection as i32,
                 _ => return v.actions,
             }
@@ -159,6 +196,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let control = match flag {
         "--capture-switch" => Control::Switch,
+        "--capture-menu" => Control::Menu,
         "--capture-picker" => Control::Picker,
         _ => Control::Button,
     };
@@ -201,6 +239,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         Control::Button => probe_start_button_replay,
                         Control::Picker => probe_start_picker_replay,
                         Control::Switch => probe_start_switch_replay,
+                        Control::Menu => probe_start_menu_replay,
                     };
                     start(
                         host.ns_view.as_ptr(),

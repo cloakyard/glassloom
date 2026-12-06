@@ -1,0 +1,191 @@
+{
+  "dark" : false,
+  "events" : [
+    {
+      "actions" : 0,
+      "focused" : true,
+      "name" : "rest",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : true,
+      "name" : "opened",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : true,
+      "name" : "first",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : true,
+      "name" : "skip",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : true,
+      "name" : "last",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : true,
+      "name" : "boundary",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : true,
+      "name" : "up",
+      "selection" : 0
+    },
+    {
+      "actions" : 1,
+      "focused" : true,
+      "name" : "return",
+      "selection" : 3
+    },
+    {
+      "actions" : 1,
+      "focused" : true,
+      "name" : "reopen",
+      "selection" : 3
+    },
+    {
+      "actions" : 1,
+      "focused" : true,
+      "name" : "hover",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "selected",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "disabled-open",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "disabled-hover",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "disabled-click",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "cancel",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "outside-open",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "outside",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "focus",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "space",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "escape",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "again",
+      "selection" : 3
+    },
+    {
+      "actions" : 2,
+      "focused" : true,
+      "name" : "again-down",
+      "selection" : 3
+    },
+    {
+      "actions" : 3,
+      "focused" : true,
+      "name" : "again-return",
+      "selection" : 1
+    },
+    {
+      "actions" : 3,
+      "focused" : true,
+      "name" : "hold",
+      "selection" : 1
+    },
+    {
+      "actions" : 3,
+      "focused" : true,
+      "name" : "drag",
+      "selection" : 1
+    },
+    {
+      "actions" : 4,
+      "focused" : true,
+      "name" : "release",
+      "selection" : 4
+    },
+    {
+      "actions" : 4,
+      "focused" : true,
+      "name" : "second-hold",
+      "selection" : 4
+    },
+    {
+      "actions" : 4,
+      "focused" : true,
+      "name" : "leave",
+      "selection" : 4
+    },
+    {
+      "actions" : 4,
+      "focused" : true,
+      "name" : "drop-outside",
+      "selection" : 4
+    },
+    {
+      "actions" : 4,
+      "focused" : true,
+      "name" : "finish",
+      "selection" : 4
+    }
+  ],
+  "increaseContrast" : false,
+  "key" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

@@ -1,0 +1,161 @@
+{
+  "appearance": "dark",
+  "receipts": {
+    "x11-1": {
+      "opened": {
+        "roles": [
+          "menu item",
+          "menu item",
+          "menu item",
+          "menu item"
+        ],
+        "enabled": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "actions": [
+          [
+            "click"
+          ],
+          [],
+          [
+            "click"
+          ],
+          [
+            "click"
+          ]
+        ],
+        "labels": [
+          "Depth contours",
+          "Currents",
+          "Soundings",
+          "Reset view"
+        ],
+        "status": "None / 0"
+      },
+      "selected": {
+        "status": "Soundings / 1",
+        "closed": true
+      }
+    },
+    "wayland-1": {
+      "opened": {
+        "roles": [
+          "menu item",
+          "menu item",
+          "menu item",
+          "menu item"
+        ],
+        "enabled": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "actions": [
+          [
+            "click"
+          ],
+          [],
+          [
+            "click"
+          ],
+          [
+            "click"
+          ]
+        ],
+        "labels": [
+          "Depth contours",
+          "Currents",
+          "Soundings",
+          "Reset view"
+        ],
+        "status": "None / 0"
+      },
+      "selected": {
+        "status": "Soundings / 1",
+        "closed": true
+      }
+    },
+    "x11-2": {
+      "opened": {
+        "roles": [
+          "menu item",
+          "menu item",
+          "menu item",
+          "menu item"
+        ],
+        "enabled": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "actions": [
+          [
+            "click"
+          ],
+          [],
+          [
+            "click"
+          ],
+          [
+            "click"
+          ]
+        ],
+        "labels": [
+          "Depth contours",
+          "Currents",
+          "Soundings",
+          "Reset view"
+        ],
+        "status": "None / 0"
+      },
+      "selected": {
+        "status": "Soundings / 1",
+        "closed": true
+      }
+    },
+    "wayland-2": {
+      "opened": {
+        "roles": [
+          "menu item",
+          "menu item",
+          "menu item",
+          "menu item"
+        ],
+        "enabled": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "actions": [
+          [
+            "click"
+          ],
+          [],
+          [
+            "click"
+          ],
+          [
+            "click"
+          ]
+        ],
+        "labels": [
+          "Depth contours",
+          "Currents",
+          "Soundings",
+          "Reset view"
+        ],
+        "status": "None / 0"
+      },
+      "selected": {
+        "status": "Soundings / 1",
+        "closed": true
+      }
+    }
+  }
+}
