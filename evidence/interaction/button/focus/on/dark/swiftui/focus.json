@@ -1,0 +1,101 @@
+{
+  "dark" : true,
+  "increaseContrast" : false,
+  "keyboardNavigation" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : [
+    {
+      "actions" : 0,
+      "focus" : 0,
+      "name" : "open"
+    },
+    {
+      "actions" : 1,
+      "focus" : 0,
+      "name" : "initial-space"
+    },
+    {
+      "actions" : 1,
+      "focus" : 1,
+      "name" : "initial-tab"
+    },
+    {
+      "actions" : 1,
+      "focus" : 4,
+      "name" : "request-route"
+    },
+    {
+      "actions" : 1,
+      "focus" : 4,
+      "name" : "hold-soundings"
+    },
+    {
+      "actions" : 33,
+      "focus" : 4,
+      "name" : "click-soundings"
+    },
+    {
+      "actions" : 49,
+      "focus" : 4,
+      "name" : "space-down"
+    },
+    {
+      "actions" : 49,
+      "focus" : 4,
+      "name" : "space-up"
+    },
+    {
+      "actions" : 49,
+      "focus" : 5,
+      "name" : "tab"
+    },
+    {
+      "actions" : 81,
+      "focus" : 5,
+      "name" : "tab-space"
+    },
+    {
+      "actions" : 81,
+      "focus" : 4,
+      "name" : "back-tab"
+    },
+    {
+      "actions" : 81,
+      "focus" : 4,
+      "name" : "hold-route"
+    },
+    {
+      "actions" : 81,
+      "focus" : 4,
+      "name" : "outside"
+    },
+    {
+      "actions" : 81,
+      "focus" : 4,
+      "name" : "cancel"
+    },
+    {
+      "actions" : 97,
+      "focus" : 4,
+      "name" : "cancel-space"
+    },
+    {
+      "actions" : 97,
+      "focus" : 4,
+      "name" : "background"
+    },
+    {
+      "actions" : 113,
+      "focus" : 4,
+      "name" : "background-space"
+    },
+    {
+      "actions" : 113,
+      "focus" : 4,
+      "name" : "return"
+    }
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

@@ -1,0 +1,602 @@
+{
+  "light": {
+    "off": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_navigation": false,
+      "matched": 18,
+      "phases": {
+        "open": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "initial-space": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "initial-tab": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "request-route": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "hold-soundings": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "click-soundings": {
+          "focus": [],
+          "ring": [],
+          "action": "Soundings"
+        },
+        "space-down": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "space-up": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "tab": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "tab-space": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "back-tab": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "hold-route": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "outside": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "cancel": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "cancel-space": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "background": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "background-space": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "return": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        }
+      },
+      "previous_matches": 3,
+      "previous_mismatches": [
+        "request-route",
+        "hold-soundings",
+        "click-soundings",
+        "space-down",
+        "space-up",
+        "tab",
+        "tab-space",
+        "back-tab",
+        "hold-route",
+        "outside",
+        "cancel",
+        "cancel-space",
+        "background",
+        "background-space",
+        "return"
+      ]
+    },
+    "on": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_navigation": true,
+      "matched": 18,
+      "phases": {
+        "open": {
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": null
+        },
+        "initial-space": {
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": "Mini Route"
+        },
+        "initial-tab": {
+          "focus": [
+            "Mini Soundings"
+          ],
+          "ring": [
+            "Mini Soundings"
+          ],
+          "action": null
+        },
+        "request-route": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "hold-soundings": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "click-soundings": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": "Soundings"
+        },
+        "space-down": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": "Route"
+        },
+        "space-up": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "tab": {
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "tab-space": {
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": "Soundings"
+        },
+        "back-tab": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "hold-route": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "outside": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "cancel": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "cancel-space": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": "Route"
+        },
+        "background": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "background-space": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": "Route"
+        },
+        "return": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        }
+      },
+      "previous_matches": 7,
+      "previous_mismatches": [
+        "open",
+        "initial-space",
+        "initial-tab",
+        "back-tab",
+        "hold-route",
+        "outside",
+        "cancel",
+        "cancel-space",
+        "background",
+        "background-space",
+        "return"
+      ]
+    }
+  },
+  "dark": {
+    "off": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_navigation": false,
+      "matched": 18,
+      "phases": {
+        "open": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "initial-space": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "initial-tab": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "request-route": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "hold-soundings": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "click-soundings": {
+          "focus": [],
+          "ring": [],
+          "action": "Soundings"
+        },
+        "space-down": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "space-up": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "tab": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "tab-space": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "back-tab": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "hold-route": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "outside": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "cancel": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "cancel-space": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "background": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "background-space": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        },
+        "return": {
+          "focus": [],
+          "ring": [],
+          "action": null
+        }
+      },
+      "previous_matches": 3,
+      "previous_mismatches": [
+        "request-route",
+        "hold-soundings",
+        "click-soundings",
+        "space-down",
+        "space-up",
+        "tab",
+        "tab-space",
+        "back-tab",
+        "hold-route",
+        "outside",
+        "cancel",
+        "cancel-space",
+        "background",
+        "background-space",
+        "return"
+      ]
+    },
+    "on": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_navigation": true,
+      "matched": 18,
+      "phases": {
+        "open": {
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": null
+        },
+        "initial-space": {
+          "focus": [
+            "Mini Route"
+          ],
+          "ring": [
+            "Mini Route"
+          ],
+          "action": "Mini Route"
+        },
+        "initial-tab": {
+          "focus": [
+            "Mini Soundings"
+          ],
+          "ring": [
+            "Mini Soundings"
+          ],
+          "action": null
+        },
+        "request-route": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "hold-soundings": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "click-soundings": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": "Soundings"
+        },
+        "space-down": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": "Route"
+        },
+        "space-up": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "tab": {
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": null
+        },
+        "tab-space": {
+          "focus": [
+            "Soundings"
+          ],
+          "ring": [
+            "Soundings"
+          ],
+          "action": "Soundings"
+        },
+        "back-tab": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "hold-route": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "outside": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "cancel": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "cancel-space": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": "Route"
+        },
+        "background": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        },
+        "background-space": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": "Route"
+        },
+        "return": {
+          "focus": [
+            "Route"
+          ],
+          "ring": [
+            "Route"
+          ],
+          "action": null
+        }
+      },
+      "previous_matches": 7,
+      "previous_mismatches": [
+        "open",
+        "initial-space",
+        "initial-tab",
+        "back-tab",
+        "hold-route",
+        "outside",
+        "cancel",
+        "cancel-space",
+        "background",
+        "background-space",
+        "return"
+      ]
+    }
+  }
+}

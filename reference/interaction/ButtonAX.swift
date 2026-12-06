@@ -35,10 +35,22 @@ guard let node else {
 }
 if arguments[2] == "focus" {
     let status = AXUIElementSetAttributeValue(node, kAXFocusedAttribute as CFString, kCFBooleanTrue)
-    var value: CFTypeRef?
-    _ = AXUIElementCopyAttributeValue(node, kAXFocusedAttribute as CFString, &value)
     guard status == .success || status == .attributeUnsupported else { exit(1) }
-    exit(value as? Bool == true ? 0 : 3)
+    // A focus request can be accepted before GPUI paints the new AX state.
+    // Send it once, then observe the same node through the next frames.
+    for _ in 0..<25 {
+        var value: CFTypeRef?
+        let read = AXUIElementCopyAttributeValue(node, kAXFocusedAttribute as CFString, &value)
+        // SwiftUI can expose AXFocused with no value when navigation is off.
+        guard read == .success || read == .noValue || read == .attributeUnsupported else {
+            FileHandle.standardError.write(Data("AXFocused read failed (\(read.rawValue))\n".utf8))
+            exit(1)
+        }
+        if value as? Bool == true { exit(0) }
+        if status == .attributeUnsupported || read == .attributeUnsupported { break }
+        Thread.sleep(forTimeInterval: 0.02)
+    }
+    exit(3)
 }
 var enabled: CFTypeRef?
 var actions: CFArray?
