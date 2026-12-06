@@ -87,6 +87,8 @@ export const sources = [
   { path: "evidence/interaction/button/scroll/validation/repeat/results.json", file: "button-validation-repeat", label: "Repeat of the independent photo test" },
   { path: "evidence/interaction/button/scroll/validation/linux/light/results.json", file: "button-validation-light", label: "Continuous scrolling on X11 and Wayland in light mode" },
   { path: "evidence/interaction/button/scroll/validation/linux/dark/results.json", file: "button-validation-dark", label: "Continuous scrolling on X11 and Wayland in dark mode" },
+  { path: "evidence/interaction/button/scroll/settle/results.json", file: "button-settle", label: "Button frames at rest and after a redraw request" },
+  { path: "evidence/interaction/button/scroll/settle/repeat/results.json", file: "button-settle-repeat", label: "Button capture comparison with a filtered display" },
   { path: "evidence/interaction/button/scroll/stripes/photos/results.json", file: "button-stripes-photos", label: "Camera and Brick after rim calibration" },
   { path: "evidence/interaction/button/scroll/stripes/results.json", file: "button-stripes", label: "Button rim and wheel replay at two display rates" },
   { path: "evidence/interaction/button/scroll/stripes/repeat/results.json", file: "button-stripes-repeat", label: "Button stripes with reversed display and redraw order" },

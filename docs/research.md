@@ -460,6 +460,26 @@ Each row combines both appearances and both orders. Rates use elapsed time from 
 
 The [light](../evidence/interaction/button/scroll/stripes/linux/light/results.json) and [dark](../evidence/interaction/button/scroll/stripes/linux/dark/results.json) Linux recordings use the same bars with a 48 pt out-and-back scripted scroll. X11 and Wayland matched at all 96 steps at each scale on Mesa llvmpipe Vulkan. The text-sized control measured 96 pt wide on Linux and 92 pt on Mac. The [offscreen WGSL test](../scripts/check_wgsl.py) checks each silhouette before comparing its rim over the first 48 moving positions at 2×. With those widths, mean side differences from WGSL were 0.053 in light and 0.099 in dark on Metal, and 0.172 and 0.233 respectively on each Linux desktop. The largest single-step average was 0.662 out of 255. Linux still needs a hardware display cadence test.
 
+### Button settling and capture differences
+
+The [first run](../evidence/interaction/button/scroll/settle/results.json) and [repeat](../evidence/interaction/button/scroll/settle/repeat/results.json) held the same disabled Large button still before and after 384 local wheel events at a requested 60 Hz. The [driver](../reference/interaction/ButtonReplay.swift) sampled the latest complete ScreenCaptureKit frame alongside an independent screenshot. It then stopped the stream, took another screenshot, started a new stream and requested a redraw without changing the model. The comparison uses a common interior mask that excludes text in all three fixtures. Values are mean absolute RGB differences out of 255.
+
+| Window capture | Before scrolling | At 80, 300 and 1,000 ms or later | Restarted stream | After redraw request |
+| --- | ---: | ---: | ---: | ---: |
+| SwiftUI, light | 4.112 | 4.885 | 4.885 | 4.885 |
+| SwiftUI, dark | 0 | 0 | 0 | 0 |
+| GPUI, both appearances and schedules | 0 | 0 | 0 | 0 |
+
+Both runs gave the same scores. The light SwiftUI stream was brighter even before motion. Its last complete frame arrived at a presentation timestamp about 20 ms after input. The new stream produced a fresh frame at the correct 384 pt offset with the same difference. Requesting another SwiftUI update produced no additional complete frame. The exposed chart agreed exactly and the independent stills matched the still after stopping capture. Waiting longer or restarting the stream did not resolve the difference.
+
+The repeat also used a display filter that included only the fixture window and cropped the button. The stream and screenshot differed by 4.798 in light SwiftUI, 0.228 in dark SwiftUI and zero in GPUI. Changing filters altered the light stream by 0.006 and the still by 0.126. This isolates a difference between capture paths on this Mac. Neither path establishes what the physical display showed. Keep the limit below 3 and the light interior calibration provisional.
+
+#### Short scroll reversals
+
+Each run also compared 12 Brick reversals per appearance and schedule. Each burst moves 8 pt out and back in 1 pt steps, with 8, 12 or 16 ms requested between inputs. After 300 ms the driver takes a stream sample and an independent still, requests a redraw, then samples the stream again. The final view, stream and still all reached zero in 144 of 144 bursts across both runs, including 48 using the optional layer request. This shorter test did not reproduce the [earlier one-point miss](../evidence/interaction/button/scroll/stripes/stale-layer/brick/). The [verifier](../scripts/verify-button-settle.py) also replays that failure as a control. Both retained images must still register at one while the view and handler report zero.
+
+Run `./scripts/compare-button --settle` with a key 2× window and standard display settings. The additional filtered display sample runs only with existing screen capture access. A fresh run writes its measurements before returning a failure for any miss. Regrade both archived runs with `python3 scripts/verify-button-settle.py evidence/interaction/button/scroll/settle --check-recorded` and the same command with `/repeat` appended to the directory. Each lossless image strip stores the stream crops in timeline order, then the independent stills. The next check is the original 48 pt reversal with presentation timestamps from the Metal drawable.
+
 ### Button corners and drag tracking
 
 A press that starts in the empty corner of a SwiftUI glass button does nothing, even after dragging to the center. A press that starts in the center can finish in that same corner and fire. Moving beyond the rectangular bounds removes the pressed shading. Re-entering restores it. Releasing outside cancels.

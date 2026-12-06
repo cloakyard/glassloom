@@ -333,7 +333,18 @@ async function checkCaptures(page) {
       return [poster.naturalWidth, poster.naturalHeight, v.controls, v.autoplay, v.paused];
     }), [744, 484, true, false, true]);
     assert((await page.request.head(await stripeClip.locator("source").evaluate(n => n.src))).ok());
-    const [firstStripe, repeatStripe, linuxStripe] = await stripes.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const [firstStripe, repeatStripe, linuxStripe, restingFrames] = await stripes.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const settled = (await (await page.request.get(restingFrames)).json())[`${appearance}/swiftui/stripes`];
+    assert.equal(settled.samples.fresh.stream, 384);
+    assert.equal(settled.samples.fresh.still, 384);
+    if (appearance === "light") {
+      const caption = await stripes.innerText();
+      for (const sample of [settled.samples.initial, settled.samples.fresh]) {
+        assert(sample.face_mae >= 3 && caption.includes(sample.face_mae.toFixed(2)));
+      }
+    } else {
+      assert.equal(settled.samples.fresh.face_mae, 0);
+    }
     for (const url of [firstStripe, repeatStripe]) {
       const study = (await (await page.request.get(url)).json())[appearance];
       assert.deepEqual(study.rate_order, url === firstStripe ? [60, 120] : [120, 60]);
@@ -647,8 +658,9 @@ for (const engine of [chromium, webkit, firefox]) {
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();
       assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-      assert(await study.locator("figure:visible figcaption a").evaluateAll(links =>
-        links.length === 3 && links.every(link => link.getBoundingClientRect().height >= 44)));
+      const links = study.locator("figure:visible figcaption a");
+      assert.equal(await links.count(), id === "#button-stripes" ? 4 : 3, id);
+      assert(await links.evaluateAll(items => items.every(link => link.getBoundingClientRect().height >= 44)), id);
     }
     const missing = await page.goto(new URL("/missing-glass-example/", origin).href);
     assert.equal(missing.status(), 404);

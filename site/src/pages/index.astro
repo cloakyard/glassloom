@@ -145,6 +145,7 @@ import buttonValidationLight from "../../../evidence/interaction/button/scroll/v
 import buttonValidationDark from "../../../evidence/interaction/button/scroll/validation/dark.mp4?url";
 import buttonValidationPosterLight from "../../../evidence/interaction/button/scroll/validation/light.png?url";
 import buttonValidationPosterDark from "../../../evidence/interaction/button/scroll/validation/dark.png?url";
+import buttonSettling from "../../../evidence/interaction/button/scroll/settle/repeat/results.json";
 import stripePhotos from "../../../evidence/interaction/button/scroll/stripes/photos/results.json";
 import buttonStripes from "../../../evidence/interaction/button/scroll/stripes/results.json";
 import buttonStripesLight from "../../../evidence/interaction/button/scroll/stripes/light.mp4?url";
@@ -426,14 +427,18 @@ const references = [
           const { "60": slow, "120": fast } = buttonStripes[appearance].photos;
           const { previous, gpui } = slow.errors;
           const cadence = fast.runs.gpui.display_link.delivered_hz;
+          const resting = buttonSettling[`${appearance}/swiftui/stripes`].samples;
           const camera = stripePhotos[appearance].photos.drag.default_vs_swiftui.errors;
           return <figure class={"capture-" + appearance}>
             <video controls playsinline preload="metadata" width="744" height="484" poster={light ? buttonStripesPosterLight : buttonStripesPosterDark}
               aria-label={`Moving grayscale stripes behind SwiftUI and two GPUI builds in ${label}. The 60 Hz request plays at half speed and the 120 Hz request at quarter speed.`}>
               <source src={light ? buttonStripesLight : buttonStripesDark} type="video/mp4" />
             </video>
-            <figcaption>Watch the stripes bend at either end of the button. In the 60 Hz run, the average rim difference from SwiftUI fell from {previous.side.toFixed(2)} to {gpui.side.toFixed(2)} out of 255. Rim motion error was {gpui.side_change.toFixed(2)} on stripes and {camera.side_change.toFixed(2)} on the Camera drag. The target is below {slow.limits.side_change.toFixed(2)}. With 120 Hz requested, GPUI received {cadence.toFixed(1)} simulated wheel events per second.
-              <span class="study-links"><a href="/source/button-stripes.txt">Compare both rates</a><a href="/source/button-stripes-repeat.txt">Check the repeat</a><a href={`/source/button-stripes-${appearance}.txt`}>Compare Linux desktops</a></span>
+            <figcaption>Watch the stripes bend at either end of the button. In the 60 Hz run, the average rim difference from SwiftUI fell from {previous.side.toFixed(2)} to {gpui.side.toFixed(2)} out of 255. Rim motion error was {gpui.side_change.toFixed(2)} on stripes and {camera.side_change.toFixed(2)} on the Camera drag. The target is below {slow.limits.side_change.toFixed(2)}. With 120 Hz requested, GPUI received {cadence.toFixed(1)} simulated wheel events per second.{" "}
+              {light
+                ? `The light SwiftUI recording was brighter than a separate screenshot by ${resting.initial.face_mae.toFixed(2)} out of 255 before scrolling and ${resting.fresh.face_mae.toFixed(2)} after restarting the recording. The light interior comparison remains provisional.`
+                : "In dark mode, the window recording and screenshot agreed inside the button before scrolling and after restarting the recording."}
+              <span class="study-links"><a href="/source/button-stripes.txt">Both rates</a><a href="/source/button-stripes-repeat.txt">Repeat</a><a href={`/source/button-stripes-${appearance}.txt`}>Linux</a><a href="/source/button-settle-repeat.txt">At rest</a></span>
             </figcaption>
           </figure>;
         })}
