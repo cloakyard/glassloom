@@ -449,16 +449,28 @@ async function checkCaptures(page) {
     assert(touch[mode]["switch-off"].released.center_pt < 0);
   }
   const slider = page.locator("#glass-slider");
-  const sheet = slider.locator("img");
-  await sheet.scrollIntoViewIfNeeded();
-  await sheet.evaluate(img => img.decode());
-  assert.equal(await sheet.evaluate(img => img.naturalWidth), 808);
+  const sliderImages = slider.locator("img");
+  assert.equal(await sliderImages.count(), 3);
+  for (const [index, img] of (await sliderImages.all()).entries()) {
+    await img.scrollIntoViewIfNeeded();
+    await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+    await img.evaluate(el => el.decode());
+    assert.equal(await img.evaluate(el => el.naturalWidth), index === 0 ? 808 : 720);
+  }
   const sliderLinks = await slider.locator("a[href^='/source/']").evaluateAll(links => links.map(a => a.href));
   assert.equal(sliderLinks.length, 5);
   for (const url of sliderLinks) assert((await page.request.head(url)).ok(), url);
+  for (const url of sliderLinks.slice(-2)) {
+    const report = await (await page.request.get(url)).json();
+    assert.equal(Object.keys(report.runs).length, 4);
+    for (const run of Object.values(report.runs)) {
+      const values = Object.fromEntries(run.pointer.events.map(e => [e.event, e.value]));
+      assert.deepEqual([values.escape, values["late-up"], values.release, values["idle-move"]], [35, 35, 60, 60]);
+    }
+  }
   const measurement = await (await page.request.get(sliderLinks[0])).json();
   assert.equal(Object.keys(measurement.width_error_pt).length, 5);
-  assert((await slider.locator("figcaption").innerText()).includes(`at most ${Math.max(...Object.values(measurement.width_error_pt))} pt`));
+  assert((await slider.locator("figcaption").first().innerText()).includes(`at most ${Math.max(...Object.values(measurement.width_error_pt))} pt`));
   const interaction = page.locator("#press-and-drag");
   const video = interaction.locator("video");
   assert(await video.isVisible());

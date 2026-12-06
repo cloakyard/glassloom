@@ -15,6 +15,8 @@ import focusResults from "../../../../evidence/macos/activation/results.json";
 import lightContrast from "../../../../evidence/macos/contrast/metal/light-contrast.png?url";
 import darkContrast from "../../../../evidence/macos/contrast/metal/dark-contrast.png?url";
 import contrastResults from "../../../../evidence/macos/contrast/metal/results.json";
+import sliderHeld from "../../../../evidence/interaction/slider/linux/light/wayland-2/return.png?url";
+import sliderStopped from "../../../../evidence/interaction/slider/linux/light/wayland-2/escape.png?url";
 import sliderSheet from "../../../../evidence/interaction/slider/macos/slider.png?url";
 import sliderResults from "../../../../evidence/interaction/slider/macos/slider.json";
 import pointerStudy from "../../../../evidence/interaction/macos/comparison.png?url";
@@ -498,7 +500,15 @@ const measurements = [{
               <span class="study-links"><a href="/source/slider-results.txt">Compare width and color</a><a href="/source/slider-example.rs.txt">Read the Rust example</a><a href="/source/slider-ax.txt">Mac accessibility</a></span>
             </figcaption>
           </figure>
-          <p>On Linux, setting 73 through accessibility moved the thumb to the nearest tick, 75. We checked the painted position and reported value through four more keyboard changes on X11 and Wayland in <a href="/source/slider-linux-light.txt">light</a> and <a href="/source/slider-linux-dark.txt">dark</a> appearances.</p>
+          <figure>
+            <div class="line-pair">
+              <div>Holding at 35%<a href={sliderHeld}><img src={sliderHeld} width="720" height="400" loading="lazy" alt="Wayland shows a glass lens under the pointer after reversing the drag" /></a></div>
+              <div>After Escape<a href={sliderStopped}><img src={sliderStopped} width="720" height="400" loading="lazy" alt="The thumb turns white while the pointer and value stay at 35%" /></a></div>
+            </div>
+            <figcaption>On Wayland, Escape ends the drag while the mouse button is still down. Moving and releasing leaves the value at 35%. A fresh drag ends at 60% even when released above the track. X11 matched both outcomes at 1× and 2×.
+              <span class="study-links"><a href="/source/slider-linux-light.txt">Linux light results</a><a href="/source/slider-linux-dark.txt">Linux dark results</a></span>
+            </figcaption>
+          </figure>
         </section>
         <section id="glass-switch" tabindex="-1" class="measurement-study">
           <h2>Switch lift and stretch</h2>

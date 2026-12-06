@@ -74,7 +74,7 @@ esac
 image=gpui-glass-linux-window
 docker build -t "$image" ports/linux
 set -- --example "$example"
-if [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v gpui-glass-linux-cargo:/usr/local/cargo/registry -v gpui-glass-linux-git:/usr/local/cargo/git \
     -v gpui-glass-linux-target:/build -w /study/ports/linux \

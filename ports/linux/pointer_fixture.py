@@ -1,0 +1,43 @@
+"""Send window-relative logical pointer positions to isolated X11 and Sway fixtures."""
+import json
+import subprocess
+import time
+from contextlib import contextmanager
+
+
+@contextmanager
+def fixture_pointer(backend, scale, geometry):
+    if backend == "wayland":
+        window = json.loads(geometry)
+        device = subprocess.Popen(["/build/debug/examples/fixture_pointer"], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, text=True)
+
+    def pointer(action, x=0, y=0):
+        assert action in ("move", "press", "release")
+        if backend == "x11":
+            args = (["mousemove", "--window", geometry, str(x*scale), str(y*scale)]
+                    if action == "move" else ["mousedown" if action == "press" else "mouseup", "1"])
+            subprocess.run(["xdotool", *args], check=True)
+        else:
+            cmd = f"move {window['x']+x} {window['y']+y}" if action == "move" else action
+            print(cmd, file=device.stdin, flush=True)
+            assert device.stdout.readline().strip() == "ok"
+        time.sleep(.05)
+
+    try:
+        if backend == "wayland":
+            assert device.stdout.readline().strip() == "ready"
+            time.sleep(.2)
+        yield pointer
+    finally:
+        if backend == "wayland":
+            device.stdin.close()
+            assert device.wait(timeout=3) == 0
+
+
+def snapshot(backend, geometry, path):
+    if backend == "x11":
+        subprocess.run(["import", "-window", geometry, "+repage", "-define", "png:exclude-chunk=time", path], check=True)
+    else:
+        rect = "{x},{y} {width}x{height}".format(**json.loads(geometry))
+        subprocess.run(["grim", "-g", rect, path], check=True)

@@ -56,6 +56,13 @@ def comparison(frames):
     return image
 
 
+def verify_lens(errors, previous):
+    # The old lens repeated the fill cap. Fail if a new lens loses the
+    # improvement in any of the three active phases of the Aqua fixture.
+    assert set(errors) == set(previous) == {"held", "mid", "dragged"}
+    assert all(errors[k] < previous[k] for k in errors), (errors, previous)
+
+
 def verify(path, check):
     report = json.loads((path/"results.json").read_text())
     for app in ("swiftui", "gpui"):
@@ -71,6 +78,7 @@ def verify(path, check):
         ("late-move", 37, "false"), ("late-up", 37, "false")]
     frames, errors = compare(path, report)
     _, previous = compare(baseline, json.loads((baseline/"results.json").read_text()))
+    verify_lens(errors, previous)
     data = dict(width_error_pt=widths, interior_mae=errors, previous_interior_mae=previous, interruption=actual)
     sheet = comparison(frames)
     if check:

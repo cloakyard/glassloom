@@ -8,6 +8,39 @@ import numpy as np
 from PIL import Image
 
 
+def pointer_steps(path, backend, scale):
+    trace = json.loads((path/"pointer.json").read_text())
+    assert trace["backend"] == backend and trace["scale"] == scale
+    expected = [("press", 75), ("reverse", 30), ("past-right", 100), ("past-left", 0),
+                ("return", 35), ("escape", 35), ("late-move", 35), ("late-up", 35),
+                ("repress", 80), ("outside", 60), ("release", 60), ("idle-move", 60)]
+    assert [(e["event"], e["value"]) for e in trace["events"]] == expected
+    assert all(e["focused"] for e in trace["events"])
+    frames = {}
+    for name, value in expected:
+        if name not in ("press", "return", "escape", "late-up", "release", "idle-move"):
+            continue
+        with Image.open(path/f"{name}.png") as image:
+            assert image.size == (360*scale, 200*scale)
+            pixels = np.asarray(image.convert("RGB"), dtype=int)
+        # A horizontal cut above the ticks and inside the focus ring isolates the lens.
+        row = pixels[86*scale, 52*scale:308*scale]
+        background = np.median(row[:8*scale], axis=0)
+        xs = np.where(np.max(np.abs(row-background), axis=1) > 15)[0]
+        assert len(xs), (path, name)
+        center = 52 + float(xs[0]+xs[-1]+1)/(2*scale)
+        width = float(xs[-1]+1-xs[0])/scale
+        assert abs(center-(55+2.5*value)) <= 1, (path, name, center)
+        # Wayland can composite a hand cursor from y=90 down. Inspect only the upper half.
+        white = int((pixels[78*scale:90*scale].min(axis=-1) >= 245).sum())/scale**2
+        if name in ("press", "return"):
+            assert 22 <= width <= 27 and white < 10, (path, name, width, white)
+        else:
+            assert 15 <= width <= 20 and white >= 80, (path, name, width, white)
+        frames[name] = dict(center_x_pt=center, width_at_cut_pt=width, upper_white_area_pt2=white)
+    return dict(events=trace["events"], frames=frames)
+
+
 def verify(root, appearance):
     result = {}
     for backend in ("x11", "wayland"):
@@ -33,7 +66,7 @@ def verify(root, appearance):
                 x = float(xs.min()+xs.max()+1)/(2*scale)
                 assert abs(x-(55+expected*2.5)) <= 1, (path, name, x)
                 steps[name] = dict(value=expected, focused=state["focused"], center_x_pt=x)
-            result[path.name] = dict(adapter=adapter, steps=steps)
+            result[path.name] = dict(adapter=adapter, steps=steps, pointer=pointer_steps(path, backend, scale))
     return dict(appearance=appearance, role="slider", limits=[0, 100], step=5, requested=73, runs=result)
 
 
@@ -49,4 +82,4 @@ if __name__ == "__main__":
         assert json.loads(dest.read_text()) == report
     else:
         dest.write_text(json.dumps(report, indent=2)+"\n")
-    print("Verified slider range, AT-SPI set, keyboard focus and six thumb positions in four Linux windows")
+    print("Verified slider range, AT-SPI set, keyboard focus, drag interruption and outside release in four Linux windows")

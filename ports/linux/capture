@@ -268,6 +268,8 @@ if [[ ${GLASS_SLIDER:-0} == 1 ]]; then
     slider_state maximum 100
     key Left
     slider_state back 95
+    if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+    python3 /study/ports/linux/slider-input.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/pointer.json"
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi

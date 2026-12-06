@@ -5,29 +5,12 @@ import subprocess
 import sys
 import time
 
+from pointer_fixture import fixture_pointer, snapshot
 from atspi_fixture import Atspi, descendants, example_application
 
 pid, backend, scale, geometry = sys.argv[1:5]
 app = example_application(int(pid))
 scale = int(scale)
-if backend == "wayland":
-    window = json.loads(geometry)
-    device = subprocess.Popen(["/build/debug/examples/fixture_pointer"], stdin=subprocess.PIPE,
-                              stdout=subprocess.PIPE, text=True)
-    assert device.stdout.readline().strip() == "ready"
-    time.sleep(.2)
-
-
-def pointer(action, x=0, y=0):
-    if backend == "x11":
-        args = (["mousemove", "--window", geometry, str(x*scale), str(y*scale)]
-                if action == "move" else ["mousedown" if action == "press" else "mouseup", "1"])
-        subprocess.run(["xdotool", *args], check=True)
-    else:
-        cmd = f"move {window['x']+x} {window['y']+y}" if action == "move" else action
-        print(cmd, file=device.stdin, flush=True)
-        assert device.stdout.readline().strip() == "ok"
-    time.sleep(.05)
 
 
 def counter():
@@ -48,11 +31,7 @@ def focus_run(out):
     def snap(name):
         time.sleep(.17)
         path = f"{out}/{name}.png"
-        if backend == "x11":
-            subprocess.run(["import", "-window", geometry, "+repage", "-define", "png:exclude-chunk=time", path], check=True)
-        else:
-            rect = "{x},{y} {width}x{height}".format(**window)
-            subprocess.run(["grim", "-g", rect, path], check=True)
+        snapshot(backend, geometry, path)
         buttons = [n for n in descendants(app) if n.get_role() == Atspi.Role.PUSH_BUTTON]
         if traversal:
             # Preserve the actual accessible order. The grader maps ordinals
@@ -223,10 +202,6 @@ def edge_run():
     return dict(backend=backend, scale=scale, checks=checks)
 
 
-try:
+with fixture_pointer(backend, scale, geometry) as pointer:
     result = focus_run(sys.argv[5]) if len(sys.argv) == 6 else edge_run()
     print(json.dumps(result, indent=2))
-finally:
-    if backend == "wayland":
-        device.stdin.close()
-        assert device.wait(timeout=3) == 0
