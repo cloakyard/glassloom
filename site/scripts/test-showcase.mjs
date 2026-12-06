@@ -47,7 +47,7 @@ async function checkCaptures(page) {
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
   const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
-  for (const study of [...studies, page.locator("#button-detail"), page.locator("#button-scroll"), page.locator("#button-validation"), page.locator("#button-contrast"), page.locator("#button-input")]) {
+  for (const study of [...studies, page.locator("#button-detail"), page.locator("#button-scroll"), page.locator("#button-validation"), page.locator("#button-contrast"), page.locator("#button-input"), page.locator("#button-stripes")]) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
@@ -312,6 +312,46 @@ async function checkCaptures(page) {
       }
     }
     assert((await (await page.request.get(inputReplay)).text()).includes("probe_button_input"));
+    const stripes = page.locator(`#button-stripes .capture-${appearance}`);
+    const stripeClip = stripes.locator("video");
+    assert(await stripeClip.isVisible());
+    assert.deepEqual(await stripeClip.evaluate(async v => {
+      const poster = new Image();
+      poster.src = v.poster;
+      await poster.decode();
+      return [poster.naturalWidth, poster.naturalHeight, v.controls, v.autoplay, v.paused];
+    }), [744, 484, true, false, true]);
+    assert((await page.request.head(await stripeClip.locator("source").evaluate(n => n.src))).ok());
+    const [firstStripe, repeatStripe, linuxStripe] = await stripes.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    for (const url of [firstStripe, repeatStripe]) {
+      const study = (await (await page.request.get(url)).json())[appearance];
+      assert.deepEqual(study.rate_order, url === firstStripe ? [60, 120] : [120, 60]);
+      for (const rate of [60, 120]) {
+        const sample = study.photos[rate];
+        assert(sample.outside.includes("side_change"));
+        assert(sample.identical_schedule_steps >= sample.matched);
+        for (const run of Object.values(sample.runs)) {
+          assert.equal(run.timing_ms.handled, 384);
+          assert.equal(run.display_link.requested_hz, rate);
+        }
+        if (url === firstStripe) {
+          const { previous, gpui } = sample.errors;
+          assert(gpui.side < previous.side && gpui.side_change < previous.side_change);
+          const copy = await stripes.innerText();
+          if (rate === 60) assert(copy.includes(gpui.side.toFixed(2)) && copy.includes(gpui.side_change.toFixed(2)));
+          if (rate === 120) assert(copy.includes(sample.runs.gpui.display_link.delivered_hz.toFixed(1)));
+        }
+      }
+    }
+    const stripePhotos = (await (await page.request.get(new URL("/source/button-stripes-photos.txt", origin).href)).json())[appearance].photos;
+    for (const row of Object.values(stripePhotos)) assert.deepEqual(row.default_vs_swiftui.outside, []);
+    assert((await stripes.innerText()).includes(stripePhotos.drag.default_vs_swiftui.errors.side_change.toFixed(2)));
+    const desktops = await (await page.request.get(linuxStripe)).json();
+    assert.equal(desktops.appearance, appearance);
+    for (const data of Object.values(desktops.scales)) {
+      assert.equal(data.matched, 96);
+      assert.equal(data.runs.wayland.pattern, "stripes");
+    }
     const buttons = page.locator(`#button-focus .capture-${appearance}`);
     const [focusReport, focusHandler, focusReplay] = await buttons.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const { on, off } = (await (await page.request.get(focusReport)).json())[appearance];
@@ -591,7 +631,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-input", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-input", "#button-stripes", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();

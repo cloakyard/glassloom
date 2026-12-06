@@ -145,6 +145,12 @@ import buttonValidationLight from "../../../evidence/interaction/button/scroll/v
 import buttonValidationDark from "../../../evidence/interaction/button/scroll/validation/dark.mp4?url";
 import buttonValidationPosterLight from "../../../evidence/interaction/button/scroll/validation/light.png?url";
 import buttonValidationPosterDark from "../../../evidence/interaction/button/scroll/validation/dark.png?url";
+import stripePhotos from "../../../evidence/interaction/button/scroll/stripes/photos/results.json";
+import buttonStripes from "../../../evidence/interaction/button/scroll/stripes/results.json";
+import buttonStripesLight from "../../../evidence/interaction/button/scroll/stripes/light.mp4?url";
+import buttonStripesDark from "../../../evidence/interaction/button/scroll/stripes/dark.mp4?url";
+import buttonStripesPosterLight from "../../../evidence/interaction/button/scroll/stripes/light.png?url";
+import buttonStripesPosterDark from "../../../evidence/interaction/button/scroll/stripes/dark.png?url";
 import buttonInput from "../../../evidence/interaction/button/scroll/input/results.json";
 import buttonInputLight from "../../../evidence/interaction/button/scroll/input/light.mp4?url";
 import buttonInputDark from "../../../evidence/interaction/button/scroll/input/dark.mp4?url";
@@ -409,6 +415,25 @@ const references = [
             </video>
             <figcaption>Watch the bright line cross the letters at half speed. With simulated drags, the difference from SwiftUI inside the button averaged {drag.default_vs_swiftui.errors.face.toFixed(2)} out of 255, down from {before.toFixed(2)} in the earlier Camera study. {light ? "The drag and wheel both passed all five checks." : `Rim motion still differs. The error was ${drag.default_vs_swiftui.errors.side_change.toFixed(2)} against a limit of ${drag.limits.side_change.toFixed(2)}.`} Brick passed all five checks at {brick.default_vs_swiftui.matched} shared positions.
               <span class="study-links"><a href="/source/button-input.txt">Inspect the timings</a><a href="/source/button-input-repeat.txt">Check the repeat</a><a href="/source/button-replay.txt">Read the replay</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="button-stripes" class="air-contents measurement-study">
+        <summary>How does the rim handle fast stripes? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { "60": slow, "120": fast } = buttonStripes[appearance].photos;
+          const { previous, gpui } = slow.errors;
+          const cadence = fast.runs.gpui.display_link.delivered_hz;
+          const camera = stripePhotos[appearance].photos.drag.default_vs_swiftui.errors;
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="metadata" width="744" height="484" poster={light ? buttonStripesPosterLight : buttonStripesPosterDark}
+              aria-label={`Moving grayscale stripes behind SwiftUI and two GPUI builds in ${label}. The 60 Hz request plays at half speed and the 120 Hz request at quarter speed.`}>
+              <source src={light ? buttonStripesLight : buttonStripesDark} type="video/mp4" />
+            </video>
+            <figcaption>Watch the stripes bend at either end of the button. In the 60 Hz run, the average rim difference from SwiftUI fell from {previous.side.toFixed(2)} to {gpui.side.toFixed(2)} out of 255. Rim motion error was {gpui.side_change.toFixed(2)} on stripes and {camera.side_change.toFixed(2)} on the Camera drag. The target is below {slow.limits.side_change.toFixed(2)}. With 120 Hz requested, GPUI received {cadence.toFixed(1)} simulated wheel events per second.
+              <span class="study-links"><a href="/source/button-stripes.txt">Compare both rates</a><a href="/source/button-stripes-repeat.txt">Check the repeat</a><a href={`/source/button-stripes-${appearance}.txt`}>Compare Linux desktops</a></span>
             </figcaption>
           </figure>;
         })}

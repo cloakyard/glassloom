@@ -727,7 +727,7 @@ python3 scripts/verify-linux-scroll.py "$study/linux/light" --linux light
 python3 scripts/verify-linux-scroll.py "$study/linux/dark" --linux dark
 ```
 
-Run `./scripts/compare-button --scroll-contrast` and repeat with `--reverse` to compare the two GPUI schedules in both orders. The report includes SwiftUI, normal GPUI and the layer request. The archived first run also includes a build with the previous shader. The command saves both appearances and exits unsuccessfully if a photo misses any limit. The earlier Camera recording misses several limits. The latest shader still misses dark rim motion. Check the saved evidence without changing it with these commands.
+Run `./scripts/compare-button --scroll-contrast` and repeat with `--reverse` to compare the two GPUI schedules in both orders. The report includes SwiftUI, normal GPUI and the layer request. The archived first run also includes a build with the previous shader. The command saves both appearances and exits unsuccessfully if a photo misses any limit. The earlier Camera recording misses several limits. The revised shader passed the later Camera replay. Check the saved evidence without changing it with these commands.
 
 ```sh
 study=evidence/interaction/button/scroll/contrast
@@ -750,6 +750,19 @@ Check both archived runs offline with the commands below. Each must reproduce th
 study=evidence/interaction/button/scroll/input
 python3 scripts/verify-button-scroll.py "$study" --input --check-recorded
 python3 scripts/verify-button-scroll.py "$study/repeat" --input --check-recorded
+```
+
+To reproduce the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
+
+On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip. Regrade the archived runs with the following commands.
+
+```sh
+study=evidence/interaction/button/scroll/stripes
+python3 scripts/verify-button-scroll.py "$study" --stripes --check-recorded
+python3 scripts/verify-button-scroll.py "$study/repeat" --stripes --check-recorded
+python3 scripts/verify-button-scroll.py "$study/photos" --input --check-recorded
+python3 scripts/verify-linux-scroll.py "$study/linux/light" --linux light
+python3 scripts/verify-linux-scroll.py "$study/linux/dark" --linux dark
 ```
 
 For corner clicks and drag tracking, run `./scripts/compare-button --edges` on a 2× Mac with Keyboard Navigation off to reproduce the recorded focus conditions. The replay uses window-local pointer events and leaves the desktop preference unchanged. Run `./scripts/compare-linux --button-edges` and repeat with `GLASS_APPEARANCE=dark` to exercise the same four drag outcomes in headless X11 and Sway. Regrade the recordings offline as follows. Add `--video` to the first Python command to render the quarter-speed clips with FFmpeg.
