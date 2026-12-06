@@ -1,6 +1,6 @@
 //! SwiftUI's sheet travels at a fixed size. The panel fades in before the backdrop settles.
 use crate::SheetAction;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct Frame {
@@ -40,6 +40,16 @@ pub(super) enum Motion {
 }
 
 impl Motion {
+    // In both native replays the backdrop stayed fully dimmed for about 45 ms
+    // before a queued Escape took effect. Reserve the result during that hold.
+    pub fn dismiss_after_entry(&mut self, now: Instant) {
+        *self = Self::Closing(
+            now + Duration::from_millis(45),
+            Frame::SHOWN,
+            SheetAction::Cancel,
+        );
+    }
+
     pub fn dismiss(&mut self, action: SheetAction, now: Instant) -> bool {
         if matches!(self, Self::Closing(..) | Self::Done) {
             return false;
@@ -51,7 +61,7 @@ impl Motion {
 
     // Sample by elapsed time so a missed frame never extends the presentation.
     pub fn sample(&mut self, now: Instant, reduced: bool) -> (Frame, Option<SheetAction>) {
-        let ms = |start| now.saturating_duration_since(start).as_secs_f32() * 1000.;
+        let ms = |start| (now.saturating_duration_since(start).as_secs_f64() * 1000.) as f32;
         match *self {
             Self::Opening(start) => {
                 let t = (ms(start) - 20.) / 262.;
@@ -89,7 +99,28 @@ impl Motion {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Duration;
+
+    #[test]
+    fn queued_escape_holds_full_entry_and_reserves_the_result() {
+        let now = Instant::now();
+        let mut state = Motion::Ready;
+        state.dismiss_after_entry(now);
+        assert!(!state.dismiss(SheetAction::Confirm, now));
+        assert_eq!(
+            state.sample(now + Duration::from_millis(44), false),
+            (Frame::SHOWN, None)
+        );
+        let mut reduced = state;
+        assert_eq!(reduced.sample(now, true).1, Some(SheetAction::Cancel));
+        assert_eq!(
+            state.sample(now + Duration::from_millis(298), false).1,
+            Some(SheetAction::Cancel)
+        );
+        assert_eq!(
+            state.sample(now + Duration::from_millis(310), false).1,
+            None
+        );
+    }
 
     #[test]
     fn face_precedes_backdrop_and_motion_clamps() {

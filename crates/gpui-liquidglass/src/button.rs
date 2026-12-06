@@ -50,6 +50,7 @@ pub struct GlassButton {
     focus: Option<FocusHandle>,
     disabled: bool,
     presenting: Option<FocusHandle>,
+    sheet_opener: bool,
     opaque: bool,
     strength: Option<f32>,
     circular: bool,
@@ -71,6 +72,7 @@ impl GlassButton {
             focus: None,
             disabled: false,
             presenting: None,
+            sheet_opener: false,
             opaque: false,
             strength: None,
             shared_size: None,
@@ -115,6 +117,7 @@ impl GlassButton {
     /// Block pointer, keyboard and accessible actions while this button presents a sheet.
     /// Retain the visible focus ring until the sheet hands focus to its first action.
     pub fn presenting_sheet(mut self, sheet: Option<&crate::GlassSheet>) -> Self {
+        self.sheet_opener = true;
         self.presenting = sheet.map(|sheet| sheet.scope.clone());
         self
     }
@@ -139,7 +142,11 @@ impl GlassButton {
 impl RenderOnce for GlassButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
-            let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
+            // GPUI reads the tracked handle itself when building the tab order.
+            let focus = self
+                .focus
+                .unwrap_or_else(|| cx.focus_handle())
+                .tab_stop(true);
             cx.on_blur(&focus, window, |state: &mut ButtonState, _, cx| {
                 state.track(Tracking::Idle, cx)
             })
@@ -311,6 +318,13 @@ impl RenderOnce for GlassButton {
             button
                 .track_focus(&focus)
                 .tab_stop(true)
+                .when(self.sheet_opener, |button| {
+                    let reopen = self.press.clone();
+                    button.on_action(move |_: &crate::sheet::ReopenSheet, w, cx| {
+                        cx.stop_propagation();
+                        reopen(w, cx);
+                    })
+                })
                 .on_mouse_down(MouseButton::Left, move |event, _, cx| {
                     if !down.read(cx).contains(event.position) {
                         return;

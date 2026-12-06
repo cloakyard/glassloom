@@ -12,6 +12,44 @@ pub enum SheetAction {
     Confirm,
 }
 
+// Target the original opener only. Never replay a raw Space into a new focus target.
+gpui::actions!(gpui_liquidglass, [ReopenSheet]);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Pending {
+    Cancel,
+    Reopen,
+}
+
+fn queued_key(motion: Motion, key: &str, held: bool) -> Option<Pending> {
+    match (motion, key, held) {
+        (Motion::Opening(_), "escape", false) => Some(Pending::Cancel),
+        (Motion::Closing(..), "space", false) => Some(Pending::Reopen),
+        _ => None,
+    }
+}
+
+fn restore(opener: FocusHandle, scope: FocusHandle, reopen: bool, w: &mut Window, cx: &mut App) {
+    // Respect a callback that moved focus or presented a replacement sheet.
+    if !opener.is_focused(w) || scope.is_rendered(w) {
+        return;
+    }
+    if !opener.is_rendered(w) {
+        #[cfg(gpui_accesskit)]
+        {
+            w.blur(cx);
+            w.focus_next(cx);
+        }
+        #[cfg(not(gpui_accesskit))]
+        {
+            w.blur();
+            w.focus_next();
+        }
+    } else if reopen && w.is_window_active() {
+        opener.dispatch_action(&ReopenSheet, w, cx);
+    }
+}
+
 fn focus(handle: &FocusHandle, window: &mut Window, _cx: &mut App) {
     #[cfg(gpui_accesskit)]
     window.focus(handle, _cx);
@@ -28,6 +66,7 @@ pub struct GlassSheet {
     confirm: FocusHandle,
     pub(crate) scope: FocusHandle,
     motion: Rc<Cell<Motion>>,
+    pending: Rc<Cell<Option<Pending>>>,
     reduced: bool,
     strength: Option<f32>,
     cancel_label: SharedString,
@@ -45,6 +84,7 @@ impl GlassSheet {
             confirm: cx.focus_handle(),
             scope,
             motion: Rc::new(Cell::new(Motion::Opening(Instant::now()))),
+            pending: Rc::new(Cell::new(None)),
             reduced: false,
             strength: None,
             cancel_label: "Cancel".into(),
@@ -119,14 +159,32 @@ impl RenderOnce for Confirmation {
         let entering = matches!(motion, Motion::Opening(_));
         let (frame, result) = motion.sample(Instant::now(), sheet.reduced || reduced_motion(cx));
         sheet.motion.set(motion);
+        let pending = sheet.pending.clone();
         if let Some(result) = result {
+            let reopen = pending.take() == Some(Pending::Reopen);
+            let scope = sheet.scope.clone();
             // The callback can remove this view. Run it outside the render borrow.
             window.defer(cx, move |w, cx| {
                 focus(&sheet.opener, w, cx);
                 (self.on_close)(result, w, cx);
+                // Next-frame callbacks run before paint. Wait for the host to render
+                // its restored tab stops before checking whether the opener survived.
+                w.on_next_frame(move |w, cx| {
+                    if scope.is_rendered(w) {
+                        w.on_next_frame(move |w, cx| restore(sheet.opener, scope, reopen, w, cx));
+                    } else {
+                        restore(sheet.opener, scope, reopen, w, cx);
+                    }
+                });
             });
-        } else if entering && motion == Motion::Ready && sheet.scope.is_focused(window) {
-            focus(&sheet.cancel, window, cx);
+        } else if entering && motion == Motion::Ready {
+            if sheet.scope.is_focused(window) {
+                focus(&sheet.cancel, window, cx);
+            }
+            if pending.take() == Some(Pending::Cancel) {
+                motion.dismiss_after_entry(Instant::now());
+                sheet.motion.set(motion);
+            }
             // Refresh the opener too, even when its parent has already rendered.
             window.request_animation_frame();
         }
@@ -134,7 +192,11 @@ impl RenderOnce for Confirmation {
             window.request_animation_frame();
         }
         let transition = sheet.motion.clone();
+        let reserved = pending.clone();
         let close: Close = Rc::new(move |action, w, _| {
+            if reserved.get() == Some(Pending::Cancel) {
+                return;
+            }
             let mut motion = transition.get();
             if motion.dismiss(action, Instant::now()) {
                 transition.set(motion);
@@ -277,12 +339,20 @@ impl RenderOnce for Confirmation {
         let overlay = overlay.on_scroll_wheel(|_, _, cx| cx.stop_propagation());
         overlay
             .capture_key_down(move |event: &KeyDownEvent, w, cx| {
-                if leaving {
+                let key = event.keystroke.key.as_str();
+                if event.keystroke.modifiers == Default::default()
+                    && let Some(intent) = queued_key(sheet.motion.get(), key, event.is_held)
+                {
+                    pending.set(Some(intent));
                     w.prevent_default();
                     cx.stop_propagation();
                     return;
                 }
-                let key = event.keystroke.key.as_str();
+                if leaving || pending.get() == Some(Pending::Cancel) {
+                    w.prevent_default();
+                    cx.stop_propagation();
+                    return;
+                }
                 let mut modifiers = event.keystroke.modifiers;
                 if key == "tab" {
                     modifiers.shift = false;
@@ -320,5 +390,28 @@ impl RenderOnce for Confirmation {
                 cx.stop_propagation();
             })
             .child(panel)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_queue_fresh_keys_during_the_corresponding_transition() {
+        let now = Instant::now();
+        let opening = Motion::Opening(now);
+        let mut closing = Motion::Ready;
+        closing.dismiss(SheetAction::Cancel, now);
+        assert_eq!(queued_key(opening, "escape", false), Some(Pending::Cancel));
+        assert_eq!(queued_key(closing, "space", false), Some(Pending::Reopen));
+        for m in [opening, Motion::Ready, closing, Motion::Done] {
+            for key in ["space", "escape", "enter"] {
+                assert_eq!(queued_key(m, key, true), None);
+            }
+            assert_eq!(queued_key(m, "enter", false), None);
+        }
+        assert_eq!(queued_key(opening, "space", false), None);
+        assert_eq!(queued_key(closing, "escape", false), None);
     }
 }

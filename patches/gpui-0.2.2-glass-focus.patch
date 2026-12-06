@@ -1,0 +1,14 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -363,2 +363,11 @@
+         self.id.contains(other.id, window)
++    }
++
++    /// Whether this handle has an element in the last rendered frame.
++    pub fn is_rendered(&self, window: &Window) -> bool {
++        window
++            .rendered_frame
++            .dispatch_tree
++            .focusable_node_id(self.id)
++            .is_some()
+     }
