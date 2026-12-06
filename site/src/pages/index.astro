@@ -74,6 +74,11 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import sheetInterruptions from "../../../evidence/interaction/sheet/interruptions/results.json";
+import interruptedLight from "../../../evidence/interaction/sheet/interruptions/light.mp4?url";
+import interruptedDark from "../../../evidence/interaction/sheet/interruptions/dark.mp4?url";
+import interruptionPosterLight from "../../../evidence/interaction/sheet/interruptions/light.png?url";
+import interruptionPosterDark from "../../../evidence/interaction/sheet/interruptions/dark.png?url";
 import sheetMotion from "../../../evidence/interaction/sheet/motion/results.json";
 import sheetEntryLight from "../../../evidence/interaction/sheet/motion/light.mp4?url";
 import sheetEntryDark from "../../../evidence/interaction/sheet/motion/dark.mp4?url";
@@ -325,6 +330,22 @@ const references = [
             </video>
             <figcaption>At half speed, follow the blue ring from Map options to Cancel and back. In {label}, the average timing difference fell from {standard.previous.ring_error_ms.toFixed(0)} ms to {standard.ring_error_ms.toFixed(1)} ms. With Reduce Motion on, both sheets appeared in place. The ring still differed by {reduced.ring_error_ms.toFixed(1)} ms on average.
               <span class="study-links"><a href="/source/sheet-motion.txt">Compare all six transitions</a><a href="/source/sheet-motion.rs.txt">Read the motion code</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="sheet-interruptions" class="air-contents measurement-study">
+        <summary>Interrupt a sheet mid-animation <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { swiftui, gpui } = sheetInterruptions[appearance];
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="none" width="664" height="366" poster={light ? interruptionPosterLight : interruptionPosterDark}
+              aria-label={`SwiftUI and GPUI at half speed in ${label}. Escape during opening, Space during dismissal and focus moving to Layers when Map options disappears.`}>
+              <source src={light ? interruptedLight : interruptedDark} type="video/mp4" />
+            </video>
+            <figcaption>Press Escape while the sheet opens. It finishes opening, then closes. Press Space as it closes and it opens again. Watch at half speed as Map options disappears. In {label}, focus reached Layers after {swiftui.restore.focus_ms.toFixed(0)} ms in SwiftUI and {gpui.restore.focus_ms.toFixed(0)} ms in GPUI.
+              <span class="study-links"><a href="/source/sheet-interruptions.txt">Compare the focus timings</a><a href="/source/sheet-control.rs.txt">Read the keyboard handling</a></span>
             </figcaption>
           </figure>;
         })}

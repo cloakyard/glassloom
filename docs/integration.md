@@ -457,7 +457,9 @@ root.when_some(self.sheet.as_ref(), |root, sheet| {
 })
 ```
 
-Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback, which can move focus again if it removes that opener.
+Import `GlassSheet` and `SheetAction` from `gpui_liquidglass`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback. If your callback needs a particular destination, focus it there. Otherwise, after the host repaints, a missing or disabled opener yields focus to the first remaining tab stop. With no tab stops, focus clears.
+
+When upgrading an existing checkout, rerun `./scripts/prepare` to add `FocusHandle::is_rendered` to GPUI 0.2.2. The Linux port already provides it. Keep the opener’s focus handle stable and call `.presenting_sheet(self.sheet.as_ref())` on every render, including when the sheet is absent. This lets Space during dismissal reopen the sheet once. The queued action only runs if the window is active and that same opener is still focused and enabled. It never activates the fallback control.
 
 ```sh
 # macOS
@@ -478,7 +480,7 @@ GLASS_APPEARANCE=dark ./scripts/compare-linux --sheet
 
 ### Check sheet motion
 
-The sheet follows the system motion preference when rendered. Use `.reduce_motion(true)` on the presentation to skip travel and fades locally. Passing `false` still respects the system preference. Closing while the sheet enters reverses from its current position. The first dismissal wins.
+The sheet follows the system motion preference when rendered. Use `.reduce_motion(true)` on the presentation to skip travel and fades locally. Passing `false` still respects the system preference. Pressing Escape during entry lets the sheet finish opening before it closes. An early pointer dismissal can still reverse from the current position. The first dismissal wins.
 
 Record the [motion and focus comparison](research.md#sheet-motion-and-focus) with the same 2× display and permissions as the settled replay. Run the first command with Reduce Motion off and the second in a session with it on. Neither command changes that preference. Append `--keyboard-navigation` if the native control needs temporary keyboard access.
 
@@ -489,6 +491,17 @@ python3 scripts/verify-sheet-motion.py evidence/interaction/sheet/motion --paire
 ```
 
 The last command checks the saved frames with NumPy and Pillow. Add `--video` with FFmpeg and Pillow 10.1 or newer to regenerate the half-speed clips. To save a fresh raw run as lossless frames, pass its capture directory to the verifier with `--pack DEST`. Add `--system-reduced` for a reduced run. Use sibling `standard` and `reduced` destinations for a paired comparison.
+
+### Test interrupted presentations
+
+Run the [interruption comparison](research.md#interrupted-sheet-presentation) with standard motion, contrast and transparency. Use the same Keyboard Navigation setup as above. The replay posts Escape during entry and Space during dismissal, then removes the opener while the sheet is open. A final Space checks that the remaining button works exactly once.
+
+```sh
+./scripts/compare-sheet --interrupts
+python3 scripts/verify-sheet-interrupts.py evidence/interaction/sheet/interruptions
+```
+
+Use `--pack DEST` on a fresh capture directory to save lossless frames. Add `--video` to generate the half-speed clips.
 
 ## Add slider drag feedback
 

@@ -51,6 +51,9 @@ async function checkCaptures(page) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
   }
+  const interruptions = page.locator("#sheet-interruptions");
+  await interruptions.locator("summary").focus();
+  await page.keyboard.press("Enter");
   const sheetMotion = page.locator("#sheet-motion");
   await sheetMotion.locator("summary").focus();
   await page.keyboard.press("Enter");
@@ -112,6 +115,7 @@ async function checkCaptures(page) {
       assert((await sheet.innerText()).includes(sheetData.panel_mae[key].toFixed(2)));
     }
     assert((await (await page.request.get(sheetExample)).text()).includes("GlassSheet::present"));
+    await checkInterruptions(page, interruptions, appearance);
     const transition = sheetMotion.locator(`.capture-${appearance}`);
     const movie = transition.locator("video");
     assert.equal(await sheetMotion.locator("video:visible").count(), 1);
@@ -367,4 +371,22 @@ for (const engine of [chromium, webkit, firefox]) {
   } finally {
     await browser.close();
   }
+}
+
+async function checkInterruptions(page, interruptions, appearance) {
+  const interrupted = interruptions.locator(`.capture-${appearance}`);
+  const clip = interrupted.locator("video");
+  assert.equal(await interruptions.locator("video:visible").count(), 1);
+  assert(await clip.isVisible() && await clip.evaluate(el => el.controls && !el.autoplay && el.paused));
+  for (const asset of [await clip.getAttribute("poster"), await clip.locator("source").getAttribute("src")]) {
+    assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+  }
+  const [report, code] = await interrupted.locator("a").evaluateAll(links => links.map(a => a.href));
+  const events = (await (await page.request.get(report)).json())[appearance];
+  assert.equal(events.checkpoints, 8);
+  for (const app of ["swiftui", "gpui"]) {
+    assert.equal(events[app].layers_actions, 1);
+    assert((await interrupted.innerText()).includes(events[app].restore.focus_ms.toFixed(0)));
+  }
+  assert((await (await page.request.get(code)).text()).includes("ReopenSheet"));
 }

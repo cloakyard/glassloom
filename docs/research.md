@@ -366,7 +366,25 @@ The [verifier](../scripts/verify-sheet-motion.py) samples the last presented fra
 
 Focus timing uses the first sustained destination ring in the recorded pixels. The main-loop focus samples in each timeline can lag when AppKit handles a modal transition. Under Reduce Motion both implementations had zero measured travel, but the first Aqua ring appeared about 73 ms earlier in GPUI. The glass fade still differs, particularly over the light backdrop. The clips show the opening and Escape paths at half speed. Return is included in the measurements.
 
-Linux reruns passed the settled X11 and Wayland checks at 1× and 2× in both appearances. Frame timing on Linux and Windows is unverified. Rust tests cover an early reversal and repeated dismissal. Native interruption timing still needs a separate replay.
+Linux reruns passed the settled X11 and Wayland checks at 1× and 2× in both appearances. Frame timing on Linux and Windows is unverified. Rust tests cover an early reversal and repeated dismissal. The next replay covers keyboard interruptions.
+
+### Interrupted sheet presentation
+
+On macOS 27.2.1 at 2×, both Regular glass sheets passed eight checkpoints per appearance. Escape during entry let the sheet open fully before Cancel dismissed it. Space during dismissal gave Map options focus briefly and opened a new sheet. Removing Map options during the last presentation left Cancel focused. On dismissal, focus moved to Layers. A separate Space activated Layers once. Each app recorded four opens, four cancellations and zero resets.
+
+[Light replay](../evidence/interaction/sheet/interruptions/light.mp4) · [Dark replay](../evidence/interaction/sheet/interruptions/dark.mp4) · [Measurements](../evidence/interaction/sheet/interruptions/results.json) · [Verification](../scripts/verify-sheet-interrupts.py)
+
+| Last observed focus change from the first key | SwiftUI light | GPUI light | SwiftUI dark | GPUI dark |
+| --- | ---: | ---: | ---: | ---: |
+| Early Escape returns to Map options | 597.4 ms | 593.5 ms | 597.4 ms | 609.5 ms |
+| Rapid reopen reaches Cancel | 559.5 ms | 579.4 ms | 574.9 ms | 576.4 ms |
+| Dismissal reaches Layers | 276.9 ms | 293.4 ms | 271.4 ms | 281.7 ms |
+
+The [recorder](../reference/interaction/SheetReplay.swift) posted the second key to its own process 90–97 ms after the first. This measures posting time. The system may deliver the key later. Main-loop focus polling can also lag during a native sheet animation. GPUI briefly assigns the old handle before checking the repainted host. The fixture has one surviving button. Choosing the first remaining tab stop in a larger window is a framework default that still needs a native comparison.
+
+The old GPUI sheet reversed immediately on Escape and swallowed Space during dismissal. The [motion code](../crates/gpui-liquidglass/src/sheet_motion.rs) now holds the fully open sheet for 45 ms on queued Escape. The [button](../crates/gpui-liquidglass/src/button.rs) accepts a targeted reopen action after dismissal. If its handle disappears, the queued action is discarded.
+
+We sampled a blank backdrop pixel every 10 ms for 700 ms, scaling its red channel between each app’s idle and open values. The mean absolute difference on early Escape was 2.55 percentage points in light and 5.10 in dark. Rapid reopening differed by 8.82 and 4.10 points respectively. A second GPUI run against the same SwiftUI frames passed, with light reopening down to 2.70 points. The clips still show different button shapes and focus ring timing. These measurements cover standard motion on Mac. Linux checks cover settled behavior only.
 
 ### Toolbar controls merging and separating
 
@@ -635,7 +653,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
 | Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
-| Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. Interrupted and nested presentation remain open |
+| Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. Nested sheets remain open |
 | Menu selection and dismissal | [Mac comparison](#desktop-glass-menu) covers keyboard, pointer, disabled rows, drag cancellation and focus retention. Linux checks cover command dispatch and dismissal | Native opening motion, trigger-origin drag, submenus and disabled announcement on Linux |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
