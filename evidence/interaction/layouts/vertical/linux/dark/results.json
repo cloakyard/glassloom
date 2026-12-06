@@ -1,0 +1,224 @@
+{
+  "dark": {
+    "x11-1": {
+      "device": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "samples": {
+        "joined": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            24.0,
+            24.0
+          ]
+        },
+        "apart": {
+          "centers_apart_pt": [
+            80.0,
+            84.0
+          ],
+          "bridge_height_pt": [
+            0.0,
+            0.0
+          ]
+        },
+        "restored": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            24.0,
+            24.0
+          ]
+        },
+        "before-reset": {
+          "centers_apart_pt": [
+            80.0,
+            84.0
+          ],
+          "bridge_height_pt": [
+            0.0,
+            0.0
+          ]
+        },
+        "reset": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            24.0,
+            24.0
+          ]
+        }
+      }
+    },
+    "x11-2": {
+      "device": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "samples": {
+        "joined": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            23.0,
+            24.0
+          ]
+        },
+        "apart": {
+          "centers_apart_pt": [
+            80.0,
+            84.0
+          ],
+          "bridge_height_pt": [
+            0.0,
+            0.0
+          ]
+        },
+        "restored": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            23.0,
+            24.0
+          ]
+        },
+        "before-reset": {
+          "centers_apart_pt": [
+            80.0,
+            84.0
+          ],
+          "bridge_height_pt": [
+            0.0,
+            0.0
+          ]
+        },
+        "reset": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            23.0,
+            24.0
+          ]
+        }
+      }
+    },
+    "wayland-1": {
+      "device": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "samples": {
+        "joined": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            24.0,
+            24.0
+          ]
+        },
+        "apart": {
+          "centers_apart_pt": [
+            80.0,
+            84.0
+          ],
+          "bridge_height_pt": [
+            0.0,
+            0.0
+          ]
+        },
+        "restored": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            24.0,
+            24.0
+          ]
+        },
+        "before-reset": {
+          "centers_apart_pt": [
+            80.0,
+            84.0
+          ],
+          "bridge_height_pt": [
+            0.0,
+            0.0
+          ]
+        },
+        "reset": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            24.0,
+            24.0
+          ]
+        }
+      }
+    },
+    "wayland-2": {
+      "device": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "samples": {
+        "joined": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            23.0,
+            24.0
+          ]
+        },
+        "apart": {
+          "centers_apart_pt": [
+            80.0,
+            84.0
+          ],
+          "bridge_height_pt": [
+            0.0,
+            0.0
+          ]
+        },
+        "restored": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            23.0,
+            24.0
+          ]
+        },
+        "before-reset": {
+          "centers_apart_pt": [
+            80.0,
+            84.0
+          ],
+          "bridge_height_pt": [
+            0.0,
+            0.0
+          ]
+        },
+        "reset": {
+          "centers_apart_pt": [
+            56.0,
+            60.0
+          ],
+          "bridge_height_pt": [
+            23.0,
+            24.0
+          ]
+        }
+      }
+    }
+  }
+}

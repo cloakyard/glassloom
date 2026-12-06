@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -83,6 +83,16 @@ async function checkCaptures(page) {
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
     assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+    const layout = page.locator(`#toolbar-layouts .capture-${appearance}`);
+    const links = await layout.locator("figcaption a").evaluateAll(items => items.map(a => a.href));
+    assert.equal(links.length, 3);
+    const row = await page.request.get(links[0]);
+    assert(row.ok() && row.headers()["content-type"].startsWith("image/png"));
+    for (const [index, axis] of ["vertical", "horizontal"].entries()) {
+      const report = await (await page.request.get(links[index + 1])).json();
+      assert.equal(report.axis, axis);
+      assert(Math.max(...report[appearance].max_error_pt_by_row) <= 2);
+    }
     const motion = page.locator(`#toolbar-groups .capture-${appearance} video`);
     assert(await motion.isVisible());
     assert(await motion.evaluate(el => el.controls && !el.autoplay && el.paused));
@@ -131,6 +141,13 @@ for (const engine of [chromium, webkit, firefox]) {
         for (const route of pages) await checkShell(page, route, width, textSize);
       }
     }
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(new URL("/#toolbar-layouts", origin).href);
+    const column = page.locator("#toolbar-layouts");
+    await column.locator("figure:visible img").waitFor();
+    assert(await column.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    assert(await column.locator("figure:visible figcaption a").evaluateAll(links =>
+      links.length === 3 && links.every(link => link.getBoundingClientRect().height >= 44)));
     const missing = await page.goto(new URL("/missing-glass-example/", origin).href);
     assert.equal(missing.status(), 404);
     assert.equal(await page.locator("main h1").innerText(), "Page not found");

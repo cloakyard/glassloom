@@ -17,6 +17,8 @@ export const sources = [
   { path: "evidence/macos/conditions.json", file: "conditions.json", label: "Capture conditions" },
   { path: "evidence/linux/windows/dark/results.json", file: "linux-dark-windows", label: "Dark Linux window measurements" },
   { path: "crates/gpui-liquidglass/src/pair_motion.rs", file: "pair-motion.rs", label: "Interruptible toolbar motion" },
+  { path: "evidence/interaction/layouts/vertical/results.json", file: "toolbar-column", label: "Vertical toolbar comparisons" },
+  { path: "evidence/interaction/layouts/mixed/results.json", file: "toolbar-row", label: "Mixed-size toolbar comparisons" },
   { path: "evidence/interaction/trio/results.json", file: "toolbar-trio", label: "Three-button bridges and action counts" },
   { path: "evidence/interaction/group-motion/retarget/trials.json", file: "reversal-trials", label: "Six toolbar reversal comparisons" },
   { path: "evidence/interaction/group-motion/reduced-app/results.json", file: "reduced-toolbar", label: "Toolbar motion disabled in both apps" },

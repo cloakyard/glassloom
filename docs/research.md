@@ -308,7 +308,26 @@ The Metal and WGSL shaders now use the two adjacent centers at each pixel of an 
 
 At 32 pt container spacing, three 44 pt circles formed two 24 pt bridges at 8 pt gaps in both SwiftUI and Metal. The largest error across both joins and directions was 1 pt in Aqua and 2 pt in Dark Aqua. Minimum silhouette intersection over union measured 97.05% and 96.76% respectively. Clicking each button once and both bridge centers left the three counts at one apiece. The dark material’s response to shifted stripes averaged 31.00/255 in GPUI and 35.86/255 in SwiftUI. [Aqua comparison](../evidence/interaction/trio/light.png) · [Dark Aqua comparison](../evidence/interaction/trio/dark.png) · [Measurements](../evidence/interaction/trio/results.json)
 
-In X11/Openbox and Wayland/Sway on Mesa software Vulkan, both bridges measured 24 pt in light and 22 pt in dark at 1× and 2×. AT-SPI presses changed both gaps, restored them with minus, widened them again and used the center reset action. The restored toolbar matched the starting pixels. A four-member WGSL check at 1.5× on Apple Metal covered all three joins and the separated state. Unequal members, arbitrary placement and hardware Vulkan timing remain open. [Light Linux results](../evidence/interaction/trio/linux/light/results.json) · [Dark Linux results](../evidence/interaction/trio/linux/dark/results.json) · [Fractional-scale check](../scripts/check_wgsl.py)
+In X11/Openbox and Wayland/Sway on Mesa software Vulkan, both bridges measured 24 pt in light and 22 pt in dark at 1× and 2×. AT-SPI presses changed both gaps, restored them with minus, widened them again and used the center reset action. The restored toolbar matched the starting pixels. A four-member WGSL check at 1.5× on Apple Metal covered all three joins and the separated state. Arbitrary placement and hardware Vulkan timing remain open. [Light Linux results](../evidence/interaction/trio/linux/light/results.json) · [Dark Linux results](../evidence/interaction/trio/linux/dark/results.json) · [Fractional-scale check](../scripts/check_wgsl.py)
+
+### Vertical and mixed-size toolbars
+
+SwiftUI and GPUI each rendered four trios in rows and again in columns. The diameters were 44/44/44, 36/60/44, 60/36/52 and 52/40/64 pt. All used Regular glass, 32 pt container spacing and equal edge gaps from 48 pt to contact and back. We held each state for 360 ms before capture on the M2 Max at 2× in key windows on macOS 27.2.1. The Metal and WGSL implementations choose the adjacent circles along the layout axis and compute lighting in screen coordinates. The icons stay upright.
+
+| Layout | Appearance | Worst bridge error | Minimum face overlap | Minimum outline overlap |
+| --- | --- | ---: | ---: | ---: |
+| Row | Aqua | 1 pt | 97.17% | 96.58% |
+| Row | Dark Aqua | 1 pt | 97.41% | 96.00% |
+| Column | Aqua | 1 pt | 97.00% | 96.33% |
+| Column | Dark Aqua | 2 pt | 94.45% | 95.57% |
+
+We measured each bridge across the midpoint of the **edge gap**. Unequal radii shift this point away from the midpoint between button centers. The 36/60/44 pt row at 8 pt gaps measured 25 and 26 pt in both apps and appearances. The column measured 24 and 26 pt in SwiftUI and 25 and 26 pt in Metal. Returning through the gap sequence reproduced every settled width. Each app registered one action per button and none in either bridge. These are settled measurements. The motion recordings above cover the horizontal pair.
+
+The original teal gave little contrast between the dark face and the backdrop. For these layouts we used deeper teal in the first three lanes and kept the plum lane. The face mask still uses the 45% projection described above. On plum, SwiftUI's side shading approaches backdrop brightness before a dark rim. The vertical dark face fell below the earlier 95% overlap target. We report that score separately from an outline that also includes pixels differing from the backdrop by at least 15 levels in any channel, filling between the outer pixels of each cross-section. This never fills along the axis between buttons. Both overlaps are minimum intersection over union across lanes and frames. The bridge widths still use the face mask.
+
+Metal’s joins look more angular near contact. In the dark column, shifting the stripes changed the sampled interior by 30.25/255 in GPUI and 34.57/255 in SwiftUI. The rim and backdrop response need further work. [Vertical Aqua](../evidence/interaction/layouts/vertical/light.png) · [Vertical Dark Aqua](../evidence/interaction/layouts/vertical/dark.png) · [Column measurements](../evidence/interaction/layouts/vertical/results.json) · [Row measurements](../evidence/interaction/layouts/mixed/results.json)
+
+The Linux example kept its original teal background. X11/Openbox and Wayland/Sway on Mesa llvmpipe Vulkan passed both layouts at 1× and 2× in light and dark. AT-SPI actions moved the centers from 56 and 60 pt apart to 80 and 84 pt apart. Both bridges disappeared and both minus and reset restored the original toolbar pixels. A separate WGSL check exercised both orientations at 1.5×. Windows still uses opaque members. [Linux columns](../evidence/interaction/layouts/vertical/linux) · [Linux rows](../evidence/interaction/layouts/mixed/linux) · [Replay and masks](../scripts/verify-groups.py)
 
 ### Reduce Motion
 
@@ -320,7 +339,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | --- | --- | --- |
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset | Photos, different surface sizes, additional GPUs and scale factors |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
-| Materialization, merging and morphing | Three toolbar tools share a backdrop. Timed SwiftUI and Metal pair recordings cover a full merge, separation and mid-merge reversal | Unequal sizes, vertical layouts, animated identities and menu or popover transitions |
+| Materialization, merging and morphing | Equal rows and columns and mixed-size trios share a backdrop. Timed SwiftUI and Metal pair recordings cover a full merge, separation and mid-merge reversal | Uneven gaps, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
 | Placement and hierarchy | Paint-order and clipping fixtures keep foreground content sharp | Concentric geometry, scroll-edge legibility and transitions between toolbar, sidebar, sheet and content |
 | Accessibility and input | Native Reduce Motion touch replay, GPUI slider input, macOS contrast and focus transitions, external accessibility focus and press on the desktop glass button | VoiceOver navigation and announcements, Reduce Transparency, desktop motion captures and platform-specific keyboard and touch behavior |

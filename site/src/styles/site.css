@@ -134,12 +134,19 @@
 .measurement-study { margin-block-start: var(--air-space-24); border-block: 1px solid var(--air-line); }
 .measurement-study + .measurement-study { margin-block-start: 0; border-block-start: 0; }
 .measurement-study figure { margin: var(--air-space-12) 0 var(--air-space-16); }
+.measurement-study figure a { padding: 0; border: 0; }
 .measurement-study figure > a, .measurement-study img { display: block; }
 .measurement-study img { inline-size: 100%; block-size: auto; }
 .measurement-study video { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
 .measurement-study a + video { margin-block-start: var(--air-space-16); }
 .measurement-study figcaption { margin-block-start: var(--air-space-12); font-size: var(--air-text-body); color: var(--air-ink-secondary); }
-.measurement-study figcaption a { text-underline-offset: 3px; }
+.measurement-study .study-links { display: flex; flex-wrap: wrap; column-gap: var(--air-space-16); }
+.measurement-study figcaption a {
+  inline-size: fit-content;
+  color: var(--air-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 main .capture-dark { display: none; }
 main:has(input[name=appearance][value=dark]:checked) .capture-light { display: none; }
 main:has(input[name=appearance][value=dark]:checked) :is(img, figure).capture-dark { display: block; }

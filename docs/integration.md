@@ -166,6 +166,28 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example toolbar -- -
 
 Use minus and plus to change both gaps together. The square button restores the initial 8 pt gap. Run `./scripts/compare-groups --three` for the SwiftUI comparison or `./scripts/compare-linux --toolbar --three` for the Linux accessibility and window checks. [Group layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [Three-button measurements](research.md#three-button-toolbar)
 
+### Stack buttons or vary their sizes
+
+For equal buttons, use `vertical_group(count, gap, spacing)` and a centered flex column. Its height is the sum of all button heights and gaps. Keep the width equal to one button width.
+
+For three circles of different sizes, use `circle_trio` with diameters in display order. It centers the circles across the row or column and divides the remaining length into two equal gaps. A 60 × 156 pt column fits 36, 60 and 44 pt buttons with 8 pt gaps.
+
+```rust
+use gpui_liquidglass::{GlassMaterial, GlassSurface, gpui::{Axis, px}};
+
+let glass = GlassSurface::new(GlassMaterial::Regular, px(30.))
+    .circle_trio(Axis::Vertical, [px(36.), px(60.), px(44.)], px(32.));
+```
+
+Place `glass` first in a relative container with `.flex().flex_col().items_center().w(px(60.)).h(px(156.)).gap(px(8.))`. Follow it with three buttons, each using `.on_shared_surface(size(d, d))` for its own diameter. For a row, use `Axis::Horizontal`, omit `.flex_col()` and swap the width and height. The last argument controls blending. Each diameter sets its own corner radius. A zero, negative or nonfinite diameter or an undersized host skips painting. Use the same dimensions for opaque mode.
+
+```sh
+cargo run --locked -p gpui-liquidglass --example toolbar -- --vertical
+cargo run --locked -p gpui-liquidglass --example toolbar -- --mixed
+```
+
+On Linux, replace `-p gpui-liquidglass` with `--manifest-path ports/linux/Cargo.toml` after running `./scripts/prepare-linux`. Pass either layout flag to `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` for the Linux replay. [Working layout](../crates/gpui-liquidglass/examples/toolbar/pair.rs) · [SwiftUI comparisons](research.md#vertical-and-mixed-size-toolbars)
+
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.

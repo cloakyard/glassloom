@@ -24,6 +24,10 @@ import motionDark from "../../../evidence/interaction/group-motion/retarget/dark
 import posterLight from "../../../evidence/interaction/group-motion/retarget/light.png?url";
 import posterDark from "../../../evidence/interaction/group-motion/retarget/dark.png?url";
 import motionResults from "../../../evidence/interaction/group-motion/retarget/results.json";
+import columnLight from "../../../evidence/interaction/layouts/vertical/light.png?url";
+import columnDark from "../../../evidence/interaction/layouts/vertical/dark.png?url";
+import rowLight from "../../../evidence/interaction/layouts/mixed/light.png?url";
+import rowDark from "../../../evidence/interaction/layouts/mixed/dark.png?url";
 import trioLight from "../../../evidence/interaction/trio/light.png?url";
 import trioDark from "../../../evidence/interaction/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/groups/light.png?url";
@@ -188,7 +192,7 @@ const references = [
               aria-label={`SwiftUI and GPUI in ${label} at quarter speed, merging, separating and reversing mid-merge`}>
               <source src={movie} type="video/mp4" />
             </video>
-            <figcaption>At an 8 pt gap, both pairs form a 24 pt bridge. Watch the last pass at quarter speed. When the buttons reverse, the GPUI bridge breaks {Math.abs(lag).toFixed(1)} ms {lag < 0 ? "earlier" : "later"} than SwiftUI in this recording. <a href="/source/toolbar-motion.txt">Compare timings</a> · <a href="/source/toolbar-groups.txt">Compare gaps</a></figcaption>
+            <figcaption>At an 8 pt gap, both pairs form a 24 pt bridge. Watch the last pass at quarter speed. When the buttons reverse, the GPUI bridge breaks {Math.abs(lag).toFixed(1)} ms {lag < 0 ? "earlier" : "later"} than SwiftUI in this recording. <span class="study-links"><a href="/source/toolbar-motion.txt">Compare timings</a><a href="/source/toolbar-groups.txt">Compare gaps</a></span></figcaption>
           </figure>;
         })}
       </details>
@@ -204,6 +208,21 @@ const references = [
           </figure>;
         })}
       </details>
+      <details id="toolbar-layouts" class="air-contents measurement-study">
+        <summary>Compare buttons of different sizes <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const column = appearance === "light" ? columnLight : columnDark;
+          const row = appearance === "light" ? rowLight : rowDark;
+          return <figure class={"capture-" + appearance}>
+            <a href={column} aria-label={`Vertical toolbar in ${label}, full size`}>
+              <img src={column} width="570" height="450" loading="lazy" alt={`SwiftUI above GPUI in ${label}. Three stacked circles measuring 36, 60 and 44 points merge as the gaps close from 20 points to zero.`} />
+            </a>
+            <figcaption>At an 8 pt gap, SwiftUI’s upper bridge measures 24 pt and GPUI’s measures 25 pt. Both lower bridges measure 26 pt. Look closely at the last column to see where GPUI’s curves are sharper.
+              <span class="study-links"><a href={row}>View the horizontal layout</a><a href="/source/toolbar-column.txt">Column measurements</a><a href="/source/toolbar-row.txt">Row measurements</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
       <details id="press-and-drag" class="air-contents measurement-study">
         <summary>Compare press and drag feedback <Icon name="chevron" size={18} /></summary>
         <figure>
@@ -211,7 +230,7 @@ const references = [
             <source src={touchMovie} type="video/mp4" />
           </video>
           <figcaption>On iPhone, the glass button grows on press and the selection widens under the finger. The slider thumb stretches as it moves. Captured on an iPhone 17 Pro simulator.
-            <a href={reducedMovie}>Watch with Reduce Motion</a> · <a href={touchStudy}>Inspect the touch frames</a>
+            <span class="study-links"><a href={reducedMovie}>Watch with Reduce Motion</a><a href={touchStudy}>Inspect the touch frames</a></span>
           </figcaption>
         </figure>
         <figure>
@@ -251,6 +270,15 @@ const references = [
   </section>
 </Frame>
 <script>
+  function openStudy() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement && target.classList.contains("measurement-study")) {
+      target.open = true;
+    }
+  }
+  openStudy();
+  window.addEventListener("hashchange", openStudy);
+
   const toolbar = document.querySelector<HTMLDetailsElement>("#toolbar-groups")!;
   function pauseToolbar() {
     toolbar.querySelectorAll("video").forEach(video => video.pause());
