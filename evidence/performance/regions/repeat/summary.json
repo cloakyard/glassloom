@@ -1,0 +1,70 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+  "comparisons": 192,
+  "windows": [
+    {
+      "width": 360,
+      "height": 200,
+      "scale": 1,
+      "copy_reduction_pct": 48.0,
+      "mip_reduction_pct": 48.01,
+      "full": {
+        "median_us": 4690.0,
+        "p95_us": 5447
+      },
+      "bounded": {
+        "median_us": 3833.5,
+        "p95_us": 4656
+      },
+      "faster_pairs": 32
+    },
+    {
+      "width": 720,
+      "height": 400,
+      "scale": 2,
+      "copy_reduction_pct": 57.11,
+      "mip_reduction_pct": 57.11,
+      "full": {
+        "median_us": 5944.5,
+        "p95_us": 6309
+      },
+      "bounded": {
+        "median_us": 4896.5,
+        "p95_us": 5501
+      },
+      "faster_pairs": 32
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "copy_reduction_pct": 94.36,
+      "mip_reduction_pct": 94.36,
+      "full": {
+        "median_us": 7040.5,
+        "p95_us": 7650
+      },
+      "bounded": {
+        "median_us": 5353.0,
+        "p95_us": 5644
+      },
+      "faster_pairs": 32
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "scale": 2,
+      "copy_reduction_pct": 91.74,
+      "mip_reduction_pct": 91.75,
+      "full": {
+        "median_us": 10376.0,
+        "p95_us": 15206
+      },
+      "bounded": {
+        "median_us": 7371.5,
+        "p95_us": 8537
+      },
+      "faster_pairs": 32
+    }
+  ]
+}

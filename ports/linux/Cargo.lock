@@ -1757,10 +1757,13 @@ dependencies = [
 name = "gpui-liquidglass"
 version = "0.1.0"
 dependencies = [
+ "bytemuck",
  "env_logger",
  "gpui",
  "gpui_linux",
  "gpui_wgpu",
+ "pollster",
+ "serde_json",
  "wayland-client",
  "wayland-protocols-wlr",
 ]

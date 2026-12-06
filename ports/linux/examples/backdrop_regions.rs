@@ -1,0 +1,334 @@
+//! Offscreen Vulkan A/B replay of the actual prepared Linux glass pass.
+//! Run scripts/compare-linux --regions. No window, swapchain or compositor.
+use gpui::{Bounds, ContentMask, ScaledPixels as Px, point, size};
+use gpui_wgpu::wgpu;
+use serde_json::json;
+use std::time::{Duration, Instant};
+
+// Use the renderer, shader includes and wgpu revision from the live port.
+// The reference changes only the extent passed to the snapshot and mip passes.
+include!("../../../.deps/zed-linux/crates/gpui_wgpu/src/liquid_glass.rs");
+
+type Extent = (u32, u32);
+
+fn rect(x: f32, y: f32, w: f32, h: f32) -> Bounds<Px> {
+    Bounds::new(point(Px(x), Px(y)), size(Px(w), Px(h)))
+}
+
+fn lens((w, h): Extent, x: f32, y: f32, scale: f32, strength: f32) -> GlassBackdrop {
+    let viewport = rect(0., 0., w as f32, h as f32);
+    let frost = if strength <= 0.5 {
+        0.45 + 15.1 * strength
+    } else {
+        8. + 44. * (strength - 0.5)
+    };
+    GlassBackdrop {
+        order: 0,
+        bounds: rect(x, y, 29. * scale, 22. * scale),
+        content_mask: ContentMask { bounds: viewport },
+        viewport,
+        radius: 11. * scale,
+        scale,
+        bend: -3. * scale,
+        frost: frost * scale,
+        strength,
+        brightness: 0.,
+        center_offset: 0.,
+        spacing: 0.,
+        members: 1,
+        vertical: false,
+        diameters: [0.; 3],
+        button: false,
+        dark: false,
+        inactive: false,
+        opacity: 1.,
+    }
+}
+
+fn full((w, h): Extent) -> [Region; MAX_LEVELS] {
+    std::array::from_fn(|i| Region {
+        x: 0,
+        y: 0,
+        right: (w >> i).max(1),
+        bottom: (h >> i).max(1),
+    })
+}
+
+fn pixels(regions: &[Region]) -> u64 {
+    regions
+        .iter()
+        .map(|r| u64::from(r.right - r.x) * u64::from(r.bottom - r.y))
+        .sum()
+}
+
+struct Probe {
+    device: gpu::Device,
+    queue: gpu::Queue,
+}
+
+impl Probe {
+    fn finish(&self, encoder: gpu::CommandEncoder) {
+        let index = self.queue.submit([encoder.finish()]);
+        self.device
+            .poll(gpu::PollType::Wait {
+                submission_index: Some(index),
+                timeout: Some(Duration::from_secs(30)),
+            })
+            .unwrap();
+    }
+
+    fn read(&self, target: &GlassTarget) -> Vec<u8> {
+        let pitch = (target.color.width() * 4).next_multiple_of(gpu::COPY_BYTES_PER_ROW_ALIGNMENT);
+        let buffer = self.device.create_buffer(&gpu::BufferDescriptor {
+            label: None,
+            size: u64::from(pitch) * u64::from(target.color.height()),
+            usage: gpu::BufferUsages::COPY_DST | gpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            target.color.as_image_copy(),
+            gpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: gpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(pitch),
+                    rows_per_image: None,
+                },
+            },
+            target.color.size(),
+        );
+        self.finish(encoder);
+        buffer
+            .slice(..)
+            .map_async(gpu::MapMode::Read, |r| r.unwrap());
+        self.device
+            .poll(gpu::PollType::Wait {
+                submission_index: None,
+                timeout: Some(Duration::from_secs(30)),
+            })
+            .unwrap();
+        let data = buffer.slice(..).get_mapped_range().unwrap();
+        data.chunks_exact(pitch as usize)
+            .flat_map(|row| row[..(target.color.width() * 4) as usize].iter().copied())
+            .collect()
+    }
+
+    // Time complete, serialized offscreen submissions. This includes the
+    // full-size final blit, queue submission and the CPU wait for completion.
+    fn compare(&self, dims: Extent, scale: f32) -> serde_json::Value {
+        let (w, h) = dims;
+        let format = gpu::TextureFormat::Bgra8Unorm;
+        let target = GlassTarget::new(&self.device, dims, format);
+        assert!(target.matches(dims, format));
+        let frame = self.device.create_texture(&gpu::TextureDescriptor {
+            label: None,
+            size: target.color.size(),
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: gpu::TextureDimension::D2,
+            format,
+            view_formats: &[],
+            usage: gpu::TextureUsages::RENDER_ATTACHMENT,
+        });
+        let view = frame.create_view(&Default::default());
+        let cx = w as f32 / 2.;
+        let cy = h as f32 / 2.;
+        let mut panel = lens(dims, cx - 140. * scale, cy + 16. * scale, scale, 0.5);
+        panel.bounds = rect(
+            cx - 140. * scale,
+            cy + 16. * scale,
+            280. * scale,
+            44. * scale,
+        );
+        panel.radius = 22. * scale;
+        panel.bend = 45. * scale;
+        let mut trials = Vec::new();
+        let entire = full(dims);
+        for i in 0..36 {
+            let offset = ((i % 12) as f32 - 5.5) * 10.;
+            let thumb = lens(
+                dims,
+                cx + (offset - 14.5) * scale,
+                cy - 21. * scale,
+                scale,
+                0.5,
+            );
+            let mut times = [0u64; 2];
+            for order in 0..2 {
+                // Alternate first draw and keep both paths on the same textures.
+                let mode = (i + order) % 2;
+                let start = Instant::now();
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                drop(pass(
+                    &mut encoder,
+                    &target.view,
+                    gpu::LoadOp::Clear(gpu::Color {
+                        r: 0.18,
+                        g: 0.46,
+                        b: 0.62,
+                        a: 1.,
+                    }),
+                ));
+                for glass in [&thumb, &panel] {
+                    if mode == 0 {
+                        target.draw_regions(&self.device, &mut encoder, glass, &entire);
+                    } else {
+                        target.draw(&self.device, &mut encoder, glass);
+                    }
+                }
+                target.present(&mut encoder, &view);
+                self.finish(encoder);
+                times[mode] = start.elapsed().as_micros() as u64;
+            }
+            if i >= 4 {
+                let regions =
+                    [&thumb, &panel].map(|g| backdrop_regions(g, w, h, target.mips.len()));
+                let boxes = regions.map(|levels| {
+                    let r = levels[0];
+                    [r.x, r.y, r.right - r.x, r.bottom - r.y]
+                });
+                trials.push(json!({"full_us":times[0],"bounded_us":times[1],
+                    "full_first": i%2 == 0, "offset_pt":offset, "boxes":boxes,
+                    "copied":regions.iter().map(|r|pixels(&r[..1])).sum::<u64>(),
+                    "downsampled":regions.iter().map(|r|pixels(&r[1..])).sum::<u64>()}));
+            }
+        }
+        json!({"size":dims,"scale":scale,"full_copied":2*pixels(&entire[..1]),
+               "full_downsampled":2*pixels(&entire[1..]),"trials":trials})
+    }
+
+    fn check(&self, dims: Extent) -> serde_json::Value {
+        let (w, h) = dims;
+        let format = gpu::TextureFormat::Rgba8Unorm;
+        let reference = GlassTarget::new(&self.device, dims, format);
+        let bounded = GlassTarget::new(&self.device, dims, format);
+        let input = self.device.create_texture(&gpu::TextureDescriptor {
+            label: None,
+            size: reference.color.size(),
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: gpu::TextureDimension::D2,
+            format,
+            view_formats: &[],
+            usage: gpu::TextureUsages::TEXTURE_BINDING | gpu::TextureUsages::COPY_DST,
+        });
+        let mut changed = 0;
+        let mut comparisons = 0;
+        for i in 0..16 {
+            let scale = [1., 1.5, 2.][i % 3];
+            let x = [-7.25, w as f32 * 0.38, w as f32 - 11.75, w as f32 * 0.63][i % 4];
+            let y = [h as f32 * 0.5, -2.25, h as f32 - 13.25, h as f32 * 0.72][i / 4];
+            let mut thumb = lens(dims, x, y, scale, [0., 0.5, 1., 0.35][(i / 4 + i) % 4]);
+            thumb.dark = i % 2 == 0;
+            let mut panel = lens(dims, x - 50., y - 10., scale, 0.5);
+            panel.bounds = rect(x - 50., y - 10., 124. * scale, 44. * scale);
+            panel.bend = 45. * scale;
+            panel.button = i % 3 == 1;
+            panel.dark = i % 2 == 1;
+            if i % 3 == 0 {
+                panel.members = 3;
+                panel.center_offset = 40. * scale;
+                panel.spacing = 12. * scale;
+            }
+            if i % 3 == 2 {
+                panel.inactive = true;
+                panel.frost = 32. * scale;
+                panel.bend = 0.;
+            }
+            if i % 2 == 1 {
+                panel.content_mask.bounds = rect(x - 3., y - 4., 20. * scale, 20. * scale);
+            }
+            // A new high-frequency backdrop every trial exposes stale texels
+            // from earlier lenses, including those outside the final clip.
+            let bytes: Vec<u8> = (0..w * h)
+                .flat_map(|n| {
+                    let hash = (n ^ ((i as u32 + 1) * 173)).wrapping_mul(0x9e3779b9);
+                    [hash as u8, (hash >> 10) as u8, (hash >> 20) as u8, 255]
+                })
+                .collect();
+            self.queue.write_texture(
+                input.as_image_copy(),
+                &bytes,
+                gpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(w * 4),
+                    rows_per_image: None,
+                },
+                input.size(),
+            );
+            let mut encoder = self.device.create_command_encoder(&Default::default());
+            for target in [&reference, &bounded] {
+                let seed = group(
+                    &self.device,
+                    &target.copy,
+                    &input.create_view(&Default::default()),
+                    &target.sampler,
+                    None,
+                );
+                let mut background = pass(
+                    &mut encoder,
+                    &target.view,
+                    gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
+                );
+                background.set_pipeline(&target.copy);
+                background.set_bind_group(0, &seed, &[]);
+                background.draw(0..3, 0..1);
+            }
+            self.finish(encoder);
+            let mut previous = bytes;
+            for glass in [&thumb, &panel] {
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                reference.draw_regions(&self.device, &mut encoder, glass, &full(dims));
+                bounded.draw(&self.device, &mut encoder, glass);
+                self.finish(encoder);
+                let a = self.read(&reference);
+                let b = self.read(&bounded);
+                let mismatches = a.iter().zip(&b).filter(|(x, y)| x != y).count();
+                assert_eq!(mismatches, 0, "{dims:?} trial {i}, {glass:?}");
+                if a != previous {
+                    changed += 1;
+                }
+                previous = a;
+                comparisons += 1;
+            }
+        }
+        assert!(changed > 0);
+        json!({"size":dims,"comparisons":comparisons,"different_channels":0,"changed_images":changed})
+    }
+}
+
+fn main() {
+    let instance = gpu::Instance::new(gpu::InstanceDescriptor {
+        backends: gpu::Backends::VULKAN,
+        flags: Default::default(),
+        backend_options: Default::default(),
+        memory_budget_thresholds: Default::default(),
+        display: None,
+    });
+    let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
+    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
+    let probe = Probe { device, queue };
+    let views = [
+        (1, 67),
+        (73, 1),
+        (13, 11),
+        (360, 200),
+        (721, 401),
+        (1031, 577),
+    ]
+    .map(|s| probe.check(s));
+    let timings = [
+        ((360, 200), 1.),
+        ((720, 400), 2.),
+        ((1280, 720), 1.),
+        ((1920, 1080), 2.),
+    ]
+    .map(|(dims, scale)| probe.compare(dims, scale));
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&json!({"adapter":adapter.get_info().name,
+            "backend":format!("{:?}",adapter.get_info().backend),"checks":views,"timings":timings}))
+        .unwrap()
+    );
+}

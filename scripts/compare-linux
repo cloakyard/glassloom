@@ -22,7 +22,10 @@ button_scroll=0
 button_pattern=astronaut
 recovery=0
 extra=
-if [ "${1:-}" = --surface-loss ]; then
+if [ "${1:-}" = --regions ]; then
+    example=backdrop_regions
+    shift
+elif [ "${1:-}" = --surface-loss ]; then
     surface_loss=1
     shift
 elif [ "${1:-}" = --sheet ]; then
@@ -92,6 +95,12 @@ docker run --rm -v "$PWD:/study:ro" \
     -v gpui-glass-linux-target:/build -w /study/ports/linux \
     -e CARGO_TARGET_DIR=/build -e CARGO_BUILD_JOBS=6 -e CARGO_NET_GIT_FETCH_WITH_CLI=true \
     "$image" cargo build --locked "$@"
+if [ "$example" = backdrop_regions ]; then
+    docker run --rm -v gpui-glass-linux-target:/build:ro "$image" "$binary" > "$out/regions.json"
+    "${PYTHON:-python3}" scripts/verify-regions.py "$out"
+    echo "Linux backdrop regions: $out"
+    exit 0
+fi
 for backend in x11 wayland; do
     for scale in 1 2; do
         dir="$out/$backend-$scale"

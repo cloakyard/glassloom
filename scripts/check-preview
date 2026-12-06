@@ -12,6 +12,21 @@ recovery=evidence/renderer/recovery
 for theme in light dark; do
     "$python" scripts/verify-recovery.py "$recovery/linux/$theme" --linux "$theme" --check-recorded
 done
+regions=evidence/performance/regions
+for run in first repeat; do
+    "$python" scripts/verify-regions.py "$regions/$run" --check-recorded
+done
+"$python" - "$regions/slider" <<'END'
+from pathlib import Path
+import runpy, sys
+motion = runpy.run_path("scripts/verify-slider-linux.py")["motion"]
+for stage in ("before", "after"):
+    for theme in ("light", "dark"):
+        for backend in ("wayland", "x11"):
+            for scale in (1, 2):
+                motion(Path(sys.argv[1])/stage/theme/f"{backend}-{scale}", scale)
+print("Verified both directions and final release for 32 Linux slider drags")
+END
 slider=evidence/interaction/slider
 "$python" scripts/verify-slider.py "$slider/macos" --check-recorded
 "$python" scripts/verify-slider-motion.py "$slider/motion" --check-recorded

@@ -2,6 +2,77 @@
 use gpui::GlassBackdrop;
 use wgpu::{self as gpu, util::DeviceExt};
 
+const MAX_LEVELS: usize = 5;
+
+#[derive(Clone, Copy, Default)]
+struct Region {
+    x: u32,
+    y: u32,
+    right: u32,
+    bottom: u32,
+}
+
+// Keep texture dimensions and sampling coordinates unchanged. Only update
+// the parts of each level that can contribute to this lens. The entire
+// lens matters even under a narrow clip: button contrast samples its center
+// and both arms. See the tap positions in glass.wgsl.
+fn backdrop_regions(
+    lens: &GlassBackdrop,
+    width: u32,
+    height: u32,
+    last: usize,
+) -> [Region; MAX_LEVELS] {
+    // A normalized edge ray moves by at most |bend|. The minifying ray
+    // extends up to half a pixel beyond a half-size clamped to at least 1.
+    // Group taps reach 1.5 * frost. Button contrast reaches 4 * scale.
+    let bend = if lens.bend < 0. {
+        -1.5 * lens.bend
+    } else {
+        lens.bend
+    };
+    let pad = 1. + bend + (1.5 * lens.frost).max(4. * lens.scale);
+    let mut regions = [Region::default(); MAX_LEVELS];
+    let extent = |n: u32, level: usize| (n >> level).max(1u32);
+    let axis = |lo: f32, hi: f32, n: u32| {
+        let coarse = extent(n, last);
+        let scale = coarse as f64 / n as f64;
+        // Include both texels of the coarsest bilinear footprint.
+        let a = ((f64::from(lo - pad) * scale).floor() - 1.) as u32;
+        let b = ((f64::from(hi + pad) * scale).ceil() + 1.) as u32;
+        (a.min(coarse), b.min(coarse))
+    };
+    let (x, right) = axis(lens.bounds.left().0, lens.bounds.right().0, width);
+    let (y, bottom) = axis(lens.bounds.top().0, lens.bounds.bottom().0, height);
+    regions[last] = Region {
+        x,
+        y,
+        right,
+        bottom,
+    };
+    // A destination texel samples its center via normalized UVs. Project
+    // the edges outward at each step, including for odd sizes and 1 px axes.
+    for level in (0..last).rev() {
+        let child = regions[level + 1];
+        let source = |a: u32, b: u32, n: u32| {
+            let src = u64::from(extent(n, level));
+            let dst = u64::from(extent(n, level + 1));
+            (
+                (u64::from(a) * src / dst) as u32,
+                (u64::from(b) * src).div_ceil(dst) as u32,
+            )
+        };
+        let (x, right) = source(child.x, child.right, width);
+        let (y, bottom) = source(child.y, child.bottom, height);
+        regions[level] = Region {
+            x,
+            y,
+            right,
+            bottom,
+        };
+    }
+    regions
+}
+
 pub(crate) struct GlassTarget {
     color: gpu::Texture,
     pub(crate) view: gpu::TextureView,
@@ -114,7 +185,7 @@ impl GlassTarget {
         (width, height): (u32, u32),
         format: gpu::TextureFormat,
     ) -> Self {
-        let levels = (width.max(height).ilog2() + 1).min(5);
+        let levels = (width.max(height).ilog2() + 1).min(MAX_LEVELS as u32);
         let texture = |label, mip_level_count, extra| {
             device.create_texture(&gpu::TextureDescriptor {
                 label: Some(label),
@@ -200,6 +271,22 @@ impl GlassTarget {
         encoder: &mut gpu::CommandEncoder,
         lens: &GlassBackdrop,
     ) {
+        let regions = backdrop_regions(
+            lens,
+            self.color.width(),
+            self.color.height(),
+            self.mips.len(),
+        );
+        self.draw_regions(device, encoder, lens, &regions);
+    }
+
+    fn draw_regions(
+        &self,
+        device: &gpu::Device,
+        encoder: &mut gpu::CommandEncoder,
+        lens: &GlassBackdrop,
+        regions: &[Region; MAX_LEVELS],
+    ) {
         // Match the Metal raster extent while keeping the original lens and clip.
         let paint = if (lens.members > 1 || lens.button) && !lens.inactive {
             lens.bounds.dilate(gpui::ScaledPixels(lens.scale.ceil()))
@@ -215,13 +302,42 @@ impl GlassTarget {
             return;
         }
 
+        let r = regions[0];
+        let origin = gpu::Origin3d {
+            x: r.x,
+            y: r.y,
+            z: 0,
+        };
         encoder.copy_texture_to_texture(
-            self.color.as_image_copy(),
-            self.snapshot.as_image_copy(),
-            self.color.size(),
+            gpu::TexelCopyTextureInfo {
+                origin,
+                ..self.color.as_image_copy()
+            },
+            gpu::TexelCopyTextureInfo {
+                origin,
+                ..self.snapshot.as_image_copy()
+            },
+            gpu::Extent3d {
+                width: r.right - r.x,
+                height: r.bottom - r.y,
+                depth_or_array_layers: 1,
+            },
         );
-        for (source, target) in &self.mips {
-            let mut pass = pass(encoder, target, gpu::LoadOp::Clear(gpu::Color::TRANSPARENT));
+        for (index, (source, target)) in self.mips.iter().enumerate() {
+            let r = regions[index + 1];
+            let full = r.x == 0
+                && r.y == 0
+                && r.right == (self.color.width() >> (index + 1)).max(1)
+                && r.bottom == (self.color.height() >> (index + 1)).max(1);
+            let load = if full {
+                gpu::LoadOp::Clear(gpu::Color::TRANSPARENT)
+            } else {
+                gpu::LoadOp::Load
+            };
+            let mut pass = pass(encoder, target, load);
+            if !full {
+                pass.set_scissor_rect(r.x, r.y, r.right - r.x, r.bottom - r.y);
+            }
             pass.set_pipeline(&self.copy);
             pass.set_bind_group(0, source, &[]);
             pass.draw(0..3, 0..1);
@@ -250,7 +366,9 @@ impl GlassTarget {
             lens.diameters[2],
             f32::from(lens.vertical),
             f32::from(lens.button),
-            0., 0., 0., // Pad the uniform to its 16-byte alignment.
+            0.,
+            0.,
+            0., // Pad the uniform to its 16-byte alignment.
         ];
         let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
             label: Some("glass material"),

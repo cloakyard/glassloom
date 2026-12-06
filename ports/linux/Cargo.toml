@@ -14,6 +14,9 @@ path = "../../crates/gpui-liquidglass/src/lib.rs"
 gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 
 [dev-dependencies]
+bytemuck = "1"
+pollster = "0.4"
+serde_json = "1"
 gpui_wgpu = { path = "../../.deps/zed-linux/crates/gpui_wgpu", features = ["glass-recovery-probe"] }
 gpui_linux = { path = "../../.deps/zed-linux/crates/gpui_linux" }
 env_logger = "0.11"
