@@ -433,7 +433,8 @@ private final class DrawableTrace: @unchecked Sendable {
     }
     let pairedFirst: Bool? = isolated && env["GLASS_BUTTON_SPACING"] == "1"
         ? env["GLASS_REVERSE_RATES"] == "yes" : nil
-    let compareDisplay = isolated && env["GLASS_BUTTON_DISPLAY"] == "1"
+    let recordDisplay = isolated && env["GLASS_BUTTON_DISPLAY"] == "1"
+    let compareDisplay = recordDisplay && pairedFirst == nil
     let cases: [(Int, String)]
     if compareDisplay {
         cases = Array(repeating: (6, String(rates[0])), count: 4)
@@ -455,15 +456,18 @@ private final class DrawableTrace: @unchecked Sendable {
         _ = command(base)
         try await Task.sleep(for: .milliseconds(300))
         var display: (SCStream, ControlFrames)?
-        if compareDisplay {
+        if recordDisplay {
             guard let window else { throw ReplayError(message: "Missing display fixture") }
-            // Match the unpaired step of the pulse study. Reset input and
-            // establish the same chart position before each observation.
-            try sendInput(.scrollWheel, delta: 376)
-            try await Task.sleep(for: .milliseconds(250))
+            if compareDisplay {
+                // Match the unpaired step of the pulse study. Reset input and
+                // establish the same chart position before each observation.
+                try sendInput(.scrollWheel, delta: 376)
+                try await Task.sleep(for: .milliseconds(250))
+            }
             // ABBA at 60 Hz and BAAB at 120 Hz. Do not start or stop
             // either recording during idle or while measuring presentation.
-            if (trial == 1 || trial == 2) == (rates[0] == 60) {
+            // Spacing trials capture both streams for the entire sweep.
+            if pairedFirst != nil || (trial == 1 || trial == 2) == (rates[0] == 60) {
                 let (filter, crop) = try await displayCrop(window)
                 crop.minimumFrameInterval = config.minimumFrameInterval
                 crop.queueDepth = config.queueDepth
@@ -572,10 +576,10 @@ private final class DrawableTrace: @unchecked Sendable {
         if compareDisplay {
             data["trial"] = trial
             data["idle_ms"] = (start - idleStart) * 1000
-            if let (_, sink) = display {
-                data["display_ms"] = sink.times.map { ($0 - start) * 1000 }
-                data["display_received_ms"] = sink.received.map { ($0 - start) * 1000 }
-            }
+        }
+        if let (_, sink) = display {
+            data["display_ms"] = sink.times.map { ($0 - start) * 1000 }
+            data["display_received_ms"] = sink.received.map { ($0 - start) * 1000 }
         }
         if isolated {
             data["process_id"] = ProcessInfo.processInfo.processIdentifier

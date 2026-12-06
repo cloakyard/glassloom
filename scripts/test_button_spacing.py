@@ -3,7 +3,8 @@ import runpy
 import unittest
 from pathlib import Path
 
-grade = runpy.run_path(str(Path(__file__).with_name("verify-button-adaptive.py")))["input_pairs"]
+verify = runpy.run_path(str(Path(__file__).with_name("verify-button-adaptive.py")))
+grade = verify["input_pairs"]
 
 
 class SpacingTest(unittest.TestCase):
@@ -60,6 +61,41 @@ class SpacingTest(unittest.TestCase):
             data["events"][13][key] -= 1
             with self.subTest(key=key), self.assertRaises(AssertionError):
                 grade(data, row, False, range(1, 289))
+
+    def test_identical_totals_do_not_imply_the_same_positions(self):
+        overlap = verify["overlap"]([1, 3, 5, 7], {1, 3, 8}, {3, 5, 8})
+        self.assertEqual(overlap, dict(both=1, window_only=1, display_only=1, neither=1))
+
+    def test_matching_requires_same_step_and_quarter_millisecond_tolerance(self):
+        pair = verify["Pair"]
+        first = {1: pair(1, False, False, True), 3: pair(2, True, False, True)}
+        second = {1: pair(1.25, True, False, True), 3: pair(2.251, True, True, False)}
+        match = verify["matched_pairs"](first, second)
+        self.assertEqual(match["first_steps"], [1])
+        self.assertEqual(match["gpui"], dict(first_window=1, first_display=0, second_display=1))
+        self.assertEqual(match["swiftui"]["first_window"], 0)
+        with self.assertRaises(AssertionError):
+            verify["matched_pairs"](first, {3: second[3]})
+
+    def test_display_buffer_can_precede_its_timestamp_but_not_input(self):
+        frames = verify["outward_frames"]
+        events = [dict(ms=10)]
+        self.assertEqual(frames([0, 1], [-10, 35], events, [-5, 20]), {1})
+        with self.assertRaisesRegex(AssertionError, "premature delivery"):
+            frames([0, 1], [-10, 35], events, [-5, 9])
+
+    def test_simultaneous_streams_are_scored_independently(self):
+        data, row = self.fixture(True)
+        data.update(display_ms=data["frames_ms"], display_received_ms=[-1]+data["frames_ms"][1:])
+        row["window"]["missing"] = [1]
+        observed = {}
+        result = grade(data, row, True, [0]+list(range(2, 289)),
+                       display=[0, 2, 2]+list(range(4, 289)), observations=observed)
+        short = result["short"]["outward"]
+        self.assertEqual(short["agreement"]["first"], dict(both=70, window_only=1, display_only=0, neither=1))
+        self.assertEqual(short["display"], dict(first=70, second=72))
+        self.assertEqual(observed["short"][3], verify["Pair"](1, True, False, True))
+        self.assertNotIn("display", result["short"])
 
     def test_lost_peak_cannot_be_decoded_from_window_but_has_metal_ids(self):
         data, row = self.fixture()

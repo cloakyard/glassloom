@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 
@@ -88,7 +89,7 @@ def decisions(rows, stops, events, mode, issues):
     return result
 
 
-def grade(path, theme, app, rate, chart, face, recordings, pixels, *, spacing_order=None):
+def grade(path, theme, app, rate, chart, face, recordings, pixels, *, spacing_order=None, observations=None):
     d = json.loads((path/"timeline.json").read_text())
     assert d["key"] and d["scale"] == 2 and d["dark"] == (theme == "dark")
     assert d["actions"] == 0 and d["focus"] == -1 and d["schedule"] == SCHEDULES[app]
@@ -158,12 +159,75 @@ def grade(path, theme, app, rate, chart, face, recordings, pixels, *, spacing_or
         if any(r["last_encoded_ms"] is not None and r["last_encoded_ms"] >= 1000 for r in result["rest"].values()):
             issues.append("submission after one second")
     assert ("spacing_order" in d) == (spacing_order is not None), "use --spacing only for controlled pairs"
+    paired = observations is not None
+    assert ("display_ms" in d) == ("display_received_ms" in d) == (path/"display").is_dir() == paired
+    display = None
+    if paired:
+        folder = path/"display"
+        captured = atlas[indices[folder]]
+        stamps = d["display_ms"]
+        assert len(stamps) == len(captured) and stamps[0] < 0 and np.all(np.diff(stamps) > 0)
+        display, score = positions_for(captured, chart, folder)
+        assert display[0] == 0
+        result["display"] = movement(display.tolist(), stamps, events, issues, "display")
+        result["display"].update(rgb_sha256=hashlib.sha256(captured).hexdigest(),
+                                 min_correlation=round(score, 5),
+                                 face_vs_still=mae((final-captured[-1])[face]))
+        if result["display"]["face_vs_still"] >= 3:
+            issues.append("display face difference")
     if spacing_order is not None:
-        result["spacing"] = input_pairs(d, result, spacing_order == "yes", positions[:-1])
+        result["spacing"] = input_pairs(d, result, spacing_order == "yes", positions[:-1],
+                                        display=display, observations=observations)
     return result, d["start_host_ms"], d["start_host_ms"]+d["observation_end_ms"]
 
 
-def input_pairs(data, row, reverse, positions):
+def outward_frames(positions, stamps, events, received=None):
+    """Only grade the six blocks whose positions never recur on the return."""
+    assert len(positions) == len(stamps)
+    if received is not None:
+        assert len(received) == len(stamps) and received[0] < 0
+        assert np.all(np.diff(received) >= 0)
+    seen = set()
+    previous = 0
+    for i, (x, stamp) in enumerate(zip(positions, stamps)):
+        if 1 <= x <= 288:
+            dispatch = events[int(x)-1]["ms"]
+            assert previous <= x and stamp >= dispatch, "unrelated outward frame"
+            # A display buffer may arrive ahead of its presentation time.
+            assert received is None or received[i] >= dispatch, "premature delivery"
+            seen.add(int(x))
+        previous = max(x, previous)
+    return seen
+
+
+def overlap(steps, window, display):
+    """Do not equate identical frame counts with identical positions."""
+    w, d = set(steps) & window, set(steps) & display
+    return dict(both=len(w & d), window_only=len(w - d), display_only=len(d - w),
+                neither=len(steps)-len(w | d))
+
+
+class Pair(NamedTuple):
+    gap_ms: float
+    first_window: bool
+    first_display: bool
+    second_display: bool
+
+
+def matched_pairs(reference, candidate):
+    """Same position, rate, appearance, spacing mode and similar actual gap."""
+    assert reference.keys() == candidate.keys()
+    ids = [s for s in reference if abs(reference[s].gap_ms - candidate[s].gap_ms) <= 0.25]
+
+    def counts(trial):
+        return dict(first_window=sum(trial[s].first_window for s in ids),
+                    first_display=sum(trial[s].first_display for s in ids),
+                    second_display=sum(trial[s].second_display for s in ids))
+    return dict(max_gap_difference_ms=0.25, pairs=len(ids), first_steps=ids,
+                swiftui=counts(reference), gpui=counts(candidate))
+
+
+def input_pairs(data, row, reverse, positions, *, display=None, observations=None):
     """Grade the first and second steps separately, even when the stream misses the turn."""
     assert data["spacing_order"] == ("short-first" if reverse else "even-first")
     events = data["events"]
@@ -197,14 +261,11 @@ def input_pairs(data, row, reverse, positions):
 
     # The first six 48-step blocks never recur on the return leg.
     # They remain identifiable even when the recording misses the apex.
-    assert len(positions) == len(data["frames_ms"])
-    outward = set()
-    previous = 0
-    for x, stamp in zip(positions, data["frames_ms"]):
-        if 1 <= x <= 288:
-            assert previous <= x and stamp >= events[int(x)-1]["ms"], "unrelated outward frame"
-            outward.add(int(x))
-        previous = max(x, previous)
+    outward = outward_frames(positions, data["frames_ms"], events, data.get("received_ms"))
+    early_stages = {**stages, "window": outward}
+    if display is not None:
+        visible = outward_frames(display, data["display_ms"], events, data["display_received_ms"])
+        early_stages["display"] = visible
     if "window" in stages:
         assert outward == stages["window"].intersection(range(1, 289)), "inconsistent outward decode"
     result = {}
@@ -221,9 +282,14 @@ def input_pairs(data, row, reverse, positions):
         early = [s for s in first if s <= 288]
         assert len(early) == 72
         bucket["outward"] = dict(pairs=len(early), median_ms=round(float(np.median(gaps[:72])), 3))
-        for stage, seen in {**stages, "window": outward}.items():
+        for stage, seen in early_stages.items():
             bucket["outward"][stage] = dict(first=sum(s in seen for s in early),
                                             second=sum(s+1 in seen for s in early))
+        if display is not None:
+            bucket["outward"]["agreement"] = dict(first=overlap(early, outward, visible),
+                                                  second=overlap([s+1 for s in early], outward, visible))
+            observations[name] = {s: Pair(g, s in outward, s in visible, s+1 in visible)
+                                  for s, g in zip(early, gaps)}
         # Retain both intended and delivered spacing. SwiftUI and GPUI
         # can resume at different times after the same requested sleep.
         bucket["gap_bins"] = []
@@ -235,7 +301,8 @@ def input_pairs(data, row, reverse, positions):
     return result
 
 
-def study(root, *, spacing=False):
+def study(root, *, spacing=False, display=False):
+    assert not display or spacing, "use --display with --spacing"
     order = (root/"reversed.txt").read_text().strip()
     assert order in ("yes", "no")
     rates = [120, 60] if order == "yes" else [60, 120]
@@ -247,6 +314,8 @@ def study(root, *, spacing=False):
     chart = reference("stripes")
     for theme in ("light", "dark"):
         folders = [root/theme/app/str(rate) for rate in rates for app in apps]
+        if display:
+            folders += [p/"display" for p in folders]
         recordings = indexed_recordings(folders, root/theme/"frames.webp", (224, 80))
         pixels = {}
         for rate in rates:
@@ -254,10 +323,15 @@ def study(root, *, spacing=False):
             for app in apps:
                 face &= masks(root/theme/app/str(rate), theme)[1]
             assert face.sum() > 2500
+            observed = {}
             for app in apps:
                 key = f"{theme}/{app}/{rate}"
                 row, start, end = grade(root/key, theme, app, rate, chart, face, recordings, pixels,
-                                        spacing_order=order if spacing else None)
+                                        spacing_order=order if spacing else None,
+                                        observations=observed.setdefault(app, {}) if display else None)
+                if display and app != "swiftui":
+                    for mode, stats in row["spacing"].items():
+                        stats["matched"] = matched_pairs(observed["swiftui"][mode], observed[app][mode])
                 assert start > previous and row["process"] > 0 and row["process"] not in processes
                 previous = end
                 processes.add(row["process"])
@@ -271,8 +345,9 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--spacing", action="store_true", help="check interleaved short and even pairs")
+    parser.add_argument("--display", action="store_true", help="grade simultaneous filtered display crops")
     args = parser.parse_args()
-    report = study(args.root, spacing=args.spacing)
+    report = study(args.root, spacing=args.spacing, display=args.display)
     output = args.root/"results.json"
     misses = {k: v["outside"] for k, v in report["runs"].items() if v["outside"]}
     if args.check_recorded:
