@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Opt-in test. Temporarily changes the macOS tint slider and Reduce Transparency."""
+import argparse
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+APPEARANCE = "x-apple.systempreferences:com.apple.Appearance-Settings.extension"
+DISPLAY = "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Display"
+
+
+def pane(url):
+    subprocess.run(["open", url], check=True)
+    time.sleep(.7)
+
+
+def until(read, accepted, timeout=12):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            value = read()
+            if accepted(value):
+                return value
+        except subprocess.CalledProcessError:
+            pass
+        time.sleep(.2)
+    raise RuntimeError("System Settings did not report the requested value")
+
+
+def live(binary, output, control):
+    def ax(*args):
+        return subprocess.check_output([control, *map(str, args)], text=True, stderr=subprocess.PIPE).strip()
+
+    def tint():
+        return float(ax("tint"))
+
+    def adjust(value):
+        until(lambda: ax("tint", value), lambda _: True)
+        time.sleep(.7)
+        return until(tint, lambda current: abs(current - value) < .00001)
+
+    def reduce(value):
+        until(lambda: ax("transparency", value), lambda _: True)
+        return until(lambda: ax("transparency"), lambda actual: actual == value)
+
+    def start(mode, name, theme="light"):
+        env = dict(os.environ, GPUI_GLASS_PREFERENCE_STUDY=mode, GPUI_GLASS_REFERENCE_APPEARANCE=theme)
+        return subprocess.Popen([binary, "--capture-preferences", output/name], env=env)
+
+    def run(mode, name):
+        with start(mode, name) as process:
+            try:
+                if process.wait(timeout=90):
+                    raise RuntimeError(f"{name} failed")
+            finally:
+                if process.poll() is None:
+                    process.terminate()
+
+    def transition(theme):
+        name = "idle/"+theme
+        with start("idle", name, theme) as process:
+            try:
+                for marker, value in [("before", "on"), ("reduced", "off")]:
+                    def ready():
+                        if process.poll() is not None:
+                            raise RuntimeError(f"Idle probe stopped before {marker}")
+                        return (output/name/f"{marker}.png").is_file()
+                    until(ready, bool)
+                    reduce(value)
+                if process.wait(timeout=15):
+                    raise RuntimeError("Idle probe failed")
+            finally:
+                if process.poll() is None:
+                    process.terminate()
+
+    if ax("contrast") != "standard" or ax("transparency") != "off":
+        raise SystemExit("Start in standard contrast with Reduce Transparency off.")
+    run("grid", "grid")
+    opened = ax("settings-running") == "yes"
+    original = None
+    log = {"before": {"reduce_transparency": False, "contrast": "standard"}, "samples": []}
+
+    def write():
+        (output/"settings.json").write_text(json.dumps(log, indent=2)+"\n")
+
+    def interrupt(*_):
+        raise KeyboardInterrupt
+
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, interrupt)
+    try:
+        pane(APPEARANCE)
+        original = until(tint, lambda n: 0 <= n <= 1)
+        log["before"]["tint"] = original
+        write()
+        for target in (0, .25, .5, .75, 1):
+            before = adjust(target)
+            print(f"Liquid Glass tint {before:g}", flush=True)
+            run("tint", f"tint-{round(target*100):03}")
+            after = tint()
+            log["samples"].append(dict(target=target, before=before, after=after))
+            write()
+            if abs(after-target) >= .00001:
+                raise RuntimeError("Tint changed during capture")
+        adjust(0)
+        pane(DISPLAY)
+        reduce("on")
+        run("reduced", "reduced")
+        reduce("off")
+        for theme in ("light", "dark"):
+            transition(theme)
+    finally:
+        for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            signal.signal(sig, signal.SIG_IGN)
+        try:
+            if ax("transparency") != "off":
+                pane(DISPLAY)
+                reduce("off")
+        finally:
+            # Attempt to restore the slider even if the switch lookup failed.
+            if original is not None:
+                pane(APPEARANCE)
+                actual = adjust(original)
+        if original is not None:
+            log["after"] = {"tint": actual, "reduce_transparency": ax("transparency") == "on",
+                            "contrast": ax("contrast")}
+            write()
+            if log["before"] != log["after"]:
+                raise RuntimeError("Check Appearance and Accessibility. Original settings did not match.")
+            print("Restored and verified", log["after"], flush=True)
+        if not opened:
+            ax("close-settings")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--change-system-settings", action="store_true", required=True)
+    parser.add_argument("--probe", type=Path)
+    args = parser.parse_args()
+    os.chdir(ROOT)
+    if not args.probe:
+        subprocess.run(["./scripts/prepare"], check=True)
+        subprocess.run(["cargo", "build", "--locked", "-p", "gpui-glass-probe"], check=True)
+    probe = args.probe or Path(os.environ.get("CARGO_TARGET_DIR","target"))/"debug/gpui-glass-probe"
+    (ROOT/"target").mkdir(exist_ok=True)
+    out = Path(tempfile.mkdtemp(prefix="glass-preferences.",dir=ROOT/"target"))
+    print("Captures", out, flush=True)
+    subprocess.run(["xcrun", "swiftc", "reference/DisplayContrast.swift", "-o", out/"control"], check=True)
+    live(probe, out, out/"control")
+    subprocess.run([os.environ.get("PYTHON", sys.executable), "scripts/verify-preferences.py", out], check=True)

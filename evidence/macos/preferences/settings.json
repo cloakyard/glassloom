@@ -1,0 +1,39 @@
+{
+  "before": {
+    "reduce_transparency": false,
+    "contrast": "standard",
+    "tint": 0.0
+  },
+  "samples": [
+    {
+      "target": 0,
+      "before": 0.0,
+      "after": 0.0
+    },
+    {
+      "target": 0.25,
+      "before": 0.25,
+      "after": 0.25
+    },
+    {
+      "target": 0.5,
+      "before": 0.5,
+      "after": 0.5
+    },
+    {
+      "target": 0.75,
+      "before": 0.75,
+      "after": 0.75
+    },
+    {
+      "target": 1,
+      "before": 1.0,
+      "after": 1.0
+    }
+  ],
+  "after": {
+    "tint": 0.0,
+    "reduce_transparency": false,
+    "contrast": "standard"
+  }
+}

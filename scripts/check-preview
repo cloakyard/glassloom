@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
 "$python" scripts/verify.py evidence/macos
+"$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-slider.py evidence/installation/0.1/slider --check-recorded
 recovery=evidence/renderer/recovery
 "$python" scripts/verify-recovery.py "$recovery/metal" --check-recorded

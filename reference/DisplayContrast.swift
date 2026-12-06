@@ -22,9 +22,37 @@ func switches(in element: AXUIElement, named identifier: String) -> [AXUIElement
     return children.flatMap { switches(in: $0, named: identifier) }
 }
 
+func tintSliders(in element: AXUIElement) -> [AXUIElement] {
+    if attribute(element, "AXRole") as? String == "AXSlider",
+       attribute(element, "AXDescription") as? String == "Liquid Glass Tint Amount",
+       (attribute(element, "AXMinValue") as? NSNumber)?.doubleValue == 0,
+       (attribute(element, "AXMaxValue") as? NSNumber)?.doubleValue == 1 {
+        return [element]
+    }
+    let children = attribute(element, "AXChildren") as? [AXUIElement] ?? []
+    return children.flatMap { tintSliders(in: $0) }
+}
+
 let args = Array(CommandLine.arguments.dropFirst())
 let settings = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.systempreferences").first
 let workspace = NSWorkspace.shared
+if args.first == "tint" {
+    guard AXIsProcessTrusted(), let settings else { fail("Open Appearance with Accessibility access.") }
+    let matches = tintSliders(in: AXUIElementCreateApplication(settings.processIdentifier))
+    guard matches.count == 1, let current = attribute(matches[0], "AXValue") as? NSNumber else {
+        fail("Could not identify the Liquid Glass tint slider.")
+    }
+    if args.count == 1 { print(current.doubleValue); exit(0) }
+    guard args.count == 2, let value = Double(args[1]), (0...1).contains(value),
+          (attribute(matches[0], "AXEnabled") as? NSNumber)?.boolValue == true else {
+        fail("Expected an enabled slider and a value between zero and one.")
+    }
+    if abs(current.doubleValue - value) > 0.00001 &&
+        AXUIElementSetAttributeValue(matches[0], "AXValue" as CFString, NSNumber(value: value)) != .success {
+        fail("Could not set Liquid Glass tint.")
+    }
+    exit(0)
+}
 switch args {
 case ["contrast"]:
     print(workspace.accessibilityDisplayShouldIncreaseContrast ? "increased" : "standard")

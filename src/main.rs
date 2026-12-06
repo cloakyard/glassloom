@@ -8,6 +8,8 @@ mod frame_study;
 #[cfg(target_os = "macos")]
 mod group_study;
 #[cfg(target_os = "macos")]
+mod preferences;
+#[cfg(target_os = "macos")]
 mod recovery;
 use chart::draw_chart;
 #[cfg(target_os = "macos")]
@@ -312,6 +314,9 @@ fn main() {
         control_study::run(path.into(), appearance == "dark", flag);
         return;
     }
+    let preference_capture = args
+        .first()
+        .is_some_and(|arg| arg == "--capture-preferences");
     let recovery_capture = args.first().is_some_and(|arg| arg == "--capture-recovery");
     let slider_capture = args.first().is_some_and(|arg| arg == "--capture-slider");
     let app_switch = args
@@ -330,6 +335,7 @@ fn main() {
                 || activation_study
                 || contrast_transition
                 || slider_capture
+                || preference_capture
                 || recovery_capture =>
         {
             Some(std::path::PathBuf::from(dir))
@@ -343,7 +349,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: gpui-glass-probe [--capture DIR | --capture-recovery DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: gpui-glass-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }
@@ -446,6 +452,14 @@ fn main() {
                     .unwrap();
             }
             std::fs::create_dir_all(&dir).unwrap();
+            if preference_capture {
+                cx.spawn(async move |cx| {
+                    preferences::capture(handle, cx, &dir).await;
+                    cx.update(|cx| cx.quit()).unwrap();
+                })
+                .detach();
+                return;
+            }
             if recovery_capture {
                 cx.spawn(async move |cx| {
                     recovery::capture(handle, cx, &dir).await;

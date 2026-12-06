@@ -242,7 +242,8 @@ impl GlassSwitch {
 }
 
 impl RenderOnce for GlassSwitch {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.opaque |= crate::reduced_transparency(window);
         let checked = self.checked;
         let disabled = self.disabled;
         let now = Instant::now();

@@ -21,6 +21,7 @@ fn materials_and_controls() {
         GlassMaterial::Frosted.strength(),
     ];
     assert_eq!(STOPS, [0., 0.5, 1.]);
+    assert_eq!(GlassMaterial::regular_strength_for_tint(0.5, true), 0.55);
     let face = GlassSurface::at_strength(0.35, px(18.))
         .opaque(false)
         .refraction(true);

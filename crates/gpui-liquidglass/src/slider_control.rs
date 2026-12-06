@@ -230,7 +230,8 @@ impl GlassSlider {
 }
 
 impl RenderOnce for GlassSlider {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.opaque |= crate::reduced_transparency(window);
         let scale = self.scale;
         let value = scale.snap(self.value);
         let disabled = self.disabled;

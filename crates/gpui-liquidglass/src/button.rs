@@ -321,7 +321,8 @@ impl GlassButton {
 }
 
 impl RenderOnce for GlassButton {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.opaque |= crate::reduced_transparency(window);
         let state = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
             // GPUI reads the tracked handle itself when building the tab order.
             let focus = self

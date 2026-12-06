@@ -117,7 +117,7 @@ pub async fn capture(
     }
 }
 
-async fn save(handle: WindowHandle<Probe>, cx: &mut AsyncApp, path: &Path, key: bool) {
+pub(crate) async fn save(handle: WindowHandle<Probe>, cx: &mut AsyncApp, path: &Path, key: bool) {
     let written = handle.update(cx, |_, window, _| {
         if window.is_window_active() != key {
             eprintln!("Expected window key status {key} before {}. Let the fixture complete its focus transitions.", path.display());

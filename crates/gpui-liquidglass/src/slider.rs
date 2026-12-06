@@ -62,6 +62,7 @@ impl GlassSliderThumb {
             // The Clear Aqua thumb is about 16/255 lighter than the switch
             // lens on the reference track. Fade this correction by Regular.
             let lift = if !glass.opaque
+                && !crate::reduced_transparency(window)
                 && window.is_window_active()
                 && matches!(
                     window.appearance(),

@@ -7,6 +7,7 @@
 // The reference specimen always belongs to the GPUI fixture window.
 extern void *probe_make_swiftui(uint8_t strength);
 extern int32_t probe_swiftui_contrast(void);
+extern int32_t probe_swiftui_reduced_transparency(void);
 static NSView *specimen;
 static int specimenKind;
 static uint8_t specimenStrength;
@@ -209,6 +210,9 @@ void probe_capture(void *view, const char *path, bool dark, void *context, Captu
         pid_t pid = workspace.frontmostApplication.processIdentifier;
         conditions[@"foregroundOwner"] = pid == NSProcessInfo.processInfo.processIdentifier ? @"probe" :
                                         pid == focusPeer.processIdentifier ? @"companion" : @"other";
+    }
+    if (getenv("GPUI_GLASS_PREFERENCE_STUDY") && specimenKind == 2) {
+        conditions[@"swiftuiReduceTransparency"] = @(probe_swiftui_reduced_transparency());
     }
     if (surfaceGeneration) {
         CAMetalLayer *layer = (CAMetalLayer *)[(__bridge NSView *)view layer];

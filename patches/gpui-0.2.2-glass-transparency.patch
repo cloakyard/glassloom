@@ -1,0 +1,81 @@
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -465,6 +465,9 @@
+     fn resize(&mut self, size: Size<Pixels>);
+     fn scale_factor(&self) -> f32;
+     fn appearance(&self) -> WindowAppearance;
++    fn reduced_transparency(&self) -> bool {
++        false
++    }
+     fn increased_contrast(&self) -> bool {
+         false
+     }
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -1070,6 +1070,14 @@
+         self.0.as_ref().lock().scale_factor()
+     }
+
++    fn reduced_transparency(&self) -> bool {
++        unsafe {
++            let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
++            let reduced: BOOL = msg_send![workspace, accessibilityDisplayShouldReduceTransparency];
++            reduced == YES
++        }
++    }
++
+     fn increased_contrast(&self) -> bool {
+         unsafe {
+             let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -874,6 +874,7 @@
+     pub(crate) bounds_observers: SubscriberSet<(), AnyObserver>,
+     appearance: WindowAppearance,
+     increased_contrast: bool,
++    reduced_transparency: bool,
+     pub(crate) appearance_observers: SubscriberSet<(), AnyObserver>,
+     active: Rc<Cell<bool>>,
+     hovered: Rc<Cell<bool>>,
+@@ -1002,6 +1003,7 @@
+         let scale_factor = platform_window.scale_factor();
+         let appearance = platform_window.appearance();
+         let increased_contrast = platform_window.increased_contrast();
++        let reduced_transparency = platform_window.reduced_transparency();
+         let text_system = Arc::new(WindowTextSystem::new(cx.text_system().clone()));
+         let invalidator = WindowInvalidator::new();
+         let active = Rc::new(Cell::new(platform_window.is_active()));
+@@ -1275,6 +1277,7 @@
+             bounds_observers: SubscriberSet::new(),
+             appearance,
+             increased_contrast,
++            reduced_transparency,
+             appearance_observers: SubscriberSet::new(),
+             active,
+             hovered,
+@@ -1736,7 +1739,12 @@
+     pub(crate) fn appearance_changed(&mut self, cx: &mut App) {
+         let new_appearance = self.platform_window.appearance();
+         let increased_contrast = self.platform_window.increased_contrast();
+-        if self.appearance != new_appearance || self.increased_contrast != increased_contrast {
++        let reduced_transparency = self.platform_window.reduced_transparency();
++        if self.appearance != new_appearance
++            || self.increased_contrast != increased_contrast
++            || self.reduced_transparency != reduced_transparency
++        {
++            self.reduced_transparency = reduced_transparency;
+             self.appearance = new_appearance;
+             self.increased_contrast = increased_contrast;
+             self.refresh();
+@@ -1745,6 +1753,11 @@
+         self.appearance_observers
+             .clone()
+             .retain(&(), |callback| callback(self, cx));
++    }
++
++    /// True when macOS asks the application to avoid translucent backgrounds.
++    pub fn reduced_transparency(&self) -> bool {
++        self.reduced_transparency
+     }
+
+     /// Returns the appearance of the current window.

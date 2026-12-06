@@ -39,6 +39,20 @@ pub use slider::GlassSliderThumb;
 pub use switch::GlassSwitch;
 pub use toolbar_group::GlassToolbarGroup;
 
+// Read the per-window snapshot once per control. GPUI refreshes idle windows
+// from NSWorkspace display notifications, including when the theme is unchanged.
+fn reduced_transparency(window: &Window) -> bool {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    {
+        window.reduced_transparency()
+    }
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    {
+        let _ = window;
+        false
+    }
+}
+
 /// Named positions on the glass strength scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlassMaterial {
@@ -55,6 +69,25 @@ impl GlassMaterial {
             Self::Regular => 0.5,
             Self::Frosted => 1.,
         }
+    }
+
+    /// Approximate SwiftUI Regular glass at an app-supplied macOS 27 tint amount.
+    /// This does not read or change system settings. Values clamp to 0..=1.
+    /// Measured in active Aqua and Dark Aqua windows. The strongest tint
+    /// exceeds the available frost range. NaN selects untinted Regular.
+    pub fn regular_strength_for_tint(amount: f32, dark: bool) -> f32 {
+        let stops = if dark {
+            [0.5, 0.55, 0.55, 0.85, 1.]
+        } else {
+            [0.5, 0.6, 0.75, 0.95, 1.]
+        };
+        let position = if amount.is_nan() {
+            0.
+        } else {
+            amount.clamp(0., 1.)
+        } * 4.;
+        let index = (position as usize).min(3);
+        stops[index] + (stops[index + 1] - stops[index]) * (position - index as f32)
     }
 }
 
@@ -292,7 +325,9 @@ impl GlassSurface {
             regular_frost + (frosted_frost - regular_frost) * (self.strength * 2. - 1.)
         };
         let bend = if self.refracts && active { bend } else { 0. };
+        let reduced = reduced_transparency(window);
         if self.opaque
+            || reduced
             || !window.try_paint_glass_layout_with_rim(
                 bounds,
                 geometry.radius,
@@ -312,7 +347,14 @@ impl GlassSurface {
                 window.appearance(),
                 gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
             );
-            let solid = if dark { 0x303034 } else { 0xe5e9eb };
+            // Use the neutral steps reference for reduced Regular. Keep a
+            // stable text polarity across all strengths, including Clear.
+            let solid = match (reduced, dark) {
+                (true, true) => 0x343434,
+                (true, false) => 0xf8f8f8,
+                (false, true) => 0x303034,
+                (false, false) => 0xe5e9eb,
+            };
             let mut color = rgb(solid);
             for channel in [&mut color.r, &mut color.g, &mut color.b] {
                 *channel = (*channel + brightness).clamp(0., 1.);
@@ -455,6 +497,27 @@ mod tests {
             );
             assert_eq!(column.length * 3. + column.gap * 2., px(148.));
             assert_eq!(column.radius, px(22.));
+        }
+    }
+
+    #[test]
+    fn regular_tint_interpolates_measured_appearance_curves() {
+        for (dark, stops) in [
+            (false, [0.5, 0.6, 0.75, 0.95, 1.]),
+            (true, [0.5, 0.55, 0.55, 0.85, 1.]),
+        ] {
+            let strength = |value| GlassMaterial::regular_strength_for_tint(value, dark);
+            for (index, expected) in stops.into_iter().enumerate() {
+                assert_eq!(strength(index as f32 / 4.), expected);
+            }
+            for (index, pair) in stops.windows(2).enumerate() {
+                assert!(
+                    (strength((index as f32 + 0.5) / 4.) - (pair[0] + pair[1]) * 0.5).abs() < 1e-6
+                );
+            }
+            assert_eq!(strength(f32::NAN), 0.5);
+            assert_eq!(strength(-1.), 0.5);
+            assert_eq!(strength(2.), 1.);
         }
     }
 
