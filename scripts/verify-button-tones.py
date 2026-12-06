@@ -54,8 +54,8 @@ def samples(images, color, theme, scale, disabled_strokes=False):
     for i, width in enumerate(WIDTHS):
         x, y = (90+180*(i%2))*scale, (46+62*(i//2))*scale
         height = HEIGHTS[i//2]
-        # Pick dense strokes in each renderer's own enabled label. Sample
-        # those same pixels after disabling, without aligning different fonts.
+        # Measure dense strokes separately in each renderer so different
+        # glyph shapes do not require pixel alignment.
         patches = [f[y-4*scale:y+4*scale, x-12*scale:x+12*scale].reshape(-1, 3) for f in (a, b)]
         enabled, disabled = patches
         sign = 1 if theme == "dark" else -1
@@ -105,6 +105,13 @@ def mac(root, theme, disabled_strokes=False):
     for color in COLORS:
         measured = {app: samples(frames, color, theme, 2, disabled_strokes) for app, frames in images.items()}
         results[color] = {app: compare(measured["swiftui"], measured[app]) for app in apps[1:]}
+        if disabled_strokes:
+            legacy = {app: samples(frames, color, theme, 2) for app, frames in images.items()}
+            for app in apps[1:]:
+                old = compare(legacy["swiftui"], legacy[app])
+                results[color][app]["mae"]["legacy_ink"] = old["mae"]["ink"]
+                for name, row in old["rows"].items():
+                    results[color][app]["rows"][name]["legacy_ink"] = row["ink"]
         current = results[color]["gpui"]["mae"]
         assert current["ink"] < 7 and current["face"] < 6 and current["rim"] < 10, (theme, color, current)
         if theme == "dark":

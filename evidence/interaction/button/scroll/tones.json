@@ -16,68 +16,79 @@
             "ink": 4.661,
             "face": 2.667,
             "rim": 4.342,
-            "crest": 4.493
+            "crest": 4.493,
+            "legacy_ink": 5.342
           },
           "rows": {
             "Mini Route": {
               "ink": 4.244,
               "face": 2.0,
               "rim": 4.353,
-              "crest": 4.333
+              "crest": 4.333,
+              "legacy_ink": 4.344
             },
             "Mini Soundings": {
               "ink": 4.344,
               "face": 2.0,
               "rim": 4.347,
-              "crest": 4.333
+              "crest": 4.333,
+              "legacy_ink": 4.267
             },
             "Small Route": {
               "ink": 4.333,
               "face": 2.0,
               "rim": 4.131,
-              "crest": 4.208
+              "crest": 4.208,
+              "legacy_ink": 5.189
             },
             "Small Soundings": {
               "ink": 4.333,
               "face": 2.0,
               "rim": 4.152,
-              "crest": 4.208
+              "crest": 4.208,
+              "legacy_ink": 4.7
             },
             "Route": {
               "ink": 4.333,
               "face": 2.333,
               "rim": 4.085,
-              "crest": 4.167
+              "crest": 4.167,
+              "legacy_ink": 5.133
             },
             "Soundings": {
               "ink": 4.333,
               "face": 2.333,
               "rim": 4.203,
-              "crest": 4.167
+              "crest": 4.167,
+              "legacy_ink": 4.7
             },
             "Large Route": {
               "ink": 4.811,
               "face": 3.0,
               "rim": 4.379,
-              "crest": 4.701
+              "crest": 4.701,
+              "legacy_ink": 6.0
             },
             "Large Soundings": {
               "ink": 4.811,
               "face": 3.0,
               "rim": 4.133,
-              "crest": 4.167
+              "crest": 4.167,
+              "legacy_ink": 5.678
             },
             "Extra Large Route": {
               "ink": 5.533,
               "face": 3.667,
               "rim": 5.542,
-              "crest": 6.473
+              "crest": 6.473,
+              "legacy_ink": 6.878
             },
             "Extra Large Soundings": {
               "ink": 5.533,
               "face": 4.333,
               "rim": 4.096,
-              "crest": 4.178
+              "crest": 4.178,
+              "legacy_ink": 6.533
             }
           }
         }
@@ -88,68 +99,79 @@
             "ink": 0.424,
             "face": 0.867,
             "rim": 6.406,
-            "crest": 7.501
+            "crest": 7.501,
+            "legacy_ink": 9.029
           },
           "rows": {
             "Mini Route": {
               "ink": 0.833,
               "face": 1.0,
               "rim": 6.416,
-              "crest": 7.417
+              "crest": 7.417,
+              "legacy_ink": 7.467
             },
             "Mini Soundings": {
               "ink": 0.778,
               "face": 1.0,
               "rim": 6.694,
-              "crest": 7.417
+              "crest": 7.417,
+              "legacy_ink": 10.811
             },
             "Small Route": {
               "ink": 0.144,
               "face": 1.0,
               "rim": 6.201,
-              "crest": 7.625
+              "crest": 7.625,
+              "legacy_ink": 8.044
             },
             "Small Soundings": {
               "ink": 0.144,
               "face": 1.0,
               "rim": 6.597,
-              "crest": 7.625
+              "crest": 7.625,
+              "legacy_ink": 7.622
             },
             "Route": {
               "ink": 0.0,
               "face": 0.667,
               "rim": 6.265,
-              "crest": 7.625
+              "crest": 7.625,
+              "legacy_ink": 8.067
             },
             "Soundings": {
               "ink": 0.0,
               "face": 0.667,
               "rim": 6.86,
-              "crest": 7.625
+              "crest": 7.625,
+              "legacy_ink": 9.533
             },
             "Large Route": {
               "ink": 0.144,
               "face": 0.333,
               "rim": 5.474,
-              "crest": 6.645
+              "crest": 6.645,
+              "legacy_ink": 8.411
             },
             "Large Soundings": {
               "ink": 0.144,
               "face": 0.333,
               "rim": 6.805,
-              "crest": 7.625
+              "crest": 7.625,
+              "legacy_ink": 9.867
             },
             "Extra Large Route": {
               "ink": 1.044,
               "face": 1.333,
               "rim": 6.289,
-              "crest": 8.01
+              "crest": 8.01,
+              "legacy_ink": 9.456
             },
             "Extra Large Soundings": {
               "ink": 1.011,
               "face": 1.333,
               "rim": 6.463,
-              "crest": 7.397
+              "crest": 7.397,
+              "legacy_ink": 11.011
             }
           }
         }
@@ -160,68 +182,79 @@
             "ink": 1.595,
             "face": 2.067,
             "rim": 3.801,
-            "crest": 3.019
+            "crest": 3.019,
+            "legacy_ink": 1.838
           },
           "rows": {
             "Mini Route": {
               "ink": 2.033,
               "face": 3.0,
               "rim": 3.704,
-              "crest": 3.0
+              "crest": 3.0,
+              "legacy_ink": 2.967
             },
             "Mini Soundings": {
               "ink": 2.189,
               "face": 3.0,
               "rim": 3.508,
-              "crest": 3.0
+              "crest": 3.0,
+              "legacy_ink": 2.389
             },
             "Small Route": {
               "ink": 1.667,
               "face": 2.667,
               "rim": 4.053,
-              "crest": 2.875
+              "crest": 2.875,
+              "legacy_ink": 1.533
             },
             "Small Soundings": {
               "ink": 1.667,
               "face": 2.667,
               "rim": 3.725,
-              "crest": 2.875
+              "crest": 2.875,
+              "legacy_ink": 1.833
             },
             "Route": {
               "ink": 1.522,
               "face": 1.667,
               "rim": 4.044,
-              "crest": 2.875
+              "crest": 2.875,
+              "legacy_ink": 1.178
             },
             "Soundings": {
               "ink": 1.544,
               "face": 1.667,
               "rim": 3.72,
-              "crest": 2.875
+              "crest": 2.875,
+              "legacy_ink": 1.078
             },
             "Large Route": {
               "ink": 0.989,
               "face": 1.0,
               "rim": 3.912,
-              "crest": 3.108
+              "crest": 3.108,
+              "legacy_ink": 1.056
             },
             "Large Soundings": {
               "ink": 1.089,
               "face": 1.0,
               "rim": 3.464,
-              "crest": 2.875
+              "crest": 2.875,
+              "legacy_ink": 1.144
             },
             "Extra Large Route": {
               "ink": 1.656,
               "face": 2.0,
               "rim": 4.405,
-              "crest": 3.82
+              "crest": 3.82,
+              "legacy_ink": 2.422
             },
             "Extra Large Soundings": {
               "ink": 1.589,
               "face": 2.0,
               "rim": 3.472,
-              "crest": 2.889
+              "crest": 2.889,
+              "legacy_ink": 2.778
             }
           }
         }
@@ -232,68 +265,79 @@
             "ink": 4.203,
             "face": 4.667,
             "rim": 5.451,
-            "crest": 5.752
+            "crest": 5.752,
+            "legacy_ink": 5.766
           },
           "rows": {
             "Mini Route": {
               "ink": 3.222,
               "face": 3.667,
               "rim": 5.617,
-              "crest": 5.75
+              "crest": 5.75,
+              "legacy_ink": 4.122
             },
             "Mini Soundings": {
               "ink": 3.1,
               "face": 3.667,
               "rim": 5.654,
-              "crest": 5.75
+              "crest": 5.75,
+              "legacy_ink": 3.5
             },
             "Small Route": {
               "ink": 3.333,
               "face": 3.333,
               "rim": 5.435,
-              "crest": 5.667
+              "crest": 5.667,
+              "legacy_ink": 5.322
             },
             "Small Soundings": {
               "ink": 3.333,
               "face": 3.333,
               "rim": 5.5,
-              "crest": 5.667
+              "crest": 5.667,
+              "legacy_ink": 4.989
             },
             "Route": {
               "ink": 4.0,
               "face": 4.333,
               "rim": 5.457,
-              "crest": 5.708
+              "crest": 5.708,
+              "legacy_ink": 6.144
             },
             "Soundings": {
               "ink": 4.011,
               "face": 4.333,
               "rim": 5.638,
-              "crest": 5.708
+              "crest": 5.708,
+              "legacy_ink": 5.244
             },
             "Large Route": {
               "ink": 4.433,
               "face": 5.0,
               "rim": 4.914,
-              "crest": 5.383
+              "crest": 5.383,
+              "legacy_ink": 6.611
             },
             "Large Soundings": {
               "ink": 4.411,
               "face": 5.0,
               "rim": 5.405,
-              "crest": 5.708
+              "crest": 5.708,
+              "legacy_ink": 5.667
             },
             "Extra Large Route": {
               "ink": 6.122,
               "face": 7.0,
               "rim": 5.679,
-              "crest": 6.612
+              "crest": 6.612,
+              "legacy_ink": 8.533
             },
             "Extra Large Soundings": {
               "ink": 6.067,
               "face": 7.0,
               "rim": 5.212,
-              "crest": 5.571
+              "crest": 5.571,
+              "legacy_ink": 7.533
             }
           }
         }
@@ -318,68 +362,79 @@
             "ink": 2.39,
             "face": 0.833,
             "rim": 1.629,
-            "crest": 1.373
+            "crest": 1.373,
+            "legacy_ink": 2.098
           },
           "rows": {
             "Mini Route": {
               "ink": 2.211,
               "face": 1.0,
               "rim": 1.517,
-              "crest": 1.042
+              "crest": 1.042,
+              "legacy_ink": 2.7
             },
             "Mini Soundings": {
               "ink": 1.744,
               "face": 1.0,
               "rim": 1.385,
-              "crest": 1.042
+              "crest": 1.042,
+              "legacy_ink": 2.1
             },
             "Small Route": {
               "ink": 1.789,
               "face": 1.0,
               "rim": 1.399,
-              "crest": 0.875
+              "crest": 0.875,
+              "legacy_ink": 1.633
             },
             "Small Soundings": {
               "ink": 1.811,
               "face": 1.0,
               "rim": 1.253,
-              "crest": 0.875
+              "crest": 0.875,
+              "legacy_ink": 1.822
             },
             "Route": {
               "ink": 1.333,
               "face": 0.0,
               "rim": 1.357,
-              "crest": 0.875
+              "crest": 0.875,
+              "legacy_ink": 1.422
             },
             "Soundings": {
               "ink": 1.333,
               "face": 0.0,
               "rim": 1.256,
-              "crest": 0.875
+              "crest": 0.875,
+              "legacy_ink": 1.4
             },
             "Large Route": {
               "ink": 2.989,
               "face": 0.667,
               "rim": 2.175,
-              "crest": 2.186
+              "crest": 2.186,
+              "legacy_ink": 1.978
             },
             "Large Soundings": {
               "ink": 3.0,
               "face": 0.333,
               "rim": 1.149,
-              "crest": 0.875
+              "crest": 0.875,
+              "legacy_ink": 1.956
             },
             "Extra Large Route": {
               "ink": 3.833,
               "face": 1.667,
               "rim": 3.496,
-              "crest": 4.069
+              "crest": 4.069,
+              "legacy_ink": 2.967
             },
             "Extra Large Soundings": {
               "ink": 3.856,
               "face": 1.667,
               "rim": 1.304,
-              "crest": 1.016
+              "crest": 1.016,
+              "legacy_ink": 3.0
             }
           }
         }
@@ -390,68 +445,79 @@
             "ink": 0.88,
             "face": 0.8,
             "rim": 2.016,
-            "crest": 2.079
+            "crest": 2.079,
+            "legacy_ink": 0.797
           },
           "rows": {
             "Mini Route": {
               "ink": 1.489,
               "face": 1.333,
               "rim": 1.647,
-              "crest": 1.583
+              "crest": 1.583,
+              "legacy_ink": 1.878
             },
             "Mini Soundings": {
               "ink": 0.889,
               "face": 1.333,
               "rim": 1.629,
-              "crest": 1.583
+              "crest": 1.583,
+              "legacy_ink": 0.933
             },
             "Small Route": {
               "ink": 0.711,
               "face": 0.667,
               "rim": 1.686,
-              "crest": 1.542
+              "crest": 1.542,
+              "legacy_ink": 0.667
             },
             "Small Soundings": {
               "ink": 0.733,
               "face": 0.667,
               "rim": 1.646,
-              "crest": 1.542
+              "crest": 1.542,
+              "legacy_ink": 0.933
             },
             "Route": {
               "ink": 0.344,
               "face": 0.667,
               "rim": 1.689,
-              "crest": 1.542
+              "crest": 1.542,
+              "legacy_ink": 0.367
             },
             "Soundings": {
               "ink": 0.333,
               "face": 0.667,
               "rim": 1.701,
-              "crest": 1.542
+              "crest": 1.542,
+              "legacy_ink": 0.344
             },
             "Large Route": {
               "ink": 0.811,
               "face": 0.333,
               "rim": 2.623,
-              "crest": 2.969
+              "crest": 2.969,
+              "legacy_ink": 0.344
             },
             "Large Soundings": {
               "ink": 0.822,
               "face": 0.333,
               "rim": 1.612,
-              "crest": 1.542
+              "crest": 1.542,
+              "legacy_ink": 0.344
             },
             "Extra Large Route": {
               "ink": 1.333,
               "face": 1.0,
               "rim": 4.185,
-              "crest": 5.245
+              "crest": 5.245,
+              "legacy_ink": 1.078
             },
             "Extra Large Soundings": {
               "ink": 1.333,
               "face": 1.0,
               "rim": 1.745,
-              "crest": 1.698
+              "crest": 1.698,
+              "legacy_ink": 1.078
             }
           }
         }
@@ -462,68 +528,79 @@
             "ink": 2.22,
             "face": 2.0,
             "rim": 4.176,
-            "crest": 4.205
+            "crest": 4.205,
+            "legacy_ink": 1.979
           },
           "rows": {
             "Mini Route": {
               "ink": 2.556,
               "face": 2.0,
               "rim": 4.398,
-              "crest": 4.375
+              "crest": 4.375,
+              "legacy_ink": 2.578
             },
             "Mini Soundings": {
               "ink": 2.2,
               "face": 2.0,
               "rim": 4.392,
-              "crest": 4.375
+              "crest": 4.375,
+              "legacy_ink": 2.356
             },
             "Small Route": {
               "ink": 2.044,
               "face": 2.333,
               "rim": 4.178,
-              "crest": 3.958
+              "crest": 3.958,
+              "legacy_ink": 1.889
             },
             "Small Soundings": {
               "ink": 2.067,
               "face": 2.333,
               "rim": 4.117,
-              "crest": 3.958
+              "crest": 3.958,
+              "legacy_ink": 2.167
             },
             "Route": {
               "ink": 1.667,
               "face": 2.0,
               "rim": 4.149,
-              "crest": 3.917
+              "crest": 3.917,
+              "legacy_ink": 1.856
             },
             "Soundings": {
               "ink": 1.667,
               "face": 2.0,
               "rim": 4.204,
-              "crest": 3.917
+              "crest": 3.917,
+              "legacy_ink": 1.844
             },
             "Large Route": {
               "ink": 2.0,
               "face": 1.667,
               "rim": 4.138,
-              "crest": 4.554
+              "crest": 4.554,
+              "legacy_ink": 1.389
             },
             "Large Soundings": {
               "ink": 2.0,
               "face": 1.667,
               "rim": 3.838,
-              "crest": 3.917
+              "crest": 3.917,
+              "legacy_ink": 1.389
             },
             "Extra Large Route": {
               "ink": 3.0,
               "face": 2.0,
               "rim": 4.44,
-              "crest": 5.062
+              "crest": 5.062,
+              "legacy_ink": 2.167
             },
             "Extra Large Soundings": {
               "ink": 3.0,
               "face": 2.0,
               "rim": 3.908,
-              "crest": 4.022
+              "crest": 4.022,
+              "legacy_ink": 2.156
             }
           }
         }
@@ -534,68 +611,79 @@
             "ink": 2.892,
             "face": 1.833,
             "rim": 3.756,
-            "crest": 3.955
+            "crest": 3.955,
+            "legacy_ink": 2.416
           },
           "rows": {
             "Mini Route": {
               "ink": 1.244,
               "face": 0.333,
               "rim": 3.562,
-              "crest": 3.458
+              "crest": 3.458,
+              "legacy_ink": 0.778
             },
             "Mini Soundings": {
               "ink": 2.033,
               "face": 0.333,
               "rim": 3.534,
-              "crest": 3.458
+              "crest": 3.458,
+              "legacy_ink": 1.211
             },
             "Small Route": {
               "ink": 1.667,
               "face": 0.667,
               "rim": 3.736,
-              "crest": 3.792
+              "crest": 3.792,
+              "legacy_ink": 1.544
             },
             "Small Soundings": {
               "ink": 1.667,
               "face": 0.667,
               "rim": 3.751,
-              "crest": 3.792
+              "crest": 3.792,
+              "legacy_ink": 1.322
             },
             "Route": {
               "ink": 2.156,
               "face": 1.667,
               "rim": 3.713,
-              "crest": 3.792
+              "crest": 3.792,
+              "legacy_ink": 2.056
             },
             "Soundings": {
               "ink": 2.156,
               "face": 1.667,
               "rim": 3.828,
-              "crest": 3.792
+              "crest": 3.792,
+              "legacy_ink": 2.044
             },
             "Large Route": {
               "ink": 3.833,
               "face": 2.667,
               "rim": 3.674,
-              "crest": 4.201
+              "crest": 4.201,
+              "legacy_ink": 3.067
             },
             "Large Soundings": {
               "ink": 3.856,
               "face": 2.0,
               "rim": 3.567,
-              "crest": 3.792
+              "crest": 3.792,
+              "legacy_ink": 3.078
             },
             "Extra Large Route": {
               "ink": 5.156,
               "face": 4.333,
               "rim": 4.723,
-              "crest": 5.765
+              "crest": 5.765,
+              "legacy_ink": 4.522
             },
             "Extra Large Soundings": {
               "ink": 5.156,
               "face": 4.0,
               "rim": 3.475,
-              "crest": 3.707
+              "crest": 3.707,
+              "legacy_ink": 4.533
             }
           }
         }
