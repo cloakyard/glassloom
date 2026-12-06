@@ -1,0 +1,225 @@
+{
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "photos": {
+      "astronaut": {
+        "consecutive": 94,
+        "errors": {
+          "gpui": {
+            "face": 5.191,
+            "face_bias": 4.389,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": 1.798,
+                "fraction": 0.2182,
+                "mae": 1.807
+              },
+              "128": {
+                "bias": 6.798,
+                "fraction": 0.4151,
+                "mae": 7.791
+              },
+              "64": {
+                "bias": 3.203,
+                "fraction": 0.3667,
+                "mae": 4.26
+              }
+            },
+            "face_change": 2.188,
+            "ink": 3.613,
+            "outward_ink": 3.637,
+            "return_ink": 3.59,
+            "side": 4.088,
+            "side_change": 1.012
+          }
+        },
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 3,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 95,
+        "outside": [
+          "ink"
+        ],
+        "runs": {
+          "gpui": {
+            "frames": 178,
+            "median_ms": 20.61,
+            "min_correlation": 0.99998,
+            "missing": [
+              1
+            ],
+            "p95_ms": 25.54,
+            "presented": 95,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 96,
+              "pts_to_callback": {
+                "median": 0.525,
+                "p95": 0.918
+              },
+              "request_to_callback": {
+                "median": 21.118,
+                "p95": 26.431
+              },
+              "request_to_view": {
+                "median": 4.044,
+                "p95": 8.373
+              },
+              "view_to_pts": {
+                "median": 15.343,
+                "p95": 21.369
+              }
+            }
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 14.34,
+            "min_correlation": 0.99993,
+            "missing": [],
+            "p95_ms": 21.34,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94,
+            "timing_ms": {
+              "evaluated": 96,
+              "pts_to_callback": {
+                "median": 0.568,
+                "p95": 0.857
+              },
+              "request_to_callback": {
+                "median": 14.809,
+                "p95": 21.863
+              },
+              "request_to_view": {
+                "median": 0.393,
+                "p95": 0.77
+              },
+              "view_to_pts": {
+                "median": 13.78,
+                "p95": 21.031
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "photos": {
+      "astronaut": {
+        "consecutive": 95,
+        "errors": {
+          "gpui": {
+            "face": 8.389,
+            "face_bias": -7.52,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": -7.104,
+                "fraction": 0.4461,
+                "mae": 8.801
+              },
+              "192": {
+                "bias": -6.256,
+                "fraction": 0.3895,
+                "mae": 6.544
+              },
+              "64": {
+                "bias": -11.642,
+                "fraction": 0.1645,
+                "mae": 11.642
+              }
+            },
+            "face_change": 2.614,
+            "ink": 6.638,
+            "outward_ink": 6.651,
+            "return_ink": 6.624,
+            "side": 4.058,
+            "side_change": 0.727
+          }
+        },
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 4,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 96,
+        "outside": [
+          "ink",
+          "face"
+        ],
+        "runs": {
+          "gpui": {
+            "frames": 178,
+            "median_ms": 20.84,
+            "min_correlation": 0.99998,
+            "missing": [],
+            "p95_ms": 27.5,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 96,
+              "pts_to_callback": {
+                "median": 0.465,
+                "p95": 1.084
+              },
+              "request_to_callback": {
+                "median": 21.446,
+                "p95": 28.441
+              },
+              "request_to_view": {
+                "median": 5.342,
+                "p95": 8.517
+              },
+              "view_to_pts": {
+                "median": 15.728,
+                "p95": 20.448
+              }
+            }
+          },
+          "swiftui": {
+            "frames": 97,
+            "median_ms": 14.49,
+            "min_correlation": 0.99993,
+            "missing": [],
+            "p95_ms": 22.28,
+            "presented": 96,
+            "return_face": 0.0,
+            "stream_vs_still": 0.968,
+            "stroke_offset": 75.74,
+            "timing_ms": {
+              "evaluated": 96,
+              "pts_to_callback": {
+                "median": 0.613,
+                "p95": 0.848
+              },
+              "request_to_callback": {
+                "median": 15.116,
+                "p95": 22.658
+              },
+              "request_to_view": {
+                "median": 0.461,
+                "p95": 0.814
+              },
+              "view_to_pts": {
+                "median": 14.063,
+                "p95": 21.685
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -124,7 +124,7 @@ class Run:
         return self.images[max(0, np.searchsorted(self.times, ms, side="right")-1)]
 
 
-def compare(runs, masks_by_app):
+def compare(runs, masks_by_app, validation=False):
     steps = np.array(sorted(set.intersection(*(set(r.index) for r in runs.values()))))
     assert len(steps) >= 80 and len({r.os for r in runs.values()}) == 1
     consecutive = np.diff(steps) == 1
@@ -148,6 +148,20 @@ def compare(runs, masks_by_app):
                            face=mae(delta[:, face]), side=mae(delta[:, SIDE]),
                            face_change=mae(np.diff(delta[:, face], axis=0)[consecutive]),
                            side_change=mae(np.diff(delta[:, SIDE], axis=0)[consecutive]))
+        if validation:
+            # Bin by the reference only. Preserve the sign of GPUI minus
+            # SwiftUI to distinguish a dark bias from extra contrast.
+            tone = frames["swiftui"][:, face].mean(-1)
+            residual = delta[:, face]
+            bands = {}
+            for lo in range(0, 256, 64):
+                selected = (tone >= lo) & (tone < lo+64)
+                if selected.any():
+                    bands[str(lo)] = dict(fraction=round(float(selected.mean()), 4),
+                                          bias=round(float(residual[selected].mean()), 3),
+                                          mae=mae(residual[selected]))
+            errors[app]["face_by_native_rgb"] = bands
+            errors[app]["face_bias"] = round(float(residual.mean()), 3)
     return dict(matched=len(steps), consecutive=int(consecutive.sum()),
                 runs={app: r.stats for app, r in runs.items()}, errors=errors)
 
@@ -196,7 +210,7 @@ def verify(root, theme, video, validation=False):
         expected = reference(photo)
         runs = {app: Run(root/theme/app/photo, theme, expected) for app in apps}
         records[photo] = runs
-        results[photo] = compare(runs, controls)
+        results[photo] = compare(runs, controls, validation)
         errors = results[photo]["errors"]
         current = errors["gpui"]
         limits = dict(ink=4 if theme == "light" else 3, face=7, side=8, face_change=2.7, side_change=1.5)
@@ -219,11 +233,23 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true")
     parser.add_argument("--validation", action="store_true", help="Grade the independent astronaut recording")
+    parser.add_argument("--check-recorded", action="store_true",
+                        help="Recompute an archived report exactly, including any failed limits")
     args = parser.parse_args()
     result = {theme: verify(args.root, theme, args.video, args.validation) for theme in ("light", "dark")}
-    (args.root/"results.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
+    path = args.root/"results.json"
+    if args.check_recorded:
+        if json.loads(path.read_text()) != result:
+            raise SystemExit(f"Recomputed measurements differ from {path}")
+        print("Reproduced recorded measurements", path)
+    else:
+        path.write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
     if args.validation:
         failed = {t: r["photos"]["astronaut"]["outside"] for t, r in result.items()}
         if any(failed.values()):
-            raise SystemExit(f"Outside calibration limits {failed}. Measurements saved in {args.root}")
-    print("Button scroll checks passed", args.root)
+            if args.check_recorded:
+                print("Recorded misses confirmed", failed)
+            else:
+                raise SystemExit(f"Outside calibration limits {failed}. Measurements saved in {args.root}")
+    if not args.check_recorded:
+        print("Button scroll checks passed", args.root)
