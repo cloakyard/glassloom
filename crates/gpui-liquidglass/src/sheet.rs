@@ -1,4 +1,5 @@
 //! A window-local, two-action confirmation sheet.
+use crate::focus::{fallback, focus, snapshot};
 use crate::{GlassButton, GlassSurface, pair_motion::reduced_motion, sheet_motion::Motion};
 use gpui::{
     App, FocusHandle, FontWeight, KeyDownEvent, MouseButton, SharedString, WeakFocusHandle, Window,
@@ -29,18 +30,6 @@ fn queued_key(motion: Motion, key: &str, held: bool) -> Option<Pending> {
     }
 }
 
-// Snapshot one circuit before the modal removes the host controls from
-// traversal. A programmatically focused opener may itself be outside the ring.
-fn successors<T: Clone + Eq>(
-    opener: &T,
-    mut next: impl FnMut(&T) -> Option<T>,
-) -> impl Iterator<Item = T> {
-    let first = next(opener).filter(|stop| stop != opener);
-    std::iter::successors(first.clone(), move |stop| {
-        next(stop).filter(|candidate| candidate != opener && Some(candidate) != first.as_ref())
-    })
-}
-
 fn restore(
     opener: FocusHandle,
     successors: Rc<[WeakFocusHandle]>,
@@ -54,34 +43,10 @@ fn restore(
         return;
     }
     if !opener.is_rendered(w) {
-        if let Some(next) = successors
-            .iter()
-            .filter_map(WeakFocusHandle::upgrade)
-            .find(|handle| handle.is_rendered(w))
-        {
-            focus(&next, w, cx);
-            return;
-        }
-        #[cfg(gpui_accesskit)]
-        {
-            w.blur(cx);
-            w.focus_next(cx);
-        }
-        #[cfg(not(gpui_accesskit))]
-        {
-            w.blur();
-            w.focus_next();
-        }
+        fallback(&successors, w, cx);
     } else if reopen && w.is_window_active() {
         opener.dispatch_action(&ReopenSheet, w, cx);
     }
-}
-
-fn focus(handle: &FocusHandle, window: &mut Window, _cx: &mut App) {
-    #[cfg(gpui_accesskit)]
-    window.focus(handle, _cx);
-    #[cfg(not(gpui_accesskit))]
-    window.focus(handle);
 }
 
 /// One presentation. Store it in your view until the result callback removes it.
@@ -110,9 +75,7 @@ impl GlassSheet {
         Self {
             opener: opener.clone(),
             // Cloned sheet views share the order without retaining removed controls.
-            successors: successors(opener, |stop| stop.next_tab_stop(window))
-                .map(|stop| stop.downgrade())
-                .collect(),
+            successors: snapshot(opener, window),
             parent: None,
             cancel,
             confirm: cx.focus_handle(),
@@ -574,22 +537,6 @@ impl RenderOnce for Confirmation {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn fallback_uses_surviving_stops_in_original_order_across_wrap() {
-        let order = || successors(&1, |n| Some((n + 1) % 5));
-        assert_eq!(order().collect::<Vec<_>>(), [2, 3, 4, 0]);
-        assert_eq!(order().find(|n| [0, 3].contains(n)), Some(3));
-        assert_eq!(order().find(|n| *n == 0), Some(0));
-        assert_eq!(successors(&1, |_| Some(1)).next(), None);
-        assert_eq!(successors(&1, |_| None).next(), None);
-    }
-
-    #[test]
-    fn non_tab_opener_stops_when_the_first_candidate_repeats() {
-        let order = successors(&9, |n| Some((n + 1) % 2));
-        assert_eq!(order.take(4).collect::<Vec<_>>(), [0, 1]);
-    }
 
     #[test]
     fn only_queue_fresh_keys_during_the_corresponding_transition() {

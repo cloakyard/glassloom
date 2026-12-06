@@ -4,6 +4,7 @@
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
+mod focus;
 mod menu;
 pub use menu::GlassMenu;
 mod pair_motion;

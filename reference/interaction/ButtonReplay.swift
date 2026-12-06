@@ -114,7 +114,7 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
                          command: @escaping ButtonCommand) async throws {
     var phases = [[String: Any]]()
     func capture(_ name: String) async throws {
-        try await Task.sleep(for: .milliseconds(220))
+        try await Task.sleep(for: .milliseconds(name == "disable-tab" ? 550 : 220))
         try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
         let focus = await command(6), actions = await command(0)
         phases.append(["name": name, "focus": focus, "actions": actions])

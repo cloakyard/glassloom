@@ -1,5 +1,8 @@
 //! A desktop push button with a live glass face and one action shared by its input paths.
-use crate::GlassSurface;
+use crate::{
+    GlassSurface,
+    focus::{fallback, focus, snapshot},
+};
 use gpui::{
     App, Context, ElementId, FocusHandle, HitboxBehavior, KeyDownEvent, MouseButton,
     MouseMoveEvent, SharedString, Window, WindowAppearance, canvas, div, prelude::*, px, rgba,
@@ -157,11 +160,27 @@ impl GlassButton {
     /// selecting a particular button. Direct GPUI and AX focus remain available.
     pub fn focus_for_navigation(handle: &FocusHandle, window: &mut Window, cx: &mut App) {
         if keyboard_navigation(cx) {
-            #[cfg(gpui_accesskit)]
-            window.focus(handle, cx);
-            #[cfg(not(gpui_accesskit))]
-            window.focus(handle);
+            focus(handle, window, cx);
         }
+    }
+
+    /// Call just before removing a tracked button, then notify the view.
+    /// After repaint, move focus to the next surviving tab stop only if the
+    /// removed control still owns it. Explicit host focus changes take priority.
+    pub fn prepare_removal(handle: &FocusHandle, window: &mut Window) {
+        if !handle.is_focused(window) {
+            return;
+        }
+        let removed = handle.clone();
+        let order = snapshot(handle, window);
+        // Next-frame callbacks run before paint. Check the rebuilt dispatch tree.
+        window.on_next_frame(move |w, _| {
+            w.on_next_frame(move |w, cx| {
+                if removed.is_focused(w) && !removed.is_rendered(w) {
+                    fallback(&order, w, cx);
+                }
+            });
+        });
     }
 
     /// Optional root key handler for button-only views without Tab bindings.
@@ -308,7 +327,11 @@ impl RenderOnce for GlassButton {
         if disabled && state.read(cx).tracking != Tracking::Idle {
             state.update(cx, |s, cx| s.track(Tracking::Idle, cx));
         }
-        let focus = state.read(cx).focus.clone();
+        let mut focus = state.read(cx).focus.clone();
+        let retained = self.disabled && self.presenting.is_none() && focus.is_focused(window);
+        if focus.tab_stop == self.disabled {
+            focus = focus.tab_stop(!self.disabled);
+        }
         let tracking = state.read(cx).tracking;
         let pressed = matches!(tracking, Tracking::Pointer { inside: true });
         let dark = matches!(
@@ -325,8 +348,8 @@ impl RenderOnce for GlassButton {
         face_material.button_rim = true;
         let shared_size = self.shared_size;
         let circular = self.circular;
-        let focused =
-            (handoff || (!disabled && focus.is_focused(window))) && window.is_window_active();
+        let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
+            && window.is_window_active();
         let face = canvas(
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
             {
@@ -457,6 +480,27 @@ impl RenderOnce for GlassButton {
                 let press = self.press.clone();
                 button.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| press(w, cx))
             });
+
+        // SwiftUI keeps the ring on a newly disabled button. Keep dispatch
+        // attached for traversal, but never activate a disabled action.
+        let button = button.when(retained, |button| {
+            button.track_focus(&focus).on_key_down(|event, window, cx| {
+                let key = &event.keystroke;
+                if key.key == "space" && key.modifiers == Default::default() {
+                    window.prevent_default();
+                    cx.stop_propagation();
+                } else if tab_direction(&key.key, key.modifiers).is_some()
+                    && keyboard_navigation(cx)
+                {
+                    // A disabled stop has no position in SwiftUI's traversal.
+                    #[cfg(gpui_accesskit)]
+                    window.blur(cx);
+                    #[cfg(not(gpui_accesskit))]
+                    window.blur();
+                    Self::handle_tab(event, window, cx);
+                }
+            })
+        });
 
         button.when(!disabled, |button| {
             let down = state.clone();

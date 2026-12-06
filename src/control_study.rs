@@ -279,11 +279,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                         10..=19 => {
                             GlassButton::focus_for_navigation(&v.stops[(op - 10) as usize], w, cx)
                         }
-                        2 | 4 | 5 => {
-                            v.disabled = op == 2;
-                            v.removed = op == 4;
-                            cx.notify();
-                        }
+                        2 | 4 | 5 => v.set_route(op == 2, op == 4, w, cx),
                         3 => {
                             v.alternate = true;
                             cx.notify();

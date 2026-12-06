@@ -1,15 +1,15 @@
 //! Two labels at each control size, in row-major tab order.
 use gpui_liquidglass::{
     GlassButton, GlassButtonSize,
-    gpui::{Context, FocusHandle, Render, Window, div, prelude::*, px, rgb},
+    gpui::{Context, FocusHandle, KeyDownEvent, Render, Window, div, prelude::*, px, rgb},
 };
 
 pub struct ButtonGrid {
     pub stops: [FocusHandle; 10],
     pub actions: i32,
     pub alternate: bool,
-    pub disabled: bool,
-    pub removed: bool,
+    disabled: bool,
+    removed: bool,
 }
 
 impl ButtonGrid {
@@ -22,6 +22,20 @@ impl ButtonGrid {
             removed: false,
         }
     }
+    pub fn set_route(
+        &mut self,
+        disabled: bool,
+        removed: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if removed && !self.removed {
+            GlassButton::prepare_removal(&self.stops[4], window);
+        }
+        self.disabled = disabled;
+        self.removed = removed;
+        cx.notify();
+    }
 }
 
 impl Render for ButtonGrid {
@@ -30,7 +44,17 @@ impl Render for ButtonGrid {
             .relative()
             .size_full()
             .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
-            .on_key_down(GlassButton::handle_tab);
+            .on_key_down(GlassButton::handle_tab)
+            .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
+                if event.keystroke.modifiers == Default::default() {
+                    match event.keystroke.key.as_str() {
+                        "d" => view.set_route(true, false, window, cx),
+                        "r" => view.set_route(false, true, window, cx),
+                        "e" => view.set_route(false, false, window, cx),
+                        _ => {}
+                    }
+                }
+            }));
         #[cfg(gpui_accesskit)]
         {
             let status = format!("Actions {}", self.actions);
