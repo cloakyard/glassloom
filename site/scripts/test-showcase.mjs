@@ -23,7 +23,13 @@ async function checkShell(page, route, width, textSize) {
     await page.keyboard.press("Escape");
     assert(await summary.evaluate(el => !el.parentElement.open && el === document.activeElement));
   }
+  if (route === "/guide/") {
+    assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);
+    assert.equal(await page.locator("#measure-frame-times").count(), 1);
+  }
   if (route === "/roadmap/") {
+    assert(await page.locator('a[href="/guide/#platform-support"]').count() > 0);
+    assert(await page.locator('a[href="/showcase/studies/#frame-times"]').count() > 0);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
     const labels = await milestones.allTextContents();
     assert(labels.length > 0 && labels.every(label => ["Done", "Pending"].includes(label)));
@@ -447,6 +453,29 @@ async function checkCaptures(page) {
   for (const mode of ["standard", "reduced"]) {
     assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
     assert(touch[mode]["switch-off"].released.center_pt < 0);
+  }
+  const framesStudy = page.locator("#frame-times");
+  const resultLink = await framesStudy.locator("a[href^='/source/']").getAttribute("href");
+  const framesReport = await (await page.request.get(new URL(resultLink, origin).href)).json();
+  assert.equal(framesReport.runs.length, 32);
+  for (const width of [3840, 1920]) {
+    await framesStudy.locator(`input[name=metal-width][value="${width}"]`).check();
+    for (const hz of [60, 120]) {
+      await framesStudy.locator(`input[name=metal-hz][value="${hz}"]`).check();
+      const panel = framesStudy.locator("[data-size]:visible");
+      assert.equal(await panel.count(), 1);
+      assert.equal(await panel.getAttribute("data-size"), String(width));
+      assert.equal(await panel.getAttribute("data-hz"), String(hz));
+      const rows = panel.locator("tbody tr");
+      const expected = framesReport.runs.filter(r => r.width === width && r.target_hz === hz);
+      assert.equal(await rows.count(), 8);
+      for (const r of expected) {
+        const label = {opaque: "Opaque", independent: "Individual", shared: "Shared rows"}[r.mode];
+        const row = rows.filter({hasText: `${r.controls} · ${label}`});
+        assert.deepEqual(await row.locator("td").allTextContents(),
+          [r.gpu_p95_ms.toFixed(2)+" ms", r.latency_p95_ms.toFixed(1)+" ms", r.delivered_hz.toFixed(1)+" Hz"]);
+      }
+    }
   }
   const slider = page.locator("#glass-slider");
   const sliderImages = slider.locator("img");

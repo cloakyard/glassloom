@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/performance/metal/results.json", file: "metal-frames", label: "Metal frame times at 1080p and 4K" },
+  { path: "src/frame_study.rs", file: "frame-study.rs", label: "GPUI frame study scene" },
+  { path: "scripts/frame_study.py", file: "frame-study.py", label: "Metal frame capture and analysis" },
+  { path: "reference/FrameTrace.m", file: "frame-trace.m", label: "Metal presentation timestamps" },
   { path: "evidence/interaction/groups/linux/light/results.json", file: "component-glasseffectcontainer-linux", label: "GlassEffectContainer comparison on Linux" },
   { path: "evidence/interaction/button/linux-atspi.json", file: "component-button-linux", label: "Button comparison on Linux" },
   { path: "evidence/interaction/switch/linux/light/results.json", file: "component-toggle-linux", label: "Toggle comparison on Linux" },

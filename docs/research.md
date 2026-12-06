@@ -48,6 +48,29 @@ python3 scripts/measure.py target/debug/gpui-glass-probe
 
 The comparison script builds the app, captures both SwiftUI styles and writes labeled crops to a fresh directory under `target/`. It checks geometry, material color and the outer rim separately. Standard-Aqua regression budgets appear in the verifier. To use the prebuilt executable, pass `./target/debug/gpui-glass-probe` as the script's argument. The image checks require NumPy and Pillow 10.1 or newer in the chosen Python interpreter (set `PYTHON` if needed). The timing script uses the Python standard library. To inspect the checked-in run, pass `evidence/macos` to the image checker. The material and the backdrop change independently in the captures. An identical zero-displacement pass isolates refraction from blur, tint and the label. The shifted chart supplies a second position for each comparison. [Reference captures](../evidence/macos)
 
+## Metal frame times
+
+The [release probe](../src/frame_study.rs) moved one photograph a point per update under 1, 8 or 24 stationary 48 pt buttons. Opaque faces kept the same foreground controls. Individual Regular surfaces each sampled a backdrop. Shared rows used one horizontal group per eight buttons with 8 pt gaps and 32 pt spacing. Sharing changes the joins and the cost of sampling. It is appropriate when the buttons form a single toolbar.
+
+The [32 traces and report](../evidence/performance/metal/results.json) came from an Apple M2 Max with the AGXMetalG14X driver 362.5.1 on macOS 27.2.1 build 26B131. Each window was active in Aqua at 2× with standard contrast and transparency. The Metal drawables measured 1,920 × 1,080 or 3,840 × 2,160 pixels. The 3,456 × 2,234 built-in display clipped the outer edges of the wider window. The central controls remained visible. A physical 4K display still needs a separate run.
+
+| 24 controls | Requested | Individual GPU p95 | Shared GPU p95 | Individual update to screen p95 | Shared update to screen p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1080p | 60 Hz | 4.91 ms | 1.06 ms | 35.87 ms | 40.05 ms |
+| 1080p | 120 Hz | 4.58 ms | 1.21 ms | 37.03 ms | 48.81 ms |
+| 4K | 60 Hz | 8.30 ms | 2.01 ms | 39.00 ms | 29.08 ms |
+| 4K | 120 Hz | 6.52 ms | 2.35 ms | 40.44 ms | 40.53 ms |
+
+At 4K and a requested 120 Hz the shared rows used 64% less GPU time at p95. Both versions delivered 120 distinct updates per second. Each took about 40 ms from update to presentation at p95. The opaque control also took 37.41 ms. This separates throughput from latency. The next experiment should isolate queueing and presentation before changing the optical model. Each configuration ran once, so small differences need repeat trials.
+
+### Timing and missed intervals
+
+The probe requested updates on GPUI display callbacks at 60 and 120 Hz, reversing the material order for the second rate. It discarded 24 warm-up updates and measured 120 per window. A monotonic timestamp immediately before view invalidation starts the sample. The [Metal observer](../reference/FrameTrace.m) matches the actual encoded photograph offset to its update and records the drawable’s first positive presentation timestamp. This includes layout, encoding, GPU execution and presentation delay. It excludes physical input and pixel response. GPU samples use command buffer start and end times, including repeat submissions. The [grader](../scripts/frame_study.py) uses nearest-rank p95.
+
+All 3,840 updates reached presentation across 3,928 measured submissions. The last second of each 1.5 second pause had zero submissions. At 60 Hz the p95 latency range was 27.46–40.53 ms, above the 16.67 ms budget. At 120 Hz it was 37.03–49.01 ms, above 8.33 ms. The measurement milestone is complete. The release performance target remains open.
+
+For each gap between distinct presented updates, the grader divides elapsed time by the requested period, rounds to hundredths of a period and counts whole intervals beyond the first, rounding halves up. At 60 Hz a 25 ms gap counts as one missed interval even if the next update arrives early. The 16 runs at each rate had 190 estimated missed intervals at 60 Hz and 79 at 120 Hz. These are pacing estimates against the requested rate on a variable-refresh display. They do not count physical display blanks or lost updates. [Reproduce the measurement](integration.md#measure-frame-times).
+
 ## Adjustable glass strength
 
 macOS 27 offers a system-wide clear-to-tinted slider. The public `Glass` interface in the Xcode 27.2 SwiftUI SDK exposes Clear, Regular, Identity, tint and interaction. For a reproducible third landmark, the native reference places a capsule filled with SwiftUI `.thickMaterial` at 70% opacity over Regular glass and behind the text. We call that composition **Frosted**. The app scale maps Clear to 0%, Regular to 50% and Frosted to 100%. Intermediate positions describe the Rust renderer. Mapping them to the operating system’s slider requires controlled captures across system settings. [Apple’s design overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI reference implementation](../reference/SwiftUIGlass.swift)

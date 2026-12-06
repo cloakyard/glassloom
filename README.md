@@ -17,7 +17,7 @@
 ## Overview
 
 <!-- progress:start -->
-**57% complete · 43% pending** · [17 of 30 release milestones verified, 13 remaining](docs/roadmap.md#release-milestones).
+**67% complete · 33% pending** · [20 of 30 release milestones verified, 10 remaining](docs/roadmap.md#release-milestones).
 
 [SwiftUI component parity](docs/components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
 <!-- progress:end -->
@@ -65,6 +65,8 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example linux_glass
 ```
 
 For an existing Rust app, the guide covers the local Cargo dependency, paint order, fallback and a complete integration example. [Integration guide](docs/integration.md) · [Example application](crates/gpui-liquidglass/examples/surface.rs)
+
+[Platform support and reproducible checks](docs/integration.md#platform-support) · [1080p and 4K frame times](docs/research.md#metal-frame-times)
 
 ## Development
 

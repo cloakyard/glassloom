@@ -102,6 +102,10 @@ For `--field`, verify each bare photo matches before scoring either group order.
 
 For scroll pauses, use `./scripts/compare-groups --settle`. Check the last delivered stream frame and the independent still separately. An idle stream can reuse a frame, and the light SwiftUI results differ between methods. For fine detail, run `--lines` and inspect signed changes against no-line controls inside and outside the original stripe. Check each width, both paint orders and the photo regressions. The [integration guide](../../../docs/integration.md#check-scroll-pauses-and-fine-lines) lists the saved runs.
 
+## Check release performance
+
+Use `./scripts/check-preview` with `PYTHON` set to the measurement environment to regrade the archived visual, slider and timing checks. For fresh timings, follow [Measure frame times](../../../docs/integration.md#measure-frame-times). Run the optimized probe with presentation tracing on a 2×, 120 Hz capable Mac. Check actual drawable dimensions, display size, unique presentations, callbacks and idle work. Distinguish GPU duration, update-to-screen latency and estimated missed intervals. Report exceeded budgets even when the trace checks pass. Keep timing results separate from component parity.
+
 ## Update the showcase
 
 Use matched files under `evidence/macos/` and `evidence/macos/dark/` for visual comparisons. Fit dark optics with the chart and gray ramp. Preserve the shifted chart and tonal steps for validation. Generate the 21-frame strength atlas with `scripts/pack_strength.py` from a verified capture. Clear and Regular have direct SwiftUI equivalents. Frosted uses the native composition in `reference/SwiftUIGlass.swift`; intermediate percentages use GPUI capture pixels. Keep the same crop and embedded color profile across paired images. Rebuild with `pnpm --dir site build`; check all strength stops, preset comparisons, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.

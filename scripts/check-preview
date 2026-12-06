@@ -1,0 +1,38 @@
+#!/bin/sh
+# Regrade saved preview evidence without opening windows or changing desktop settings.
+set -eu
+cd "$(dirname "$0")/.."
+python=${PYTHON:-python3}
+"$python" scripts/progress.py
+"$python" scripts/verify.py evidence/macos
+slider=evidence/interaction/slider
+"$python" scripts/verify-slider.py "$slider/macos" --check-recorded
+"$python" - "$slider/macos/ax.json" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+ax = json.loads(Path(sys.argv[1]).read_text())
+assert ax["role"] == "AXSlider" and ax["focused"] and ax["name"] == "Glass strength"
+assert (ax["minimum"], ax["maximum"]) == (0, 100)
+assert ax["values"] == {"initial": 50, "AXIncrement": 55, "AXDecrement": 50,
+                        "set_-5": 0, "set_73": 75, "set_110": 100}
+print("Verified archived Mac slider accessibility actions")
+PY
+for theme in light dark; do
+    "$python" scripts/verify-slider-linux.py "$slider/linux/$theme" "$theme" --check-recorded
+done
+"$python" scripts/frame_study.py evidence/performance/metal --check-recorded
+"$python" - <<'PY'
+import json
+from pathlib import Path
+
+runs = json.loads(Path("evidence/performance/metal/results.json").read_text())["runs"]
+print("Timing targets, separate from archive verification")
+for hz in (60, 120):
+    group = [r for r in runs if r["target_hz"] == hz]
+    within = sum(r["latency_p95_ms"] <= 1000/hz for r in group)
+    idle = sum(r["idle_submissions"] for r in group)
+    missed = sum(r["estimated_missed_slots"] for r in group)
+    print(f"{hz} Hz · {within}/{len(group)} runs within p95 budget · {idle} idle submissions · {missed} estimated missed intervals")
+PY

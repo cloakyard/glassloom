@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import FrameStudy from "../../components/FrameStudy.astro";
 import DisplayStep from "../../components/DisplayStep.astro";
 import InputPairs from "../../components/InputPairs.astro";
 import AdaptiveRedraws from "../../components/AdaptiveRedraws.astro";
@@ -219,6 +220,7 @@ const measurements = [{
             <a href="#button-scroll">Scrolling</a>
             <a href="#scroll-restart">Scrolling after idle</a>
             <a href="#wheel-pulses">Single wheel events</a>
+            <a href="#frame-times">Frame times</a>
             <a href="#display-step">Display capture</a>
             <a href="#adaptive-redraws">Adaptive redraws</a>
             <a href="#input-pairs">Paired wheel input</a>
@@ -415,6 +417,7 @@ const measurements = [{
         <ButtonPacing />
         <ScrollRestart />
         <WheelPulses />
+        <FrameStudy />
         <DisplayStep />
         <AdaptiveRedraws />
         <InputPairs />

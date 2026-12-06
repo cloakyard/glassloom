@@ -2,6 +2,8 @@
 // Group the rendered repository Markdown into the same sections as the policy.
 // The input is trusted, build-time content from the integration guide and roadmap.
 const html = (await Astro.slots.render("default"))
+  .replaceAll('href="integration.md#platform-support"', 'href="/guide/#platform-support"')
+  .replaceAll('href="research.md#metal-frame-times"', 'href="/showcase/studies/#frame-times"')
   .replaceAll('href="components.md"', 'href="/components/"')
   .replaceAll('href="../crates/gpui-liquidglass/examples/toolbar.rs"', 'href="/source/toolbar.rs.txt"')
   .replaceAll('href="../crates/gpui-liquidglass/examples/toolbar/pair.rs"', 'href="/source/toolbar-pair.rs.txt"')

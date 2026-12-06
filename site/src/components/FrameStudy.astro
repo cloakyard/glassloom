@@ -1,0 +1,49 @@
+---
+import study from "../../../evidence/performance/metal/results.json";
+const resolutions = [[1920, "1080p"], [3840, "4K"]] as const;
+const rates = [60, 120];
+const labels = {opaque: "Opaque", independent: "Individual", shared: "Shared rows"};
+const idle = study.runs.reduce((n, run) => n + run.idle_submissions, 0);
+---
+<section id="frame-times" class="measurement-study" tabindex="-1">
+  <h2>How much does glass cost?</h2>
+  <p>Move one photograph behind a grid of buttons. Each glass button can sample its own backdrop, or eight neighbors can share one. The opaque buttons show how much time the app takes without glass.</p>
+  <div class="pacing-controls">
+    <fieldset class="picker">
+      <legend>Render size</legend>
+      <div class="air-segments">{resolutions.map(([width, name]) =>
+        <label class="air-segment"><input type="radio" name="metal-width" value={width} checked={width === 3840} /><span>{name}</span></label>)}</div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Requested rate</legend>
+      <div class="air-segments">{rates.map(hz =>
+        <label class="air-segment"><input type="radio" name="metal-hz" value={hz} checked={hz === 120} /><span>{hz} Hz</span></label>)}</div>
+    </fieldset>
+  </div>
+  {resolutions.map(([width, name]) => rates.map(hz => {
+    const rows = study.runs.filter(r => r.width === width && r.target_hz === hz)
+      .sort((a,b) => a.controls - b.controls || Object.keys(labels).indexOf(a.mode) - Object.keys(labels).indexOf(b.mode));
+    const many = rows.filter(r => r.controls === 24);
+    const saving = Math.round(100 * (1 - many[2].gpu_p95_ms / many[1].gpu_p95_ms));
+    return <div data-size={width} data-hz={hz}>
+      <p>With 24 buttons at {name} and a requested {hz} Hz, shared rows cut p95 GPU time by {saving}%. The update still took {many[2].latency_p95_ms.toFixed(1)} ms to appear at p95, above the {(1000/hz).toFixed(1)} ms target.</p>
+      <table class="metrics">
+        <caption>{name} · {hz} Hz requested · 120 updates per row after warm-up. Both times are p95. Rate counts distinct updates that reached the display.</caption>
+        <thead><tr><th scope="col">Buttons</th><th scope="col">GPU</th><th scope="col">To screen</th><th scope="col">Rate</th></tr></thead>
+        <tbody>{rows.map(row =>
+          <tr><th scope="row">{row.controls} · {labels[row.mode as keyof typeof labels]}</th>
+            <td>{row.gpu_p95_ms.toFixed(2)} ms</td><td>{row.latency_p95_ms.toFixed(1)} ms</td><td>{row.delivered_hz.toFixed(1)} Hz</td></tr>)}</tbody>
+      </table>
+    </div>;
+  }))}
+  <p>GPU time covers the Metal command buffer. Time to screen starts when GPUI changes the scene and ends at its first reported presentation. Across {study.runs.length} one-second idle checks, Metal received {idle} extra submissions.</p>
+  <p>{study.conditions.gpu} · The 4K window rendered all 3,840 × 2,160 pixels. Its outer edges extended beyond the built-in display.</p>
+  <p><a href="/source/metal-frames.txt">Inspect the timings and missed intervals</a> · <a href="/guide/#measure-frame-times">Run the study</a></p>
+</section>
+<style>
+  #frame-times:has([name=metal-width][value="1920"]:checked) [data-size="3840"],
+  #frame-times:has([name=metal-width][value="3840"]:checked) [data-size="1920"],
+  #frame-times:has([name=metal-hz][value="60"]:checked) [data-hz="120"],
+  #frame-times:has([name=metal-hz][value="120"]:checked) [data-hz="60"] { display: none; }
+  td { font-variant-numeric: tabular-nums; }
+</style>

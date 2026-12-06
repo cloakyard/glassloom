@@ -980,6 +980,43 @@ The native probe lets you drag the track, choose a preset, or focus the track an
 
 Apple describes its macOS 27 system control as a continuum from clear to tinted. This framework exposes an independent app preference. The Frosted reference uses public SwiftUI composition, and intermediate values are calibrated on the framework’s own scale. [Apple’s overview](https://developer.apple.com/videos/play/wwdc2026/102/) · [SwiftUI Glass](https://developer.apple.com/documentation/swiftui/glass)
 
+## Platform support
+
+Use this matrix to choose a preview backend. The archived checks cover the configurations listed here. The [component inventory](components.md) tracks individual SwiftUI behaviors.
+
+| Platform | Rendering and appearance | Input and accessibility | Performance |
+| --- | --- | --- | --- |
+| macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
+| Linux wgpu | Separate port. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
+| Windows | Opaque fallback selected in code. D3D11 glass has no live test yet. | No verified Windows interaction or accessibility results. | Unmeasured. |
+
+To check the archived results on a clean checkout, use Python 3 with Pillow and NumPy. Run these commands from the repository root.
+
+```sh
+python3 -m venv target/glass-python
+target/glass-python/bin/python -m pip install 'Pillow>=10.1' numpy
+PYTHON=target/glass-python/bin/python ./scripts/check-preview
+```
+
+The check compares the Mac material and refraction captures with SwiftUI, reads the recorded Mac accessibility actions, verifies the Linux slider values against its pixels and recomputes the Metal frame report. A successful exit means the evidence is reproducible. The final lines show how many runs met the latency target. No desktop settings change during this check.
+
+For a fresh comparison, use the [SwiftUI setup](#compare-a-change-against-swiftui) and run `./scripts/compare-native`, `./scripts/compare-pointer` and `./scripts/check-slider-access` on a Mac with the necessary capture and accessibility access. For Linux, run `./scripts/compare-linux` and `./scripts/compare-linux --slider` in Docker, then repeat each with `GLASS_APPEARANCE=dark`. See [the Linux setup](#use-the-linux-wgpu-port) for the separate dependency and platform requirements.
+
+## Measure frame times
+
+Use a 2× Mac with a 120 Hz capable display, Xcode and a graphical session. Leave the test windows active and uncovered. The release probe opens 32 windows in sequence. Give each run a new output directory.
+
+```sh
+./scripts/prepare
+cargo build --locked --release --features presentation-trace
+python3 scripts/frame_study.py target/my-frame-study --capture "${CARGO_TARGET_DIR:-target}/release/gpui-glass-probe"
+python3 scripts/frame_study.py target/my-frame-study --check-recorded
+```
+
+Compare opaque controls, individual Regular surfaces and rows of eight buttons on one surface. A shared row uses `horizontal_group(8, px(8.), px(32.))` behind eight independent `GlassButton` elements with `.on_shared_circle(px(48.))`. Use this for controls that should visually merge. Independent surfaces preserve separate contours and paint order.
+
+The [frame study](research.md#metal-frame-times) reports GPU time and the time from a scene update to its first presentation. Inspect the actual drawable size and the display size separately. The update rate is requested by the app and may differ from the display’s refresh rate. The archived report includes skipped drawables, missing callbacks and idle work.
+
 ## Compare a change against SwiftUI
 
 In a graphical macOS session, run the probe and select **GPUI glass**, **SwiftUI**, or **AppKit**. **Shift contours** moves the same background under each surface. **Zero bend** provides the displacement control.
