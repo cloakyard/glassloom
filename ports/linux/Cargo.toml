@@ -53,3 +53,7 @@ path = "../../crates/gpui-liquidglass/examples/nested_sheet.rs"
 [[example]]
 name = "button_sizes"
 path = "../../crates/gpui-liquidglass/examples/button_sizes.rs"
+
+[[example]]
+name = "slider"
+path = "../../crates/gpui-liquidglass/examples/slider.rs"

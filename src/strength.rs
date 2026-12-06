@@ -3,10 +3,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use gpui::{
-    Bounds, Context, IntoElement, MouseButton, Pixels, Window, canvas, div, fill, point,
-    prelude::*, px, rgb, size,
-};
+#[cfg(target_os = "macos")]
+use gpui::point;
+use gpui::{Context, IntoElement, Window, div, prelude::*, px, rgb};
 
 use crate::{Mode, Probe};
 
@@ -55,51 +54,9 @@ impl Probe {
         }
     }
 
-    fn track_at(&mut self, x: Pixels, cx: &mut Context<Self>) {
-        if let Some(bounds) = self.strength_bounds {
-            let start = bounds.origin.x + px(15.);
-            let travel = (bounds.size.width - px(30.)).max(px(1.));
-            let percent = (((x - start) / travel).clamp(0., 1.) * 100.).round() as u8;
-            if percent != self.percent {
-                self.percent = percent;
-                cx.notify();
-            }
-        }
-    }
-
-    pub fn drag_strength(
-        &mut self,
-        event: &gpui::MouseMoveEvent,
-        _: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if self.slider_thumb.is_pressed() {
-            if event.pressed_button == Some(MouseButton::Left) {
-                self.slider_thumb.move_to(event.position.x);
-                self.track_at(event.position.x, cx);
-                cx.notify();
-            } else {
-                self.end_strength_drag(cx);
-            }
-        }
-    }
-
-    pub fn end_strength_drag(&mut self, cx: &mut Context<Self>) {
-        self.slider_thumb.release();
-        self.save_strength();
-        cx.notify();
-    }
-
-    fn finish_drag(&mut self, event: &gpui::MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
-        if self.slider_thumb.is_pressed() {
-            self.track_at(event.position.x, cx);
-            self.end_strength_drag(cx);
-        }
-    }
-
     pub fn strength_controls(
         &self,
-        window: &Window,
+        _window: &Window,
         cx: &Context<Self>,
     ) -> impl IntoElement + use<> {
         let native = matches!(self.mode, Mode::Native | Mode::SwiftUI);
@@ -146,92 +103,62 @@ impl Probe {
             return row;
         }
         let percent = self.percent;
-        let focused = self.strength_focus.is_focused(window);
-        let thumb = self.slider_thumb;
-        let comparison = self.slider_comparison;
-        let track = canvas(
-            |_, _, _| (),
-            move |bounds, _, window, _| {
-                let start = bounds.origin.x + px(15.);
-                let length = (bounds.size.width - px(30.)).max(px(1.));
-                let mid = bounds.center().y;
-                let offset = length * (f32::from(percent) / 100.);
-                let (track_color, filled_color, thickness) = if comparison {
-                    window.paint_quad(fill(bounds, rgb(0x388fa3)));
-                    (0x328093, 0x007aff, 6.)
-                } else {
-                    (0xb8c7c3, 0x285d63, 4.)
-                };
-                for (width, color) in [(length, track_color), (offset, filled_color)] {
-                    let bar = Bounds::new(
-                        point(start, mid - px(thickness / 2.)),
-                        size(width, px(thickness)),
-                    );
-                    window.paint_quad(fill(bar, rgb(color)).corner_radii(px(2.)));
-                }
-                #[cfg(target_os = "macos")]
-                let (reduce_motion, reduce_transparency) = crate::mac::slider_preferences();
-                #[cfg(not(target_os = "macos"))]
-                let (reduce_motion, reduce_transparency) = (true, false);
-                thumb.paint(
-                    point(start + offset, mid),
-                    rgb(0xffffff).into(),
-                    gpui_liquidglass::GlassSurface::new(
-                        gpui_liquidglass::GlassMaterial::Clear,
-                        px(16.),
-                    )
-                    .opaque(reduce_transparency),
-                    reduce_motion,
-                    window,
-                );
+        let view = cx.weak_entity();
+        let editing = view.clone();
+        let geometry = view.clone();
+        #[cfg(target_os = "macos")]
+        let (reduce_motion, reduce_transparency) = crate::mac::slider_preferences();
+        #[cfg(not(target_os = "macos"))]
+        let (reduce_motion, reduce_transparency) = (false, false);
+        let slider = gpui_liquidglass::GlassSlider::new(
+            "glass-strength",
+            "Glass strength",
+            0.0..=100.0,
+            f64::from(percent),
+            move |value, _, cx| {
+                let _ = view.update(cx, |view, cx| {
+                    view.percent = value as u8;
+                    if !view.slider_editing {
+                        view.save_strength();
+                    }
+                    cx.notify();
+                });
             },
         )
-        .size_full();
+        .step(1.)
+        .track_focus(&self.strength_focus)
+        .opaque(reduce_transparency)
+        .reduce_motion(reduce_motion)
+        .accent(rgb(if self.slider_comparison {
+            0x007aff
+        } else {
+            0x285d63
+        }))
+        .track_color(rgb(if self.slider_comparison {
+            0x328093
+        } else {
+            0xb8c7c3
+        }))
+        .on_editing_change(move |active, _, cx| {
+            let _ = editing.update(cx, |view, cx| {
+                view.slider_editing = active;
+                if !active {
+                    view.save_strength();
+                }
+                cx.notify();
+            });
+        });
         row.child(
             div()
                 .flex_1()
-                .h(px(26.))
                 .min_w(px(32.))
-                .child(track)
-                .on_children_prepainted({
-                    let view = cx.entity().downgrade();
-                    move |bounds, _, cx| {
-                        let _ = view
-                            .update(cx, |view, _| view.strength_bounds = bounds.first().copied());
-                    }
-                })
-                .id("glass-strength")
-                .track_focus(&self.strength_focus)
-                .tab_stop(true)
-                .border_1()
-                .border_color(rgb(if focused { 0x416ec4 } else { 0xf3f7f2 }))
-                .rounded_md()
-                .cursor_pointer()
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(|view, event: &gpui::MouseDownEvent, window, cx| {
-                        window.focus(&view.strength_focus);
-                        view.slider_thumb.press(event.position.x);
-                        cx.notify();
-                        view.track_at(event.position.x, cx);
-                    }),
-                )
-                .on_mouse_up(MouseButton::Left, cx.listener(Self::finish_drag))
-                .on_mouse_up_out(MouseButton::Left, cx.listener(Self::finish_drag))
-                .on_key_down(cx.listener(|view, event: &gpui::KeyDownEvent, _, cx| {
-                    view.percent = match event.keystroke.key.as_str() {
-                        "home" => 0,
-                        "end" => 100,
-                        "left" | "down" => view.percent.saturating_sub(1),
-                        "right" | "up" => (view.percent + 1).min(100),
-                        "pageup" => (view.percent + 10).min(100),
-                        "pagedown" => view.percent.saturating_sub(10),
-                        _ => return,
-                    };
-                    view.save_strength();
-                    cx.notify();
-                    cx.stop_propagation();
-                })),
+                .h(px(26.))
+                .when(self.slider_comparison, |el| el.bg(rgb(0x388fa3)))
+                .child(slider)
+                .on_children_prepainted(move |bounds, _, cx| {
+                    let _ = geometry
+                        .update(cx, |view, _| view.strength_bounds = bounds.first().copied());
+                }),
         )
         .child(div().w(px(38.)).child(format!("{percent}%")))
     }
@@ -283,7 +210,7 @@ pub async fn check_drag_for_capture(handle: gpui::WindowHandle<Probe>, cx: &mut 
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
         loop {
             let actual = handle
-                .read_with(cx, |v, _| (v.percent, v.slider_thumb.is_pressed()))
+                .read_with(cx, |v, _| (v.percent, v.slider_editing))
                 .unwrap();
             if actual == expected {
                 break;
@@ -355,7 +282,7 @@ pub async fn capture_slider(
         cx.background_executor().timer(delay(wait)).await;
         assert_eq!(
             handle
-                .read_with(cx, |v, _| (v.percent, v.slider_thumb.is_pressed()))
+                .read_with(cx, |v, _| (v.percent, v.slider_editing))
                 .unwrap(),
             (percent, matches!(phase, Some(0 | 1)))
         );

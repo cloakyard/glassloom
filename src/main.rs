@@ -44,7 +44,7 @@ struct Probe {
     percent: u8,
     strength_focus: gpui::FocusHandle,
     strength_bounds: Option<Bounds<Pixels>>,
-    slider_thumb: gpui_liquidglass::GlassSliderThumb,
+    slider_editing: bool,
     slider_comparison: bool,
     preference_path: Option<std::path::PathBuf>,
     neutral: bool,
@@ -206,7 +206,6 @@ impl Render for Probe {
             .size_full()
             .bg(rgb(0xf3f7f2))
             .text_color(rgb(0x153e44))
-            .on_mouse_move(cx.listener(Self::drag_strength))
             .child(chart)
             .child(
                 div()
@@ -373,21 +372,15 @@ fn main() {
                     window_min_size: Some(size(px(620.), px(300.))),
                     ..Default::default()
                 },
-                |window, cx| {
+                |_window, cx| {
                     cx.new(|cx| {
-                        cx.observe_window_activation(window, |view: &mut Probe, window, cx| {
-                            if !window.is_window_active() && view.slider_thumb.is_pressed() {
-                                view.end_strength_drag(cx);
-                            }
-                        })
-                        .detach();
                         Probe {
                             mode: timing.unwrap_or(Mode::Glass),
                             shifted: false,
                             percent: initial_strength,
                             strength_focus: cx.focus_handle(),
                             strength_bounds: None,
-                            slider_thumb: Default::default(),
+                            slider_editing: false,
                             slider_comparison: slider_capture,
                             preference_path,
                             neutral: false,

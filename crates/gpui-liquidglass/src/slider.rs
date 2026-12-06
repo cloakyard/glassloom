@@ -57,7 +57,11 @@ impl GlassSliderThumb {
             dimensions,
         );
         if self.is_pressed() {
-            glass.paint(bounds, window);
+            // A lifted thumb compresses the track under the lens. The large
+            // backdrop displacement used for panels duplicates its end cap.
+            if glass.paint_lens(bounds, 0., -3., window) {
+                return;
+            }
             window.paint_quad(
                 fill(bounds, gpui::transparent_black())
                     .corner_radii(px(height * 0.5))
@@ -80,7 +84,7 @@ impl GlassSliderThumb {
         } else {
             self.stretch * decay
         };
-        (26. + 4. * strain, 22. - 2. * strain, strain > 0.)
+        (26. + 6. * strain, 22. - 2. * strain, strain > 0.)
     }
 }
 
@@ -96,7 +100,7 @@ mod tests {
             pointer: Some((px(10.), now)),
             stretch: 1.,
         };
-        assert_eq!(thumb.geometry(now, false), (30., 20., true));
+        assert_eq!(thumb.geometry(now, false), (32., 20., true));
         assert_eq!(thumb.geometry(now, true), (26., 22., false));
         assert_eq!(
             thumb.geometry(now + Duration::from_millis(200), false),

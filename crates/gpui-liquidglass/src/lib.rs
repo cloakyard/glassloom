@@ -19,6 +19,10 @@ mod sheet;
 mod sheet_motion;
 pub use sheet::{GlassSheet, SheetAction};
 mod slider;
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+mod slider_access;
+mod slider_control;
+pub use slider_control::GlassSlider;
 mod switch;
 pub use button::{GlassButton, GlassButtonSize};
 pub use gpui;
