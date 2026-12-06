@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from scroll_metrics import Recording, movie, registration
-from toolbar_metrics import layer_masks
+from toolbar_metrics import layer_masks, line_mask, recorded_frames
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT/"reference/groups"
@@ -59,7 +59,7 @@ def scrolling(root, scene, theme, video):
 def layer_frames(root, theme, scene):
     names = [row["name"] for row in csv.DictReader((FIXTURES/(scene+".csv")).read_text().splitlines())]
     old = root/theme/"before"
-    baseline = BASE.parent/"field" if scene == "field" else BASE/"layers"
+    baseline = BASE/"layers" if scene == "layers" else BASE.parent/scene
     prior = old if old.exists() else baseline/theme/"before"
     frames = []
     profile = None
@@ -197,6 +197,65 @@ def field(root, theme):
     return results
 
 
+def lines(root, theme):
+    frames, profile = layer_frames(root, theme, "lines")
+    overlap = line_mask()
+    x = np.arange(400)[None, :]
+    results = {}
+    for scene in ("slate", "sand"):
+        entries = []
+        for width in (0, 1, 2, 4, 8):
+            key = f"{scene}-{width:02}-"
+            bare = frames[0][key+"bare"]
+            assert np.array_equal(np.flatnonzero(bare[0, :, 0] != bare[0, 0, 0]), np.arange(200-width, 200+width))
+            for data in frames:
+                assert np.array_equal(data[key+"bare"], bare)
+                for order in ("left", "right", "left-right", "right-left"):
+                    assert np.array_equal(data[key+order][:8], bare[:8])
+                for order in ("left-right", "right-left"):
+                    assert data[key+order][[68, 100], [76, 324]].min() >= 245
+            if width == 0:
+                continue
+            entry = dict(width_pt=width)
+            for label, orders in (("single", ("left", "right")), ("overlap", ("left-right", "right-left"))):
+                # Subtract the matching no-line control pixel by pixel. Retain the
+                # sign and RGB of the response so a shifted line still incurs error.
+                def response(data):
+                    return np.stack([data[key+order]-data[scene+"-00-"+order] for order in orders])
+                a, b, c = map(response, frames)
+                core = overlap & (abs(x+.5-200) < width)
+                sides = overlap & (abs(x+.5-200) >= width)
+                def score(values, mask=overlap):
+                    return dict(before=mae((values[0]-values[1])[:, mask]), after=mae((values[0]-values[2])[:, mask]))
+                colors = [np.stack([data[key+order] for order in orders]) for data in frames]
+                entry[label] = dict(response=score((a, b, c)), core=score((a, b, c), core),
+                                    outside=score((a, b, c), sides), color=score(colors))
+            entries.append(entry)
+        results[scene] = entries
+    for label in ("single", "overlap"):
+        for measure in ("response", "color"):
+            values = [row[label][measure] for rows in results.values() for row in rows]
+            assert sum(v["after"] for v in values) < sum(v["before"] for v in values), (theme, label, measure)
+    sheet = Image.new("RGB", (1232, 400), "#faf9f6")
+    pen = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=21)
+    for i, (label, data) in enumerate(zip(("SwiftUI", "GPUI before", "GPUI after"), frames)):
+        left = 8+408*i
+        pen.text((left+200, 22), label, font=font, anchor="mm", fill="#202321")
+        for j, scene in enumerate(("slate", "sand")):
+            sheet.paste(Image.fromarray(data[scene+"-04-left-right"].astype(np.uint8)), (left, 46+178*j))
+    sheet.save(root/(theme+".png"), icc_profile=profile)
+    # Keep the intersection large enough to see in two narrow columns.
+    for app, data in (("swiftui", frames[0]), ("gpui", frames[2])):
+        atlas = Image.new("RGB", (280, 8*144))
+        for i, width in enumerate((1, 2, 4, 8)):
+            for j, scene in enumerate(("slate", "sand")):
+                crop = data[f"{scene}-{width:02}-left-right"][12:156, 60:340]
+                atlas.paste(Image.fromarray(crop.astype(np.uint8)), (0, (2*i+j)*144))
+        atlas.save(root/f"{theme}-{app}.webp", lossless=True, icc_profile=profile)
+    return results
+
+
 def live_positions(images):
     # Follow glyphs between adjacent frames on two exposed strips. Each engine
     # supplies its own glyphs, so antialiasing cannot bias displacement.
@@ -243,18 +302,108 @@ def live_text(root, theme, video):
                 previous_step=previous, change=mae(np.diff(diff[:, face], axis=0)[consecutive]))
 
 
+def settle(root, theme):
+    """Compare the last available stream frame and an independent still at each stop."""
+    plan = list(csv.DictReader((FIXTURES/"settle.csv").read_text().splitlines()))
+    y, x = np.ogrid[:128, :320]
+    r = np.hypot(abs(x+.5-160)-52, y+.5-64)
+    face = (r > 12) & (r < 40)
+    rails = abs(np.arange(320)+.5-160) > 120
+    results = {}
+    systems = set()
+    for app in ("swiftui", "gpui"):
+        folder = root/theme/app
+        info = json.loads((folder/"timeline.json").read_text())
+        systems.add(info["os"])
+        assert info["scale"] == 2 and info["key"] and info["dark"] == (theme == "dark")
+        assert not any(info[k] for k in ("reduceMotion", "appReducedMotion", "reduceTransparency", "increaseContrast"))
+        times = np.array(info["frames_ms"])
+        assert np.all(np.diff(times) > 0)
+        frames = recorded_frames(folder, len(times), compact=True)
+        archive = folder/"stills.webp"
+        if (folder/"initial.png").exists():
+            sheet = Image.new("RGB", (320, len(plan)*128))
+            for i, row in enumerate(plan):
+                with Image.open(folder/(row["name"]+".png")) as image:
+                    assert image.width == 640 and image.height >= 640
+                    if i == 0:
+                        profile = image.info["icc_profile"]
+                    assert image.info["icc_profile"] == profile
+                    sheet.paste(image.crop((160, 336, 480, 464)), (0, i*128))
+            sheet.save(archive, lossless=True, icc_profile=profile)
+        with Image.open(archive) as image:
+            stills = np.asarray(image, dtype=np.int16).reshape(len(plan), 128, 320, 3)
+        assert len(info["stops"]) == len(plan)
+        indices, samples, baseline = {}, {}, {}
+        position, last, commands = 0, 0, []
+        for stop, row, still in zip(info["stops"], plan, stills):
+            name, target = row["name"], int(row["offset_pt"])
+            assert stop["name"] == name
+            assert last <= stop["start_ms"] <= stop["stop_ms"] <= stop["request_ms"] <= stop["captured_ms"]
+            assert stop["request_ms"]-stop["stop_ms"] >= int(row["hold_ms"])-1
+            last = stop["captured_ms"]
+            if position != target:
+                if int(row["step_ms"]):
+                    step = 1 if target > position else -1
+                    commands.extend(range(position+step, target+step, step))
+                else:
+                    commands.append(target)
+                position = target
+            i = int(np.searchsorted(times, stop["request_ms"], side="right"))-1
+            assert i >= 0
+            indices[name] = i
+            frame = frames[i].astype(np.int16)
+            assert np.array_equal(frame[:, rails], still[:, rails]), (app, name, "exposed glyphs")
+            assert min(frame[64, [108, 212]].min(), still[64, [108, 212]].min()) >= 245
+            first, original = baseline.setdefault(target, (frame, still))
+            assert np.array_equal(original[:, rails], still[:, rails])
+            samples[name] = dict(frame=i, hold_ms=round(stop["request_ms"]-stop["stop_ms"], 1),
+                                 stream_change=mae((frame-first)[face]), still_change=mae((still-original)[face]),
+                                 stream_to_still=mae((frame-still)[face]))
+        # An unchanged or stale frame must not pass as a successful jump.
+        initial = baseline[0][1][:, rails]
+        assert np.array_equal(initial[32:], baseline[16][1][:-32, rails])
+        assert not np.array_equal(initial, baseline[64][1][:, rails])
+        assert commands == [event["offset"] for event in info["events"]]
+        assert np.all(np.diff([event["ms"] for event in info["events"]]) > 0)
+        # Check both continuous trips independently of timestamps. Skip duplicate
+        # presentations and match each position to its counterpart on the reverse leg.
+        trips = []
+        for start, end in (("far-held", "back"), ("back-idle", "second-back")):
+            images = frames[indices[start]:indices[end]+1]
+            # Compare only changes in the exposed page to keep idle runs inexpensive.
+            exposed = images[..., 0][:, :, rails]
+            moved = np.any(exposed[1:] != exposed[:-1], axis=(1, 2))
+            images = images[np.r_[True, moved]]
+            offsets = live_positions(images)
+            turn = offsets.argmax()
+            assert np.array_equal(images[turn][:, rails], baseline[64][1][:, rails])
+            assert offsets[turn] == 64 and np.all(np.diff(offsets[:turn+1]) > 0) and np.all(np.diff(offsets[turn:]) < 0)
+            pairs, a, b = np.intersect1d(offsets[:turn], offsets[turn+1:], return_indices=True)
+            assert len(pairs) >= 50
+            delta = images[a].astype(np.int16)-images[turn+1+b]
+            trips.append(dict(paired_positions=len(pairs), paired_face=mae(delta[:, face])))
+        results[app] = dict(stops=samples, trips=trips)
+    assert len(systems) == 1
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     flags = parser.add_mutually_exclusive_group(required=True)
-    for scene in ("photo", "text", "layers", "field", "live-text"):
+    for scene in ("photo", "text", "layers", "field", "live-text", "settle", "lines"):
         flags.add_argument("--"+scene, action="store_const", const=scene, dest="scene")
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
     results = {"scene": args.scene}
     for theme in ("light", "dark"):
-        if args.scene == "layers":
+        if args.scene == "settle":
+            result = settle(args.root, theme)
+        elif args.scene == "layers":
             result = layers(args.root, theme)
+        elif args.scene == "lines":
+            result = lines(args.root, theme)
         elif args.scene == "field":
             result = field(args.root, theme)
         elif args.scene == "live-text":

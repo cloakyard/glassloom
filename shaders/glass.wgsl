@@ -216,6 +216,12 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
                 let gain = dim * texture_weight * smoothstep(0.10, 0.22, range) * (1.0 - smoothstep(0.28, 0.40, range));
                 regular = saturate(regular + gain * (0.32 * mean_chroma - 0.018));
             }
+            // The same narrow highlight carries more color in Aqua and less in Dark Aqua.
+            // Compare local chroma to the broad sample, preserving paper and multi-hue edges.
+            let delta_chroma = contrast - dot(contrast, vec3f(1.0 / 3.0));
+            let isolated = uniform_hue * (1.0 - neutral) * smoothstep(0.007, 0.055, dot(delta_chroma, delta_chroma));
+            let polarity = 0.54 * smoothstep(0.08, 0.32, d - w) - 0.27 * smoothstep(0.08, 0.32, w - d);
+            regular = saturate(regular + select(1.0, -1.0, material.dark > 0.5) * isolated * polarity * (contrast - 0.68 * (d - w)));
         }
         color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);
     } else {

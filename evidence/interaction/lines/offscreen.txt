@@ -1,0 +1,36 @@
+WGSL vs SwiftUI (stripes, sRGB): face 5.115, rim 9.690 / 255
+WGSL vs SwiftUI (photo, sRGB): face 5.708, rim 9.748 / 255
+WGSL vs SwiftUI (text, sRGB): face 2.940, rim 8.662 / 255
+WGSL layers (coffee, sRGB): overlap 5.632 / 255, min rim correlation 0.815
+WGSL layers (chelsea, sRGB): overlap 4.885 / 255, min rim correlation 0.889
+WGSL layers (rocket, sRGB): overlap 13.879 / 255, min rim correlation 0.892
+WGSL layers (line response, display RGB): 5.762 / 255
+Offscreen WGSL on Apple M2 Max through Metal
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.03/255
+WGSL vs SwiftUI (stripes, sRGB): face 5.661, rim 9.636 / 255
+WGSL vs SwiftUI (photo, sRGB): face 7.469, rim 9.219 / 255
+WGSL vs SwiftUI (text, sRGB): face 4.235, rim 8.779 / 255
+WGSL layers (coffee, sRGB): overlap 5.998 / 255, min rim correlation 0.818
+WGSL layers (chelsea, sRGB): overlap 4.907 / 255, min rim correlation 0.879
+WGSL layers (rocket, sRGB): overlap 11.557 / 255, min rim correlation 0.835
+WGSL layers (line response, display RGB): 6.134 / 255
+Offscreen WGSL on Apple M2 Max through Metal
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.06/255
+WGSL vs SwiftUI (stripes, sRGB): face 5.118, rim 9.675 / 255
+WGSL vs SwiftUI (photo, sRGB): face 5.741, rim 9.736 / 255
+WGSL vs SwiftUI (text, sRGB): face 2.909, rim 8.658 / 255
+WGSL layers (coffee, sRGB): overlap 5.627 / 255, min rim correlation 0.815
+WGSL layers (chelsea, sRGB): overlap 4.485 / 255, min rim correlation 0.888
+WGSL layers (rocket, sRGB): overlap 13.833 / 255, min rim correlation 0.890
+WGSL layers (line response, display RGB): 5.801 / 255
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.06/255
+WGSL vs SwiftUI (stripes, sRGB): face 5.657, rim 9.635 / 255
+WGSL vs SwiftUI (photo, sRGB): face 7.384, rim 9.263 / 255
+WGSL vs SwiftUI (text, sRGB): face 4.163, rim 8.761 / 255
+WGSL layers (coffee, sRGB): overlap 6.036 / 255, min rim correlation 0.820
+WGSL layers (chelsea, sRGB): overlap 5.025 / 255, min rim correlation 0.878
+WGSL layers (rocket, sRGB): overlap 11.392 / 255, min rim correlation 0.836
+WGSL layers (line response, display RGB): 6.133 / 255
+Offscreen WGSL on llvmpipe (LLVM 15.0.6, 128 bits) through Vulkan
+Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.08/255

@@ -1,0 +1,15 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1446,6 +1446,12 @@
+         float gain = dim * texture * smoothstep(0.10, 0.22, range) * (1.0 - smoothstep(0.28, 0.40, range));
+         regular = saturate(regular + gain * (0.32 * meanChroma - 0.018));
+       }
++      // The same narrow highlight carries more color in Aqua and less in Dark Aqua.
++      // Compare local chroma to the broad sample, preserving paper and multi-hue edges.
++      float3 deltaChroma = contrast - dot(contrast, float3(1.0 / 3.0));
++      float isolated = uniformHue * (1.0 - neutral) * smoothstep(0.007, 0.055, dot(deltaChroma, deltaChroma));
++      float polarity = 0.54 * smoothstep(0.08, 0.32, d - w) - 0.27 * smoothstep(0.08, 0.32, w - d);
++      regular = saturate(regular + (q.glass_dark ? -1.0 : 1.0) * isolated * polarity * (contrast - 0.68 * (d - w)));
+     }
+     color = mix(mix(clear, regular, regularMix), frosted, frostedMix);
+   } else {

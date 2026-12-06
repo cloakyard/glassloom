@@ -11,7 +11,7 @@ from PIL import Image, ImageCms, ImageDraw
 import wgpu
 from ordered_scene import check_ordered_scene
 from scroll_metrics import Recording, COMMANDS, registration
-from toolbar_metrics import LAYOUTS, face_mask, lane, layer_masks, rim_samples, specimen
+from toolbar_metrics import LAYOUTS, face_mask, lane, layer_masks, line_mask, rim_samples, specimen
 from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position
 
 root = Path(__file__).resolve().parent.parent
@@ -313,6 +313,33 @@ def check_layers():
             correlations.append(np.corrcoef(*edges)[0, 1])
         print(f"WGSL layers ({scene}, sRGB): overlap {np.mean(errors):.3f} / 255, min rim correlation {min(correlations):.3f}")
         assert np.mean(errors) < 17 and min(correlations) > .5, (errors, correlations)
+
+    # Match the no-line control in each paint order before scoring the displaced
+    # response. Compare the same screen-space RGB as the live Metal measurement.
+    archive = root/"evidence/interaction/lines"/theme/"swiftui/frames.webp"
+    with Image.open(archive) as sheet:
+        display = ImageCms.ImageCmsProfile(BytesIO(sheet.info["icc_profile"]))
+        transform = ImageCms.buildTransformFromOpenProfiles(ImageCms.createProfile("sRGB"), display, "RGB", "RGB")
+        names = [row["name"] for row in csv.DictReader((fixtures/"lines.csv").read_text().splitlines())]
+        frames = dict(zip(names, np.asarray(sheet, dtype=float).reshape(len(names), 168, 400, 3)))
+    mask = line_mask()
+    errors = []
+    for scene, paper, ink in (("slate", "#354f7a", "#f4df90"), ("sand", "#e7c797", "#273b60")):
+        for side, order in ((-1, "left-right"), (1, "right-left")):
+            for width in (0, 1, 2, 4, 8):
+                panel = Image.new("RGBA", (640, 640), paper)
+                if width:
+                    panel.paste(ink, (320-width, 0, 320+width, 640))
+                painted = paint_pair(paint_pair(panel, side), -side)
+                tile = painted.crop((120, 316, 520, 484)).convert("RGB")
+                actual = np.asarray(ImageCms.applyTransform(tile, transform), dtype=float)
+                diff = (actual-frames[f"{scene}-{width:02}-{order}"])[mask]
+                if width == 0:
+                    control = diff
+                else:
+                    errors.append(abs(diff-control).mean())
+    print(f"WGSL layers (line response, display RGB): {np.mean(errors):.3f} / 255")
+    assert np.mean(errors) < 8, errors
 
 
 if not increased_contrast:

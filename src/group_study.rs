@@ -23,6 +23,7 @@ struct Specimen {
     wrap_stripes: bool,
     varied: bool,
     live: bool,
+    line_background: Option<&'static str>,
     dark: bool,
     artwork: Option<std::sync::Arc<gpui::RenderImage>>,
     layers: Vec<i32>,
@@ -40,10 +41,26 @@ impl Render for Specimen {
             .when(!vertical, |el| el.flex_col())
             .items_center()
             .justify_center();
-        if self.live || self.artwork.is_some() {
+        if self.line_background.is_some() || self.live || self.artwork.is_some() {
             let offset = self.stripe_offset as f32;
             let mut scene = column.relative().overflow_hidden();
-            if self.live {
+            if let Some(background) = self.line_background {
+                let (paper, ink) = match background {
+                    "slate" => (0x354f7a, 0xf4df90),
+                    "sand" => (0xe7c797, 0x273b60),
+                    _ => unreachable!(),
+                };
+                let width = self.stripe_width as f32;
+                scene = scene.bg(rgb(paper)).child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .left(px(160. - width / 2.))
+                        .w(px(width))
+                        .h_full()
+                        .bg(rgb(ink)),
+                );
+            } else if self.live {
                 let mut page = div()
                     .absolute()
                     .left(px(10.))
@@ -238,9 +255,11 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
 }
 
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
+    let lines = flag == "--capture-lines";
     let field = flag == "--capture-field";
-    let live = flag == "--capture-live-text";
-    let layers = flag == "--capture-layers" || field;
+    let settle = flag == "--capture-settle";
+    let live = settle || flag == "--capture-live-text";
+    let layers = flag == "--capture-layers" || field || lines;
     let artwork = match flag {
         "--capture-layers" | "--capture-photo" => Some("coffee"),
         "--capture-text" if dark => Some("page-dark"),
@@ -305,6 +324,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         varied: false,
                         artwork,
                         live: live || field,
+                        line_background: lines.then_some("slate"),
                         dark,
                         layers: vec![0],
                         app_reduced_motion: std::env::var("GPUI_GLASS_APP_REDUCED").as_deref()
@@ -324,7 +344,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         probe_start_group_motion(
                             crate::mac::host(w),
                             path.as_ptr(),
-                            u8::from(scrolling),
+                            if settle { 2 } else { u8::from(scrolling) },
                             Box::into_raw(context).cast(),
                             change_gap,
                         )
@@ -334,7 +354,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             return;
         }
         cx.spawn(async move |cx| {
-            let cases = if field {
+            let cases = if lines {
+                include_str!("../reference/groups/lines.csv")
+            } else if field {
                 include_str!("../reference/groups/field.csv")
             } else if layers {
                 include_str!("../reference/groups/layers.csv")
@@ -369,7 +391,11 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 let mut fields = entry.split(',');
                 let name = fields.next().unwrap();
                 let first = fields.next().unwrap();
-                let gap = if field { 8. } else { first.parse().unwrap() };
+                let gap = if field || lines {
+                    8.
+                } else {
+                    first.parse().unwrap()
+                };
                 let stripes: i32 = fields.next().unwrap_or("0").parse().unwrap();
                 let second_gap = fields.next().map(|v| v.parse().unwrap());
                 let offset = fields.next().map(|s| s.parse().unwrap());
@@ -387,7 +413,10 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         v.varied = varied;
                         v.stripe_offset = offset.unwrap_or(if stripes == 2 { 8 } else { 0 });
                         v.second_gap = second_gap;
-                        if field {
+                        if lines {
+                            v.line_background = name.split('-').next();
+                            v.stripe_width = first.parse().unwrap();
+                        } else if field {
                             let scene = name.split('-').next().unwrap();
                             v.live = scene == "live";
                             v.artwork = photos.get(scene).cloned();
@@ -409,9 +438,13 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     .unwrap();
                 cx.background_executor()
                     .timer(Duration::from_millis(
-                        if layers && (name == "backdrop" || name == "live-00-bare") {
+                        if layers
+                            && (name == "backdrop"
+                                || name == "live-00-bare"
+                                || name == "slate-00-bare")
+                        {
                             750
-                        } else if !texture && !field {
+                        } else if !texture && !field && !lines {
                             360
                         } else if name == "w16-00" {
                             750

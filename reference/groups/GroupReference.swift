@@ -10,6 +10,7 @@ private final class Model: ObservableObject {
     @Published var stripeOffset: CGFloat = 0
     @Published var artwork: NSImage?
     @Published var live = false
+    @Published var lineBackground: String?
     var lines = [String]()
     @Published var layers = [0]
     var wrapStripes = false
@@ -60,7 +61,14 @@ private struct Specimen: View {
     // Each pair has its own GlassEffectContainer. Preserve layer identity across order changes.
     private func content() -> some View {
         ZStack {
-            if model.live {
+            if let background = model.lineBackground {
+                let slate = background == "slate"
+                Color(red: slate ? 53/255 : 231/255, green: slate ? 79/255 : 199/255,
+                      blue: slate ? 122/255 : 151/255)
+                Rectangle().fill(Color(red: slate ? 244/255 : 39/255, green: slate ? 223/255 : 59/255,
+                                       blue: slate ? 144/255 : 96/255))
+                    .frame(width: model.stripeWidth)
+            } else if model.live {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(model.lines, id: \.self) { line in
                         Text(verbatim: line).font(.custom("Menlo", fixedSize: 14))
@@ -98,7 +106,7 @@ private struct Specimen: View {
 
     var body: some View {
         return Group {
-            if model.live || model.artwork != nil {
+            if model.lineBackground != nil || model.live || model.artwork != nil {
                 content()
             } else {
                 toolbar
@@ -170,9 +178,11 @@ private final class FixtureWindow: NSWindow {
         let args = CommandLine.arguments
         let directory = URL(fileURLWithPath: args[1])
         let dark = args[2] == "dark"
+        let lines = args.contains("--lines")
         let field = args.contains("--field")
-        let live = args[3] == "--live-text"
-        let layers = args.contains("--layers") || field
+        let settle = args[3] == "--settle"
+        let live = settle || args[3] == "--live-text"
+        let layers = args.contains("--layers") || field || lines
         let page = args[3] == "--text"
         let scrolling = live || page || args[3] == "--photo" || args[3] == "--scroll"
         let motion = scrolling || args[3] == "--motion"
@@ -184,7 +194,9 @@ private final class FixtureWindow: NSWindow {
         let trio = mixed || args.contains("--three")
         let model = Model(trio: trio)
         var photos = [String: NSImage]()
-        if field || live {
+        if lines {
+            model.lineBackground = "slate"
+        } else if field || live {
             model.live = true
             model.lines = try! String(contentsOfFile: "reference/groups/live.txt", encoding: .utf8)
                 .split(separator: "\n").map(String.init)
@@ -213,7 +225,7 @@ private final class FixtureWindow: NSWindow {
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
         if motion {
-            startGroupMotion(window: window, directory: directory, scrolling: scrolling,
+            startGroupMotion(window: window, directory: directory, scrolling: scrolling, settle: settle,
                              preference: { model.systemReduceMotion }) { gap in
                 if scrolling {
                     model.stripeOffset = CGFloat(model.artwork == nil && !model.live ? gap % 32 : gap)
@@ -239,7 +251,10 @@ private final class FixtureWindow: NSWindow {
                 for entry in cases {
                     let fields = entry.split(separator: ",")
                     let name = String(fields[0])
-                    if field {
+                    if lines {
+                        model.lineBackground = String(name.split(separator: "-")[0])
+                        model.stripeWidth = CGFloat(Int(fields[1])!)
+                    } else if field {
                         let scene = String(name.split(separator: "-")[0])
                         model.artwork = photos[scene]
                         model.live = scene == "live"
@@ -253,11 +268,11 @@ private final class FixtureWindow: NSWindow {
                         model.secondGap = fields.count >= 4 ? CGFloat(Int(fields[3])!) : nil
                     }
                     if layers {
-                        if !field { model.stripeOffset = CGFloat(Int(fields[4])!) }
+                        if !field && !lines { model.stripeOffset = CGFloat(Int(fields[4])!) }
                         model.layers = name.split(separator: "-").compactMap { ["left": -1, "right": 1][$0.description] }
                     }
                     model.bare = name == "backdrop"
-                    try await Task.sleep(for: .milliseconds(texture || field ? 180 : 360))
+                    try await Task.sleep(for: .milliseconds(texture || field || lines ? 180 : 360))
                     guard window.isKeyWindow else { throw ReplayError(message: "Glass group fixture lost focus") }
                     try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
                     for probe in pointers where probe[1] == name {

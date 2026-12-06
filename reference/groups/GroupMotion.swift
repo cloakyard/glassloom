@@ -40,7 +40,7 @@ private final class ToolbarFrames: NSObject, SCStreamOutput {
 
 @available(macOS 26, *)
 @MainActor func startGroupMotion(window: NSWindow, directory: URL,
-                                 scrolling: Bool = false, preference: (() -> Bool?)? = nil,
+                                 scrolling: Bool = false, settle: Bool = false, preference: (() -> Bool?)? = nil,
                                  completion: @escaping () -> Void = {}, change: @escaping (Int32) -> Void) {
     Task { @MainActor in
         do {
@@ -59,18 +59,44 @@ private final class ToolbarFrames: NSObject, SCStreamOutput {
             try await Task.sleep(for: .milliseconds(300))
             let start = CMClockGetTime(CMClockGetHostTimeClock()).seconds
             var events = [[String: Double]]()
-            // Move two full periods in each direction. Record actual command times and
-            // let the verifier read the presented phase from the uncovered backdrop.
-            let offsets = Array(1...64) + Array((0..<64).reversed())
-            let commands = scrolling ? offsets.map { ($0, 16) } : [(4, 800), (32, 800), (4, 140), (32, 800)]
-            for (value, hold) in commands {
+            func elapsed() -> Double { (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000 }
+            @MainActor func send(_ value: Int) throws {
                 guard window.isKeyWindow else { throw ReplayError(message: "Toolbar lost focus") }
-                let time = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+                events.append(["ms": elapsed(), (scrolling ? "offset" : "gap"): Double(value)])
                 change(Int32(value))
-                events.append(["ms": (time - start) * 1000, (scrolling ? "offset" : "gap"): Double(value)])
-                try await Task.sleep(for: .milliseconds(hold), tolerance: .zero)
             }
-            if scrolling { try await Task.sleep(for: .milliseconds(300)) }
+            var stops = [[String: Any]]()
+            if settle {
+                // A stream can stay idle when nothing is invalidated. Request a separate
+                // still during every hold, including repeated stops at the same offset.
+                let plan = try String(contentsOfFile: "reference/groups/settle.csv", encoding: .utf8)
+                var position = 0
+                for row in plan.split(separator: "\n").dropFirst() {
+                    let fields = row.split(separator: ",")
+                    let name = String(fields[0]), target = Int(fields[1])!, step = Int(fields[2])!
+                    let begin = elapsed()
+                    while position != target {
+                        position = step == 0 ? target : position + (target > position ? 1 : -1)
+                        try send(position)
+                        if position != target { try await Task.sleep(for: .milliseconds(step), tolerance: .zero) }
+                    }
+                    let stop = elapsed()
+                    try await Task.sleep(for: .milliseconds(Int(fields[3])!))
+                    guard window.isKeyWindow else { throw ReplayError(message: "Toolbar lost focus") }
+                    let request = elapsed()
+                    try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
+                    stops.append(["name": name, "start_ms": begin, "stop_ms": stop,
+                                  "request_ms": request, "captured_ms": elapsed()])
+                }
+            } else {
+                let offsets = Array(1...64) + Array((0..<64).reversed())
+                let commands = scrolling ? offsets.map { ($0, 16) } : [(4, 800), (32, 800), (4, 140), (32, 800)]
+                for (value, hold) in commands {
+                    try send(value)
+                    try await Task.sleep(for: .milliseconds(hold), tolerance: .zero)
+                }
+                if scrolling { try await Task.sleep(for: .milliseconds(300)) }
+            }
             try await stream.stopCapture()
             try frames.queue.sync { try frames.save(directory) }
             let ws = NSWorkspace.shared
@@ -84,6 +110,7 @@ private final class ToolbarFrames: NSObject, SCStreamOutput {
                 "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
                 "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast
             ]
+            if settle { receipt["stops"] = stops }
             if let preference {
                 guard let value = preference(), value == ws.accessibilityDisplayShouldReduceMotion else {
                     throw ReplayError(message: "SwiftUI and AppKit motion preferences disagree")
@@ -108,7 +135,7 @@ public func startGPUIGroupMotion(_ view: UnsafeRawPointer, _ path: UnsafePointer
     guard #available(macOS 26, *) else { fatalError("Toolbar replay requires macOS 26 or newer") }
     let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
     startGroupMotion(window: host.window!, directory: URL(fileURLWithPath: String(cString: path)),
-                     scrolling: scrolling != 0, completion: { command(context, -1) }) {
+                     scrolling: scrolling != 0, settle: scrolling == 2, completion: { command(context, -1) }) {
         command(context, $0)
     }
 }

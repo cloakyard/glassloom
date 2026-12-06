@@ -1,0 +1,483 @@
+{
+  "scene": "settle",
+  "light": {
+    "swiftui": {
+      "stops": {
+        "initial": {
+          "frame": 0,
+          "hold_ms": 314.8,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 3.064
+        },
+        "idle": {
+          "frame": 0,
+          "hold_ms": 2343.1,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 3.064
+        },
+        "near": {
+          "frame": 1,
+          "hold_ms": 190.4,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 7.138
+        },
+        "near-return": {
+          "frame": 2,
+          "hold_ms": 102.7,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        },
+        "near-held": {
+          "frame": 2,
+          "hold_ms": 689.6,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        },
+        "far": {
+          "frame": 3,
+          "hold_ms": 192.0,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 7.351
+        },
+        "far-return": {
+          "frame": 4,
+          "hold_ms": 106.8,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        },
+        "far-held": {
+          "frame": 4,
+          "hold_ms": 671.3,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        },
+        "out": {
+          "frame": 68,
+          "hold_ms": 106.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 7.351
+        },
+        "back": {
+          "frame": 132,
+          "hold_ms": 106.8,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        },
+        "back-held": {
+          "frame": 132,
+          "hold_ms": 659.9,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        },
+        "back-idle": {
+          "frame": 132,
+          "hold_ms": 1706.4,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        },
+        "second-out": {
+          "frame": 196,
+          "hold_ms": 106.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 7.351
+        },
+        "second-back": {
+          "frame": 260,
+          "hold_ms": 102.0,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        },
+        "second-held": {
+          "frame": 260,
+          "hold_ms": 655.6,
+          "stream_change": 4.336,
+          "still_change": 0.0,
+          "stream_to_still": 7.401
+        }
+      },
+      "trips": [
+        {
+          "paired_positions": 64,
+          "paired_face": 0.0
+        },
+        {
+          "paired_positions": 63,
+          "paired_face": 0.0
+        }
+      ]
+    },
+    "gpui": {
+      "stops": {
+        "initial": {
+          "frame": 67,
+          "hold_ms": 311.1,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "idle": {
+          "frame": 167,
+          "hold_ms": 2207.6,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near": {
+          "frame": 183,
+          "hold_ms": 191.8,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near-return": {
+          "frame": 192,
+          "hold_ms": 105.3,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near-held": {
+          "frame": 213,
+          "hold_ms": 674.7,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far": {
+          "frame": 221,
+          "hold_ms": 191.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far-return": {
+          "frame": 227,
+          "hold_ms": 106.8,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far-held": {
+          "frame": 248,
+          "hold_ms": 692.2,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "out": {
+          "frame": 331,
+          "hold_ms": 103.7,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back": {
+          "frame": 414,
+          "hold_ms": 104.4,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back-held": {
+          "frame": 435,
+          "hold_ms": 657.2,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back-idle": {
+          "frame": 511,
+          "hold_ms": 1638.4,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-out": {
+          "frame": 587,
+          "hold_ms": 102.2,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-back": {
+          "frame": 671,
+          "hold_ms": 100.8,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-held": {
+          "frame": 694,
+          "hold_ms": 692.8,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        }
+      },
+      "trips": [
+        {
+          "paired_positions": 64,
+          "paired_face": 0.0
+        },
+        {
+          "paired_positions": 64,
+          "paired_face": 0.0
+        }
+      ]
+    }
+  },
+  "dark": {
+    "swiftui": {
+      "stops": {
+        "initial": {
+          "frame": 0,
+          "hold_ms": 309.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "idle": {
+          "frame": 0,
+          "hold_ms": 2207.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near": {
+          "frame": 1,
+          "hold_ms": 182.1,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near-return": {
+          "frame": 2,
+          "hold_ms": 106.1,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near-held": {
+          "frame": 2,
+          "hold_ms": 660.0,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far": {
+          "frame": 3,
+          "hold_ms": 183.4,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far-return": {
+          "frame": 4,
+          "hold_ms": 106.6,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far-held": {
+          "frame": 4,
+          "hold_ms": 670.1,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "out": {
+          "frame": 67,
+          "hold_ms": 105.0,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back": {
+          "frame": 131,
+          "hold_ms": 103.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back-held": {
+          "frame": 131,
+          "hold_ms": 675.0,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back-idle": {
+          "frame": 131,
+          "hold_ms": 1630.7,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-out": {
+          "frame": 195,
+          "hold_ms": 105.0,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-back": {
+          "frame": 259,
+          "hold_ms": 106.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-held": {
+          "frame": 259,
+          "hold_ms": 680.6,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        }
+      },
+      "trips": [
+        {
+          "paired_positions": 60,
+          "paired_face": 0.0
+        },
+        {
+          "paired_positions": 63,
+          "paired_face": 0.0
+        }
+      ]
+    },
+    "gpui": {
+      "stops": {
+        "initial": {
+          "frame": 68,
+          "hold_ms": 318.8,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "idle": {
+          "frame": 172,
+          "hold_ms": 2317.2,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near": {
+          "frame": 180,
+          "hold_ms": 188.6,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near-return": {
+          "frame": 186,
+          "hold_ms": 101.0,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "near-held": {
+          "frame": 223,
+          "hold_ms": 665.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far": {
+          "frame": 241,
+          "hold_ms": 188.2,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far-return": {
+          "frame": 248,
+          "hold_ms": 101.6,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "far-held": {
+          "frame": 270,
+          "hold_ms": 681.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "out": {
+          "frame": 348,
+          "hold_ms": 106.3,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back": {
+          "frame": 440,
+          "hold_ms": 104.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back-held": {
+          "frame": 462,
+          "hold_ms": 681.9,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "back-idle": {
+          "frame": 528,
+          "hold_ms": 1608.3,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-out": {
+          "frame": 612,
+          "hold_ms": 101.7,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-back": {
+          "frame": 693,
+          "hold_ms": 100.8,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        },
+        "second-held": {
+          "frame": 735,
+          "hold_ms": 660.2,
+          "stream_change": 0.0,
+          "still_change": 0.0,
+          "stream_to_still": 0.0
+        }
+      },
+      "trips": [
+        {
+          "paired_positions": 64,
+          "paired_face": 0.0
+        },
+        {
+          "paired_positions": 64,
+          "paired_face": 0.0
+        }
+      ]
+    }
+  }
+}

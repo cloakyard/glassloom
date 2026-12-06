@@ -1,0 +1,16 @@
+name,offset_pt,step_ms,hold_ms
+initial,0,0,300
+idle,0,0,2200
+near,16,0,180
+near-return,0,0,100
+near-held,0,0,650
+far,64,0,180
+far-return,0,0,100
+far-held,0,0,650
+out,64,16,100
+back,0,16,100
+back-held,0,0,650
+back-idle,0,0,1600
+second-out,64,16,100
+second-back,0,16,100
+second-held,0,0,650

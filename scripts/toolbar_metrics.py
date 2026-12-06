@@ -104,3 +104,13 @@ def layer_masks():
     overlap = (dl < 42) & (dr < 42)
     overlap &= (abs(dx) > 5) | (abs(dy) > 5)
     return crossing, overlap
+
+
+def line_mask():
+    _, overlap = layer_masks()
+    y, x = np.ogrid[:168, :400]
+    # Use the same lens intersection for single and stacked groups. Exclude both
+    # symbol centers even when the second pair is absent.
+    for side in (-1, 1):
+        overlap &= np.hypot(x+.5-200-side*20, y+.5-84-side*16) > 12
+    return overlap
