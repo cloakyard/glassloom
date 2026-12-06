@@ -193,7 +193,8 @@ private final class DrawableTrace: @unchecked Sendable {
     }
 
     func sweep(_ window: NSWindow, hz: Int, start: Double, returning: Bool = false,
-               gapMS: Int? = nil, singleFrom: Int? = nil, reverseImmediately: Bool = false) async throws -> [[String: Double]] {
+               gapMS: Int? = nil, singleFrom: Int? = nil, reverseImmediately: Bool = false,
+               pairedFirst: Bool? = nil) async throws -> [[String: Double]] {
         let link = window.displayLink(target: self, selector: #selector(tick(_:)))
         let fps = Float(hz)
         link.preferredFrameRateRange = CAFrameRateRange(minimum: fps, maximum: fps, preferred: fps)
@@ -211,12 +212,8 @@ private final class DrawableTrace: @unchecked Sendable {
         // alive only until the last requested event in each burst.
         let count = singleFrom != nil ? 1 : (gapMS.map { $0 < 0 ? 1 : 2 } ?? (returning ? 48 : (reverseImmediately ? 432 : 384)))
         var warmup = returning || singleFrom != nil ? 0 : 12
-        for await (stamp, target, callback) in ticks.stream {
+        func dispatch(_ stamp: Double, _ target: Double, _ callback: Double) throws {
             guard window.isKeyWindow else { throw ReplayError(message: "Stripe window lost focus") }
-            if warmup > 0 { warmup -= 1; continue }
-            if let gapMS, let first = events.first?["ms"], (callback-start)*1000 < first + Double(gapMS) {
-                continue
-            }
             let index = events.count + 1
             ScrollTrace.step = base + index
             let backward = returning || (reverseImmediately && index > 384)
@@ -230,7 +227,28 @@ private final class DrawableTrace: @unchecked Sendable {
                   ScrollTrace.receipts.last?["offset"] == Double(offset) else {
                 throw ReplayError(message: "Stripe wheel delivery failed at \(offset)")
             }
-            if index == count { return events }
+        }
+        var skipTick = false
+        for await (stamp, target, callback) in ticks.stream {
+            guard window.isKeyWindow else { throw ReplayError(message: "Stripe window lost focus") }
+            if warmup > 0 { warmup -= 1; continue }
+            if let gapMS, let first = events.first?["ms"], (callback-start)*1000 < first + Double(gapMS) {
+                continue
+            }
+            if skipTick { skipTick = false; continue }
+            try dispatch(stamp, target, callback)
+            // Each pair occupies two display ticks. For a short pair, yield
+            // the main actor for 1 ms after delivery, then leave tick two
+            // empty. Retain the actual dispatch times and the shared tick.
+            if let pairedFirst, events.count % 2 == 1 {
+                let block = ((events.count - 1) / 12) % 4
+                if (block == 0 || block == 3) == pairedFirst {
+                    try await Task.sleep(for: .milliseconds(1), tolerance: .zero)
+                    try dispatch(stamp, target, callback)
+                    skipTick = true
+                }
+            }
+            if events.count == count { return events }
         }
         throw ReplayError(message: "Display link timed out")
     }
@@ -413,6 +431,8 @@ private final class DrawableTrace: @unchecked Sendable {
     } else {
         rates = env["GLASS_REVERSE_RATES"] == "yes" ? [120, 60] : [60, 120]
     }
+    let pairedFirst: Bool? = isolated && env["GLASS_BUTTON_SPACING"] == "1"
+        ? env["GLASS_REVERSE_RATES"] == "yes" : nil
     let compareDisplay = isolated && env["GLASS_BUTTON_DISPLAY"] == "1"
     let cases: [(Int, String)]
     if compareDisplay {
@@ -476,7 +496,8 @@ private final class DrawableTrace: @unchecked Sendable {
             guard let window, let hz = Int(name) else { throw ReplayError(message: "Missing stripe window or rate") }
             let adaptive = isolated && env["GLASS_BUTTON_ADAPTIVE"] == "1"
             events = try await StripeClock().sweep(window, hz: hz, start: start,
-                                                    singleFrom: compareDisplay ? 376 : nil, reverseImmediately: adaptive)
+                                                    singleFrom: compareDisplay ? 376 : nil, reverseImmediately: adaptive,
+                                                    pairedFirst: pairedFirst)
             if adaptive {
                 try await Task.sleep(for: .seconds(2))
                 restartRequested = (CMClockGetTime(clock).seconds - start) * 1000
@@ -545,6 +566,7 @@ private final class DrawableTrace: @unchecked Sendable {
             "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
             "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
         if presentation && stripes { data["observation_end_ms"] = observationEnd }
+        if let pairedFirst { data["spacing_order"] = pairedFirst ? "short-first" : "even-first" }
         if let restartRequested { data["restart_requested_ms"] = restartRequested }
         if !pulses.isEmpty { data["pulses"] = pulses }
         if compareDisplay {

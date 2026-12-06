@@ -88,7 +88,7 @@ def decisions(rows, stops, events, mode, issues):
     return result
 
 
-def grade(path, theme, app, rate, chart, face, recordings, pixels):
+def grade(path, theme, app, rate, chart, face, recordings, pixels, *, spacing_order=None):
     d = json.loads((path/"timeline.json").read_text())
     assert d["key"] and d["scale"] == 2 and d["dark"] == (theme == "dark")
     assert d["actions"] == 0 and d["focus"] == -1 and d["schedule"] == SCHEDULES[app]
@@ -157,10 +157,67 @@ def grade(path, theme, app, rate, chart, face, recordings, pixels):
                 issues.append(stage+" skipped movement")
         if any(r["last_encoded_ms"] is not None and r["last_encoded_ms"] >= 1000 for r in result["rest"].values()):
             issues.append("submission after one second")
+    assert ("spacing_order" in d) == (spacing_order is not None), "use --spacing only for controlled pairs"
+    if spacing_order is not None:
+        result["spacing"] = input_pairs(d, result, spacing_order == "yes")
     return result, d["start_host_ms"], d["start_host_ms"]+d["observation_end_ms"]
 
 
-def study(root):
+def input_pairs(data, row, reverse):
+    """Grade the first and second steps separately, even when the stream misses the turn."""
+    assert data["spacing_order"] == ("short-first" if reverse else "even-first")
+    events = data["events"]
+    assert len(events) == 433
+    groups = {"even": [], "short": []}
+    for i in range(0, 432, 2):
+        a, b = events[i:i+2]
+        short = (i // 12 % 4 in (0, 3)) == reverse
+        if short:
+            assert a["callback_ms"] == b["callback_ms"] and a["target_ms"] == b["target_ms"]
+            assert b["ms"] - a["ms"] >= 0.999
+        else:
+            assert a["callback_ms"] < b["callback_ms"]
+        if i:
+            assert events[i-1]["callback_ms"] < a["callback_ms"]
+        groups["short" if short else "even"].append(i+1)
+    assert events[431]["callback_ms"] < events[432]["callback_ms"]
+
+    stages = {"view": {entry["step"] for entry in data["views"]}}
+    if "drawables" in data:
+        frames = data["drawables"]
+        stages["encoded"] = {f["step"] for f in frames}
+        stages["metal"] = {f["step"] for f in frames if f.get("presented_ms", 0) > 0}
+    for name, seen in stages.items():
+        if row[name]["missing"] is not None:
+            assert sorted(set(range(1, 433))-seen) == row[name]["missing"]
+    # A window stream with no visible peak cannot distinguish the two legs.
+    if row["window"]["missing"] is not None and not any(
+            issue in row["outside"] for issue in ("window out of order", "window unrelated to input")):
+        stages["window"] = set(range(1, 433))-set(row["window"]["missing"])
+
+    result = {}
+    for name, first in groups.items():
+        assert len(first) == 108 and sum(s > 384 for s in first) == 12
+        gaps = [events[s]["ms"]-events[s-1]["ms"] for s in first]
+        bucket = dict(pairs=len(first), min_ms=round(min(gaps), 3),
+                      median_ms=round(float(np.median(gaps)), 3), max_ms=round(max(gaps), 3),
+                      under_4_ms=sum(g < 4 for g in gaps))
+        for stage, seen in stages.items():
+            bucket[stage] = dict(first=sum(s in seen for s in first),
+                                 second=sum(s+1 in seen for s in first),
+                                 both=sum(s in seen and s+1 in seen for s in first))
+        # Retain both intended and delivered spacing. SwiftUI and GPUI
+        # can resume at different times after the same requested sleep.
+        bucket["gap_bins"] = []
+        for low, high in [(0, 2), (2, 3), (3, 4), (4, float("inf"))]:
+            ids = [s for s, g in zip(first, gaps) if low <= g < high]
+            bucket["gap_bins"].append(dict(from_ms=low, pairs=len(ids),
+                                           first_views=sum(s in stages["view"] for s in ids)))
+        result[name] = bucket
+    return result
+
+
+def study(root, *, spacing=False):
     order = (root/"reversed.txt").read_text().strip()
     assert order in ("yes", "no")
     rates = [120, 60] if order == "yes" else [60, 120]
@@ -181,7 +238,8 @@ def study(root):
             assert face.sum() > 2500
             for app in apps:
                 key = f"{theme}/{app}/{rate}"
-                row, start, end = grade(root/key, theme, app, rate, chart, face, recordings, pixels)
+                row, start, end = grade(root/key, theme, app, rate, chart, face, recordings, pixels,
+                                        spacing_order=order if spacing else None)
                 assert start > previous and row["process"] > 0 and row["process"] not in processes
                 previous = end
                 processes.add(row["process"])
@@ -194,8 +252,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--spacing", action="store_true", help="check interleaved short and even pairs")
     args = parser.parse_args()
-    report = study(args.root)
+    report = study(args.root, spacing=args.spacing)
     output = args.root/"results.json"
     misses = {k: v["outside"] for k, v in report["runs"].items() if v["outside"]}
     if args.check_recorded:

@@ -8,7 +8,7 @@ paired=no
 defer=no
 sustained=no
 isolated=no
-unset GLASS_BUTTON_ADAPTIVE GLASS_BUTTON_DISPLAY GLASS_BUTTON_PULSES GLASS_BUTTON_RESTART GLASS_BUTTON_SINGLE_RATE GLASS_BUTTON_DEFER_REPEATS GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
+unset GLASS_BUTTON_SPACING GLASS_BUTTON_ADAPTIVE GLASS_BUTTON_DISPLAY GLASS_BUTTON_PULSES GLASS_BUTTON_RESTART GLASS_BUTTON_SINGLE_RATE GLASS_BUTTON_DEFER_REPEATS GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
 if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = --isolated ]; then
     paired=yes
@@ -24,6 +24,7 @@ if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = -
     if [ "$isolated" = yes ]; then
         case "${1:-}" in
             --restart) export GLASS_BUTTON_RESTART=1; shift ;;
+            --spacing) export GLASS_BUTTON_ADAPTIVE=1 GLASS_BUTTON_SPACING=1; verifier=verify-button-adaptive.py; shift ;;
             --adaptive) export GLASS_BUTTON_ADAPTIVE=1; verifier=verify-button-adaptive.py; shift ;;
             --display) export GLASS_BUTTON_DISPLAY=1; verifier=verify-button-display.py; shift ;;
             --pulses) export GLASS_BUTTON_PULSES=1; shift ;;
@@ -81,7 +82,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--sustained|--isolated [--restart|--pulses|--display|--adaptive]|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--sustained|--isolated [--restart|--pulses|--display|--adaptive|--spacing]|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -157,7 +158,8 @@ for theme in light dark; do
         done
     done
 done
-if [ -n "${GLASS_BUTTON_DISPLAY:-}${GLASS_BUTTON_ADAPTIVE:-}" ]; then set --
+if [ "${GLASS_BUTTON_SPACING:-}" = 1 ]; then set -- --spacing
+elif [ -n "${GLASS_BUTTON_DISPLAY:-}${GLASS_BUTTON_ADAPTIVE:-}" ]; then set --
 elif [ "${GLASS_BUTTON_PULSES:-}" = 1 ]; then set -- --pulses
 elif [ "${GLASS_BUTTON_RESTART:-}" = 1 ]; then set -- --restart
 elif [ "$isolated" = yes ]; then set -- --isolated
