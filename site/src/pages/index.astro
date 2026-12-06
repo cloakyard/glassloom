@@ -128,6 +128,9 @@ import sizesLight from "../../../evidence/interaction/button/sizes/light.png?url
 import sizesDark from "../../../evidence/interaction/button/sizes/dark.png?url";
 import buttonSizes from "../../../evidence/interaction/button/sizes/results.json";
 import buttonEdges from "../../../evidence/interaction/button/edges/results.json";
+import buttonRecovery from "../../../evidence/interaction/button/recovery/results.json";
+import recoveredLight from "../../../evidence/interaction/button/recovery/light.png?url";
+import recoveredDark from "../../../evidence/interaction/button/recovery/dark.png?url";
 import buttonFocus from "../../../evidence/interaction/button/focus/results.json";
 import focusButtonsLight from "../../../evidence/interaction/button/focus/light.png?url";
 import focusButtonsDark from "../../../evidence/interaction/button/focus/dark.png?url";
@@ -308,6 +311,21 @@ const references = [
           </figure>;
         })}
       </details>
+      <details id="button-recovery" class="air-contents measurement-study">
+        <summary>What if the focused button is disabled? <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? recoveredLight : recoveredDark;
+          const { on, off } = buttonRecovery[appearance];
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`Compare focus during button removal in ${label} at full size`}>
+              <img src={image} width="800" height="752" loading="lazy" alt="SwiftUI and GPUI keep the ring on disabled Route. Removing Route moves the ring to Soundings. It stays there when Route returns." />
+            </a>
+            <figcaption>Remove Route and Soundings takes focus. Bring Route back and Soundings keeps it. Disabling Route leaves the ring in place. Space still fired the disabled action on this Mac. GPUI blocks it and matched {on.matched + off.matched} of {Object.keys(on.gpui).length + Object.keys(off.gpui).length} checkpoints in {label}.
+              <span class="study-links"><a href="/source/button-recovery.txt">Compare the actions</a><a href="/source/button-control.rs.txt">Read the Rust code</a><a href="/source/button-replay.txt">See the input sequence</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
       <details id="segmented-picker" class="air-contents measurement-study">
         <summary>Compare segmented selection <Icon name="chevron" size={18} /></summary>
         {appearances.map(({ appearance, label }) => {
@@ -448,7 +466,7 @@ const references = [
               <img src={image} width="720" height="840" loading="lazy" alt="Map options and Layers disappear. SwiftUI focuses Route on the right. GPUI used to focus Places on the left. It now focuses Route and wraps to Places on Tab." />
             </a>
             <figcaption>We removed Map options and Layers while the sheet was open. After Escape, GPUI used to focus {result.previous.fallback}. Now it follows SwiftUI to {result.fallback}, so the next Space activates the right command. Tab wraps to {result.after_tab}. All {result.checkpoints} checks passed in {label}.
-              <span class="study-links"><a href="/source/sheet-recovery.txt">Compare the focus order</a><a href="/source/sheet-control.rs.txt">Read the Rust code</a><a href="/source/nested-swiftui.txt">See the SwiftUI reference</a></span>
+              <span class="study-links"><a href="/source/sheet-recovery.txt">Compare the focus order</a><a href="/source/focus.rs.txt">Read the Rust code</a><a href="/source/nested-swiftui.txt">See the SwiftUI reference</a></span>
             </figcaption>
           </figure>;
         })}

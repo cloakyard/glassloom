@@ -116,6 +116,18 @@ div()
 
 These helpers respect macOS Keyboard Navigation when a focus request or Tab event arrives. They enable ordinary keyboard traversal on Linux. Tab moves forward and Shift-Tab moves backward through the window’s tab stops. Other shortcuts stay with the host. With Keyboard Navigation off, the helper leaves focus alone. Direct GPUI focus, accessibility requests and modal focus restoration remain separate. See [which button receives Space after a click](research.md#button-focus-after-a-click).
 
+If the button becomes unavailable, keep its identity and set `.disabled(true)`. A focused button keeps its ring until focus leaves. It refuses Space, clicks and accessibility activation. Tab starts at the first enabled stop in the grid.
+
+If the button leaves the view entirely, pass the same handle you used for `.track_focus(&self.route)` to `prepare_removal` **before** changing the view. For example, in the host’s update callback, use the following sequence.
+
+```rust
+GlassButton::prepare_removal(&self.route, window);
+self.show_route = false;
+cx.notify();
+```
+
+The helper remembers the old tab order and checks which stops survived the repaint. It leaves an explicit focus change alone. When the button returns, reuse its handle and let the current button keep focus. In the `button_sizes` example, focus Regular Route, then press D to disable it, R to remove it or E to restore it. See the [SwiftUI comparison and disabled Space exception](research.md#disabling-and-removing-a-focused-button).
+
 After upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux for the button rim renderer. Run the example below, or replace `button` with `button_sizes` to Tab through all five sizes and activate each with Space.
 
 ```sh
@@ -651,6 +663,15 @@ study=evidence/interaction/button/focus
 python3 scripts/verify-button-focus.py "$study" --paired
 python3 scripts/verify-button-focus.py "$study/linux/light" --linux light
 python3 scripts/verify-button-focus.py "$study/linux/dark" --linux dark
+```
+
+To test a button that becomes disabled, disappears and returns, repeat the two Mac runs with `--recovery` in place of `--focus`. For Linux, run `./scripts/compare-linux --button-recovery` in both appearances. The verifier counts a disabled SwiftUI action as a difference and checks that GPUI still blocks it.
+
+```sh
+study=evidence/interaction/button/recovery
+python3 scripts/verify-button-recovery.py "$study" --paired
+python3 scripts/verify-button-recovery.py "$study/linux/light" --linux light
+python3 scripts/verify-button-recovery.py "$study/linux/dark" --linux dark
 ```
 
 Run `./scripts/compare-pointer` on a Mac running macOS 26 or newer with the matching Xcode SDK, a graphical session, standard contrast, Reduce Motion off and Reduce Transparency off. The command captures only the fixture windows. It checks button actions, final selection and thumb geometry. To select a Python environment with NumPy and Pillow, set `PYTHON` as in the material comparison below.

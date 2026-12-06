@@ -299,6 +299,27 @@ With navigation on, the first Mini Route button received focus when the window o
 
 **Linux.** The ARM64 llvmpipe runs used Tab to reach Regular Route and checked a complete Space keystroke at one checkpoint. Each run compared the visible ring, AT-SPI focused state and action counter at 17 checkpoints. All 136 passed across X11/Openbox and Wayland/Sway, light and dark, 1× and 2×. These runs cover keyboard traversal on Linux. They do not establish physical keyboard, screen-reader or Windows behavior. [Linux light](../evidence/interaction/button/focus/linux/light/results.json) · [Linux dark](../evidence/interaction/button/focus/linux/dark/results.json)
 
+### Disabling and removing a focused button
+
+The two changes have different consequences. With Keyboard Navigation on, disabling Regular Route left the ring on it. A click did nothing. Space fired Route in SwiftUI on this Mac, even though the label had dimmed. GPUI keeps disabled actions inert, including Space. Tab restarted at Mini Route and Shift-Tab wrapped to Extra Large Soundings in both apps.
+
+Removing Regular Route moved focus to Regular Soundings. Space activated Soundings and clicking the empty position had no effect. Tab advanced to Large Route. Shift-Tab brought focus back to Soundings, which kept it when Regular Route returned. Previously GPUI kept the focus handle of the missing button, so the ring disappeared and Tab stopped working.
+
+| Keyboard Navigation | Earlier GPUI, per appearance | Revised GPUI, per appearance | Difference from SwiftUI |
+| --- | ---: | ---: | --- |
+| Off | 23 of 23 | 23 of 23 | None. No ring or actions |
+| On | 5 of 23 | 22 of 23 | Space on disabled Route |
+
+Each checkpoint compares the label’s visible state, the reported focus, the external ring and the action since the previous input. The 2× Aqua and Dark Aqua captures used the same ten-button grid on macOS 27.2.1 (26B131), M2 Max, with standard contrast, motion and transparency. We waited 550 ms after Tab left disabled Route because the SwiftUI ring was still changing at 220 ms. The scores describe settled behavior. The dark rim and disabled text still differ in tone.
+
+The host calls `GlassButton::prepare_removal` before it removes a tracked button. The helper saves weak handles in traversal order. After paint it checks that the old button has disappeared and still owns focus, then picks the first surviving stop. The sheet and button share this lookup. Apps that explicitly move focus keep their choice.
+
+[Light comparison](../evidence/interaction/button/recovery/light.png) · [Dark comparison](../evidence/interaction/button/recovery/dark.png) · [Results by phase](../evidence/interaction/button/recovery/results.json) · [Shared input sequence](../reference/interaction/ButtonReplay.swift) · [Offline verifier](../scripts/verify-button-recovery.py)
+
+**Linux.** X11/Openbox and Wayland/Sway at 1× and 2× in both appearances passed all 184 interaction checkpoints on ARM64 llvmpipe. Tab reached the target, and the example’s D, R and E keys changed availability. The verifier checked the label, ring, AT-SPI focus, button count, click action and callback counter. The Wayland cursor can appear in screenshots, so we moved it off the label after each click and sampled the backdrop above it.
+
+AT-SPI dropped the click action while Route was disabled, yet its enabled flag stayed set at all 48 disabled checkpoints. This persisted with the AT-SPI client cache disabled. The reports list that discrepancy separately. Physical GPUs, screen readers and Windows still need validation. [Linux light](../evidence/interaction/button/recovery/linux/light/results.json) · [Linux dark](../evidence/interaction/button/recovery/linux/dark/results.json)
+
 ### Desktop segmented picker
 
 The native fixture uses SwiftUI’s single-selection segmented picker with three text options. GPUI’s equivalent drives the Clear, Regular and Frosted choices in the preview. Both applications received the same pointer events on macOS 27.2.1 (26B131), M2 Max at 2×, with the blue accent, standard contrast, Reduce Transparency off and Reduce Motion off. The fixture focused the mounted AppKit segmented control for keyboard input. Keyboard Navigation stayed off throughout. [SwiftUI fixture](../reference/interaction/PickerReference.swift) · [Shared replay](../reference/interaction/PickerReplay.swift) · [Apple’s segmented control guidance](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)
@@ -795,6 +816,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | --- | --- | --- |
 | Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | [Corner presses and drags](#button-corners-and-drag-tracking) match SwiftUI across five desktop button sizes. The darkest outline stayed fixed. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
+| Button focus | [Click and Space](#button-focus-after-a-click) and [removal and restoration](#disabling-and-removing-a-focused-button) cover pointer, keyboard, rings and action delivery. GPUI blocks Space on disabled buttons | Several simultaneous removals, empty traversal, explicit host focus and Linux enabled state |
 | Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
 | Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. [Nested motion](#nested-sheet-motion) covers four transitions on Mac. [Interrupted confirmations](#interrupted-nested-sheets) cover two delays on Mac. [Focus recovery](#focus-after-multiple-removals) covers two missing controls with two survivors |
 | Menu selection and dismissal | [Mac comparison](#desktop-glass-menu) covers keyboard, pointer, disabled rows, drag cancellation and focus retention. Linux checks cover command dispatch and dismissal | Native opening motion, trigger-origin drag, submenus and disabled announcement on Linux |

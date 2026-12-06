@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-focus", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-focus", "#button-recovery", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -176,6 +176,19 @@ async function checkCaptures(page) {
     assert((await buttons.innerText()).includes(`up from ${on.previous_matches + off.previous_matches}`));
     assert((await (await page.request.get(focusHandler)).text()).includes("fn focus_for_navigation"));
     assert((await (await page.request.get(focusReplay)).text()).includes("func replayFocus"));
+    const availability = page.locator(`#button-recovery .capture-${appearance}`);
+    const [reportUrl, handlerUrl, replayUrl] = await availability.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const availabilityData = (await (await page.request.get(reportUrl)).json())[appearance];
+    assert.equal(availabilityData.on.matched, 22);
+    assert.equal(availabilityData.off.matched, 23);
+    const disabled = availabilityData.on.differences["disable-space"];
+    assert.equal(disabled.swiftui.action, "Route");
+    assert.equal(disabled.gpui.action, null);
+    assert.equal(availabilityData.on.gpui["remove-space"].action, "Soundings");
+    assert.deepEqual(availabilityData.on.gpui["remove-restore"].ring, ["Soundings"]);
+    assert((await availability.innerText()).includes("45 of 46"));
+    assert((await (await page.request.get(handlerUrl)).text()).includes("fn prepare_removal"));
+    assert((await (await page.request.get(replayUrl)).text()).includes("GLASS_BUTTON_RECOVERY"));
     const edgeFigure = await checkClip(page, edges, appearance);
     const [edgeReport, hitTest, phoneLink] = await edgeFigure.locator("a").evaluateAll(links => links.map(a => a.href));
     const outcomes = (await (await page.request.get(edgeReport)).json())[appearance];
@@ -415,7 +428,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-focus", "#button-edges"]) {
+    for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-focus", "#button-recovery", "#button-edges"]) {
       await page.goto(new URL("/" + id, origin).href);
       const study = page.locator(id);
       await study.locator("figure:visible :is(img, video)").waitFor();
