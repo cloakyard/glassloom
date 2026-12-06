@@ -49,11 +49,36 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
 private final class DrawableTrace: @unchecked Sendable {
     private let lock = NSLock()
     private var rows = [[String: Double]]()
+    private var latestStep = -1
+    private var firstEncoding = 0.0
+    private var acknowledged = false
+    private var stops = [[String: Double]]()
+
+    // GPUI calls this only for speculative keep-alives. The timeout
+    // control withholds acknowledgments from the decision, not the trace.
+    func allowRepeat(step: Int, start: Double, ignore: Bool) -> Bool {
+        lock.withLock {
+            guard step > 0, latestStep == step else { return true }
+            if stops.last?["step"] == Double(step) { return false }
+            let ms = (CMClockGetTime(CMClockGetHostTimeClock()).seconds-start)*1000
+            let confirmed = acknowledged && !ignore
+            guard confirmed || ms-firstEncoding >= 120 else { return true }
+            stops.append(["step": Double(step), "ms": ms, "confirmed": confirmed ? 1 : 0])
+            return false
+        }
+    }
+
+    func decisions() -> [[String: Double]] { lock.withLock { stops } }
 
     func record(_ drawable: MTLDrawable, _ buffer: MTLCommandBuffer, start: Double,
                 step: Int, transaction: Bool, imageX: Float) {
         let now = CMClockGetTime(CMClockGetHostTimeClock()).seconds
         let index = lock.withLock {
+            if latestStep != step {
+                latestStep = step
+                firstEncoding = (now-start)*1000
+                acknowledged = false
+            }
             rows.append(["id": Double(drawable.drawableID), "step": Double(step),
                          "image_x_px": Double(imageX), "transaction": transaction ? 1 : 0,
                          "encoded_ms": (now-start)*1000])
@@ -67,11 +92,22 @@ private final class DrawableTrace: @unchecked Sendable {
         }
         drawable.addPresentedHandler { [self] shown in
             let stamp = shown.presentedTime
-            lock.withLock { rows[index]["presented_ms"] = stamp == 0 ? 0 : (stamp-start)*1000 }
+            lock.withLock {
+                rows[index]["presented_ms"] = stamp == 0 ? 0 : (stamp-start)*1000
+                rows[index]["callback_ms"] = (CMClockGetTime(CMClockGetHostTimeClock()).seconds-start)*1000
+                // A late callback from an older input must not stop a newer scene.
+                if stamp > 0 && step == latestStep { acknowledged = true }
+            }
         }
     }
 
     func snapshot() -> [[String: Double]] { lock.withLock { rows } }
+}
+
+@_cdecl("probe_button_allow_repeat")
+@MainActor func probeButtonAllowRepeat() -> Bool {
+    guard let trace = ScrollTrace.drawables, let start = ScrollTrace.start else { return true }
+    return trace.allowRepeat(step: ScrollTrace.step, start: start, ignore: ScrollTrace.schedule == "timeout")
 }
 
 @_cdecl("probe_button_drawable")
@@ -157,7 +193,7 @@ private final class DrawableTrace: @unchecked Sendable {
     }
 
     func sweep(_ window: NSWindow, hz: Int, start: Double, returning: Bool = false,
-               gapMS: Int? = nil, singleFrom: Int? = nil) async throws -> [[String: Double]] {
+               gapMS: Int? = nil, singleFrom: Int? = nil, reverseImmediately: Bool = false) async throws -> [[String: Double]] {
         let link = window.displayLink(target: self, selector: #selector(tick(_:)))
         let fps = Float(hz)
         link.preferredFrameRateRange = CAFrameRateRange(minimum: fps, maximum: fps, preferred: fps)
@@ -170,10 +206,10 @@ private final class DrawableTrace: @unchecked Sendable {
         var events = [[String: Double]]()
         // On restart deliver input on the first callback of a fresh link.
         // Do not prime the display during the idle interval.
-        let base = returning ? ScrollTrace.step : 0
+        let base = returning || singleFrom != nil ? ScrollTrace.step : 0
         // A negative gap is the single-event control. Keep the display link
         // alive only until the last requested event in each burst.
-        let count = singleFrom != nil ? 1 : (gapMS.map { $0 < 0 ? 1 : 2 } ?? (returning ? 48 : 384))
+        let count = singleFrom != nil ? 1 : (gapMS.map { $0 < 0 ? 1 : 2 } ?? (returning ? 48 : (reverseImmediately ? 432 : 384)))
         var warmup = returning || singleFrom != nil ? 0 : 12
         for await (stamp, target, callback) in ticks.stream {
             guard window.isKeyWindow else { throw ReplayError(message: "Stripe window lost focus") }
@@ -183,12 +219,13 @@ private final class DrawableTrace: @unchecked Sendable {
             }
             let index = events.count + 1
             ScrollTrace.step = base + index
-            let offset = singleFrom.map { $0 - 1 } ?? (returning ? 768 - ScrollTrace.step : index)
+            let backward = returning || (reverseImmediately && index > 384)
+            let offset = singleFrom.map { $0 - 1 } ?? (backward ? 768 - ScrollTrace.step : index)
             let now = CMClockGetTime(CMClockGetHostTimeClock()).seconds
             events.append(["ms": (now-start)*1000, "offset": Double(offset),
                            "callback_ms": (callback-start)*1000, "interval_ms": (target-stamp)*1000,
                            "target_ms": (target-start)*1000])
-            try sendInput(.scrollWheel, delta: returning || singleFrom != nil ? -1 : 1)
+            try sendInput(.scrollWheel, delta: backward || singleFrom != nil ? -1 : 1)
             guard ScrollTrace.receipts.count == ScrollTrace.step,
                   ScrollTrace.receipts.last?["offset"] == Double(offset) else {
                 throw ReplayError(message: "Stripe wheel delivery failed at \(offset)")
@@ -437,8 +474,14 @@ private final class DrawableTrace: @unchecked Sendable {
         var pulses = [[String: Double]]()
         if stripes {
             guard let window, let hz = Int(name) else { throw ReplayError(message: "Missing stripe window or rate") }
-            events = try await StripeClock().sweep(window, hz: hz, start: start, singleFrom: compareDisplay ? 376 : nil)
-            if isolated && env["GLASS_BUTTON_PULSES"] == "1" {
+            let adaptive = isolated && env["GLASS_BUTTON_ADAPTIVE"] == "1"
+            events = try await StripeClock().sweep(window, hz: hz, start: start,
+                                                    singleFrom: compareDisplay ? 376 : nil, reverseImmediately: adaptive)
+            if adaptive {
+                try await Task.sleep(for: .seconds(2))
+                restartRequested = (CMClockGetTime(clock).seconds - start) * 1000
+                events += try await StripeClock().sweep(window, hz: hz, start: start, singleFrom: 336)
+            } else if isolated && env["GLASS_BUTTON_PULSES"] == "1" {
                 // Mirror the order around an unpaired step. Each burst starts
                 // on the first callback after two seconds without input.
                 for gap in [0, 25, 50, 100, -1, 100, 50, 25, 0] {
@@ -520,6 +563,7 @@ private final class DrawableTrace: @unchecked Sendable {
             let rows = trace.snapshot()
             guard !rows.isEmpty else { throw ReplayError(message: "Build the probe with --features presentation-trace") }
             data["drawables"] = rows
+            if env["GLASS_BUTTON_ADAPTIVE"] == "1" { data["repeat_stops"] = trace.decisions() }
             ScrollTrace.drawables = nil
         }
         if validation {
@@ -924,6 +968,8 @@ public func startGPUIButtonReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
         && ProcessInfo.processInfo.environment["GLASS_BUTTON_LAYER"] == "1"
     switch ProcessInfo.processInfo.environment["GLASS_BUTTON_DEFER_REPEATS"] {
     case "1": ScrollTrace.schedule = requestDisplay ? "deferred" : "deferred-direct"
+    case "adaptive": ScrollTrace.schedule = "adaptive"
+    case "timeout": ScrollTrace.schedule = "timeout"
     case "off": ScrollTrace.schedule = requestDisplay ? "updates" : "updates-direct"
     default: ScrollTrace.schedule = requestDisplay ? "layer" : "default"
     }

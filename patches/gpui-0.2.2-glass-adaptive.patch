@@ -1,0 +1,26 @@
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -14,4 +14,10 @@
+     unsafe extern "C" fn(*mut std::ffi::c_void, *mut std::ffi::c_void, bool, f32),
+ > = std::sync::OnceLock::new();
++
++/// Optional decision for speculative repeats in the single-window measurement probe.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub static GLASS_REPEAT_FILTER: std::sync::OnceLock<unsafe extern "C" fn() -> bool> =
++    std::sync::OnceLock::new();
+-
++
+ #[macro_use]
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1066,4 +1066,9 @@
+                 #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
+                 let keep_alive = keep_alive && last_input_timestamp.get().elapsed() >= repeat_delay;
++                #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++                let keep_alive = keep_alive
++                    && crate::GLASS_REPEAT_FILTER
++                        .get()
++                        .is_none_or(|allow| unsafe { allow() });
+                 let needs_present =
+                     request_frame_options.require_presentation || needs_present.get() || keep_alive;

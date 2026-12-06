@@ -477,12 +477,21 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     #[cfg(feature = "presentation-trace")]
     if std::env::var("GLASS_BUTTON_PRESENTATION").as_deref() == Ok("1") {
         unsafe extern "C" {
+            fn probe_button_allow_repeat() -> bool;
             fn probe_button_drawable(
                 drawable: *mut c_void,
                 buffer: *mut c_void,
                 transaction: bool,
                 image_x: f32,
             );
+        }
+        if matches!(
+            std::env::var("GLASS_BUTTON_DEFER_REPEATS").as_deref(),
+            Ok("adaptive" | "timeout")
+        ) {
+            gpui::GLASS_REPEAT_FILTER
+                .set(probe_button_allow_repeat)
+                .expect("install the repeat filter once");
         }
         gpui::GLASS_PRESENTATION_TRACE
             .set(probe_button_drawable)
