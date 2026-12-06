@@ -1,0 +1,625 @@
+{
+  "backend": "wayland",
+  "scale": 1,
+  "phases": [
+    {
+      "name": "open",
+      "actions": 0,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        0
+      ]
+    },
+    {
+      "name": "pair-start",
+      "actions": 0,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "pair",
+      "actions": 0,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "pair-space",
+      "actions": 64,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "pair-back",
+      "actions": 64,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        3
+      ]
+    },
+    {
+      "name": "pair-tab",
+      "actions": 64,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "pair-restore",
+      "actions": 64,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        6
+      ]
+    },
+    {
+      "name": "pair-restore-space",
+      "actions": 128,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        6
+      ]
+    },
+    {
+      "name": "pair-next",
+      "actions": 128,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        7
+      ]
+    },
+    {
+      "name": "pair-next-space",
+      "actions": 256,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        7
+      ]
+    },
+    {
+      "name": "wrap-start",
+      "actions": 256,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        8
+      ]
+    },
+    {
+      "name": "wrap",
+      "actions": 256,
+      "labels": [
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        0
+      ]
+    },
+    {
+      "name": "wrap-space",
+      "actions": 258,
+      "labels": [
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        0
+      ]
+    },
+    {
+      "name": "wrap-back",
+      "actions": 258,
+      "labels": [
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        6
+      ]
+    },
+    {
+      "name": "wrap-tab",
+      "actions": 258,
+      "labels": [
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        0
+      ]
+    },
+    {
+      "name": "wrap-restore",
+      "actions": 258,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        1
+      ]
+    },
+    {
+      "name": "wrap-restore-space",
+      "actions": 260,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        1
+      ]
+    },
+    {
+      "name": "wrap-next",
+      "actions": 260,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        2
+      ]
+    },
+    {
+      "name": "wrap-next-space",
+      "actions": 264,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        2
+      ]
+    },
+    {
+      "name": "host-start",
+      "actions": 264,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        4
+      ]
+    },
+    {
+      "name": "host",
+      "actions": 264,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        2
+      ]
+    },
+    {
+      "name": "host-space",
+      "actions": 268,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        2
+      ]
+    },
+    {
+      "name": "host-back",
+      "actions": 268,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        1
+      ]
+    },
+    {
+      "name": "host-tab",
+      "actions": 268,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        2
+      ]
+    },
+    {
+      "name": "host-restore",
+      "actions": 268,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        2
+      ]
+    },
+    {
+      "name": "host-restore-space",
+      "actions": 272,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        2
+      ]
+    },
+    {
+      "name": "host-next",
+      "actions": 272,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        3
+      ]
+    },
+    {
+      "name": "host-next-space",
+      "actions": 280,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        3
+      ]
+    },
+    {
+      "name": "empty-start",
+      "actions": 280,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        6
+      ]
+    },
+    {
+      "name": "empty",
+      "actions": 280,
+      "labels": [],
+      "focused": []
+    },
+    {
+      "name": "empty-space",
+      "actions": 280,
+      "labels": [],
+      "focused": []
+    },
+    {
+      "name": "empty-back",
+      "actions": 280,
+      "labels": [],
+      "focused": []
+    },
+    {
+      "name": "empty-tab",
+      "actions": 280,
+      "labels": [],
+      "focused": []
+    },
+    {
+      "name": "empty-restore",
+      "actions": 280,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": []
+    },
+    {
+      "name": "empty-restore-space",
+      "actions": 280,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": []
+    },
+    {
+      "name": "empty-next",
+      "actions": 280,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        0
+      ]
+    },
+    {
+      "name": "empty-next-space",
+      "actions": 281,
+      "labels": [
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings",
+        "Route",
+        "Soundings"
+      ],
+      "focused": [
+        0
+      ]
+    }
+  ]
+}

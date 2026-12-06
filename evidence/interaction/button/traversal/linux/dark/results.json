@@ -1,0 +1,442 @@
+{
+  "appearance": "dark",
+  "checks": {
+    "x11-1": 37,
+    "x11-2": 37,
+    "wayland-1": 37,
+    "wayland-2": 37
+  },
+  "phases": {
+    "open": {
+      "removed": [],
+      "focus": [
+        "Mini Route"
+      ],
+      "ring": [
+        "Mini Route"
+      ],
+      "action": null
+    },
+    "pair-start": {
+      "removed": [],
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "pair": {
+      "removed": [
+        4,
+        5
+      ],
+      "focus": [
+        "Large Route"
+      ],
+      "ring": [
+        "Large Route"
+      ],
+      "action": null
+    },
+    "pair-space": {
+      "removed": [
+        4,
+        5
+      ],
+      "focus": [
+        "Large Route"
+      ],
+      "ring": [
+        "Large Route"
+      ],
+      "action": "Large Route"
+    },
+    "pair-back": {
+      "removed": [
+        4,
+        5
+      ],
+      "focus": [
+        "Small Soundings"
+      ],
+      "ring": [
+        "Small Soundings"
+      ],
+      "action": null
+    },
+    "pair-tab": {
+      "removed": [
+        4,
+        5
+      ],
+      "focus": [
+        "Large Route"
+      ],
+      "ring": [
+        "Large Route"
+      ],
+      "action": null
+    },
+    "pair-restore": {
+      "removed": [],
+      "focus": [
+        "Large Route"
+      ],
+      "ring": [
+        "Large Route"
+      ],
+      "action": null
+    },
+    "pair-restore-space": {
+      "removed": [],
+      "focus": [
+        "Large Route"
+      ],
+      "ring": [
+        "Large Route"
+      ],
+      "action": "Large Route"
+    },
+    "pair-next": {
+      "removed": [],
+      "focus": [
+        "Large Soundings"
+      ],
+      "ring": [
+        "Large Soundings"
+      ],
+      "action": null
+    },
+    "pair-next-space": {
+      "removed": [],
+      "focus": [
+        "Large Soundings"
+      ],
+      "ring": [
+        "Large Soundings"
+      ],
+      "action": "Large Soundings"
+    },
+    "wrap-start": {
+      "removed": [],
+      "focus": [
+        "Extra Large Route"
+      ],
+      "ring": [
+        "Extra Large Route"
+      ],
+      "action": null
+    },
+    "wrap": {
+      "removed": [
+        0,
+        8,
+        9
+      ],
+      "focus": [
+        "Mini Soundings"
+      ],
+      "ring": [
+        "Mini Soundings"
+      ],
+      "action": null
+    },
+    "wrap-space": {
+      "removed": [
+        0,
+        8,
+        9
+      ],
+      "focus": [
+        "Mini Soundings"
+      ],
+      "ring": [
+        "Mini Soundings"
+      ],
+      "action": "Mini Soundings"
+    },
+    "wrap-back": {
+      "removed": [
+        0,
+        8,
+        9
+      ],
+      "focus": [
+        "Large Soundings"
+      ],
+      "ring": [
+        "Large Soundings"
+      ],
+      "action": null
+    },
+    "wrap-tab": {
+      "removed": [
+        0,
+        8,
+        9
+      ],
+      "focus": [
+        "Mini Soundings"
+      ],
+      "ring": [
+        "Mini Soundings"
+      ],
+      "action": null
+    },
+    "wrap-restore": {
+      "removed": [],
+      "focus": [
+        "Mini Soundings"
+      ],
+      "ring": [
+        "Mini Soundings"
+      ],
+      "action": null
+    },
+    "wrap-restore-space": {
+      "removed": [],
+      "focus": [
+        "Mini Soundings"
+      ],
+      "ring": [
+        "Mini Soundings"
+      ],
+      "action": "Mini Soundings"
+    },
+    "wrap-next": {
+      "removed": [],
+      "focus": [
+        "Small Route"
+      ],
+      "ring": [
+        "Small Route"
+      ],
+      "action": null
+    },
+    "wrap-next-space": {
+      "removed": [],
+      "focus": [
+        "Small Route"
+      ],
+      "ring": [
+        "Small Route"
+      ],
+      "action": "Small Route"
+    },
+    "host-start": {
+      "removed": [],
+      "focus": [
+        "Route"
+      ],
+      "ring": [
+        "Route"
+      ],
+      "action": null
+    },
+    "host": {
+      "removed": [
+        4,
+        5
+      ],
+      "focus": [
+        "Small Route"
+      ],
+      "ring": [
+        "Small Route"
+      ],
+      "action": null
+    },
+    "host-space": {
+      "removed": [
+        4,
+        5
+      ],
+      "focus": [
+        "Small Route"
+      ],
+      "ring": [
+        "Small Route"
+      ],
+      "action": "Small Route"
+    },
+    "host-back": {
+      "removed": [
+        4,
+        5
+      ],
+      "focus": [
+        "Mini Soundings"
+      ],
+      "ring": [
+        "Mini Soundings"
+      ],
+      "action": null
+    },
+    "host-tab": {
+      "removed": [
+        4,
+        5
+      ],
+      "focus": [
+        "Small Route"
+      ],
+      "ring": [
+        "Small Route"
+      ],
+      "action": null
+    },
+    "host-restore": {
+      "removed": [],
+      "focus": [
+        "Small Route"
+      ],
+      "ring": [
+        "Small Route"
+      ],
+      "action": null
+    },
+    "host-restore-space": {
+      "removed": [],
+      "focus": [
+        "Small Route"
+      ],
+      "ring": [
+        "Small Route"
+      ],
+      "action": "Small Route"
+    },
+    "host-next": {
+      "removed": [],
+      "focus": [
+        "Small Soundings"
+      ],
+      "ring": [
+        "Small Soundings"
+      ],
+      "action": null
+    },
+    "host-next-space": {
+      "removed": [],
+      "focus": [
+        "Small Soundings"
+      ],
+      "ring": [
+        "Small Soundings"
+      ],
+      "action": "Small Soundings"
+    },
+    "empty-start": {
+      "removed": [],
+      "focus": [
+        "Large Route"
+      ],
+      "ring": [
+        "Large Route"
+      ],
+      "action": null
+    },
+    "empty": {
+      "removed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "focus": [],
+      "ring": [],
+      "action": null
+    },
+    "empty-space": {
+      "removed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "focus": [],
+      "ring": [],
+      "action": null
+    },
+    "empty-back": {
+      "removed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "focus": [],
+      "ring": [],
+      "action": null
+    },
+    "empty-tab": {
+      "removed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "focus": [],
+      "ring": [],
+      "action": null
+    },
+    "empty-restore": {
+      "removed": [],
+      "focus": [],
+      "ring": [],
+      "action": null
+    },
+    "empty-restore-space": {
+      "removed": [],
+      "focus": [],
+      "ring": [],
+      "action": null
+    },
+    "empty-next": {
+      "removed": [],
+      "focus": [
+        "Mini Route"
+      ],
+      "ring": [
+        "Mini Route"
+      ],
+      "action": null
+    },
+    "empty-next-space": {
+      "removed": [],
+      "focus": [
+        "Mini Route"
+      ],
+      "ring": [
+        "Mini Route"
+      ],
+      "action": "Mini Route"
+    }
+  },
+  "matched": 148
+}

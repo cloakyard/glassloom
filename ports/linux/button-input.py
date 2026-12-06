@@ -38,7 +38,8 @@ def counter():
 def focus_run(out):
     phases = []
     recovery = os.getenv("GLASS_BUTTON_RECOVERY") == "1"
-    if recovery:
+    traversal = os.getenv("GLASS_BUTTON_TRAVERSAL") == "1"
+    if recovery or traversal:
         # Cached nodes can retain the pre-disable click action.
         app.set_cache_mask(Atspi.Cache.NONE)
 
@@ -51,6 +52,14 @@ def focus_run(out):
             rect = "{x},{y} {width}x{height}".format(**window)
             subprocess.run(["grim", "-g", rect, path], check=True)
         buttons = [n for n in descendants(app) if n.get_role() == Atspi.Role.PUSH_BUTTON]
+        if traversal:
+            # Preserve the actual accessible order. The grader maps ordinals
+            # back to the ten original positions using the captured pixels.
+            phases.append(dict(name=name, actions=int(counter().split()[1]),
+                               labels=[n.get_name() for n in buttons],
+                               focused=[i for i, n in enumerate(buttons)
+                                        if n.get_state_set().contains(Atspi.StateType.FOCUSED)]))
+            return
         indices = list(range(10))
         if recovery and len(buttons) == 9:
             indices.remove(4)
@@ -81,6 +90,22 @@ def focus_run(out):
         time.sleep(.08)
 
     snap("open")
+    if traversal:
+        # Each row starts where the preceding restored grid left focus.
+        for case, change, tabs in (("pair", "p", 4), ("wrap", "w", 1),
+                                   ("host", "h", 2), ("empty", "x", 3)):
+            for _ in range(tabs):
+                key("Tab")
+            snap(case+"-start")
+            key(change)
+            snap(case)
+            for suffix, name in (("space", "space"), ("back", "Tab"), ("tab", "Tab"),
+                                 ("restore", "e"), ("restore-space", "space"),
+                                 ("next", "Tab"), ("next-space", "space")):
+                key(name, shift=suffix == "back")
+                snap(case+"-"+suffix)
+        return dict(backend=backend, scale=scale, phases=phases)
+
     if recovery:
         for case, change in (("disable", "d"), ("remove", "r")):
             for _ in range(5):

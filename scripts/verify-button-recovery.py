@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 """Grade the visible control, keyboard focus, ring and actions during availability changes."""
-import argparse
-import json
-from pathlib import Path
-
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
-
-from button_frames import STOPS, frames, read, ring
+from button_frames import STOPS, frames, read, ring, run
 
 SUFFIXES = ("-setup", "-route", "", "-space", "-click", "-tab", "-tab-space",
             "-back", "-restore", "-next", "-next-space")
@@ -123,53 +116,14 @@ def mac_run(root, theme, navigation):
     return result, (swift, gpui)
 
 
-def board(path, pairs):
-    # Keep the original 2× face pixels. Omit the empty space between columns.
-    page = Image.new("RGB", (800, 752), "#faf9f6")
-    pen = ImageDraw.Draw(page)
-    font = ImageFont.load_default(size=24)
-    for x, title in ((198, "SwiftUI"), (602, "GPUI")):
-        pen.text((x, 25), title, anchor="mm", font=font, fill="#202321")
-    for row, (mode, name, label) in enumerate((
-            ("on", "disable-route", "Route has keyboard focus"),
-            ("on", "disable", "Disabled · the ring stays on Route"),
-            ("on", "disable-space", "Space · SwiftUI fires Route, GPUI blocks it"),
-            ("on", "remove", "Removed · focus moves to Soundings"),
-            ("on", "remove-restore", "Restored · Soundings keeps focus"))):
-        y = 48 + row*140
-        pen.text((400, y+23), label, anchor="mm", font=font, fill="#202321")
-        for col, images in enumerate(pairs[mode]):
-            frame = images[name][294:386]
-            strip = np.concatenate([frame[:, 94:266], frame[:, 428:652]], axis=1)
-            page.paste(Image.fromarray(strip), (404*col, y+46))
-    page.save(path)
-
-
-def verify(root, paired):
-    result = {}
-    for theme in ("light", "dark"):
-        if paired:
-            modes, pairs = {}, {}
-            for mode in ("off", "on"):
-                modes[mode], pairs[mode] = mac_run(root/mode, theme, mode == "on")
-            assert modes["off"]["os"] == modes["on"]["os"]
-            result[theme] = modes
-            board(root/(theme+".png"), pairs)
-        else:
-            enabled = read(root/theme/"swiftui")["keyboardNavigation"]
-            result[theme], _ = mac_run(root, theme, enabled)
-    if not paired:
-        assert result["light"]["keyboard_navigation"] == result["dark"]["keyboard_navigation"]
-    return result
+ROWS = (
+    ("on", "disable-route", 2, "Route has keyboard focus"),
+    ("on", "disable", 2, "Disabled · the ring stays on Route"),
+    ("on", "disable-space", 2, "Space · SwiftUI fires Route, GPUI blocks it"),
+    ("on", "remove", 2, "Removed · focus moves to Soundings"),
+    ("on", "remove-restore", 2, "Restored · Soundings keeps focus"),
+)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--paired", action="store_true")
-    mode.add_argument("--linux", choices=("light", "dark"))
-    args = parser.parse_args()
-    results = linux_run(args.root, args.linux) if args.linux else verify(args.root, args.paired)
-    (args.root/"results.json").write_text(json.dumps(results, indent=2)+"\n")
-    print("Button availability checks passed", args.root)
+    run(__doc__, mac_run, linux_run, ROWS)

@@ -1,0 +1,196 @@
+{
+  "dark" : false,
+  "increaseContrast" : false,
+  "keyboardNavigation" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : [
+    {
+      "actions" : 0,
+      "focus" : 0,
+      "name" : "open"
+    },
+    {
+      "actions" : 0,
+      "focus" : 4,
+      "name" : "pair-start"
+    },
+    {
+      "actions" : 0,
+      "focus" : 6,
+      "name" : "pair"
+    },
+    {
+      "actions" : 64,
+      "focus" : 6,
+      "name" : "pair-space"
+    },
+    {
+      "actions" : 64,
+      "focus" : 3,
+      "name" : "pair-back"
+    },
+    {
+      "actions" : 64,
+      "focus" : 6,
+      "name" : "pair-tab"
+    },
+    {
+      "actions" : 64,
+      "focus" : 6,
+      "name" : "pair-restore"
+    },
+    {
+      "actions" : 128,
+      "focus" : 6,
+      "name" : "pair-restore-space"
+    },
+    {
+      "actions" : 128,
+      "focus" : 7,
+      "name" : "pair-next"
+    },
+    {
+      "actions" : 256,
+      "focus" : 7,
+      "name" : "pair-next-space"
+    },
+    {
+      "actions" : 256,
+      "focus" : 8,
+      "name" : "wrap-start"
+    },
+    {
+      "actions" : 256,
+      "focus" : 1,
+      "name" : "wrap"
+    },
+    {
+      "actions" : 258,
+      "focus" : 1,
+      "name" : "wrap-space"
+    },
+    {
+      "actions" : 258,
+      "focus" : 7,
+      "name" : "wrap-back"
+    },
+    {
+      "actions" : 258,
+      "focus" : 1,
+      "name" : "wrap-tab"
+    },
+    {
+      "actions" : 258,
+      "focus" : 1,
+      "name" : "wrap-restore"
+    },
+    {
+      "actions" : 260,
+      "focus" : 1,
+      "name" : "wrap-restore-space"
+    },
+    {
+      "actions" : 260,
+      "focus" : 2,
+      "name" : "wrap-next"
+    },
+    {
+      "actions" : 264,
+      "focus" : 2,
+      "name" : "wrap-next-space"
+    },
+    {
+      "actions" : 264,
+      "focus" : 4,
+      "name" : "host-start"
+    },
+    {
+      "actions" : 264,
+      "focus" : 2,
+      "name" : "host"
+    },
+    {
+      "actions" : 268,
+      "focus" : 2,
+      "name" : "host-space"
+    },
+    {
+      "actions" : 268,
+      "focus" : 1,
+      "name" : "host-back"
+    },
+    {
+      "actions" : 268,
+      "focus" : 2,
+      "name" : "host-tab"
+    },
+    {
+      "actions" : 268,
+      "focus" : 2,
+      "name" : "host-restore"
+    },
+    {
+      "actions" : 272,
+      "focus" : 2,
+      "name" : "host-restore-space"
+    },
+    {
+      "actions" : 272,
+      "focus" : 3,
+      "name" : "host-next"
+    },
+    {
+      "actions" : 280,
+      "focus" : 3,
+      "name" : "host-next-space"
+    },
+    {
+      "actions" : 280,
+      "focus" : 6,
+      "name" : "empty-start"
+    },
+    {
+      "actions" : 280,
+      "focus" : -1,
+      "name" : "empty"
+    },
+    {
+      "actions" : 280,
+      "focus" : -1,
+      "name" : "empty-space"
+    },
+    {
+      "actions" : 280,
+      "focus" : -1,
+      "name" : "empty-back"
+    },
+    {
+      "actions" : 280,
+      "focus" : -1,
+      "name" : "empty-tab"
+    },
+    {
+      "actions" : 280,
+      "focus" : -1,
+      "name" : "empty-restore"
+    },
+    {
+      "actions" : 280,
+      "focus" : -1,
+      "name" : "empty-restore-space"
+    },
+    {
+      "actions" : 280,
+      "focus" : 0,
+      "name" : "empty-next"
+    },
+    {
+      "actions" : 281,
+      "focus" : 0,
+      "name" : "empty-next-space"
+    }
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}
