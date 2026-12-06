@@ -54,6 +54,8 @@ export const sources = [
   { path: "evidence/interaction/switch/interruptions/results.json", file: "switch-turns", label: "Switch reversal and Reduce Motion measurements" },
   { path: "evidence/interaction/switch/interruptions/repeat.json", file: "switch-repeat", label: "Repeat switch reversal measurements" },
   { path: "evidence/interaction/switch/ios/switch.json", file: "switch-touch", label: "Native iPhone switch touch measurements" },
+  { path: "evidence/interaction/menu/results.json", file: "menu-results", label: "Menu highlights, commands and panel measurements" },
+  { path: "crates/gpui-liquidglass/examples/menu.rs", file: "menu.rs", label: "Glass menu example application" },
   { path: "evidence/interaction/switch/results.json", file: "switch-results", label: "Switch motion, geometry and color measurements" },
   { path: "crates/gpui-liquidglass/examples/switch.rs", file: "switch.rs", label: "Glass switch example application" },
   { path: "evidence/interaction/picker/results.json", file: "picker-interaction", label: "Segmented picker selection, focus and color measurements" },

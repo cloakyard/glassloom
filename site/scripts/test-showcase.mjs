@@ -46,7 +46,7 @@ async function checkCaptures(page) {
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
-  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
+  const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   for (const study of studies) {
     await study.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -100,6 +100,14 @@ async function checkCaptures(page) {
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
     assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+    const menu = page.locator(`#glass-menu .capture-${appearance}`);
+    const [reportURL, exampleURL] = await menu.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
+    const menuData = (await (await page.request.get(reportURL)).json())[appearance];
+    assert.equal(menuData.stops, 30);
+    assert.equal(menuData.actions, 4);
+    assert.equal(menuData.highlight_centers_pt.drag, 205);
+    assert((await menu.innerText()).includes(menuData.panel_mae.toFixed(2)));
+    assert((await (await page.request.get(exampleURL)).text()).includes("GlassMenu::new"));
     const toggle = switchStudy.locator(`.capture-${appearance}`);
     assert.equal(await switchStudy.locator("video:visible").count(), 1);
     const clip = toggle.locator("video");

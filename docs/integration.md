@@ -388,6 +388,44 @@ python3 scripts/verify-switch-motion.py evidence/interaction/switch/interruption
 python3 scripts/verify-touch-switch.py evidence/interaction/switch/ios
 ```
 
+## Add a glass menu
+
+Use a stable ID for each menu and a short, single-line label for each command. Return the builder as a child of your view. The action receives the current GPUI window and app. Keep the result in your view, as in the [complete example](../crates/gpui-liquidglass/examples/menu.rs).
+
+```rust
+use gpui_liquidglass::GlassMenu;
+
+GlassMenu::new("layers", "Layers")
+    .item("Depth contours", |_, _| println!("Toggle contours"))
+    .disabled_item("Currents")
+    .item("Soundings", |_, _| println!("Toggle soundings"))
+    .separator()
+    .item("Reset view", |_, _| println!("Reset"))
+```
+
+Click or press Space to open. Up and Down skip disabled rows and stop at the ends. Press Return to run the highlighted command. Drag between rows in an open menu to choose on release. Moving off the panel clears the highlight. Escape and an outside click dismiss the menu. The trigger keeps keyboard focus unless your action moves it.
+
+Pass a stable `.track_focus(&handle)` to focus the trigger from your view. The popup stays inside the GPUI window and can scroll when space is limited. Use `.strength(fraction)` on the panel for Clear (0), Regular (0.5, the default) or Frosted (1), including intermediate values. Set `.opaque(true)` for a solid fallback, `.accent(color)` for the highlight or `.disabled(true)` to disable the trigger.
+
+```sh
+# macOS
+cargo run --locked -p gpui-liquidglass --example menu
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example menu
+```
+
+For a [native comparison](research.md#desktop-glass-menu), use a 2× Mac with Keyboard Navigation on, blue accent and standard contrast, motion and transparency. Run `./scripts/compare-menu` with the button replay’s recording permissions. Keep the test windows in front. The optional `--keyboard-navigation` flag uses Accessibility permission to enable the desktop preference temporarily and restore it after the SwiftUI captures. The default leaves system settings alone.
+
+Recheck saved captures with NumPy and Pillow 10.1 or newer. Use Docker for a fresh Linux run.
+
+```sh
+python3 scripts/verify-menu.py evidence/interaction/menu
+python3 scripts/verify-menu.py evidence/interaction/menu/linux/light --linux light
+python3 scripts/verify-menu.py evidence/interaction/menu/linux/dark --linux dark
+./scripts/compare-linux --menu
+GLASS_APPEARANCE=dark ./scripts/compare-linux --menu
+```
+
 ## Add slider drag feedback
 
 Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `press(event.position.x)` on primary pointer down and `move_to(event.position.x)` during tracking. Update the slider's value from the fixed track each time and notify the view. Call `release()` on pointer up, cancellation or window deactivation. Continue drawing the track, handling keyboard input and exposing the slider's accessible value through its host.

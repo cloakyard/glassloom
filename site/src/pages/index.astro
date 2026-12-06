@@ -74,6 +74,9 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import menuResults from "../../../evidence/interaction/menu/results.json";
+import menuLight from "../../../evidence/interaction/menu/light.png?url";
+import menuDark from "../../../evidence/interaction/menu/dark.png?url";
 import turnResults from "../../../evidence/interaction/switch/interruptions/results.json";
 import turnsLight from "../../../evidence/interaction/switch/interruptions/light.mp4?url";
 import turnsDark from "../../../evidence/interaction/switch/interruptions/dark.mp4?url";
@@ -271,6 +274,21 @@ const references = [
             <span class="study-links"><a href={phoneStandard}>Watch the iPhone drag</a><a href={phoneReduced}>Watch with Reduce Motion</a><a href="/source/switch-touch.txt">View touch measurements</a></span>
           </figcaption>
         </figure>
+      </details>
+      <details id="glass-menu" class="air-contents measurement-study">
+        <summary>Choose a menu command <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const image = appearance === "light" ? menuLight : menuDark;
+          const result = menuResults[appearance];
+          return <figure class={"capture-" + appearance}>
+            <a href={image} aria-label={`View the ${label} menu comparison at full size`}>
+              <img src={image} width="960" height="784" loading="lazy" alt="SwiftUI above GPUI. The Layers menu opens, skips the disabled Currents row, then highlights Reset view during a drag." />
+            </a>
+            <figcaption>Press Down twice to skip Currents. Drag from Depth contours to Reset view and release to run it once. Both menus kept focus on Layers through {result.stops} checkpoints in {label}. The average panel color difference was {result.panel_mae.toFixed(2)} out of 255 per channel.
+              <span class="study-links"><a href="/source/menu-results.txt">Check the measurements</a><a href="/source/menu.rs.txt">Read the Rust example</a></span>
+            </figcaption>
+          </figure>;
+        })}
       </details>
       <details id="toolbar-groups" class="air-contents measurement-study">
         <summary>Compare two toolbar buttons merging <Icon name="chevron" size={18} /></summary>
