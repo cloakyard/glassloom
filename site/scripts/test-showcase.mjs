@@ -148,6 +148,27 @@ async function checkCaptures(page) {
       await image.evaluate(img => img.decode());
       assert.equal(await study.locator("figure:visible").count(), 1);
     }
+    const lines = page.locator("#toolbar-lines");
+    if (!await lines.evaluate(el => el.open)) await lines.locator("summary").click();
+    const comparison = lines.locator("figure:visible");
+    const images = comparison.locator("img");
+    assert.equal(await images.count(), 2);
+    await images.evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+    const data = (await (await page.request.get(await comparison.getByText("Check all four widths").evaluate(a => a.href))).json())[appearance];
+    const widths = [...data.slate, ...data.sand];
+    const mean = widths.reduce((sum, row) => sum + row.overlap.response.after, 0) / widths.length;
+    assert((await comparison.innerText()).includes(mean.toFixed(2)));
+    const narrow = lines.locator("input[value='1']");
+    await narrow.check();
+    await narrow.focus();
+    for (let i = 0; i < 4; i++) {
+      if (i) await page.keyboard.press("ArrowRight");
+      const offsets = await images.evaluateAll(imgs => imgs.map(img => {
+        const frame = img.parentElement.getBoundingClientRect();
+        return (frame.top-img.getBoundingClientRect().top)/frame.height;
+      }));
+      assert(offsets.every(v => Math.abs(v-i) < .01));
+    }
     const field = page.locator(`#toolbar-field .capture-${appearance}`);
     assert.equal(await field.locator("img").evaluate(el => el.naturalWidth), 416);
     assert.equal(await field.locator("video:visible").getAttribute("width"), "336");

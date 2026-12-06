@@ -144,6 +144,18 @@
   .measurement-study .clip-row { display: none; }
   .measurement-study .clip-stack { display: block; }
 }
+.line-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--air-space-12);
+  font-size: var(--air-text-body);
+  font-weight: 500;
+}
+.line-window { margin-block-start: var(--air-space-8); aspect-ratio: 280 / 288; overflow: hidden; }
+.line-window img { transform: translateY(var(--line-offset, 0%)); }
+#toolbar-lines:has(input[value="2"]:checked) { --line-offset: -25%; }
+#toolbar-lines:has(input[value="4"]:checked) { --line-offset: -50%; }
+#toolbar-lines:has(input[value="8"]:checked) { --line-offset: -75%; }
 .measurement-study .content-clip { margin-block-end: var(--air-space-24); }
 .measurement-study .content-clip p, .measurement-study figcaption { margin-block-start: var(--air-space-12); font-size: var(--air-text-body); color: var(--air-ink-secondary); }
 .measurement-study .study-links { display: flex; flex-wrap: wrap; column-gap: var(--air-space-16); }

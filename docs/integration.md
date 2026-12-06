@@ -289,6 +289,26 @@ python3 scripts/verify-content.py evidence/interaction/live-text --live-text
 python3 scripts/verify-content.py evidence/interaction/live-text/repeat --live-text
 ```
 
+### Check scroll pauses and fine lines
+
+The Regular material adapts to isolated details in the painted backdrop. Use the same surface API for layered groups. Keep the intended paint order and place any content that must stay sharp after both groups. Run `./scripts/prepare` to update an existing Metal checkout or `./scripts/prepare-linux` for the Linux renderer. Rebuild your application after updating. No extra timer or blur pass is needed.
+
+Run these commands separately in the same key 2× Mac session as the other toolbar checks. The first records both a stream and independent stills during pauses. Keep those measurements separate because SwiftUI’s light results depend on the capture method. The second compares 1, 2, 4 and 8 pt lines against backgrounds without a line. [Fine line measurements](research.md#fine-lines-through-two-layers)
+
+```sh
+./scripts/compare-groups --settle
+./scripts/compare-groups --lines
+```
+
+Regrade the saved runs without opening windows. The last command uses the photo captures from immediately before and after the line adjustment.
+
+```sh
+python3 scripts/verify-content.py evidence/interaction/settle --settle
+python3 scripts/verify-content.py evidence/interaction/settle/repeat --settle
+python3 scripts/verify-content.py evidence/interaction/lines --lines
+python3 scripts/verify-content.py evidence/interaction/lines/photos --field
+```
+
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.

@@ -486,7 +486,32 @@ SwiftUI and GPUI each lay out [ten lines](../reference/groups/live.txt) in 14 pt
 | [Aqua](../evidence/interaction/live-text/light.mp4) | 128 of 128 | 3.20 | 5.51 |
 | [Dark Aqua](../evidence/interaction/live-text/dark.mp4) | 125 of 128 | 3.81 | 7.08 |
 
-GPUI missed dark command 11 and SwiftUI missed 60 and 107. On the repeat, GPUI presented all commands and SwiftUI missed light command 17. In both runs the exposed page returned to its starting pixels. In Aqua the SwiftUI face changed by 4.34 and 4.52 between first and last frame. Across all matched positions on the outbound and return legs, the corresponding means were 1.09 and 1.17. GPUI repeated its original pixels in both appearances, as did SwiftUI in Dark Aqua. The cause of the Aqua difference is unresolved. Vary the initial hold and dwell after stopping before introducing a temporal effect. [First run](../evidence/interaction/live-text/results.json) · [Repeat](../evidence/interaction/live-text/repeat/results.json)
+GPUI missed dark command 11 and SwiftUI missed 60 and 107. On the repeat, GPUI presented all commands and SwiftUI missed light command 17. In both runs the exposed page returned to its starting pixels. In Aqua the SwiftUI face changed by 4.34 and 4.52 between first and last frame. Across all matched positions on the outbound and return legs, the corresponding means were 1.09 and 1.17. GPUI repeated its original pixels in both appearances, as did SwiftUI in Dark Aqua. The next experiment separates elapsed time from capture method. [First run](../evidence/interaction/live-text/results.json) · [Repeat](../evidence/interaction/live-text/repeat/results.json)
+
+#### What changes when scrolling stops?
+
+We recorded the same key window two ways on macOS 27.2.1 (26B131), M2 Max, 2×, standard contrast. During an active ScreenCaptureKit stream, the [shared driver](../reference/groups/GroupMotion.swift) also asked `SCScreenshotManager` for an independent still at each of [15 stops](../reference/groups/settle.csv). The stops include a 2.2 second idle interval, jumps of 16 and 64 pt and two full scrolls in 1 pt steps. The verifier matches exposed glyphs, excludes the foreground symbols and compares each still with the last complete stream frame before the request. An idle stream can reuse a frame. Each report includes frame indices and actual hold durations.
+
+Both runs gave the same Aqua result. The SwiftUI stream and still already differed by 3.06 out of 255 at rest. The first 16 pt jump and return changed the streamed face by 4.34 relative to its initial frame. The stills returned exactly. At that point the two methods differed by 7.40. The longer jump and both subsequent scrolls returned to those same values. Matched positions on the continuous trips had zero mean face difference between directions, with 60–64 positions paired per trip across the runs. In Dark Aqua, and in GPUI under both appearances, the two capture methods agreed at every stop.
+
+These observations do not establish a time constant or which capture best represents the display. We kept the renderer independent of elapsed time. A separate display capture and another Mac would help identify the source of the difference. [First run](../evidence/interaction/settle/results.json) · [Repeat](../evidence/interaction/settle/repeat/results.json)
+
+### Fine lines through two layers
+
+A pale line on blue stayed vivid through overlapping SwiftUI buttons in Aqua and became much fainter in Dark Aqua. A dark line on sand showed the opposite tendency. In the [paired study](../reference/groups/lines.csv) the line is 1, 2, 4 or 8 pt wide. Each width has a bare background, each pair alone and both paint orders. Each scene also has an identical control without the line. The bare pixels matched between apps, including the later green square. These are active Regular groups at 2× under the same conditions as the scroll test.
+
+For each renderer we subtract the no-line control from the corresponding RGB image. We compare these signed differences at the same pixels in the lens intersection, excluding symbols and the green square. The score captures both the strength and spread of the line. The single-pair measurement uses the same region. Values are mean absolute channel errors out of 255, averaged equally over widths and backgrounds, relative to SwiftUI. The previous build was `4abf678`.
+
+| Appearance | Single pair | Two layers | Two layers outside the original line | Two layers, total color error |
+| --- | ---: | ---: | ---: | ---: |
+| [Aqua](../evidence/interaction/lines/light.png) | 7.96 → 5.49 | 10.75 → 5.71 | 10.78 → 5.71 | 11.95 → 6.77 |
+| [Dark Aqua](../evidence/interaction/lines/dark.png) | 9.22 → 5.46 | 10.28 → 6.01 | 10.39 → 6.25 | 11.76 → 6.96 |
+
+The [Metal patch](../patches/gpui-0.2.2-glass-lines.patch) and [WGSL](../shaders/glass.wgsl) compare local brightness and color with the wider sample. They adjust how strongly isolated detail contributes to Regular glass, with opposite signs for the two appearances. The correction fades on neutral paper and mixed hues and adds no texture reads. It also affects single groups. The 1 and 4 pt dark lines on sand under two layers in Dark Aqua regressed by 0.23 and 0.92. [Scores by width](../evidence/interaction/lines/results.json)
+
+We used the existing photos to evaluate candidate settings, so they are regression checks for this change. Average overlap error on the launch image fell from 13.62 to 12.22 in Aqua and 11.23 to 10.22 in Dark Aqua. The cat and live text changed by less than 0.01. The coffee photo regressed from 6.00 to 6.58 in Aqua and improved from 5.36 to 4.93 in Dark Aqua. On the stripe sweeps, mean displacement error stayed between 0.25 and 0.29 pt. Relative to the earlier content study, light 10 pt stripe face error rose by up to 0.04. [Photos and live type](../evidence/interaction/lines/photos/results.json) · [Rows](../evidence/interaction/lines/stripes-horizontal.json) · [Columns](../evidence/interaction/lines/stripes-vertical.json)
+
+The [offscreen WGSL checks](../evidence/interaction/lines/offscreen.txt) scored 5.76 and 6.13 on Apple Metal, and 5.80 and 6.13 on Mesa llvmpipe Vulkan. These use both paint orders and the same display profile and mask as the Mac line test. Hardware Vulkan, Windows and a second Mac remain open.
 
 ### Reduce Motion
 
@@ -496,7 +521,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 
 | Property | Evidence in this project | Further comparison |
 | --- | --- | --- |
-| Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Light-mode return behavior, other surface sizes, GPUs and scales |
+| Lensing, diffusion, edges and material strength | Live backdrop, shifted survey lines, tonal steps, Clear, Regular and the project’s composed Frosted preset. Regular pairs track photos, rasterized text and live type | Independent display capture in light mode, other surface sizes, GPUs and scales |
 | Press illumination and elasticity | Matched SwiftUI and GPUI desktop button face during hold, drag-out, re-entry and release. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |

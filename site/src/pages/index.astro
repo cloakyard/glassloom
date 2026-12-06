@@ -28,13 +28,21 @@ import motionResults from "../../../evidence/interaction/group-motion/retarget/r
 import textResults from "../../../evidence/interaction/content/text/results.json";
 import photoResults from "../../../evidence/interaction/content/photo/results.json";
 import liveResults from "../../../evidence/interaction/live-text/results.json";
-import fieldResults from "../../../evidence/interaction/field/results.json";
-import fieldLight from "../../../evidence/interaction/field/light-row.png?url";
-import fieldDark from "../../../evidence/interaction/field/dark-row.png?url";
-import fieldLightStack from "../../../evidence/interaction/field/light-stack.png?url";
-import fieldDarkStack from "../../../evidence/interaction/field/dark-stack.png?url";
-import fieldLightFull from "../../../evidence/interaction/field/light.png?url";
-import fieldDarkFull from "../../../evidence/interaction/field/dark.png?url";
+import lineResults from "../../../evidence/interaction/lines/results.json";
+import settleResults from "../../../evidence/interaction/settle/results.json";
+import lightSwift from "../../../evidence/interaction/lines/light-swiftui.webp?url";
+import lightGPUI from "../../../evidence/interaction/lines/light-gpui.webp?url";
+import darkSwift from "../../../evidence/interaction/lines/dark-swiftui.webp?url";
+import darkGPUI from "../../../evidence/interaction/lines/dark-gpui.webp?url";
+import lightLines from "../../../evidence/interaction/lines/light.png?url";
+import darkLines from "../../../evidence/interaction/lines/dark.png?url";
+import fieldResults from "../../../evidence/interaction/lines/photos/results.json";
+import fieldLight from "../../../evidence/interaction/lines/photos/light-row.png?url";
+import fieldDark from "../../../evidence/interaction/lines/photos/dark-row.png?url";
+import fieldLightStack from "../../../evidence/interaction/lines/photos/light-stack.png?url";
+import fieldDarkStack from "../../../evidence/interaction/lines/photos/dark-stack.png?url";
+import fieldLightFull from "../../../evidence/interaction/lines/photos/light.png?url";
+import fieldDarkFull from "../../../evidence/interaction/lines/photos/dark.png?url";
 import layersLightPng from "../../../evidence/interaction/content/layers/light.png?url";
 import layersDarkPng from "../../../evidence/interaction/content/layers/dark.png?url";
 import scrollLight from "../../../evidence/interaction/refraction/scroll/light.mp4?url";
@@ -355,10 +363,40 @@ const references = [
                   alt="SwiftUI and GPUI toolbars overlap above a cat’s face and a launch tower. A green square marks the intersection." />
               </picture>
             </a>
-            <figcaption>Look beside the green square. We tuned the glass on the coffee photo, then tested these two images. {light
-              ? `The update left the light appearance unchanged. Average overlap error was ${average("after")} out of 255.`
-              : `Average overlap error fell from ${average("before")} to ${average("after")} out of 255. The launch tower still shows through more strongly in GPUI.`}
-              <span class="study-links"><a href="/source/toolbar-field.txt">Compare both photos</a><a href="/source/toolbar-shift.txt">Check the coffee photo</a></span>
+            <figcaption>Look beside the green square. Across these two photos, the average overlap error fell from {average("before")} to {average("after")} out of 255. {light
+              ? "On a third photo of a coffee cup, the error increased slightly."
+              : "The launch tower is softer through the two layers of glass."}
+              <span class="study-links"><a href="/source/toolbar-photos.txt">Compare the photos</a><a href="/source/toolbar-shift.txt">Check the earlier coffee test</a></span>
+              {light && <p>When the text returned, the light SwiftUI glass changed by {settleResults.light.swiftui.stops["near-return"].stream_change.toFixed(2)} out of 255 in the recording. Stills of the same window showed no change. <a href="/source/toolbar-settle.txt">Compare capture methods</a></p>}
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="toolbar-lines" class="air-contents measurement-study">
+        <summary>Follow a line through two layers <Icon name="chevron" size={18} /></summary>
+        <fieldset class="picker">
+          <legend>Line width</legend>
+          <div class="air-segments">{[1, 2, 4, 8].map(width =>
+            <label class="air-segment"><input type="radio" name="line-width" value={width} checked={width === 4} /><span>{width} pt</span></label>)}</div>
+        </fieldset>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const samples = [...lineResults[appearance].slate, ...lineResults[appearance].sand];
+          const average = (stage: "before" | "after") =>
+            (samples.reduce((sum, row) => sum + row.overlap.response[stage], 0) / samples.length).toFixed(2);
+          return <figure class={"capture-" + appearance}>
+            <div class="line-pair">
+              {[[ "SwiftUI", light ? lightSwift : darkSwift ], [ "GPUI", light ? lightGPUI : darkGPUI ]].map(([app, image]) =>
+                <div>{app}<div class="line-window">
+                  <img src={image} width="280" height="1152" loading="lazy"
+                    alt={`${label} ${app} glass over a pale line on blue and a dark line on sand. The green square sits above both layers.`} />
+                </div></div>)}
+            </div>
+            <figcaption>Follow the line as it bends around the green square. {light
+              ? "The pale line stays bright where the buttons overlap."
+              : "The pale line fades where the buttons overlap."}
+              {" "}Across four widths and both backgrounds, average error in the line’s effect on the glass fell from {average("before")} to {average("after")} out of 255.
+              <span class="study-links"><a href={light ? lightLines : darkLines}>See before and after at 4 pt</a><a href="/source/toolbar-lines.txt">Check all four widths</a></span>
             </figcaption>
           </figure>;
         })}
