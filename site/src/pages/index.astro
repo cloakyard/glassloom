@@ -74,6 +74,11 @@ import trioLight from "../../../evidence/interaction/contours/trio/light.png?url
 import trioDark from "../../../evidence/interaction/contours/trio/dark.png?url";
 import toolbarLight from "../../../evidence/interaction/contours/groups/light.png?url";
 import toolbarDark from "../../../evidence/interaction/contours/groups/dark.png?url";
+import nestedInterruptions from "../../../evidence/interaction/sheet/nested/interruptions/results.json";
+import nestedTurnLight from "../../../evidence/interaction/sheet/nested/interruptions/light.mp4?url";
+import nestedTurnDark from "../../../evidence/interaction/sheet/nested/interruptions/dark.mp4?url";
+import nestedStillLight from "../../../evidence/interaction/sheet/nested/interruptions/light.png?url";
+import nestedStillDark from "../../../evidence/interaction/sheet/nested/interruptions/dark.png?url";
 import nestedMotion from "../../../evidence/interaction/sheet/nested/motion/results.json";
 import nestedEntryLight from "../../../evidence/interaction/sheet/nested/motion/light.mp4?url";
 import nestedEntryDark from "../../../evidence/interaction/sheet/nested/motion/dark.mp4?url";
@@ -385,6 +390,22 @@ const references = [
             </video>
             <figcaption>Watch the lower edge of the first sheet as the confirmation slides into place. In {label}, the second sheet’s position differed from SwiftUI by {standard.travel_mae_pt.toFixed(2)} pt on average. With Reduce Motion on, neither sheet moved. The focus ring appeared {reduced.ring_error_ms.toFixed(0)} ms earlier on average in GPUI.
               <span class="study-links"><a href="/source/nested-motion.txt">Compare four transitions</a><a href="/source/sheet-control.rs.txt">Read the Rust code</a></span>
+            </figcaption>
+          </figure>;
+        })}
+      </details>
+      <details id="nested-interruptions" class="air-contents measurement-study">
+        <summary>Interrupt a sliding confirmation <Icon name="chevron" size={18} /></summary>
+        {appearances.map(({ appearance, label }) => {
+          const light = appearance === "light";
+          const { standard } = nestedInterruptions[appearance];
+          return <figure class={"capture-" + appearance}>
+            <video controls playsinline preload="none" width="664" height="720" poster={light ? nestedStillLight : nestedStillDark}
+              aria-label={`SwiftUI and GPUI at half speed in ${label}. Escape cancels an opening confirmation. Space reopens a closing one. The lower row shows Reduce Motion.`}>
+              <source src={light ? nestedTurnLight : nestedTurnDark} type="video/mp4" />
+            </video>
+            <figcaption>Watch the ring move from Review to Cancel and back. We pressed the second key after about 90 ms, then repeated the test at 210 ms. In {label}, the average timing difference for the returning ring fell from {standard.previous.ring_error_ms.toFixed(1)} to {standard.ring_error_ms.toFixed(1)} ms. The average difference in sheet position grew from {standard.previous.travel_mae_pt.toFixed(2)} to {standard.travel_mae_pt.toFixed(2)} pt.
+              <span class="study-links"><a href="/source/nested-interruptions.txt">Compare both delays</a><a href="/source/nested-motion.py.txt">See how we measured focus</a></span>
             </figcaption>
           </figure>;
         })}

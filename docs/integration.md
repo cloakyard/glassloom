@@ -536,6 +536,20 @@ python3 scripts/verify-nested-motion.py evidence/interaction/sheet/nested/motion
 
 The last command rechecks the [saved comparison](research.md#nested-sheet-motion) offline. Add `--video` to rebuild both half-speed clips with FFmpeg. To compare fresh runs, put their capture directories under `standard` and `reduced` in the same folder. Pass that folder to the verifier with `--paired --pack DEST` for lossless storage.
 
+### Interrupt a nested confirmation
+
+Leave the child mounted until its result callback runs. If Escape arrives during entry, the child finishes opening and then cancels once. If Space arrives during dismissal, the sheet sends the request to the original Review button after the parent returns. Let the sheet handle these keys. Forwarding Space yourself can activate a different button after focus changes.
+
+Use a 2× Mac with Keyboard Navigation on. Run the first command with Reduce Motion off and the second with it on. The third command checks the [saved replays](research.md#interrupted-nested-sheets) without changing any desktop settings.
+
+```sh
+./scripts/compare-sheet --nested --interrupts
+./scripts/compare-sheet --nested --interrupts --system-reduced
+python3 scripts/verify-nested-motion.py evidence/interaction/sheet/nested/interruptions --paired --interrupts
+```
+
+The replay posts the second key about 90 ms and 210 ms after the first. At both delays, check for a complete visit to the other sheet. The run ends with five cancellations of the child, one Reset, one cancellation of the parent and no actions on Places or Layers.
+
 ### Test interrupted presentations
 
 Run the [interruption comparison](research.md#interrupted-sheet-presentation) with standard motion, contrast and transparency. Use the same Keyboard Navigation setup as above. The replay posts Escape during entry and Space during dismissal, then removes the opener while the sheet is open. A final Space checks that the remaining button works exactly once.

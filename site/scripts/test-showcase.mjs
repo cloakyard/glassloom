@@ -54,6 +54,9 @@ async function checkCaptures(page) {
   const interruptions = page.locator("#sheet-interruptions");
   await interruptions.locator("summary").focus();
   await page.keyboard.press("Enter");
+  const childTurns = page.locator("#nested-interruptions");
+  await childTurns.locator("summary").focus();
+  await page.keyboard.press("Enter");
   const nestedMotion = page.locator("#nested-motion");
   await nestedMotion.locator("summary").focus();
   await page.keyboard.press("Enter");
@@ -131,6 +134,7 @@ async function checkCaptures(page) {
     assert((await (await page.request.get(rustURL)).text()).includes("parent.review("));
     assert((await (await page.request.get(swiftURL)).text()).includes(".sheet(isPresented: $model.reviewing)"));
     await checkNestedMotion(page, nestedMotion, appearance);
+    await checkChildTurns(page, childTurns, appearance);
     await checkInterruptions(page, interruptions, appearance);
     const transition = sheetMotion.locator(`.capture-${appearance}`);
     const movie = transition.locator("video");
@@ -398,6 +402,25 @@ async function checkClip(page, study, appearance) {
     assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
   }
   return interrupted;
+}
+
+async function checkChildTurns(page, study, appearance) {
+  const figure = await checkClip(page, study, appearance);
+  const [report, verifier] = await figure.locator("a").evaluateAll(links => links.map(a => a.href));
+  const { standard, reduced } = (await (await page.request.get(report)).json())[appearance];
+  for (const run of [standard, reduced]) {
+    assert.deepEqual(Object.keys(run.stops), ["early", "rapid", "early-late", "rapid-late"]);
+    assert.equal(run.checkpoints, 11);
+    assert.deepEqual(run.counts, { opens: 1, reviews: 6, declined: 5, applied: 1, cancelled: 1, places: 0, layers: 0 });
+  }
+  assert.equal(reduced.travel_mae_pt, 0);
+  assert(standard.ring_error_ms < standard.previous.ring_error_ms);
+  const caption = await figure.innerText();
+  assert(caption.includes(standard.previous.ring_error_ms.toFixed(1)));
+  assert(caption.includes(standard.previous.travel_mae_pt.toFixed(2)));
+  assert(caption.includes(standard.ring_error_ms.toFixed(1)));
+  assert(caption.includes(standard.travel_mae_pt.toFixed(2)));
+  assert((await (await page.request.get(verifier)).text()).includes("def check_turn"));
 }
 
 async function checkNestedMotion(page, study, appearance) {
