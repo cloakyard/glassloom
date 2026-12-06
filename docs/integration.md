@@ -727,6 +727,10 @@ let slider = GlassSlider::new(
 
 Add `slider` as a child of a container with room for a 26 pt row. Here the thumb’s material follows the value from Clear through Regular to Frosted. To update a separate panel, give `GlassSurface::at_strength` the same normalized value. Omit `.step(5.)` for continuous dragging. A positive step snaps from the lower bound and keeps both endpoints reachable. Ticks appear when they fit.
 
+If you round a continuous value before storing it, holding the pointer still will not keep sending the same fractional edit. A new press can request that value again.
+
+For a fast drag on macOS, you can ask the active window to draw sooner. In the callback above, name the second parameter `window` and add `gpui_liquidglass::request_glass_frame(window);` immediately after `cx.notify();`. Keep the notification in place. The [slider comparison](research.md#slider-position-after-a-reversal) found less position error with this option on a three-buffer Mac window. The request returns `false` for two buffers and on other backends. Let GPUI draw normally in that case.
+
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. For pointer gestures, `.on_editing_change(...)` reports the start and end of tracking. Escape ends tracking and keeps the last published value. Dragging past either end clamps the value.
 
 Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to suppress stretch while retaining the held lens. Use `.disabled(true)` to disable input.
@@ -1105,7 +1109,7 @@ The [frame study](research.md#metal-frame-times) reports GPU time and the time f
 
 ## Choose Metal buffering
 
-GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. On unsupported backends `apply` returns false and leaves the window alone.
+GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. With two drawables, `request_glass_frame` skips the extra layer request to avoid leaving a stale frame after a quick reversal. On unsupported backends `apply` returns false and leaves the window alone.
 
 ```rust
 use gpui_liquidglass::GlassBuffering;

@@ -1,0 +1,49 @@
+---
+import results from "../../../evidence/interaction/slider/tracking/results.json";
+
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/slider/tracking/before/*/both/settled.png",
+  "../../../evidence/interaction/slider/tracking/first/*/{both,swiftui}/settled.png",
+], { eager: true, query: "?url", import: "default" });
+const { normal, layer } = results.summary;
+---
+
+<section id="slider-tracking" tabindex="-1" class="measurement-study">
+  <h2>Where the thumb stops</h2>
+  <p>Drag quickly, reverse direction and release at 50%. In a Mac window with two Metal buffers, the value was right but the thumb could stay stretched and off center.</p>
+  {(["light", "dark"] as const).map(theme => {
+    const before = results.before[theme].both;
+    const after = results.runs[`first-${theme}`].both;
+    const views = [
+      ["Before", "before", "both", "Stretched glass thumb to the right of the midpoint"],
+      ["After", "first", "both", "Resting white thumb at the midpoint"],
+      ["SwiftUI", "first", "swiftui", "Native white thumb at the midpoint"],
+    ];
+    return <figure class={"capture-" + theme}>
+      <div class="slider-stills">
+        {views.map(([label, run, mode, description]) => <div>
+          <div class="crop">
+            <img src={images[`../../../evidence/interaction/slider/tracking/${run}/${theme}/${mode}/settled.png`]}
+                 width="720" height={mode === "swiftui" ? 680 : 682}
+                 loading="lazy" alt={label + " in " + theme + " mode. " + description} />
+          </div>
+          <span>{label}</span>
+        </div>)}
+      </div>
+      <figcaption>The old frame stopped {before.final_offset_pt} pt to the right. With the extra redraw request disabled for two buffers, the thumb returned to center at the same {after.final_width_pt} pt width as SwiftUI. The blue lines show GPUI’s focus ring. We took each picture after recording stopped.</figcaption>
+    </figure>;
+  })}
+  <p>With the default three buffers, an optional redraw request brought the thumb closer to SwiftUI during fast movement. The average gap fell from {normal.travel_mae_pt.toFixed(2)} to {layer.travel_mae_pt.toFixed(2)} pt on this Mac.</p>
+  <div class="study-links"><a href="/source/slider-tracking.txt">Compare all 20 runs</a><a href="/guide/#add-a-glass-slider">Use the slider</a></div>
+</section>
+
+<style>
+  .slider-stills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-12); }
+  .slider-stills span { display: block; margin-block-start: var(--air-space-8); text-align: center; font-weight: 500; }
+  /* Center a 240 × 112 pixel crop on the track in each original window. */
+  .crop { aspect-ratio: 240 / 112; overflow: hidden; position: relative; }
+  .crop img { position: absolute; inline-size: 300%; max-inline-size: none; left: -100%; bottom: -253.5714%; }
+  @media (max-width: 32rem) {
+    .slider-stills { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

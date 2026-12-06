@@ -931,6 +931,34 @@ for mode in light dark; do
 done
 ```
 
+#### Slider position after a reversal
+
+We replayed the same fast drag and reversal on macOS 27.2.1 (26B131) at 2×. The continuous slider covered 0–10000 and the GPUI host rounded edits to integers. The last command returned the value to 5000. After stopping each ScreenCaptureKit stream, we took a separate picture of the window and measured the thumb again.
+
+The [original runs](../evidence/interaction/slider/tracking/results.json) exposed two separate problems.
+
+- A stationary drag could request the same fractional value repeatedly after the host returned a rounded value. The four original GPUI recordings logged 97–102 changes. Remembering the pointer value within a drag reduced that to 45, one for each of 44 moves and one for the second press at a fractional position. A reversal, new press or intervening keyboard or accessibility edit can request a previously used value again.
+- With two Metal buffers and an extra layer display request, both original screenshots showed a 27 pt lens 20 pt right of center. Suppressing repeated edits alone still left two dark runs 30 and 6 pt left of center. The frame helper now declines this request on a two-drawable layer, leaving the usual GPUI redraw pending.
+
+The [new replay](../scripts/compare-slider-motion) ran each configuration twice in each appearance, reversing launch order. In all 20 recordings the final frame and the independent screenshot showed a centered 19 pt thumb. Each of the 16 GPUI runs delivered 45 edits. The two-buffer helper declined every extra request.
+
+| Configuration | Recorded half-step delay | Center error during fast travel | Width error over nine phases |
+| --- | ---: | ---: | ---: |
+| SwiftUI | 19.38 ms | Reference | Reference |
+| GPUI, three buffers | 33.28 ms | 7.85 pt | 0.41 pt |
+| Three buffers, extra request | 14.54 ms | 4.67 pt | 0.40 pt |
+| Two buffers | 28.46 ms | 6.31 pt | 0.36 pt |
+| Two buffers, request declined | 28.34 ms | 6.31 pt | 0.37 pt |
+
+The [grader](../scripts/verify-slider-tracking.py) times each command to the first recorded frame crossing half of that step. It starts looking for the return after the observed peak. We observed 104 of 104 crossings per configuration and report the median of the four run medians. These intervals include event dispatch and capture timing. They do not measure physical display latency. For center error we average 20 time samples on each of three legs, the fast drag, outward turn and return from that turn, excluding stationary holds. The earlier outward-only error covers a different interval.
+
+The extra request remains opt-in. Even with the smaller position error, the thumb can lead or trail SwiftUI. The blue lines in the GPUI screenshots are its focus ring. A physical display comparison, other refresh rates and hardware Vulkan and Windows runs remain open.
+
+```sh
+./scripts/compare-slider-motion --tracking
+python3 scripts/verify-slider-tracking.py evidence/interaction/slider/tracking --check-recorded
+```
+
 ### Desktop segmented picker
 
 The native fixture uses SwiftUI’s single-selection segmented picker with three text options. GPUI’s equivalent drives the Clear, Regular and Frosted choices in the preview. Both applications received the same pointer events on macOS 27.2.1 (26B131), M2 Max at 2×, with the blue accent, standard contrast, Reduce Transparency off and Reduce Motion off. The fixture focused the mounted AppKit segmented control for keyboard input. Keyboard Navigation stayed off throughout. [SwiftUI fixture](../reference/interaction/PickerReference.swift) · [Shared replay](../reference/interaction/PickerReplay.swift) · [Apple’s segmented control guidance](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)

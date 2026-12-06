@@ -530,6 +530,18 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const tracking = page.locator("#slider-tracking figure:visible");
+    assert.equal(await tracking.count(), 1);
+    assert(await tracking.evaluate((el, theme) => el.classList.contains("capture-" + theme), appearance));
+    const stills = tracking.locator("img");
+    assert.equal(await stills.count(), 3);
+    for (const img of await stills.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+    }
+    assert((await tracking.innerText()).includes("20 pt"));
     const sliderFilm = slider.locator("video:visible");
     assert.equal(await sliderFilm.count(), 1);
     assert((await sliderFilm.getAttribute("aria-label")).includes(appearance + " mode"));

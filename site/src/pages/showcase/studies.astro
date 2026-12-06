@@ -3,6 +3,7 @@ import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
 import PreferenceStudy from "../../components/PreferenceStudy.astro";
+import SliderTracking from "../../components/SliderTracking.astro";
 import RecoveryStudy from "../../components/RecoveryStudy.astro";
 import BufferingStudy from "../../components/BufferingStudy.astro";
 import FrameStudy from "../../components/FrameStudy.astro";
@@ -238,6 +239,7 @@ const measurements = [{
             <a href="#button-focus">Keyboard focus</a>
             <a href="#segmented-picker">Selection and switches</a>
             <a href="#glass-slider">Slider stretch</a>
+            <a href="#slider-tracking">Slider release</a>
             <a href="#glass-menu">Menus and sheets</a>
             <a href="#toolbar-groups">Grouped controls</a>
             <a href="#toolbar-refraction">Refraction</a>
@@ -542,6 +544,7 @@ const measurements = [{
             </figcaption>
           </figure>
         </section>
+        <SliderTracking />
         <section id="glass-switch" tabindex="-1" class="measurement-study">
           <h2>Switch lift and stretch</h2>
           {appearances.map(({ appearance, label }) => {
