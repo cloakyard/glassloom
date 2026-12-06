@@ -15,6 +15,7 @@ button_recovery=0
 button_traversal=0
 button_tones=0
 button_detail=0
+button_scroll=0
 recovery=0
 extra=
 if [ "${1:-}" = --sheet ]; then
@@ -28,7 +29,8 @@ if [ "${1:-}" = --sheet ]; then
         shift
     fi
 elif [ "${1:-}" = --button-sizes ] || [ "${1:-}" = --button-edges ] || [ "${1:-}" = --button-focus ] || \
-     [ "${1:-}" = --button-recovery ] || [ "${1:-}" = --button-traversal ] || [ "${1:-}" = --button-tones ] || [ "${1:-}" = --button-detail ]; then
+     [ "${1:-}" = --button-recovery ] || [ "${1:-}" = --button-traversal ] || [ "${1:-}" = --button-tones ] || [ "${1:-}" = --button-detail ] || [ "${1:-}" = --button-scroll ]; then
+    if [ "$1" = --button-scroll ]; then button_scroll=1; fi
     if [ "$1" = --button-detail ]; then button_focus=1; button_detail=1; fi
     if [ "$1" = --button-tones ]; then button_focus=1; button_tones=1; fi
     if [ "$1" = --button-traversal ]; then button_focus=1; button_traversal=1; fi
@@ -76,7 +78,7 @@ for backend in x11 wayland; do
         dir="$out/$backend-$scale"
         mkdir -p "$dir"
         docker run --rm -v "$PWD:/study:ro" -v "$dir:/out" -v gpui-glass-linux-target:/build:ro \
-            -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
+            -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
             -e GLASS_BUTTON_RECOVERY="$button_recovery" -e GLASS_BUTTON_FOCUS="$button_focus" -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
                 status=0
                 runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "/build/debug/examples/$2" || status=$?
@@ -92,6 +94,7 @@ if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then
     if [ "$button_focus" = 1 ]; then verifier=verify-button-focus.py; fi
     if [ "$button_recovery" = 1 ]; then verifier=verify-button-recovery.py; fi
     if [ "$button_traversal" = 1 ]; then verifier=verify-button-traversal.py; fi
+    if [ "$button_scroll" = 1 ]; then verifier=verify-linux-scroll.py; fi
     if [ "$button_detail" = 1 ]; then verifier=verify-button-detail.py; fi
     set --
     if [ "$button_tones" = 1 ]; then verifier=verify-button-tones.py; set -- --disabled-strokes; fi

@@ -140,7 +140,11 @@ if [[ ${GLASS_BUTTON_SIZES:-0} == 1 ]]; then
     else
         geometry=$(rect)
     fi
-    if [[ ${GLASS_BUTTON_FOCUS:-0} == 1 ]]; then
+    if [[ ${GLASS_BUTTON_SCROLL:-0} == 1 ]]; then
+        key s
+        sleep .6
+        python3 /study/ports/linux/scroll.py "$app_pid" "$backend" "$scale" "$geometry" "$out" "$appearance"
+    elif [[ ${GLASS_BUTTON_FOCUS:-0} == 1 ]]; then
         python3 /study/ports/linux/button-input.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/focus.json"
     else
         for i in {0..9}; do

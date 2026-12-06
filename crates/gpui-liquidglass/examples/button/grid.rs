@@ -63,6 +63,31 @@ impl ButtonGrid {
         self.set_detail(photo * 10 + 5, cx);
     }
 
+    #[cfg(gpui_accesskit)]
+    fn start_scroll(cx: &mut Context<Self>) {
+        // The compositor sampler runs independently of these updates.
+        cx.spawn(async move |grid, cx| {
+            use std::time::{Duration, Instant};
+            let start = Instant::now();
+            for (step, offset) in (1..=48).chain((0..48).rev()).enumerate() {
+                let delay = if step == 48 { 120 } else { 32 };
+                cx.background_executor()
+                    .timer(Duration::from_millis(delay))
+                    .await;
+                if grid
+                    .update(cx, |view, cx| {
+                        println!("scroll {} {}", offset, start.elapsed().as_micros());
+                        view.scroll_photo(3, offset, cx);
+                    })
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+
     pub fn set_detail(&mut self, sample: usize, cx: &mut Context<Self>) {
         use gpui_liquidglass::gpui::{Image, ImageFormat};
         if self.photos.is_empty() {
@@ -118,6 +143,21 @@ impl Render for ButtonGrid {
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
                 if event.keystroke.modifiers == Default::default() {
+                    #[cfg(gpui_accesskit)]
+                    if std::env::var("GLASS_BUTTON_SCROLL").as_deref() == Ok("1") {
+                        match event.keystroke.key.as_str() {
+                            "s" => {
+                                window.focus(&view.container, cx);
+                                view.scroll_photo(3, 0, cx);
+                                return;
+                            }
+                            "m" if view.scroll_offset == Some(0) => {
+                                Self::start_scroll(cx);
+                                return;
+                            }
+                            _ => {}
+                        }
+                    }
                     #[cfg(gpui_accesskit)]
                     if event.keystroke.key == "n"
                         && std::env::var("GLASS_BUTTON_DETAIL").as_deref() == Ok("1")
