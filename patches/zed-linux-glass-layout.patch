@@ -1,0 +1,59 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6029,6 +6029,36 @@
+         spacing: Pixels,
+         members: u8,
+     ) -> bool {
++        self.try_paint_glass_layout(
++            bounds,
++            radius,
++            frost,
++            bend,
++            strength,
++            brightness,
++            center_offset,
++            spacing,
++            members,
++            false,
++            [0.; 3],
++        )
++    }
++
++    /// A uniform row or column, or three circles with explicit logical diameters.
++    pub fn try_paint_glass_layout(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        radius: Pixels,
++        frost: Pixels,
++        bend: Pixels,
++        strength: f32,
++        brightness: f32,
++        center_offset: Pixels,
++        spacing: Pixels,
++        members: u8,
++        vertical: bool,
++        diameters: [f32; 3],
++    ) -> bool {
+         if !cfg!(target_os = "linux") {
+             return false;
+         }
+@@ -6053,6 +6083,8 @@
+                     center_offset: f32::from(center_offset) * scale,
+                     spacing: f32::from(spacing) * scale,
+                     members,
++                    vertical,
++                    diameters: diameters.map(|d| d * scale),
+                     inactive: !self.is_window_active(),
+                     dark: matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark),
+                     opacity: self.element_opacity(),
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1235,6 +1235,8 @@
+     pub center_offset: f32,
+     pub spacing: f32,
+     pub members: u8,
++    pub vertical: bool,
++    pub diameters: [f32; 3],
+     pub dark: bool,
+     pub inactive: bool,
+     pub opacity: f32,

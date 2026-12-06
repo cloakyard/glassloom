@@ -2,8 +2,8 @@
 #[path = "../crates/gpui-liquidglass/examples/toolbar/pair.rs"]
 mod pair;
 use gpui::{
-    App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div,
-    fill, point, prelude::*, px, rgb, size,
+    App, Application, Axis, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas,
+    div, fill, point, prelude::*, px, rgb, size,
 };
 use gpui_liquidglass::GlassPairMotion;
 use std::{
@@ -13,6 +13,8 @@ use std::{
 };
 
 struct Specimen {
+    axis: Axis,
+    mixed: bool,
     bare: bool,
     motion: GlassPairMotion,
     stripes: u8,
@@ -22,23 +24,42 @@ struct Specimen {
 impl Render for Specimen {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let gap = self.motion.gap(window, cx).into();
-        let mut column = div().size_full().flex().flex_col().items_center();
+        let vertical = self.axis == Axis::Vertical;
+        let mut column = div()
+            .w_full()
+            .h(px(320.))
+            .flex()
+            .when(!vertical, |el| el.flex_col())
+            .items_center()
+            .justify_center();
         for (row, spacing) in [0., 16., 32., 32.].into_iter().enumerate() {
             let diameter = if row == 3 { 60. } else { 44. };
+            let sizes = [[44.; 3], [36., 60., 44.], [60., 36., 52.], [52., 40., 64.]];
+            let diameters = if self.mixed {
+                sizes[row]
+            } else {
+                [diameter; 3]
+            };
             let view = cx.weak_entity();
             let stripes = self.stripes;
             column = column.child(
                 div()
                     .id(row)
                     .relative()
-                    .w(px(320.))
-                    .h(px(80.))
+                    .w(px(if vertical { 80. } else { 320. }))
+                    .h(px(if vertical { 320. } else { 80. }))
                     .flex_none()
                     .overflow_hidden()
                     .flex()
                     .items_center()
                     .justify_center()
-                    .bg(rgb(if row == 3 { 0xa3617a } else { 0x388fa3 }))
+                    .bg(rgb(if row == 3 {
+                        0xa3617a
+                    } else if self.mixed {
+                        0x1f596b
+                    } else {
+                        0x388fa3
+                    }))
                     .when(stripes > 0, |el| {
                         el.child(
                             canvas(
@@ -47,10 +68,17 @@ impl Render for Specimen {
                                     for i in 0..20 {
                                         let x = (16 * i + if stripes == 1 { 0 } else { 8 }) as f32;
                                         w.paint_quad(fill(
-                                            Bounds::new(
-                                                b.origin + point(px(x), px(0.)),
-                                                size(px(16.), b.size.height),
-                                            ),
+                                            if vertical {
+                                                Bounds::new(
+                                                    b.origin + point(px(0.), px(x)),
+                                                    size(b.size.width, px(16.)),
+                                                )
+                                            } else {
+                                                Bounds::new(
+                                                    b.origin + point(px(x), px(0.)),
+                                                    size(px(16.), b.size.height),
+                                                )
+                                            },
                                             rgb(if i % 2 == 0 { 0xf29e26 } else { 0x2e548c }),
                                         ));
                                     }
@@ -62,11 +90,11 @@ impl Render for Specimen {
                         )
                     })
                     .when(!self.bare, |el| {
-                        el.child(pair::toolbar_row(
-                            diameter,
+                        el.child(pair::toolbar(
+                            self.axis,
+                            &diameters[..self.actions.len()],
                             gap,
-                            spacing,
-                            self.actions.len() == 3,
+                            if self.mixed { 32. } else { spacing },
                             move |i, _, cx| {
                                 let _ = view.update(cx, |view, _| view.actions[i] += 1);
                             },
@@ -104,7 +132,11 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
     });
 }
 
-pub fn run(directory: PathBuf, dark: bool, animated: bool, trio: bool) {
+pub fn run(directory: PathBuf, dark: bool, flag: &str) {
+    let animated = flag == "--capture-group-motion";
+    let vertical = flag == "--capture-vertical";
+    let mixed = vertical || flag == "--capture-mixed";
+    let trio = mixed || flag == "--capture-trio";
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
         // Reserve a side margin so macOS titlebar buttons stay outside the measured image.
@@ -120,6 +152,12 @@ pub fn run(directory: PathBuf, dark: bool, animated: bool, trio: bool) {
                 |w, cx| {
                     crate::mac::set_capture_appearance(w, dark);
                     cx.new(|_| Specimen {
+                        axis: if vertical {
+                            Axis::Vertical
+                        } else {
+                            Axis::Horizontal
+                        },
+                        mixed,
                         bare: !animated,
                         motion: GlassPairMotion::new(px(32.)),
                         stripes: 0,
@@ -178,16 +216,26 @@ pub fn run(directory: PathBuf, dark: bool, animated: bool, trio: bool) {
             let (mut rows, clicks): (String, &[f32]) = if trio {
                 (
                     "decrease,reset,increase\n".into(),
-                    &[108., 134., 160., 186., 212.],
+                    if mixed {
+                        &[100., 122., 156., 190., 216.]
+                    } else {
+                        &[108., 134., 160., 186., 212.]
+                    },
                 )
             } else {
                 ("decrease,increase\n".into(), &[134., 160., 186.])
             };
-            for &x in clicks {
+            let cross = if mixed { 120. } else { 200. };
+            for &position in clicks {
+                let (x, y) = if vertical {
+                    (cross, position)
+                } else {
+                    (position, cross)
+                };
                 for phase in [0, 2] {
                     handle
                         .update(cx, |_, w, _| {
-                            crate::mac::strength_pointer(w, phase, point(px(x + margin), px(200.)))
+                            crate::mac::strength_pointer(w, phase, point(px(x + margin), px(y)))
                         })
                         .unwrap();
                     cx.background_executor()

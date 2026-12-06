@@ -1,12 +1,16 @@
 #!/bin/sh
-# Compare two real SwiftUI and GPUI controls across the same gap sweep.
+# Compare real SwiftUI and GPUI controls across the same gap sweep.
 set -eu
 cd "$(dirname "$0")/.."
 cases=reference/groups/cases.csv
 flag=--capture-groups
 verify=scripts/verify-groups.py
 extra=
-if [ "${1:-}" = --three ]; then
+if [ "${1:-}" = --vertical ] || [ "${1:-}" = --mixed ]; then
+    extra=$1
+    flag="--capture-${1#--}"
+    shift
+elif [ "${1:-}" = --three ]; then
     shift
     extra=--three
     flag=--capture-trio
@@ -18,7 +22,7 @@ elif [ "${1:-}" = --motion ] || [ "${1:-}" = --reduced ] || [ "${1:-}" = --syste
     flag=--capture-group-motion
     verify=scripts/verify-group-motion.py
 fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--motion | --three | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--motion | --three | --mixed | --vertical | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p gpui-glass-probe
@@ -34,4 +38,4 @@ for theme in light dark; do
     "$probe" "$flag" "$run/$theme/gpui" "$theme"
 done
 "${PYTHON:-python3}" "$verify" "$run" $extra
-echo "SwiftUI and GPUI toolbar pairs: $run"
+echo "SwiftUI and GPUI toolbar groups: $run"

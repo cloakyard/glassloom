@@ -14,6 +14,8 @@ struct Material {
     center_offset: f32,
     spacing: f32,
     members: f32,
+    diameters: vec3f,
+    vertical: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -36,21 +38,43 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
 @fragment fn fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
     let uv_scale = vec2f(textureDimensions(backdrop));
     let original = textureSampleLevel(backdrop, filtering, position.xy / uv_scale, 0.0);
-    let local = position.xy - material.center;
+    let vertical = material.vertical > 0.5;
+    let screen = position.xy - material.center;
+    let local = select(screen, screen.yx, vertical);
+    let half_size = select(material.half_size, material.half_size.yx, vertical);
     let offset = vec2f(material.center_offset, 0);
-    let member_half = material.half_size - offset;
+    var member_half = half_size - offset;
     // Evaluate the adjacent pair, independent of the total number of tools.
     var relative = local + offset;
-    let pitch = 2.0 * offset.x / max(material.members - 1.0, 1.0);
+    var pitch = 2.0 * offset.x / max(material.members - 1.0, 1.0);
     if material.members > 2.0 && pitch > 0.0 {
         let index = clamp(floor(relative.x / pitch), 0.0, material.members - 2.0);
         relative.x -= index * pitch;
     }
-    let member = glass_member(relative, member_half, material.radius);
+    var radius = material.radius;
+    var other_radius = radius;
+    var other_half = member_half;
+    let trio = material.diameters.x > 0.0;
+    if trio {
+        // The outer circles touch opposite ends. Equal edge gaps fix the middle center.
+        let r = material.diameters * 0.5;
+        let center = r.x - r.z;
+        let left = local.x < center;
+        radius = select(r.y, r.x, left);
+        other_radius = select(r.z, r.y, left);
+        member_half = vec2f(radius);
+        other_half = vec2f(other_radius);
+        let start = select(center, r.x - half_size.x, left);
+        relative.x = local.x - start;
+        pitch = select(half_size.x - r.z, center, left) - start;
+    }
+    let member = glass_member(relative, member_half, radius);
     var distance = member.z;
-    var normal = member.xy;
-    if material.center_offset > 0.0 {
-        let other = glass_member(relative - vec2f(pitch, 0), member_half, material.radius);
+    var normal = select(member.xy, member.yx, vertical);
+    if material.center_offset > 0.0 || trio {
+        let other = glass_member(relative - vec2f(pitch, 0), other_half, other_radius);
+        // Keep lens depth continuous across the join, with lighting in screen coordinates.
+        radius = mix(radius, other_radius, smoothstep(-material.scale, material.scale, member.z - other.z));
         let spacing = material.spacing;
         let h = saturate(1.0 - abs(member.z - other.z) / max(spacing, 1e-5));
         let facing = saturate(0.5 - 0.5 * dot(member.xy, other.xy));
@@ -61,7 +85,7 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         distance /= clamp(length(gradient), 0.15, 1.0);
     }
     if distance > 0.5 { return original; }
-    let depth = saturate(-distance / max(0.55 * material.radius, material.scale));
+    let depth = saturate(-distance / max(0.55 * radius, material.scale));
     let reach = 1 - sqrt(depth * (2 - depth));
     let sample_at = position.xy - normal * material.bend * reach;
     let lod = log2(max(material.frost, 1));

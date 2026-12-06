@@ -239,6 +239,10 @@ impl GlassTarget {
             lens.center_offset,
             lens.spacing,
             f32::from(lens.members),
+            lens.diameters[0],
+            lens.diameters[1],
+            lens.diameters[2],
+            f32::from(lens.vertical),
         ];
         let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
             label: Some("glass material"),

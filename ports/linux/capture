@@ -115,7 +115,7 @@ else
     set_appearance light
 fi
 options=()
-if [[ ${GLASS_TOOLBAR_OPTION:-} == --three ]]; then options+=(--three); fi
+case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed) options+=("$GLASS_TOOLBAR_OPTION");; esac
 GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" "${options[@]}" >"$out/window.log" 2>&1 &
 app_pid=$!
 for _ in {1..200}; do
@@ -130,7 +130,7 @@ for _ in {1..200}; do
 done
 focus_fixture
 if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then
-    resize 320 200
+    if [[ ${GLASS_TOOLBAR_OPTION:-} == --vertical ]]; then resize 320 320; else resize 320 200; fi
     sleep 1
     capture joined
     # Let the final spring reach its exact target before comparing the restored pixels.
@@ -140,7 +140,7 @@ if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then
     python3 /study/ports/linux/press-toolbar.py "$app_pid" Decrease
     sleep .65
     capture restored
-    if [[ ${GLASS_TOOLBAR_OPTION:-} == --three ]]; then
+    if (( ${#options[@]} )); then
         python3 /study/ports/linux/press-toolbar.py "$app_pid" Increase
         sleep .65
         capture before-reset
