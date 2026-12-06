@@ -43,7 +43,7 @@ def load(path, theme, linux=False):
     return images
 
 
-def samples(images, color, theme, scale):
+def samples(images, color, theme, scale, disabled_strokes=False):
     a, b = [images[color+"-"+state] for state in ("enabled", "disabled")]
     # The Mac captures are in display color space. Linux returns sRGB.
     background = a[60*scale, 180*scale]
@@ -59,7 +59,10 @@ def samples(images, color, theme, scale):
         patches = [f[y-4*scale:y+4*scale, x-12*scale:x+12*scale].reshape(-1, 3) for f in (a, b)]
         enabled, disabled = patches
         sign = 1 if theme == "dark" else -1
-        mask = np.argsort(-sign*enabled.mean(1))[:len(enabled)//25]
+        # With light glass, enabled strokes clip to black before reaching
+        # full coverage. The disabled label preserves the stroke ordering.
+        reference = disabled if disabled_strokes else enabled
+        mask = np.argsort(-sign*reference.mean(1))[:len(enabled)//25]
         ink = disabled[mask].mean(0)
         # Flat pixels that did not change give the local glass color.
         unchanged = enabled[(enabled == disabled).all(1)]
@@ -91,7 +94,7 @@ def compare(native, actual):
     return dict(mae={k: mean([row[k] for row in rows.values()]) for k in rows[STOPS[0]]}, rows=rows)
 
 
-def mac(root, theme):
+def mac(root, theme, disabled_strokes=False):
     apps = ["swiftui", "gpui"]
     if (root/theme/"previous"/"focus.json").is_file():
         apps.append("previous")
@@ -100,7 +103,7 @@ def mac(root, theme):
     images = {app: load(root/theme/app, theme) for app in apps}
     results = {}
     for color in COLORS:
-        measured = {app: samples(frames, color, theme, 2) for app, frames in images.items()}
+        measured = {app: samples(frames, color, theme, 2, disabled_strokes) for app, frames in images.items()}
         results[color] = {app: compare(measured["swiftui"], measured[app]) for app in apps[1:]}
         current = results[color]["gpui"]["mae"]
         assert current["ink"] < 7 and current["face"] < 6 and current["rim"] < 10, (theme, color, current)
@@ -113,7 +116,10 @@ def mac(root, theme):
     totals = {app: {key: mean([row[app]["mae"][key] for row in results.values()])
                     for key in ("ink", "face", "rim", "crest")} for app in apps[1:]}
     board(root/(theme+".png"), images)
-    return dict(os=os, mean_rgb_error=totals, backdrops=results)
+    report = dict(os=os, mean_rgb_error=totals, backdrops=results)
+    if disabled_strokes:
+        report["stroke_reference"] = "disabled"
+    return report
 
 
 def board(path, images):
@@ -137,7 +143,7 @@ def board(path, images):
     page.save(path)
 
 
-def linux(root, theme):
+def linux(root, theme, disabled_strokes=False):
     results = {}
     for scale in (1, 2):
         for backend in ("x11", "wayland"):
@@ -145,9 +151,9 @@ def linux(root, theme):
             images = load(path, theme, linux=True)
             levels = {}
             for color in COLORS:
-                values = samples(images, color, theme, scale)
+                values = samples(images, color, theme, scale, disabled_strokes)
                 levels[color] = [mean(v["delta"]) for v in values]
-                offset = 51 if theme == "dark" else 72
+                offset = 51 if theme == "dark" else (76.5 if disabled_strokes else 72)
                 assert max(abs(x-offset) for x in levels[color]) < 7, (path, color, levels[color])
             results[path.name] = levels
             if backend == "x11":
@@ -162,7 +168,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--linux", choices=("light", "dark"))
+    parser.add_argument("--disabled-strokes", action="store_true",
+                        help="Use the disabled reference for current builds. Omit for the original study.")
     args = parser.parse_args()
-    result = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
+    result = linux(args.root, args.linux, args.disabled_strokes) if args.linux else {
+        t: mac(args.root, t, args.disabled_strokes) for t in ("light", "dark")}
     (args.root/"results.json").write_text(json.dumps(result, indent=2)+"\n")
     print("Button tone checks passed", args.root)

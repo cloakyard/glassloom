@@ -19,6 +19,17 @@ import ScreenCaptureKit
 
 typealias ButtonCommand = @MainActor (Int32) -> Int32
 
+@available(macOS 26, *)
+@MainActor private func captureStrokeMask(_ recording: ControlRecording, directory: URL,
+                                         command: @escaping ButtonCommand) async throws {
+    // Fix the stroke mask on a flat field before any photographic comparisons.
+    for (op, name): (Int32, String) in [(30, "enabled"), (31, "disabled")] {
+        _ = command(op)
+        try await Task.sleep(for: .milliseconds(300))
+        try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
+    }
+}
+
 // Use the same window and grid as the settled study. Capture the Large
 // Soundings button plus exposed photo pixels for independent registration.
 @available(macOS 26, *)
@@ -32,12 +43,7 @@ typealias ButtonCommand = @MainActor (Int32) -> Int32
     config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
     config.pixelFormat = kCVPixelFormatType_32BGRA
     config.queueDepth = 6
-    // Fix the stroke mask on a flat field before any photographic comparisons.
-    for (op, name): (Int32, String) in [(30, "enabled"), (31, "disabled")] {
-        _ = command(op)
-        try await Task.sleep(for: .milliseconds(300))
-        try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
-    }
+    try await captureStrokeMask(recording, directory: directory, command: command)
     let window = NSApp.keyWindow
     for (index, name) in ["coffee", "rocket", "chelsea"].enumerated() {
         let path = directory.appendingPathComponent(name)
@@ -190,6 +196,7 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
     if !tones && !detail { try await capture("open") }
     if detail {
         guard !navigation else { throw ReplayError(message: "Use Keyboard Navigation off for unfocused buttons") }
+        try await captureStrokeMask(recording, directory: directory, command: command)
         for (index, scene) in ["coffee", "rocket", "lines"].enumerated() {
             for (state, label) in ["enabled", "disabled"].enumerated() {
                 for frame in 0..<5 {

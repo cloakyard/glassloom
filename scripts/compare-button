@@ -3,9 +3,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 toggle=no
-unset GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL
+unset GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
-if [ "${1:-}" = --detail ]; then
+if [ "${1:-}" = --scroll ]; then
+    export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=1
+    verifier=verify-button-scroll.py
+    shift
+elif [ "${1:-}" = --detail ]; then
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_FOCUS=1 GLASS_BUTTON_DETAIL=1
     verifier=verify-button-detail.py
     shift
@@ -36,7 +40,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --tones|--detail [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --tones|--detail|--scroll [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -58,5 +62,7 @@ for theme in light dark; do
     "$run/native" "$run/$theme/swiftui" "$theme"
     "$probe" --capture-button "$run/$theme/gpui" "$theme"
 done
-"${PYTHON:-python3}" "scripts/$verifier" "$run"
+set --
+if [ "$verifier" = verify-button-tones.py ]; then set -- --disabled-strokes; fi
+"${PYTHON:-python3}" "scripts/$verifier" "$run" "$@"
 echo "SwiftUI and GPUI glass buttons: $run"

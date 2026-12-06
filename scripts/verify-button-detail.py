@@ -95,9 +95,9 @@ def load(path, theme, linux=False):
     return strips, crops
 
 
-def samples(pair):
-    # The three distinct stops have equal weight. Derive each renderer's stroke
-    # mask once from enabled vs disabled differences across the three stops.
+def samples(pair, flat=None):
+    # Archived replays lack a flat reference. Preserve their original method
+    # separately so the effect of changing the measurement remains visible.
     a, b = pair[:, :3]
     delta = abs(a-b).mean((0, 4))
     y, x = np.indices(delta.shape[1:])
@@ -107,12 +107,24 @@ def samples(pair):
     for i, width in enumerate(WIDTHS):
         h = HEIGHTS[i//2]
         inset = width/2-x
-        strokes = np.argsort(-delta[i, center])[:30]
+        legacy = np.argsort(-delta[i, center])[:30]
+        strokes = legacy
+        if flat is not None:
+            cx, cy = 2*(90+180*(i % 2)), 2*(46+62*(i//2))
+            enabled, disabled = flat[:, cy-8:cy+8, cx-24:cx+24].reshape(2, -1, 3)
+            unchanged = (enabled == disabled).all(1)
+            assert unchanged.any()
+            face_color = np.median(enabled[unchanged], axis=0)
+            contrast = abs(disabled-face_color).mean(1)
+            strokes = np.argsort(-contrast)[:30]
+            assert contrast[strokes].min() > 30 and abs(enabled-disabled).mean(1)[strokes].min() > 5
         sides = (abs(inset) < 1.05) & (y <= h/6)
         inside = (inset >= 1.05) & (inset < 6.1) & (y <= h/6)
         face = (inset > 5) & (y < h/2-2)
         rows.append(dict(ink=b[:, i, center][:, strokes].mean(1), side=b[:, i, sides],
                          inside=b[:, i, inside], face=b[:, i, face], blank=delta[i, face] < 1))
+        if flat is not None:
+            rows[-1]["legacy_ink"] = b[:, i, center][:, legacy].mean(1)
     return rows
 
 
@@ -131,6 +143,8 @@ def score(native, actual):
             row[key] = mean(abs(diff))
             if key == "side":
                 row["side_change"] = mean(abs(np.diff(diff, axis=0)))
+        if "legacy_ink" in a:
+            row["legacy_ink"] = mean(abs(a["legacy_ink"]-b["legacy_ink"]))
         rows[label] = row
     return dict(mae={k: mean([r[k] for r in rows.values()]) for k in rows[STOPS[0]]}, rows=rows)
 
@@ -186,15 +200,20 @@ def mac(root, theme, video=False):
     os = read(root/theme/"swiftui")["os"]
     assert all(read(root/theme/app)["os"] == os for app in apps)
     frames = {app: load(root/theme/app, theme) for app in apps}
+    flat = dict.fromkeys(apps)
+    if any((root/theme/app/"disabled.png").exists() for app in apps):
+        for app in apps:
+            flat[app] = np.stack([np.asarray(Image.open(root/theme/app/(s+".png")).convert("RGB"),
+                                             dtype=np.int16) for s in STATES])
     scores = {}
     for j, scene in enumerate(SCENES):
-        native = samples(frames["swiftui"][1][j])
+        native = samples(frames["swiftui"][1][j], flat["swiftui"])
         scores[scene] = {}
         for app in apps[1:]:
             strip, crops = frames[app]
             error = mean(abs(strip[j]-frames["swiftui"][0][j]))
             assert error < 1, (theme, scene, app, error)
-            scores[scene][app] = dict(strip_error=error, **score(native, samples(crops[j])))
+            scores[scene][app] = dict(strip_error=error, **score(native, samples(crops[j], flat[app])))
         current = scores[scene]["gpui"]["mae"]
         assert current["side"] < 10 and current["side_change"] < 11, (theme, scene, current)
         assert current["ink"] < (19 if theme == "light" else 8), (theme, scene, current)

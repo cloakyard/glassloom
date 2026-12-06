@@ -93,11 +93,12 @@ if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then
     if [ "$button_recovery" = 1 ]; then verifier=verify-button-recovery.py; fi
     if [ "$button_traversal" = 1 ]; then verifier=verify-button-traversal.py; fi
     if [ "$button_detail" = 1 ]; then verifier=verify-button-detail.py; fi
-    if [ "$button_tones" = 1 ]; then verifier=verify-button-tones.py; fi
+    set --
+    if [ "$button_tones" = 1 ]; then verifier=verify-button-tones.py; set -- --disabled-strokes; fi
     if [ "$nested" = 1 ]; then verifier=verify-sheet-nested.py; fi
     if [ "$recovery" = 1 ]; then verifier=verify-sheet-recovery.py; fi
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
-        python3 "/study/scripts/$verifier" /out --linux "$appearance"
+        python3 "/study/scripts/$verifier" /out --linux "$appearance" "$@"
     if [ "$button_edges" = 1 ]; then
         docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
             python3 /study/scripts/verify-button-edges.py /out --linux "$appearance"

@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Register real presentations against exposed photography, then compare both legs."""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+from toolbar_metrics import recorded_frames
+
+PHOTOS = ("coffee", "rocket", "chelsea")
+OFFSETS = np.r_[1:49, 47:-1:-1]
+Y, X = np.mgrid[-39.5:40, -111.5:112]
+CENTER = (abs(X) < 56) & (abs(Y) < 10)
+SIDE = (abs(abs(X)-92) < 2.1) & (abs(Y) < 10)
+
+
+def mae(diff):
+    return round(float(np.mean(abs(diff))), 3)
+
+
+def still(path):
+    # Store the same window-local crop as the stream for offline checks.
+    tile = path.with_suffix(".crop.png")
+    if path.exists():
+        with Image.open(path) as im:
+            assert im.width == 720 and im.height in (680, 682)
+            im.convert("RGB").crop((428, 424, 652, 504)).save(tile)
+    with Image.open(tile) as im:
+        assert im.size == (224, 80)
+        return np.array(im, dtype=np.int16)
+
+
+def masks(path, theme):
+    enabled, disabled = [still(path/(s+".png")) for s in ("enabled", "disabled")]
+    blank = (enabled == disabled).all(-1)
+    color = np.median(disabled[CENTER & blank], axis=0)
+    depth = ((disabled-color)*(1 if theme == "dark" else -1)).mean(-1)
+    # Strongest change between the two states can select half-covered glyph
+    # edges when enabled text clips to black. Use the flat disabled face instead.
+    ink = CENTER & (depth >= .96*depth[CENTER].max())
+    assert 200 < ink.sum() < 750 and np.min(abs(enabled-disabled)[ink].mean(-1)) > 20, path
+    offset = float(depth[ink].mean())
+    assert abs(offset-(51 if theme == "dark" else 76.5)) < 10, (path, offset)
+    return ink, blank, round(offset, 2)
+
+
+def signature(images):
+    # Outside the entire capsule, even at its widest point. Normalize
+    # brightness independently to allow for the Mac display color profile.
+    rows = images[:, [1, 3, 5, 7, 73, 75, 77, 79]].reshape(len(images), -1, 3)
+    edges = images[:, ::3, [1, 3, 5, 7, 215, 217, 219, 221]].reshape(len(images), -1, 3)
+    values = np.concatenate((rows, edges), axis=1).mean(-1)
+    values -= values.mean(axis=1, keepdims=True)
+    norm = np.linalg.norm(values, axis=1, keepdims=True)
+    assert np.all(norm > 1)
+    return values/norm
+
+
+def reference(photo):
+    x, y = (214, 212) if photo == "chelsea" else (294, 242)
+    with Image.open(Path(__file__).resolve().parents[1]/"reference/groups"/(photo+".png")) as im:
+        src = np.asarray(im.resize((2*im.width, 2*im.height), Image.Resampling.BILINEAR))
+    return signature(np.stack([src[2*y:2*y+80, 2*(x+i):2*(x+i)+224] for i in range(49)]))
+
+
+class Run:
+    def __init__(self, path, theme, expected):
+        info = json.loads((path/"timeline.json").read_text())
+        assert info["key"] and info["scale"] == 2 and info["dark"] == (theme == "dark")
+        assert info["actions"] == 0 and info["focus"] == -1
+        assert not any(info[k] for k in ("increaseContrast", "reduceMotion", "reduceTransparency", "keyboardNavigation"))
+        self.os = info["os"]
+        self.times = np.array(info["frames_ms"])
+        self.events = np.array([e["ms"] for e in info["events"]])
+        assert np.array_equal([e["offset"] for e in info["events"]], OFFSETS)
+        assert np.all(np.diff(self.times) > 0) and np.all(np.diff(self.events) > 0)
+        assert self.times[0] < 0 and self.events[48]-self.events[47] >= 95
+        self.images = recorded_frames(path, len(self.times), compact=True, dimensions=(224, 80))
+        self.final = still(path/"return.png")
+        scores = signature(np.concatenate((self.images, self.final[None]))) @ expected.T
+        best = np.sort(scores, axis=1)[:, -2:]
+        assert best[:, 1].min() > .99 and np.diff(best).min() > .004, (path, "ambiguous photo")
+        positions = scores.argmax(1)
+        assert positions[0] == positions[-2] == positions[-1] == 0 and positions.max() == 48
+        travel = positions[:-1]
+        shown = np.flatnonzero(np.diff(travel))+1
+        steps = np.where(shown <= travel.argmax(), travel[shown], 96-travel[shown])
+        assert np.all(np.diff(steps) > 0) and len(steps) >= 86, (path, steps)
+        self.index = dict(zip(steps, shown, strict=True))
+        delays = self.times[shown]-self.events[steps-1]
+        assert np.all((delays >= 0) & (delays < 140)), (path, delays)
+        self.stats = dict(frames=len(self.times), presented=len(shown),
+                          missing=np.setdiff1d(np.arange(1, 97), steps).tolist(),
+                          median_ms=round(float(np.median(delays)), 2),
+                          p95_ms=round(float(np.percentile(delays, 95)), 2),
+                          min_correlation=round(float(best[:, 1].min()), 5))
+
+    def at(self, ms):
+        return self.images[max(0, np.searchsorted(self.times, ms, side="right")-1)]
+
+
+def compare(runs, masks_by_app):
+    steps = np.array(sorted(set.intersection(*(set(r.index) for r in runs.values()))))
+    assert len(steps) >= 80 and len({r.os for r in runs.values()}) == 1
+    consecutive = np.diff(steps) == 1
+    face = (abs(X) < 72) & (abs(Y) < 21)
+    for _, blank, _ in masks_by_app.values():
+        face &= blank
+    assert face.sum() > 2500
+    frames, strokes = {}, {}
+    for app, run in runs.items():
+        ink, _, offset = masks_by_app[app]
+        frames[app] = run.images[[run.index[i] for i in steps]].astype(np.int16)
+        strokes[app] = frames[app][:, ink].mean(1)
+        run.stats.update(stroke_offset=offset, return_face=mae((run.images[-1].astype(int)-run.images[0])[face]),
+                         stream_vs_still=mae((run.final-run.images[-1])[face]))
+        assert run.stats["return_face"] < 1 and run.stats["stream_vs_still"] < 3, (app, run.stats)
+    errors = {}
+    for app in runs.keys()-{"swiftui"}:
+        delta = frames[app]-frames["swiftui"]
+        ink = strokes[app]-strokes["swiftui"]
+        errors[app] = dict(ink=mae(ink), outward_ink=mae(ink[steps <= 48]), return_ink=mae(ink[steps > 48]),
+                           face=mae(delta[:, face]), side=mae(delta[:, SIDE]),
+                           face_change=mae(np.diff(delta[:, face], axis=0)[consecutive]),
+                           side_change=mae(np.diff(delta[:, SIDE], axis=0)[consecutive]))
+    return dict(matched=len(steps), consecutive=int(consecutive.sum()),
+                runs={app: r.stats for app, r in runs.items()}, errors=errors)
+
+
+def movie(path, records):
+    # Replay by presentation time relative to the first command, including
+    # holds and misses. The measurement above instead pairs equal positions.
+    font = ImageFont.load_default(size=24)
+    stop = max(r.events[-1] for group in records.values() for r in group.values())+240
+    cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", "744x560", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "13",
+           "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))]
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as writer:
+        for frame, ms in enumerate(np.arange(-100, stop, 1000/60)):
+            page = Image.new("RGB", (744, 560), "#faf9f6")
+            pen = ImageDraw.Draw(page)
+            for i, (photo, group) in enumerate(records.items()):
+                y = 46+128*i
+                title = dict(coffee="Coffee", rocket="Launch", chelsea="Chelsea")[photo]
+                pen.text((372, y+20), title, font=font, fill="#202321", anchor="mm")
+                for j, (app, run) in enumerate(group.items()):
+                    x = (2*j+1)*372//len(group)
+                    if not i:
+                        label = dict(swiftui="SwiftUI", previous="GPUI before", gpui="GPUI now")[app]
+                        pen.text((x, 24), label, font=font, fill="#202321", anchor="mm")
+                    page.paste(Image.fromarray(run.at(ms)), (x-112, y+42))
+            pen.text((372, 455), "Half speed", font=font, fill="#444842", anchor="mm")
+            if frame == 24:
+                page.save(path.with_suffix(".png"))
+            writer.stdin.write(page.tobytes())
+        writer.stdin.close()
+        if writer.wait():
+            raise RuntimeError("Scroll movie encoding failed")
+
+
+def verify(root, theme, video):
+    apps = ["swiftui", "gpui"]
+    if (root/theme/"previous").is_dir():
+        apps.insert(1, "previous")
+    controls = {app: masks(root/theme/app, theme) for app in apps}
+    records, results = {}, {}
+    for photo in PHOTOS:
+        expected = reference(photo)
+        runs = {app: Run(root/theme/app/photo, theme, expected) for app in apps}
+        records[photo] = runs
+        results[photo] = compare(runs, controls)
+        errors = results[photo]["errors"]
+        current = errors["gpui"]
+        assert current["ink"] < (4 if theme == "light" else 3), (theme, photo, current)
+        assert current["face"] < 7 and current["side"] < 8, (theme, photo, current)
+        assert current["face_change"] < 2.7 and current["side_change"] < 1.5, (theme, photo, current)
+        if theme == "light" and "previous" in errors:
+            for key in ("ink", "face", "side_change"):
+                assert current[key] < errors["previous"][key], (theme, photo, key, errors)
+    if video:
+        movie(root/theme, records)
+    return dict(os=runs["swiftui"].os, photos=results)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--video", action="store_true")
+    args = parser.parse_args()
+    result = {theme: verify(args.root, theme, args.video) for theme in ("light", "dark")}
+    (args.root/"results.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
+    print("Button scroll checks passed", args.root)
