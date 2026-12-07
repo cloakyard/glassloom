@@ -35,7 +35,12 @@ if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = -
             --pulses) export GLASS_BUTTON_PULSES=1; shift ;;
         esac
     fi
-    if [ "$sustained" = no ] && [ "${1:-}" = --defer-repeats ]; then defer=yes; shift; fi
+    if [ "$sustained" = no ]; then
+        case "${1:-}" in
+            --defer-repeats) defer=yes; shift ;;
+            --display) export GLASS_BUTTON_DISPLAY=1; shift ;;
+        esac
+    fi
     if [ "${1:-}" = --reverse ]; then reverse=yes; shift; fi
     export GLASS_REVERSE_RATES=$reverse
 elif [ "${1:-}" = --settle ]; then
@@ -49,6 +54,10 @@ elif [ "${1:-}" = --scroll-contrast ] || [ "${1:-}" = --input ] || [ "${1:-}" = 
     if [ "$1" != --scroll-contrast ]; then export GLASS_BUTTON_SCROLL=${1#--}; fi
     verifier=verify-button-scroll.py
     shift
+    if [ "$GLASS_BUTTON_SCROLL" = stripes ] && [ "${1:-}" = --display ]; then
+        export GLASS_BUTTON_DISPLAY=1
+        shift
+    fi
     if [ "${1:-}" = --reverse ]; then reverse=yes; shift; fi
     export GLASS_REVERSE_RATES=$reverse
 elif [ "${1:-}" = --scroll ] || [ "${1:-}" = --scroll-validation ]; then
@@ -87,7 +96,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes|--sustained|--isolated [--restart|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -176,6 +185,7 @@ else set --; fi
 if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
     echo "$reverse" > "$run/reversed.txt"
     if [ -z "${GLASS_BUTTON_PRESENTATION:-}" ]; then set -- "--$GLASS_BUTTON_SCROLL"; fi
+    if [ "$isolated" = no ] && [ "${GLASS_BUTTON_DISPLAY:-}" = 1 ]; then set -- "$@" --display; fi
 fi
 if [ "${GLASS_BUTTON_SCROLL:-}" = validation ]; then set -- --validation; fi
 if [ "$verifier" = verify-button-tones.py ]; then set -- --disabled-strokes; fi

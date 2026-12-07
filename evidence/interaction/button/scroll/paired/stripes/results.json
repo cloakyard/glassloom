@@ -1,0 +1,2798 @@
+{
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "photos": {
+      "120": {
+        "capture_limit": 3,
+        "capture_outside": [],
+        "consecutive": 208,
+        "default_vs_swiftui": {
+          "consecutive": 261,
+          "errors": {
+            "exposed": 0.458,
+            "face": 3.225,
+            "face_change": 1.841,
+            "ink": 2.405,
+            "inner": {
+              "change": 2.512,
+              "mae": 9.205
+            },
+            "outer": {
+              "change": 0.652,
+              "mae": 2.243
+            },
+            "side": 5.724,
+            "side_change": 1.582
+          },
+          "matched": 320,
+          "outside": [
+            "side_change"
+          ]
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.458,
+            "face": 3.201,
+            "face_bias": 0.189,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": -2.448,
+                "fraction": 0.0097,
+                "mae": 2.5
+              },
+              "128": {
+                "bias": -0.231,
+                "fraction": 0.5935,
+                "mae": 4.435
+              },
+              "64": {
+                "bias": 0.881,
+                "fraction": 0.3968,
+                "mae": 1.372
+              }
+            },
+            "face_change": 1.865,
+            "ink": 2.398,
+            "inner": {
+              "change": 2.53,
+              "mae": 9.207
+            },
+            "outer": {
+              "change": 0.68,
+              "mae": 2.238
+            },
+            "side": 5.722,
+            "side_change": 1.605
+          },
+          "layer": {
+            "exposed": 0.458,
+            "face": 3.201,
+            "face_bias": 0.189,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": -2.448,
+                "fraction": 0.0097,
+                "mae": 2.5
+              },
+              "128": {
+                "bias": -0.231,
+                "fraction": 0.5935,
+                "mae": 4.435
+              },
+              "64": {
+                "bias": 0.881,
+                "fraction": 0.3968,
+                "mae": 1.372
+              }
+            },
+            "face_change": 1.865,
+            "ink": 2.398,
+            "inner": {
+              "change": 2.53,
+              "mae": 9.207
+            },
+            "outer": {
+              "change": 0.68,
+              "mae": 2.238
+            },
+            "side": 5.722,
+            "side_change": 1.605
+          }
+        },
+        "identical_schedule_steps": 321,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 3,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 287,
+        "outside": [
+          "side_change"
+        ],
+        "paired": {
+          "consecutive": 143,
+          "display": {
+            "change_by_inset_px": {
+              "-0.5": 1.24,
+              "-1.5": 0.236,
+              "0.5": 2.369,
+              "1.5": 2.711
+            },
+            "side_change": 1.639
+          },
+          "display_comparison": {
+            "consecutive": 212,
+            "errors": {
+              "gpui": {
+                "exposed": 0.46,
+                "face": 3.193,
+                "face_change": 1.772,
+                "ink": 2.411,
+                "inner": {
+                  "change": 2.475,
+                  "mae": 9.205
+                },
+                "outer": {
+                  "change": 0.672,
+                  "mae": 2.227
+                },
+                "side": 5.716,
+                "side_change": 1.573
+              },
+              "layer": {
+                "exposed": 0.46,
+                "face": 3.193,
+                "face_change": 1.772,
+                "ink": 2.411,
+                "inner": {
+                  "change": 2.475,
+                  "mae": 9.205
+                },
+                "outer": {
+                  "change": 0.672,
+                  "mae": 2.227
+                },
+                "side": 5.716,
+                "side_change": 1.573
+              }
+            },
+            "identical_schedule_steps": 325,
+            "matched": 289,
+            "runs": {
+              "gpui": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 8.342,
+                    "p95": 9.004
+                  },
+                  "delivered_hz": 119.97,
+                  "duration_ms": 3192.54,
+                  "event_ms": {
+                    "median": 8.343,
+                    "p95": 8.994
+                  },
+                  "interval_ms": {
+                    "median": 8.333,
+                    "p95": 8.333
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 120
+                },
+                "frames": 424,
+                "median_ms": 32.5,
+                "min_correlation": 0.99999,
+                "missing": [
+                  6,
+                  27,
+                  38,
+                  51,
+                  63,
+                  79,
+                  89,
+                  104,
+                  122,
+                  137,
+                  151,
+                  163,
+                  179,
+                  191,
+                  204,
+                  211,
+                  219,
+                  231,
+                  248,
+                  260,
+                  272,
+                  287,
+                  301,
+                  311,
+                  323,
+                  337,
+                  349,
+                  361,
+                  374
+                ],
+                "p95_ms": 32.7,
+                "presented": 355,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 49.63,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 32.472,
+                    "p95": 32.683
+                  },
+                  "handler_to_view": {
+                    "median": 3.782,
+                    "p95": 4.092
+                  },
+                  "pts_to_callback": {
+                    "median": -1.865,
+                    "p95": 0.373
+                  },
+                  "request_to_callback": {
+                    "median": 30.512,
+                    "p95": 32.909
+                  },
+                  "request_to_handler": {
+                    "median": 0.029,
+                    "p95": 0.053
+                  },
+                  "request_to_view": {
+                    "median": 3.809,
+                    "p95": 4.121
+                  },
+                  "view_to_pts": {
+                    "median": 28.681,
+                    "p95": 29.578
+                  }
+                }
+              },
+              "layer": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 8.333,
+                    "p95": 8.344
+                  },
+                  "delivered_hz": 119.89,
+                  "duration_ms": 3194.63,
+                  "event_ms": {
+                    "median": 8.332,
+                    "p95": 8.36
+                  },
+                  "interval_ms": {
+                    "median": 8.333,
+                    "p95": 8.333
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 120
+                },
+                "frames": 420,
+                "layer_call_us": {
+                  "median": 2.5,
+                  "p95": 4.119
+                },
+                "median_ms": 21.92,
+                "min_correlation": 0.99999,
+                "missing": [
+                  7,
+                  15,
+                  26,
+                  40,
+                  51,
+                  62,
+                  71,
+                  82,
+                  91,
+                  104,
+                  115,
+                  127,
+                  139,
+                  154,
+                  167,
+                  182,
+                  191,
+                  202,
+                  217,
+                  221,
+                  238,
+                  249,
+                  260,
+                  269,
+                  282,
+                  296,
+                  302,
+                  316,
+                  327,
+                  329,
+                  340,
+                  354,
+                  366,
+                  375
+                ],
+                "p95_ms": 21.93,
+                "presented": 350,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 49.63,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 21.89,
+                    "p95": 21.909
+                  },
+                  "handler_to_view": {
+                    "median": 5.332,
+                    "p95": 5.361
+                  },
+                  "pts_to_callback": {
+                    "median": -2.304,
+                    "p95": 0.345
+                  },
+                  "request_to_callback": {
+                    "median": 19.754,
+                    "p95": 22.27
+                  },
+                  "request_to_handler": {
+                    "median": 0.026,
+                    "p95": 0.039
+                  },
+                  "request_to_view": {
+                    "median": 5.358,
+                    "p95": 5.389
+                  },
+                  "view_to_pts": {
+                    "median": 16.557,
+                    "p95": 16.579
+                  }
+                }
+              },
+              "swiftui": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 8.333,
+                    "p95": 8.344
+                  },
+                  "delivered_hz": 119.96,
+                  "duration_ms": 3192.82,
+                  "event_ms": {
+                    "median": 8.299,
+                    "p95": 9.173
+                  },
+                  "interval_ms": {
+                    "median": 8.333,
+                    "p95": 8.333
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 120
+                },
+                "frames": 387,
+                "median_ms": 24.55,
+                "min_correlation": 0.99987,
+                "missing": [
+                  1,
+                  3,
+                  4,
+                  6,
+                  8,
+                  14,
+                  18,
+                  20,
+                  24,
+                  35,
+                  45,
+                  59,
+                  76,
+                  86,
+                  100,
+                  111,
+                  124,
+                  135,
+                  147,
+                  152,
+                  160,
+                  172,
+                  185,
+                  196,
+                  202,
+                  208,
+                  211,
+                  220,
+                  230,
+                  241,
+                  252,
+                  265,
+                  273,
+                  284,
+                  296,
+                  302,
+                  316,
+                  328,
+                  341,
+                  351,
+                  362,
+                  377
+                ],
+                "p95_ms": 24.68,
+                "presented": 342,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 51.94,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 24.53,
+                    "p95": 24.662
+                  },
+                  "handler_to_view": {
+                    "median": 0.09,
+                    "p95": 0.304
+                  },
+                  "pts_to_callback": {
+                    "median": -2.289,
+                    "p95": 0.499
+                  },
+                  "request_to_callback": {
+                    "median": 21.986,
+                    "p95": 24.765
+                  },
+                  "request_to_handler": {
+                    "median": 0.019,
+                    "p95": 0.062
+                  },
+                  "request_to_view": {
+                    "median": 0.109,
+                    "p95": 0.365
+                  },
+                  "view_to_pts": {
+                    "median": 24.436,
+                    "p95": 24.596
+                  }
+                }
+              }
+            }
+          },
+          "display_default": {
+            "consecutive": 253,
+            "errors": {
+              "exposed": 0.46,
+              "face": 3.223,
+              "face_change": 1.766,
+              "ink": 2.409,
+              "inner": {
+                "change": 2.513,
+                "mae": 9.234
+              },
+              "outer": {
+                "change": 0.651,
+                "mae": 2.236
+              },
+              "side": 5.735,
+              "side_change": 1.582
+            },
+            "matched": 315,
+            "outside": [
+              "side_change"
+            ]
+          },
+          "matched": 238,
+          "outside": [
+            "window matched side_change",
+            "display matched side_change",
+            "display side_change",
+            "display default side_change"
+          ],
+          "side_pixels_differing": {
+            "gpui": 0,
+            "layer": 0,
+            "swiftui": 0
+          },
+          "window": {
+            "change_by_inset_px": {
+              "-0.5": 1.24,
+              "-1.5": 0.236,
+              "0.5": 2.369,
+              "1.5": 2.711
+            },
+            "side_change": 1.639
+          }
+        },
+        "runs": {
+          "gpui": {
+            "display_link": {
+              "callback_ms": {
+                "median": 8.342,
+                "p95": 9.004
+              },
+              "delivered_hz": 119.97,
+              "duration_ms": 3192.54,
+              "event_ms": {
+                "median": 8.343,
+                "p95": 8.994
+              },
+              "interval_ms": {
+                "median": 8.333,
+                "p95": 8.333
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 120
+            },
+            "frames": 422,
+            "median_ms": 30.15,
+            "min_correlation": 0.99999,
+            "missing": [
+              6,
+              27,
+              38,
+              50,
+              63,
+              72,
+              84,
+              95,
+              113,
+              125,
+              137,
+              151,
+              163,
+              172,
+              184,
+              196,
+              208,
+              218,
+              229,
+              240,
+              260,
+              272,
+              287,
+              301,
+              311,
+              323,
+              336,
+              349,
+              361,
+              374
+            ],
+            "p95_ms": 33.25,
+            "presented": 354,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 30.127,
+                "p95": 33.223
+              },
+              "handler_to_view": {
+                "median": 3.784,
+                "p95": 4.095
+              },
+              "pts_to_callback": {
+                "median": 0.42,
+                "p95": 0.629
+              },
+              "request_to_callback": {
+                "median": 30.613,
+                "p95": 33.697
+              },
+              "request_to_handler": {
+                "median": 0.029,
+                "p95": 0.053
+              },
+              "request_to_view": {
+                "median": 3.813,
+                "p95": 4.125
+              },
+              "view_to_pts": {
+                "median": 26.579,
+                "p95": 29.556
+              }
+            }
+          },
+          "layer": {
+            "display_link": {
+              "callback_ms": {
+                "median": 8.333,
+                "p95": 8.344
+              },
+              "delivered_hz": 119.89,
+              "duration_ms": 3194.63,
+              "event_ms": {
+                "median": 8.332,
+                "p95": 8.36
+              },
+              "interval_ms": {
+                "median": 8.333,
+                "p95": 8.333
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 120
+            },
+            "frames": 420,
+            "layer_call_us": {
+              "median": 2.5,
+              "p95": 4.119
+            },
+            "median_ms": 20.37,
+            "min_correlation": 0.99999,
+            "missing": [
+              7,
+              15,
+              26,
+              40,
+              48,
+              62,
+              71,
+              82,
+              91,
+              104,
+              112,
+              127,
+              139,
+              154,
+              167,
+              182,
+              191,
+              199,
+              217,
+              228,
+              238,
+              249,
+              260,
+              269,
+              278,
+              291,
+              302,
+              314,
+              327,
+              340,
+              350,
+              354,
+              366,
+              375
+            ],
+            "p95_ms": 23.0,
+            "presented": 350,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 20.342,
+                "p95": 22.964
+              },
+              "handler_to_view": {
+                "median": 5.332,
+                "p95": 5.361
+              },
+              "pts_to_callback": {
+                "median": 0.35,
+                "p95": 0.549
+              },
+              "request_to_callback": {
+                "median": 20.701,
+                "p95": 23.579
+              },
+              "request_to_handler": {
+                "median": 0.026,
+                "p95": 0.039
+              },
+              "request_to_view": {
+                "median": 5.357,
+                "p95": 5.388
+              },
+              "view_to_pts": {
+                "median": 14.997,
+                "p95": 17.642
+              }
+            }
+          },
+          "swiftui": {
+            "display_link": {
+              "callback_ms": {
+                "median": 8.333,
+                "p95": 8.344
+              },
+              "delivered_hz": 119.96,
+              "duration_ms": 3192.82,
+              "event_ms": {
+                "median": 8.299,
+                "p95": 9.173
+              },
+              "interval_ms": {
+                "median": 8.333,
+                "p95": 8.333
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 120
+            },
+            "frames": 351,
+            "median_ms": 14.92,
+            "min_correlation": 0.99987,
+            "missing": [
+              1,
+              2,
+              10,
+              21,
+              31,
+              43,
+              56,
+              67,
+              78,
+              88,
+              99,
+              108,
+              120,
+              136,
+              152,
+              163,
+              175,
+              187,
+              198,
+              210,
+              222,
+              232,
+              243,
+              253,
+              263,
+              276,
+              286,
+              300,
+              308,
+              318,
+              332,
+              343,
+              352,
+              365,
+              376
+            ],
+            "p95_ms": 19.39,
+            "presented": 349,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 14.903,
+                "p95": 19.373
+              },
+              "handler_to_view": {
+                "median": 0.09,
+                "p95": 0.299
+              },
+              "pts_to_callback": {
+                "median": 0.269,
+                "p95": 0.652
+              },
+              "request_to_callback": {
+                "median": 15.362,
+                "p95": 19.654
+              },
+              "request_to_handler": {
+                "median": 0.019,
+                "p95": 0.062
+              },
+              "request_to_view": {
+                "median": 0.109,
+                "p95": 0.353
+              },
+              "view_to_pts": {
+                "median": 14.829,
+                "p95": 19.291
+              }
+            }
+          }
+        }
+      },
+      "60": {
+        "capture_limit": 3,
+        "capture_outside": [],
+        "consecutive": 381,
+        "default_vs_swiftui": {
+          "consecutive": 381,
+          "errors": {
+            "exposed": 0.459,
+            "face": 3.239,
+            "face_change": 1.845,
+            "ink": 2.432,
+            "inner": {
+              "change": 2.516,
+              "mae": 9.229
+            },
+            "outer": {
+              "change": 0.622,
+              "mae": 2.246
+            },
+            "side": 5.737,
+            "side_change": 1.569
+          },
+          "matched": 383,
+          "outside": [
+            "side_change"
+          ]
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.459,
+            "face": 3.239,
+            "face_bias": 0.153,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": -2.365,
+                "fraction": 0.0098,
+                "mae": 2.449
+              },
+              "128": {
+                "bias": -0.289,
+                "fraction": 0.5957,
+                "mae": 4.483
+              },
+              "64": {
+                "bias": 0.884,
+                "fraction": 0.3945,
+                "mae": 1.379
+              }
+            },
+            "face_change": 1.845,
+            "ink": 2.432,
+            "inner": {
+              "change": 2.516,
+              "mae": 9.229
+            },
+            "outer": {
+              "change": 0.622,
+              "mae": 2.246
+            },
+            "side": 5.737,
+            "side_change": 1.569
+          },
+          "layer": {
+            "exposed": 0.459,
+            "face": 3.239,
+            "face_bias": 0.153,
+            "face_by_native_rgb": {
+              "0": {
+                "bias": -2.365,
+                "fraction": 0.0098,
+                "mae": 2.449
+              },
+              "128": {
+                "bias": -0.289,
+                "fraction": 0.5957,
+                "mae": 4.483
+              },
+              "64": {
+                "bias": 0.884,
+                "fraction": 0.3945,
+                "mae": 1.379
+              }
+            },
+            "face_change": 1.845,
+            "ink": 2.432,
+            "inner": {
+              "change": 2.516,
+              "mae": 9.229
+            },
+            "outer": {
+              "change": 0.622,
+              "mae": 2.246
+            },
+            "side": 5.737,
+            "side_change": 1.569
+          }
+        },
+        "identical_schedule_steps": 384,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 3,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 383,
+        "outside": [
+          "side_change"
+        ],
+        "paired": {
+          "consecutive": 369,
+          "display": {
+            "change_by_inset_px": {
+              "-0.5": 1.034,
+              "-1.5": 0.208,
+              "0.5": 2.284,
+              "1.5": 2.784
+            },
+            "side_change": 1.578
+          },
+          "display_comparison": {
+            "consecutive": 371,
+            "errors": {
+              "gpui": {
+                "exposed": 0.459,
+                "face": 3.238,
+                "face_change": 1.841,
+                "ink": 2.431,
+                "inner": {
+                  "change": 2.544,
+                  "mae": 9.221
+                },
+                "outer": {
+                  "change": 0.627,
+                  "mae": 2.249
+                },
+                "side": 5.735,
+                "side_change": 1.585
+              },
+              "layer": {
+                "exposed": 0.459,
+                "face": 3.238,
+                "face_change": 1.841,
+                "ink": 2.431,
+                "inner": {
+                  "change": 2.544,
+                  "mae": 9.221
+                },
+                "outer": {
+                  "change": 0.627,
+                  "mae": 2.249
+                },
+                "side": 5.735,
+                "side_change": 1.585
+              }
+            },
+            "identical_schedule_steps": 381,
+            "matched": 378,
+            "runs": {
+              "gpui": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 16.668,
+                    "p95": 17.466
+                  },
+                  "delivered_hz": 59.92,
+                  "duration_ms": 6392.25,
+                  "event_ms": {
+                    "median": 16.668,
+                    "p95": 17.517
+                  },
+                  "interval_ms": {
+                    "median": 16.667,
+                    "p95": 16.667
+                  },
+                  "long_intervals": 2,
+                  "maximum_fps": 120,
+                  "requested_hz": 60
+                },
+                "frames": 787,
+                "median_ms": 32.29,
+                "min_correlation": 0.99999,
+                "missing": [],
+                "p95_ms": 33.23,
+                "presented": 384,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 49.63,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 32.233,
+                    "p95": 33.181
+                  },
+                  "handler_to_view": {
+                    "median": 3.728,
+                    "p95": 4.578
+                  },
+                  "pts_to_callback": {
+                    "median": -1.946,
+                    "p95": 0.438
+                  },
+                  "request_to_callback": {
+                    "median": 28.111,
+                    "p95": 33.107
+                  },
+                  "request_to_handler": {
+                    "median": 0.054,
+                    "p95": 0.092
+                  },
+                  "request_to_view": {
+                    "median": 3.773,
+                    "p95": 4.644
+                  },
+                  "view_to_pts": {
+                    "median": 28.64,
+                    "p95": 32.571
+                  }
+                }
+              },
+              "layer": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 16.666,
+                    "p95": 16.688
+                  },
+                  "delivered_hz": 60.0,
+                  "duration_ms": 6383.32,
+                  "event_ms": {
+                    "median": 16.667,
+                    "p95": 16.696
+                  },
+                  "interval_ms": {
+                    "median": 16.667,
+                    "p95": 16.667
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 60
+                },
+                "frames": 681,
+                "layer_call_us": {
+                  "median": 3.958,
+                  "p95": 6.292
+                },
+                "median_ms": 24.91,
+                "min_correlation": 0.99999,
+                "missing": [
+                  9,
+                  16,
+                  344
+                ],
+                "p95_ms": 33.24,
+                "presented": 381,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 49.63,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 24.858,
+                    "p95": 33.189
+                  },
+                  "handler_to_view": {
+                    "median": 4.57,
+                    "p95": 4.655
+                  },
+                  "pts_to_callback": {
+                    "median": -2.902,
+                    "p95": 0.496
+                  },
+                  "request_to_callback": {
+                    "median": 22.994,
+                    "p95": 28.464
+                  },
+                  "request_to_handler": {
+                    "median": 0.047,
+                    "p95": 0.068
+                  },
+                  "request_to_view": {
+                    "median": 4.63,
+                    "p95": 4.714
+                  },
+                  "view_to_pts": {
+                    "median": 20.297,
+                    "p95": 28.645
+                  }
+                }
+              },
+              "swiftui": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 16.666,
+                    "p95": 16.681
+                  },
+                  "delivered_hz": 60.0,
+                  "duration_ms": 6383.23,
+                  "event_ms": {
+                    "median": 16.665,
+                    "p95": 16.72
+                  },
+                  "interval_ms": {
+                    "median": 16.667,
+                    "p95": 16.667
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 60
+                },
+                "frames": 486,
+                "median_ms": 24.9,
+                "min_correlation": 0.99987,
+                "missing": [
+                  34,
+                  125,
+                  238
+                ],
+                "p95_ms": 33.22,
+                "presented": 381,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 51.94,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 24.854,
+                    "p95": 33.17
+                  },
+                  "handler_to_view": {
+                    "median": 0.267,
+                    "p95": 0.474
+                  },
+                  "pts_to_callback": {
+                    "median": -2.988,
+                    "p95": 0.941
+                  },
+                  "request_to_callback": {
+                    "median": 22.781,
+                    "p95": 27.764
+                  },
+                  "request_to_handler": {
+                    "median": 0.047,
+                    "p95": 0.088
+                  },
+                  "request_to_view": {
+                    "median": 0.313,
+                    "p95": 0.565
+                  },
+                  "view_to_pts": {
+                    "median": 24.577,
+                    "p95": 32.8
+                  }
+                }
+              }
+            }
+          },
+          "display_default": {
+            "consecutive": 377,
+            "errors": {
+              "exposed": 0.459,
+              "face": 3.237,
+              "face_change": 1.847,
+              "ink": 2.433,
+              "inner": {
+                "change": 2.533,
+                "mae": 9.216
+              },
+              "outer": {
+                "change": 0.627,
+                "mae": 2.252
+              },
+              "side": 5.734,
+              "side_change": 1.58
+            },
+            "matched": 381,
+            "outside": [
+              "side_change"
+            ]
+          },
+          "matched": 377,
+          "outside": [
+            "window matched side_change",
+            "display matched side_change",
+            "display side_change",
+            "display default side_change"
+          ],
+          "side_pixels_differing": {
+            "gpui": 0,
+            "layer": 0,
+            "swiftui": 0
+          },
+          "window": {
+            "change_by_inset_px": {
+              "-0.5": 1.034,
+              "-1.5": 0.208,
+              "0.5": 2.284,
+              "1.5": 2.784
+            },
+            "side_change": 1.578
+          }
+        },
+        "runs": {
+          "gpui": {
+            "display_link": {
+              "callback_ms": {
+                "median": 16.668,
+                "p95": 17.466
+              },
+              "delivered_hz": 59.92,
+              "duration_ms": 6392.25,
+              "event_ms": {
+                "median": 16.668,
+                "p95": 17.517
+              },
+              "interval_ms": {
+                "median": 16.667,
+                "p95": 16.667
+              },
+              "long_intervals": 2,
+              "maximum_fps": 120,
+              "requested_hz": 60
+            },
+            "frames": 783,
+            "median_ms": 28.12,
+            "min_correlation": 0.99999,
+            "missing": [],
+            "p95_ms": 34.33,
+            "presented": 384,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 28.072,
+                "p95": 34.269
+              },
+              "handler_to_view": {
+                "median": 3.728,
+                "p95": 4.578
+              },
+              "pts_to_callback": {
+                "median": 0.432,
+                "p95": 0.626
+              },
+              "request_to_callback": {
+                "median": 28.611,
+                "p95": 34.709
+              },
+              "request_to_handler": {
+                "median": 0.054,
+                "p95": 0.092
+              },
+              "request_to_view": {
+                "median": 3.773,
+                "p95": 4.644
+              },
+              "view_to_pts": {
+                "median": 25.96,
+                "p95": 33.083
+              }
+            }
+          },
+          "layer": {
+            "display_link": {
+              "callback_ms": {
+                "median": 16.666,
+                "p95": 16.688
+              },
+              "delivered_hz": 60.0,
+              "duration_ms": 6383.32,
+              "event_ms": {
+                "median": 16.667,
+                "p95": 16.696
+              },
+              "interval_ms": {
+                "median": 16.667,
+                "p95": 16.667
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 60
+            },
+            "frames": 717,
+            "layer_call_us": {
+              "median": 3.958,
+              "p95": 6.292
+            },
+            "median_ms": 22.62,
+            "min_correlation": 0.99999,
+            "missing": [],
+            "p95_ms": 27.51,
+            "presented": 384,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 49.63,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 22.58,
+                "p95": 27.453
+              },
+              "handler_to_view": {
+                "median": 4.57,
+                "p95": 4.655
+              },
+              "pts_to_callback": {
+                "median": 0.427,
+                "p95": 0.555
+              },
+              "request_to_callback": {
+                "median": 23.055,
+                "p95": 27.963
+              },
+              "request_to_handler": {
+                "median": 0.047,
+                "p95": 0.068
+              },
+              "request_to_view": {
+                "median": 4.63,
+                "p95": 4.713
+              },
+              "view_to_pts": {
+                "median": 18.295,
+                "p95": 22.879
+              }
+            }
+          },
+          "swiftui": {
+            "display_link": {
+              "callback_ms": {
+                "median": 16.666,
+                "p95": 16.681
+              },
+              "delivered_hz": 60.0,
+              "duration_ms": 6383.23,
+              "event_ms": {
+                "median": 16.665,
+                "p95": 16.72
+              },
+              "interval_ms": {
+                "median": 16.667,
+                "p95": 16.667
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 60
+            },
+            "frames": 385,
+            "median_ms": 21.2,
+            "min_correlation": 0.99987,
+            "missing": [
+              2
+            ],
+            "p95_ms": 25.07,
+            "presented": 383,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 51.94,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 21.157,
+                "p95": 25.029
+              },
+              "handler_to_view": {
+                "median": 0.266,
+                "p95": 0.472
+              },
+              "pts_to_callback": {
+                "median": 0.442,
+                "p95": 0.804
+              },
+              "request_to_callback": {
+                "median": 21.739,
+                "p95": 25.483
+              },
+              "request_to_handler": {
+                "median": 0.047,
+                "p95": 0.088
+              },
+              "request_to_view": {
+                "median": 0.311,
+                "p95": 0.554
+              },
+              "view_to_pts": {
+                "median": 20.943,
+                "p95": 24.878
+              }
+            }
+          }
+        }
+      }
+    },
+    "rate_order": [
+      120,
+      60
+    ],
+    "schedule_order": [
+      "layer",
+      "default"
+    ]
+  },
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "photos": {
+      "120": {
+        "capture_limit": 3,
+        "capture_outside": [
+          "swiftui"
+        ],
+        "consecutive": 224,
+        "default_vs_swiftui": {
+          "consecutive": 269,
+          "errors": {
+            "exposed": 0.459,
+            "face": 3.757,
+            "face_change": 2.107,
+            "ink": 2.559,
+            "inner": {
+              "change": 2.855,
+              "mae": 10.061
+            },
+            "outer": {
+              "change": 0.979,
+              "mae": 2.324
+            },
+            "side": 6.193,
+            "side_change": 1.917
+          },
+          "matched": 321,
+          "outside": [
+            "side_change"
+          ]
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.459,
+            "face": 3.761,
+            "face_bias": 0.108,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": -0.291,
+                "fraction": 0.4079,
+                "mae": 5.896
+              },
+              "192": {
+                "bias": 0.382,
+                "fraction": 0.5921,
+                "mae": 2.289
+              }
+            },
+            "face_change": 2.101,
+            "ink": 2.594,
+            "inner": {
+              "change": 2.813,
+              "mae": 10.084
+            },
+            "outer": {
+              "change": 0.981,
+              "mae": 2.333
+            },
+            "side": 6.209,
+            "side_change": 1.897
+          },
+          "layer": {
+            "exposed": 0.459,
+            "face": 3.761,
+            "face_bias": 0.108,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": -0.291,
+                "fraction": 0.4079,
+                "mae": 5.896
+              },
+              "192": {
+                "bias": 0.382,
+                "fraction": 0.5921,
+                "mae": 2.289
+              }
+            },
+            "face_change": 2.101,
+            "ink": 2.594,
+            "inner": {
+              "change": 2.813,
+              "mae": 10.084
+            },
+            "outer": {
+              "change": 0.981,
+              "mae": 2.333
+            },
+            "side": 6.209,
+            "side_change": 1.897
+          }
+        },
+        "identical_schedule_steps": 318,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 4,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 294,
+        "outside": [
+          "side_change"
+        ],
+        "paired": {
+          "consecutive": 156,
+          "display": {
+            "change_by_inset_px": {
+              "-0.5": 1.925,
+              "-1.5": 0.164,
+              "0.5": 2.949,
+              "1.5": 2.837
+            },
+            "side_change": 1.969
+          },
+          "display_comparison": {
+            "consecutive": 206,
+            "errors": {
+              "gpui": {
+                "exposed": 0.458,
+                "face": 3.762,
+                "face_change": 2.045,
+                "ink": 2.588,
+                "inner": {
+                  "change": 2.841,
+                  "mae": 10.061
+                },
+                "outer": {
+                  "change": 0.999,
+                  "mae": 2.327
+                },
+                "side": 6.194,
+                "side_change": 1.92
+              },
+              "layer": {
+                "exposed": 0.458,
+                "face": 3.762,
+                "face_change": 2.045,
+                "ink": 2.588,
+                "inner": {
+                  "change": 2.841,
+                  "mae": 10.061
+                },
+                "outer": {
+                  "change": 0.999,
+                  "mae": 2.327
+                },
+                "side": 6.194,
+                "side_change": 1.92
+              }
+            },
+            "identical_schedule_steps": 316,
+            "matched": 283,
+            "runs": {
+              "gpui": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 8.334,
+                    "p95": 8.803
+                  },
+                  "delivered_hz": 119.97,
+                  "duration_ms": 3192.37,
+                  "event_ms": {
+                    "median": 8.334,
+                    "p95": 8.782
+                  },
+                  "interval_ms": {
+                    "median": 8.333,
+                    "p95": 8.333
+                  },
+                  "long_intervals": 1,
+                  "maximum_fps": 120,
+                  "requested_hz": 120
+                },
+                "frames": 422,
+                "median_ms": 32.38,
+                "min_correlation": 0.99999,
+                "missing": [
+                  2,
+                  16,
+                  32,
+                  48,
+                  61,
+                  73,
+                  81,
+                  94,
+                  104,
+                  115,
+                  131,
+                  142,
+                  151,
+                  165,
+                  175,
+                  187,
+                  200,
+                  211,
+                  226,
+                  241,
+                  251,
+                  266,
+                  284,
+                  291,
+                  303,
+                  314,
+                  321,
+                  332,
+                  346,
+                  349,
+                  356,
+                  368,
+                  377
+                ],
+                "p95_ms": 32.7,
+                "presented": 351,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 73.33,
+                "timing_ms": {
+                  "evaluated": 383,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 32.343,
+                    "p95": 32.676
+                  },
+                  "handler_to_view": {
+                    "median": 3.798,
+                    "p95": 4.577
+                  },
+                  "pts_to_callback": {
+                    "median": -1.856,
+                    "p95": 0.391
+                  },
+                  "request_to_callback": {
+                    "median": 28.826,
+                    "p95": 32.857
+                  },
+                  "request_to_handler": {
+                    "median": 0.029,
+                    "p95": 0.051
+                  },
+                  "request_to_view": {
+                    "median": 3.831,
+                    "p95": 4.608
+                  },
+                  "view_to_pts": {
+                    "median": 28.667,
+                    "p95": 29.597
+                  }
+                }
+              },
+              "layer": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 8.334,
+                    "p95": 8.345
+                  },
+                  "delivered_hz": 119.89,
+                  "duration_ms": 3194.66,
+                  "event_ms": {
+                    "median": 8.333,
+                    "p95": 8.359
+                  },
+                  "interval_ms": {
+                    "median": 8.333,
+                    "p95": 8.333
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 120
+                },
+                "frames": 416,
+                "layer_call_us": {
+                  "median": 2.458,
+                  "p95": 3.369
+                },
+                "median_ms": 21.92,
+                "min_correlation": 0.99999,
+                "missing": [
+                  3,
+                  12,
+                  18,
+                  31,
+                  43,
+                  55,
+                  64,
+                  71,
+                  82,
+                  90,
+                  101,
+                  112,
+                  128,
+                  138,
+                  148,
+                  160,
+                  172,
+                  184,
+                  195,
+                  204,
+                  212,
+                  223,
+                  233,
+                  241,
+                  254,
+                  267,
+                  284,
+                  289,
+                  299,
+                  314,
+                  326,
+                  331,
+                  333,
+                  343,
+                  353,
+                  366,
+                  376,
+                  383
+                ],
+                "p95_ms": 21.94,
+                "presented": 346,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 73.33,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 21.895,
+                    "p95": 21.917
+                  },
+                  "handler_to_view": {
+                    "median": 5.332,
+                    "p95": 5.367
+                  },
+                  "pts_to_callback": {
+                    "median": -1.831,
+                    "p95": 0.44
+                  },
+                  "request_to_callback": {
+                    "median": 20.067,
+                    "p95": 22.448
+                  },
+                  "request_to_handler": {
+                    "median": 0.026,
+                    "p95": 0.04
+                  },
+                  "request_to_view": {
+                    "median": 5.359,
+                    "p95": 5.393
+                  },
+                  "view_to_pts": {
+                    "median": 16.562,
+                    "p95": 16.587
+                  }
+                }
+              },
+              "swiftui": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 8.333,
+                    "p95": 8.347
+                  },
+                  "delivered_hz": 119.99,
+                  "duration_ms": 3191.94,
+                  "event_ms": {
+                    "median": 8.317,
+                    "p95": 9.129
+                  },
+                  "interval_ms": {
+                    "median": 8.333,
+                    "p95": 8.333
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 120
+                },
+                "frames": 377,
+                "median_ms": 24.58,
+                "min_correlation": 0.99987,
+                "missing": [
+                  1,
+                  3,
+                  4,
+                  8,
+                  20,
+                  33,
+                  43,
+                  54,
+                  63,
+                  73,
+                  85,
+                  98,
+                  111,
+                  123,
+                  140,
+                  151,
+                  166,
+                  173,
+                  178,
+                  185,
+                  189,
+                  200,
+                  212,
+                  225,
+                  232,
+                  241,
+                  252,
+                  264,
+                  276,
+                  280,
+                  286,
+                  295,
+                  304,
+                  316,
+                  330,
+                  332,
+                  340,
+                  344,
+                  348,
+                  360,
+                  368,
+                  380
+                ],
+                "p95_ms": 24.69,
+                "presented": 342,
+                "stream_vs_still": 4.885,
+                "stroke_offset": 75.74,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 24.562,
+                    "p95": 24.677
+                  },
+                  "handler_to_view": {
+                    "median": 0.085,
+                    "p95": 0.296
+                  },
+                  "pts_to_callback": {
+                    "median": -2.0,
+                    "p95": 0.32
+                  },
+                  "request_to_callback": {
+                    "median": 22.132,
+                    "p95": 24.752
+                  },
+                  "request_to_handler": {
+                    "median": 0.017,
+                    "p95": 0.057
+                  },
+                  "request_to_view": {
+                    "median": 0.103,
+                    "p95": 0.351
+                  },
+                  "view_to_pts": {
+                    "median": 24.474,
+                    "p95": 24.613
+                  }
+                }
+              }
+            }
+          },
+          "display_default": {
+            "consecutive": 256,
+            "errors": {
+              "exposed": 0.459,
+              "face": 3.766,
+              "face_change": 2.04,
+              "ink": 2.543,
+              "inner": {
+                "change": 2.855,
+                "mae": 10.028
+              },
+              "outer": {
+                "change": 1.009,
+                "mae": 2.326
+              },
+              "side": 6.177,
+              "side_change": 1.932
+            },
+            "matched": 315,
+            "outside": [
+              "side_change"
+            ]
+          },
+          "matched": 249,
+          "outside": [
+            "window matched side_change",
+            "display matched side_change",
+            "display side_change",
+            "swiftui display vs still",
+            "display default side_change"
+          ],
+          "side_pixels_differing": {
+            "gpui": 0,
+            "layer": 0,
+            "swiftui": 0
+          },
+          "window": {
+            "change_by_inset_px": {
+              "-0.5": 1.925,
+              "-1.5": 0.164,
+              "0.5": 2.949,
+              "1.5": 2.837
+            },
+            "side_change": 1.969
+          }
+        },
+        "runs": {
+          "gpui": {
+            "display_link": {
+              "callback_ms": {
+                "median": 8.334,
+                "p95": 8.803
+              },
+              "delivered_hz": 119.97,
+              "duration_ms": 3192.37,
+              "event_ms": {
+                "median": 8.334,
+                "p95": 8.782
+              },
+              "interval_ms": {
+                "median": 8.333,
+                "p95": 8.333
+              },
+              "long_intervals": 1,
+              "maximum_fps": 120,
+              "requested_hz": 120
+            },
+            "frames": 422,
+            "median_ms": 29.06,
+            "min_correlation": 0.99999,
+            "missing": [
+              2,
+              12,
+              22,
+              32,
+              48,
+              61,
+              69,
+              77,
+              90,
+              100,
+              108,
+              131,
+              142,
+              151,
+              165,
+              175,
+              187,
+              200,
+              211,
+              226,
+              241,
+              251,
+              261,
+              274,
+              288,
+              303,
+              314,
+              321,
+              332,
+              346,
+              349,
+              361,
+              372,
+              383
+            ],
+            "p95_ms": 33.3,
+            "presented": 350,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 383,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 29.02,
+                "p95": 33.262
+              },
+              "handler_to_view": {
+                "median": 3.794,
+                "p95": 4.579
+              },
+              "pts_to_callback": {
+                "median": 0.425,
+                "p95": 0.592
+              },
+              "request_to_callback": {
+                "median": 29.485,
+                "p95": 33.689
+              },
+              "request_to_handler": {
+                "median": 0.029,
+                "p95": 0.051
+              },
+              "request_to_view": {
+                "median": 3.83,
+                "p95": 4.609
+              },
+              "view_to_pts": {
+                "median": 25.745,
+                "p95": 29.605
+              }
+            }
+          },
+          "layer": {
+            "display_link": {
+              "callback_ms": {
+                "median": 8.334,
+                "p95": 8.345
+              },
+              "delivered_hz": 119.89,
+              "duration_ms": 3194.66,
+              "event_ms": {
+                "median": 8.333,
+                "p95": 8.359
+              },
+              "interval_ms": {
+                "median": 8.333,
+                "p95": 8.333
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 120
+            },
+            "frames": 416,
+            "layer_call_us": {
+              "median": 2.458,
+              "p95": 3.369
+            },
+            "median_ms": 20.43,
+            "min_correlation": 0.99999,
+            "missing": [
+              12,
+              18,
+              31,
+              43,
+              55,
+              64,
+              71,
+              82,
+              90,
+              101,
+              112,
+              128,
+              138,
+              148,
+              160,
+              172,
+              184,
+              195,
+              202,
+              212,
+              223,
+              233,
+              241,
+              254,
+              267,
+              279,
+              289,
+              299,
+              307,
+              319,
+              331,
+              342,
+              353,
+              366,
+              376,
+              383
+            ],
+            "p95_ms": 23.16,
+            "presented": 348,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 20.404,
+                "p95": 23.134
+              },
+              "handler_to_view": {
+                "median": 5.332,
+                "p95": 5.367
+              },
+              "pts_to_callback": {
+                "median": 0.337,
+                "p95": 0.547
+              },
+              "request_to_callback": {
+                "median": 20.744,
+                "p95": 23.748
+              },
+              "request_to_handler": {
+                "median": 0.026,
+                "p95": 0.04
+              },
+              "request_to_view": {
+                "median": 5.359,
+                "p95": 5.393
+              },
+              "view_to_pts": {
+                "median": 15.087,
+                "p95": 17.812
+              }
+            }
+          },
+          "swiftui": {
+            "display_link": {
+              "callback_ms": {
+                "median": 8.333,
+                "p95": 8.347
+              },
+              "delivered_hz": 119.99,
+              "duration_ms": 3191.94,
+              "event_ms": {
+                "median": 8.317,
+                "p95": 9.129
+              },
+              "interval_ms": {
+                "median": 8.333,
+                "p95": 8.333
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 120
+            },
+            "frames": 353,
+            "median_ms": 15.09,
+            "min_correlation": 0.99987,
+            "missing": [
+              1,
+              3,
+              11,
+              23,
+              39,
+              48,
+              63,
+              76,
+              88,
+              100,
+              112,
+              120,
+              130,
+              143,
+              160,
+              176,
+              187,
+              196,
+              209,
+              220,
+              234,
+              244,
+              254,
+              268,
+              283,
+              292,
+              307,
+              319,
+              334,
+              348,
+              360,
+              371,
+              383
+            ],
+            "p95_ms": 19.27,
+            "presented": 351,
+            "stream_vs_still": 4.885,
+            "stroke_offset": 75.74,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 15.045,
+                "p95": 19.251
+              },
+              "handler_to_view": {
+                "median": 0.086,
+                "p95": 0.299
+              },
+              "pts_to_callback": {
+                "median": 0.268,
+                "p95": 0.65
+              },
+              "request_to_callback": {
+                "median": 15.566,
+                "p95": 19.53
+              },
+              "request_to_handler": {
+                "median": 0.017,
+                "p95": 0.057
+              },
+              "request_to_view": {
+                "median": 0.104,
+                "p95": 0.352
+              },
+              "view_to_pts": {
+                "median": 14.923,
+                "p95": 19.17
+              }
+            }
+          }
+        }
+      },
+      "60": {
+        "capture_limit": 3,
+        "capture_outside": [
+          "swiftui"
+        ],
+        "consecutive": 381,
+        "default_vs_swiftui": {
+          "consecutive": 381,
+          "errors": {
+            "exposed": 0.458,
+            "face": 3.741,
+            "face_change": 2.068,
+            "ink": 2.562,
+            "inner": {
+              "change": 2.812,
+              "mae": 10.06
+            },
+            "outer": {
+              "change": 0.997,
+              "mae": 2.335
+            },
+            "side": 6.198,
+            "side_change": 1.904
+          },
+          "matched": 383,
+          "outside": [
+            "side_change"
+          ]
+        },
+        "errors": {
+          "gpui": {
+            "exposed": 0.458,
+            "face": 3.741,
+            "face_bias": 0.112,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": -0.32,
+                "fraction": 0.4067,
+                "mae": 5.879
+              },
+              "192": {
+                "bias": 0.409,
+                "fraction": 0.5933,
+                "mae": 2.276
+              }
+            },
+            "face_change": 2.068,
+            "ink": 2.562,
+            "inner": {
+              "change": 2.812,
+              "mae": 10.06
+            },
+            "outer": {
+              "change": 0.997,
+              "mae": 2.335
+            },
+            "side": 6.198,
+            "side_change": 1.904
+          },
+          "layer": {
+            "exposed": 0.458,
+            "face": 3.741,
+            "face_bias": 0.112,
+            "face_by_native_rgb": {
+              "128": {
+                "bias": -0.32,
+                "fraction": 0.4067,
+                "mae": 5.879
+              },
+              "192": {
+                "bias": 0.409,
+                "fraction": 0.5933,
+                "mae": 2.276
+              }
+            },
+            "face_change": 2.068,
+            "ink": 2.562,
+            "inner": {
+              "change": 2.812,
+              "mae": 10.06
+            },
+            "outer": {
+              "change": 0.997,
+              "mae": 2.335
+            },
+            "side": 6.198,
+            "side_change": 1.904
+          }
+        },
+        "identical_schedule_steps": 384,
+        "limits": {
+          "face": 7,
+          "face_change": 2.7,
+          "ink": 4,
+          "side": 8,
+          "side_change": 1.5
+        },
+        "matched": 383,
+        "outside": [
+          "side_change"
+        ],
+        "paired": {
+          "consecutive": 369,
+          "display": {
+            "change_by_inset_px": {
+              "-0.5": 1.85,
+              "-1.5": 0.155,
+              "0.5": 2.791,
+              "1.5": 2.754
+            },
+            "side_change": 1.888
+          },
+          "display_comparison": {
+            "consecutive": 371,
+            "errors": {
+              "gpui": {
+                "exposed": 0.459,
+                "face": 3.731,
+                "face_change": 2.034,
+                "ink": 2.546,
+                "inner": {
+                  "change": 2.767,
+                  "mae": 10.006
+                },
+                "outer": {
+                  "change": 0.998,
+                  "mae": 2.339
+                },
+                "side": 6.173,
+                "side_change": 1.883
+              },
+              "layer": {
+                "exposed": 0.459,
+                "face": 3.731,
+                "face_change": 2.034,
+                "ink": 2.546,
+                "inner": {
+                  "change": 2.767,
+                  "mae": 10.006
+                },
+                "outer": {
+                  "change": 0.998,
+                  "mae": 2.339
+                },
+                "side": 6.173,
+                "side_change": 1.883
+              }
+            },
+            "identical_schedule_steps": 379,
+            "matched": 378,
+            "runs": {
+              "gpui": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 16.672,
+                    "p95": 17.422
+                  },
+                  "delivered_hz": 59.99,
+                  "duration_ms": 6384.17,
+                  "event_ms": {
+                    "median": 16.669,
+                    "p95": 17.438
+                  },
+                  "interval_ms": {
+                    "median": 16.667,
+                    "p95": 16.667
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 60
+                },
+                "frames": 789,
+                "median_ms": 32.44,
+                "min_correlation": 0.99999,
+                "missing": [],
+                "p95_ms": 40.77,
+                "presented": 384,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 73.33,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 32.383,
+                    "p95": 40.697
+                  },
+                  "handler_to_view": {
+                    "median": 3.689,
+                    "p95": 4.523
+                  },
+                  "pts_to_callback": {
+                    "median": -1.98,
+                    "p95": 0.395
+                  },
+                  "request_to_callback": {
+                    "median": 30.46,
+                    "p95": 34.901
+                  },
+                  "request_to_handler": {
+                    "median": 0.054,
+                    "p95": 0.092
+                  },
+                  "request_to_view": {
+                    "median": 3.754,
+                    "p95": 4.579
+                  },
+                  "view_to_pts": {
+                    "median": 28.646,
+                    "p95": 36.978
+                  }
+                }
+              },
+              "layer": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 16.666,
+                    "p95": 16.683
+                  },
+                  "delivered_hz": 60.0,
+                  "duration_ms": 6383.32,
+                  "event_ms": {
+                    "median": 16.666,
+                    "p95": 16.698
+                  },
+                  "interval_ms": {
+                    "median": 16.667,
+                    "p95": 16.667
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 60
+                },
+                "frames": 710,
+                "layer_call_us": {
+                  "median": 3.896,
+                  "p95": 7.238
+                },
+                "median_ms": 24.9,
+                "min_correlation": 0.99999,
+                "missing": [
+                  149,
+                  166,
+                  298,
+                  312,
+                  366
+                ],
+                "p95_ms": 33.24,
+                "presented": 379,
+                "stream_vs_still": 0.0,
+                "stroke_offset": 73.33,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 24.856,
+                    "p95": 33.198
+                  },
+                  "handler_to_view": {
+                    "median": 4.573,
+                    "p95": 4.642
+                  },
+                  "pts_to_callback": {
+                    "median": -2.913,
+                    "p95": 0.471
+                  },
+                  "request_to_callback": {
+                    "median": 22.986,
+                    "p95": 28.35
+                  },
+                  "request_to_handler": {
+                    "median": 0.046,
+                    "p95": 0.068
+                  },
+                  "request_to_view": {
+                    "median": 4.626,
+                    "p95": 4.688
+                  },
+                  "view_to_pts": {
+                    "median": 20.272,
+                    "p95": 28.662
+                  }
+                }
+              },
+              "swiftui": {
+                "display_link": {
+                  "callback_ms": {
+                    "median": 16.667,
+                    "p95": 16.681
+                  },
+                  "delivered_hz": 60.0,
+                  "duration_ms": 6383.27,
+                  "event_ms": {
+                    "median": 16.665,
+                    "p95": 16.714
+                  },
+                  "interval_ms": {
+                    "median": 16.667,
+                    "p95": 16.667
+                  },
+                  "long_intervals": 0,
+                  "maximum_fps": 120,
+                  "requested_hz": 60
+                },
+                "frames": 505,
+                "median_ms": 24.9,
+                "min_correlation": 0.99987,
+                "missing": [
+                  160
+                ],
+                "p95_ms": 33.23,
+                "presented": 383,
+                "stream_vs_still": 4.885,
+                "stroke_offset": 75.74,
+                "timing_ms": {
+                  "evaluated": 384,
+                  "handled": 384,
+                  "handler_to_pts": {
+                    "median": 24.851,
+                    "p95": 33.194
+                  },
+                  "handler_to_view": {
+                    "median": 0.267,
+                    "p95": 0.461
+                  },
+                  "pts_to_callback": {
+                    "median": -3.112,
+                    "p95": 0.987
+                  },
+                  "request_to_callback": {
+                    "median": 22.838,
+                    "p95": 27.987
+                  },
+                  "request_to_handler": {
+                    "median": 0.048,
+                    "p95": 0.086
+                  },
+                  "request_to_view": {
+                    "median": 0.318,
+                    "p95": 0.541
+                  },
+                  "view_to_pts": {
+                    "median": 24.584,
+                    "p95": 32.957
+                  }
+                }
+              }
+            }
+          },
+          "display_default": {
+            "consecutive": 381,
+            "errors": {
+              "exposed": 0.459,
+              "face": 3.742,
+              "face_change": 2.06,
+              "ink": 2.566,
+              "inner": {
+                "change": 2.807,
+                "mae": 10.062
+              },
+              "outer": {
+                "change": 0.994,
+                "mae": 2.339
+              },
+              "side": 6.2,
+              "side_change": 1.901
+            },
+            "matched": 383,
+            "outside": [
+              "side_change"
+            ]
+          },
+          "matched": 377,
+          "outside": [
+            "window matched side_change",
+            "display matched side_change",
+            "display side_change",
+            "swiftui display vs still",
+            "display default side_change"
+          ],
+          "side_pixels_differing": {
+            "gpui": 0,
+            "layer": 0,
+            "swiftui": 0
+          },
+          "window": {
+            "change_by_inset_px": {
+              "-0.5": 1.85,
+              "-1.5": 0.155,
+              "0.5": 2.791,
+              "1.5": 2.754
+            },
+            "side_change": 1.888
+          }
+        },
+        "runs": {
+          "gpui": {
+            "display_link": {
+              "callback_ms": {
+                "median": 16.672,
+                "p95": 17.422
+              },
+              "delivered_hz": 59.99,
+              "duration_ms": 6384.17,
+              "event_ms": {
+                "median": 16.669,
+                "p95": 17.438
+              },
+              "interval_ms": {
+                "median": 16.667,
+                "p95": 16.667
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 60
+            },
+            "frames": 782,
+            "median_ms": 30.87,
+            "min_correlation": 0.99999,
+            "missing": [],
+            "p95_ms": 35.29,
+            "presented": 384,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 30.808,
+                "p95": 35.237
+              },
+              "handler_to_view": {
+                "median": 3.689,
+                "p95": 4.523
+              },
+              "pts_to_callback": {
+                "median": 0.427,
+                "p95": 0.598
+              },
+              "request_to_callback": {
+                "median": 31.285,
+                "p95": 35.704
+              },
+              "request_to_handler": {
+                "median": 0.054,
+                "p95": 0.092
+              },
+              "request_to_view": {
+                "median": 3.754,
+                "p95": 4.579
+              },
+              "view_to_pts": {
+                "median": 27.126,
+                "p95": 31.966
+              }
+            }
+          },
+          "layer": {
+            "display_link": {
+              "callback_ms": {
+                "median": 16.666,
+                "p95": 16.683
+              },
+              "delivered_hz": 60.0,
+              "duration_ms": 6383.32,
+              "event_ms": {
+                "median": 16.666,
+                "p95": 16.698
+              },
+              "interval_ms": {
+                "median": 16.667,
+                "p95": 16.667
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 60
+            },
+            "frames": 730,
+            "layer_call_us": {
+              "median": 3.896,
+              "p95": 7.238
+            },
+            "median_ms": 22.73,
+            "min_correlation": 0.99999,
+            "missing": [],
+            "p95_ms": 28.6,
+            "presented": 384,
+            "stream_vs_still": 0.0,
+            "stroke_offset": 73.33,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 22.683,
+                "p95": 28.547
+              },
+              "handler_to_view": {
+                "median": 4.568,
+                "p95": 4.642
+              },
+              "pts_to_callback": {
+                "median": 0.424,
+                "p95": 0.55
+              },
+              "request_to_callback": {
+                "median": 23.149,
+                "p95": 28.994
+              },
+              "request_to_handler": {
+                "median": 0.046,
+                "p95": 0.068
+              },
+              "request_to_view": {
+                "median": 4.62,
+                "p95": 4.687
+              },
+              "view_to_pts": {
+                "median": 18.281,
+                "p95": 24.06
+              }
+            }
+          },
+          "swiftui": {
+            "display_link": {
+              "callback_ms": {
+                "median": 16.667,
+                "p95": 16.681
+              },
+              "delivered_hz": 60.0,
+              "duration_ms": 6383.27,
+              "event_ms": {
+                "median": 16.665,
+                "p95": 16.714
+              },
+              "interval_ms": {
+                "median": 16.667,
+                "p95": 16.667
+              },
+              "long_intervals": 0,
+              "maximum_fps": 120,
+              "requested_hz": 60
+            },
+            "frames": 385,
+            "median_ms": 21.29,
+            "min_correlation": 0.99987,
+            "missing": [
+              344
+            ],
+            "p95_ms": 24.98,
+            "presented": 383,
+            "stream_vs_still": 4.885,
+            "stroke_offset": 75.74,
+            "timing_ms": {
+              "evaluated": 384,
+              "handled": 384,
+              "handler_to_pts": {
+                "median": 21.248,
+                "p95": 24.915
+              },
+              "handler_to_view": {
+                "median": 0.267,
+                "p95": 0.461
+              },
+              "pts_to_callback": {
+                "median": 0.449,
+                "p95": 0.747
+              },
+              "request_to_callback": {
+                "median": 21.713,
+                "p95": 25.397
+              },
+              "request_to_handler": {
+                "median": 0.048,
+                "p95": 0.086
+              },
+              "request_to_view": {
+                "median": 0.318,
+                "p95": 0.541
+              },
+              "view_to_pts": {
+                "median": 20.997,
+                "p95": 24.64
+              }
+            }
+          }
+        }
+      }
+    },
+    "rate_order": [
+      120,
+      60
+    ],
+    "schedule_order": [
+      "layer",
+      "default"
+    ]
+  }
+}

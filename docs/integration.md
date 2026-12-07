@@ -903,6 +903,15 @@ python3 scripts/verify-button-presentation.py "$study" --check-recorded
 python3 scripts/verify-button-presentation.py "$study/repeat" --check-recorded
 ```
 
+For the [paired Brick replay](research.md#brick-redraw-order-on-the-display), use the same settings with screen recording access. The display filter includes only the fixture’s 112 × 40 pt crop. The live command reports a failure if a stream or Metal goes backward, even when every final position is correct. The offline command reproduces the recorded failures.
+
+```sh
+./scripts/compare-button --presentation --display
+python3 scripts/verify-button-presentation.py evidence/interaction/button/scroll/paired/brick --display --check-recorded
+```
+
+Inspect `presentation_inversions` for drawable IDs, transaction flags and the time between presentations. Compare the affected steps with `stream_regressions` and `display_regressions`. A window recording can miss a brief return to an older frame.
+
 The [deferred repeat experiment](research.md#deferring-repeated-presentations) adds a fourth schedule to this probe. The 32 ms interval applies only to repeat submissions of a clean scene. To compare it against the existing schedules in both orders, run the following commands. This is a diagnostic option for the probe.
 
 ```sh
@@ -1007,6 +1016,13 @@ To reproduce the [moving button comparison](research.md#button-exposure-under-mo
 The exposure adjustment is automatic for active buttons at standard contrast. The foreground and strength APIs stay the same. Use `./scripts/compare-button --input` for Camera and Brick. On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip.
 
 Run `python3 scripts/verify-button-exposure.py` to regrade both orders, the photographs, the out-of-order Brick recording and both Linux appearances offline. This checks reproducibility, including the remaining side motion and light capture discrepancies. To compare a new sweep against a previous build, pass `--stripes --baseline PREVIOUS_RUN` to `scripts/verify-button-scroll.py NEW_RUN`. Add `--video` to render the three columns with FFmpeg. Each run needs the same stripe pattern, scale and OS build.
+
+To measure [side motion on the display](research.md#button-rim-motion-on-the-display), use the same setup with screen recording access. Compare `paired.window` and `paired.display` on their shared consecutive positions. The signed pixel insets in `change_by_inset_px` run from the outer shadow to the inner reflection. Check `display_default` for the direct SwiftUI comparison.
+
+```sh
+./scripts/compare-button --stripes --display --reverse
+python3 scripts/verify-button-scroll.py evidence/interaction/button/scroll/paired/stripes --stripes --display --check-recorded
+```
 
 To reproduce the earlier rim measurements separately, use these commands.
 

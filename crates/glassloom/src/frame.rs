@@ -8,7 +8,9 @@ use gpui::Window;
 /// Returns true if the layer request was made. Other platforms, hidden views
 /// and non-key windows retain normal GPUI scheduling and return false.
 /// With [`GlassBuffering::Double`], the helper also returns false to avoid
-/// stale frames. Always notify the view before requesting a frame.
+/// stale frames. With three buffers, a pending display-link repeat can
+/// appear after a newer layer update. Prefer ordinary GPUI scheduling
+/// when intermediate positions must stay in order.
 pub fn request_glass_frame(window: &Window) -> bool {
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     {

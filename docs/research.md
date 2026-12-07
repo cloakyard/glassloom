@@ -653,6 +653,42 @@ Linux X11 and Wayland matched all 96 observed steps in [light](../evidence/inter
 
 Run `python3 scripts/verify-button-exposure.py` to reproduce the archive checks, including the earlier misses and out-of-order return. [Live replay instructions](integration.md#measure-moving-button-exposure)
 
+### Button rim motion on the display
+
+We recorded the moving stripes simultaneously through a window stream and a filtered display stream on macOS 27.2.1 at 2×. SwiftUI ran first, then GPUI with the layer request, then default GPUI. Each ran at 120 Hz requested followed by 60 Hz. The completed run delivered 119.89–119.99 and 59.99–60.00 events per second respectively. Two earlier attempts lost the active fixture before completing the first sweep. [Paired stripe recordings and results](../evidence/interaction/button/scroll/paired/stripes/results.json)
+
+We registered the exposed stripes independently in all six streams per condition. The same app’s side pixels matched exactly between capture paths at the shared positions. The table shows the mean absolute difference between GPUI and SwiftUI in the change from one position to its immediate neighbor, out of 255. The four columns sample both edges at signed distances from the nominal button width. Positive distances point inward.
+
+| Appearance and request | Shared positions | Adjacent pairs | −1.5 px | −0.5 px | +0.5 px | +1.5 px | Side motion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Light 60 Hz | 377 | 369 | 0.155 | 1.850 | 2.791 | 2.754 | 1.888 |
+| Light 120 Hz | 249 | 156 | 0.164 | 1.925 | 2.949 | 2.837 | 1.969 |
+| Dark 60 Hz | 377 | 369 | 0.208 | 1.034 | 2.284 | 2.784 | 1.578 |
+| Dark 120 Hz | 238 | 143 | 0.236 | 1.240 | 2.369 | 2.711 | 1.639 |
+
+The largest errors sit in the first two pixels inside the rim. All four conditions exceeded the 1.50 side-motion limit. Both capture paths also missed that limit when comparing default GPUI directly with SwiftUI. The other four optical checks passed. Both light SwiftUI streams differed from the independent still by 4.885 against the 3.00 limit, so the light interior comparison remains provisional. Both dark streams matched the still.
+
+### Brick redraw order on the display
+
+The [original dark Brick recording](../evidence/interaction/button/scroll/exposure/reordered/) contains 96 ordered wheel events, handler receipts and view updates. The window stream captured 93 distinct steps. At 1,130.453, 1,139.263 and 1,149.005 ms it showed steps 59, 58 and 59. Each entire 224 × 80 crop matched the same position on the outward leg byte for byte. That run recorded only the window, so the presentation order on Metal remains unknown for that incident.
+
+We repeated four 48 pt reversals in each appearance per schedule on macOS 27.2.1 at 2×. Two ScreenCaptureKit streams recorded the same button simultaneously, one from the window and one from a display filter limited to the fixture. The GPUI probe also traced scene offsets, transaction flags and Metal presentation timestamps. Each row counts distinct steps across eight trials, with 768 requested. Latency uses the first observation of each step. [Paired results](../evidence/interaction/button/scroll/paired/brick/results.json)
+
+| Schedule | Window | Filtered display | Metal | Median input to display stream | Returns to zero |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 744 | 762 | — | 17.08 ms | 8/8 |
+| GPUI default | 765 | 766 | 768 | 25.11 ms | 8/8 |
+| GPUI with layer request | 762 | 758 | 764 | 16.58 ms | 8/8 |
+
+In the [fourth dark layer trial](../evidence/interaction/button/scroll/paired/brick/dark/layer/brick-4/timeline.json), GPUI encoded all 96 steps in order. Metal and the filtered display showed two backward jumps. The window stream caught only the first. In both cases a new AppKit transaction presented before an older display-link repeat. Metal then presented that older frame about one refresh later.
+
+| Steps in presentation order | Drawable IDs | Time between encodes | Time until older frame appeared |
+| --- | --- | ---: | ---: |
+| 52 → 51 | 1237 → 1236 | 2.069 ms | 8.337 ms |
+| 71 → 70 | 1281 → 1280 | 1.648 ms | 8.335 ms |
+
+Every independent final screenshot showed zero. The default schedule and SwiftUI kept their observed steps in order. Keep the layer request opt-in. A candidate fix needs to preserve ordering across both presentation paths and still reach the final position after idle.
+
 ### Button settling and capture differences
 
 The [first run](../evidence/interaction/button/scroll/settle/results.json) and [repeat](../evidence/interaction/button/scroll/settle/repeat/results.json) held the same disabled Large button still before and after 384 local wheel events at a requested 60 Hz. The [driver](../reference/interaction/ButtonReplay.swift) sampled the latest complete ScreenCaptureKit frame alongside an independent screenshot. It then stopped the stream, took another screenshot, started a new stream and requested a redraw without changing the model. The comparison uses a common interior mask that excludes text in all three fixtures. Values are mean absolute RGB differences out of 255.

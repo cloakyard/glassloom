@@ -433,8 +433,8 @@ private final class DrawableTrace: @unchecked Sendable {
     }
     let pairedFirst: Bool? = isolated && env["GLASS_BUTTON_SPACING"] == "1"
         ? env["GLASS_REVERSE_RATES"] == "yes" : nil
-    let recordDisplay = isolated && env["GLASS_BUTTON_DISPLAY"] == "1"
-    let compareDisplay = recordDisplay && pairedFirst == nil
+    let recordDisplay = env["GLASS_BUTTON_DISPLAY"] == "1"
+    let compareDisplay = isolated && recordDisplay && pairedFirst == nil
     let cases: [(Int, String)]
     if compareDisplay {
         cases = Array(repeating: (6, String(rates[0])), count: 4)
@@ -466,8 +466,8 @@ private final class DrawableTrace: @unchecked Sendable {
             }
             // ABBA at 60 Hz and BAAB at 120 Hz. Do not start or stop
             // either recording during idle or while measuring presentation.
-            // Spacing trials capture both streams for the entire sweep.
-            if pairedFirst != nil || (trial == 1 || trial == 2) == (rates[0] == 60) {
+            // Only the isolated single-step study alternates capture modes.
+            if !compareDisplay || (trial == 1 || trial == 2) == (rates[0] == 60) {
                 let (filter, crop) = try await displayCrop(window)
                 crop.minimumFrameInterval = config.minimumFrameInterval
                 crop.queueDepth = config.queueDepth

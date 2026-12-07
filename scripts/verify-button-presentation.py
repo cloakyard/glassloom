@@ -133,7 +133,7 @@ def pulse_metrics(data, timings, issues):
     return results
 
 
-def measure(path, theme, app, chart, check_repeats=False, sweep=None):
+def measure(path, theme, app, chart, check_repeats=False, sweep=None, display=False):
     sustained = sweep is not None
     expected = np.arange(1, 385) if sustained else OFFSETS
     restart = sustained and sweep.get("restart", False)
@@ -236,17 +236,42 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
         ids = [i for i, _ in steps]
         if not np.all(np.diff(ids) > 0):
             issues.append(stage+" out of order")
+            if display:
+                result[stage+"_regressions"] = [
+                    dict(previous=a, step=b, ms=round(ms, 3))
+                    for (a, _), (b, ms) in zip(steps, steps[1:]) if b <= a]
         if any(ms < events[i-1]["ms"] for i, ms in steps):
             issues.append(stage+" before input")
         if restart:
             result["restart"][stage] = restart_metrics(steps, resume_ms)
             if count not in ids:
                 issues.append(stage+" missing restart endpoint")
-        timings[stage] = {i: ms-events[i-1]["ms"] for i, ms in steps}
+        # Keep first appearance latency even when a later frame revisits the step.
+        timings[stage] = {}
+        for i, ms in steps:
+            timings[stage].setdefault(i, ms-events[i-1]["ms"])
         result[stage+"_missing"] = sorted(set(range(1, count+1))-set(ids))
         result[stage+("_final_ms" if sustained else "_return_ms")] = next(
             (round(ms-last, 3) for step, ms in steps if step == count), None)
     evaluate("stream", stream)
+    if display:
+        stamps = data["display_ms"]
+        arrivals = data["display_received_ms"]
+        assert len(arrivals) == len(stamps) and stamps[0] < 0 and arrivals[0] < 0
+        assert np.all(np.diff(stamps) > 0) and np.all(np.diff(arrivals) >= 0)
+        crop = path/"display"
+        frames = recorded_frames(crop, len(stamps), compact=True, dimensions=(224, 80))
+        offsets, score = positions_for(frames, chart, crop)
+        assert offsets[0] == 0 and 48 in offsets, (path, "missing display baseline or turn")
+        steps = changes(offsets.tolist(), stamps)
+        evaluate("display", steps)
+        result["final"]["display"] = int(offsets[-1])
+        result["display_min_correlation"] = round(score, 5)
+        result["display_steps"] = len(steps)
+        result["display_only_ids"] = sorted(timings["display"].keys() - timings["stream"].keys())
+        result["window_only_ids"] = sorted(timings["stream"].keys() - timings["display"].keys())
+    else:
+        assert "display_ms" not in data, "Use --display for paired Brick recordings"
     if app == "swiftui":
         assert "drawables" not in data
     else:
@@ -260,6 +285,16 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None):
         assert np.all(np.diff([r["encoded_ms"] for r in rows]) > 0)
         assert all(0 <= -r["image_x_px"] <= 2*max(expected) and r["image_x_px"] % 2 == 0 for r in rows)
         shown = sorted((r for r in rows if r.get("presented_ms", 0) > 0), key=lambda r: r["presented_ms"])
+        if display:
+            # The display-link and transaction paths can present in a
+            # different order from encoding. Keep the drawable IDs and both
+            # clocks so this can be checked independently of image matching.
+            result["presentation_inversions"] = [
+                dict(first_id=a["id"], second_id=b["id"], steps=[a["step"], b["step"]],
+                     transaction=[a["transaction"], b["transaction"]],
+                     encoding_gap_ms=round(a["encoded_ms"]-b["encoded_ms"], 3),
+                     presentation_gap_ms=round(b["presented_ms"]-a["presented_ms"], 3))
+                for a, b in zip(shown, shown[1:]) if a["id"] > b["id"] and a["step"] != b["step"]]
         if not shown:
             assert sustained
             issues.append("no presented drawable")
@@ -351,7 +386,7 @@ def summary(runs, timings, app, rate=None):
         result["delivered_hz"] = [t["delivered_hz"] for t in trials]
     if restart:
         result["correct_before_restart"] = sum(all(x == 384 for x in t["before_restart"].values()) for t in trials)
-    for stage in (["stream"] if app == "swiftui" else ["stream", "encoded", "metal"]):
+    for stage in timings[keys[0]]:
         values = [v for key in keys for v in timings[key][stage].values()]
         result[stage] = dict(positions=len(values), median_ms=round(float(np.median(values)), 3) if values else None,
                              p95_ms=round(float(np.percentile(values, 95)), 3) if values else None)
@@ -381,6 +416,7 @@ if __name__ == "__main__":
     parser.add_argument("--check-recorded", action="store_true")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--defer-repeats", action="store_true")
+    mode.add_argument("--display", action="store_true", help="Grade simultaneous filtered display and window Brick crops")
     mode.add_argument("--sustained", action="store_true")
     mode.add_argument("--isolated", action="store_true", help="One process per schedule, appearance and rate")
     mode.add_argument("--restart", action="store_true", help="Isolated sweeps with 48 reverse steps after idle")
@@ -431,7 +467,7 @@ if __name__ == "__main__":
                     sweep["launches"] = launches
             for app in apps:
                 key = f"{theme}/{app}/{case}"
-                runs[key], timings[key] = measure(args.root/key, theme, app, chart, defer, sweep)
+                runs[key], timings[key] = measure(args.root/key, theme, app, chart, defer, sweep, args.display)
             if sweep:
                 shared[f"{theme}/{case}"] = len(set.intersection(*sweep["sets"])-{0})
     assert len({t["os"] for t in runs.values()}) == 1

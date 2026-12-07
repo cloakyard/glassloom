@@ -22,6 +22,30 @@ class PresentationTest(unittest.TestCase):
     def setUpClass(cls):
         cls.chart = reference("stripes")
 
+    def test_display_reversal_survives_a_correct_final_still(self):
+        source = STUDY.parents[1] / "paired/brick/dark/layer/brick-1"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "brick-1"
+            shutil.copytree(source, path)
+            chart = reference("brick")
+            data = json.loads((path / "timeline.json").read_text())
+            folder = path / "display"
+            frames = recorded_frames(folder, len(data["display_ms"]), compact=True, dimensions=(224, 80))
+            offsets, _ = VERIFY["positions_for"](frames, chart, folder)
+            ids = np.fromfile(folder / "frame-index.bin", "<u2")
+            # Replace one repeated return frame with its predecessor's pixels.
+            index = next(i for i in range(offsets.argmax()+1, len(ids)-2)
+                         if offsets[i-1] > offsets[i] == offsets[i+1] and offsets[i] > 0)
+            ids[index+1] = ids[index-1]
+            ids.tofile(folder / "frame-index.bin")
+            result, times = VERIFY["measure"](path, "dark", "layer", chart, display=True)
+            self.assertIn("display out of order", result["outside"])
+            self.assertNotIn("stream out of order", result["outside"])
+            self.assertEqual(set(result["final"].values()), {0})
+            step = int(96-offsets[index-1])
+            first = next(i for i in range(offsets.argmax(), index) if offsets[i] == offsets[index-1])
+            self.assertEqual(times["display"][step], data["display_ms"][first]-data["events"][step-1]["ms"])
+
     def grade(self, app, rate, edit=None):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / str(rate)

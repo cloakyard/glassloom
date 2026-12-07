@@ -20,17 +20,37 @@ def reordered(path):
     assert data["photo"] == "brick" and data["input"] == "wheel" and data["schedule"] == "layer"
     times = np.asarray(data["frames_ms"])
     assert (np.diff(times) > 0).all()
+    arrivals = np.asarray(data["received_ms"])
+    assert arrivals.shape == times.shape and (np.diff(arrivals) > 0).all() and (arrivals >= times).all()
+    expected = np.r_[1:49, 47:-1:-1].tolist()
+    events, receipts, views = (data[key] for key in ("events", "receipts", "views"))
+    for rows in (events, receipts, views):
+        assert [row["offset"] for row in rows] == expected
+        assert (np.diff([row["ms"] for row in rows]) > 0).all()
+    for step, (event, receipt, view) in enumerate(zip(events, receipts, views, strict=True), 1):
+        assert receipt["step"] == view["step"] == step
+        assert receipt["kind"] == 2 and receipt["layer_us"] >= 0
+        assert event["ms"] <= receipt["ms"] <= view["ms"]
     frames = recorded_frames(path, len(times), compact=True, dimensions=(224, 80))
     offsets, _ = positions_for(np.concatenate((frames, still(path / "return.png")[None])), reference("brick"), path)
     assert offsets[0] == offsets[-2] == offsets[-1] == 0
-    changes = offsets[np.r_[True, np.diff(offsets) != 0]]
-    assert changes.max() == 48
-    returning = 96 - changes[changes.argmax():]
-    regressions = np.flatnonzero(np.diff(returning) < 0)
+    shown = np.flatnonzero(np.diff(offsets)) + 1
+    assert offsets.max() == 48
+    peak = offsets.argmax()
+    steps = np.where(shown <= peak, offsets[shown], 96 - offsets[shown])
+    assert set(range(1, 97)) - set(steps) == {1, 60, 75}
+    assert all(times[k] >= views[s-1]["ms"] for k, s in zip(shown, steps, strict=True))
+    regressions = np.flatnonzero(np.diff(steps) < 0)
     assert len(regressions) == 1
     i = regressions[0]
-    assert returning[i:i+3].tolist() == [59, 58, 59]
-    print("Reproduced the out-of-order dark Brick return and its settled zero offset")
+    assert steps[i:i+3].tolist() == [59, 58, 59]
+    # Independently match the entire crop against the outward leg. The
+    # registration above only uses exposed pixels outside the capsule.
+    for k in shown[i:i+3]:
+        outward = np.flatnonzero(offsets[:peak] == offsets[k])
+        assert any(np.array_equal(frames[k], frames[j]) for j in outward)
+    print("Dark Brick: 96 ordered views, window steps 59/58/59 at",
+          times[shown[i:i+3]].round(3).tolist(), "ms, settled at zero")
 
 
 def main():

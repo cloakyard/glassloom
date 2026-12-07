@@ -16,7 +16,7 @@ OFFSETS = np.r_[1:49, 47:-1:-1]
 
 
 class Run:
-    def __init__(self, path, theme, expected, gesture=None):
+    def __init__(self, path, theme, expected, gesture=None, *, display=False):
         info = json.loads((path/"timeline.json").read_text())
         assert info["key"] and info["scale"] == 2 and info["dark"] == (theme == "dark")
         assert info["actions"] == 0 and info["focus"] == -1
@@ -24,7 +24,7 @@ class Run:
         self.os = info["os"]
         self.schedule = info.get("schedule")
         self.rate_order = info.get("rate_order")
-        self.times = np.array(info["frames_ms"])
+        self.times = np.array(info["display_ms" if display else "frames_ms"])
         self.events = np.array([e["ms"] for e in info["events"]])
         stripes = path.name in ("60", "120")
         offsets = np.arange(1, 385) if stripes else OFFSETS
@@ -32,7 +32,8 @@ class Run:
         assert np.array_equal([e["offset"] for e in info["events"]], offsets)
         assert np.all(np.diff(self.times) > 0) and np.all(np.diff(self.events) > 0)
         assert self.times[0] < 0 and (stripes or self.events[48]-self.events[47] >= 95)
-        self.images = recorded_frames(path, len(self.times), compact=True, dimensions=(224, 80))
+        folder = path/"display" if display else path
+        self.images = recorded_frames(folder, len(self.times), compact=True, dimensions=(224, 80))
         self.final = still(path/"return.png")
         positions, correlation = positions_for(np.concatenate((self.images, self.final[None])), expected, path)
         assert positions[0] == 0, (path, "initial offset", positions[0])
@@ -59,9 +60,11 @@ class Run:
         if gesture:
             assert "views" in info and "receipts" in info, (path, "missing input trace")
         if "views" in info:
-            received = np.asarray(info["received_ms"])
+            received = np.asarray(info["display_received_ms" if display else "received_ms"])
             assert received.shape == self.times.shape and np.all(np.diff(received) > 0)
-            assert np.all(received >= self.times)
+            # A filtered display sample can arrive before its presentation timestamp.
+            if not display:
+                assert np.all(received >= self.times)
             views = info["views"]
             ids = np.array([v["step"] for v in views])
             assert np.all(np.diff(ids) > 0) and np.isin(ids, all_steps).all()
@@ -71,6 +74,7 @@ class Run:
             assert np.all(np.diff(evaluated) > 0) and np.all(evaluated >= self.events[ids-1])
             view = evaluated[np.searchsorted(ids, steps)]
             assert np.all(self.times[shown] >= view), (path, "frame before view")
+            assert np.all(received[shown] >= view), (path, "delivery before view")
             def timing(values):
                 return dict(median=round(float(np.median(values)), 3),
                             p95=round(float(np.percentile(values, 95)), 3))
@@ -241,7 +245,48 @@ def movie(path, records):
             raise RuntimeError("Scroll movie encoding failed")
 
 
-def verify(root, theme, video, validation=False, contrast=False, input_mode=False, stripes=False, baseline=None):
+def default_comparison(runs, controls, limits, stripes):
+    # A position missed by the optional schedule can hide a difficult
+    # transition. Grade the default on all positions it shares with SwiftUI.
+    pair = {app: runs[app] for app in ("swiftui", "gpui")}
+    report = compare(pair, {app: controls[app] for app in pair}, stripes=stripes)
+    values = report["errors"]["gpui"]
+    return dict(matched=report["matched"], consecutive=report["consecutive"], errors=values,
+                outside=[key for key, limit in limits.items() if values[key] >= limit])
+
+
+def paired_sides(window, display, controls, limits):
+    # Compare exactly the same adjacent positions on both capture paths.
+    # A skipped transition in either stream must not change the denominator.
+    steps = sorted(set.intersection(*(set(run.index) for run in [*window.values(), *display.values()])))
+    adjacent = np.diff(steps) == 1
+    assert len(steps) >= 80 and adjacent.any(), "insufficient paired stripe motion"
+    result = dict(matched=len(steps), consecutive=int(adjacent.sum()), outside=[])
+    paired = {}
+    for label, runs in (("window", window), ("display", display)):
+        pixels = {app: run.images[:, SIDE][[run.index[i] for i in steps]].astype(np.int16)
+                  for app, run in runs.items()}
+        paired[label] = pixels
+        delta = np.diff(pixels["gpui"] - pixels["swiftui"], axis=0)[adjacent]
+        result[label] = dict(side_change=mae(delta), change_by_inset_px={
+            str(92 - x): mae(delta[:, abs(X[SIDE]) == x]) for x in (93.5, 92.5, 91.5, 90.5)})
+        if result[label]["side_change"] >= limits["side_change"]:
+            result["outside"].append(label+" matched side_change")
+    result["side_pixels_differing"] = {
+        app: int(np.any(paired["window"][app] != paired["display"][app], axis=-1).sum())
+        for app in window}
+    result["display_comparison"] = compare(display, controls, stripes=True)
+    comparison = result["display_comparison"]
+    result["outside"].extend("display "+key for key, limit in limits.items()
+                             if comparison["errors"]["gpui"][key] >= limit)
+    result["outside"].extend(app+" display vs still" for app, stats in comparison["runs"].items()
+                             if stats["stream_vs_still"] >= 3)
+    result["display_default"] = default_comparison(display, controls, limits, stripes=True)
+    result["outside"].extend("display default "+key for key in result["display_default"]["outside"])
+    return result
+
+
+def verify(root, theme, video, validation=False, contrast=False, input_mode=False, stripes=False, baseline=None, display=False):
     apps = ["swiftui", "gpui"]
     if baseline is not None or (root/theme/"previous").is_dir():
         apps.insert(1, "previous")
@@ -269,6 +314,10 @@ def verify(root, theme, video, validation=False, contrast=False, input_mode=Fals
         errors = results[photo]["errors"]
         current = errors["gpui"]
         limits = dict(ink=4 if theme == "light" else 3, face=7, side=8, face_change=2.7, side_change=1.5)
+        if display:
+            streams = {app: Run(folder/photo, theme, expected, gesture, display=True)
+                       for app, folder in folders.items()}
+            results[photo]["paired"] = paired_sides(runs, streams, controls, limits)
         outside = [key for key, limit in limits.items() if current[key] >= limit]
         if stripes:
             # The SwiftUI light face can differ from its independent still.
@@ -277,14 +326,7 @@ def verify(root, theme, video, validation=False, contrast=False, input_mode=Fals
             results[photo]["capture_outside"] = [
                 app for app, run in runs.items() if run.stats["stream_vs_still"] >= 3]
         if input_mode:
-            # A step missing from the optional schedule can hide a difficult
-            # transition in the three-way intersection. Grade the default too.
-            pair = {app: runs[app] for app in ("swiftui", "gpui")}
-            normal = compare(pair, {app: controls[app] for app in pair}, stripes=stripes)
-            values = normal["errors"]["gpui"]
-            results[photo]["default_vs_swiftui"] = dict(
-                matched=normal["matched"], consecutive=normal["consecutive"], errors=values,
-                outside=[key for key, limit in limits.items() if values[key] >= limit])
+            results[photo]["default_vs_swiftui"] = default_comparison(runs, controls, limits, stripes)
         if validation:
             assert all("timing_ms" in run.stats for run in runs.values())
             results[photo].update(limits=limits, outside=outside)
@@ -316,6 +358,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true")
+    parser.add_argument("--display", action="store_true", help="Compare simultaneous window and display stripe recordings")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--stripes", action="store_true", help="Measure 384 wheel events at each requested display cadence")
     group.add_argument("--input", action="store_true", help="Check local drag and precise wheel delivery through both views")
@@ -325,11 +368,13 @@ if __name__ == "__main__":
                         help="Recompute an archived report exactly, including any failed limits")
     parser.add_argument("--baseline", type=Path, help="Include the default GPUI captures from an earlier stripe sweep")
     args = parser.parse_args()
+    if args.display and (not args.stripes or args.baseline):
+        parser.error("--display requires --stripes without --baseline")
     if args.baseline is not None and (not args.stripes or args.baseline.resolve() == args.root.resolve()):
         parser.error("--baseline needs --stripes and a separate recording directory")
     input_mode = args.input or args.stripes
     paired = args.contrast or input_mode
-    result = {theme: verify(args.root, theme, args.video, args.validation or paired, paired, input_mode, args.stripes, args.baseline)
+    result = {theme: verify(args.root, theme, args.video, args.validation or paired, paired, input_mode, args.stripes, args.baseline, args.display)
               for theme in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:
@@ -344,6 +389,9 @@ if __name__ == "__main__":
             failed.update({f"{t}/{name}/default": data["default_vs_swiftui"]["outside"]
                            for t, r in result.items() for name, data in r["photos"].items()})
         if args.stripes:
+            if args.display:
+                failed.update({f"{t}/{name}/paired": data["paired"]["outside"]
+                               for t, r in result.items() for name, data in r["photos"].items()})
             failed.update({f"{t}/{name}/stream_vs_still": data["capture_outside"]
                            for t, r in result.items() for name, data in r["photos"].items()})
         if any(failed.values()):
