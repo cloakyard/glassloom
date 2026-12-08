@@ -455,6 +455,26 @@ The [grader](../scripts/verify-gradients.py) converts embedded profiles to sRGB,
 
 Reproduce the initial interpolation and angle fits with `python3 scripts/fit-gradients.py`. Run `./scripts/compare-gradients` on a 2× Mac and `./scripts/compare-linux --gradients` with `GLASS_APPEARANCE=light` and `dark`. Regrade the archived captures with `./scripts/check-preview`.
 
+### Nested corners and vector paths
+
+The [SwiftUI reference](../reference/interaction/PathReference.swift) and [GPUI scene](../crates/glassloom/examples/paths/scene.rs) draw the same panels and paths in four states. The first parent has a 38 pt circular radius and an 8 pt inset. The second uses 48 pt and 18 pt. Both leave a 30 pt inner radius. The third uses 20 pt and 24 pt, making the inner corners square. The last state restores the first.
+
+At a 30 pt radius, SwiftUI’s ContainerRelativeShape inherits a circular edge and ConcentricRectangle follows a continuous curve. Their masks differed by 224 device pixels in the standard 2× frame. The third panel introduces a new 26 pt container. Its innermost radius follows the nearer container and changes from 20 pt to 12 pt. Glassloom accepts the enclosing geometry explicitly. This study covers equal insets on a circular rounded rectangle.
+
+The lower two paths share a cubic upper edge, two quadratic lower segments and an inner rectangle. Four pointer probes per path test a miss, a filled side, the center and the other side. The SwiftUI gesture and GPUI mouse-down handler both check local point containment. Reversing the rectangle removes the center from the nonzero path. Even-odd always excludes it. All 32 classifications per run matched. These probes test filled-area membership. Native gesture cancellation, stroke hits and screen-reader navigation need separate checks.
+
+The canvas clips two translated rectangles, reverses their order and draws a cubic stroke after leaving the clip. The [grader](../scripts/verify-paths.py) measures intersection divided by union for each mask on the 2× grid and checks layer order, clip leakage, corner profiles, center holes and restoration independently.
+
+| Lowest overlap across both appearances | Corners | Path fills | Clipped layers | Stroke |
+| --- | ---: | ---: | ---: | ---: |
+| [Mac at 2×](../evidence/interaction/paths/results.json) | 99.85% | 99.60% | 99.65% | 96.92% |
+| [X11 and Wayland at 2×](../evidence/interaction/paths/linux/light/results.json) | 99.76% | 99.78% | 99.85% | 99.20% |
+| [X11 and Wayland at 1×](../evidence/interaction/paths/linux/dark/results.json) | 99.47% | 99.09% | 99.04% | 92.29% |
+
+The 1× dark stroke measured 92.29%. The best possible binary mask on that grid reaches 92.58% when each output pixel must cover a whole 2 × 2 block of reference pixels. That bound describes this measurement only. It does not grade color or antialiasing quality. Linux used software Vulkan. Native Windows, arbitrary masks and animated changes remain open.
+
+Run `./scripts/compare-paths` on a 2× Mac and `./scripts/compare-linux --paths` in both appearances with `GLASS_APPEARANCE=light` and `dark`. Regrade saved captures with `./scripts/check-preview`.
+
 ### Shape outlines and glass
 
 The [SwiftUI fixture](../reference/interaction/ShapeReference.swift) and [GPUI scene](../crates/glassloom/examples/shapes/scene.rs) draw a rectangle, two types of rounded rectangle, a circle, an ellipse and a capsule. The frames change from 128 × 64 pt to 64 × 88 pt with right-to-left layout, then show a 4 pt inside stroke at the original size. The final frame restores the fills. The lower row compares implicit Regular glass, a circular capsule and a circle on a uniform teal backdrop.

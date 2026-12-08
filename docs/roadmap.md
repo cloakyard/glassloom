@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 62 partial and 72 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 66 partial and 68 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 124 have evidence (30.8%), including 0 verified. 278 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 132 have evidence (32.8%), including 0 verified. 270 have no recorded comparison.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -143,6 +143,10 @@ A [follow-up on release](research.md#switch-release-and-final-pixels) brought me
 ### Background colors and gradients
 
 [Adaptive color and gradients](research.md#adaptive-color-and-gradients) covers sRGB swatches and six linear, radial and angular fills in both appearances. Compare gamut, half-opacity blends, angular seams at 1× and animated backgrounds on hardware. Measure the effect of a changing backdrop on the glass pass.
+
+### Vector drawing and nested corners
+
+[Nested corners and vector paths](research.md#nested-corners-and-vector-paths) covers uniform padding, nearest-parent geometry, both fill rules, curve hits, clipped translations and drawing order. Test uneven margins, transformed contours, arbitrary masks, stroke caps and joins, accessibility and native Windows before verification.
 
 ### Shape geometry
 

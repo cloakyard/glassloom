@@ -166,7 +166,7 @@
     "items": [
       {"name": "Image", "check": "Check asset scale, template and symbol rendering, resizing, tint and accessible labels."},
       {"name": "AsyncImage", "check": "Match loading, failure, cancellation, replacement and transition behavior."},
-      {"name": "Canvas", "check": "Compare drawing order, clipping, symbols and color handling.", "topic": "drawing-and-graphics"},
+      {"name": "Canvas", "check": "Compare symbols, blend modes, nonrectangular clips, transforms and accessibility.", "topic": "drawing-and-graphics", "rust": "GlassCanvas", "macOS": {"status": "Partial", "evidence": "evidence/interaction/paths/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/paths/linux/light/results.json"}},
       {"name": "TimelineView", "check": "Match update schedules, pauses and reduced cadence.", "topic": "drawing-and-graphics"},
       {"name": "PhaseAnimator", "check": "Verify phase progression, triggers, interruption and reduced motion.", "topic": "animations"},
       {"name": "KeyframeAnimator", "check": "Check duration, timing curves and retargeting of independent tracks.", "topic": "animations"},
@@ -184,13 +184,13 @@
       {"name": "Rectangle", "check": "Compare clipping, fractional pixel alignment and accessible hosts.", "rust": "GlassShape", "macOS": {"status": "Partial", "evidence": "evidence/interaction/shapes/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/shapes/linux/light/results.json"}},
       {"name": "RoundedRectangle", "check": "Extend continuous glass corners to ordinary fills and strokes. Check animation and clipping.", "rust": "GlassShape", "macOS": {"status": "Partial", "evidence": "evidence/interaction/shapes/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/shapes/linux/light/results.json"}},
       {"name": "UnevenRoundedRectangle", "check": "Compare interpolation, large radii and continuous corners. Live glass needs a shader with four independent radii.", "rust": "GlassShape", "macOS": {"status": "Partial", "evidence": "evidence/interaction/shapes/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/shapes/linux/light/results.json"}},
-      {"name": "ConcentricRectangle", "check": "Match nested corner relationships as insets and window geometry change."},
-      {"name": "ContainerRelativeShape", "check": "Resolve the enclosing shape and inherited margins through nested content."},
+      {"name": "ConcentricRectangle", "check": "Compare uneven margins, minimum radii, automatic window corners and animated changes.", "rust": "GlassContainerShape::concentric", "macOS": {"status": "Partial", "evidence": "evidence/interaction/paths/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/paths/linux/light/results.json"}},
+      {"name": "ContainerRelativeShape", "check": "Compare noncircular containers, asymmetric margins, layout direction and automatic inheritance.", "rust": "GlassContainerShape::relative", "macOS": {"status": "Partial", "evidence": "evidence/interaction/paths/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/paths/linux/light/results.json"}},
       {"name": "DefaultGlassEffectShape", "check": "Compare continuous scrolling and more sizes, improve 1× gray rims and verify Windows rendering.", "rust": "GlassSurface::default_shape", "macOS": {"status": "Partial", "evidence": "evidence/interaction/shapes/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/shapes/linux/light/results.json"}},
       {"name": "Circle", "check": "Check clipping, edge highlights over moving content and accessible focus rings.", "rust": "GlassShape", "macOS": {"status": "Partial", "evidence": "evidence/interaction/shapes/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/shapes/linux/light/results.json"}},
       {"name": "Ellipse", "check": "Improve stroke coverage, check extreme proportions and add a live glass mask.", "rust": "GlassShape", "macOS": {"status": "Partial", "evidence": "evidence/interaction/shapes/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/shapes/linux/light/results.json"}},
       {"name": "Capsule", "check": "Compare continuous ends, changing insets and animated optical bounds.", "rust": "GlassShape", "macOS": {"status": "Partial", "evidence": "evidence/interaction/shapes/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/shapes/linux/light/results.json"}},
-      {"name": "Path", "check": "Check curves, fill rules, strokes, masks and path-based hit testing."}
+      {"name": "Path", "check": "Compare dashed strokes, caps, joins, curved masks, edge hits and transformed paths.", "rust": "GlassPath", "macOS": {"status": "Partial", "evidence": "evidence/interaction/paths/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/paths/linux/light/results.json"}}
     ]
   },
   {

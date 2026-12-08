@@ -432,6 +432,36 @@ Stops are sorted and clamped to 0–1. A single color fills the frame. Empty sto
 
 Run the [glass backdrop example](../crates/glassloom/examples/gradients.rs) with `cargo run --locked -p glassloom --example gradients` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example gradients` on Linux. Press C to cycle through the fills. Append `-- --study` to see the [SwiftUI comparison](research.md#adaptive-color-and-gradients).
 
+## Draw a path in a canvas
+
+Use `GlassPath` to describe a contour in local logical pixels. The origin is the top left of the canvas. The control points come before the destination in `quad_to` and `cubic_to`. Fill and stroke commands paint in order.
+
+```rust
+use glassloom::{GlassCanvas, GlassPath, gpui::{FillRule, IntoElement, div, point, prelude::*, px, rgb}};
+
+pub fn wave() -> impl IntoElement {
+    let mut path = GlassPath::new();
+    path.move_to(point(px(0.), px(52.)));
+    path.cubic_to(point(px(60.), px(0.)), point(px(120.), px(96.)),
+                  point(px(180.), px(44.)));
+    path.line_to(point(px(180.), px(96.)));
+    path.line_to(point(px(0.), px(96.)));
+    path.close();
+    div().w(px(180.)).h(px(96.)).child(GlassCanvas::new(move |draw, _| {
+        draw.fill(&path, rgb(0x1ba8bb), FillRule::NonZero);
+        draw.stroke(&path, rgb(0x89e2da), px(2.));
+    }))
+}
+```
+
+The canvas fills and clips to its parent. Use `draw.clipped(bounds, |layer| ...)` for a rectangular clip or `draw.translated(offset, |layer| ...)` to move a group. Both restore the previous drawing state after the closure. Place a glass surface after the canvas so the renderer can sample the drawing.
+
+To test a hit, convert the pointer to local coordinates and call `path.contains(local, rule)` with the same rule as the fill. With `FillRule::EvenOdd`, a second contour cuts a hole regardless of direction. With `FillRule::NonZero`, reverse the inner contour to cut a hole. Curves are approximated for hit testing. The host owns gestures, focus and accessible names.
+
+For nested circular rectangles, pass the enclosing reader’s geometry to `GlassContainerShape::new(g, px(38.))`. Put `shape.relative(rgb(0x1ba8bb))` inside an evenly padded child to inherit circular corners. Use `shape.concentric(rgb(0x1ba8bb))` for continuous corners. With 8 pt of padding, both have a 30 pt radius. For a nearer parent, construct a new shape from that parent’s `GlassGeometryReader`. Uneven padding uses the smallest gap on all four corners.
+
+Run the [wave example](../crates/glassloom/examples/paths.rs) with `cargo run --locked -p glassloom --example paths` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example paths` on Linux. Drag the slider to change the waves behind glass. Append `-- --study` and press C to cycle through the [SwiftUI comparison](research.md#nested-corners-and-vector-paths).
+
 ## Draw shapes
 
 Use `GlassShape` for a rectangle, rounded rectangle, uneven rounded rectangle, circle, ellipse or capsule. A circle stays centered and fits the shorter side. An ellipse stretches to both edges. The fill and inside stroke take the size of their parent.

@@ -1,0 +1,90 @@
+---
+import mac from "../../../evidence/interaction/paths/results.json";
+import light from "../../../evidence/interaction/paths/linux/light/results.json";
+import dark from "../../../evidence/interaction/paths/linux/dark/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/paths/**/{wave15,wave65,wave95,standard,offset,reversed}.png",
+  { eager: true, query: "?url", import: "default" });
+const image = (file: string) => {
+  const url = captures["../../../evidence/interaction/paths/" + file + ".png"];
+  if (!url) throw new Error("Missing path capture " + file);
+  return url;
+};
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const examples = ["15", "65", "95"];
+const steps = [
+  ["standard", "Original", "The first two panels have a 38 pt outer radius and 8 pt of padding. The inner corners share a 30 pt radius but have different curves."],
+  ["offset", "More padding", "The outer radius and padding both grow by 10 pt. The first two inner corners keep their 30 pt radius. The red rectangle follows its nearer green parent."],
+  ["reversed", "Reverse path", "Padding exceeds the outer radius, so the first two inner corners become square. Reversing the inner rectangle cuts a hole in the blue path. The green path already had one."],
+] as const;
+---
+<section id="vector-paths" tabindex="-1" class="measurement-study">
+  <h2>Paths and nested corners</h2>
+  <p>Follow the edge of the turquoise wave through the glass. These captures show the Mac example at three slider values. Returning to 65% restored the original drawing pixel for pixel.</p>
+  <fieldset class="picker">
+    <legend>Wave height</legend>
+    <div class="air-segments">
+      {examples.map(key => <label class="air-segment">
+        <input type="radio" name="path-backdrop" value={key} checked={key === "65"} /><span>{key}%</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <div class="backdrop">
+    {examples.map(key => <img data-path={key} src={image("example/wave" + key)} width="1120" height="786"
+      alt={"Vector waves behind a glass slider set to " + key + "%."} loading="lazy" />)}
+  </div>
+  <p>The top row compares circular, continuous and nested corners. Below it, the blue path uses the nonzero fill rule and the green path uses even-odd. The red stroke extends beyond the clip on the two rectangles.</p>
+  <fieldset class="picker">
+    <legend>SwiftUI comparison</legend>
+    <div class="air-segments">
+      {steps.map(([key, label]) => <label class="air-segment">
+        <input type="radio" name="path-frame" value={key} checked={key === "standard"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const reports = [mac[theme], ...Object.values(linux)];
+    const paths = Math.min(...reports.map(r => r.score.paths));
+    const {stroke, stroke_grid_limit} = linux["x11-1"].score;
+    const percent = (value: number) => (value * 100).toFixed(2) + "%";
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class="crop">
+            {steps.map(([key, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              return <img data-path={key} src={image(prefix + theme + "/" + folder + "/" + key)}
+                width={folder === "x11-1" ? 560 : 1120} height={folder === "x11-1" ? 360 : folder === "gpui" ? 722 : 720}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        {steps.map(([key, , description]) => <span data-path={key}>{description}</span>)}
+        <p>All {mac[theme].score.probes} pointer checks per run agreed with SwiftUI. Filled paths overlapped by at least {percent(paths)}. At 1× the red stroke reached {percent(stroke)} against a maximum of {percent(stroke_grid_limit)} on that pixel grid.</p>
+        <span class="study-links"><a href="/source/paths-mac.txt">Mac measurements</a><a href={"/source/paths-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#draw-a-path-in-a-canvas">Draw a path</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #vector-paths:not(:has([value="15"]:checked)) [data-path="15"],
+  #vector-paths:not(:has([value="65"]:checked)) [data-path="65"],
+  #vector-paths:not(:has([value="95"]:checked)) [data-path="95"],
+  #vector-paths:not(:has([value="standard"]:checked)) [data-path="standard"],
+  #vector-paths:not(:has([value="offset"]:checked)) [data-path="offset"],
+  #vector-paths:not(:has([value="reversed"]:checked)) [data-path="reversed"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop, .backdrop { overflow: hidden; border-radius: var(--air-radius-control); }
+  .crop { aspect-ratio: 560 / 318; }
+  .crop img { display: block; margin-block-start: -5.36%; }
+  .backdrop { aspect-ratio: 560 / 270; margin-block: var(--air-space-16); }
+  .backdrop img { display: block; width: 100%; height: auto; margin-block-start: -13.9%; }
+</style>

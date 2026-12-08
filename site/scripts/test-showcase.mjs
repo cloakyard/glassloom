@@ -125,7 +125,7 @@ async function checkComponents(page) {
   assert(total > 130);
   assert.equal(await count.innerText(), `${total} entries`);
   assert.equal(await page.locator("#component-clear").isVisible(), false);
-  for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader", "Color"]) {
+  for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader", "Color", "Canvas", "Path"]) {
     await query.fill("Glass" + name);
     assert.equal(await rows.locator("dt a").innerText(), name);
     assert.equal(await rows.locator(".component-evidence a").count(), 2);
@@ -911,6 +911,35 @@ async function checkCaptures(page) {
         assert(text.includes(formLinux["x11-1"].score.switch_offset_pt + " pt"));
       } else {
         assert(text.includes(formData.swiftui.states[state].tiles.first[state === "mirrored" ? 2 : 0] + " pt"));
+      }
+    }
+    {
+      const paths = page.locator("#vector-paths");
+      const frame = paths.locator("figure:visible");
+      for (const shape of ["15", "65", "95"]) {
+        await paths.locator('input[value="' + shape + '"]').check();
+        const example = paths.locator(".backdrop img:visible");
+        assert.equal(await example.getAttribute("data-path"), shape);
+        await example.scrollIntoViewIfNeeded();
+        await example.evaluate(el => el.decode());
+      }
+      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const scores = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#draw-a-path-in-a-canvas");
+      for (const step of ["standard", "offset", "reversed"]) {
+        await paths.locator('input[value="' + step + '"]').check();
+        const images = frame.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-path"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const text = await frame.locator("figcaption").innerText();
+        assert(text.includes(scores.score.probes + " pointer checks"));
+        assert(text.includes((linux["x11-1"].score.stroke_grid_limit * 100).toFixed(2) + "%"));
+        assert.equal(await frame.locator("figcaption [data-path]:visible").getAttribute("data-path"), step);
       }
     }
     {

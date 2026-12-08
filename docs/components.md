@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 62 partial and 72 planned.**
+**0 of 134 verified on all three platforms. 66 partial and 68 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 124 have evidence (30.8%), including 0 verified. 278 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 132 have evidence (32.8%), including 0 verified. 270 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 62 | 72 | 134 |
-| Linux | 0 | 62 | 72 | 134 |
+| macOS | 0 | 66 | 68 | 134 |
+| Linux | 0 | 66 | 68 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -179,7 +179,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | --- | --- | --- | --- | --- | --- |
 | [`Image`](https://developer.apple.com/documentation/swiftui/images) | — | Planned | Planned | Planned | Check asset scale, template and symbol rendering, resizing, tint and accessible labels. |
 | [`AsyncImage`](https://developer.apple.com/documentation/swiftui/images) | — | Planned | Planned | Planned | Match loading, failure, cancellation, replacement and transition behavior. |
-| [`Canvas`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Compare drawing order, clipping, symbols and color handling. |
+| [`Canvas`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | `GlassCanvas` | [Partial](../evidence/interaction/paths/results.json) | [Partial](../evidence/interaction/paths/linux/light/results.json) | Planned | Compare symbols, blend modes, nonrectangular clips, transforms and accessibility. |
 | [`TimelineView`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Match update schedules, pauses and reduced cadence. |
 | [`PhaseAnimator`](https://developer.apple.com/documentation/swiftui/animations) | — | Planned | Planned | Planned | Verify phase progression, triggers, interruption and reduced motion. |
 | [`KeyframeAnimator`](https://developer.apple.com/documentation/swiftui/animations) | — | Planned | Planned | Planned | Check duration, timing curves and retargeting of independent tracks. |
@@ -196,13 +196,13 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`Rectangle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare clipping, fractional pixel alignment and accessible hosts. |
 | [`RoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Extend continuous glass corners to ordinary fills and strokes. Check animation and clipping. |
 | [`UnevenRoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare interpolation, large radii and continuous corners. Live glass needs a shader with four independent radii. |
-| [`ConcentricRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Match nested corner relationships as insets and window geometry change. |
-| [`ContainerRelativeShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Resolve the enclosing shape and inherited margins through nested content. |
+| [`ConcentricRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassContainerShape::concentric` | [Partial](../evidence/interaction/paths/results.json) | [Partial](../evidence/interaction/paths/linux/light/results.json) | Planned | Compare uneven margins, minimum radii, automatic window corners and animated changes. |
+| [`ContainerRelativeShape`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassContainerShape::relative` | [Partial](../evidence/interaction/paths/results.json) | [Partial](../evidence/interaction/paths/linux/light/results.json) | Planned | Compare noncircular containers, asymmetric margins, layout direction and automatic inheritance. |
 | [`DefaultGlassEffectShape`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassSurface::default_shape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare continuous scrolling and more sizes, improve 1× gray rims and verify Windows rendering. |
 | [`Circle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Check clipping, edge highlights over moving content and accessible focus rings. |
 | [`Ellipse`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Improve stroke coverage, check extreme proportions and add a live glass mask. |
 | [`Capsule`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare continuous ends, changing insets and animated optical bounds. |
-| [`Path`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Check curves, fill rules, strokes, masks and path-based hit testing. |
+| [`Path`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassPath` | [Partial](../evidence/interaction/paths/results.json) | [Partial](../evidence/interaction/paths/linux/light/results.json) | Planned | Compare dashed strokes, caps, joins, curved masks, edge hits and transformed paths. |
 
 ## Scenes and windows
 
