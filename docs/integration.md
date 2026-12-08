@@ -184,6 +184,47 @@ On translucent glass the helper returns the window’s usual black or white text
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Other platforms need the host to supply the preference through `.opaque(true)`. A renderer without the backdrop operation defaults to an appearance-based solid fill. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
+## Navigate between views
+
+Run the [navigation example](../crates/glassloom/examples/navigation.rs) with `cargo run --locked -p glassloom --example navigation` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example navigation` on Linux. Open an album and a photo, choose Home, then Restore. Switch to Folders, select Favorites and hide the sidebar. Return to Library to find the same photo.
+
+Store a `GlassNavigationStack<Route>` in your GPUI view. The root has an empty path. Call `.destination(...)` during render to build the current page. For example, this view opens a numbered album from the root.
+
+```rust
+use glassloom::{
+    GlassNavigationLink, GlassNavigationStack,
+    gpui::{Context, Render, Window, div, prelude::*},
+};
+
+#[derive(Default)]
+struct Library {
+    path: GlassNavigationStack<u64>,
+}
+
+impl Render for Library {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let owner = cx.weak_entity();
+        self.path.destination(move |route| match route {
+            None => div().child(GlassNavigationLink::new(
+                "album", "Open album", 42_u64, move |id, _, cx| {
+                    let _ = owner.update(cx, |view, cx| {
+                        view.path.push(id);
+                        cx.notify();
+                    });
+                },
+            )),
+            Some(id) => div().child(format!("Album {id}")),
+        })
+    }
+}
+```
+
+Use `.pop()` for Back. It returns `None` at the root. Save the vector from `.pop_to_root()` and pass it to `.replace(saved)` to restore the path. For restoration across launches, your application must persist the routes and validate them against current data.
+
+The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps the selected tab, folder and path in the host. Pass the selected key to `GlassTabView::new`, update it in the callback and call `cx.notify()`. Add each page with `.tab(GlassTab::new(key, title, build))`. Use unique, stable keys. Only the selected builder runs. A missing key leaves the body empty. Keep any state you need after switching tabs in the host or a retained entity.
+
+Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. The host controls collapse. See the [SwiftUI comparison](research.md#navigation-and-restoration) for what was measured.
+
 ## Build a settings form
 
 Use `GlassForm::columns()` when several rows should share a label column. The form measures the widest label each time you render. A standalone `GlassLabeledContent` centers the pair in its frame. Pass a switch or another GPUI element as the value and keep its state in the host.

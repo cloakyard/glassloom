@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 43 partial and 91 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 48 partial and 86 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 86 have evidence (21.4%), including 0 verified. 316 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 96 have evidence (23.9%), including 0 verified. 306 have no recorded comparison.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -151,6 +151,10 @@ The [shape study](research.md#shape-outlines-and-glass) compares six filled shap
 ### Scrolling and grids
 
 [Scrolling and grid placement](research.md#scrolling-and-grid-placement) covers fixed-size lazy stacks and grids on both axes, index jumps, clipped cells, explicit rows and a two-column span. The Mac and Linux runs matched all 200 pointer targets. Mac also matched a 48 pt wheel step and reversal. Variable sizes, adaptive tracks, focus and accessibility across recycled cells, Linux wheel motion and Windows remain open.
+
+### Navigation and tabs
+
+The [navigation replay](research.md#navigation-and-restoration) covers a typed two-level path, cancelled and disabled links, in-memory restoration, tab selection and a two-column split on Mac and software Linux. Interactive transitions, focus and assistive navigation, automatic collapse, three columns, tab customization and native Windows tests remain open.
 
 ### Settings forms
 

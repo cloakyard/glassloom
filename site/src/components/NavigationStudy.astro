@@ -1,0 +1,72 @@
+---
+import mac from "../../../evidence/interaction/navigation/results.json";
+import light from "../../../evidence/interaction/navigation/linux/light/results.json";
+import dark from "../../../evidence/interaction/navigation/linux/dark/results.json";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/navigation/**/{album,restore,favorites,collapsed,library}.png",
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const frames = [
+  ["album", "Album", "Landscapes open in the Library tab."],
+  ["restore", "Restore", "Alpine lake restored from the saved path."],
+  ["favorites", "Favorites", "Favorites selected with the sidebar visible."],
+  ["collapsed", "Hide sidebar", "The same photo centered with the sidebar hidden."],
+  ["library", "Return", "The photo still open after returning to Library."],
+] as const;
+---
+<section id="navigation-path" tabindex="-1" class="measurement-study">
+  <h2>Keeping your place across tabs</h2>
+  <p>Follow a photo from an album to a saved path. Switch to Favorites and hide the sidebar. When you return to Library, the same photo is still open.</p>
+  <fieldset class="picker">
+    <legend>Navigation step</legend>
+    <div class="air-segments">
+      {frames.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name="navigation-frame" value={value} checked={value === "favorites"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const { score } = mac[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class:list={["crop", {metal: folder === "gpui"}]}>
+            {frames.map(([state, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/navigation/" + prefix + theme + "/" + folder + "/" + state + ".png";
+              if (!images[path]) throw new Error("Missing navigation capture " + path);
+              return <img class={state} src={images[path]} width={folder === "x11-1" ? 620 : 1240}
+                height={folder === "x11-1" ? 400 : folder === "gpui" ? 866 : 800}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        <span class="album">A click opens Landscapes. Dragging away before release left Library at the root.</span>
+        <span class="restore">Home saved the two destinations and cleared the path. Restore reopened Alpine lake in one step.</span>
+        <span class="favorites">Favorites replaces Landscapes in the detail column. Library keeps its own path while hidden.</span>
+        <span class="collapsed">The photo moved {score.shift_pt} pt to the left on Mac and {linux["wayland-2"].score.shift_pt} pt on Wayland. The selected folder stayed the same.</span>
+        <span class="library">Returning to Library kept both destinations. Back still leads to Landscapes.</span>
+        <p>All {score.states} settled views and {score.matched_events} changes matched SwiftUI’s sequence. Heading edges differed by up to {score.max_heading_edge_error_pt} pt on Mac and {Math.max(...Object.values(linux).map(row => row.score.max_heading_edge_error_pt))} pt on Linux.</p>
+        <span class="study-links"><a href="/source/navigation-mac.txt">Mac measurements</a><a href={"/source/navigation-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#navigate-between-views">Build the example</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #navigation-path:not(:has([value="album"]:checked)) .album,
+  #navigation-path:not(:has([value="restore"]:checked)) .restore,
+  #navigation-path:not(:has([value="favorites"]:checked)) .favorites,
+  #navigation-path:not(:has([value="collapsed"]:checked)) .collapsed,
+  #navigation-path:not(:has([value="library"]:checked)) .library { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 620 / 400; }
+  .metal img { margin-block-start: calc(-100% * 32 / 620); }
+</style>

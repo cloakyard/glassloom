@@ -17,9 +17,9 @@
 ## Overview
 
 <!-- progress:start -->
-**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 43 partial and 91 planned.
+**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 48 partial and 86 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 86 have evidence (21.4%), including 0 verified. 316 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 96 have evidence (23.9%), including 0 verified. 306 have no recorded comparison.
 
 [7 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -39,6 +39,7 @@ The macOS preview uses Metal. An experimental Linux port runs the same surface A
 - [Draw shapes](docs/integration.md#draw-shapes) with fills, inside borders and pointer tests. Choose continuous glass corners or circular ends. [Rust example](crates/glassloom/examples/shapes.rs)
 - [Build a sidebar](docs/integration.md#build-a-sidebar) with sections, nested folders and unread counts. Selection follows the folder when favorites move. [Rust example](crates/glassloom/examples/sidebar.rs)
 - [Browse 1,250 swatches](crates/glassloom/examples/collections.rs) with a virtualized grid. Jump to the selected color or move with the arrow keys. [Collection guide](docs/integration.md#scroll-through-a-collection)
+- [Keep your place across tabs](docs/integration.md#navigate-between-views) with a typed path, glass links and a collapsible sidebar. [Rust example](crates/glassloom/examples/navigation.rs)
 - [Build a settings form](docs/integration.md#build-a-settings-form) with aligned labels, nested boxes and a working switch. [Rust example](crates/glassloom/examples/forms.rs)
 - [Lay out a glass panel](docs/integration.md#lay-out-a-glass-panel) with `GlassStack` rows, columns, spacers and dividers. Use `GlassLayers` to place controls above a surface. [Preferences example](crates/glassloom/examples/stacks.rs) · [SwiftUI comparison](docs/research.md#stack-spacing-and-layer-order)
 - Use `GlassSwitch` for an on/off setting. The thumb lifts into glass, [stretches through quick turns](docs/research.md#switch-stretch-through-a-turn) and [settles on release](docs/research.md#switch-release-and-final-pixels). On Linux, a temporary fill keeps the thumb moving while the [lens shader](docs/research.md#faster-switch-refraction-on-software-vulkan) loads. [Compare interrupted drags with SwiftUI](docs/research.md#switch-release-and-interruption). [Switch guide](docs/integration.md#add-a-glass-switch) · [Half-speed replay](evidence/interaction/switch/light.mp4) · [Rapid turns and Reduce Motion](docs/research.md#switch-reversals-and-reduce-motion) · [SwiftUI comparison](docs/research.md#desktop-glass-switch)

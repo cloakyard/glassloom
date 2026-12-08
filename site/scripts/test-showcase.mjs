@@ -759,6 +759,27 @@ async function checkCaptures(page) {
       assert(caption.includes(collectionReport.wheel.grid_displacement_pt + " pt"));
       assert(caption.includes({center: "item 61", end: "1,243", initial: "sixth item"}[state]));
     }
+    const navigation = page.locator("#navigation-path");
+    const navFigure = navigation.locator("figure:visible");
+    const navLinks = await navFigure.locator("a").evaluateAll(links => links.map(a => a.href));
+    const navMac = (await (await page.request.get(navLinks[0])).json())[appearance].score;
+    const navLinux = await (await page.request.get(navLinks[1])).json();
+    assert.equal(new URL(navLinks[2]).hash, "#navigate-between-views");
+    for (const state of ["album", "restore", "collapsed", "library", "favorites"]) {
+      await navigation.locator('input[value="' + state + '"]').check();
+      const pictures = navFigure.locator("img:visible");
+      assert.equal(await pictures.count(), 4);
+      for (const img of await pictures.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute("class"), state);
+      }
+      const caption = await navFigure.locator("figcaption").innerText();
+      assert(caption.includes(navMac.matched_events + " changes"));
+      assert(caption.includes(navMac.states + " settled views"));
+      assert.equal(await navFigure.locator("figcaption > span." + state + ":visible").count(), 1);
+      if (state === "collapsed") assert(caption.includes(navLinux["wayland-2"].score.shift_pt + " pt on Wayland"));
+    }
     const forms = page.locator("#settings-form");
     const form = forms.locator("figure:visible");
     const formLinks = await form.locator("a").evaluateAll(links => links.map(a => a.href));

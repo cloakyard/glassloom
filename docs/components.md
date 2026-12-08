@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 43 partial and 91 planned.**
+**0 of 134 verified on all three platforms. 48 partial and 86 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 86 have evidence (21.4%), including 0 verified. 316 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 96 have evidence (23.9%), including 0 verified. 306 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 43 | 91 | 134 |
-| Linux | 0 | 43 | 91 | 134 |
+| macOS | 0 | 48 | 86 | 134 |
+| Linux | 0 | 48 | 86 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -93,11 +93,11 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 
 | Apple API | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- |
-| [`NavigationStack`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Match path updates, back navigation, restoration and interactive transitions. |
-| [`NavigationLink`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Check destination activation, selection, focus and disabled states. |
-| [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Match two and three columns, collapse, compact selection and restoration. |
-| [`TabView`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Compare tab bar, page and sidebar variants, selection, customization and minimization. |
-| [`Tab`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Match tab labels, badges, roles, selection and accessibility. |
+| [`NavigationStack`](https://developer.apple.com/documentation/swiftui/navigation) | `GlassNavigationStack` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | Planned | Check interactive transitions, system back actions and restoration across launches. |
+| [`NavigationLink`](https://developer.apple.com/documentation/swiftui/navigation) | `GlassNavigationLink` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | Planned | Compare focused activation, accessibility and selection in lists. |
+| [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigation) | `GlassNavigationSplitView` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | Planned | Match three columns, resizing, automatic collapse and compact selection. |
+| [`TabView`](https://developer.apple.com/documentation/swiftui/navigation) | `GlassTabView` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | Planned | Compare keyboard navigation, page and sidebar variants, customization and minimization. |
+| [`Tab`](https://developer.apple.com/documentation/swiftui/navigation) | `GlassTab` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | Planned | Check badges, roles, custom labels, focus and accessible selection. |
 | [`tabViewBottomAccessory`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Verify expanded and inline accessory placement when a tab bar minimizes. |
 | [`TabSection`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Compare tab grouping, headers, visibility and reordering. |
 | [`inspector`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Compare trailing detail presentation, resizing, dismissal and focus return. |

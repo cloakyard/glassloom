@@ -525,6 +525,25 @@ The [grader](../scripts/verify-collections.py) checks SwiftUI and GPUI against t
 
 On the Mac, each view received precise local wheel events on its horizontal and vertical grids. Both moved 48 pt, leaving the neighboring stacks unchanged. Reversing the events restored the original pixels. The Linux comparison uses jumps and pointer input. Trackpad momentum, overscroll, dynamic item sizes, insertion and removal, pinned sections, keyboard traversal and assistive navigation remain open.
 
+### Navigation and restoration
+
+The [SwiftUI window](../reference/interaction/NavigationReference.swift) and [Rust scene](../crates/glassloom/examples/navigation/scene.rs) share a 620 × 400 pt content area and [17 steps](../reference/interaction/navigation.steps). Each window starts at Library. A drag ending outside the link cancels activation. Opening the album and its photo adds two values to the path. Back removes one. Home saves the reopened path in memory and clears it. Restore returns to the photo. These three buttons are host actions in both implementations.
+
+The second tab contains a 176 pt sidebar. Selecting Favorites replaces the orange card with a purple one. Hiding the sidebar moves its center from x = 398 to x = 310 pt. Showing the sidebar restores the original position. Reselecting Folders leaves the state unchanged. Returning to Library shows the restored photo, and switching back to Folders keeps Favorites selected.
+
+The 2× Mac ran macOS 27.2.1 with active light and dark windows and standard accessibility settings. Each Linux appearance used llvmpipe on X11 and Wayland at 1× and 2×. All ten Glassloom runs reproduced the 17 settled states and 12 change callbacks, including no action on the disabled Back button or final link. The [grader](../scripts/verify-navigation.py) checks the full path even while hidden. It also checks the card color and bounds, tab selection and contrast of the sidebar labels in the captured pixels.
+
+| Measurement | [Mac](../evidence/interaction/navigation/results.json) | [Linux light](../evidence/interaction/navigation/linux/light/results.json) | [Linux dark](../evidence/interaction/navigation/linux/dark/results.json) |
+| --- | ---: | ---: | ---: |
+| Largest card edge difference | 0.5 pt | 0 pt | 0 pt |
+| Largest heading ink difference | 1 pt | 5 pt | 5.5 pt |
+| Largest tab fill sample difference | 1/255 | 1/255 | 1/255 |
+| Detail movement on collapse | 88 pt | 88 pt | 88 pt |
+
+Tab samples use small areas clear of text. They do not measure the rim or animation. Linux fonts still differ. The trace uses explicit column visibility and an in-memory path. Interactive back gestures, transition timing, automatic resizing, keyboard traversal, assistive navigation, restoration after relaunch and Windows need separate tests.
+
+Run `./scripts/compare-navigation` on a 2× Mac. Run `./scripts/compare-linux --navigation` with `GLASS_APPEARANCE=light` and again with `GLASS_APPEARANCE=dark`. Use `./scripts/check-preview` to regrade the archive.
+
 ### Settings forms
 
 The [SwiftUI reference](../reference/interaction/FormReference.swift) and [Glassloom example](../crates/glassloom/examples/forms/scene.rs) put the same marker views in nested boxes, a horizontal group, a column form and a standalone pair. They also mount a Notifications panel with real text and a switch. The seven captures cover wide, compact, mirrored, sound on, sound off, sound on again and restoration. The reference ran on a 2× Mac in both active appearances with standard accessibility settings. Linux ran under X11 and Wayland at 1× and 2× using Mesa software Vulkan.
