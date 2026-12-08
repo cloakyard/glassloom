@@ -63,9 +63,8 @@ impl GlassListState {
                 if key == "left" {
                     let parent = (*parent)?;
                     lines.iter().position(|line| line.id() == Some(parent))?
-                } else if open && *branch {
-                    i + 1
                 } else {
+                    // SwiftUI leaves an already open branch selected on Right.
                     return None;
                 }
             }
@@ -521,7 +520,8 @@ mod tests {
         let mut state = GlassListState::new(Some(2));
         for (key, selected, open) in [
             ("right", 2, true),
-            ("right", 3, true),
+            ("right", 2, true),
+            ("down", 3, true),
             ("left", 2, true),
             ("left", 2, false),
         ] {
