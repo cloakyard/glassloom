@@ -102,6 +102,10 @@ name = "gradients"
 path = "../../crates/glassloom/examples/gradients.rs"
 
 [[example]]
+name = "paths"
+path = "../../crates/glassloom/examples/paths.rs"
+
+[[example]]
 name = "adaptive"
 path = "../../crates/glassloom/examples/adaptive.rs"
 

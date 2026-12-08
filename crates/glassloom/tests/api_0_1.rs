@@ -472,3 +472,38 @@ fn adaptive_colors_and_gradient_fills() {
     ));
     element(GlassGradient::angular(point(0.5, 0.5), -45., 270., colors));
 }
+
+#[test]
+fn paths_and_inherited_corners() {
+    use glassloom::{
+        GlassCanvas, GlassContainerShape, GlassDrawing, GlassGeometryReader, GlassPath,
+        gpui::{FillRule, prelude::*},
+    };
+    let frame = Bounds::new(point(px(0.), px(0.)), size(px(40.), px(32.)));
+    let mut path = GlassPath::rect(frame);
+    path.move_to(point(px(4.), px(4.)));
+    path.line_to(point(px(16.), px(4.)));
+    path.quad_to(point(px(24.), px(8.)), point(px(16.), px(24.)));
+    path.cubic_to(
+        point(px(14.), px(28.)),
+        point(px(6.), px(22.)),
+        point(px(4.), px(4.)),
+    );
+    path.close();
+    assert!(path.contains(point(px(2.), px(2.)), FillRule::EvenOdd));
+    element(GlassCanvas::new(move |ctx: &mut GlassDrawing<'_>, _| {
+        ctx.clipped(frame, |draw| {
+            draw.translated(point(px(1.), px(2.)), |draw| {
+                draw.fill(&path, rgb(0x2277ee), FillRule::NonZero);
+                draw.stroke(&path, rgb(0xff4444), px(2.));
+            });
+        });
+    }));
+    element(GlassGeometryReader::new(|g| {
+        let container = GlassContainerShape::new(g, px(20.));
+        let _ = container.radius_in(g.frame);
+        div()
+            .child(GlassContainerShape::relative(container, rgb(0xff0000)))
+            .child(GlassContainerShape::concentric(container, rgb(0x00ffff)))
+    }));
+}

@@ -20,6 +20,8 @@ pub use checkbox::{CheckState, GlassCheckbox};
 pub use collection::{
     GlassGrid, GlassGridRow, GlassScrollAnchor, GlassScrollReader, GlassScrollView,
 };
+mod drawing;
+pub use drawing::{GlassCanvas, GlassContainerShape, GlassDrawing, GlassPath};
 mod editor;
 mod field;
 pub use field::{
