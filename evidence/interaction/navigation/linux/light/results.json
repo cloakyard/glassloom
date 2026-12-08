@@ -1,0 +1,1610 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "matched_events": 12,
+      "states": 17,
+      "shift_pt": 88.0,
+      "max_card_edge_error_pt": 0.0,
+      "max_tab_sample_error": 1,
+      "max_heading_edge_error_pt": 4.5
+    },
+    "events": [
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path= folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=detail",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=0 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=all"
+    ],
+    "frames": {
+      "root": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "cancel": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "album": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          253.0,
+          190.0,
+          367.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "photo": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-link": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          253.0,
+          190.0,
+          367.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "reopen": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "home": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "restore": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "folders": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          341.0,
+          244.0,
+          455.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          76.0,
+          203.7
+        ]
+      },
+      "favorites": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          344.0,
+          244.0,
+          451.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          205.0,
+          79.0
+        ]
+      },
+      "collapsed": {
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ],
+        "heading_pt": [
+          256.0,
+          244.0,
+          363.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "expanded": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          344.0,
+          244.0,
+          451.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          205.0,
+          79.0
+        ]
+      },
+      "reselect": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          344.0,
+          244.0,
+          451.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          205.0,
+          79.0
+        ]
+      },
+      "library": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "retained": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          344.0,
+          244.0,
+          451.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          205.0,
+          79.0
+        ]
+      }
+    },
+    "shift_pt": 88.0
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "matched_events": 12,
+      "states": 17,
+      "shift_pt": 88.0,
+      "max_card_edge_error_pt": 0.0,
+      "max_tab_sample_error": 1,
+      "max_heading_edge_error_pt": 5.0
+    },
+    "events": [
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path= folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=detail",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=0 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=all"
+    ],
+    "frames": {
+      "root": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "cancel": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "album": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          253.0,
+          190.0,
+          367.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "photo": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-link": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          253.0,
+          190.0,
+          367.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "reopen": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "home": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "restore": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "folders": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          341.0,
+          244.0,
+          455.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          79.0,
+          241.0
+        ]
+      },
+      "favorites": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          343.5,
+          244.0,
+          451.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          79.0
+        ]
+      },
+      "collapsed": {
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ],
+        "heading_pt": [
+          255.5,
+          244.0,
+          363.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "expanded": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          343.5,
+          244.0,
+          451.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          79.0
+        ]
+      },
+      "reselect": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          343.5,
+          244.0,
+          451.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          79.0
+        ]
+      },
+      "library": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "retained": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          343.5,
+          244.0,
+          451.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          79.0
+        ]
+      }
+    },
+    "shift_pt": 88.0
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "matched_events": 12,
+      "states": 17,
+      "shift_pt": 88.0,
+      "max_card_edge_error_pt": 0.0,
+      "max_tab_sample_error": 1,
+      "max_heading_edge_error_pt": 4.5
+    },
+    "events": [
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path= folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=detail",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=0 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=all"
+    ],
+    "frames": {
+      "root": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "cancel": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "album": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          253.0,
+          190.0,
+          367.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "photo": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-link": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          253.0,
+          190.0,
+          367.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "reopen": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "home": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "restore": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "folders": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          341.0,
+          244.0,
+          455.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          76.0,
+          203.7
+        ]
+      },
+      "favorites": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          344.0,
+          244.0,
+          451.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          205.0,
+          79.0
+        ]
+      },
+      "collapsed": {
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ],
+        "heading_pt": [
+          256.0,
+          244.0,
+          363.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "expanded": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          344.0,
+          244.0,
+          451.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          205.0,
+          79.0
+        ]
+      },
+      "reselect": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          344.0,
+          244.0,
+          451.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          205.0,
+          79.0
+        ]
+      },
+      "library": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          256.0,
+          190.0,
+          363.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "retained": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          344.0,
+          244.0,
+          451.0,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          205.0,
+          79.0
+        ]
+      }
+    },
+    "shift_pt": 88.0
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "matched_events": 12,
+      "states": 17,
+      "shift_pt": 88.0,
+      "max_card_edge_error_pt": 0.0,
+      "max_tab_sample_error": 1,
+      "max_heading_edge_error_pt": 5.0
+    },
+    "events": [
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path= folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=detail",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=0 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=all"
+    ],
+    "frames": {
+      "root": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "cancel": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "album": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          253.0,
+          190.0,
+          367.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "photo": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-link": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          253.0,
+          190.0,
+          367.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "reopen": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "home": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          277.0,
+          190.0,
+          344.0,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "restore": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "folders": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          341.0,
+          244.0,
+          455.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          79.0,
+          241.0
+        ]
+      },
+      "favorites": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          343.5,
+          244.0,
+          451.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          79.0
+        ]
+      },
+      "collapsed": {
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ],
+        "heading_pt": [
+          255.5,
+          244.0,
+          363.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "expanded": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          343.5,
+          244.0,
+          451.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          79.0
+        ]
+      },
+      "reselect": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          343.5,
+          244.0,
+          451.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          79.0
+        ]
+      },
+      "library": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          255.5,
+          190.0,
+          363.5,
+          209.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "retained": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          343.5,
+          244.0,
+          451.5,
+          263.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          79.0
+        ]
+      }
+    },
+    "shift_pt": 88.0
+  }
+}

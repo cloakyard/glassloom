@@ -1,0 +1,18 @@
+#!/bin/sh
+# Compare settled destinations and change events with the same native pointer trace.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/navigation-comparison.XXXXXX")
+echo "Navigation captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/NavigationReference.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
+    "$run/native" "$run/$theme/swiftui" "$theme" reference/interaction/navigation.steps
+    "$probe" --capture-navigation "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+    sed -n 's/^navigation event //p' "$run/$theme/window.log" >"$run/$theme/gpui/events.txt"
+done
+"${PYTHON:-python3}" scripts/verify-navigation.py "$run"

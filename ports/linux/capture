@@ -8,6 +8,7 @@ title='GPUI Linux Glass'
 if [[ ${GLASS_SHAPES:-0} == 1 ]]; then title='Glass shapes'; fi
 if [[ ${GLASS_SIDEBAR:-0} == 1 ]]; then title='Glass sidebar'; fi
 if [[ ${GLASS_COLLECTIONS:-0} == 1 ]]; then title='Glass collections'; fi
+if [[ ${GLASS_NAVIGATION:-0} == 1 ]]; then title='Glass navigation'; fi
 if [[ ${GLASS_FORMS:-0} == 1 ]]; then title='Glass forms'; fi
 if [[ ${GLASS_STACKS:-0} == 1 ]]; then title='Glass stacks'; fi
 if [[ ${GLASS_INDICATORS:-0} == 1 ]]; then title='Glass indicators'; fi
@@ -121,7 +122,7 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
     gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
@@ -130,7 +131,7 @@ else
 fi
 options=()
 if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi
-if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
+if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
 if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then
     export GLASS_LAUNCH=$(python3 -c 'import time; print(time.monotonic())')
@@ -152,7 +153,7 @@ for _ in {1..200}; do
     sleep .1
 done
 focus_fixture
-if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
+if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
     sleep 1
     if [[ $backend == x11 ]]; then
         geometry="$wid"
@@ -202,6 +203,11 @@ PYTHON
         done
         sed -n 's/^hit //p' "$out/window.log" >"$out/hits.txt"
         sed -n 's/^build //p' "$out/window.log" | LC_ALL=C sort -u >"$out/built.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_NAVIGATION:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        python3 /study/ports/linux/navigation.py "$backend" "$scale" "$geometry" "$out"
         vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
         exit 0
     elif [[ ${GLASS_FORMS:-0} == 1 ]]; then

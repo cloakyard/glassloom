@@ -12,6 +12,8 @@ mod frame_study;
 #[cfg(target_os = "macos")]
 mod group_study;
 #[cfg(target_os = "macos")]
+mod navigation_study;
+#[cfg(target_os = "macos")]
 mod preferences;
 #[cfg(target_os = "macos")]
 mod recovery;
@@ -320,6 +322,14 @@ fn main() {
         && matches!(appearance.as_str(), "light" | "dark")
     {
         form_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-navigation"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        navigation_study::run(path.into(), appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]
