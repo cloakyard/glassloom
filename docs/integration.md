@@ -214,6 +214,31 @@ The [preferences example](../crates/glassloom/examples/stacks.rs) uses two worki
 
 Reproduce the [stack comparison](research.md#stack-spacing-and-layer-order) with `./scripts/compare-stacks` on a 2× Mac using standard contrast and transparency. Run `./scripts/compare-linux --stacks` on Linux or in Docker and repeat with `GLASS_APPEARANCE=dark`. The Linux grader reads the archived SwiftUI reference. Check the saved Mac and Linux results together with `./scripts/check-preview`.
 
+## Draw shapes
+
+Use `GlassShape` for a rectangle, rounded rectangle, uneven rounded rectangle, circle, ellipse or capsule. A circle stays centered and fits the shorter side. An ellipse stretches to both edges. The fill and inside stroke take the size of their parent.
+
+```rust
+use glassloom::{GlassMaterial, GlassShape, GlassSurface};
+use glassloom::gpui::{div, prelude::*, px, rgb};
+
+fn shapes() -> impl IntoElement {
+    let circle = GlassShape::Circle.glass(GlassMaterial::Regular).unwrap();
+    div().flex().gap(px(16.))
+        .child(div().w(px(112.)).h(px(64.)).child(circle))
+        .child(div().w(px(112.)).h(px(64.))
+            .child(GlassShape::Ellipse.stroke_border(rgb(0xff624a), px(4.))))
+        .child(div().relative().w(px(112.)).h(px(64.))
+            .child(GlassSurface::default_shape(GlassMaterial::Regular)))
+}
+```
+
+Paint a backdrop first. The glass circle above has a diameter of 64 pt. The last surface approximates SwiftUI’s implicit continuous shape with a circular capsule. The live glass shader accepts a single corner radius. `Ellipse.glass(...)` and `UnevenRoundedRectangle { ... }.glass(...)` return `None`. Choose a fill or stroke for these two shapes.
+
+Use `.fill(rgb(0x2981fa))` for a solid face. Rounded shapes clamp each radius to half the shorter side. Uneven corners use physical positions. Call `.mirrored()` to swap left and right for a right-to-left layout. Call `shape.contains(frame, event.position)` with both arguments in the same coordinates to test the filled contour, including the interior of a stroked shape. The host handles gestures, focus, clipping and accessibility.
+
+Run the [example](../crates/glassloom/examples/shapes.rs) with `cargo run --locked -p glassloom --example shapes` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example shapes` on Linux. Press C to cycle through wide fills, tall mirrored corners and inside borders. Click the upper six shapes and check the terminal for the target. The [scene](../crates/glassloom/examples/shapes/scene.rs) shares its geometry with the [SwiftUI comparison](research.md#shape-outlines-and-glass).
+
 ## Build a sidebar
 
 Store a `GlassListState` in the host view. Give each row a unique, stable integer ID across the entire list. The selected ID and expanded branches survive sorting, insertion and collapse. Use the change callback to store the new state and notify the view.

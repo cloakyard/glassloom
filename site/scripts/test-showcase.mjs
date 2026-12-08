@@ -674,6 +674,31 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const shapes = page.locator("#shape-outlines");
+    const shapeFigure = shapes.locator("figure:visible");
+    const shapeLinks = await shapeFigure.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+    const shapeMac = (await (await page.request.get(shapeLinks[0])).json())[appearance];
+    const shapeLinux = await (await page.request.get(shapeLinks[1])).json();
+    assert.equal(new URL(shapeLinks[2]).hash, "#draw-shapes");
+    assert.deepEqual(shapeLinux["wayland-2"].hits, shapeMac.hits);
+    for (const state of ["tall", "border", "wide"]) {
+      await shapes.locator('input[value="' + state + '"]').check();
+      const shots = shapeFigure.locator("img:visible");
+      assert.equal(await shots.count(), 4);
+      for (const img of await shots.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+        const position = await img.evaluate(el => {
+          const frame = el.parentElement.getBoundingClientRect();
+          return (frame.top - el.getBoundingClientRect().top) * 520 / frame.width - (el.parentElement.classList.contains("metal") ? 32 : 0);
+        });
+        assert(Math.abs(position - (state === "wide" ? 228 : 8)) < 1);
+      }
+      const fraction = state === "border" ? shapeLinux["x11-1"].states.border.ellipse.grid_max : shapeMac.states[state].default.overlap;
+      const caption = await shapeFigure.locator("figcaption").innerText();
+      assert(caption.includes((fraction * 100).toFixed(2) + "%"));
+      assert(caption.includes(shapeMac.score.hits + " clicks"));
+    }
     const sidebar = page.locator("#sidebar-selection");
     const sidebarFigure = sidebar.locator("figure:visible");
     const sidebarLinks = await sidebarFigure.locator("a").evaluateAll(nodes => nodes.map(a => a.href));

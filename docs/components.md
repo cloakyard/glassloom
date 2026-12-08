@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 32 partial and 102 planned.**
+**0 of 134 verified on all three platforms. 39 partial and 95 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 64 have evidence (15.9%), including 0 verified. 338 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 78 have evidence (19.4%), including 0 verified. 324 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 32 | 102 | 134 |
-| Linux | 0 | 32 | 102 | 134 |
+| macOS | 0 | 39 | 95 | 134 |
+| Linux | 0 | 39 | 95 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -193,15 +193,15 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 
 | Apple API | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- |
-| [`Rectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Compare fill, stroke, clipping, hit shape and pixel alignment. |
-| [`RoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Match continuous and circular corners with independent radii. |
-| [`UnevenRoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Verify per-corner radii, interpolation and layout direction. |
+| [`Rectangle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare clipping, fractional pixel alignment and accessible hosts. |
+| [`RoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Extend circular corners to continuous curves, animation and clipping. |
+| [`UnevenRoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare interpolation, large radii and continuous corners. Live glass needs a shader with four independent radii. |
 | [`ConcentricRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Match nested corner relationships as insets and window geometry change. |
 | [`ContainerRelativeShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Resolve the enclosing shape and inherited margins through nested content. |
-| [`DefaultGlassEffectShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Verify the implicit glass silhouette as bounds and control size change. |
-| [`Circle`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Check fitting, edge highlights, clipping and circular hit testing. |
-| [`Ellipse`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Compare nonuniform curvature, strokes and hit geometry. |
-| [`Capsule`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Verify end caps, orientation, insets and optical bounds. |
+| [`DefaultGlassEffectShape`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassSurface::default_shape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Replace the circular approximation with the continuous contour and compare moving highlights across control sizes. |
+| [`Circle`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Check clipping, edge highlights over moving content and accessible focus rings. |
+| [`Ellipse`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Improve stroke coverage, check extreme proportions and add a live glass mask. |
+| [`Capsule`](https://developer.apple.com/documentation/swiftui/shapes) | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare continuous ends, changing insets and animated optical bounds. |
 | [`Path`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Check curves, fill rules, strokes, masks and path-based hit testing. |
 
 ## Scenes and windows

@@ -141,6 +141,7 @@ import turnsPosterDark from "../../../../evidence/interaction/switch/interruptio
 import phoneSwitch from "../../../../evidence/interaction/switch/ios/switch.png?url";
 import phoneStandard from "../../../../evidence/interaction/switch/ios/standard/switch.mp4?url";
 import phoneReduced from "../../../../evidence/interaction/switch/ios/reduced/switch.mp4?url";
+import ShapeStudy from "../../components/ShapeStudy.astro";
 import SidebarStudy from "../../components/SidebarStudy.astro";
 import CollectionStudy from "../../components/CollectionStudy.astro";
 import StackStudy from "../../components/StackStudy.astro";
@@ -246,6 +247,7 @@ const measurements = [{
             <a href="#system-tint">System tint</a>
             <a href="#opaque-foreground">Opaque labels</a>
             <a href="#window-focus">Window states</a>
+            <a href="#shape-outlines">Shape outlines</a>
             <a href="#sidebar-selection">Sidebar selection</a>
             <a href="#collection-layout">Scrolling through a grid</a>
             <a href="#stack-layout">Spacing and layers</a>
@@ -310,6 +312,7 @@ const measurements = [{
               <figcaption>{caption} <a href={scores}>View all measurements</a></figcaption>
             </figure>)}
         </section>)}
+        <ShapeStudy />
         <SidebarStudy />
         <CollectionStudy />
         <StackStudy />

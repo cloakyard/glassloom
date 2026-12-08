@@ -17,9 +17,9 @@
 ## Overview
 
 <!-- progress:start -->
-**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 32 partial and 102 planned.
+**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 39 partial and 95 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 64 have evidence (15.9%), including 0 verified. 338 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 78 have evidence (19.4%), including 0 verified. 324 have no recorded comparison.
 
 [7 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -36,6 +36,7 @@ The macOS preview uses Metal. An experimental Linux port runs the same surface A
 - Open a `GlassMenu` with a click or Space. Arrow keys skip disabled commands. Drag between rows to choose a command on release. [Menu guide](docs/integration.md#add-a-glass-menu) · [SwiftUI comparison](evidence/interaction/menu/light.png)
 - Use [`GlassButton::toggle`](docs/integration.md#add-a-toggle-button) to keep a selected setting highlighted. A mixed group turns on with one click.
 - Use [`GlassCheckbox`](docs/integration.md#add-a-checkbox) for one option or a group. A dash means only some items are checked. Click it to select the entire group.
+- [Draw shapes](docs/integration.md#draw-shapes) with fills, inside borders and pointer tests. Fit circular glass inside a rectangular frame. [Rust example](crates/glassloom/examples/shapes.rs)
 - [Build a sidebar](docs/integration.md#build-a-sidebar) with sections, nested folders and unread counts. Selection follows the folder when favorites move. [Rust example](crates/glassloom/examples/sidebar.rs)
 - [Browse 1,250 swatches](crates/glassloom/examples/collections.rs) with a virtualized grid. Jump to the selected color or move with the arrow keys. [Collection guide](docs/integration.md#scroll-through-a-collection)
 - [Lay out a glass panel](docs/integration.md#lay-out-a-glass-panel) with `GlassStack` rows, columns, spacers and dividers. Use `GlassLayers` to place controls above a surface. [Preferences example](crates/glassloom/examples/stacks.rs) · [SwiftUI comparison](docs/research.md#stack-spacing-and-layer-order)

@@ -1,0 +1,71 @@
+---
+import mac from "../../../evidence/interaction/shapes/results.json";
+import light from "../../../evidence/interaction/shapes/linux/light/results.json";
+import dark from "../../../evidence/interaction/shapes/linux/dark/results.json";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/shapes/**/{wide,tall,border}.png",
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const frames = [
+  ["wide", "Glass", "Default glass, a circular capsule and a centered circle on teal."],
+  ["tall", "Tall", "Tall frames with mirrored corner radii and vertical glass capsules."],
+  ["border", "Borders", "Inside borders on three rectangles, a circle, an ellipse and a capsule."],
+] as const;
+const percent = (n: number) => (n * 100).toFixed(2) + "%";
+---
+<section id="shape-outlines" tabindex="-1" class="measurement-study">
+  <h2>Where a capsule starts to curve</h2>
+  <p>Look at the first two shapes on teal. SwiftUI softens the transition from a straight edge to a rounded end on the left. The middle capsule has circular ends. Glassloom currently uses circular ends for both.</p>
+  <fieldset class="picker">
+    <legend>Shape comparison</legend>
+    <div class="air-segments">
+      {frames.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name="shape-frame" value={value} checked={value === "wide"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const { wide, tall } = mac[theme].states;
+    const ellipse = linux["x11-1"].states.border.ellipse;
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class:list={["crop", {metal: folder === "gpui"}]}>
+            {frames.map(([state, , description]) => {
+              const prefix = folder === "swiftui" || folder === "gpui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/shapes/" + prefix + theme + "/" + folder + "/" + state + ".png";
+              if (!images[path]) throw new Error("Missing shape capture " + path);
+              return <img class={state} src={images[path]} width={folder === "x11-1" ? 520 : 1040}
+                height={folder === "x11-1" ? 352 : folder === "gpui" ? 770 : 704}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        <span class="wide">On Mac, the default glass outlines overlap by {percent(wide.default.overlap)}. The circular capsules overlap by {percent(wide.glass_capsule.overlap)}. The brighter rim still differs.</span>
+        <span class="tall">The blue circle stays round while the red ellipse fills the taller frame. With vertical glass, the default outlines overlap by {percent(tall.default.overlap)} on Mac.</span>
+        <span class="border">At 1× on X11, the red ellipse border overlaps {percent(ellipse.overlap)} of the combined outline. The best possible match to this 2× mask on a 1× pixel grid is {percent(ellipse.grid_max)}.</span>
+        <p>All {mac[theme].score.hits} clicks in each window reached the same shape or background as in SwiftUI.</p>
+        <span class="study-links"><a href="/source/shapes-mac.txt">Mac measurements</a><a href={"/source/shapes-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#draw-shapes">Draw shapes</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #shape-outlines:not(:has([value="wide"]:checked)) .wide,
+  #shape-outlines:not(:has([value="tall"]:checked)) .tall,
+  #shape-outlines:not(:has([value="border"]:checked)) .border { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 520 / 120; --start: 228; }
+  #shape-outlines:has([value="tall"]:checked) .crop { aspect-ratio: 520 / 336; --start: 8; }
+  #shape-outlines:has([value="border"]:checked) .crop { aspect-ratio: 520 / 208; --start: 8; }
+  .metal { --chrome: 32; }
+  .crop img { margin-block-start: calc(-100% * (var(--start) + var(--chrome, 0)) / 520); }
+</style>

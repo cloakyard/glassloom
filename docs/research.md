@@ -436,6 +436,26 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Shape outlines and glass
+
+The [SwiftUI fixture](../reference/interaction/ShapeReference.swift) and [GPUI scene](../crates/glassloom/examples/shapes/scene.rs) draw a rectangle, two types of rounded rectangle, a circle, an ellipse and a capsule. The frames change from 128 × 64 pt to 64 × 88 pt with right-to-left layout, then show a 4 pt inside stroke at the original size. The final frame restores the fills. The lower row compares implicit Regular glass, a circular capsule and a circle on a uniform teal backdrop.
+
+The native `DefaultGlassEffectShape` path equaled the continuous capsule and differed from the circular capsule at both sizes. Glassloom currently uses circular caps for both glass capsules. The difference is easiest to see near the ends of the straight edges. The default shape’s worst measured overlap on Mac was 98.98% in the tall dark frame. The explicit circular capsule reached 99.78% there.
+
+| Lowest mask overlap | Mac 2× | Linux 2× | Linux 1× |
+| --- | ---: | ---: | ---: |
+| Six solid shapes | 99.46% | 99.71% | 98.74% |
+| Inside borders | 95.39% | 96.95% | 89.18% |
+| Three glass silhouettes | 98.98% | 98.98% | 98.51% |
+
+The [grader](../scripts/verify-shapes.py) converts tagged captures to sRGB and divides the intersection of each pair of masks by their union. For solid colors it assigns each pixel to the closer of foreground and background. For glass it thresholds the green channel halfway between the backdrop and center. All masks are compared on the 2× reference grid. Each 1× pixel covers four samples. On the light ellipse border, even the best aligned binary 1× raster can reach only 89.58%. The measured overlap was 89.18%. The grader computes that ceiling from the native mask and requires each 1× border to land within one percentage point. This bound concerns binary coverage only. It does not describe antialiasing quality.
+
+The largest mean absolute RGB error across individual glass samples was 5.69 out of 255 in the interior and 19.84 along the inner 2 pt rim. The reference mask defines both regions. These are measurements on a flat backdrop. Moving highlights, continuous curvature and clipping remain open.
+
+All ten GPUI windows restored the measured content exactly. The [21 pointer positions](../reference/interaction/shapes.points) produced the same shape names and background misses in every window. SwiftUI used a content shape and a tap gesture. The GPUI host tested the filled contour on pointer down. This checks targeting only. Drag cancellation, focus and assistive actions need separate tests.
+
+Reproduce the [Mac report](../evidence/interaction/shapes/results.json) with `./scripts/compare-shapes` on a 2× Mac. For the [light](../evidence/interaction/shapes/linux/light/results.json) and [dark](../evidence/interaction/shapes/linux/dark/results.json) X11 and Wayland captures, run `./scripts/compare-linux --shapes` in Docker and repeat with `GLASS_APPEARANCE=dark`. These runs used software Vulkan. Regrade all archives with `./scripts/check-preview`.
+
 ### Sidebar selection and disclosure
 
 The [native view](../reference/interaction/SidebarReference.swift) uses a SwiftUI sidebar list with a selection binding. It contains two sections, a mutable ForEach, an explicit DisclosureGroup, a recursive OutlineGroup and numeric badges. The [Rust view](../crates/glassloom/examples/sidebar/scene.rs) uses the public list with a flat sidebar fill calibrated to the recorded window. The example puts glass on a separate detail panel. This test covers settled sidebar behavior and placement. It does not establish live material parity.
