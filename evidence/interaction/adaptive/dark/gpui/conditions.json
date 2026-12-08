@@ -1,0 +1,90 @@
+{
+  "below.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "compact.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "exact.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "fallback.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "narrow.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "restored.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "roomy.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "short.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  }
+}

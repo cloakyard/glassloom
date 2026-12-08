@@ -1,5 +1,7 @@
 #[cfg(target_os = "macos")]
 mod activation;
+#[cfg(target_os = "macos")]
+mod adaptive_study;
 mod chart;
 #[cfg(target_os = "macos")]
 mod collection_study;
@@ -363,6 +365,14 @@ fn main() {
         && matches!(appearance.as_str(), "light" | "dark")
     {
         split_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-adaptive"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        adaptive_study::run(path.into(), appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]
