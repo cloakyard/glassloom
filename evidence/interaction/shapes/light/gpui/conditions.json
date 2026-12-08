@@ -10,6 +10,28 @@
     "reduceTransparency" : false,
     "scale" : 2
   },
+  "circular.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
+  "curves.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 27.2.1 (Build 26B131)",
+    "reduceMotion" : false,
+    "reduceTransparency" : false,
+    "scale" : 2
+  },
   "restored.png" : {
     "appearance" : "NSAppearanceNameAqua",
     "applicationActive" : true,

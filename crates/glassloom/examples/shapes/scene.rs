@@ -5,7 +5,55 @@ use glassloom::{
     },
 };
 
+// Independent test colors for fixed radii, a near-square default and solid corners.
+fn curves(continuous: bool) -> Div {
+    let mut board = div().relative().size_full();
+    for (i, (left, width, color)) in [
+        (0., 180., 0x666666),
+        (180., 160., 0x923274),
+        (340., 180., 0xe29d2d),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        board = board.child(
+            div()
+                .absolute()
+                .left(px(left))
+                .top_0()
+                .w(px(width))
+                .h_full()
+                .bg(rgb(color)),
+        );
+        let lens = |r| GlassSurface::new(GlassMaterial::Regular, px(r)).continuous_corners(true);
+        for (y, w, h, surface) in [
+            (64., 128., 64., lens(16.)),
+            (
+                172.,
+                76.,
+                72.,
+                GlassSurface::default_shape(GlassMaterial::Regular),
+            ),
+            (288., 128., 64., lens([16., 24., 32.][i]).opaque(true)),
+        ] {
+            board = board.child(
+                div()
+                    .absolute()
+                    .left(px(100. + 160. * i as f32 - w / 2.))
+                    .top(px(y - h / 2.))
+                    .w(px(w))
+                    .h(px(h))
+                    .child(surface.continuous_corners(continuous)),
+            );
+        }
+    }
+    board
+}
+
 pub fn study(window: &Window, state: usize) -> Div {
+    if state >= 3 {
+        return curves(state == 3);
+    }
     let dark = matches!(
         window.appearance(),
         WindowAppearance::Dark | WindowAppearance::VibrantDark

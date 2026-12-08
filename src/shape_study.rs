@@ -32,7 +32,14 @@ pub fn run(dir: PathBuf, dark: bool) {
             .unwrap();
         cx.activate(true);
         cx.spawn(async move |cx| {
-            for (name, state) in [("wide", 0), ("tall", 1), ("border", 2), ("restored", 0)] {
+            for (name, state) in [
+                ("wide", 0),
+                ("tall", 1),
+                ("border", 2),
+                ("curves", 3),
+                ("circular", 4),
+                ("restored", 0),
+            ] {
                 handle
                     .update(cx, |view, _, cx| {
                         view.0 = state;

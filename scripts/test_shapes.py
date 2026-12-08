@@ -37,6 +37,20 @@ class ShapeTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             study["tiles"](image, "light", "wide")
 
+    def test_circular_glass_cannot_stand_in_for_continuous(self):
+        mask = study["read"](ROOT/"mask.png", 2)[:, :, 0] > 127
+        reference = study["read"](ROOT/"curves.png", 2)
+        old = study["read"](ROOT.parent/"gpui/circular.png", 2, True)
+        with self.assertRaisesRegex(AssertionError, "continuous"):
+            study["curve_errors"](mask, reference, old, old)
+
+    def test_missing_reference_tile_is_rejected(self):
+        reference = study["read"](ROOT/"curves.png", 2)
+        mask = study["read"](ROOT/"mask.png", 2)[:, :, 0] > 127
+        mask[:224, :348] = False
+        with self.assertRaisesRegex(AssertionError, "empty reference mask"):
+            study["curve_errors"](mask, reference, reference, reference)
+
     def test_grid_bound_for_split_pixels(self):
         # A full 2x block, one half-full block and two empty blocks.
         mask = np.zeros((4, 4), dtype=bool)

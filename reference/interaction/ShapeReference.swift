@@ -24,11 +24,53 @@ private struct Shapes: View {
         .position(x: x, y: y)
     }
 
+    private func plate<S: Shape>(_ shape: S, _ col: Int, _ row: Int) -> some View {
+        let solid = scheme == .dark ? Color(.sRGB, red: 48/255, green: 48/255, blue: 52/255)
+                                    : Color(.sRGB, red: 229/255, green: 233/255, blue: 235/255)
+        return Group {
+            if state == "mask" {
+                shape.fill(.white)
+            } else if row == 2 {
+                shape.fill(solid)
+            } else {
+                Color.clear.glassEffect(.regular, in: shape)
+            }
+        }
+        .frame(width: row == 1 ? 76 : 128, height: row == 1 ? 72 : 64)
+        .position(x: CGFloat(100+160*col), y: [64, 172, 288][row])
+    }
+
+    private var curves: some View {
+        let colors = [Color(.sRGB, white: 0.4),
+                      Color(.sRGB, red: 146/255, green: 50/255, blue: 116/255),
+                      Color(.sRGB, red: 226/255, green: 157/255, blue: 45/255)]
+        return ZStack(alignment: .topLeading) {
+            HStack(spacing: 0) {
+                ForEach(0..<3) { col in
+                    (state == "mask" ? Color.black : colors[col]).frame(width: col == 1 ? 160 : 180)
+                }
+            }
+            ForEach(0..<3) { col in
+                plate(RoundedRectangle(cornerRadius: 16, style: .continuous), col, 0)
+                plate(DefaultGlassEffectShape(), col, 1)
+                plate(RoundedRectangle(cornerRadius: [16, 24, 32][col], style: .continuous), col, 2)
+            }
+        }.frame(width: 520, height: 352)
+    }
+
     var body: some View {
+        if state == "curves" || state == "mask" {
+            curves
+        } else {
+            board
+        }
+    }
+
+    private var board: some View {
         let coral = Color(.sRGB, red: 1, green: 0.25, blue: 0.25)
         let mint = Color(.sRGB, red: 0.12, green: 0.8, blue: 0.5)
         let blue = Color(.sRGB, red: 0.15, green: 0.45, blue: 1)
-        ZStack(alignment: .topLeading) {
+        return ZStack(alignment: .topLeading) {
             (scheme == .dark ? Color(white: 0.16) : Color(white: 0.94))
                 .onTapGesture { hit("background") }
             tile(Rectangle(), "rectangle", 100, 64, coral)
@@ -73,7 +115,7 @@ private final class StudyWindow: NSWindow {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])
                 try await Task.sleep(for: .milliseconds(400))
                 let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
-                for name in ["wide", "tall", "border", "restored"] {
+                for name in ["wide", "tall", "border", "curves", "mask", "restored"] {
                     view.rootView = Shapes(state: name, hit: hit)
                     try await Task.sleep(for: .milliseconds(700))
                     guard window.isKeyWindow && NSApp.isActive else { throw ReplayError(message: "Inactive shape reference") }

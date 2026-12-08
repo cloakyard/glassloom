@@ -6,7 +6,7 @@
       "restored": true,
       "min_fill_overlap": 0.994912,
       "min_border_overlap": 0.959782,
-      "min_glass_overlap": 0.991385
+      "min_glass_overlap": 0.995567
     },
     "states": {
       "wide": {
@@ -47,12 +47,12 @@
           "native_area_pt2": 7305.0
         },
         "default": {
-          "overlap": 0.994945,
+          "overlap": 0.997944,
           "grid_max": 1.0,
-          "area_pt2": 7319.0,
+          "area_pt2": 7293.0,
           "native_area_pt2": 7282.0,
-          "interior_mae": 5.425,
-          "rim_mae": 19.677
+          "interior_mae": 4.943,
+          "rim_mae": 9.5
         },
         "glass_capsule": {
           "overlap": 0.99877,
@@ -69,6 +69,14 @@
           "native_area_pt2": 3214.0,
           "interior_mae": 5.69,
           "rim_mae": 14.778
+        },
+        "circular_control": {
+          "overlap": 0.994945,
+          "grid_max": 1.0,
+          "area_pt2": 7319.0,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.425,
+          "rim_mae": 19.677
         }
       },
       "tall": {
@@ -109,12 +117,12 @@
           "native_area_pt2": 4745.0
         },
         "default": {
-          "overlap": 0.991385,
+          "overlap": 0.995567,
           "grid_max": 1.0,
-          "area_pt2": 4759.0,
+          "area_pt2": 4735.0,
           "native_area_pt2": 4718.0,
-          "interior_mae": 5.383,
-          "rim_mae": 13.506
+          "interior_mae": 5.011,
+          "rim_mae": 9.54
         },
         "glass_capsule": {
           "overlap": 0.998109,
@@ -130,7 +138,15 @@
           "area_pt2": 3223.0,
           "native_area_pt2": 3214.0,
           "interior_mae": 5.69,
-          "rim_mae": 14.778
+          "rim_mae": 14.78
+        },
+        "circular_control": {
+          "overlap": 0.991385,
+          "grid_max": 1.0,
+          "area_pt2": 4759.0,
+          "native_area_pt2": 4718.0,
+          "interior_mae": 5.383,
+          "rim_mae": 13.506
         }
       },
       "border": {
@@ -171,12 +187,12 @@
           "native_area_pt2": 1251.0
         },
         "default": {
-          "overlap": 0.994945,
+          "overlap": 0.997944,
           "grid_max": 1.0,
-          "area_pt2": 7319.0,
+          "area_pt2": 7293.0,
           "native_area_pt2": 7282.0,
-          "interior_mae": 5.425,
-          "rim_mae": 19.677
+          "interior_mae": 4.943,
+          "rim_mae": 9.5
         },
         "glass_capsule": {
           "overlap": 0.99877,
@@ -192,7 +208,7 @@
           "area_pt2": 3223.0,
           "native_area_pt2": 3214.0,
           "interior_mae": 5.69,
-          "rim_mae": 14.778
+          "rim_mae": 14.78
         }
       },
       "restored": {
@@ -233,12 +249,12 @@
           "native_area_pt2": 7305.0
         },
         "default": {
-          "overlap": 0.994945,
+          "overlap": 0.997944,
           "grid_max": 1.0,
-          "area_pt2": 7319.0,
+          "area_pt2": 7293.0,
           "native_area_pt2": 7282.0,
-          "interior_mae": 5.425,
-          "rim_mae": 19.676
+          "interior_mae": 4.943,
+          "rim_mae": 9.5
         },
         "glass_capsule": {
           "overlap": 0.99877,
@@ -246,7 +262,7 @@
           "area_pt2": 7319.0,
           "native_area_pt2": 7310.0,
           "interior_mae": 5.458,
-          "rim_mae": 18.523
+          "rim_mae": 18.522
         },
         "glass_circle": {
           "overlap": 0.997208,
@@ -254,7 +270,7 @@
           "area_pt2": 3223.0,
           "native_area_pt2": 3214.0,
           "interior_mae": 5.69,
-          "rim_mae": 14.78
+          "rim_mae": 14.778
         }
       }
     },
@@ -290,7 +306,123 @@
         "circular": false,
         "continuous": true
       }
-    ]
+    ],
+    "curves": {
+      "glass_rim_mean": {
+        "circular": 16.169,
+        "continuous": 9.932
+      },
+      "samples": {
+        "panel_gray": {
+          "circular": {
+            "interior": 5.284,
+            "rim": 11.925,
+            "outside": 7.892
+          },
+          "continuous": {
+            "interior": 4.94,
+            "rim": 7.494,
+            "outside": 2.049
+          }
+        },
+        "panel_plum": {
+          "circular": {
+            "interior": 5.469,
+            "rim": 16.11,
+            "outside": 7.769
+          },
+          "continuous": {
+            "interior": 5.125,
+            "rim": 6.397,
+            "outside": 2.038
+          }
+        },
+        "panel_amber": {
+          "circular": {
+            "interior": 9.638,
+            "rim": 24.672,
+            "outside": 8.514
+          },
+          "continuous": {
+            "interior": 9.201,
+            "rim": 13.508,
+            "outside": 4.302
+          }
+        },
+        "compact_gray": {
+          "circular": {
+            "interior": 5.171,
+            "rim": 10.857,
+            "outside": 8.062
+          },
+          "continuous": {
+            "interior": 4.831,
+            "rim": 10.031,
+            "outside": 3.043
+          }
+        },
+        "compact_plum": {
+          "circular": {
+            "interior": 5.279,
+            "rim": 13.533,
+            "outside": 7.404
+          },
+          "continuous": {
+            "interior": 4.991,
+            "rim": 8.098,
+            "outside": 3.462
+          }
+        },
+        "compact_amber": {
+          "circular": {
+            "interior": 9.245,
+            "rim": 19.915,
+            "outside": 9.266
+          },
+          "continuous": {
+            "interior": 8.844,
+            "rim": 14.063,
+            "outside": 5.466
+          }
+        },
+        "solid_gray": {
+          "circular": {
+            "interior": 0.0,
+            "rim": 1.937,
+            "outside": 1.669
+          },
+          "continuous": {
+            "interior": 0.0,
+            "rim": 1.27,
+            "outside": 0.618
+          }
+        },
+        "solid_plum": {
+          "circular": {
+            "interior": 0.0,
+            "rim": 2.981,
+            "outside": 3.582
+          },
+          "continuous": {
+            "interior": 0.0,
+            "rim": 1.956,
+            "outside": 1.245
+          }
+        },
+        "solid_amber": {
+          "circular": {
+            "interior": 0.0,
+            "rim": 1.689,
+            "outside": 3.923
+          },
+          "continuous": {
+            "interior": 0.0,
+            "rim": 1.864,
+            "outside": 1.538
+          }
+        }
+      }
+    }
   },
   "dark": {
     "os": "Version 27.2.1 (Build 26B131)",
@@ -299,7 +431,7 @@
       "restored": true,
       "min_fill_overlap": 0.994566,
       "min_border_overlap": 0.953865,
-      "min_glass_overlap": 0.989815
+      "min_glass_overlap": 0.993668
     },
     "states": {
       "wide": {
@@ -340,12 +472,12 @@
           "native_area_pt2": 7315.0
         },
         "default": {
-          "overlap": 0.995151,
+          "overlap": 0.998082,
           "grid_max": 1.0,
-          "area_pt2": 7321.5,
+          "area_pt2": 7296.0,
           "native_area_pt2": 7286.0,
-          "interior_mae": 3.099,
-          "rim_mae": 12.282
+          "interior_mae": 2.854,
+          "rim_mae": 5.969
         },
         "glass_capsule": {
           "overlap": 0.998566,
@@ -362,6 +494,14 @@
           "native_area_pt2": 3217.0,
           "interior_mae": 2.973,
           "rim_mae": 8.222
+        },
+        "circular_control": {
+          "overlap": 0.995151,
+          "grid_max": 1.0,
+          "area_pt2": 7321.5,
+          "native_area_pt2": 7286.0,
+          "interior_mae": 3.099,
+          "rim_mae": 12.282
         }
       },
       "tall": {
@@ -402,12 +542,12 @@
           "native_area_pt2": 4755.0
         },
         "default": {
-          "overlap": 0.989815,
+          "overlap": 0.993668,
           "grid_max": 1.0,
-          "area_pt2": 4761.5,
+          "area_pt2": 4731.0,
           "native_area_pt2": 4714.0,
-          "interior_mae": 2.95,
-          "rim_mae": 6.945
+          "interior_mae": 2.817,
+          "rim_mae": 4.567
         },
         "glass_capsule": {
           "overlap": 0.997795,
@@ -424,6 +564,14 @@
           "native_area_pt2": 3217.0,
           "interior_mae": 2.973,
           "rim_mae": 8.222
+        },
+        "circular_control": {
+          "overlap": 0.989815,
+          "grid_max": 1.0,
+          "area_pt2": 4761.5,
+          "native_area_pt2": 4714.0,
+          "interior_mae": 2.95,
+          "rim_mae": 6.945
         }
       },
       "border": {
@@ -464,12 +612,12 @@
           "native_area_pt2": 1261.0
         },
         "default": {
-          "overlap": 0.995151,
+          "overlap": 0.998082,
           "grid_max": 1.0,
-          "area_pt2": 7321.5,
+          "area_pt2": 7296.0,
           "native_area_pt2": 7286.0,
-          "interior_mae": 3.099,
-          "rim_mae": 12.283
+          "interior_mae": 2.854,
+          "rim_mae": 5.969
         },
         "glass_capsule": {
           "overlap": 0.998566,
@@ -477,7 +625,7 @@
           "area_pt2": 7321.5,
           "native_area_pt2": 7313.0,
           "interior_mae": 3.094,
-          "rim_mae": 12.053
+          "rim_mae": 12.052
         },
         "glass_circle": {
           "overlap": 0.996746,
@@ -485,7 +633,7 @@
           "area_pt2": 3225.5,
           "native_area_pt2": 3217.0,
           "interior_mae": 2.973,
-          "rim_mae": 8.224
+          "rim_mae": 8.222
         }
       },
       "restored": {
@@ -526,12 +674,12 @@
           "native_area_pt2": 7315.0
         },
         "default": {
-          "overlap": 0.995151,
+          "overlap": 0.998082,
           "grid_max": 1.0,
-          "area_pt2": 7321.5,
+          "area_pt2": 7296.0,
           "native_area_pt2": 7286.0,
-          "interior_mae": 3.099,
-          "rim_mae": 12.283
+          "interior_mae": 2.854,
+          "rim_mae": 5.969
         },
         "glass_capsule": {
           "overlap": 0.998566,
@@ -539,7 +687,7 @@
           "area_pt2": 7321.5,
           "native_area_pt2": 7313.0,
           "interior_mae": 3.094,
-          "rim_mae": 12.053
+          "rim_mae": 12.052
         },
         "glass_circle": {
           "overlap": 0.996746,
@@ -547,7 +695,7 @@
           "area_pt2": 3225.5,
           "native_area_pt2": 3217.0,
           "interior_mae": 2.973,
-          "rim_mae": 8.224
+          "rim_mae": 8.222
         }
       }
     },
@@ -583,6 +731,122 @@
         "circular": false,
         "continuous": true
       }
-    ]
+    ],
+    "curves": {
+      "glass_rim_mean": {
+        "circular": 10.939,
+        "continuous": 5.592
+      },
+      "samples": {
+        "panel_gray": {
+          "circular": {
+            "interior": 3.696,
+            "rim": 7.127,
+            "outside": 4.195
+          },
+          "continuous": {
+            "interior": 3.679,
+            "rim": 3.687,
+            "outside": 1.579
+          }
+        },
+        "panel_plum": {
+          "circular": {
+            "interior": 4.519,
+            "rim": 15.771,
+            "outside": 4.235
+          },
+          "continuous": {
+            "interior": 4.15,
+            "rim": 4.984,
+            "outside": 1.622
+          }
+        },
+        "panel_amber": {
+          "circular": {
+            "interior": 3.025,
+            "rim": 17.764,
+            "outside": 5.299
+          },
+          "continuous": {
+            "interior": 2.734,
+            "rim": 6.502,
+            "outside": 3.023
+          }
+        },
+        "compact_gray": {
+          "circular": {
+            "interior": 2.0,
+            "rim": 3.598,
+            "outside": 5.88
+          },
+          "continuous": {
+            "interior": 2.037,
+            "rim": 5.303,
+            "outside": 2.55
+          }
+        },
+        "compact_plum": {
+          "circular": {
+            "interior": 3.192,
+            "rim": 10.273,
+            "outside": 5.691
+          },
+          "continuous": {
+            "interior": 2.913,
+            "rim": 5.512,
+            "outside": 2.679
+          }
+        },
+        "compact_amber": {
+          "circular": {
+            "interior": 2.335,
+            "rim": 11.099,
+            "outside": 8.63
+          },
+          "continuous": {
+            "interior": 2.417,
+            "rim": 7.565,
+            "outside": 4.187
+          }
+        },
+        "solid_gray": {
+          "circular": {
+            "interior": 0.0,
+            "rim": 0.772,
+            "outside": 0.67
+          },
+          "continuous": {
+            "interior": 0.0,
+            "rim": 0.495,
+            "outside": 0.248
+          }
+        },
+        "solid_plum": {
+          "circular": {
+            "interior": 0.0,
+            "rim": 1.366,
+            "outside": 1.557
+          },
+          "continuous": {
+            "interior": 0.0,
+            "rim": 0.881,
+            "outside": 0.545
+          }
+        },
+        "solid_amber": {
+          "circular": {
+            "interior": 0.0,
+            "rim": 2.058,
+            "outside": 4.274
+          },
+          "continuous": {
+            "interior": 0.0,
+            "rim": 2.145,
+            "outside": 1.669
+          }
+        }
+      }
+    }
   }
 }

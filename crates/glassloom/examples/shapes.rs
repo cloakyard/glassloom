@@ -1,4 +1,4 @@
-//! Press C to rotate the frames, show inside borders and restore the fills.
+//! Press C to rotate the frames, show borders and compare continuous corners.
 //! Click the upper six contours to print the target in the terminal.
 #[path = "shapes/scene.rs"]
 mod scene;
@@ -17,7 +17,7 @@ impl Render for Example {
             .track_focus(&self.root)
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, _, cx| {
                 if event.keystroke.key == "c" && !event.is_held {
-                    view.state = (view.state + 1) % 3;
+                    view.state = (view.state + 1) % 5;
                     cx.notify();
                 }
             }))

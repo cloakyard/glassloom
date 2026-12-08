@@ -74,6 +74,49 @@ def best_overlap(mask, scale):
                for k in range(1, 5))
 
 
+def erode(mask):
+    """Remove the inner 2 pt using the native 2× grid. Tiles have at least 4 pt of margin."""
+    body = mask.copy()
+    for dx in range(-4, 5):
+        for dy in range(-4, 5):
+            if dx*dx + dy*dy <= 16:
+                body &= np.roll(mask, (dy, dx), axis=(0, 1))
+    return body
+
+
+def curve_errors(mask, reference, circular, continuous):
+    # SwiftUI draws an independent white shape mask. The changing glass
+    # brightness must not decide which pixels count as the rim.
+    results = {}
+    for row, y in zip(("panel", "compact", "solid"), (64, 172, 288)):
+        for color, x in zip(("gray", "plum", "amber"), (100, 260, 420)):
+            region = np.s_[2*y-96:2*y+96, 2*x-148:2*x+148]
+            face = mask[region]
+            yy, xx = np.where(face)
+            assert xx.size, (row, color, "empty reference mask")
+            expected = (152, 144) if row == "compact" else (256, 128)
+            assert (np.ptp(xx)+1, np.ptp(yy)+1) == expected and face[96, 148], (row, color)
+            inside = erode(face)
+            outside = erode(~face)
+            pair = {}
+            for name, image in (("circular", circular), ("continuous", continuous)):
+                delta = abs(image[region] - reference[region])
+                pair[name] = {
+                    key: round(float(delta[area].mean()), 3)
+                    for key, area in (("interior", inside), ("rim", face & ~inside),
+                                      ("outside", ~face & ~outside))
+                }
+                assert pair[name]["interior"] <= (2 if row == "solid" else 12), (row, color, pair)
+            results[row+"_"+color] = pair
+    # Keep regressions visible. Require aggregate improvement separately in
+    # each window, never cancellation between appearances or display scales.
+    samples = [v for key, v in results.items() if not key.startswith("solid")]
+    mean = {mode: round(sum(v[mode]["rim"] for v in samples)/len(samples), 3)
+            for mode in ("circular", "continuous")}
+    assert mean["continuous"] < mean["circular"], mean
+    return dict(glass_rim_mean=mean, samples=results)
+
+
 def compare(reference, candidate, scale, state):
     scores = {}
     for name, (native, mask) in reference.items():
@@ -90,13 +133,7 @@ def compare(reference, candidate, scale, state):
         row = dict(overlap=round(iou, 6), grid_max=round(best, 6), area_pt2=float(actual.sum()/4),
                    native_area_pt2=float(mask.sum()/4))
         if name in GLASS:
-            # Erode the reference by a 2 pt disk. Report, but don't equate,
-            # correct shape placement and a correct material response.
-            body = mask.copy()
-            for dx in range(-4, 5):
-                for dy in range(-4, 5):
-                    if dx*dx + dy*dy <= 16:
-                        body &= np.roll(mask, (dy, dx), axis=(0, 1))
+            body = erode(mask)
             delta = abs(native-image)
             row.update(interior_mae=round(float(delta[body].mean()), 3),
                        rim_mae=round(float(delta[mask & ~body].mean()), 3))
@@ -121,11 +158,23 @@ def grade(reference, folder, scale, theme, metal=False):
         native = tiles(ref, theme, name)
         trial = tiles(image, theme, name)
         scores[name] = compare(native, trial, scale, name)
+        if name in ("wide", "tall"):
+            # The neighboring explicit circular capsule has identical size
+            # and background. Grade both against the same implicit SwiftUI tile.
+            control = compare({"default": native["default"]},
+                              {"default": trial["glass_capsule"]}, scale, name)["default"]
+            current = scores[name]["default"]
+            assert current["overlap"] > control["overlap"], (folder, name, current, control)
+            assert current["rim_mae"] < control["rim_mae"], (folder, name, current, control)
+            scores[name]["circular_control"] = control
+    curves = curve_errors(read(reference/"mask.png", 2)[:, :, 0] > 127, read(reference/"curves.png", 2),
+                          read(folder/"circular.png", scale, metal), read(folder/"curves.png", scale, metal))
+
     def minimum(names, states):
         return min(scores[s][n]["overlap"] for s in states for n in names)
     score = dict(hits=len(hits), restored=True, min_fill_overlap=minimum(SHAPES, ("wide", "tall")),
                  min_border_overlap=minimum(SHAPES, ("border",)), min_glass_overlap=minimum(GLASS, STATES))
-    return dict(score=score, states=scores, hits=hits, default_path=paths)
+    return dict(score=score, states=scores, hits=hits, default_path=paths, curves=curves)
 
 
 def mac(root, theme):
@@ -135,7 +184,7 @@ def mac(root, theme):
     assert conditions["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
     assert not any(conditions[k] for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
     windows = json.loads((folder/"gpui/conditions.json").read_text())
-    for state in STATES:
+    for state in (*STATES, "curves", "circular"):
         window = windows[state+".png"]
         assert window["applicationActive"] and window["mainWindow"]
         assert all(window[k] == v for k, v in conditions.items())

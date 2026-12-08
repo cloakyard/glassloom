@@ -7,6 +7,7 @@ probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
 mkdir -p target
 run=$(mktemp -d "$PWD/target/shape-comparison.XXXXXX")
 echo "Shape captures: $run"
+xcrun swift reference/interaction/ContinuousCorners.swift
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/ShapeReference.swift \
     -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 for theme in light dark; do
