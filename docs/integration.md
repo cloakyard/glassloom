@@ -1,3 +1,19 @@
+## Install from crates.io
+
+**Planned for the public release.** Glassloom is a library. After publication, run [`cargo add`](https://doc.rust-lang.org/cargo/commands/cargo-add.html) in an existing Rust project.
+
+```sh
+cargo add glassloom
+```
+
+Import the controls and GPUI together with `use glassloom::{GlassButton, GlassSlider, gpui};`. Cargo will resolve the compatible renderer. Applications will need no Glassloom checkout, installer, vendored source, path dependency or Cargo patch. Platform build tools and system libraries still apply. The developer preview below uses local sources until the crates.io release is verified.
+
+### Rehearse a registry install on macOS
+
+From the repository, run `./scripts/check-registry` with stable Rust, Xcode, Git and the preview prerequisites below. This [maintainer check](../scripts/check-registry) packages the MIT library and its modified Apache-2.0 GPUI renderer separately. It removes the staging sources, creates an app outside the workspace and adds only Glassloom from a temporary registry. It checks Cargo’s dependency graph, builds the surface example and runs the 0.1 consumer tests. It never uploads a crate or needs a publishing token.
+
+The [macOS rehearsal](../evidence/installation/0.1/registry-macos.txt) passed with Cargo 1.100.1 and the Metal preview. Linux still uses a separate GPUI revision, and Windows rendering needs native verification. The [release checklist](roadmap.md#cratesio-release) covers the remaining work before the public command replaces the preview instructions.
+
 ## Start a standalone app
 
 Clone [Glassloom on GitHub](https://github.com/cloakyard/glassloom) and install the starter beside the checkout. The app opens with a working glass strength slider. Drag from Clear through Regular to Frosted to see the lens react over a stripe.

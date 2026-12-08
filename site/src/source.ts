@@ -13,6 +13,8 @@ export const sources = [
   { path: "scripts/verify-recovery.py", file: "verify-recovery.py", label: "Drawing surface recovery checks" },
   { path: "scripts/install", file: "install", label: "Standalone source installer" },
   { path: "scripts/check-consumer", file: "check-consumer", label: "Relocated app and dependency checks" },
+  { path: "scripts/check-registry", file: "check-registry", label: "macOS Cargo registry rehearsal" },
+  { path: "evidence/installation/0.1/registry-macos.txt", file: "registry-macos", label: "Packaged Metal consumer build and API test" },
   { path: "crates/glassloom/tests/api_0_1.rs", file: "api-0.1.rs", label: "Rust 0.1 consumer compatibility test" },
   { path: "evidence/installation/0.1/macos.txt", file: "install-macos", label: "Standalone Metal build" },
   { path: "evidence/installation/0.1/linux.txt", file: "install-linux", label: "Standalone Linux build" },

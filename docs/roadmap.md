@@ -83,7 +83,16 @@ Each item counts once. Partial work stays pending until the stated check passes.
 - **Done** Measure [end-to-end frame times](research.md#metal-frame-times) for 1, 8 and 24 controls at 1080p and 4K on Metal.
 - **Done** Check idle redraws and estimated missed refreshes against the 60 Hz and 120 Hz targets on Metal. All 32 runs exceeded the latency budget.
 - **Done** Publish a [support matrix](integration.md#platform-support) with reproducible visual, accessibility and performance checks.
-- **Pending** Verify a versioned release from its published installation instructions.
+- **Pending** Publish Glassloom to crates.io and verify [`cargo add glassloom`](integration.md#install-from-cratesio) in a clean app on each supported platform.
+
+## crates.io release
+
+The maintainer has created a crates.io account. Publication and the public install check are pending. Keep the probe private. The goal is one dependency for app developers, with no local Glassloom or GPUI setup.
+
+1. Package the renderer with the library’s required changes. The macOS [registry rehearsal](../scripts/check-registry) uses `glassloom-gpui` and pins its exact version behind `glassloom::gpui`. Keep the upstream Apache-2.0 attribution and the library’s MIT license. [Cargo’s registry rules](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#multiple-locations) require published dependencies to resolve on crates.io.
+2. Resolve the separate Linux platform and wgpu dependencies through the same public entry point. Verify Windows defaults and the optional D3D11 feature. Exercise the packaged examples on each supported OS and check for duplicate GPUI types.
+3. Confirm the package names, ownership and release versions. Review the archive contents and run Cargo’s publishing dry run before publishing the renderer dependencies and then Glassloom.
+4. Outside the checkout, create a new app with a clean Cargo home, run `cargo add glassloom` against crates.io and build the documented example. Verify one renderer, run the 0.1 API tests and exercise the slider. Record the versions and platform results, then promote the verified command to the README and guide.
 
 ## Performance before release
 

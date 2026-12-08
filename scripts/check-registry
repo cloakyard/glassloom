@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Rehearse a macOS Cargo install from two packaged archives. Never publish."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+LIB = ROOT / "crates/glassloom"
+RENDERER = "glassloom-gpui"
+
+
+def run(cwd, *command, **kwargs):
+    return subprocess.run(command, cwd=cwd, check=True, **kwargs)
+
+
+def stage(work):
+    lib = work / "glassloom"
+    gpu = work / RENDERER
+    run(ROOT, ROOT / "scripts/install", "--platform", "macos", "--library-only", lib)
+    (lib / "gpui").rename(gpu)
+    (work / "Cargo.toml").write_text(
+        '[workspace]\nmembers = ["glassloom", "glassloom-gpui"]\nresolver = "3"\n')
+    manifest = lib / "Cargo.toml"
+    source = manifest.read_text()
+    version = source.split('version = "', 1)[1].split('"', 1)[0]
+    if source.count('path = "gpui"') != 1:
+        raise ValueError("Expected one renderer dependency")
+    source = source.replace('path = "gpui"',
+        f'package = "{RENDERER}", version = "={version}", path = "../{RENDERER}"')
+    manifest.write_text(source.replace("publish = false", 'publish = ["crates-io"]'))
+    (lib / "README.md").write_text(
+        "# Glassloom\n\nLiquid Glass controls for Rust. Import GPUI through `glassloom::gpui`.\n\n"
+        "[Integration guide](https://github.com/cloakyard/glassloom/blob/main/docs/integration.md)\n")
+    # Keep the upstream crate name in [lib] for macro expansion. Only the
+    # package name changes. Drop standalone GPUI demos, tests and their assets.
+    for name in ("examples", "tests", "docs"):
+        shutil.rmtree(gpu / name)
+    for name in ("Cargo.toml.orig", ".cargo_vcs_info.json", "Cargo.lock"):
+        (gpu / name).unlink()
+    manifest = gpu / "Cargo.toml"
+    source = manifest.read_text()
+    source = source[source.index("[package]"):]
+    source = source[:source.index("[[example]]")] + source[source.index("[dependencies."):]
+    dev = source.index("[dev-dependencies.")
+    source = source[:dev] + source[source.index("[target.", dev):]
+    source = source.replace('name = "gpui"', f'name = "{RENDERER}"', 1)
+    source = source.replace('version = "0.2.2"', f'version = "{version}"', 1)
+    source = source.replace('resolver = "2"\n', '').replace("publish = true", 'publish = ["crates-io"]')
+    source = source.replace("https://github.com/zed-industries/zed", "https://github.com/cloakyard/glassloom")
+    source = source.replace("https://gpui.rs", "https://github.com/cloakyard/glassloom")
+    source = source.replace("Zed's GPU-accelerated UI framework", "Glassloom renderer based on Zed GPUI 0.2.2")
+    manifest.write_text(source)
+    (gpu / "README.md").write_text(
+        "# Glassloom renderer\n\nModified [GPUI 0.2.2](https://crates.io/crates/gpui/0.2.2) "
+        "by Zed Industries and contributors, licensed under Apache-2.0. Glassloom changes "
+        "window handling, scene composition and rendering. Use `glassloom::gpui` in apps.\n")
+    # Cargo stages an index with a checksum for each member. Verify the
+    # archives by compiling an external consumer below instead of path members.
+    run(work, "cargo", "package", "--workspace", "--no-verify")
+    return version
+
+
+def make_index(work, version):
+    registry = work / "target/package/tmp-registry"
+    index = registry / "index"
+    for name in ("glassloom", RENDERER):
+        entry = index / "gl/as" / name
+        record = json.loads(entry.read_text())
+        archive = registry / f"{name}-{version}.crate"
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        if record["cksum"] != digest or record["name"] != name or record["vers"] != version:
+            raise ValueError(f"Unexpected package for {name}")
+        print(name, version, archive.stat().st_size, "bytes", digest, flush=True)
+        if name == "glassloom":
+            # Relocate only our own dependency to this temporary index.
+            # Keep third-party dependencies on crates.io.
+            renderer, = [d for d in record["deps"] if d["package"] == RENDERER]
+            if renderer["req"] != "=" + version or renderer["name"] != "gpui":
+                raise ValueError("Expected an exact renderer dependency aliased as gpui")
+            renderer["registry"] = None
+            entry.write_text(json.dumps(record) + "\n")
+    (index / "config.json").write_text(json.dumps({"dl": registry.as_uri() + "/{crate}-{version}.crate"}))
+    run(index, "git", "init", "-q")
+    run(index, "git", "add", "gl", "config.json")
+    run(index, "git", "-c", "user.name=Registry rehearsal", "-c", "user.email=check@localhost",
+        "-c", "core.hooksPath=/dev/null", "commit", "--no-gpg-sign", "-qm", "Temporary Cargo index")
+    return index.as_uri()
+
+
+def consumer(work, index, version):
+    app = work / "consumer"
+    run(work, "cargo", "new", "--vcs", "none", app)
+    (app / ".cargo").mkdir()
+    (app / ".cargo/config.toml").write_text(f'[registries.rehearsal]\nindex = "{index}"\n')
+    shutil.copy(LIB / "examples/surface.rs", app / "src/main.rs")
+    (app / "tests").mkdir()
+    shutil.copy(LIB / "tests/api_0_1.rs", app / "tests")
+    run(app, "cargo", "add", "glassloom", "--registry", "rehearsal")
+    host = subprocess.check_output(["rustc", "-vV"], text=True).split("host: ")[1].splitlines()[0]
+    packages = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", host], cwd=app))["packages"]
+    for name in ("glassloom", RENDERER):
+        package, = [p for p in packages if p["name"] == name]
+        if package["source"] != "registry+" + index or package["version"] != version:
+            raise ValueError(f"Wrong version or source for {name}")
+    if any(p["name"] == "gpui" or (p["name"] != "consumer" and
+           not (p["source"] or "").startswith("registry+")) for p in packages):
+        raise ValueError("Duplicate GPUI or non-registry dependency")
+    env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "target/registry-consumer-build"),
+               CARGO_PROFILE_DEV_DEBUG="0")
+    run(app, "cargo", "build", "--locked", env=env)
+    run(app, "cargo", "test", "--locked", "--test", "api_0_1", env=env)
+    print("Verified the macOS app and 0.1 API from the temporary registry. Nothing was published.")
+
+
+if __name__ == "__main__":
+    if platform.system() != "Darwin":
+        raise SystemExit("This rehearsal targets the macOS Metal preview.")
+    os.environ.pop("CARGO_TARGET_DIR", None)
+    with tempfile.TemporaryDirectory(prefix="glassloom-registry-") as folder:
+        work = Path(folder).resolve()
+        packages = work / "packages"
+        packages.mkdir()
+        version = stage(packages)
+        index = make_index(packages, version)
+        # Remove the workspace sources before Cargo resolves the consumer.
+        for name in ("glassloom", RENDERER):
+            shutil.rmtree(packages / name)
+        consumer(work, index, version)

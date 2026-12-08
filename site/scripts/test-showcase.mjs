@@ -30,12 +30,19 @@ async function checkShell(page, route, width, textSize) {
     assert(await summary.evaluate(el => !el.parentElement.open && el === document.activeElement));
   }
   if (route === "/guide/") {
+    const registry = page.locator('section[aria-labelledby="install-from-cratesio"]');
+    assert.match(await registry.innerText(), /Planned for the public release/);
+    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom");
+    assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
+    assert.equal(await registry.locator('a[href="/source/registry-macos.txt"]').count(), 1);
     assert((await page.locator('section[aria-labelledby="start-a-standalone-app"]').innerText()).includes("./scripts/install ../my-glassloom-app"));
     assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);
     assert.equal(await page.locator("#measure-frame-times").count(), 1);
   }
   if (route === "/roadmap/") {
+    assert.equal(await page.locator("#cratesio-release").count(), 1);
+    assert.equal(await page.locator('a[href="/guide/#install-from-cratesio"]').count(), 1);
     assert.equal(await page.locator('a[href="/guide/#api-compatibility"]').count(), 1);
     assert(await page.locator('a[href="/guide/#platform-support"]').count() > 0);
     assert(await page.locator('a[href="/showcase/studies/#frame-times"]').count() > 0);

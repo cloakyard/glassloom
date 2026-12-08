@@ -1,0 +1,19 @@
+Glassloom 0.1.0 · temporary Cargo registry on macOS 27.2.1 (26B131), arm64
+Cargo 1.100.1 · ./scripts/check-registry
+Selected output from the packaged consumer build. No crates.io upload.
+
+Packaged 147 files, 3.0MiB (640.3KiB compressed)
+Packaged 28 files, 394.4KiB (99.6KiB compressed)
+glassloom 0.1.0 101960 bytes f08387246a42e8d6b12f4b1fa289fd7541d3147f90657772319da662483a8f7b
+glassloom-gpui 0.1.0 655703 bytes e2bb02a3e27949701d11265c29035c5648a47b3af538c9b8ee77f15295d61acd
+Adding glassloom v0.1.0 to dependencies
+Locking 712 packages to highest Rust 1.100.1 compatible versions
+Downloaded glassloom v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-gpui v0.1.0 (registry `rehearsal`)
+Compiling glassloom-gpui v0.1.0 (registry `rehearsal`)
+Compiling glassloom v0.1.0 (registry `rehearsal`)
+Finished `dev` profile [unoptimized] target(s) in 32.54s
+Finished `test` profile [unoptimized] target(s) in 0.81s
+test materials_and_controls ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Verified the macOS app and 0.1 API from the temporary registry. Nothing was published.
