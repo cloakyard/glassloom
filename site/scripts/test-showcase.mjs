@@ -34,10 +34,17 @@ async function checkShell(page, route, width, textSize) {
     assert.match(await registry.innerText(), /Planned for the public release/);
     assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom");
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
-    for (const platform of ["macos", "linux"]) {
+    for (const platform of ["macos", "linux", "shared"]) {
       assert.equal(await registry.locator(`a[href="/source/registry-${platform}.txt"]`).count(), 1);
     }
     assert.match(await registry.innerText(), /56 resting images matched/);
+    assert.match(await registry.innerText(), /check-registry both/);
+    const shared = await (await page.request.get(new URL("/source/registry-shared.txt", origin).href)).text();
+    assert.match(shared, /Verified 2 packaged crates .*aarch64-apple-darwin/);
+    assert.match(shared, /Verified 12 packaged crates .*aarch64-unknown-linux-gnu/);
+    for (const enabled of ["False", "True"]) {
+      assert(shared.includes(`Checked x86_64-pc-windows-gnu slider and API with windows-glass=${enabled} (no execution)`));
+    }
     assert((await page.locator('section[aria-labelledby="start-a-standalone-app"]').innerText()).includes("./scripts/install ../my-glassloom-app"));
     assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);

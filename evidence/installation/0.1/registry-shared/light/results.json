@@ -1,0 +1,812 @@
+{
+  "appearance": "light",
+  "role": "slider",
+  "limits": [
+    0,
+    100
+  ],
+  "step": 5,
+  "requested": 73,
+  "runs": {
+    "x11-1": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "steps": {
+        "initial": {
+          "value": 50,
+          "focused": false,
+          "center_x_pt": 180.0
+        },
+        "snapped": {
+          "value": 75,
+          "focused": false,
+          "center_x_pt": 242.0
+        },
+        "minimum": {
+          "value": 0,
+          "focused": true,
+          "center_x_pt": 55.0
+        },
+        "step": {
+          "value": 5,
+          "focused": true,
+          "center_x_pt": 67.0
+        },
+        "maximum": {
+          "value": 100,
+          "focused": true,
+          "center_x_pt": 305.0
+        },
+        "back": {
+          "value": 95,
+          "focused": true,
+          "center_x_pt": 292.0
+        }
+      },
+      "pointer": {
+        "events": [
+          {
+            "event": "press",
+            "value": 75.0,
+            "focused": true
+          },
+          {
+            "event": "reverse",
+            "value": 30.0,
+            "focused": true
+          },
+          {
+            "event": "past-right",
+            "value": 100.0,
+            "focused": true
+          },
+          {
+            "event": "past-left",
+            "value": 0.0,
+            "focused": true
+          },
+          {
+            "event": "return",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "escape",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "late-move",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "late-up",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "repress",
+            "value": 80.0,
+            "focused": true
+          },
+          {
+            "event": "outside",
+            "value": 60.0,
+            "focused": true
+          },
+          {
+            "event": "release",
+            "value": 60.0,
+            "focused": true
+          },
+          {
+            "event": "idle-move",
+            "value": 60.0,
+            "focused": true
+          }
+        ],
+        "frames": {
+          "press": {
+            "center_x_pt": 242.5,
+            "width_at_cut_pt": 25.0,
+            "upper_white_area_pt2": 0.0
+          },
+          "return": {
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 23.0,
+            "upper_white_area_pt2": 0.0
+          },
+          "escape": {
+            "center_x_pt": 142.0,
+            "width_at_cut_pt": 18.0,
+            "upper_white_area_pt2": 102.0
+          },
+          "late-up": {
+            "center_x_pt": 142.0,
+            "width_at_cut_pt": 18.0,
+            "upper_white_area_pt2": 102.0
+          },
+          "release": {
+            "center_x_pt": 205.0,
+            "width_at_cut_pt": 18.0,
+            "upper_white_area_pt2": 102.0
+          },
+          "idle-move": {
+            "center_x_pt": 205.0,
+            "width_at_cut_pt": 18.0,
+            "upper_white_area_pt2": 102.0
+          }
+        }
+      },
+      "motion": {
+        "drags": {
+          "left": {
+            "value": 20,
+            "width_pt": [
+              28.0,
+              26.0,
+              24.0,
+              24.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.12,
+                48.19
+              ],
+              [
+                60.13,
+                76.65
+              ],
+              [
+                155.94,
+                174.15
+              ],
+              [
+                205.93,
+                223.77
+              ],
+              [
+                442.59,
+                460.4
+              ]
+            ]
+          },
+          "right": {
+            "value": 60,
+            "width_pt": [
+              27.0,
+              26.0,
+              22.0,
+              22.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.18,
+                49.52
+              ],
+              [
+                60.07,
+                76.3
+              ],
+              [
+                155.11,
+                171.72
+              ],
+              [
+                206.91,
+                224.04
+              ],
+              [
+                440.39,
+                458.98
+              ]
+            ]
+          }
+        },
+        "released_width_pt": 18.0
+      }
+    },
+    "x11-2": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "steps": {
+        "initial": {
+          "value": 50,
+          "focused": false,
+          "center_x_pt": 180.0
+        },
+        "snapped": {
+          "value": 75,
+          "focused": false,
+          "center_x_pt": 242.5
+        },
+        "minimum": {
+          "value": 0,
+          "focused": true,
+          "center_x_pt": 55.0
+        },
+        "step": {
+          "value": 5,
+          "focused": true,
+          "center_x_pt": 67.5
+        },
+        "maximum": {
+          "value": 100,
+          "focused": true,
+          "center_x_pt": 305.0
+        },
+        "back": {
+          "value": 95,
+          "focused": true,
+          "center_x_pt": 292.5
+        }
+      },
+      "pointer": {
+        "events": [
+          {
+            "event": "press",
+            "value": 75.0,
+            "focused": true
+          },
+          {
+            "event": "reverse",
+            "value": 30.0,
+            "focused": true
+          },
+          {
+            "event": "past-right",
+            "value": 100.0,
+            "focused": true
+          },
+          {
+            "event": "past-left",
+            "value": 0.0,
+            "focused": true
+          },
+          {
+            "event": "return",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "escape",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "late-move",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "late-up",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "repress",
+            "value": 80.0,
+            "focused": true
+          },
+          {
+            "event": "outside",
+            "value": 60.0,
+            "focused": true
+          },
+          {
+            "event": "release",
+            "value": 60.0,
+            "focused": true
+          },
+          {
+            "event": "idle-move",
+            "value": 60.0,
+            "focused": true
+          }
+        ],
+        "frames": {
+          "press": {
+            "center_x_pt": 242.5,
+            "width_at_cut_pt": 25.0,
+            "upper_white_area_pt2": 0.0
+          },
+          "return": {
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 23.0,
+            "upper_white_area_pt2": 0.0
+          },
+          "escape": {
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 17.0,
+            "upper_white_area_pt2": 107.0
+          },
+          "late-up": {
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 17.0,
+            "upper_white_area_pt2": 107.0
+          },
+          "release": {
+            "center_x_pt": 205.0,
+            "width_at_cut_pt": 17.0,
+            "upper_white_area_pt2": 107.0
+          },
+          "idle-move": {
+            "center_x_pt": 205.0,
+            "width_at_cut_pt": 17.0,
+            "upper_white_area_pt2": 107.0
+          }
+        }
+      },
+      "motion": {
+        "drags": {
+          "left": {
+            "value": 20,
+            "width_pt": [
+              27.0,
+              26.0,
+              23.0,
+              23.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.08,
+                61.63
+              ],
+              [
+                61.73,
+                91.34
+              ],
+              [
+                155.21,
+                185.22
+              ],
+              [
+                205.08,
+                236.4
+              ],
+              [
+                442.76,
+                471.65
+              ]
+            ]
+          },
+          "right": {
+            "value": 60,
+            "width_pt": [
+              27.0,
+              26.0,
+              23.0,
+              23.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.1,
+                65.4
+              ],
+              [
+                65.49,
+                95.98
+              ],
+              [
+                155.27,
+                200.7
+              ],
+              [
+                205.45,
+                239.53
+              ],
+              [
+                440.62,
+                474.33
+              ]
+            ]
+          }
+        },
+        "released_width_pt": 17.0
+      }
+    },
+    "wayland-1": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "steps": {
+        "initial": {
+          "value": 50,
+          "focused": false,
+          "center_x_pt": 180.0
+        },
+        "snapped": {
+          "value": 75,
+          "focused": false,
+          "center_x_pt": 242.0
+        },
+        "minimum": {
+          "value": 0,
+          "focused": true,
+          "center_x_pt": 55.0
+        },
+        "step": {
+          "value": 5,
+          "focused": true,
+          "center_x_pt": 67.0
+        },
+        "maximum": {
+          "value": 100,
+          "focused": true,
+          "center_x_pt": 305.0
+        },
+        "back": {
+          "value": 95,
+          "focused": true,
+          "center_x_pt": 292.0
+        }
+      },
+      "pointer": {
+        "events": [
+          {
+            "event": "press",
+            "value": 75.0,
+            "focused": true
+          },
+          {
+            "event": "reverse",
+            "value": 30.0,
+            "focused": true
+          },
+          {
+            "event": "past-right",
+            "value": 100.0,
+            "focused": true
+          },
+          {
+            "event": "past-left",
+            "value": 0.0,
+            "focused": true
+          },
+          {
+            "event": "return",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "escape",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "late-move",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "late-up",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "repress",
+            "value": 80.0,
+            "focused": true
+          },
+          {
+            "event": "outside",
+            "value": 60.0,
+            "focused": true
+          },
+          {
+            "event": "release",
+            "value": 60.0,
+            "focused": true
+          },
+          {
+            "event": "idle-move",
+            "value": 60.0,
+            "focused": true
+          }
+        ],
+        "frames": {
+          "press": {
+            "center_x_pt": 242.5,
+            "width_at_cut_pt": 25.0,
+            "upper_white_area_pt2": 0.0
+          },
+          "return": {
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 23.0,
+            "upper_white_area_pt2": 0.0
+          },
+          "escape": {
+            "center_x_pt": 142.0,
+            "width_at_cut_pt": 18.0,
+            "upper_white_area_pt2": 100.0
+          },
+          "late-up": {
+            "center_x_pt": 142.0,
+            "width_at_cut_pt": 18.0,
+            "upper_white_area_pt2": 102.0
+          },
+          "release": {
+            "center_x_pt": 205.0,
+            "width_at_cut_pt": 18.0,
+            "upper_white_area_pt2": 102.0
+          },
+          "idle-move": {
+            "center_x_pt": 205.0,
+            "width_at_cut_pt": 18.0,
+            "upper_white_area_pt2": 102.0
+          }
+        }
+      },
+      "motion": {
+        "drags": {
+          "left": {
+            "value": 20,
+            "width_pt": [
+              28.0,
+              26.0,
+              22.0,
+              24.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.91,
+                58.0
+              ],
+              [
+                60.07,
+                75.77
+              ],
+              [
+                157.9,
+                181.53
+              ],
+              [
+                205.73,
+                216.39
+              ],
+              [
+                442.62,
+                464.37
+              ]
+            ]
+          },
+          "right": {
+            "value": 60,
+            "width_pt": [
+              27.0,
+              26.0,
+              24.0,
+              24.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                33.26,
+                59.07
+              ],
+              [
+                60.09,
+                75.33
+              ],
+              [
+                155.07,
+                172.23
+              ],
+              [
+                205.07,
+                223.77
+              ],
+              [
+                442.32,
+                448.74
+              ]
+            ]
+          }
+        },
+        "released_width_pt": 18.0
+      }
+    },
+    "wayland-2": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "steps": {
+        "initial": {
+          "value": 50,
+          "focused": false,
+          "center_x_pt": 180.0
+        },
+        "snapped": {
+          "value": 75,
+          "focused": false,
+          "center_x_pt": 242.5
+        },
+        "minimum": {
+          "value": 0,
+          "focused": true,
+          "center_x_pt": 55.0
+        },
+        "step": {
+          "value": 5,
+          "focused": true,
+          "center_x_pt": 67.5
+        },
+        "maximum": {
+          "value": 100,
+          "focused": true,
+          "center_x_pt": 305.0
+        },
+        "back": {
+          "value": 95,
+          "focused": true,
+          "center_x_pt": 292.5
+        }
+      },
+      "pointer": {
+        "events": [
+          {
+            "event": "press",
+            "value": 75.0,
+            "focused": true
+          },
+          {
+            "event": "reverse",
+            "value": 30.0,
+            "focused": true
+          },
+          {
+            "event": "past-right",
+            "value": 100.0,
+            "focused": true
+          },
+          {
+            "event": "past-left",
+            "value": 0.0,
+            "focused": true
+          },
+          {
+            "event": "return",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "escape",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "late-move",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "late-up",
+            "value": 35.0,
+            "focused": true
+          },
+          {
+            "event": "repress",
+            "value": 80.0,
+            "focused": true
+          },
+          {
+            "event": "outside",
+            "value": 60.0,
+            "focused": true
+          },
+          {
+            "event": "release",
+            "value": 60.0,
+            "focused": true
+          },
+          {
+            "event": "idle-move",
+            "value": 60.0,
+            "focused": true
+          }
+        ],
+        "frames": {
+          "press": {
+            "center_x_pt": 242.5,
+            "width_at_cut_pt": 25.0,
+            "upper_white_area_pt2": 1.5
+          },
+          "return": {
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 24.0,
+            "upper_white_area_pt2": 1.0
+          },
+          "escape": {
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 17.0,
+            "upper_white_area_pt2": 106.75
+          },
+          "late-up": {
+            "center_x_pt": 142.5,
+            "width_at_cut_pt": 17.0,
+            "upper_white_area_pt2": 108.0
+          },
+          "release": {
+            "center_x_pt": 205.0,
+            "width_at_cut_pt": 17.0,
+            "upper_white_area_pt2": 107.0
+          },
+          "idle-move": {
+            "center_x_pt": 205.0,
+            "width_at_cut_pt": 17.0,
+            "upper_white_area_pt2": 108.0
+          }
+        }
+      },
+      "motion": {
+        "drags": {
+          "left": {
+            "value": 20,
+            "width_pt": [
+              27.0,
+              26.0,
+              23.0,
+              23.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                32.3,
+                46.63
+              ],
+              [
+                60.02,
+                79.88
+              ],
+              [
+                156.09,
+                172.27
+              ],
+              [
+                205.99,
+                223.61
+              ],
+              [
+                440.12,
+                458.69
+              ]
+            ]
+          },
+          "right": {
+            "value": 60,
+            "width_pt": [
+              27.0,
+              26.0,
+              23.0,
+              23.0,
+              25.0
+            ],
+            "capture_intervals_ms": [
+              [
+                33.94,
+                63.22
+              ],
+              [
+                63.32,
+                79.53
+              ],
+              [
+                157.21,
+                186.67
+              ],
+              [
+                205.14,
+                220.21
+              ],
+              [
+                440.04,
+                462.56
+              ]
+            ]
+          }
+        },
+        "released_width_pt": 17.0
+      }
+    }
+  }
+}

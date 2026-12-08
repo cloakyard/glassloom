@@ -10,12 +10,15 @@ Import the controls and GPUI together with `use glassloom::{GlassButton, GlassSl
 
 ### Rehearse a registry install
 
-Run the [maintainer check](../scripts/check-registry) from the checkout. Each run packages Glassloom and its renderer dependencies, removes the staged sources and creates an external app with Glassloom as its only direct dependency. Cargo must resolve the entire graph from registries with a single GPUI implementation. Both runs build the app and test the 0.1 API without a publishing token or upload.
+On a Mac with stable Rust, Xcode, Git, Accessibility access and Docker, run `./scripts/check-registry both` from the checkout. This [maintainer check](../scripts/check-registry) packages Glassloom once, removes the staging sources and installs the same archive in two external apps. Both apps use the same slider source and depend directly on Glassloom alone. Each gets a separate temporary registry. No publishing token or upload is involved.
 
-- On a Mac with Xcode, Git and stable Rust, run `./scripts/check-registry macos`. The [Metal app](../evidence/installation/0.1/registry-macos.txt) built from two packages.
-- With Docker and the Linux preview prerequisites below, run `./scripts/check-registry linux`. The [Linux app](../evidence/installation/0.1/registry-linux/build.txt) built from 12 packages using wgpu 31.0.1. The check exercises slider input, accessibility, stretch and recoil on X11 and Wayland at 1× and 2× in light and dark appearances. All 56 resting images matched a fresh build of the pinned preview on arm64 Mesa llvmpipe. Hardware rendering remains unverified.
+The [shared package results](../evidence/installation/0.1/registry-shared/build.txt) include archive checksums and the 0.1 API test on both hosts. Cargo selects one GPUI revision per target. Applications import `glassloom::gpui` on both systems. The packaged Linux app starts with `Application::with_platform(glassloom::gpui_linux::current_platform(false))`. The Metal app uses `Application::new()`.
 
-The two temporary registries currently assign the same package names and versions to different GPUI revisions and platform-specific Glassloom archives. The [release checklist](roadmap.md#cratesio-release) requires one shared Glassloom archive, distinct identities for incompatible dependencies and Windows verification before publication.
+- **macOS** · Run `./scripts/check-registry macos` for the Metal app alone. Packaging on the host requires Python 3.11 or later. Set `PYTHON` to that interpreter if needed. The test checks the slider’s accessible name, focus, range, increment, decrement, snapping and clamping.
+- **Linux** · Run `./scripts/check-registry linux` with Docker for the Linux app alone. The test exercises slider input, accessibility, stretch and recoil under X11 and Wayland at 1× and 2× in both appearances. All 56 resting images matched a fresh build of the pinned preview on arm64 Mesa llvmpipe. An earlier 2× Wayland run lagged after Escape and during a drag. Hardware rendering remains unverified.
+- **Windows** · The Mac check inspects Cargo’s MSVC dependency selection with and without `windows-glass`. With the `x86_64-pc-windows-gnu` Rust target and a compatible C/C++ cross-toolchain, run `GLASSLOOM_CHECK_WINDOWS=1 ./scripts/check-registry macos` to type-check the slider and API in both configurations. Native shader compilation, WARP and live hardware tests remain open.
+
+The earlier [Mac build](../evidence/installation/0.1/registry-macos.txt) and [Linux build](../evidence/installation/0.1/registry-linux/build.txt) used separate archives. Follow the [release checklist](roadmap.md#cratesio-release) before switching the public install instructions to crates.io.
 
 ## Start a standalone app
 

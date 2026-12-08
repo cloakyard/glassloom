@@ -17,6 +17,7 @@ done
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-slider.py evidence/installation/0.1/slider --check-recorded
+"$python" scripts/verify-slider.py evidence/installation/0.1/registry-shared/preview-slider --check-recorded
 recovery=evidence/renderer/recovery
 "$python" scripts/verify-recovery.py "$recovery/metal" --check-recorded
 for theme in light dark; do
@@ -63,9 +64,13 @@ print("Verified eight toolbar actions and 56 accessible gaps")
 PY
 for theme in light dark; do
     "$python" scripts/verify-slider-linux.py "$slider/linux/$theme" "$theme" --check-recorded
-    registry=evidence/installation/0.1/registry-linux
-    "$python" scripts/verify-slider-linux.py "$registry/$theme" "$theme" --check-recorded \
-        --compare-installed "$slider/linux/$theme/results.json" --compare-pixels "$registry/control/$theme"
+    installs=evidence/installation/0.1
+    # Both fresh preview builds produced the same resting pixels.
+    for registry in registry-linux registry-shared; do
+        "$python" scripts/verify-slider-linux.py "$installs/$registry/$theme" "$theme" --check-recorded \
+            --compare-installed "$slider/linux/$theme/results.json" \
+            --compare-pixels "$installs/registry-linux/control/$theme"
+    done
 done
 "$python" scripts/buffering.py evidence/performance/buffering --check-recorded
 "$python" scripts/frame_study.py evidence/performance/metal --check-recorded

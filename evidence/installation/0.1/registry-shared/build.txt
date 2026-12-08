@@ -1,0 +1,43 @@
+Glassloom 0.1.0 · one temporary Cargo package for macOS and Linux
+GLASSLOOM_CHECK_WINDOWS=1 ./scripts/check-registry both
+Cargo 1.100.1 · macOS arm64 and Docker Linux arm64 · Windows cross-check via Zig 0.14.1
+
+The two temporary registries received the same 13 archives. A separate macOS
+packaging run produced the same 13 SHA-256 checksums. Each app has one direct
+dependency and selects only the packages for its target. No crates were uploaded.
+
+glassloom 0.1.0 111829 bytes a5ded27f63446af9f5949b9ea4d723efea81b8cd1a558ee50f940a2326b030f9
+glassloom-gpui-desktop 0.1.0 655856 bytes 39b2b37b98780215db00b15c085ad2bac8e7418a2dfe75c1c983f6ac4c4d514f
+glassloom-derive-refineable 0.1.0 8000 bytes 085ecf32692eacb3d453861aac1746b0cfa8d0a26696b31db02290c5d508b211
+glassloom-gpui 0.1.0 785047 bytes 7292bfc4495489e9dd4298b65de98a0a49a8995462d87733c94a2ce443c42eb3
+glassloom-gpui-linux 0.1.0 181844 bytes d2539cd637a6cfec9636d9f95f1365d95b9d3ebae94c0872611d1ead79f74729
+glassloom-gpui-macros 0.1.0 27870 bytes 82a3fc483d58c28de96b1a9cf815f161addb6ab93616f4cfe292f3f7a5972118
+glassloom-gpui-shared-string 0.1.0 7407 bytes d51a45ac481d2322f0d8754b2b35f5550863e746666b5dc0cc6860f669d61f85
+glassloom-gpui-util 0.1.0 12632 bytes ac09f48c2ff27e38650b036d2eecada8aa92367c1eaa5af05186530c5e796833
+glassloom-gpui-wgpu 0.1.0 119269 bytes 85ae9f7dabbeb27a26e77b9db690d8fcc0ceec6ee761bc5d1fb99068b87fe9a4
+glassloom-http-client 0.1.0 14149 bytes 62ae3cef089e9eead9b1bbcdae134955067f75bcbc69ee426abff8a0b16a7b57
+glassloom-refineable 0.1.0 7029 bytes 9a7d45d7aad22df44884cceba04b15d4efe0fe26452d6f0abcc1e1bbfa5a81e0
+glassloom-scheduler 0.1.0 32838 bytes daafb98fb4ab9fe245d02e1717a930a6d530f4bc683f157b2686448dbde70854
+glassloom-sum-tree 0.1.0 28680 bytes 728ab62f8f8df9d29091e62b9680340e6da2b9ea20198dd1878c3868f1a79980
+
+Selected output from the consumer checks
+Verified 12 packaged crates and a single direct dependency on aarch64-unknown-linux-gnu
+test materials_and_controls ... ok
+Verified the Linux app and 0.1 API from the temporary registry. Nothing was published.
+Verified 2 packaged crates and a single direct dependency on aarch64-apple-darwin
+Resolved x86_64-pc-windows-msvc with windows-glass=False on Glassloom and glassloom-gpui-desktop (graph only)
+Checked x86_64-pc-windows-gnu slider and API with windows-glass=False (no execution)
+Resolved x86_64-pc-windows-msvc with windows-glass=True on Glassloom and glassloom-gpui-desktop (graph only)
+Checked x86_64-pc-windows-gnu slider and API with windows-glass=True (no execution)
+test materials_and_controls ... ok
+Verified macOS slider accessibility {"focused": true, "maximum": 100, "minimum": 0, "name": "Glass strength", "role": "AXSlider", "values": {"AXDecrement": 50, "AXIncrement": 55, "initial": 50, "set_-5": 0, "set_110": 100, "set_73": 75}}
+Verified the macOS app and 0.1 API from the temporary registry. Nothing was published.
+
+Cargo flagged block 0.1.6 and proc-macro-error2 2.0.1 for future Rust compatibility.
+Neither Windows configuration has been executed on native hardware.
+
+Linux arm64, X11 and Wayland at 1× and 2× on Mesa llvmpipe
+The first light run failed the 2× Wayland Escape frame check during concurrent
+builds. The full repeat passed both appearances, including stretch and recoil.
+Light · Matched all 28 resting slider images against the pinned preview
+Dark · Matched all 28 resting slider images against the pinned preview

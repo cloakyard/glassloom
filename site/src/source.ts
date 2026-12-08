@@ -14,6 +14,7 @@ export const sources = [
   { path: "scripts/install", file: "install", label: "Standalone source installer" },
   { path: "scripts/check-consumer", file: "check-consumer", label: "Relocated app and dependency checks" },
   { path: "scripts/check-registry", file: "check-registry", label: "macOS and Linux Cargo registry rehearsals" },
+  { path: "evidence/installation/0.1/registry-shared/build.txt", file: "registry-shared", label: "One Glassloom archive for both platforms and Windows cross-checks" },
   { path: "evidence/installation/0.1/registry-linux/build.txt", file: "registry-linux", label: "Packaged Linux consumer and slider checks" },
   { path: "evidence/installation/0.1/registry-macos.txt", file: "registry-macos", label: "Packaged Metal consumer build and API test" },
   { path: "crates/glassloom/tests/api_0_1.rs", file: "api-0.1.rs", label: "Rust 0.1 consumer compatibility test" },
