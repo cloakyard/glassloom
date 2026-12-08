@@ -31,6 +31,13 @@ editing=evidence/interaction/fields/editing
 for theme in light dark; do
     "$python" scripts/verify-fields.py "$editing/linux/$theme" --linux "$theme" --editing --check-recorded
 done
+typography=evidence/interaction/fields/typography
+"$python" scripts/verify-fields.py "$typography" --typography --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-fields.py "$typography/before/$theme" --typography --linux "$theme" --check-recorded
+    "$python" scripts/verify-fields.py "$typography/linux/$theme" --typography --linux "$theme" --check-recorded \
+        --baseline "$typography/before/$theme/results.json"
+done
 timed=evidence/interaction/timed
 "$python" scripts/verify-timed.py "$timed" --check-recorded
 "$python" scripts/verify-timed.py "$timed/active" --check-recorded

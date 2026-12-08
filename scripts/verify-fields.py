@@ -66,6 +66,17 @@ def entry(value, selection, clip="empty"):
     return (value, 0, "name", selection, clip, 0)
 
 
+# Separate width samples. No size or position is fitted to these values.
+SAMPLES = dict(city="Portland", surname="Williamson", file="Report2026", numbers="0123456789",
+               wide="WWWM", narrow="illimitable", mixed="Mountain View", pairing="AVATAR",
+               email="user@example.org", path="src/main.rs")
+TYPOGRAPHY = {
+    "initial": STATES["initial"],
+    "name": STATES["name"],
+    **{key: entry(value, f"0+{len(value)}") for key, value in SAMPLES.items()},
+}
+
+
 PHRASE = "lake lake"
 EDITING = {
     "initial": STATES["initial"],
@@ -131,8 +142,10 @@ def measure(image, scale, theme, name, states=STATES):
     plain, count, focus, selection, _, _ = (states if name in states else ACTIONS)[name]
     r, g, b = image.transpose(2, 0, 1)
     blue = b-r > 42
+    end = 260 if states is TYPOGRAPHY else 140
     # Only a focus ring crosses the empty right side of a field.
-    rows = np.flatnonzero(blue[:, 155*scale:300*scale].sum(axis=1) > 120*scale)
+    left, right, threshold = (260, 345, 75) if states is TYPOGRAPHY else (155, 300, 120)
+    rows = np.flatnonzero(blue[:, left*scale:right*scale].sum(axis=1) > threshold*scale)
     ring = []
     if focus == "none":
         assert not rows.size, name
@@ -145,7 +158,7 @@ def measure(image, scale, theme, name, states=STATES):
     selection_rgb = (186, 214, 251) if theme == "light" else (71, 98, 136)
     selected = np.max(abs(image - np.array(selection_rgb, dtype=np.int16)), axis=2) < 10
     for field, y in (("name", 83), ("password", 145)):
-        area = selected[(y-10)*scale:(y+10)*scale, 60*scale:140*scale]
+        area = selected[(y-10)*scale:(y+10)*scale, 60*scale:end*scale]
         # A caret occupies at most two columns in points. Ignore colored font fringes.
         cols = np.flatnonzero(area.sum(axis=0) >= 6*scale)
         if field == focus and not selection.endswith("+0"):
@@ -167,7 +180,7 @@ def measure(image, scale, theme, name, states=STATES):
     # Measure the visible plain value separately, ignoring the placeholder and blue caret.
     text = []
     if plain:
-        strip = image[74*scale:93*scale, 60*scale:140*scale]
+        strip = image[74*scale:93*scale, 60*scale:end*scale]
         ink = ((strip.mean(axis=2) < 145) & (strip[:, :, 2] < 225)) if theme == "light" else strip.mean(axis=2) > 150
         text = bounds(ink, scale, 60, 74)
     return dict(ring_pt=ring, selection_pt=highlight, mask_pt=dots, text_pt=text)
@@ -177,6 +190,13 @@ def inspect(folder, scale, theme, metal=False, states=STATES):
     check_trace(folder, states)
     frames = {name: measure(read(folder/(name+".png"), scale, metal), scale, theme, name, states)
               for name in states}
+    if states is TYPOGRAPHY:
+        for key in SAMPLES:
+            start, end = frames[key]["selection_pt"]
+            left, _, right, _ = frames[key]["text_pt"]
+            assert abs(start-62) <= 1 and 20 < end-start < 180, (key, start, end)
+            assert abs(start-left) <= 3 and abs(end-right) <= 3, (key, left, right)
+        return frames
     if states is EDITING:
         for before, after in [("second", "undo-edit"), ("append", "redo-edit"), ("second", "restore"),
                               ("branch", "stale-redo"), ("second", "undo-branch"), ("whole", "undo-cut"),
@@ -214,7 +234,13 @@ def compare(native, trial):
     mask = max((error(a, b) for name in native
                 for a, b in zip(native[name]["mask_pt"], trial[name]["mask_pt"], strict=True)), default=None)
     assert mask is None or mask <= 1.5, mask
-    assert ring <= 1.5 and selection <= 6 and text <= 6, (ring, selection, text)
+    assert ring <= 1.5, ring
+    if native.keys() == TYPOGRAPHY.keys():
+        signed = {key: trial[key]["selection_pt"][1] - native[key]["selection_pt"][1] for key in SAMPLES}
+        return dict(states=len(native), max_ring_edge_error_pt=ring, max_selection_edge_error_pt=selection,
+                    max_text_edge_error_pt=text, right_edge_delta_pt=signed,
+                    mean_absolute_delta_pt=sum(map(abs, signed.values()))/len(signed))
+    assert selection <= 1.5 and text <= 2, (selection, text)
     return dict(states=len(native), max_ring_edge_error_pt=ring, max_mask_edge_error_pt=mask,
                 max_selection_edge_error_pt=selection, max_text_edge_error_pt=text)
 
@@ -291,9 +317,28 @@ def linux(root, theme, reference=REFERENCE, states=STATES):
                           if "deviceName" in line)
             report[folder.name] = dict(adapter=device, score=compare(native, run), frames=run,
                                        accessibility=check_accessibility(folder, states))
+            if states is TYPOGRAPHY:
+                family = (folder/"font.txt").read_text().strip()
+                assert family == "DejaVu Sans", (folder, family)
+                report[folder.name]["resolved_font"] = family
             if states is STATES:
                 report[folder.name]["assistive_actions"] = check_actions(folder, scale, theme, run)
     return report
+
+
+def check_typography(report, baseline):
+    assert report.keys() == baseline.keys()
+    for key, trial in report.items():
+        original = baseline[key]
+        assert trial["adapter"] == original["adapter"] and trial["resolved_font"] == original["resolved_font"]
+        score, before = trial["score"], original["score"]
+        deltas = score["right_edge_delta_pt"]
+        old = before["right_edge_delta_pt"]
+        assert deltas.keys() == old.keys() == SAMPLES.keys()
+        # Check every scale and compositor, including cases that got worse.
+        assert sum(abs(deltas[k]) < abs(old[k]) for k in SAMPLES) >= 8, key
+        assert score["mean_absolute_delta_pt"] <= before["mean_absolute_delta_pt"] * 0.5, key
+        assert score["max_selection_edge_error_pt"] <= 3 and score["max_text_edge_error_pt"] <= 3.5, key
 
 
 if __name__ == "__main__":
@@ -301,12 +346,23 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--linux", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
-    parser.add_argument("--editing", action="store_true")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--editing", action="store_true")
+    which.add_argument("--typography", action="store_true")
+    parser.add_argument("--baseline", type=Path, help="Original Linux typography report for this appearance")
     args = parser.parse_args()
-    states = EDITING if args.editing else STATES
-    reference = REFERENCE/"editing" if args.editing else REFERENCE
+    if args.baseline and not (args.linux and args.typography):
+        parser.error("--baseline requires --linux and --typography")
+    states = TYPOGRAPHY if args.typography else EDITING if args.editing else STATES
+    reference = REFERENCE/("typography" if args.typography else "editing" if args.editing else "")
     report = (linux(args.root, args.linux, reference, states) if args.linux else
               {t: mac(args.root, t, states) for t in ("light", "dark")})
+    if args.baseline:
+        check_typography(report, json.loads(args.baseline.read_text()))
+    if args.typography and not args.linux:
+        for row in report.values():
+            assert row["score"]["max_selection_edge_error_pt"] <= 0.5
+            assert row["score"]["max_text_edge_error_pt"] <= 1
     path = args.root/"results.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text()), path

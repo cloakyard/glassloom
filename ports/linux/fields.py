@@ -38,7 +38,7 @@ app = example_application(int(pid))
 context = GLib.MainContext.default()
 
 
-def accessibility():
+def accessibility(sample=None):
     while context.pending():
         context.iteration(False)
     result = {}
@@ -63,19 +63,33 @@ def accessibility():
         if not secure and text:
             value = Atspi.Text.get_text(text, 0, -1)
             assert value in ("", "l", "la", "lak", "lake", "lakek", "lakeke",
-                             "lake ", "lake l", "lake la", "lake lak", "lake lake", "lake k")
+                             "lake ", "lake l", "lake la", "lake lak", "lake lake", "lake k") or value == sample
             result[key].update(value=value, caret=Atspi.Text.get_caret_offset(text), selections=[
                 [r.start_offset, r.end_offset] for i in range(Atspi.Text.get_n_selections(text))
                 for r in [Atspi.Text.get_selection(text, i)]])
     return result
 
 
+if study == "typography":
+    family, = [line.removeprefix("fields family ") for line in (out/"window.log").read_text().splitlines()
+               if line.startswith("fields family ")]
+    (out/"font.txt").write_text(family+"\n")
+
 tree = {}
 states = []
 with fixture_pointer(backend, int(scale), geometry) as pointer:
     for line in Path(f"/study/reference/interaction/{study}.steps").read_text().splitlines():
         name, *args = line.split()
-        if len(args) == 3:
+        sample = None
+        if args and args[0] == "sample":
+            sample = args[1].replace("_", " ")
+            send("mod-a")
+            if backend == "x11":
+                subprocess.run(["xdotool", "type", "--delay", "24", "--", sample], check=True)
+            else:
+                subprocess.run(["wtype", "-d", "24", "--", sample], check=True)
+            send("mod-a")
+        elif len(args) == 3:
             action, x, end = args[0], int(args[1]), int(args[2])
             if action == "drag":
                 pointer("move", x, 83)
@@ -96,7 +110,7 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
             send(args[0])
         pointer("move", 6, 190, delay=.3)
         snapshot(backend, geometry, out/(name+".png"))
-        tree[name] = accessibility()
+        tree[name] = accessibility(sample)
         log = (out/"window.log").read_text().splitlines()
         state = next(s.removeprefix("fields state ") for s in reversed(log) if s.startswith("fields state "))
         states.append(name+" "+state)

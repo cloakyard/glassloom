@@ -1,0 +1,874 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "states": 12,
+      "max_ring_edge_error_pt": 0,
+      "max_selection_edge_error_pt": 10.5,
+      "max_text_edge_error_pt": 10.5,
+      "right_edge_delta_pt": {
+        "city": 3.0,
+        "surname": 5.5,
+        "file": 3.5,
+        "numbers": 5.0,
+        "wide": 1.0,
+        "narrow": 6.5,
+        "mixed": 7.0,
+        "pairing": 1.5,
+        "email": 10.5,
+        "path": 5.5
+      },
+      "mean_absolute_delta_pt": 4.9
+    },
+    "frames": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "city": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          116.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          76.0,
+          115.0,
+          87.0
+        ]
+      },
+      "surname": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          133.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.0,
+          76.0,
+          131.0,
+          87.0
+        ]
+      },
+      "file": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          138.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          137.0,
+          90.0
+        ]
+      },
+      "numbers": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          145.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          144.0,
+          87.0
+        ]
+      },
+      "wide": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          112.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.0,
+          78.0,
+          110.0,
+          87.0
+        ]
+      },
+      "narrow": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          126.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          76.0,
+          125.0,
+          87.0
+        ]
+      },
+      "mixed": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          158.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.0,
+          157.0,
+          87.0
+        ]
+      },
+      "pairing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          111.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.0,
+          78.0,
+          110.0,
+          87.0
+        ]
+      },
+      "email": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          185.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          76.0,
+          184.0,
+          90.0
+        ]
+      },
+      "path": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          134.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.0,
+          133.0,
+          89.0
+        ]
+      }
+    },
+    "accessibility": {
+      "matched_roles_labels_and_focus": 12,
+      "matched_plain_text_and_selection": 12,
+      "text_interface_states": {
+        "name": 12,
+        "password": 0
+      }
+    },
+    "resolved_font": "DejaVu Sans"
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "states": 12,
+      "max_ring_edge_error_pt": 0,
+      "max_selection_edge_error_pt": 10.5,
+      "max_text_edge_error_pt": 10.0,
+      "right_edge_delta_pt": {
+        "city": 3.0,
+        "surname": 5.0,
+        "file": 3.5,
+        "numbers": 4.5,
+        "wide": 1.0,
+        "narrow": 6.0,
+        "mixed": 6.5,
+        "pairing": 1.5,
+        "email": 10.5,
+        "path": 5.5
+      },
+      "mean_absolute_delta_pt": 4.7
+    },
+    "frames": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "city": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          116.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.5,
+          114.5,
+          87.5
+        ]
+      },
+      "surname": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          132.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          77.5,
+          131.5,
+          87.5
+        ]
+      },
+      "file": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          138.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          137.0,
+          90.0
+        ]
+      },
+      "numbers": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          144.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          144.0,
+          87.5
+        ]
+      },
+      "wide": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          112.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          110.5,
+          87.5
+        ]
+      },
+      "narrow": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          125.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.5,
+          125.0,
+          87.5
+        ]
+      },
+      "mixed": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          157.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.5,
+          156.5,
+          87.5
+        ]
+      },
+      "pairing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          111.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.0,
+          78.0,
+          110.0,
+          87.5
+        ]
+      },
+      "email": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          185.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.5,
+          183.5,
+          90.0
+        ]
+      },
+      "path": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          134.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          77.5,
+          133.5,
+          88.5
+        ]
+      }
+    },
+    "accessibility": {
+      "matched_roles_labels_and_focus": 12,
+      "matched_plain_text_and_selection": 12,
+      "text_interface_states": {
+        "name": 12,
+        "password": 0
+      }
+    },
+    "resolved_font": "DejaVu Sans"
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "states": 12,
+      "max_ring_edge_error_pt": 0,
+      "max_selection_edge_error_pt": 10.5,
+      "max_text_edge_error_pt": 10.5,
+      "right_edge_delta_pt": {
+        "city": 3.0,
+        "surname": 5.5,
+        "file": 3.5,
+        "numbers": 5.0,
+        "wide": 1.0,
+        "narrow": 6.5,
+        "mixed": 7.0,
+        "pairing": 1.5,
+        "email": 10.5,
+        "path": 5.5
+      },
+      "mean_absolute_delta_pt": 4.9
+    },
+    "frames": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "city": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          116.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          76.0,
+          115.0,
+          87.0
+        ]
+      },
+      "surname": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          133.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.0,
+          76.0,
+          131.0,
+          87.0
+        ]
+      },
+      "file": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          138.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          137.0,
+          90.0
+        ]
+      },
+      "numbers": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          145.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          144.0,
+          87.0
+        ]
+      },
+      "wide": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          112.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.0,
+          78.0,
+          110.0,
+          87.0
+        ]
+      },
+      "narrow": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          126.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          76.0,
+          125.0,
+          87.0
+        ]
+      },
+      "mixed": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          158.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.0,
+          157.0,
+          87.0
+        ]
+      },
+      "pairing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          111.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.0,
+          78.0,
+          110.0,
+          87.0
+        ]
+      },
+      "email": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          185.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          76.0,
+          184.0,
+          90.0
+        ]
+      },
+      "path": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          134.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.0,
+          133.0,
+          89.0
+        ]
+      }
+    },
+    "accessibility": {
+      "matched_roles_labels_and_focus": 12,
+      "matched_plain_text_and_selection": 12,
+      "text_interface_states": {
+        "name": 12,
+        "password": 0
+      }
+    },
+    "resolved_font": "DejaVu Sans"
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "states": 12,
+      "max_ring_edge_error_pt": 0,
+      "max_selection_edge_error_pt": 10.5,
+      "max_text_edge_error_pt": 10.0,
+      "right_edge_delta_pt": {
+        "city": 3.0,
+        "surname": 5.0,
+        "file": 3.5,
+        "numbers": 4.5,
+        "wide": 1.0,
+        "narrow": 6.0,
+        "mixed": 6.5,
+        "pairing": 1.5,
+        "email": 10.5,
+        "path": 5.5
+      },
+      "mean_absolute_delta_pt": 4.7
+    },
+    "frames": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "city": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          116.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.5,
+          114.5,
+          87.5
+        ]
+      },
+      "surname": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          132.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          77.5,
+          131.5,
+          87.5
+        ]
+      },
+      "file": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          138.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          137.0,
+          90.0
+        ]
+      },
+      "numbers": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          144.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          144.0,
+          87.5
+        ]
+      },
+      "wide": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          112.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          110.5,
+          87.5
+        ]
+      },
+      "narrow": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          125.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.5,
+          125.0,
+          87.5
+        ]
+      },
+      "mixed": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          157.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.5,
+          156.5,
+          87.5
+        ]
+      },
+      "pairing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          111.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.0,
+          78.0,
+          110.0,
+          87.5
+        ]
+      },
+      "email": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          185.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          77.5,
+          183.5,
+          90.0
+        ]
+      },
+      "path": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          134.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          77.5,
+          133.5,
+          88.5
+        ]
+      }
+    },
+    "accessibility": {
+      "matched_roles_labels_and_focus": 12,
+      "matched_plain_text_and_selection": 12,
+      "text_interface_states": {
+        "name": 12,
+        "password": 0
+      }
+    },
+    "resolved_font": "DejaVu Sans"
+  }
+}

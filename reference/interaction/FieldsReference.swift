@@ -84,6 +84,12 @@ private final class StudyWindow: NSWindow {
                         try await Task.sleep(for: .milliseconds(50))
                     }
                 }
+            } else if args.count == 3 && args[1] == "sample" {
+                guard let editor = window.firstResponder as? NSTextView,
+                      !(editor.delegate is NSSecureTextField) else { throw ReplayError(message: "Expected a plain field") }
+                editor.selectAll(nil)
+                editor.insertText(args[2].replacingOccurrences(of: "_", with: " "), replacementRange: editor.selectedRange())
+                editor.selectAll(nil)
             } else if args.count == 3 {
                 let x = CGFloat(Int(args[1])!), y = CGFloat(Int(args[2])!)
                 recorder.mouse(.leftMouseDown, x, y)
@@ -142,7 +148,8 @@ private final class StudyWindow: NSWindow {
             let clip = board.string(forType: .string)
             let tag = clip == nil ? "empty" : clip == "ke" ? "pair" : clip == "lakeke" ? "full" : clip == "lake lake" ? "phrase" : "unexpected"
             guard ["", "l", "la", "lak", "lake", "lakeke", "lakek", "lake ", "lake l",
-                   "lake la", "lake lak", "lake lake", "lake k"].contains(model.name) else {
+                   "lake la", "lake lak", "lake lake", "lake k"].contains(model.name) || (args.count == 3 && args[1] == "sample"
+                    && model.name == args[2].replacingOccurrences(of: "_", with: " ")) else {
                 throw ReplayError(message: "Unexpected plain field value")
             }
             let state = "\(args[0]) name=\(model.name) masked=\(model.secret.utf16.count) focus=\(focus) selection=\(selection.location)+\(selection.length) clip=\(tag) submits=\(model.submissions)"

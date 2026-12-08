@@ -1,0 +1,256 @@
+{
+  "initial": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": true,
+      "value": "",
+      "caret": 0,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "name": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "",
+      "caret": 0,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "city": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "Portland",
+      "caret": 8,
+      "selections": [
+        [
+          0,
+          8
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "surname": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "Williamson",
+      "caret": 10,
+      "selections": [
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "file": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "Report2026",
+      "caret": 10,
+      "selections": [
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "numbers": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "0123456789",
+      "caret": 10,
+      "selections": [
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "wide": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "WWWM",
+      "caret": 4,
+      "selections": [
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "narrow": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "illimitable",
+      "caret": 11,
+      "selections": [
+        [
+          0,
+          11
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "mixed": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "Mountain View",
+      "caret": 13,
+      "selections": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "pairing": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "AVATAR",
+      "caret": 6,
+      "selections": [
+        [
+          0,
+          6
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "email": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "user@example.org",
+      "caret": 16,
+      "selections": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "path": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "src/main.rs",
+      "caret": 11,
+      "selections": [
+        [
+          0,
+          11
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  }
+}

@@ -4,7 +4,12 @@ mod scene;
 use gpui::{App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size};
 use std::{path::PathBuf, time::Duration};
 
-pub fn run(dir: PathBuf, dark: bool, editing: bool) {
+pub fn run(dir: PathBuf, dark: bool, flag: &str) {
+    let steps = match flag {
+        "--capture-editing" => include_str!("../reference/interaction/editing.steps"),
+        "--capture-typography" => include_str!("../reference/interaction/typography.steps"),
+        _ => include_str!("../reference/interaction/fields.steps"),
+    };
     Application::new().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(416.), px(206.)), cx);
         let handle = cx
@@ -22,15 +27,17 @@ pub fn run(dir: PathBuf, dark: bool, editing: bool) {
         cx.activate(true);
         cx.spawn(async move |cx| {
             let mut states = String::new();
-            let steps = if editing {
-                include_str!("../reference/interaction/editing.steps")
-            } else {
-                include_str!("../reference/interaction/fields.steps")
-            };
             for line in steps.lines() {
                 let mut fields = line.split_whitespace();
                 let name = fields.next().unwrap();
                 match fields.collect::<Vec<_>>().as_slice() {
+                    ["sample", sample] => {
+                        handle
+                            .update(cx, |view, _, cx| {
+                                view.sample(&sample.replace('_', " "), cx);
+                            })
+                            .unwrap();
+                    }
                     args @ ([_, _] | [_, _, _]) => {
                         let (action, x, end) = match args {
                             [x, y] => ("click", x, y),

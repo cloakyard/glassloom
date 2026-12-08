@@ -17,6 +17,14 @@ pub struct Example {
 impl Example {
     pub fn new(w: &mut Window, cx: &mut Context<Self>, study: bool) -> Self {
         // The Mac probe has a private board. Linux replays run inside disposable desktops.
+        #[cfg(target_os = "linux")]
+        if study {
+            let system = w.text_system();
+            let font = system.resolve_font(&Default::default());
+            if let Some(resolved) = system.get_font_for_id(font) {
+                println!("fields family {}", resolved.family);
+            }
+        }
         let board = (study && cfg!(target_os = "macos")).then(GlassFieldClipboard::default);
         let name = cx.new(|cx| {
             let field = GlassTextField::new("Enter name", w, cx);
@@ -54,6 +62,15 @@ impl Example {
             study,
         }
     }
+    #[cfg(target_os = "macos")]
+    #[allow(dead_code)]
+    pub fn sample(&self, sample: &str, cx: &mut App) {
+        assert!(self.study);
+        self.name.update(cx, |field, cx| {
+            field.set_text(sample, cx);
+            field.select_all(cx);
+        });
+    }
     pub fn status(&self, w: &Window, cx: &App) -> String {
         assert!(self.study);
         let name = self.name.read(cx);
@@ -78,7 +95,9 @@ impl Example {
         };
         let plain = match name.text() {
             "" | "l" | "la" | "lak" | "lake" | "lakek" | "lakeke" | "lake " | "lake l"
-            | "lake la" | "lake lak" | "lake lake" | "lake k" => name.text(),
+            | "lake la" | "lake lak" | "lake lake" | "lake k" | "Portland" | "Williamson"
+            | "Report2026" | "0123456789" | "WWWM" | "illimitable" | "Mountain View" | "AVATAR"
+            | "user@example.org" | "src/main.rs" => name.text(),
             _ => "unexpected",
         };
         format!(

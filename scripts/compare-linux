@@ -51,9 +51,9 @@ elif [ "${1:-}" = --sidebar ]; then
 elif [ "${1:-}" = --collections ]; then
     example=collections
     shift
-elif [ "${1:-}" = --editing ]; then
+elif [ "${1:-}" = --editing ] || [ "${1:-}" = --typography ]; then
     example=fields
-    field_study=editing
+    field_study=${1#--}
     shift
 elif [ "${1:-}" = --fields ]; then
     example=fields
@@ -246,7 +246,10 @@ for backend in x11 wayland; do
 done
 if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = stacks ] || [ "$example" = collections ]; then
     set -- "$out" --linux "$appearance"
-    if [ "$field_study" = editing ]; then set -- "$@" --editing; fi
+    if [ "$field_study" != fields ]; then set -- "$@" "--$field_study"; fi
+    if [ "$field_study" = typography ]; then
+        set -- "$@" --baseline "evidence/interaction/fields/typography/before/$appearance/results.json"
+    fi
     "${PYTHON:-python3}" "scripts/verify-$example.py" "$@"
     exit 0
 fi

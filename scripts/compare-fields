@@ -3,7 +3,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 study=fields
-if [ "${1:-}" = --editing ]; then study=editing; shift; fi
+case "${1:-}" in
+    --editing|--typography) study=${1#--}; shift ;;
+esac
 if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
 probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
 mkdir -p target
@@ -18,5 +20,5 @@ for theme in light dark; do
     "$probe" "--capture-$study" "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
 done
 set -- "$run"
-if [ "$study" = editing ]; then set -- "$@" --editing; fi
+if [ "$study" != fields ]; then set -- "$@" "--$study"; fi
 "${PYTHON:-python3}" scripts/verify-fields.py "$@"

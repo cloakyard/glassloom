@@ -107,3 +107,31 @@ class EditingTest(unittest.TestCase):
             (path/"accessibility.json").write_text(json.dumps(tree))
             with self.assertRaises(AssertionError):
                 study["check_accessibility"](path, study["EDITING"])
+
+
+class TypographyTest(unittest.TestCase):
+    root = study["REFERENCE"]/"typography"
+
+    def test_mean_improvement_cannot_hide_a_large_error_or_a_mismatched_font(self):
+        before = json.loads((self.root/"before/light/results.json").read_text())
+        for key, value in [("max_selection_edge_error_pt", 4), ("max_text_edge_error_pt", 5),
+                           ("mean_absolute_delta_pt", 3), ("resolved_font", "Other")]:
+            after = json.loads((self.root/"linux/light/results.json").read_text())
+            row = after["wayland-2"]
+            (row if key == "resolved_font" else row["score"])[key] = value
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                study["check_typography"](after, before)
+
+    def test_a_third_regression_fails_even_when_the_aggregate_improves(self):
+        before = json.loads((self.root/"before/light/results.json").read_text())
+        after = json.loads((self.root/"linux/light/results.json").read_text())
+        after["x11-1"]["score"]["right_edge_delta_pt"]["city"] = 3
+        with self.assertRaises(AssertionError):
+            study["check_typography"](after, before)
+
+    def test_old_word_gap_fails_the_field_comparison(self):
+        mac = json.loads((study["REFERENCE"]/"results.json").read_text())["light"]
+        trial = mac["gpui"]
+        trial["select-word"]["selection_pt"][1] = 119.5
+        with self.assertRaises(AssertionError):
+            study["compare"](mac["swiftui"], trial)
