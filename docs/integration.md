@@ -721,6 +721,18 @@ For [quick turns from both sides](research.md#short-switch-turns-and-reflections
 
 To check the dark edge against a second background, run `./scripts/compare-switch` for each build. Use `python3 scripts/verify-switch-rim.py evidence/interaction/switch/braking --check-recorded` for the archive. The `--plum BEFORE AFTER` option takes two ordinary comparison directories and writes the captured plum holds into a working copy of the study. Linux startup uses the settled pixels from a separate drag replay at the matching appearance and scale.
 
+To check the [last movement after release](research.md#switch-release-and-final-pixels), run `./scripts/compare-switch --settle`. Add `--reverse` to change capture order, then optionally `--previous /path/to/earlier-probe` to compare builds. Both probes need the current replay driver and view render counter. For Linux, run `./scripts/compare-linux --switch --settle` and repeat with `GLASS_APPEARANCE=dark`.
+
+To verify the saved releases without changing desktop settings, run the commands below. Add `--video` to the Mac command to regenerate the magnified clips with FFmpeg.
+
+```sh
+study=evidence/interaction/switch/settle
+python3 scripts/verify-switch-settle.py "$study" --check-recorded
+for theme in light dark; do
+  python3 scripts/verify-switch-settle.py "$study/linux/$theme" --linux "$theme" --check-recorded
+done
+```
+
 On the Linux preview, a visible switch that can lift asks GPUI to prepare glass in the background after the first frame. This happens once per window renderer when no glass has drawn yet. Opaque, disabled and motion-free switches skip the request. Re-run `./scripts/prepare-linux` before rebuilding an older checkout. If a [press arrives during startup](research.md#first-switch-press-on-linux), the thumb follows the same spring and lift with a translucent fill and outline while the renderer prepares the lens. This temporary fill has no backdrop blur or refraction. On software Vulkan, the worker prepares a [smaller lens shader](research.md#faster-switch-refraction-on-software-vulkan) immediately. If the first draw stalls the window, the rising fade can take longer to complete. Pointer travel and release keep their original timing. No app timer or extra callback is needed.
 
 Use `./scripts/compare-linux --switch --first-press` to capture a first press and a repeat after the window has been visible for a second. Add `--cold` to skip preparation in the test binary. Append `--immediate` to either command to remove the pause. Use `--startup` instead to connect the pointer while the window opens, or `--startup-turn` to drag right, reverse and release before the long holds. Use `GLASS_APPEARANCE=dark` for the dark recordings. The verifier uses the measurement Python environment and the archived SwiftUI and Metal recordings.

@@ -1507,6 +1507,27 @@ Plum was reserved for validation of this change. Interior scores stayed unchange
 
 [All rim measurements](../evidence/interaction/switch/braking/rim.json) · [How to reproduce these checks](integration.md#add-a-glass-switch)
 
+#### Switch release and final pixels
+
+On a short drag, the lifted glass continued to stretch while the pointer was down. After release the white thumb sometimes moved again around 600 ms, long after it looked still. We kept the 700 ms spring while held and tapered the last 140 ms of any shortened return. The thumb now stops at the earlier of the original spring end and 480 ms after release. A new drag inherits the speed of the tapering thumb.
+
+[Release measurements](../evidence/interaction/switch/settle/results.json) · [Light replay](../evidence/interaction/switch/settle/light.mp4) · [Dark replay](../evidence/interaction/switch/settle/dark.mp4)
+
+In each active 2× Mac window we clicked, released early and late, turned back and repeated the click in both directions. The [grader](../scripts/verify-switch-settle.py) compares each 160 × 104 pixel crop to a separate click at the same endpoint in the same app and appearance. The settling time is the first recorded frame after which every RGB channel stays within five levels of that reference. The tolerance allows for small color changes at SwiftUI’s rim. The lower strip of each replay magnifies the thumb edge 8× at quarter speed.
+
+| 20 releases in light and dark | Median settle time | Mean absolute difference from SwiftUI | View renders after release |
+| --- | ---: | ---: | ---: |
+| SwiftUI | 489.28 ms | — | Unmeasured |
+| Glassloom at `7821739d` | 668.54 ms | 165.67 ms | 1,456 |
+| Earlier stop timed from movement | 459.86 ms | 74.44 ms | 982 |
+| Earlier stop timed from release | 480.97 ms | 17.48 ms | 1,164 |
+
+Starting the timer at movement made late drags finish too soon, at a median 288.18 ms against SwiftUI’s 503.92 ms. Timing from release brought them to 489.69 ms. All 20 revised releases reached an exact match by 504.18 ms and stayed exact through the last sample. The host recorded no additional view renders between its two idle checks, roughly 810 and 1,020 ms after release. Those counters measure calls to the specimen’s render method. GPU submissions and presentation deadlines require separate tests.
+
+**Turns while held.** Adding a small return impulse near the far edge reduced average center error across [24 turns](../evidence/interaction/switch/settle/turns/results.json) from 0.431 to 0.389 pt. At 230 ms the error fell from 0.501 to 0.371 pt. At 150 ms it grew from 0.414 to 0.429 pt, and overall width error rose from 0.684 to 0.703 pt. These recordings isolate the held turn and precede the final change to the release timer.
+
+**Linux endpoints.** Across [light](../evidence/interaction/switch/settle/linux/light/settle.json) and [dark](../evidence/interaction/switch/settle/linux/dark/settle.json) windows, all 80 releases still differed from the endpoint at the 120 ms sample. At 600 and 1,000 ms every window matched a separate click pixel for pixel. We also checked the callback sequence and accessible value on X11 and Wayland at 1× and 2×. These llvmpipe snapshots leave the motion between samples, hardware Vulkan, physical touch and Windows unverified.
+
 ### Switch reversals and Reduce Motion
 
 In this [second desktop replay](../reference/interaction/SwitchReplay.swift) the pointer crossed the center, then reversed after a requested 90, 150 or 230 ms. The script allowed the thumb to settle before the next turn. Releasing on the original side caused no change. Two more drags released about 100 ms into travel, one in each direction. Both implementations committed exactly once per early release and agreed on the binding at all 15 checkpoints in both appearances and motion settings. The input times in the [results](../evidence/interaction/switch/interruptions/results.json) include scheduling delays.

@@ -1,11 +1,10 @@
 ---
-import { summary } from "../../../evidence/interaction/switch/braking/paired/results.json";
+import { summary } from "../../../evidence/interaction/switch/settle/turns/results.json";
+import { summary as release } from "../../../evidence/interaction/switch/settle/results.json";
 import rim from "../../../evidence/interaction/switch/braking/rim.json";
-import lightMovie from "../../../evidence/interaction/switch/braking/paired/light.mp4?url";
-import darkMovie from "../../../evidence/interaction/switch/braking/paired/dark.mp4?url";
-import lightPoster from "../../../evidence/interaction/switch/braking/paired/light.png?url";
-import darkPoster from "../../../evidence/interaction/switch/braking/paired/dark.png?url";
 
+const clips = import.meta.glob<string>("../../../evidence/interaction/switch/settle/{,turns/}*.{mp4,png}",
+  { eager: true, query: "?url", import: "default" });
 const stills = import.meta.glob<string>("../../../evidence/interaction/switch/braking/plum/*/*.png",
   { eager: true, query: "?url", import: "default" });
 const apps = [["swiftui", "SwiftUI"], ["previous", "Before"], ["gpui", "Glassloom"]];
@@ -13,35 +12,46 @@ const { previous, gpui } = summary;
 ---
 <section id="glass-switch" tabindex="-1" class="measurement-study">
   <h2>Switch lift and stretch</h2>
-  <p>Watch the thumb turn back before it reaches the other side. Then inspect the thin line around the reflection on a different background.</p>
+  <p>Follow the white thumb as it settles, watch the glass stretch through a turn or inspect its reflection on a plum background.</p>
   <fieldset class="picker">
     <legend>Switch comparison</legend>
     <div class="air-segments">
-      <label class="air-segment"><input type="radio" name="switch-detail" value="motion" checked /><span>Quick turns</span></label>
+      <label class="air-segment"><input type="radio" name="switch-detail" value="settle" checked /><span>Release</span></label>
+      <label class="air-segment"><input type="radio" name="switch-detail" value="motion" /><span>Quick turns</span></label>
       <label class="air-segment"><input type="radio" name="switch-detail" value="edge" /><span>Glass edge</span></label>
     </div>
   </fieldset>
   {(["light", "dark"] as const).map(theme => {
     const { previous: before, gpui: current } = rim[theme].plum;
     return <figure class={"capture-" + theme}>
-      <div class="columns">{apps.map(([, label]) => <span>{label}</span>)}</div>
-      <video controls playsinline preload="none" width="480" height="104"
-             aria-label={`SwiftUI, previous and current Glassloom switches turning back from both sides in ${theme} mode at quarter speed`}
-             poster={theme === "light" ? lightPoster : darkPoster}>
-        <source src={theme === "light" ? lightMovie : darkMovie} type="video/mp4" />
-      </video>
+      <div class="columns">{apps.map(([key, label]) => <span>{key === "gpui" ? <>Glass<wbr />loom</> : label}</span>)}</div>
+      {(["settle", "motion"] as const).map(mode => {
+        const path = "../../../evidence/interaction/switch/settle/" + (mode === "motion" ? "turns/" : "") + theme;
+        const detail = mode === "motion" ? "turns from both sides" : "releases with a magnified view of the thumb edge";
+        const video = clips[path + ".mp4"];
+        const poster = clips[path + ".png"];
+        if (!video || !poster) throw new Error("Missing switch replay " + path);
+        return <video class={mode} controls playsinline preload="none" width="480" height={mode === "motion" ? 104 : 184}
+                      aria-label={`SwiftUI, previous and current Glassloom switches in ${theme} mode at quarter speed, ${detail}`}
+                      poster={poster}>
+          <source src={video} type="video/mp4" />
+        </video>;
+      })}
       <div class="stills">{apps.map(([key, label]) =>
         <img width="160" height="104" src={stills[`../../../evidence/interaction/switch/braking/plum/${theme}/${key}.png`]}
              alt={`${label} switch held over plum in ${theme} mode`} />)}</div>
       <figcaption>
-        <div class="motion">The replay runs at quarter speed. Each side starts with a 90 ms drag, then 150 and 230 ms. Across {gpui.all.count} turns in both appearances, the average position error fell from {previous.all.center_mae_pt.toFixed(3)} to {gpui.all.center_mae_pt.toFixed(3)} pt.
-          <p>At 90 ms the gap fell from {previous.delays["90"].center_mae_pt.toFixed(3)} to {gpui.delays["90"].center_mae_pt.toFixed(3)} pt. At 230 ms it grew from {previous.delays["230"].center_mae_pt.toFixed(3)} to {gpui.delays["230"].center_mae_pt.toFixed(3)} pt.</p>
+        <div class="settle">The lower row magnifies the outer edge of each thumb 8×. Watch the middle thumb move again after it looks still. The clips show two clicks and two short drags at quarter speed.
+          <p>Across {release.gpui.count} releases, the median time to settle was {Math.round(release.swiftui.median_ms)} ms in SwiftUI and {Math.round(release.gpui.median_ms)} ms in Glassloom, down from {Math.round(release.previous.median_ms)} ms. A thumb counts as settled once every color channel stays within five levels of a separate click.</p>
+        </div>
+        <div class="motion">Each side starts with a 90 ms drag, then 150 and 230 ms. Across {gpui.all.count} turns in both appearances, average position error fell from {previous.all.center_mae_pt.toFixed(3)} to {gpui.all.center_mae_pt.toFixed(3)} pt.
+          <p>The largest gain came at 230 ms, from {previous.delays["230"].center_mae_pt.toFixed(3)} to {gpui.delays["230"].center_mae_pt.toFixed(3)} pt. At 150 ms the gap grew from {previous.delays["150"].center_mae_pt.toFixed(3)} to {gpui.delays["150"].center_mae_pt.toFixed(3)} pt.</p>
         </div>
         <div class="edge">{theme === "dark"
           ? <>Look above and below the bright band. A fine outline now separates it from the background. On plum, the average color difference from SwiftUI along those edges fell from {before.reflection.toFixed(2)} to {current.reflection.toFixed(2)} levels out of 255.</>
           : <>In light mode the rim stays unchanged. On plum, the average color difference along the upper and lower edges held at {current.reflection.toFixed(2)} levels out of 255. Switch to dark mode to see the new outline.</>}
         </div>
-        <span class="study-links"><a href="/source/switch-braking.txt">Compare the turns</a><a href="/source/switch.rs.txt">Read the Rust example</a><a href="/source/switch-rim.txt">Inspect edge colors</a><a href="/source/switch-travel.txt">Earlier travel study</a></span>
+        <span class="study-links"><a href="/source/switch-settle.txt">Check release times</a><a href="/source/switch-late.txt">Compare the turns</a><a href="/source/switch.rs.txt">Read the Rust example</a><a href="/source/switch-rim.txt">Inspect edge colors</a></span>
       </figcaption>
     </figure>;
   })}
@@ -49,8 +59,10 @@ const { previous, gpui } = summary;
 <style>
   .stills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stills img { width: 100%; height: auto; }
-  #glass-switch:has([value="motion"]:checked) :is(.stills, .edge),
-  #glass-switch:has([value="edge"]:checked) :is(video, .motion) { display: none; }
+  #glass-switch:has([value="settle"]:checked) :is(.motion, .stills, .edge),
+  #glass-switch:has([value="motion"]:checked) :is(.settle, .stills, .edge),
+  #glass-switch:has([value="edge"]:checked) :is(video, .motion, .settle) { display: none; }
+  .measurement-study video.settle { block-size: calc(100cqi * 184 / 480 + var(--air-space-64)); }
   figure { container-type: inline-size; }
   .columns {
     display: grid;
