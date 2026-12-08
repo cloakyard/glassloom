@@ -5,7 +5,8 @@ use crate::{
 };
 use gpui::{
     App, Context, ElementId, FocusHandle, HitboxBehavior, KeyDownEvent, MouseButton,
-    MouseMoveEvent, SharedString, Window, WindowAppearance, canvas, div, prelude::*, px, rgba,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, SharedString, Window, WindowAppearance, canvas,
+    div, prelude::*, px, rgba,
 };
 use std::rc::Rc;
 
@@ -25,19 +26,55 @@ fn keyboard_navigation(_cx: &App) -> bool {
     true
 }
 
+// AppKit keeps the current pointer sequence when another window of
+// this app becomes key. Losing the application still cancels tracking.
+fn same_app_handoff(window: &Window) -> bool {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    unsafe {
+        unsafe extern "C" {
+            fn gpg_button_app_active() -> bool;
+        }
+        !window.is_window_active() && gpg_button_app_active()
+    }
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    {
+        let _ = window;
+        false
+    }
+}
+
 fn tab_direction(key: &str, mut modifiers: gpui::Modifiers) -> Option<bool> {
     let backward = modifiers.shift;
     modifiers.shift = false;
     (key == "tab" && modifiers == Default::default()).then_some(backward)
 }
 
-#[derive(Clone, Copy, PartialEq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
 enum Tracking {
     #[default]
     Idle,
     Pointer {
         inside: bool,
     },
+}
+
+impl Tracking {
+    fn interrupt(self, disabled: bool, blocked: bool) -> Self {
+        match self {
+            _ if blocked => Self::Idle,
+            // SwiftUI drops the highlight, but the original down can still
+            // finish if this same control is re-enabled before mouse-up.
+            Self::Pointer { .. } if disabled => Self::Pointer { inside: false },
+            _ => self,
+        }
+    }
+
+    fn moved(self, held: bool, inside: bool) -> Self {
+        match self {
+            Self::Pointer { .. } if held => Self::Pointer { inside },
+            _ => Self::Idle,
+        }
+    }
 }
 
 struct ButtonState {
@@ -352,12 +389,14 @@ impl RenderOnce for GlassButton {
                 .focus
                 .unwrap_or_else(|| cx.focus_handle())
                 .tab_stop(true);
-            cx.on_blur(&focus, window, |state: &mut ButtonState, _, cx| {
-                state.track(Tracking::Idle, cx)
+            cx.on_blur(&focus, window, |state: &mut ButtonState, window, cx| {
+                if !same_app_handoff(window) {
+                    state.track(Tracking::Idle, cx);
+                }
             })
             .detach();
             cx.observe_window_activation(window, |state: &mut ButtonState, window, cx| {
-                if !window.is_window_active() {
+                if !window.is_window_active() && !same_app_handoff(window) {
                     state.track(Tracking::Idle, cx);
                 }
             })
@@ -374,8 +413,10 @@ impl RenderOnce for GlassButton {
                 .presenting
                 .as_ref()
                 .is_some_and(|scope| scope.is_focused(window));
-        if disabled && state.read(cx).tracking != Tracking::Idle {
-            state.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+        let tracking = state.read(cx).tracking;
+        let interrupted = tracking.interrupt(self.disabled, self.presenting.is_some());
+        if interrupted != tracking {
+            state.update(cx, |s, cx| s.track(interrupted, cx));
         }
         let mut focus = state.read(cx).focus.clone();
         let retained = self.disabled && self.presenting.is_none() && focus.is_focused(window);
@@ -421,6 +462,8 @@ impl RenderOnce for GlassButton {
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
             {
                 let state = state.clone();
+                #[cfg(gpui_accesskit)]
+                let keyboard_release = self.press.clone();
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 let (label, action, focus) =
                     (self.label.clone(), self.press.clone(), focus.clone());
@@ -488,16 +531,47 @@ impl RenderOnce for GlassButton {
                         );
                     }
                     if matches!(tracking, Tracking::Pointer { .. }) {
+                        // A disabled button has no bubble handlers. Retire its
+                        // original press even if the release is over a sibling.
+                        let released = state.clone();
+                        #[cfg(gpui_accesskit)]
+                        let release_hitbox = hitbox.clone();
+                        window.on_mouse_event(move |event: &MouseUpEvent, phase, window, cx| {
+                            if event.button != MouseButton::Left {
+                                return;
+                            }
+                            if phase.capture() && (disabled || !window.is_window_active()) {
+                                released.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                            }
+                            // Linux GPUI suppresses hover after a key until the next
+                            // mouse move. A stationary release still has a position.
+                            #[cfg(gpui_accesskit)]
+                            if phase.bubble() && window.last_input_was_keyboard() && !disabled {
+                                let armed = released.read(cx).tracking != Tracking::Idle
+                                    && release_hitbox.is_hovered_at(event.position, window)
+                                    && released.read(cx).target.tracks(event.position);
+                                released.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                                if armed {
+                                    keyboard_release(window, cx);
+                                }
+                            }
+                        });
+                        // A new down supersedes any release lost during a key-window change.
+                        let previous = state.clone();
+                        window.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
+                            if phase.capture() && event.button == MouseButton::Left {
+                                previous.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                            }
+                        });
                         window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
                             if phase.capture() {
-                                let next = if event.pressed_button == Some(MouseButton::Left) {
-                                    Tracking::Pointer {
-                                        inside: hitbox.is_hovered(window)
-                                            && state.read(cx).target.tracks(event.position),
-                                    }
-                                } else {
-                                    Tracking::Idle
-                                };
+                                let inside = !disabled
+                                    && hitbox.is_hovered(window)
+                                    && state.read(cx).target.tracks(event.position);
+                                let next = state
+                                    .read(cx)
+                                    .tracking
+                                    .moved(event.pressed_button == Some(MouseButton::Left), inside);
                                 state.update(cx, |s, cx| s.track(next, cx));
                             }
                         });
@@ -629,7 +703,12 @@ impl RenderOnce for GlassButton {
                     }
                     down.update(cx, |s, cx| s.track(Tracking::Pointer { inside: true }, cx));
                 })
-                .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
+                .on_mouse_up_out(MouseButton::Left, move |_, _window, cx| {
+                    #[cfg(gpui_accesskit)]
+                    if _window.last_input_was_keyboard() {
+                        // The face checks the release position during bubbling.
+                        return;
+                    }
                     out.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                 })
                 .on_mouse_up(MouseButton::Left, move |event, window, cx| {
@@ -656,6 +735,20 @@ impl RenderOnce for GlassButton {
 mod tests {
     use super::{GlassButtonSize::*, HitTarget};
     use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn temporary_disable_suspends_only_an_existing_pointer_press() {
+        use super::Tracking::{Idle, Pointer};
+        let held = Pointer { inside: true };
+        let suspended = held.interrupt(true, false);
+        assert_eq!(suspended, Pointer { inside: false });
+        assert_eq!(suspended.interrupt(false, false), suspended);
+        assert_eq!(suspended.moved(true, true), held);
+        assert_eq!(suspended.moved(false, true), Idle);
+        assert_eq!(held.interrupt(false, true), Idle);
+        assert_eq!(Idle.interrupt(true, false), Idle);
+        assert_eq!(Idle.moved(true, true), Idle);
+    }
 
     #[test]
     fn opaque_presses_keep_the_label_readable_throughout_the_strength_range() {

@@ -4,6 +4,10 @@ bool gpg_reduce_motion(void) {
     return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
 }
 
+bool gpg_button_app_active(void) {
+    return NSApp.isActive;
+}
+
 bool gpg_keyboard_navigation(void) {
     return NSApp.isFullKeyboardAccessEnabled;
 }
