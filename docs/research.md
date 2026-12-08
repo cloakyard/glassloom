@@ -1528,6 +1528,29 @@ Starting the timer at movement made late drags finish too soon, at a median 288.
 
 **Linux endpoints.** Across [light](../evidence/interaction/switch/settle/linux/light/settle.json) and [dark](../evidence/interaction/switch/settle/linux/dark/settle.json) windows, all 80 releases still differed from the endpoint at the 120 ms sample. At 600 and 1,000 ms every window matched a separate click pixel for pixel. We also checked the callback sequence and accessible value on X11 and Wayland at 1× and 2×. These llvmpipe snapshots leave the motion between samples, hardware Vulkan, physical touch and Windows unverified.
 
+#### Switch stretch through a turn
+
+On the Mac reference the glass briefly narrows when a drag reverses near maximum stretch. The previous spring carried the current width into another expansion, which left the lens too wide for much of the return. The revised switch carries both width and its rate of change through the turn. A cubic curve relaxes that inherited deformation over 150 ms. Tension reduces the next stretch and can briefly compress the lens. The thumb can coast on short excursions. The return impulse grows as the thumb crosses the middle of the track.
+
+We compared the switch at `9a507530` with the revision and SwiftUI in active light and dark 2× windows on macOS 27.2.1. Each delay has eight turns across both starting sides and appearances. The [same replay](../reference/interaction/SwitchReplay.swift) posted each pair of pointer events without reading the app’s state between them. The [grader](../scripts/verify-switch-braking.py) samples the last available frame every 10 ms for 400 ms from the actual return post. Both measurements use the darkest left and right rim positions on the centerline. Each cell shows mean absolute error against SwiftUI in points, before and after.
+
+| Outward drag | Position error | Rim width error |
+| --- | ---: | ---: |
+| 90 ms | 0.379 → 0.329 | 0.441 → 0.229 |
+| 150 ms | 0.623 → 0.411 | 0.738 → 0.410 |
+| 230 ms | 0.512 → 0.356 | 0.863 → 0.431 |
+| **First 24 turns** | **0.505 → 0.365** | **0.680 → 0.357** |
+| 120 ms | 0.475 → 0.508 | 0.586 → 0.264 |
+| 190 ms | 0.446 → 0.423 | 0.901 → 0.453 |
+| 280 ms | 0.778 → 0.630 | 0.864 → 0.645 |
+| **24 additional turns** | **0.566 → 0.521** | **0.784 → 0.454** |
+
+[First measurements](../evidence/interaction/switch/stretch/matched/results.json) · [Light](../evidence/interaction/switch/stretch/matched/light.mp4) · [Dark](../evidence/interaction/switch/stretch/matched/dark.mp4)
+
+[Additional timings](../evidence/interaction/switch/stretch/holdout/results.json) · [Light](../evidence/interaction/switch/stretch/holdout/light.mp4) · [Dark](../evidence/interaction/switch/stretch/holdout/dark.mp4)
+
+We froze both builds before the additional timings and reversed the order of apps and appearances. Across both sets the largest difference in outward duration from SwiftUI was 1.955 ms. Width improved at all six timings. In the second set the mean position error at 120 ms rose by 0.033 pt, the left-start mean grew from 0.530 to 0.557 pt and the worst individual turn grew from 1.024 to 1.098 pt. Frame delivery varies between runs. These measurements cover Mac pointer input. Physical touch, speed changes during repeated turns and cross-platform consistency remain open.
+
 ### Switch reversals and Reduce Motion
 
 In this [second desktop replay](../reference/interaction/SwitchReplay.swift) the pointer crossed the center, then reversed after a requested 90, 150 or 230 ms. The script allowed the thumb to settle before the next turn. Releasing on the original side caused no change. Two more drags released about 100 ms into travel, one in each direction. Both implementations committed exactly once per early release and agreed on the binding at all 15 checkpoints in both appearances and motion settings. The input times in the [results](../evidence/interaction/switch/interruptions/results.json) include scheduling delays.

@@ -719,6 +719,14 @@ Use `./scripts/compare-switch --travel` to compare [repeated crossings](research
 
 For [quick turns from both sides](research.md#short-switch-turns-and-reflections), run `./scripts/compare-switch --braking`. To compare two springs, build both probes with the current Swift replay and pass `--previous /path/to/earlier-probe` after `--braking`. For the saved study, run `python3 scripts/verify-switch-braking.py evidence/interaction/switch/braking/paired --check-recorded`. Add `--video` to rebuild the clips. The separate `--turns` mode of the travel grader covers the rejected stronger spring. It reports the missed target even when the recorded files verify.
 
+For a [second set of switch timings](research.md#switch-stretch-through-a-turn), freeze the same two builds and run `./scripts/compare-switch --holdout --reverse --previous /path/to/earlier-probe`. This changes the delays to 120, 190 and 280 ms and reverses capture order. Both builds need the replay with holdout support. Compare position and rim width separately. To inspect the archived trials, use the following commands.
+
+```sh
+turns=evidence/interaction/switch/stretch
+python3 scripts/verify-switch-braking.py "$turns/matched" --check-recorded
+python3 scripts/verify-switch-braking.py "$turns/holdout" --holdout --check-recorded
+```
+
 To check the dark edge against a second background, run `./scripts/compare-switch` for each build. Use `python3 scripts/verify-switch-rim.py evidence/interaction/switch/braking --check-recorded` for the archive. The `--plum BEFORE AFTER` option takes two ordinary comparison directories and writes the captured plum holds into a working copy of the study. Linux startup uses the settled pixels from a separate drag replay at the matching appearance and scale.
 
 To check the [last movement after release](research.md#switch-release-and-final-pixels), run `./scripts/compare-switch --settle`. Add `--reverse` to change capture order, then optionally `--previous /path/to/earlier-probe` to compare builds. Both probes need the current replay driver and view render counter. For Linux, run `./scripts/compare-linux --switch --settle` and repeat with `GLASS_APPEARANCE=dark`.

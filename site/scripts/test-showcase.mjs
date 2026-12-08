@@ -162,6 +162,7 @@ async function checkComponents(page) {
   let open = 0, missing = 0, pairs = 0;
   for (const [i, [passed, started, planned, pending]] of results.entries()) {
     await platform.selectOption(String(i));
+    assert(await status.locator('option[value="Reference"]').isDisabled());
     assert.equal(pending, started + planned);
     for (const [key, n] of [["open", pending], ["Verified", passed], ["Partial", started], ["Planned", planned]]) {
       await status.selectOption(key);
@@ -176,6 +177,7 @@ async function checkComponents(page) {
   assert(summary.includes(`${pairs - missing} have evidence (${((pairs - missing) * 100 / pairs).toFixed(1)}%)`));
   await page.locator("#component-reset").click();
   assert.equal(await platform.inputValue(), "");
+  assert(await status.locator('option[value="Reference"]').isEnabled());
   assert.equal(await rows.count(), total);
   await status.selectOption("Reference");
   assert(await rows.locator("dt a").evaluateAll(items => items.some(a => a.textContent === "PhotosPicker")));
@@ -1238,13 +1240,13 @@ async function checkCaptures(page) {
     assert((await (await page.request.get(exampleURL)).text()).includes("GlassMenu::new"));
     const toggle = switchStudy.locator(`.capture-${appearance}`);
     assert.equal(await switchStudy.locator("video:visible").count(), 1);
-    const [releaseURL, scores, example, rimURL] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
+    const [releaseURL, scores, holdout, example, rimURL] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
     const releaseData = await (await page.request.get(releaseURL)).json();
     assert.equal(releaseData.summary.gpui.count, 20);
     for (const app of ["swiftui", "previous", "gpui"]) {
       assert((await toggle.innerText()).includes(Math.round(releaseData.summary[app].median_ms) + " ms"));
     }
-    for (const mode of ["settle", "motion"]) {
+    for (const mode of ["settle", "motion", "holdout"]) {
       await switchStudy.locator('input[value="' + mode + '"]').check();
       const panel = toggle.locator("video:visible");
       assert.equal(await panel.getAttribute("class"), mode);
@@ -1252,14 +1254,16 @@ async function checkCaptures(page) {
       for (const asset of [await panel.getAttribute("poster"), await panel.locator("source").getAttribute("src")]) {
         assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
       }
-    }
-    const { summary: switchSummary } = await (await page.request.get(scores)).json();
-    const switchCaption = await toggle.innerText();
-    for (const app of ["previous", "gpui"]) {
-      const row = switchSummary[app];
-      assert.equal(row.all.count, 24);
-      assert(switchCaption.includes(row.all.center_mae_pt.toFixed(3)));
-      for (const delay of ["150", "230"]) assert(switchCaption.includes(row.delays[delay].center_mae_pt.toFixed(3)));
+      if (mode === "settle") continue;
+      const { summary } = await (await page.request.get(mode === "motion" ? scores : holdout)).json();
+      const caption = await toggle.innerText();
+      for (const app of ["previous", "gpui"]) {
+        const row = summary[app];
+        assert.equal(row.all.count, 24);
+        assert(caption.includes(row.all.center_mae_pt.toFixed(3)));
+        assert(caption.includes(row.all.span_mae_pt.toFixed(3)));
+        assert(caption.includes(row.delays[mode === "motion" ? "150" : "120"].center_mae_pt.toFixed(3)));
+      }
     }
     await switchStudy.locator('input[value="edge"]').check();
     assert.equal(await toggle.locator("video:visible").count(), 0);

@@ -159,6 +159,8 @@ export const sources = [
   { path: "crates/glassloom/examples/menu.rs", file: "menu.rs", label: "Glass menu example application" },
   { path: "evidence/interaction/switch/settle/linux/light/settle.json", file: "switch-settle-linux", label: "Linux switch endpoints on X11 and Wayland in light mode" },
   { path: "evidence/interaction/switch/settle/results.json", file: "switch-settle", label: "Switch release timing, final pixels and idle renders" },
+  { path: "evidence/interaction/switch/stretch/matched/results.json", file: "switch-stretch", label: "Switch width and position through 24 reversals" },
+  { path: "evidence/interaction/switch/stretch/holdout/results.json", file: "switch-holdout", label: "Switch width and position at three additional timings" },
   { path: "evidence/interaction/switch/settle/turns/results.json", file: "switch-late", label: "Late turns from both ends of the track" },
   { path: "evidence/interaction/switch/braking/paired/results.json", file: "switch-braking", label: "Switch reversals from both ends of the track" },
   { path: "evidence/interaction/switch/braking/rim.json", file: "switch-rim", label: "Held switch reflections on teal and plum" },

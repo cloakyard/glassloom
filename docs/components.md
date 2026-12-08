@@ -52,7 +52,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 
 | Apple API | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- |
-| [`Toggle`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSwitch, GlassCheckbox, GlassButton::toggle` | [Partial](../evidence/interaction/switch/settle/results.json) | [Partial](../evidence/interaction/switch/settle/linux/light/settle.json) | Planned | Check intermediate switch turns, width, physical touch, timing outliers, the first dark frame, disabled checkbox focus, toggle button typography, hardware Vulkan, Windows input and spoken state changes. |
+| [`Toggle`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSwitch, GlassCheckbox, GlassButton::toggle` | [Partial](../evidence/interaction/switch/stretch/holdout/results.json) | [Partial](../evidence/interaction/switch/settle/linux/light/settle.json) | Planned | Check 120 ms turns, left-start timing outliers, physical touch, the first dark frame, disabled checkbox focus, toggle button typography, hardware Vulkan, Windows input and spoken state changes. |
 | [`Picker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSegmentedPicker` | [Partial](../evidence/interaction/picker/results.json) | [Partial](../evidence/interaction/picker/linux-atspi.json) | Planned | Extend segmented selection to menu, inline, radio group, palette, navigation link and wheel variants. |
 | [`Slider`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSlider` | [Partial](../evidence/interaction/slider/travel/results.json) | [Partial](../evidence/interaction/slider/linux/light/results.json) | Planned | Measure fast turns and Wayland frame delays on hardware, check Windows redraws, then verify focus recovery and spoken feedback. |
 | [`Stepper`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassStepper` | [Partial](../evidence/interaction/stepper/results.json) | [Partial](../evidence/interaction/stepper/linux/light/results.json) | Planned | Compare keyboard focus and spoken values, then verify Windows input and rendering. |
@@ -264,5 +264,7 @@ Reference only. Excluded from desktop parity totals.
 | [`SubscriptionStoreView`](https://developer.apple.com/documentation/storekit/subscriptionstoreview) | StoreKit subscription choices and terms. |
 
 ## Maintenance
+
+Run `python3 scripts/progress.py --remaining` to list the backlog. Append `macOS`, `Linux` or `Windows` to restrict component results to one platform. The release checks always cover the full project.
 
 Edit [the inventory](swiftui-components.json). Add the Rust export and a platform result with its evidence path when a comparison lands. Run `python3 scripts/progress.py --write`, then `python3 scripts/progress.py`. On a Mac with the macOS, watchOS and visionOS SDKs, add `--sdk` to check the listed SwiftUI names. Review new APIs and explain any change to the denominator.

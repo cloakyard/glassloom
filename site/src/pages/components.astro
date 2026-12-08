@@ -74,7 +74,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
           <select id="component-status" class="air-field">
             <option value="">All entries</option>
             <option value="open">Still to verify</option>
-            {["Partial", "Planned", "Verified", "Reference"].map(s => <option>{s}</option>)}
+            {["Partial", "Planned", "Verified", "Reference"].map(s => <option value={s}>{s}</option>)}
           </select>
         </div>
       </div>
