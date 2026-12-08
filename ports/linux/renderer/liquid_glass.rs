@@ -392,7 +392,7 @@ impl GlassTarget {
         regions: &[Region; MAX_LEVELS],
     ) {
         // Match the Metal raster extent while keeping the original lens and clip.
-        let paint = if (lens.members > 1 || lens.button) && !lens.inactive {
+        let paint = if (lens.members > 1 || lens.button || lens.spacing < 0.) && !lens.inactive {
             lens.bounds.dilate(gpui::ScaledPixels(lens.scale.ceil()))
         } else {
             lens.bounds

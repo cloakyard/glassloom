@@ -165,11 +165,122 @@ impl GlassShape {
 }
 
 impl GlassSurface {
-    /// Approximate SwiftUI's implicit continuous glass capsule with a circular capsule.
+    /// Fit a continuous glass capsule to the host, like SwiftUI’s implicit glass shape.
     /// As with a regular surface, place this before the foreground in a relative host.
     pub fn default_shape(material: GlassMaterial) -> Self {
-        Self::new(material, px(f32::MAX))
+        Self::new(material, px(f32::MAX)).continuous_corners(true)
     }
+
+    /// Use SwiftUI-style continuous corners for a single surface. The radius
+    /// stays in points. Joined groups keep their circular member geometry.
+    pub fn continuous_corners(mut self, enabled: bool) -> Self {
+        self.continuous = enabled;
+        self
+    }
+
+    pub(super) fn join_spacing(self) -> Pixels {
+        // Spacing is unused for a single lens. Reserve its negative range for
+        // continuous corners without changing the GPUI scene or GPU buffer ABI.
+        if self.continuous && self.members == 1 {
+            px(-1.)
+        } else {
+            self.spacing
+        }
+    }
+}
+
+// Match the shader's three cubic segments in the opaque path, including
+// the shrinking shoulder on short edges. Each iteration rotates 90 degrees.
+fn continuous_path(bounds: Bounds<Pixels>, r: Pixels) -> PathBuilder {
+    let center = bounds.center();
+    let half = [bounds.size.width * 0.5, bounds.size.height * 0.5];
+    let room = half.map(|v| (f32::from(v) / f32::from(r) - 1.).clamp(0., 0.528665));
+    let mut path = PathBuilder::fill();
+    for i in 0..4 {
+        let u = i % 2;
+        let v = 1 - u;
+        let p = |x: f32, y: f32| {
+            let a = half[u] - r + r * x;
+            let b = half[v] - r + r * y;
+            center
+                + match i {
+                    0 => point(a, -b),
+                    1 => point(b, a),
+                    2 => point(-a, b),
+                    _ => point(-b, -a),
+                }
+        };
+        let start = p(-room[u], 1.);
+        if i == 0 {
+            path.move_to(start);
+        } else {
+            path.line_to(start);
+        }
+        #[cfg(not(gpui_accesskit))]
+        let mut cubic = |to, a, b| path.cubic_bezier_to(to, a, b);
+        #[cfg(gpui_accesskit)]
+        let mut from = start;
+        #[cfg(gpui_accesskit)]
+        let mut cubic = |to: Point<Pixels>, a: Point<Pixels>, b: Point<Pixels>| {
+            // GPUI converts cubics to quadratics at a fixed quarter-point
+            // tolerance. Preserve the shoulder by matching four midpoints.
+            let at = |t: f32| {
+                let u = 1. - t;
+                from + (a - from) * (3. * u * u * t)
+                    + (b - from) * (3. * u * t * t)
+                    + (to - from) * (t * t * t)
+            };
+            let mut prev = from;
+            for j in 0..4 {
+                let mid = at((j as f32 + 0.5) * 0.25);
+                let next = at((j + 1) as f32 * 0.25);
+                path.curve_to(next, mid + (mid - prev) * 0.5 + (mid - next) * 0.5);
+                prev = next;
+            }
+            from = to;
+        };
+        cubic(
+            p(0.368506, 0.925089),
+            p(0.04 - 0.24307 * room[u], 1.),
+            p(0.18 - 0.09154 * room[u], 1.),
+        );
+        cubic(
+            p(0.925089, 0.368506),
+            p(0.627176, 0.83094),
+            p(0.83094, 0.627176),
+        );
+        cubic(
+            p(1., -room[v]),
+            p(1., 0.18 - 0.09154 * room[v]),
+            p(1., 0.04 - 0.24307 * room[v]),
+        );
+    }
+    path.close();
+    path
+}
+
+pub(super) fn paint_continuous(
+    bounds: Bounds<Pixels>,
+    r: Pixels,
+    color: gpui::Rgba,
+    rim: Option<(Pixels, gpui::Rgba)>,
+    w: &mut Window,
+) -> bool {
+    let Ok(path) = continuous_path(bounds, r).build() else {
+        return false;
+    };
+    w.paint_path(path, color);
+    if let Some((width, ink)) = rim {
+        for y in [bounds.top(), bounds.bottom() - width] {
+            let strip = Bounds::new(point(bounds.left(), y), size(bounds.size.width, width));
+            w.with_content_mask(Some(gpui::ContentMask { bounds: strip }), |w| {
+                if let Ok(path) = continuous_path(bounds, r).build() {
+                    w.paint_path(path, ink);
+                }
+            });
+        }
+    }
+    true
 }
 
 impl Outline {
@@ -216,6 +327,31 @@ impl Outline {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn continuous_corners_are_scoped_to_single_surfaces() {
+        let surface = GlassSurface::default_shape(GlassMaterial::Regular);
+        assert!(surface.join_spacing() < px(0.));
+        assert_eq!(surface.continuous_corners(false).join_spacing(), px(0.));
+        assert_eq!(
+            surface.horizontal_pair(px(4.), px(12.)).join_spacing(),
+            px(12.)
+        );
+        assert_eq!(
+            surface.vertical_group(3, px(2.), px(-5.)).join_spacing(),
+            px(0.)
+        );
+        assert_eq!(
+            GlassSurface::new(GlassMaterial::Regular, px(32.)).join_spacing(),
+            px(0.)
+        );
+        for (x, y) in [(64., 64.), (64., 88.), (128., 64.), (1., 40.), (101., 33.)] {
+            let bounds = Bounds::new(point(px(5.), px(9.)), size(px(x), px(y)));
+            for r in [px(x.min(y) * 0.5), px(x.min(y) * 0.12)] {
+                assert!(continuous_path(bounds, r).build().is_ok());
+            }
+        }
+    }
+
     fn frame() -> Bounds<Pixels> {
         Bounds::new(point(px(14.), px(7.)), size(px(128.), px(64.)))
     }

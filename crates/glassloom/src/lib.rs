@@ -120,6 +120,7 @@ pub struct GlassSurface {
     paired_tones: Option<[u8; 2]>,
     refracts: bool,
     button_rim: bool,
+    continuous: bool,
     axis: Axis,
     diameters: [Pixels; 3],
     explicit_gaps: Option<[Pixels; 2]>,
@@ -157,6 +158,7 @@ impl GlassSurface {
             paired_tones: None,
             refracts: true,
             button_rim: false,
+            continuous: false,
             axis: Axis::Horizontal,
             diameters: [Pixels::ZERO; 3],
             explicit_gaps: None,
@@ -396,7 +398,7 @@ impl GlassSurface {
                 self.strength,
                 brightness,
                 geometry.offset,
-                self.spacing,
+                self.join_spacing(),
                 self.members,
                 self.axis == Axis::Vertical,
                 self.diameters.map(f32::from),
@@ -435,6 +437,7 @@ impl GlassSurface {
                 };
                 let member = Bounds::new(bounds.origin + gpui::point(x, y), gpui::size(w, h));
                 let mut quad = fill(member, color).corner_radii(radius);
+                let mut rim = None;
                 if let Some([_, edge]) = self.paired_tones {
                     // Reduced SwiftUI glass keeps a bright horizontal rim.
                     // Use the quad's own border, tapering around the caps.
@@ -446,6 +449,7 @@ impl GlassSurface {
                         0.6 * (self.strength * 2.).min(1.)
                     };
                     let width = px(0.8 + extra).min(h * 0.5);
+                    rim = Some((width, rgb(u32::from(edge) * 0x010101)));
                     quad = quad
                         .border_widths(gpui::Edges {
                             top: width,
@@ -453,6 +457,13 @@ impl GlassSurface {
                             ..Default::default()
                         })
                         .border_color(rgb(u32::from(edge) * 0x010101));
+                }
+                if self.continuous
+                    && self.members == 1
+                    && radius > Pixels::ZERO
+                    && shape::paint_continuous(member, radius, color, rim, window)
+                {
+                    return false;
                 }
                 window.paint_quad(quad);
                 let gap = match (i, self.explicit_gaps) {

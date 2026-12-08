@@ -18,7 +18,7 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glass-transparency.patch" "$PWD/patches/gpui-0.2.2-glass-d3d11.patch" \
         "$PWD/patches/gpui-0.2.2-glass-clear-rim.patch" \
         "$PWD/patches/gpui-0.2.2-glass-button-exposure.patch" \
-        "$PWD/patches/gpui-0.2.2-glass-queued.patch"
+        "$PWD/patches/gpui-0.2.2-glass-queued.patch" "$PWD/patches/gpui-0.2.2-glass-continuous.patch"
     for file in liquid_glass.rs glass_d3d11.rs glass.hlsl; do
         target="$1/src/platform/windows/$file"
         cmp -s "ports/windows/renderer/$file" "$target" || cp "ports/windows/renderer/$file" "$target"
