@@ -19,6 +19,16 @@ def status(item):
 def load_catalog():
     groups = json.loads(CATALOG.read_text())
     api = (ROOT/"crates/glassloom/src/lib.rs").read_text()
+    consumer = (ROOT/"crates/glassloom/tests/api_0_1.rs").read_text()
+
+    def public_symbol(symbol):
+        owner, _, method = symbol.partition("::")
+        if not owner.isidentifier() or not re.search(r'\b'+re.escape(owner)+r'\b', api):
+            return False
+        if owner == symbol:
+            return True
+        return method.isidentifier() and re.search(r'\b'+re.escape(symbol)+r'\(', consumer)
+
     names = set()
     for group in groups:
         if not group["items"]:
@@ -28,10 +38,7 @@ def load_catalog():
             if name in names or not item["check"] or set(item) - {"name", "check", "rust", "topic", *PLATFORMS}:
                 raise ValueError(f"Duplicate or malformed component {name}")
             names.add(name)
-            if "rust" in item and not all(
-                symbol.isidentifier() and re.search(r'\b'+re.escape(symbol)+r'\b', api)
-                for symbol in item["rust"].split(", ")
-            ):
+            if "rust" in item and not all(public_symbol(s) for s in item["rust"].split(", ")):
                 raise ValueError(f"Unknown Rust component for {name}")
             for os in PLATFORMS:
                 if os not in item:

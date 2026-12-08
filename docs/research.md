@@ -1369,6 +1369,22 @@ The [light](../evidence/interaction/checkbox/linux/light/results.json) and [dark
 
 The checkbox example and external API test passed `cargo check --locked -p glassloom --target x86_64-pc-windows-gnu --test api_0_1 --example checkbox` with the default renderer and with `--features windows-glass`. These were Rust cross-checks from macOS. Neither configuration ran on Windows.
 
+### Glass toggle button
+
+The same two Boolean sources drive a SwiftUI `Toggle` with `.toggleStyle(.button)` and `.buttonStyle(.glass)` and a GPUI `GlassButton::toggle`. Off and mixed have the same unselected glass face. AXCheckBox with the AXToggle subrole distinguishes them with values 0 and 2. Only value 1 gets the accent. The mixed orders both resolved to on after a click. The button tracked a selected press through drag-out and reentry, then cleared both values on release. An external AXPress selected both from mixed.
+
+The [Mac captures](../evidence/interaction/toggle-button/results.json) span 22 binding checkpoints and eight held or dragged frames per appearance. They use standard display accessibility settings, blue accent, 2× scale and Keyboard Navigation off on macOS 27.2.1. The disabled state rejected accessibility, pointer and Space attempts. The enabled, unfocused control also ignored Space in this configuration.
+
+With [Keyboard Navigation enabled](../evidence/interaction/toggle-button/navigation/results.json), both controls took focus and Space selected both items from mixed. Both kept a visible ring when disabled. SwiftUI stopped reporting AXFocused on the disabled node, while Glassloom retained it. After AXPress and a click left the disabled selection untouched, Space still selected both items in SwiftUI. Glassloom blocked the change. This was the only selection difference in 22 checkpoints in each appearance. The grader records that difference and omits the mismatched frame from color scores.
+
+After conversion to sRGB, the mean absolute error per channel over the selected fill was 0.08 out of 255 in each appearance. The selected press measured 0.34 in light and 0.10 in dark. Including the label and edges, the selected face measured 6.18 and 5.63. On the separate plum background the accent stayed blue. A muted selected button still reflects light along its edges. After keeping the highlights over the gray tint, its rim measured 11.75 in light and 8.17 in dark.
+
+The grader compares the central 88 × 24 points, samples the fill in two strips 35–40 points from the center and measures the top and bottom point of the central 64-point span separately. It averages the native 2×2 pixel blocks for 1× references. Held Wayland samples exclude the cursor footprint from one point left to 14 points right of center below the midpoint. Linux focus and Space frames use the mixed and on reference faces respectively. The focus ring sits outside the face measurement.
+
+The [light](../evidence/interaction/toggle-button/linux/light/results.json) and [dark](../evidence/interaction/toggle-button/linux/dark/results.json) runs cover X11 and Wayland at both scales on llvmpipe. Each recorded 26 AT-SPI states and seven callbacks. Tab focused the button and Space activated it. The disabled control retained focus without a click action. The pinned AccessKit adapter exposes both a toggled button and a switch as an AT-SPI toggle button, but only the switch mapping in this pair reports disabled correctly. Linux type metrics differ from the Mac. The worst full-face error reached 24.20 even though the fill stayed below 4.8. These measurements do not establish typography, spoken output or hardware parity.
+
+The Windows GNU target passed `cargo check` for the example and external API test with and without `windows-glass`. Live Windows input and rendering remain open.
+
 ### Desktop glass switch
 
 The [SwiftUI fixture](../reference/interaction/SwitchReference.swift) uses a standard `Toggle` with `.toggleStyle(.switch)`. The [GPUI fixture](../src/control_study.rs) uses the public [GlassSwitch](../crates/glassloom/src/switch.rs). Both received the [same pointer and keyboard events](../reference/interaction/SwitchReplay.swift) in key windows on an M2 Max running macOS 27.2.1 (26B131) at 2×. The blue accent, standard contrast, motion and transparency were active. ScreenCaptureKit recorded complete window frames with the cursor hidden. Each 160 × 104 px crop is centered on the control to account for the 1 pt difference in window height.

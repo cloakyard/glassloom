@@ -571,6 +571,32 @@ Try the [group example](../crates/glassloom/examples/checkbox.rs) and [compare i
 
 Run `./scripts/compare-checkbox` on a 2× Mac with the button replay permissions, blue accent and standard display accessibility settings. The optional `--keyboard-navigation` flag temporarily enables Keyboard Navigation for the replay and restores the prior preference on exit. On Linux, run `./scripts/compare-linux --checkbox` and repeat with `GLASS_APPEARANCE=dark` for both compositors and scales.
 
+## Add a toggle button
+
+Use `GlassButton::toggle` for a setting that should stay highlighted after a click. It accepts a Boolean or the same `CheckState` as a checkbox. Keep the value in the host view and use a stable ID.
+
+```rust
+use glassloom::GlassButton;
+
+let view = cx.weak_entity();
+GlassButton::toggle("soundings", "Soundings", self.soundings, move |on, _, cx| {
+    let _ = view.update(cx, |view, cx| {
+        view.soundings = on;
+        cx.notify();
+    });
+})
+```
+
+The regular-size button shows an accent when selected. Off and mixed look alike, as in the [SwiftUI comparison](research.md#glass-toggle-button). Use a checkbox when people need to see a mixed selection. For groups, derive the state with `CheckState::from_values` and apply the requested Boolean to every item. The button supports `.control_size(...)`, `.track_focus(...)`, `.disabled(...)` and `.strength(...)`. Strength controls the glass behind the unselected label. The selected face uses the accent color.
+
+```sh
+cargo run --locked -p glassloom --example checkbox -- --button
+# Linux preview after ./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example checkbox -- --button
+```
+
+The [example](../crates/glassloom/examples/checkbox.rs) starts with one of two options selected. Click Soundings to select both, then press and drag away to cancel the next change. Use `./scripts/compare-checkbox --button` on a 2× Mac with the checkbox replay setup. Run `./scripts/compare-linux --checkbox --button` in both appearances to exercise the Linux example.
+
 ## Add a glass switch
 
 Use `GlassSwitch` for one Boolean setting. Keep the value in your view, supply a stable element ID and give the switch a name that makes sense to a screen reader. Place the visible label alongside it. In the view’s render method, return the control or add it as a child.

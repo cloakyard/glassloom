@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/toggle-button/navigation/results.json", file: "toggle-button-navigation", label: "Keyboard focus and disabled Space on the glass toggle" },
+  { path: "evidence/interaction/toggle-button/results.json", file: "toggle-button", label: "Glass toggle selection and SwiftUI color comparison" },
+  { path: "evidence/interaction/toggle-button/linux/light/results.json", file: "toggle-button-linux-light", label: "Light toggle buttons on X11 and Wayland" },
+  { path: "evidence/interaction/toggle-button/linux/dark/results.json", file: "toggle-button-linux-dark", label: "Dark toggle buttons on X11 and Wayland" },
   { path: "crates/glassloom/examples/checkbox.rs", file: "checkbox-example.rs", label: "Group checkbox example" },
   { path: "evidence/interaction/checkbox/results.json", file: "checkbox", label: "Mixed checkboxes in SwiftUI and Glassloom" },
   { path: "evidence/interaction/checkbox/navigation/results.json", file: "checkbox-navigation", label: "Keyboard Navigation and disabled checkbox behavior" },
