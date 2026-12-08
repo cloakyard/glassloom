@@ -19,7 +19,7 @@ done
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
 "$python" scripts/verify-button-inactive.py evidence/interaction/button/inactive --check-recorded
 "$python" scripts/verify-navigation-motion.py evidence/interaction/navigation/motion --check-recorded
-for layout in fields search navigation forms stacks splits adaptive collections sidebar shapes; do
+for layout in fields search navigation forms stacks splits adaptive gradients collections sidebar shapes; do
     root=evidence/interaction/$layout
     "$python" "scripts/verify-$layout.py" "$root" --check-recorded
     for theme in light dark; do

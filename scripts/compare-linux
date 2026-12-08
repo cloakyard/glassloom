@@ -70,6 +70,9 @@ elif [ "${1:-}" = --forms ]; then
 elif [ "${1:-}" = --splits ]; then
     example=splits
     shift
+elif [ "${1:-}" = --gradients ]; then
+    example=gradients
+    shift
 elif [ "${1:-}" = --adaptive ]; then
     example=adaptive
     shift
@@ -242,6 +245,7 @@ for backend in x11 wayland; do
             navigation) run_window -e GLASS_NAVIGATION=1 ;;
             forms) run_window -e GLASS_FORMS=1 ;;
             splits) run_window -e GLASS_SPLITS=1 ;;
+            gradients) run_window -e GLASS_GRADIENTS=1 ;;
             adaptive) run_window -e GLASS_ADAPTIVE=1 ;;
             stacks) run_window -e GLASS_STACKS=1 ;;
             indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
@@ -252,7 +256,7 @@ for backend in x11 wayland; do
         esac
     done
 done
-if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = collections ]; then
+if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = gradients ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = collections ]; then
     set -- "$out" --linux "$appearance"
     if [ "$field_study" != fields ]; then set -- "$@" "--$field_study"; fi
     if [ "$field_study" = typography ]; then
