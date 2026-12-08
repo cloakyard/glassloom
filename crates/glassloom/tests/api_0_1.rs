@@ -330,3 +330,23 @@ fn shapes_and_glass_frames() {
     element(GlassSurface::default_shape(GlassMaterial::Clear));
     element(GlassSurface::new(GlassMaterial::Regular, px(22.)).continuous_corners(true));
 }
+
+#[test]
+fn settings_layout() {
+    use glassloom::{GlassForm, GlassGroup, GlassGroupBox, GlassLabeledContent, gpui::prelude::*};
+    let group = GlassGroup::new()
+        .child("One")
+        .child("Two")
+        .each(|child| div().px(px(4.)).child(child));
+    assert_eq!(GlassGroup::new().into_iter().len(), 0);
+    element(div().children(group));
+    element(GlassLabeledContent::new("Mode", "Regular").mirrored());
+    element(
+        GlassGroupBox::new("Notifications").mirrored().child(
+            GlassForm::columns()
+                .mirrored()
+                .rows([GlassLabeledContent::text("Delivery", "Immediately")])
+                .row(GlassLabeledContent::new("Preview", div()).centered()),
+        ),
+    );
+}

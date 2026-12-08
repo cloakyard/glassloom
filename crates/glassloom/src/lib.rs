@@ -19,6 +19,8 @@ pub use collection::{
     GlassGrid, GlassGridRow, GlassScrollAnchor, GlassScrollReader, GlassScrollView,
 };
 mod focus;
+mod form;
+pub use form::{GlassForm, GlassGroup, GlassGroupBox, GlassLabeledContent};
 mod indicators;
 mod progress_timer;
 pub use indicators::{GlassGauge, GlassProgressView};

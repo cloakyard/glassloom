@@ -94,3 +94,7 @@ path = "../../crates/glassloom/examples/collections.rs"
 [[example]]
 name = "stacks"
 path = "../../crates/glassloom/examples/stacks.rs"
+
+[[example]]
+name = "forms"
+path = "../../crates/glassloom/examples/forms.rs"
