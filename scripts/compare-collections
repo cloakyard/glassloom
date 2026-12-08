@@ -1,0 +1,19 @@
+#!/bin/sh
+# Replay the fixed collection anchors and visible cells in each active appearance.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/collection-comparison.XXXXXX")
+echo "Collection captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/CollectionReference.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
+    "$run/native" "$run/$theme/swiftui" "$theme"
+    "$probe" --capture-collections "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+    sed -n 's/^hit //p' "$run/$theme/window.log" >"$run/$theme/gpui/hits.txt"
+    sed -n '/^wheel replay/q; s/^build //p' "$run/$theme/window.log" | LC_ALL=C sort -u >"$run/$theme/gpui/built.txt"
+done
+"${PYTHON:-python3}" scripts/verify-collections.py "$run"

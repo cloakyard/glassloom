@@ -167,6 +167,22 @@ void probe_strength_pointer(void *view, uint8_t phase, double x, double y) {
     [NSApp postEvent:event atStart:NO];
 }
 
+// Deliver only to the fixture's GPUI view, outside its current update.
+bool probe_collection_wheel(void *view, double x, double y, int32_t dx, int32_t dy) {
+    NSView *host = (__bridge NSView *)view;
+    if (!host.window.isKeyWindow) return false;
+    NSPoint point = NSMakePoint(x, NSHeight(host.window.contentView.bounds) - y);
+    CGEventRef wheel = CGEventCreateScrollWheelEvent(NULL, kCGScrollEventUnitPixel, 2, dy, dx);
+    if (!wheel) return false;
+    CGEventSetLocation(wheel, CGPointMake(x, NSMaxY(NSScreen.screens.firstObject.frame) - point.y));
+    NSEvent *event = [NSEvent eventWithCGEvent:wheel];
+    CFRelease(wheel);
+    if (!event.hasPreciseScrollingDeltas || !NSEqualPoints(event.locationInWindow, point) ||
+        event.scrollingDeltaX != dx || event.scrollingDeltaY != dy) return false;
+    dispatch_async(dispatch_get_main_queue(), ^{ [host scrollWheel:event]; });
+    return true;
+}
+
 // Request a distinct backing surface from the actual GPUI view. The old layer
 // stays alive here only long enough to verify that the drawable pool changed.
 static unsigned surfaceGeneration;

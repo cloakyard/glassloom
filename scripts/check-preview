@@ -18,10 +18,12 @@ done
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
 "$python" scripts/verify-button-inactive.py evidence/interaction/button/inactive --check-recorded
-stacks=evidence/interaction/stacks
-"$python" scripts/verify-stacks.py "$stacks" --check-recorded
-for theme in light dark; do
-    "$python" scripts/verify-stacks.py "$stacks/linux/$theme" --linux "$theme" --check-recorded
+for layout in stacks collections; do
+    root=evidence/interaction/$layout
+    "$python" "scripts/verify-$layout.py" "$root" --check-recorded
+    for theme in light dark; do
+        "$python" "scripts/verify-$layout.py" "$root/linux/$theme" --linux "$theme" --check-recorded
+    done
 done
 timed=evidence/interaction/timed
 "$python" scripts/verify-timed.py "$timed" --check-recorded

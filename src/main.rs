@@ -2,6 +2,8 @@
 mod activation;
 mod chart;
 #[cfg(target_os = "macos")]
+mod collection_study;
+#[cfg(target_os = "macos")]
 mod control_study;
 #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
 mod frame_study;
@@ -280,6 +282,14 @@ fn main() {
     #[cfg(target_os = "macos")]
     if args == ["--focus-peer"] {
         mac::run_focus_peer();
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-collections"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        collection_study::run(path.into(), appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]

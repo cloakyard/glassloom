@@ -5,6 +5,7 @@ backend=${1:?expected x11 or wayland}
 out=${2:?expected an output directory}
 binary=${3:-/build/debug/examples/linux_glass}
 title='GPUI Linux Glass'
+if [[ ${GLASS_COLLECTIONS:-0} == 1 ]]; then title='Glass collections'; fi
 if [[ ${GLASS_STACKS:-0} == 1 ]]; then title='Glass stacks'; fi
 if [[ ${GLASS_INDICATORS:-0} == 1 ]]; then title='Glass indicators'; fi
 if [[ ${GLASS_CHECKBOX:-0} == 1 ]]; then title='Glass checkbox'; fi
@@ -117,7 +118,7 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
     gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
@@ -126,7 +127,7 @@ else
 fi
 options=()
 if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi
-if [[ ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
+if [[ ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
 if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then
     export GLASS_LAUNCH=$(python3 -c 'import time; print(time.monotonic())')
@@ -148,14 +149,33 @@ for _ in {1..200}; do
     sleep .1
 done
 focus_fixture
-if [[ ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
+if [[ ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
     sleep 1
     if [[ $backend == x11 ]]; then
         geometry="$wid"
     else
         geometry=$(rect)
     fi
-    if [[ ${GLASS_STACKS:-0} == 1 ]]; then
+    if [[ ${GLASS_COLLECTIONS:-0} == 1 ]]; then
+        for state in initial center end leading restored; do
+            if [[ $state != initial ]]; then key c; sleep .4; fi
+            capture "$state"
+            python3 - "$backend" "$scale" "$geometry" <<'PYTHON'
+import sys
+sys.path.insert(0, "/study/ports/linux")
+from pointer_fixture import fixture_pointer
+with fixture_pointer(sys.argv[1], int(sys.argv[2]), sys.argv[3]) as pointer:
+    for x, y in [(44, 164), (152, 164), (372, 56), (372, 160)]:
+        pointer("move", x, y)
+        pointer("press")
+        pointer("release", delay=.08)
+PYTHON
+        done
+        sed -n 's/^hit //p' "$out/window.log" >"$out/hits.txt"
+        sed -n 's/^build //p' "$out/window.log" | LC_ALL=C sort -u >"$out/built.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_STACKS:-0} == 1 ]]; then
         capture wide
         key c
         sleep .45
