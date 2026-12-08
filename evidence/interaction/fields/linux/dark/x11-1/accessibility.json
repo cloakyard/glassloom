@@ -1,0 +1,380 @@
+{
+  "initial": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "name": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "letter": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "word": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "third": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "fourth": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "left": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "pair": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "copy": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "collapse": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "paste": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "all": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "cut": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "restore": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "shorten": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "password": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "mask": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "more": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "three": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "select": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "blocked-copy": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "blocked-cut": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "replace": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "append": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "erase": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "submit": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    }
+  },
+  "previous": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": false
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  }
+}

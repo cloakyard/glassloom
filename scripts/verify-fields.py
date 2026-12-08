@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Compare single-line editing, protected exports, focus rings, selections and masked glyphs."""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+REFERENCE = Path(__file__).resolve().parents[1]/"evidence/interaction/fields"
+# Freeze the expected state independently of the shared input file and the captured log.
+# name, mask length, focused field, UTF-16 selection, clipboard class, submissions
+STATES = {
+    "initial": ("", 0, "none", "0+0", "empty", 0),
+    "name": ("", 0, "name", "0+0", "empty", 0),
+    "letter": ("l", 0, "name", "1+0", "empty", 0),
+    "word": ("la", 0, "name", "2+0", "empty", 0),
+    "third": ("lak", 0, "name", "3+0", "empty", 0),
+    "fourth": ("lake", 0, "name", "4+0", "empty", 0),
+    "left": ("lake", 0, "name", "3+1", "empty", 0),
+    "pair": ("lake", 0, "name", "2+2", "empty", 0),
+    "copy": ("lake", 0, "name", "2+2", "pair", 0),
+    "collapse": ("lake", 0, "name", "4+0", "pair", 0),
+    "paste": ("lakeke", 0, "name", "6+0", "pair", 0),
+    "all": ("lakeke", 0, "name", "0+6", "pair", 0),
+    "cut": ("", 0, "name", "0+0", "full", 0),
+    "restore": ("lakeke", 0, "name", "6+0", "full", 0),
+    "shorten": ("lakek", 0, "name", "5+0", "full", 0),
+    "password": ("lakek", 0, "password", "0+0", "full", 0),
+    "mask": ("lakek", 1, "password", "1+0", "full", 0),
+    "more": ("lakek", 2, "password", "2+0", "full", 0),
+    "three": ("lakek", 3, "password", "3+0", "full", 0),
+    "select": ("lakek", 3, "password", "0+3", "full", 0),
+    "blocked-copy": ("lakek", 3, "password", "0+3", "full", 0),
+    "blocked-cut": ("lakek", 3, "password", "0+3", "full", 0),
+    "replace": ("lakek", 1, "password", "1+0", "full", 0),
+    "append": ("lakek", 2, "password", "2+0", "full", 0),
+    "erase": ("lakek", 1, "password", "1+0", "full", 0),
+    "submit": ("lakek", 1, "password", "0+1", "full", 1),
+    "previous": ("lakek", 1, "name", "0+5", "full", 1),
+}
+
+
+def check_trace(folder):
+    expected = [f"{key} name={plain} masked={count} focus={focus} selection={sel} clip={clip} submits={submits}"
+                for key, (plain, count, focus, sel, clip, submits) in STATES.items()]
+    assert (folder/"states.txt").read_text().splitlines() == expected, folder
+
+
+def read(path, scale, metal=False):
+    with Image.open(path) as im:
+        y = 32*scale if metal else 0
+        assert im.width == 416*scale and im.height-y in (206*scale, (206+int(metal))*scale), path
+        return np.asarray(im.convert("RGB"), dtype=np.int16)[y:y+206*scale]
+
+
+def bounds(mask, scale, left=0, top=0):
+    y, x = np.where(mask)
+    assert x.size, ("missing ink", left, top)
+    return [float(x.min()/scale+left), float(y.min()/scale+top),
+            float((x.max()+1)/scale+left), float((y.max()+1)/scale+top)]
+
+
+def measure(image, scale, theme, name):
+    plain, count, focus, selection, _, _ = STATES[name]
+    r, g, b = image.transpose(2, 0, 1)
+    blue = b-r > 42
+    # Only a focus ring crosses the empty right side of a field.
+    rows = np.flatnonzero(blue[:, 155*scale:300*scale].sum(axis=1) > 120*scale)
+    ring = []
+    if focus == "none":
+        assert not rows.size, name
+    else:
+        cy = 83 if focus == "name" else 145
+        assert rows.size and 4 <= rows.size/scale <= 10, (name, rows)
+        ring = [float(rows[0]/scale), float((rows[-1]+1)/scale)]
+        assert error(ring, [cy-15, cy+15]) <= 1.5, (name, ring)
+    highlight = []
+    selection_rgb = (186, 214, 251) if theme == "light" else (71, 98, 136)
+    selected = np.max(abs(image - np.array(selection_rgb, dtype=np.int16)), axis=2) < 10
+    for field, y in (("name", 83), ("password", 145)):
+        area = selected[(y-10)*scale:(y+10)*scale, 60*scale:140*scale]
+        # A caret occupies at most two columns in points. Ignore colored font fringes.
+        cols = np.flatnonzero(area.sum(axis=0) >= 6*scale)
+        if field == focus and not selection.endswith("+0"):
+            assert cols.size >= 4*scale, (name, field)
+            highlight = [float(cols[0]/scale+60), float((cols[-1]+1)/scale+60)]
+        else:
+            assert cols.size <= 2*scale, (name, field, cols)
+    dots = []
+    if count:
+        strip = image[135*scale:155*scale, 60*scale:350*scale]
+        ink = ((strip.mean(axis=2) < 145) & (strip[:, :, 2] < 225)) if theme == "light" else strip.mean(axis=2) > 150
+        cols = np.flatnonzero(ink.any(axis=0))
+        for run in np.split(cols, np.flatnonzero(np.diff(cols) > 1)+1):
+            assert run.size, name
+            dot = bounds(ink[:, run], scale, 60+run[0]/scale, 135)
+            assert error(dot, [63+8*len(dots), 142, 69+8*len(dots), 148]) <= 1.5, (name, dot)
+            dots.append(dot)
+        assert len(dots) == count, (name, dots)
+    # Measure the visible plain value separately, ignoring the placeholder and blue caret.
+    text = []
+    if plain:
+        strip = image[74*scale:93*scale, 60*scale:140*scale]
+        ink = ((strip.mean(axis=2) < 145) & (strip[:, :, 2] < 225)) if theme == "light" else strip.mean(axis=2) > 150
+        text = bounds(ink, scale, 60, 74)
+    return dict(ring_pt=ring, selection_pt=highlight, mask_pt=dots, text_pt=text)
+
+
+def inspect(folder, scale, theme, metal=False):
+    check_trace(folder)
+    frames = {name: measure(read(folder/(name+".png"), scale, metal), scale, theme, name)
+              for name in STATES}
+    for before, after in [("pair", "copy"), ("paste", "restore"), ("select", "blocked-copy"),
+                          ("select", "blocked-cut"), ("replace", "erase")]:
+        assert frames[before] == frames[after], (folder, before, after)
+    widths = [frames[k]["text_pt"][2] for k in ("letter", "word", "third", "fourth", "shorten", "paste")]
+    assert all(b > a+3 for a, b in zip(widths, widths[1:])), widths
+    return frames
+
+
+def error(left, right):
+    return max((abs(a-b) for a, b in zip(left, right, strict=True)), default=0)
+
+
+def compare(native, trial):
+    def maximum(field):
+        return max(error(native[name][field], trial[name][field]) for name in STATES)
+    ring, selection, text = map(maximum, ("ring_pt", "selection_pt", "text_pt"))
+    mask = max(error(a, b) for name in STATES
+               for a, b in zip(native[name]["mask_pt"], trial[name]["mask_pt"], strict=True))
+    assert ring <= 1.5 and mask <= 1.5 and selection <= 6 and text <= 6, (ring, mask, selection, text)
+    return dict(states=len(STATES), max_ring_edge_error_pt=ring, max_mask_edge_error_pt=mask,
+                max_selection_edge_error_pt=selection, max_text_edge_error_pt=text)
+
+
+def mac(root, theme):
+    folder = root/theme
+    conditions = json.loads((folder/"swiftui/conditions.json").read_text())
+    assert conditions["scale"] == 2 and conditions["keyWindow"]
+    assert conditions["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
+    assert not any(conditions[k] for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
+    windows = json.loads((folder/"gpui/conditions.json").read_text())
+    for state in STATES:
+        window = windows[state+".png"]
+        assert window["applicationActive"] and window["mainWindow"]
+        assert all(window[k] == v for k, v in conditions.items())
+    native = inspect(folder/"swiftui", 2, theme)
+    gpui = inspect(folder/"gpui", 2, theme, True)
+    return dict(os=conditions["os"], swiftui=native, gpui=gpui, score=compare(native, gpui))
+
+
+def check_accessibility(folder):
+    tree = json.loads((folder/"accessibility.json").read_text())
+    assert set(tree) == set(STATES), folder
+    for name, (_, _, focus, _, _, _) in STATES.items():
+        assert set(tree[name]) == {"name", "password"}, (folder, name)
+        for field, role in (("name", "entry"), ("password", "password text")):
+            row = tree[name][field]
+            assert row["role"] == role and row["label_matches"] is True, (folder, name, field)
+            assert row["focused"] is (field == focus), (folder, name, field)
+    # Record the absence of an AT-SPI Text interface separately from role and focus.
+    return dict(matched_roles_labels_and_focus=len(tree),
+                text_interface_states={field: sum(frame[field]["text_interface"] for frame in tree.values())
+                                       for field in ("name", "password")})
+
+
+def linux(root, theme, reference=REFERENCE):
+    native = mac(reference, theme)["swiftui"]
+    report = {}
+    for backend in ("x11", "wayland"):
+        for scale in (1, 2):
+            folder = root/f"{backend}-{scale}"
+            run = inspect(folder, scale, theme)
+            device = next(line.split("=", 1)[1].strip() for line in (folder/"vulkan.txt").read_text().splitlines()
+                          if "deviceName" in line)
+            report[folder.name] = dict(adapter=device, score=compare(native, run), frames=run,
+                                       accessibility=check_accessibility(folder))
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--linux", choices=("light", "dark"))
+    parser.add_argument("--check-recorded", action="store_true")
+    args = parser.parse_args()
+    report = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
+    path = args.root/"results.json"
+    if args.check_recorded:
+        assert report == json.loads(path.read_text()), path
+    else:
+        path.write_text(json.dumps(report, indent=2)+"\n")
+    for label, row in report.items():
+        print("Fields", label, row["score"])
