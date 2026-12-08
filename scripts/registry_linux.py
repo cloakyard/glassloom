@@ -94,16 +94,6 @@ def stage_linux(source, work):
         manifest(dst / "Cargo.toml", tables)
     subprocess.run(["patch", "-f", "-F0", "-p1", "-i", ROOT / "patches/zed-linux-registry-wgpu31.patch"],
                    cwd=crates / "gpui_wgpu/src", check=True)
-    dst = crates / "glassloom"
-    shutil.copytree(source, dst, ignore=shutil.ignore_patterns("zed-linux"))
-    lib.pop("publish")
-    lib["description"] = "Glassloom surfaces and controls for Linux"
-    manifest(dst / "Cargo.toml", {"package": lib, "dependencies": {
-        "gpui": {"workspace": True, "default-features": True},
-        "gpui_linux": {"workspace": True, "default-features": True},
-    }})
-    with (dst / "src/lib.rs").open("a") as f:
-        f.write("\n/// Linux application startup for the packaged preview.\npub use gpui_linux;\n")
     manifest(work / "Cargo.toml", {"workspace": {"resolver": "3", "members": ["crates/*"]},
                                    "workspace.dependencies": deps})
-    return version, ["glassloom", *sorted(names.values())]
+    return version, sorted(names.values())
