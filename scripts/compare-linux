@@ -8,6 +8,7 @@ surface_loss=0
 toolbar=0
 switch=0
 slider=0
+load=0
 installed=0
 menu=0
 sheet=0
@@ -61,6 +62,7 @@ elif [ "${1:-}" = --slider ]; then
     slider=1
     shift
     case "${1:-}" in
+        --load) load=1; shift ;;
         --installed) installed=1; shift ;;
         --registry) installed=2; shift ;;
     esac
@@ -106,19 +108,39 @@ if [ "$example" = backdrop_regions ]; then
     echo "Linux backdrop regions: $out"
     exit 0
 fi
+run_window() {
+    mkdir -p "$dir"
+    docker run --rm "$@" -v "$PWD:/study:ro" -v "$dir:/out" -v "$cache-target":/build:ro \
+        -e GLASS_SURFACE_LOSS="$surface_loss" -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
+        -e GLASS_BUTTON_RECOVERY="$button_recovery" -e GLASS_BUTTON_FOCUS="$button_focus" -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SLIDER="$slider" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
+            status=0
+            runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "$2" || status=$?
+            find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
+                -o "$(stat -c %u /out)" -g "$(stat -c %g /out)" -t /out {} +
+            exit "$status"
+        ' capture "$backend" "$binary"
+}
+if [ "$load" = 1 ]; then
+    scale=2
+    for order in forward reverse; do
+        modes="intermediate direct"
+        if [ "$order" = reverse ]; then modes="direct intermediate"; fi
+        for backend in x11 wayland; do
+            for mode in $modes; do
+                dir="$out/$order/$backend/$mode"
+                set -- --cpuset-cpus=0,1 -e GLASS_SLIDER_LOAD=1
+                if [ "$mode" = intermediate ]; then set -- "$@" -e GLASS_PROBE_INTERMEDIATE=1; fi
+                run_window "$@"
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-slider-load.py "$out"
+    exit 0
+fi
 for backend in x11 wayland; do
     for scale in 1 2; do
         dir="$out/$backend-$scale"
-        mkdir -p "$dir"
-        docker run --rm -v "$PWD:/study:ro" -v "$dir:/out" -v "$cache-target":/build:ro \
-            -e GLASS_SURFACE_LOSS="$surface_loss" -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
-            -e GLASS_BUTTON_RECOVERY="$button_recovery" -e GLASS_BUTTON_FOCUS="$button_focus" -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SLIDER="$slider" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
-                status=0
-                runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "$2" || status=$?
-                find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
-                    -o "$(stat -c %u /out)" -g "$(stat -c %g /out)" -t /out {} +
-                exit "$status"
-            ' capture "$backend" "$binary"
+        run_window
     done
 done
 if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then

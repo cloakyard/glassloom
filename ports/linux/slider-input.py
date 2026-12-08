@@ -1,5 +1,6 @@
 """Replay a stepped slider reversal, interruption and the next outside release."""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -60,7 +61,10 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
     pointer("move", 205, 90)
     pointer("press")
     time.sleep(.4)
-    for direction, start, end in [("left", 205, 105), ("right", 105, 205)]:
+    load = os.environ.get("GLASS_SLIDER_LOAD") == "1"
+    legs = [("left", 205, 105), ("right", 105, 205)]
+    for leg, (direction, start, end) in enumerate(legs * (4 if load else 1)):
+        prefix = str(leg) if load else direction
         moves = []
         for i in range(1, 11):
             moves.append(time.monotonic())
@@ -70,7 +74,7 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
         for offset in (.032, .060, .155, .205, .440):
             time.sleep(max(0, last + offset - time.monotonic()))
             before = time.monotonic()
-            snapshot(backend, geometry, f"{out}/{direction}-{len(shots)}.png")
+            snapshot(backend, geometry, f"{out}/{prefix}-{len(shots)}.png")
             shots.append([round((t-last)*1000, 2) for t in (before, time.monotonic())])
         samples.append(dict(direction=direction, moves=[round((t-last)*1000, 2) for t in moves],
                             shots=shots, value=value.get_current_value()))
@@ -78,7 +82,12 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
     time.sleep(.35)
     snapshot(backend, geometry, f"{out}/settled.png")
     with open(f"{out}/motion.json", "w") as file:
-        json.dump(dict(samples=samples, value=value.get_current_value()), file, indent=2)
+        report = dict(samples=samples, value=value.get_current_value())
+        if load:
+            report.update(cpus=sorted(os.sched_getaffinity(int(pid))),
+                          appearance=os.environ["GLASS_APPEARANCE"],
+                          focused=slider.get_state_set().contains(Atspi.StateType.FOCUSED))
+        json.dump(report, file, indent=2)
         file.write("\n")
 
 print(json.dumps(dict(backend=backend, scale=int(scale), events=events), indent=2))

@@ -125,8 +125,13 @@ def check(directory, scale, native_dir, activation_dir=None):
         assert f"fixture strength={percent} active=true scale={scale} bare=false{appearance_field}" in log
     driver = next(line.split("=", 1)[1].strip() for line in (directory / "vulkan.txt").read_text().splitlines()
                   if line.strip().startswith("driverInfo"))
-    return {"native_appearance": native_appearance, "adapter": selected, "driver": driver, "device_scale": scale, "swiftui": scores,
-            "rgb_sha256": {k: hashlib.sha256(v.tobytes()).hexdigest() for k, v in pixels.items()}}
+    result = {"native_appearance": native_appearance, "adapter": selected, "driver": driver,
+              "device_scale": scale, "swiftui": scores,
+              "rgb_sha256": {k: hashlib.sha256(v.tobytes()).hexdigest() for k, v in pixels.items()}}
+    targets = [line for line in log.splitlines() if line.startswith("glass-target ")]
+    if targets:
+        result["targets"] = targets
+    return result
 
 
 def sheet(root, output, native_dir):

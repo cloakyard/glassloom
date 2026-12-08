@@ -24,6 +24,7 @@ for theme in light dark; do
     "$python" scripts/verify-recovery.py "$recovery/linux/$theme" --linux "$theme" --check-recorded
 done
 "$python" scripts/verify-direct-windows.py
+"$python" scripts/verify-slider-load.py evidence/performance/direct/slider --check-recorded
 regions=evidence/performance/regions
 for run in first repeat; do
     "$python" scripts/verify-regions.py "$regions/$run" --check-recorded

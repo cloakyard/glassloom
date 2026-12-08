@@ -1,0 +1,1239 @@
+{
+  "totals": {
+    "intermediate": {
+      "drags": 32,
+      "misses_by_sample": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stretch": 32,
+      "recoil": 32
+    },
+    "direct": {
+      "drags": 32,
+      "misses_by_sample": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stretch": 32,
+      "recoil": 32
+    }
+  },
+  "matched_endpoint_pairs": 36,
+  "runs": {
+    "forward/x11/intermediate": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "drags": [
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            26.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        }
+      ],
+      "released_width_pt": 17.0
+    },
+    "forward/x11/direct": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "drags": [
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            25.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            25.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        }
+      ],
+      "released_width_pt": 17.0
+    },
+    "forward/wayland/intermediate": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "drags": [
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        }
+      ],
+      "released_width_pt": 17.0
+    },
+    "forward/wayland/direct": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "drags": [
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            25.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        }
+      ],
+      "released_width_pt": 17.0
+    },
+    "reverse/x11/intermediate": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "drags": [
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        }
+      ],
+      "released_width_pt": 17.0
+    },
+    "reverse/x11/direct": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "drags": [
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            25.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        }
+      ],
+      "released_width_pt": 17.0
+    },
+    "reverse/wayland/intermediate": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "drags": [
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        }
+      ],
+      "released_width_pt": 17.0
+    },
+    "reverse/wayland/direct": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "drags": [
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            27.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        },
+        {
+          "error_pt": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "width_pt": [
+            27.0,
+            26.0,
+            23.0,
+            23.0,
+            25.0
+          ],
+          "stretch": true,
+          "recoil": true
+        }
+      ],
+      "released_width_pt": 17.0
+    }
+  }
+}

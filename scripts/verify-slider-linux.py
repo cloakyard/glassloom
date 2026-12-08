@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 
-def measure(path, name, scale, value):
+def silhouette(path, name, scale):
     with Image.open(path/f"{name}.png") as image:
         assert image.size == (360*scale, 200*scale)
         pixels = np.asarray(image.convert("RGB"), dtype=int)
@@ -20,9 +20,14 @@ def measure(path, name, scale, value):
     assert len(xs), (path, name)
     center = 52 + float(xs[0]+xs[-1]+1)/(2*scale)
     width = float(xs[-1]+1-xs[0])/scale
-    assert abs(center-(55+2.5*value)) <= 1, (path, name, center)
     # Wayland can composite a hand cursor from y=90 down. Inspect only the upper half.
     white = int((pixels[78*scale:90*scale].min(axis=-1) >= 245).sum())/scale**2
+    return center, width, white
+
+
+def measure(path, name, scale, value):
+    center, width, white = silhouette(path, name, scale)
+    assert abs(center-(55+2.5*value)) <= 1, (path, name, center)
     return center, width, white
 
 
