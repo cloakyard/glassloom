@@ -20,6 +20,8 @@ mod group_study;
 #[cfg(target_os = "macos")]
 mod navigation_study;
 #[cfg(target_os = "macos")]
+mod path_study;
+#[cfg(target_os = "macos")]
 mod preferences;
 #[cfg(target_os = "macos")]
 mod recovery;
@@ -367,6 +369,14 @@ fn main() {
         && matches!(appearance.as_str(), "light" | "dark")
     {
         split_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-paths"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        path_study::run(path.into(), appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]
