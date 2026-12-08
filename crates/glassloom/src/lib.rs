@@ -42,6 +42,8 @@ mod picker;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod picker_access;
 pub use picker::GlassSegmentedPicker;
+mod search;
+pub use search::{GlassContentUnavailableView, GlassSearch, GlassSearchSubmit};
 mod shape;
 pub use shape::GlassShape;
 mod sheet;

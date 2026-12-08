@@ -378,3 +378,24 @@ fn navigation() {
             .tab(GlassTab::new("folders", "Folders", move || split)),
     );
 }
+
+#[test]
+fn search_contract() {
+    use glassloom::{GlassContentUnavailableView, GlassSearch, GlassSearchSubmit, gpui::Context};
+    fn create(w: &mut Window, cx: &mut Context<GlassSearch>) -> GlassSearch {
+        let field = GlassSearch::new("Find places", w, cx);
+        let field = GlassSearch::scopes(field, ["All", "Water"]);
+        GlassSearch::suggestions(field, |query, _| vec![format!("{query} lake").into()])
+    }
+    let _: fn(&mut Window, &mut Context<GlassSearch>) -> GlassSearch = create;
+    let _: fn(&GlassSearch) -> &str = GlassSearch::query;
+    let _: fn(&GlassSearch) -> usize = GlassSearch::scope;
+    let _: fn(&GlassSearch) -> bool = GlassSearch::is_presented;
+    let _: fn(&mut GlassSearch, &str, &mut Context<GlassSearch>) = GlassSearch::set_query;
+    let _: fn(&mut GlassSearch, &mut Context<GlassSearch>) = GlassSearch::refresh;
+    let event = GlassSearchSubmit {
+        query: "Test".to_owned(),
+        scope: 0,
+    };
+    element(GlassContentUnavailableView::search(&event.query).description("Try another query."));
+}
