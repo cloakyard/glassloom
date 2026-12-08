@@ -1,0 +1,40 @@
+{
+  "accessibility" : {
+    "action" : "AXPress",
+    "disabledEnabledAttribute" : false,
+    "keyboardFocused" : true,
+    "name" : "Soundings",
+    "removed" : true,
+    "role" : "AXButton"
+  },
+  "actions" : {
+    "alternate-held" : 4,
+    "alternate-released" : 5,
+    "alternate-rest" : 4,
+    "ax-press" : 4,
+    "cancelled" : 1,
+    "disabled" : 4,
+    "disabled-ax" : 4,
+    "disabled-input" : 4,
+    "disabled-pointer" : 4,
+    "drag-inside" : 0,
+    "drag-out" : 0,
+    "focused" : 1,
+    "held" : 0,
+    "reentered" : 0,
+    "released" : 1,
+    "removed" : 5,
+    "rest" : 0,
+    "return" : 3,
+    "space-down" : 2,
+    "space-repeat" : 3,
+    "space-up" : 3
+  },
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "opaquePercent" : 15,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

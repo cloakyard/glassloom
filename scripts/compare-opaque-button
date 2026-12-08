@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Replay solid buttons locally or explicitly record SwiftUI with Reduce Transparency."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import signal
+import subprocess
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+DISPLAY = "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Display"
+
+
+def with_transparency(control, out, record):
+    def ax(*args):
+        return subprocess.check_output([control, *args], text=True, stderr=subprocess.PIPE).strip()
+
+    def set_value(value):
+        subprocess.run(["open", DISPLAY], check=True)
+        for _ in range(40):
+            time.sleep(.3)
+            try:
+                ax("transparency", value)
+                if ax("transparency") == value:
+                    return
+            except subprocess.CalledProcessError:
+                pass
+        raise RuntimeError(f"Could not verify Reduce Transparency {value}")
+
+    before = ax("transparency")
+    if before != "off" or ax("contrast") != "standard":
+        raise SystemExit("Start with standard contrast and Reduce Transparency off.")
+    opened = ax("settings-running") == "yes"
+    def interrupt(*_):
+        raise KeyboardInterrupt
+
+    signals = [signal.SIGHUP, signal.SIGINT, signal.SIGTERM]
+    handlers = {sig: signal.signal(sig, interrupt) for sig in signals}
+    try:
+        set_value("on")
+        record()
+    finally:
+        for sig in signals:
+            signal.signal(sig, signal.SIG_IGN)
+        try:
+            set_value(before)
+            after = ax("transparency")
+            (out/"settings.json").write_text(json.dumps(dict(before=before, after=after), indent=2)+"\n")
+            if after != before:
+                raise RuntimeError("Check Reduce Transparency in System Settings")
+            print("Restored Reduce Transparency", after, flush=True)
+            if not opened:
+                ax("close-settings")
+        finally:
+            for sig, handler in handlers.items():
+                signal.signal(sig, handler)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reference", type=Path, help="directory from a native recording on this Mac")
+    mode.add_argument("--change-system-settings", action="store_true",
+                        help="temporarily turn on Reduce Transparency and record the native reference")
+    parser.add_argument("--probe", type=Path)
+    args = parser.parse_args()
+    os.chdir(ROOT)
+    (ROOT/"target").mkdir(exist_ok=True)
+    out = Path(tempfile.mkdtemp(prefix="opaque-button.", dir=ROOT/"target"))
+    print("Captures", out, flush=True)
+    ax = out/"ax"
+    subprocess.run(["xcrun", "swiftc", "reference/interaction/ButtonAX.swift", "-o", ax], check=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GLASS_BUTTON_")}
+    env["GLASS_BUTTON_AX_CLIENT"] = str(ax)
+    if args.change_system_settings:
+        control = out/"control"
+        subprocess.run(["xcrun", "swiftc", "reference/DisplayContrast.swift", "-o", control], check=True)
+        native = out/"native"
+        subprocess.run(["xcrun", "swiftc", *[f"reference/interaction/{name}.swift" for name in
+                        ("ControlRecording", "ButtonReplay", "ButtonReference")],
+                        "-target", f"{platform.machine()}-apple-macos26.0", "-o", native], check=True)
+
+        def record():
+            for theme in ("light", "dark"):
+                for style in ("clear", "regular"):
+                    path = out/"swiftui"/theme/style
+                    path.mkdir(parents=True)
+                    subprocess.run([native, path, theme], check=True, timeout=35,
+                                   env=dict(env, GLASS_BUTTON_MATERIAL=style))
+                    receipt = json.loads((path/"input.json").read_text())
+                    if receipt.get("swiftuiReduced") != 1 or not receipt["reduceTransparency"]:
+                        raise RuntimeError("SwiftUI did not observe reduced transparency")
+                    print("Recorded", theme, style, flush=True)
+
+        with_transparency(control, out, record)
+        return
+
+    if not args.probe:
+        subprocess.run(["./scripts/prepare"], check=True)
+        subprocess.run(["cargo", "build", "--locked", "-p", "glassloom-probe"], check=True)
+    probe = args.probe or Path(os.environ.get("CARGO_TARGET_DIR", "target"))/"debug/glassloom-probe"
+    for theme in ("light", "dark"):
+        for percent in (0, 10, 15, 50, 100):
+            path = out/"gpui"/theme/str(percent)
+            path.mkdir(parents=True)
+            subprocess.run([probe, "--capture-button", path, theme], check=True, timeout=35,
+                           env=dict(env, GLASS_BUTTON_OPAQUE_PERCENT=str(percent)))
+            print("Recorded", theme, percent, flush=True)
+    verify = [os.environ.get("PYTHON", "python3"), "scripts/verify-opaque-button.py", out]
+    if args.reference:
+        verify.extend(["--reference", args.reference])
+    subprocess.run(verify, check=True)
+
+
+if __name__ == "__main__":
+    main()

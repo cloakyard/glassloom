@@ -26,11 +26,12 @@ def measurements(path):
     return (edges[1]-edges[0])/2, np.median(patches, axis=0)
 
 
-def check_input(receipt, source):
+def check_input(receipt, source, *, reduced=False):
     ax = receipt["accessibility"]
     assert ax["role"] == "AXButton" and ax["name"] == "Soundings" and ax["action"] == "AXPress"
     assert ax["disabledEnabledAttribute"] is False and ax["removed"]
-    assert not any(receipt[k] for k in ("reduceTransparency", "increaseContrast", "reduceMotion"))
+    assert receipt["reduceTransparency"] is reduced
+    assert not any(receipt[k] for k in ("increaseContrast", "reduceMotion"))
     assert receipt["scale"] == 2
     counts = receipt["actions"]
     for phase in PHASES[:5]:

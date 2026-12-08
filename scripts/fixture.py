@@ -3,6 +3,14 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 
+def contrast(tone, ink):
+    def luminance(gray):
+        v = gray/255
+        return v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4
+    a, b = luminance(tone), luminance(ink)
+    return (max(a, b)+.05)/(min(a, b)+.05)
+
+
 def center_y(bare, glass):
     h, w = bare.shape[:2]
     scale = w / 700

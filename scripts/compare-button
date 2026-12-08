@@ -6,7 +6,7 @@ toggle=no
 reverse=no
 paired=no
 queued=no
-unset GLASS_BUTTON_QUEUED
+unset GLASS_BUTTON_QUEUED GLASS_BUTTON_MATERIAL GLASS_BUTTON_OPAQUE_PERCENT
 defer=no
 sustained=no
 isolated=no

@@ -1,0 +1,41 @@
+{
+  "accessibility" : {
+    "action" : "AXPress",
+    "disabledEnabledAttribute" : false,
+    "keyboardFocused" : false,
+    "name" : "Soundings",
+    "removed" : true,
+    "role" : "AXButton"
+  },
+  "actions" : {
+    "alternate-held" : 2,
+    "alternate-released" : 3,
+    "alternate-rest" : 2,
+    "ax-press" : 2,
+    "cancelled" : 1,
+    "disabled" : 2,
+    "disabled-ax" : 2,
+    "disabled-input" : 2,
+    "disabled-pointer" : 2,
+    "drag-inside" : 0,
+    "drag-out" : 0,
+    "focused" : 1,
+    "held" : 0,
+    "reentered" : 0,
+    "released" : 1,
+    "removed" : 3,
+    "rest" : 0,
+    "return" : 1,
+    "space-down" : 1,
+    "space-repeat" : 1,
+    "space-up" : 1
+  },
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "material" : "clear",
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : true,
+  "scale" : 2,
+  "swiftuiReduced" : 1
+}

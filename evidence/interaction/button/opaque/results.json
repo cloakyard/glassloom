@@ -1,0 +1,1514 @@
+{
+  "dark": {
+    "error": {
+      "clear": {
+        "maxWidthErrorPt": 2.0,
+        "plum": {
+          "pressMeanError": 0.667,
+          "restMeanError": 13.333
+        },
+        "teal": {
+          "pressMeanError": 0.5,
+          "restMeanError": 13.0
+        }
+      },
+      "regular": {
+        "maxWidthErrorPt": 2.0,
+        "plum": {
+          "pressMeanError": 0.0,
+          "restMeanError": 14.0
+        },
+        "teal": {
+          "pressMeanError": 0.0,
+          "restMeanError": 19.833
+        }
+      }
+    },
+    "gpui": {
+      "0": {
+        "alternate-held": {
+          "contrast": 15.91,
+          "ink": 255,
+          "medianRGB": [
+            34.0,
+            34.0,
+            34.0
+          ],
+          "tone": 34,
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "contrast": 19.305,
+          "ink": 255,
+          "medianRGB": [
+            14.0,
+            14.0,
+            14.0
+          ],
+          "tone": 14,
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "contrast": 19.305,
+          "ink": 255,
+          "medianRGB": [
+            14.0,
+            14.0,
+            14.0
+          ],
+          "tone": 14,
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "contrast": 19.305,
+          "ink": 255,
+          "medianRGB": [
+            14.0,
+            14.0,
+            14.0
+          ],
+          "tone": 14,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 15.91,
+          "ink": 255,
+          "medianRGB": [
+            34.0,
+            34.0,
+            34.0
+          ],
+          "tone": 34,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 19.305,
+          "ink": 255,
+          "medianRGB": [
+            14.0,
+            14.0,
+            14.0
+          ],
+          "tone": 14,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 15.91,
+          "ink": 255,
+          "medianRGB": [
+            34.0,
+            34.0,
+            34.0
+          ],
+          "tone": 34,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 15.91,
+          "ink": 255,
+          "medianRGB": [
+            34.0,
+            34.0,
+            34.0
+          ],
+          "tone": 34,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 19.305,
+          "ink": 255,
+          "medianRGB": [
+            14.0,
+            14.0,
+            14.0
+          ],
+          "tone": 14,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 19.305,
+          "ink": 255,
+          "medianRGB": [
+            14.0,
+            14.0,
+            14.0
+          ],
+          "tone": 14,
+          "widthPt": 87.0
+        }
+      },
+      "10": {
+        "alternate-held": {
+          "contrast": 14.353,
+          "ink": 255,
+          "medianRGB": [
+            42.0,
+            42.0,
+            42.0
+          ],
+          "tone": 42,
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "contrast": 18.096,
+          "ink": 255,
+          "medianRGB": [
+            22.0,
+            22.0,
+            22.0
+          ],
+          "tone": 22,
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "contrast": 18.096,
+          "ink": 255,
+          "medianRGB": [
+            22.0,
+            22.0,
+            22.0
+          ],
+          "tone": 22,
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "contrast": 18.096,
+          "ink": 255,
+          "medianRGB": [
+            22.0,
+            22.0,
+            22.0
+          ],
+          "tone": 22,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 14.353,
+          "ink": 255,
+          "medianRGB": [
+            42.0,
+            42.0,
+            42.0
+          ],
+          "tone": 42,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 18.096,
+          "ink": 255,
+          "medianRGB": [
+            22.0,
+            22.0,
+            22.0
+          ],
+          "tone": 22,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 14.353,
+          "ink": 255,
+          "medianRGB": [
+            42.0,
+            42.0,
+            42.0
+          ],
+          "tone": 42,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 14.353,
+          "ink": 255,
+          "medianRGB": [
+            42.0,
+            42.0,
+            42.0
+          ],
+          "tone": 42,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 18.096,
+          "ink": 255,
+          "medianRGB": [
+            22.0,
+            22.0,
+            22.0
+          ],
+          "tone": 22,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 18.096,
+          "ink": 255,
+          "medianRGB": [
+            22.0,
+            22.0,
+            22.0
+          ],
+          "tone": 22,
+          "widthPt": 87.0
+        }
+      },
+      "100": {
+        "alternate-held": {
+          "contrast": 9.146,
+          "ink": 255,
+          "medianRGB": [
+            72.0,
+            72.0,
+            72.0
+          ],
+          "tone": 72,
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 9.146,
+          "ink": 255,
+          "medianRGB": [
+            72.0,
+            72.0,
+            72.0
+          ],
+          "tone": 72,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 9.146,
+          "ink": 255,
+          "medianRGB": [
+            72.0,
+            72.0,
+            72.0
+          ],
+          "tone": 72,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 9.146,
+          "ink": 255,
+          "medianRGB": [
+            72.0,
+            72.0,
+            72.0
+          ],
+          "tone": 72,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        }
+      },
+      "15": {
+        "alternate-held": {
+          "contrast": 13.772,
+          "ink": 255,
+          "medianRGB": [
+            45.0,
+            45.0,
+            45.0
+          ],
+          "tone": 45,
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "contrast": 17.582,
+          "ink": 255,
+          "medianRGB": [
+            25.0,
+            25.0,
+            25.0
+          ],
+          "tone": 25,
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "contrast": 17.582,
+          "ink": 255,
+          "medianRGB": [
+            25.0,
+            25.0,
+            25.0
+          ],
+          "tone": 25,
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "contrast": 17.582,
+          "ink": 255,
+          "medianRGB": [
+            25.0,
+            25.0,
+            25.0
+          ],
+          "tone": 25,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 13.772,
+          "ink": 255,
+          "medianRGB": [
+            45.0,
+            45.0,
+            45.0
+          ],
+          "tone": 45,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 17.582,
+          "ink": 255,
+          "medianRGB": [
+            25.0,
+            25.0,
+            25.0
+          ],
+          "tone": 25,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 13.772,
+          "ink": 255,
+          "medianRGB": [
+            45.0,
+            45.0,
+            45.0
+          ],
+          "tone": 45,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 13.772,
+          "ink": 255,
+          "medianRGB": [
+            45.0,
+            45.0,
+            45.0
+          ],
+          "tone": 45,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 17.582,
+          "ink": 255,
+          "medianRGB": [
+            25.0,
+            25.0,
+            25.0
+          ],
+          "tone": 25,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 17.582,
+          "ink": 255,
+          "medianRGB": [
+            25.0,
+            25.0,
+            25.0
+          ],
+          "tone": 25,
+          "widthPt": 87.0
+        }
+      },
+      "50": {
+        "alternate-held": {
+          "contrast": 9.146,
+          "ink": 255,
+          "medianRGB": [
+            72.0,
+            72.0,
+            72.0
+          ],
+          "tone": 72,
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 9.146,
+          "ink": 255,
+          "medianRGB": [
+            72.0,
+            72.0,
+            72.0
+          ],
+          "tone": 72,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 9.146,
+          "ink": 255,
+          "medianRGB": [
+            72.0,
+            72.0,
+            72.0
+          ],
+          "tone": 72,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 9.146,
+          "ink": 255,
+          "medianRGB": [
+            72.0,
+            72.0,
+            72.0
+          ],
+          "tone": 72,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 12.45,
+          "ink": 255,
+          "medianRGB": [
+            52.0,
+            52.0,
+            52.0
+          ],
+          "tone": 52,
+          "widthPt": 87.0
+        }
+      }
+    },
+    "minimumContrast": 9.146,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "clear": {
+        "alternate-held": {
+          "medianRGB": [
+            62.5,
+            32.0,
+            44.5
+          ],
+          "widthPt": 89.0
+        },
+        "alternate-released": {
+          "medianRGB": [
+            41.5,
+            11.5,
+            24.0
+          ],
+          "widthPt": 89.0
+        },
+        "alternate-rest": {
+          "medianRGB": [
+            41.5,
+            11.5,
+            24.0
+          ],
+          "widthPt": 89.0
+        },
+        "cancelled": {
+          "medianRGB": [
+            5.5,
+            24.0,
+            34.5
+          ],
+          "widthPt": 89.0
+        },
+        "drag-inside": {
+          "medianRGB": [
+            26.0,
+            44.5,
+            55.0
+          ],
+          "widthPt": 89.0
+        },
+        "drag-out": {
+          "medianRGB": [
+            5.5,
+            24.0,
+            34.5
+          ],
+          "widthPt": 89.0
+        },
+        "held": {
+          "medianRGB": [
+            26.0,
+            44.5,
+            55.0
+          ],
+          "widthPt": 89.0
+        },
+        "reentered": {
+          "medianRGB": [
+            26.0,
+            44.5,
+            55.0
+          ],
+          "widthPt": 89.0
+        },
+        "released": {
+          "medianRGB": [
+            5.5,
+            24.0,
+            34.5
+          ],
+          "widthPt": 89.0
+        },
+        "rest": {
+          "medianRGB": [
+            5.5,
+            24.0,
+            34.5
+          ],
+          "widthPt": 89.0
+        }
+      },
+      "regular": {
+        "alternate-held": {
+          "medianRGB": [
+            100.5,
+            66.5,
+            80.0
+          ],
+          "widthPt": 89.0
+        },
+        "alternate-released": {
+          "medianRGB": [
+            80.5,
+            46.5,
+            60.0
+          ],
+          "widthPt": 89.0
+        },
+        "alternate-rest": {
+          "medianRGB": [
+            80.5,
+            46.5,
+            60.0
+          ],
+          "widthPt": 89.0
+        },
+        "cancelled": {
+          "medianRGB": [
+            25.0,
+            62.0,
+            74.5
+          ],
+          "widthPt": 89.0
+        },
+        "drag-inside": {
+          "medianRGB": [
+            45.0,
+            82.0,
+            94.5
+          ],
+          "widthPt": 89.0
+        },
+        "drag-out": {
+          "medianRGB": [
+            25.0,
+            62.0,
+            74.5
+          ],
+          "widthPt": 89.0
+        },
+        "held": {
+          "medianRGB": [
+            45.0,
+            82.0,
+            94.5
+          ],
+          "widthPt": 89.0
+        },
+        "reentered": {
+          "medianRGB": [
+            45.0,
+            82.0,
+            94.5
+          ],
+          "widthPt": 89.0
+        },
+        "released": {
+          "medianRGB": [
+            25.0,
+            62.0,
+            74.5
+          ],
+          "widthPt": 89.0
+        },
+        "rest": {
+          "medianRGB": [
+            25.0,
+            62.0,
+            74.5
+          ],
+          "widthPt": 89.0
+        }
+      }
+    }
+  },
+  "light": {
+    "error": {
+      "clear": {
+        "maxWidthErrorPt": 2.0,
+        "plum": {
+          "pressMeanError": 0.667,
+          "restMeanError": 16.667
+        },
+        "teal": {
+          "pressMeanError": 0.833,
+          "restMeanError": 23.167
+        }
+      },
+      "regular": {
+        "maxWidthErrorPt": 0.0,
+        "plum": {
+          "pressMeanError": 1.833,
+          "restMeanError": 8.667
+        },
+        "teal": {
+          "pressMeanError": 2.5,
+          "restMeanError": 19.167
+        }
+      }
+    },
+    "gpui": {
+      "0": {
+        "alternate-held": {
+          "contrast": 11.202,
+          "ink": 255,
+          "medianRGB": [
+            59.0,
+            59.0,
+            59.0
+          ],
+          "tone": 59,
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "contrast": 8.191,
+          "ink": 255,
+          "medianRGB": [
+            79.0,
+            79.0,
+            79.0
+          ],
+          "tone": 79,
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "contrast": 8.191,
+          "ink": 255,
+          "medianRGB": [
+            79.0,
+            79.0,
+            79.0
+          ],
+          "tone": 79,
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "contrast": 8.191,
+          "ink": 255,
+          "medianRGB": [
+            79.0,
+            79.0,
+            79.0
+          ],
+          "tone": 79,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 11.202,
+          "ink": 255,
+          "medianRGB": [
+            59.0,
+            59.0,
+            59.0
+          ],
+          "tone": 59,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 8.191,
+          "ink": 255,
+          "medianRGB": [
+            79.0,
+            79.0,
+            79.0
+          ],
+          "tone": 79,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 11.202,
+          "ink": 255,
+          "medianRGB": [
+            59.0,
+            59.0,
+            59.0
+          ],
+          "tone": 59,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 11.202,
+          "ink": 255,
+          "medianRGB": [
+            59.0,
+            59.0,
+            59.0
+          ],
+          "tone": 59,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 8.191,
+          "ink": 255,
+          "medianRGB": [
+            79.0,
+            79.0,
+            79.0
+          ],
+          "tone": 79,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 8.191,
+          "ink": 255,
+          "medianRGB": [
+            79.0,
+            79.0,
+            79.0
+          ],
+          "tone": 79,
+          "widthPt": 87.0
+        }
+      },
+      "10": {
+        "alternate-held": {
+          "contrast": 6.585,
+          "ink": 255,
+          "medianRGB": [
+            93.0,
+            93.0,
+            93.0
+          ],
+          "tone": 93,
+          "widthPt": 88.0
+        },
+        "alternate-released": {
+          "contrast": 4.881,
+          "ink": 255,
+          "medianRGB": [
+            113.0,
+            113.0,
+            113.0
+          ],
+          "tone": 113,
+          "widthPt": 88.0
+        },
+        "alternate-rest": {
+          "contrast": 4.881,
+          "ink": 255,
+          "medianRGB": [
+            113.0,
+            113.0,
+            113.0
+          ],
+          "tone": 113,
+          "widthPt": 88.0
+        },
+        "cancelled": {
+          "contrast": 4.881,
+          "ink": 255,
+          "medianRGB": [
+            113.0,
+            113.0,
+            113.0
+          ],
+          "tone": 113,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 6.585,
+          "ink": 255,
+          "medianRGB": [
+            93.0,
+            93.0,
+            93.0
+          ],
+          "tone": 93,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 4.881,
+          "ink": 255,
+          "medianRGB": [
+            113.0,
+            113.0,
+            113.0
+          ],
+          "tone": 113,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 6.585,
+          "ink": 255,
+          "medianRGB": [
+            93.0,
+            93.0,
+            93.0
+          ],
+          "tone": 93,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 6.585,
+          "ink": 255,
+          "medianRGB": [
+            93.0,
+            93.0,
+            93.0
+          ],
+          "tone": 93,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 4.881,
+          "ink": 255,
+          "medianRGB": [
+            113.0,
+            113.0,
+            113.0
+          ],
+          "tone": 113,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 4.881,
+          "ink": 255,
+          "medianRGB": [
+            113.0,
+            113.0,
+            113.0
+          ],
+          "tone": 113,
+          "widthPt": 87.0
+        }
+      },
+      "100": {
+        "alternate-held": {
+          "contrast": 15.758,
+          "ink": 0,
+          "medianRGB": [
+            223.0,
+            223.0,
+            223.0
+          ],
+          "tone": 223,
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "contrast": 18.925,
+          "ink": 0,
+          "medianRGB": [
+            243.0,
+            243.0,
+            243.0
+          ],
+          "tone": 243,
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "contrast": 18.925,
+          "ink": 0,
+          "medianRGB": [
+            243.0,
+            243.0,
+            243.0
+          ],
+          "tone": 243,
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "contrast": 18.925,
+          "ink": 0,
+          "medianRGB": [
+            243.0,
+            243.0,
+            243.0
+          ],
+          "tone": 243,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 15.758,
+          "ink": 0,
+          "medianRGB": [
+            223.0,
+            223.0,
+            223.0
+          ],
+          "tone": 223,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 18.925,
+          "ink": 0,
+          "medianRGB": [
+            243.0,
+            243.0,
+            243.0
+          ],
+          "tone": 243,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 15.758,
+          "ink": 0,
+          "medianRGB": [
+            223.0,
+            223.0,
+            223.0
+          ],
+          "tone": 223,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 15.758,
+          "ink": 0,
+          "medianRGB": [
+            223.0,
+            223.0,
+            223.0
+          ],
+          "tone": 223,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 18.925,
+          "ink": 0,
+          "medianRGB": [
+            243.0,
+            243.0,
+            243.0
+          ],
+          "tone": 243,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 18.925,
+          "ink": 0,
+          "medianRGB": [
+            243.0,
+            243.0,
+            243.0
+          ],
+          "tone": 243,
+          "widthPt": 87.0
+        }
+      },
+      "15": {
+        "alternate-held": {
+          "contrast": 4.558,
+          "ink": 0,
+          "medianRGB": [
+            117.0,
+            117.0,
+            117.0
+          ],
+          "tone": 117,
+          "widthPt": 88.0
+        },
+        "alternate-released": {
+          "contrast": 5.465,
+          "ink": 0,
+          "medianRGB": [
+            130.0,
+            130.0,
+            130.0
+          ],
+          "tone": 130,
+          "widthPt": 88.0
+        },
+        "alternate-rest": {
+          "contrast": 5.465,
+          "ink": 0,
+          "medianRGB": [
+            130.0,
+            130.0,
+            130.0
+          ],
+          "tone": 130,
+          "widthPt": 88.0
+        },
+        "cancelled": {
+          "contrast": 5.465,
+          "ink": 0,
+          "medianRGB": [
+            130.0,
+            130.0,
+            130.0
+          ],
+          "tone": 130,
+          "widthPt": 88.0
+        },
+        "drag-inside": {
+          "contrast": 4.558,
+          "ink": 0,
+          "medianRGB": [
+            117.0,
+            117.0,
+            117.0
+          ],
+          "tone": 117,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 5.465,
+          "ink": 0,
+          "medianRGB": [
+            130.0,
+            130.0,
+            130.0
+          ],
+          "tone": 130,
+          "widthPt": 88.0
+        },
+        "held": {
+          "contrast": 4.558,
+          "ink": 0,
+          "medianRGB": [
+            117.0,
+            117.0,
+            117.0
+          ],
+          "tone": 117,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 4.558,
+          "ink": 0,
+          "medianRGB": [
+            117.0,
+            117.0,
+            117.0
+          ],
+          "tone": 117,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 5.465,
+          "ink": 0,
+          "medianRGB": [
+            130.0,
+            130.0,
+            130.0
+          ],
+          "tone": 130,
+          "widthPt": 88.0
+        },
+        "rest": {
+          "contrast": 5.465,
+          "ink": 0,
+          "medianRGB": [
+            130.0,
+            130.0,
+            130.0
+          ],
+          "tone": 130,
+          "widthPt": 88.0
+        }
+      },
+      "50": {
+        "alternate-held": {
+          "contrast": 16.516,
+          "ink": 0,
+          "medianRGB": [
+            228.0,
+            228.0,
+            228.0
+          ],
+          "tone": 228,
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "contrast": 19.774,
+          "ink": 0,
+          "medianRGB": [
+            248.0,
+            248.0,
+            248.0
+          ],
+          "tone": 248,
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "contrast": 19.774,
+          "ink": 0,
+          "medianRGB": [
+            248.0,
+            248.0,
+            248.0
+          ],
+          "tone": 248,
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "contrast": 19.774,
+          "ink": 0,
+          "medianRGB": [
+            248.0,
+            248.0,
+            248.0
+          ],
+          "tone": 248,
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "contrast": 16.516,
+          "ink": 0,
+          "medianRGB": [
+            228.0,
+            228.0,
+            228.0
+          ],
+          "tone": 228,
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "contrast": 19.774,
+          "ink": 0,
+          "medianRGB": [
+            248.0,
+            248.0,
+            248.0
+          ],
+          "tone": 248,
+          "widthPt": 87.0
+        },
+        "held": {
+          "contrast": 16.516,
+          "ink": 0,
+          "medianRGB": [
+            228.0,
+            228.0,
+            228.0
+          ],
+          "tone": 228,
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "contrast": 16.516,
+          "ink": 0,
+          "medianRGB": [
+            228.0,
+            228.0,
+            228.0
+          ],
+          "tone": 228,
+          "widthPt": 87.0
+        },
+        "released": {
+          "contrast": 19.774,
+          "ink": 0,
+          "medianRGB": [
+            248.0,
+            248.0,
+            248.0
+          ],
+          "tone": 248,
+          "widthPt": 87.0
+        },
+        "rest": {
+          "contrast": 19.774,
+          "ink": 0,
+          "medianRGB": [
+            248.0,
+            248.0,
+            248.0
+          ],
+          "tone": 248,
+          "widthPt": 87.0
+        }
+      }
+    },
+    "minimumContrast": 4.558,
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "clear": {
+        "alternate-held": {
+          "medianRGB": [
+            93.5,
+            55.0,
+            70.5
+          ],
+          "widthPt": 89.0
+        },
+        "alternate-released": {
+          "medianRGB": [
+            114.0,
+            76.0,
+            91.0
+          ],
+          "widthPt": 89.0
+        },
+        "alternate-rest": {
+          "medianRGB": [
+            114.0,
+            76.0,
+            91.0
+          ],
+          "widthPt": 89.0
+        },
+        "cancelled": {
+          "medianRGB": [
+            48.5,
+            91.0,
+            106.0
+          ],
+          "widthPt": 89.0
+        },
+        "drag-inside": {
+          "medianRGB": [
+            27.5,
+            70.5,
+            85.0
+          ],
+          "widthPt": 89.0
+        },
+        "drag-out": {
+          "medianRGB": [
+            48.5,
+            91.0,
+            106.0
+          ],
+          "widthPt": 89.0
+        },
+        "held": {
+          "medianRGB": [
+            27.5,
+            70.5,
+            85.0
+          ],
+          "widthPt": 89.0
+        },
+        "reentered": {
+          "medianRGB": [
+            27.5,
+            70.5,
+            85.0
+          ],
+          "widthPt": 89.0
+        },
+        "released": {
+          "medianRGB": [
+            48.5,
+            91.0,
+            106.0
+          ],
+          "widthPt": 89.0
+        },
+        "rest": {
+          "medianRGB": [
+            48.5,
+            91.0,
+            106.0
+          ],
+          "widthPt": 89.0
+        }
+      },
+      "regular": {
+        "alternate-held": {
+          "medianRGB": [
+            239.0,
+            215.5,
+            236.0
+          ],
+          "widthPt": 87.0
+        },
+        "alternate-released": {
+          "medianRGB": [
+            255.0,
+            235.5,
+            254.5
+          ],
+          "widthPt": 87.0
+        },
+        "alternate-rest": {
+          "medianRGB": [
+            255.0,
+            235.5,
+            254.5
+          ],
+          "widthPt": 87.0
+        },
+        "cancelled": {
+          "medianRGB": [
+            204.5,
+            255.0,
+            255.0
+          ],
+          "widthPt": 87.0
+        },
+        "drag-inside": {
+          "medianRGB": [
+            184.5,
+            238.5,
+            239.0
+          ],
+          "widthPt": 87.0
+        },
+        "drag-out": {
+          "medianRGB": [
+            204.5,
+            255.0,
+            255.0
+          ],
+          "widthPt": 87.0
+        },
+        "held": {
+          "medianRGB": [
+            184.5,
+            238.5,
+            239.0
+          ],
+          "widthPt": 87.0
+        },
+        "reentered": {
+          "medianRGB": [
+            184.5,
+            238.5,
+            239.0
+          ],
+          "widthPt": 87.0
+        },
+        "released": {
+          "medianRGB": [
+            204.5,
+            255.0,
+            255.0
+          ],
+          "widthPt": 87.0
+        },
+        "rest": {
+          "medianRGB": [
+            204.5,
+            255.0,
+            255.0
+          ],
+          "widthPt": 87.0
+        }
+      }
+    }
+  }
+}

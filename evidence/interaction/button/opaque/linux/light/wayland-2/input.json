@@ -1,0 +1,28 @@
+{
+  "backend": "wayland",
+  "scale": 2,
+  "names": [
+    "Soundings",
+    "Soundings",
+    "Soundings",
+    "Soundings",
+    "Soundings"
+  ],
+  "counts": {
+    "rest": 0,
+    "held-0": 0,
+    "outside": 0,
+    "reentered": 0,
+    "released-0": 1,
+    "cancelled": 1,
+    "held-10": 1,
+    "released-10": 3,
+    "held-15": 3,
+    "released-15": 7,
+    "held-50": 7,
+    "released-50": 15,
+    "held-100": 15,
+    "released-100": 31,
+    "click": 32
+  }
+}

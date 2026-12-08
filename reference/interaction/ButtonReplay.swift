@@ -955,12 +955,19 @@ private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @esc
     try inspectButton("absent")
     accessibility["removed"] = true
     let workspace = NSWorkspace.shared
-    let record: [String: Any] = ["actions": counts, "accessibility": accessibility, "scale": scale,
+    var record: [String: Any] = ["actions": counts, "accessibility": accessibility, "scale": scale,
         "os": ProcessInfo.processInfo.operatingSystemVersionString,
         "keyboardNavigation": await MainActor.run { NSApp.isFullKeyboardAccessEnabled },
         "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
         "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion,
         "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency]
+    if let material = ProcessInfo.processInfo.environment["GLASS_BUTTON_MATERIAL"] {
+        record["material"] = material
+        record["swiftuiReduced"] = await command(8)
+    }
+    if let strength = ProcessInfo.processInfo.environment["GLASS_BUTTON_OPAQUE_PERCENT"] {
+        record["opaquePercent"] = Int(strength)
+    }
     try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
         .write(to: directory.appendingPathComponent("input.json"))
 }

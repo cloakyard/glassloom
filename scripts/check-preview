@@ -17,6 +17,11 @@ done
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
+opaque=evidence/interaction/button/opaque
+"$python" scripts/verify-opaque-button.py "$opaque" --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-opaque-button.py "$opaque/linux/$theme" --linux "$theme" --check-recorded
+done
 "$python" scripts/verify-slider.py evidence/installation/0.1/slider --check-recorded
 "$python" scripts/verify-slider.py evidence/installation/0.1/registry-shared/preview-slider --check-recorded
 recovery=evidence/renderer/recovery

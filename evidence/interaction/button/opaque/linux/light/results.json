@@ -1,0 +1,326 @@
+{
+  "wayland-1": {
+    "actions": {
+      "cancelled": 1,
+      "click": 32,
+      "held-0": 0,
+      "held-10": 1,
+      "held-100": 15,
+      "held-15": 3,
+      "held-50": 7,
+      "outside": 0,
+      "reentered": 0,
+      "released-0": 1,
+      "released-10": 3,
+      "released-100": 31,
+      "released-15": 7,
+      "released-50": 15,
+      "rest": 0
+    },
+    "samples": {
+      "0": {
+        "held": {
+          "contrast": 11.202,
+          "ink": 255,
+          "tone": 59
+        },
+        "rest": {
+          "contrast": 8.191,
+          "ink": 255,
+          "tone": 79
+        }
+      },
+      "10": {
+        "held": {
+          "contrast": 6.585,
+          "ink": 255,
+          "tone": 93
+        },
+        "rest": {
+          "contrast": 4.881,
+          "ink": 255,
+          "tone": 113
+        }
+      },
+      "100": {
+        "held": {
+          "contrast": 15.758,
+          "ink": 0,
+          "tone": 223
+        },
+        "rest": {
+          "contrast": 18.925,
+          "ink": 0,
+          "tone": 243
+        }
+      },
+      "15": {
+        "held": {
+          "contrast": 4.558,
+          "ink": 0,
+          "tone": 117
+        },
+        "rest": {
+          "contrast": 5.465,
+          "ink": 0,
+          "tone": 130
+        }
+      },
+      "50": {
+        "held": {
+          "contrast": 16.516,
+          "ink": 0,
+          "tone": 228
+        },
+        "rest": {
+          "contrast": 19.774,
+          "ink": 0,
+          "tone": 248
+        }
+      }
+    }
+  },
+  "wayland-2": {
+    "actions": {
+      "cancelled": 1,
+      "click": 32,
+      "held-0": 0,
+      "held-10": 1,
+      "held-100": 15,
+      "held-15": 3,
+      "held-50": 7,
+      "outside": 0,
+      "reentered": 0,
+      "released-0": 1,
+      "released-10": 3,
+      "released-100": 31,
+      "released-15": 7,
+      "released-50": 15,
+      "rest": 0
+    },
+    "samples": {
+      "0": {
+        "held": {
+          "contrast": 11.202,
+          "ink": 255,
+          "tone": 59
+        },
+        "rest": {
+          "contrast": 8.191,
+          "ink": 255,
+          "tone": 79
+        }
+      },
+      "10": {
+        "held": {
+          "contrast": 6.585,
+          "ink": 255,
+          "tone": 93
+        },
+        "rest": {
+          "contrast": 4.881,
+          "ink": 255,
+          "tone": 113
+        }
+      },
+      "100": {
+        "held": {
+          "contrast": 15.758,
+          "ink": 0,
+          "tone": 223
+        },
+        "rest": {
+          "contrast": 18.925,
+          "ink": 0,
+          "tone": 243
+        }
+      },
+      "15": {
+        "held": {
+          "contrast": 4.558,
+          "ink": 0,
+          "tone": 117
+        },
+        "rest": {
+          "contrast": 5.465,
+          "ink": 0,
+          "tone": 130
+        }
+      },
+      "50": {
+        "held": {
+          "contrast": 16.516,
+          "ink": 0,
+          "tone": 228
+        },
+        "rest": {
+          "contrast": 19.774,
+          "ink": 0,
+          "tone": 248
+        }
+      }
+    }
+  },
+  "x11-1": {
+    "actions": {
+      "cancelled": 1,
+      "click": 32,
+      "held-0": 0,
+      "held-10": 1,
+      "held-100": 15,
+      "held-15": 3,
+      "held-50": 7,
+      "outside": 0,
+      "reentered": 0,
+      "released-0": 1,
+      "released-10": 3,
+      "released-100": 31,
+      "released-15": 7,
+      "released-50": 15,
+      "rest": 0
+    },
+    "samples": {
+      "0": {
+        "held": {
+          "contrast": 11.202,
+          "ink": 255,
+          "tone": 59
+        },
+        "rest": {
+          "contrast": 8.191,
+          "ink": 255,
+          "tone": 79
+        }
+      },
+      "10": {
+        "held": {
+          "contrast": 6.585,
+          "ink": 255,
+          "tone": 93
+        },
+        "rest": {
+          "contrast": 4.881,
+          "ink": 255,
+          "tone": 113
+        }
+      },
+      "100": {
+        "held": {
+          "contrast": 15.758,
+          "ink": 0,
+          "tone": 223
+        },
+        "rest": {
+          "contrast": 18.925,
+          "ink": 0,
+          "tone": 243
+        }
+      },
+      "15": {
+        "held": {
+          "contrast": 4.558,
+          "ink": 0,
+          "tone": 117
+        },
+        "rest": {
+          "contrast": 5.465,
+          "ink": 0,
+          "tone": 130
+        }
+      },
+      "50": {
+        "held": {
+          "contrast": 16.516,
+          "ink": 0,
+          "tone": 228
+        },
+        "rest": {
+          "contrast": 19.774,
+          "ink": 0,
+          "tone": 248
+        }
+      }
+    }
+  },
+  "x11-2": {
+    "actions": {
+      "cancelled": 1,
+      "click": 32,
+      "held-0": 0,
+      "held-10": 1,
+      "held-100": 15,
+      "held-15": 3,
+      "held-50": 7,
+      "outside": 0,
+      "reentered": 0,
+      "released-0": 1,
+      "released-10": 3,
+      "released-100": 31,
+      "released-15": 7,
+      "released-50": 15,
+      "rest": 0
+    },
+    "samples": {
+      "0": {
+        "held": {
+          "contrast": 11.202,
+          "ink": 255,
+          "tone": 59
+        },
+        "rest": {
+          "contrast": 8.191,
+          "ink": 255,
+          "tone": 79
+        }
+      },
+      "10": {
+        "held": {
+          "contrast": 6.585,
+          "ink": 255,
+          "tone": 93
+        },
+        "rest": {
+          "contrast": 4.881,
+          "ink": 255,
+          "tone": 113
+        }
+      },
+      "100": {
+        "held": {
+          "contrast": 15.758,
+          "ink": 0,
+          "tone": 223
+        },
+        "rest": {
+          "contrast": 18.925,
+          "ink": 0,
+          "tone": 243
+        }
+      },
+      "15": {
+        "held": {
+          "contrast": 4.558,
+          "ink": 0,
+          "tone": 117
+        },
+        "rest": {
+          "contrast": 5.465,
+          "ink": 0,
+          "tone": 130
+        }
+      },
+      "50": {
+        "held": {
+          "contrast": 16.516,
+          "ink": 0,
+          "tone": 228
+        },
+        "rest": {
+          "contrast": 19.774,
+          "ink": 0,
+          "tone": 248
+        }
+      }
+    }
+  }
+}

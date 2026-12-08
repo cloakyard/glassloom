@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from fixture import STRENGTHS, capsule_masks, center_y, read_rgb
+from fixture import STRENGTHS, capsule_masks, center_y, contrast, read_rgb
 
 REFERENCE = Path(__file__).resolve().parents[1]/"evidence/macos/preferences/reduced"
 ANCHORS = {"light": [79, 248, 243], "dark": [14, 52, 52]}
@@ -14,14 +14,6 @@ ANCHORS = {"light": [79, 248, 243], "dark": [14, 52, 52]}
 def require(ok, message):
     if not ok:
         raise ValueError(message)
-
-
-def contrast(tone, ink):
-    def luminance(gray):
-        v = gray/255
-        return v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4
-    a, b = luminance(tone), luminance(ink)
-    return (max(a, b)+.05)/(min(a, b)+.05)
 
 
 def measure(frame, interior, label, name):

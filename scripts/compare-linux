@@ -27,6 +27,9 @@ extra=
 if [ "${1:-}" = --regions ]; then
     example=backdrop_regions
     shift
+elif [ "${1:-}" = --opaque-button ]; then
+    example=opaque_button
+    shift
 elif [ "${1:-}" = --surface-loss ]; then
     surface_loss=1
     shift
@@ -96,7 +99,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -140,9 +143,13 @@ fi
 for backend in x11 wayland; do
     for scale in 1 2; do
         dir="$out/$backend-$scale"
-        run_window
+        if [ "$example" = opaque_button ]; then run_window -e GLASS_OPAQUE_BUTTON=1; else run_window; fi
     done
 done
+if [ "$example" = opaque_button ]; then
+    "${PYTHON:-python3}" scripts/verify-opaque-button.py "$out" --linux "$appearance"
+    exit 0
+fi
 if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then
     verifier=verify-sheet.py
     if [ "$button_sizes" = 1 ]; then verifier=verify-button-sizes.py; fi

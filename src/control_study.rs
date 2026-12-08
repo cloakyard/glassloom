@@ -34,6 +34,7 @@ struct Specimen {
     sheet_interrupts: bool,
     nested: Option<gpui::Entity<nested::NestedSheet>>,
     grid: Option<gpui::Entity<grid::ButtonGrid>>,
+    opaque_percent: Option<u8>,
     fallback: FocusHandle,
     fallback_actions: i32,
     cancelled: i32,
@@ -317,6 +318,9 @@ impl Render for Specimen {
                                 let _ = view.update(cx, |view, _| view.actions += 1);
                             })
                             .track_focus(&self.focus)
+                            .when_some(self.opaque_percent, |button, percent| {
+                                button.opaque(true).strength(f32::from(percent) / 100.)
+                            })
                             .disabled(self.disabled),
                         ),
                 )
@@ -568,6 +572,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         focus: cx.focus_handle(),
                         actions: 0,
                         sheet: None,
+                        opaque_percent: std::env::var("GLASS_BUTTON_OPAQUE_PERCENT")
+                            .ok()
+                            .map(|v| v.parse().expect("button strength in percent")),
                         grid: (control == Control::Button
                             && std::env::var("GLASS_BUTTON_SIZES").as_deref() == Ok("1"))
                         .then(|| cx.new(grid::ButtonGrid::new)),

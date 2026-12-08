@@ -3,6 +3,8 @@ import AppKit
 
 private final class StateModel: ObservableObject {
     var actions: Int32 = 0
+    var reduced: Int32 = -1
+    let material = ProcessInfo.processInfo.environment["GLASS_BUTTON_MATERIAL"]
     let sizes = ProcessInfo.processInfo.environment["GLASS_BUTTON_SIZES"] == "1"
     @Published var target: Int?
     var current: Int?
@@ -51,6 +53,13 @@ private struct InputStrip: NSViewRepresentable {
 
 private struct Specimen: View {
     @ObservedObject var model: StateModel
+    @Environment(\.accessibilityReduceTransparency) private var reduced
+    private var style: GlassButtonStyle {
+        if #available(macOS 26.1, *), let material = model.material {
+            return .glass(material == "clear" ? .clear : .regular)
+        }
+        return .glass
+    }
     @FocusState var focused: Bool
     @FocusState var selected: Int?
     let sizes: [ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
@@ -89,7 +98,7 @@ private struct Specimen: View {
                 }
             } else if !model.removed {
                 Button("Soundings") { model.actions += 1 }
-                    .buttonStyle(.glass).controlSize(.large).focused($focused)
+                    .buttonStyle(style).controlSize(.large).focused($focused)
                     .disabled(model.disabled).offset(y: -80)
             }
         }
@@ -98,6 +107,7 @@ private struct Specimen: View {
                 InputStrip(model: model).frame(width: 170, height: 14).offset(y: -33)
             }
         }
+        .onChange(of: reduced, initial: true) { _, value in model.reduced = value ? 1 : 0 }
         .onChange(of: model.target) { _, value in selected = value }
         .onChange(of: selected) { _, value in model.current = value }
         .onChange(of: model.focus) { _, value in focused = value }
@@ -126,6 +136,7 @@ private final class FixtureWindow: NSWindow {
             switch op {
             case 10...19: model.target = Int(op - 10)
             case 6: return Int32(model.current ?? -1)
+            case 8: return model.reduced
             case 1:
                 model.focus = true
                 window.makeFirstResponder(window.contentView)
