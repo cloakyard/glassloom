@@ -3,7 +3,7 @@
 <!-- progress:start -->
 **80% complete · 20% pending** · [24 of 30 release milestones verified, 6 remaining](#release-milestones).
 
-[SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 11 partial and 123 planned.
+[SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 13 partial and 121 planned.
 <!-- progress:end -->
 
 Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. The Windows D3D11 pass is opt-in and awaits its first native run. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
@@ -139,6 +139,10 @@ The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value
 ### Sheets
 
 [Confirmation sheets](research.md#desktop-confirmation-sheet) match 18 settled Mac checkpoints per appearance. X11 and Wayland cover keyboard focus and accessible actions. [Sheet motion](research.md#sheet-motion-and-focus) now has frame-by-frame Mac comparisons with both motion settings. [Interrupted sheets](research.md#interrupted-sheet-presentation) match early Escape, rapid reopening and focus recovery with one surviving button on Mac. [Nested review sheets](research.md#nested-review-and-confirmation) match settled focus, dismissal and opener removal on Mac, X11 and Wayland. [Nested transitions](research.md#nested-sheet-motion) have Mac frame comparisons with both motion settings. [Interrupted confirmations](research.md#interrupted-nested-sheets) cover Escape and Space at two delays. [Focus recovery](research.md#focus-after-multiple-removals) skips a missing opener and successor.
+
+### Link activation and label layouts
+
+[Links and labels](research.md#links-and-labels) now have Mac and Linux comparisons for destination changes, disabled actions, focus and all three title and icon arrangements. Check Windows interaction, spoken names, additional accents and right-to-left layout before closing these rows. Keep the Linux text metrics and Mac icon-only accessibility role differences visible.
 
 ### Button interaction and focus
 

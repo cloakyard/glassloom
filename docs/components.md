@@ -2,7 +2,7 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified across all three platforms (0% complete, 100% pending). 11 partial and 123 planned.**
+**0 of 134 verified across all three platforms (0% complete, 100% pending). 13 partial and 121 planned.**
 
 The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the desktop equivalents we want to support, including some interactions with iOS references. Platform-specific references, legacy APIs and companion frameworks appear separately at the end.
 
@@ -30,7 +30,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | Apple API | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- |
 | [`Button`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassButton` | [Partial](../evidence/interaction/button/results.json) | [Partial](../evidence/interaction/button/linux-atspi.json) | Planned | Extend bordered and plain styles to other sizes. Check destructive actions in dialogs, custom accents, moving rims, early Wayland frames and Windows focus. |
-| [`Link`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match URL activation, keyboard navigation, hover and disabled behavior. |
+| [`Link`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassLink` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Match URL activation, keyboard navigation, hover and disabled behavior. |
 | [`SharePreview`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match preview title, image, icon and fallback for shared items. |
 | [`ShareLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Provide a share preview, native destination choice and cancellation. |
 | [`HelpLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare help affordance, activation and accessibility label. |
@@ -55,7 +55,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | Apple API | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- |
 | [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Check attributed text, selection, wrapping, truncation, dynamic sizing and material contrast. |
-| [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
+| [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | `GlassLabel` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
 | [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Match placeholder, caret, selection, validation, IME composition and submit. |
 | [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Protect input and accessibility output while matching editing and autofill behavior. |
 | [`TextInputBorderShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Compare native text input outlines, corner adaptation and focus indication. |

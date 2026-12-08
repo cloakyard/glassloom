@@ -18,7 +18,7 @@
     "topic": "controls-and-indicators",
     "items": [
       {"name": "Button", "check": "Extend bordered and plain styles to other sizes. Check destructive actions in dialogs, custom accents, moving rims, early Wayland frames and Windows focus.", "rust": "GlassButton", "macOS": {"status": "Partial", "evidence": "evidence/interaction/button/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/button/linux-atspi.json"}},
-      {"name": "Link", "check": "Match URL activation, keyboard navigation, hover and disabled behavior."},
+      {"name": "Link", "check": "Match URL activation, keyboard navigation, hover and disabled behavior.", "rust": "GlassLink", "macOS": {"status": "Partial", "evidence": "evidence/interaction/links/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/links/linux/light/results.json"}},
       {"name": "SharePreview", "check": "Match preview title, image, icon and fallback for shared items."},
       {"name": "ShareLink", "check": "Provide a share preview, native destination choice and cancellation."},
       {"name": "HelpLink", "check": "Compare help affordance, activation and accessibility label."},
@@ -45,7 +45,7 @@
     "topic": "text-input-and-output",
     "items": [
       {"name": "Text", "check": "Check attributed text, selection, wrapping, truncation, dynamic sizing and material contrast."},
-      {"name": "Label", "check": "Compare title and icon arrangements, baseline, hidden labels and accessible name."},
+      {"name": "Label", "check": "Compare title and icon arrangements, baseline, hidden labels and accessible name.", "rust": "GlassLabel", "macOS": {"status": "Partial", "evidence": "evidence/interaction/links/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/links/linux/light/results.json"}},
       {"name": "TextField", "check": "Match placeholder, caret, selection, validation, IME composition and submit."},
       {"name": "SecureField", "check": "Protect input and accessibility output while matching editing and autofill behavior."},
       {"name": "TextInputBorderShape", "check": "Compare native text input outlines, corner adaptation and focus indication.", "topic": "shapes"},

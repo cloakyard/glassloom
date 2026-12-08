@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/links/results.json", file: "links", label: "Mac link routing and label bounds" },
+  { path: "evidence/interaction/links/navigation/results.json", file: "links-focus", label: "Focused links and names on Mac" },
+  { path: "evidence/interaction/links/linux/light/results.json", file: "links-light", label: "Light link and label captures on X11 and Wayland" },
+  { path: "evidence/interaction/links/linux/dark/results.json", file: "links-dark", label: "Dark link and label captures on X11 and Wayland" },
   { path: "evidence/interaction/button/variants/results.json", file: "button-variants", label: "Mac button styles, edge hits and shortcuts" },
   { path: "evidence/interaction/button/variants/navigation/results.json", file: "button-variants-focus", label: "Space and Return across four focused buttons" },
   { path: "evidence/interaction/button/variants/linux/light/results.json", file: "button-variants-light", label: "Light button styles on X11 and Wayland" },

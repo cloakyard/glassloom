@@ -298,6 +298,26 @@ cargo build --locked --manifest-path ports/linux/Cargo.toml --example button
 python3 ports/linux/verify-button.py "$!"
 ```
 
+## Add links and labels
+
+Use `GlassLink` for a destination and `GlassLabel` for a name. This example uses a decorative dot. Supply your own GPUI icon and keep a descriptive title even when the layout hides it.
+
+```rust
+use glassloom::{GlassLabel, GlassLabelStyle, GlassLink, gpui::{div, prelude::*, px, rgb}};
+
+let marker = div().size(px(14.)).rounded_full().bg(rgb(0xf25c2e));
+div().flex().items_center().gap(px(12.))
+    .child(GlassLabel::new("saved", "Bookmarks", marker)
+        .style(GlassLabelStyle::TitleAndIcon))
+    .child(GlassLink::new("project", "Glassloom", "https://github.com/cloakyard/glassloom"))
+```
+
+`TitleAndIcon` is the default. Use `TitleOnly` or `IconOnly` to hide one part. The title supplies the accessible name in all three layouts. Use a decorative, noninteractive icon.
+
+By default, a link asks the operating system to open the supplied URL. Pass a trusted destination or replace the opener with `.on_open(|url, window, cx| { /* validate or route here */ })`. The replacement handles pointer, keyboard and accessibility activation. Keep the same ID when the URL changes. Use `.track_focus(&self.link_focus)` to follow focus and `.disabled(true)` to block activation and clear focus. With Keyboard Navigation enabled on Mac, Space activates a focused link. Return remains available to a parent shortcut.
+
+Try `cargo run -p glassloom --example button_sizes -- --links` in this repository. The example intercepts every URL locally. See the [native comparison](research.md#links-and-labels) for focus, cancellation and the accessible names.
+
 ## Choose a default action
 
 Use `GlassButtonStyle::Bordered` for a subdued capsule or `GlassButtonStyle::Plain` for an unframed label. Both respond to presses. Plain limits hit testing to the label box. The glass options are `Glass` and `GlassProminent`.

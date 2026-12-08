@@ -455,6 +455,18 @@ The earlier one-button recording also shows a difference in initial focus. With 
 
 The same Rust example also ran in X11/Openbox and Wayland/Sway windows on Linux ARM64 with Mesa software Vulkan. An AT-SPI client found the push button by role and name, invoked its click action and read the action count change from zero to one in each window. The size study below adds Tab and Space coverage. Screen-reader navigation and hardware rendering still need independent checks. [X11 and Wayland action receipts](../evidence/interaction/button/linux-atspi.json) · [AT-SPI verifier](../ports/linux/verify-button.py)
 
+### Links and labels
+
+We paired SwiftUI `Link` and three `Label` styles with Glassloom on macOS 27.2.1 at 2×. Each window used the same 13 pt type, 14 pt orange circle and neutral background. Both apps intercepted URL opens. The first destination adds one to a counter and its replacement adds 100 only when the query and fragment survive. Each of the 20 steps has an expected count and focus state.
+
+- [Keyboard Navigation off](../evidence/interaction/links/results.json) kept the link unfocused. Dragging outside cancelled activation. Dragging back in and releasing opened the link once. Clicking just beyond the text or on a label did nothing.
+- [Keyboard Navigation on](../evidence/interaction/links/navigation/results.json) allowed focus. Space opened the destination once and Return did nothing. Disabling the focused link removed its ring and blocked the pointer, Space and AXPress. After enabling it with the same ID, AXPress and a click both used the new destination.
+- The strongest sampled text strokes matched SwiftUI at rest and while held in both appearances. Disabled ink differed by at most two levels per sRGB channel. Label and focus bounds differed by at most 0.5 pt. The two apps exposed the link as AXLink with its URL. SwiftUI gave the custom icon-only circle the name Favorites and role AXUnknown. Glassloom uses named static text for that circle. Spoken output remains unverified.
+
+On [light](../evidence/interaction/links/linux/light/results.json) and [dark](../evidence/interaction/links/linux/dark/results.json) software Vulkan windows, X11 and Wayland passed 18 steps at 1× and 2×. AT-SPI exposed one link with its URL as the description and three named labels. The disabled link lost its click action. The largest label edge difference was 3.5 pt and the focus ring differed by up to 3 pt. Wayland link ink at the first sample after 170 ms matched the sample 450 ms later for held and disabled states. This does not establish first-frame latency or resolve earlier misses on other controls.
+
+Run `./scripts/compare-button --links` on a standard 2× Mac. The optional `--keyboard-navigation` flag temporarily changes a system setting and restores it on exit. Run `GLASS_APPEARANCE=light ./scripts/compare-linux --button-links target/links-light` and repeat with `dark` and a fresh directory. Windows has compile checks only. Other accents, dynamic sizing, bidirectional layouts and screen reader announcements remain open.
+
 ### Button variants
 
 The four Large buttons share one window. Browse uses SwiftUI’s bordered style and Details uses plain. Remove is a destructive action with glass. Save uses glass with the default keyboard shortcut. Each button increments a separate bit weight so an activation can be attributed to the exact control at each checkpoint. No files are removed.

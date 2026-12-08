@@ -774,6 +774,7 @@ async function checkCaptures(page) {
     }
     for (const [selector, phases] of [
       ["#glass-toggle-button", ["off", "mixed", "on", "on-down", "disabled-on"]],
+      ["#links-and-labels", ["rest", "held", "focus", "disabled"]],
       ["#button-variants", ["Browse", "Details", "Remove", "Save"]],
       ["#prominent-glass-button", ["rest", "held", "drag-out", "reentered", "disabled"]],
     ]) {
@@ -785,6 +786,9 @@ async function checkCaptures(page) {
         assert.equal(await figure.getAttribute("data-state"), phase);
         assert.equal(await figure.locator("img").count(), 3);
         for (const img of await figure.locator("img").all()) {
+          // A checked radio can be in view while its lazy capture is still offscreen.
+          await img.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
           await img.evaluate(el => el.decode());
           assert.equal(await img.evaluate(el => el.naturalWidth), 720);
         }

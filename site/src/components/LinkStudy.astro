@@ -1,0 +1,67 @@
+---
+const states = [
+  ["rest", "At rest", "Field notes opens a destination. The three labels below it keep their names even when only the icon is visible."],
+  ["held", "Pressed", "The text darkens in light mode and brightens in dark mode. Dragging outside and releasing cancelled the action."],
+  ["focus", "Focused", "With keyboard navigation enabled, Space opened the link once. Return left it alone."],
+  ["disabled", "Disabled", "Disabling the link cleared its focus ring and blocked activation. After it was enabled again, a click opened the updated destination."],
+] as const;
+const sources = [
+  ["SwiftUI", "navigation/{theme}/swiftui", 680],
+  ["Mac", "navigation/{theme}/gpui", 682],
+  ["Linux", "linux/{theme}/x11-2", 680],
+] as const;
+const captures = import.meta.glob<string>([
+  "../../../evidence/interaction/links/navigation/{light,dark}/{swiftui,gpui}/{rest,held,focus,disabled}.png",
+  "../../../evidence/interaction/links/linux/{light,dark}/x11-2/{rest,held,focus,disabled}.png",
+], { eager: true, query: "?url", import: "default" });
+---
+<section id="links-and-labels" class="measurement-study" tabindex="-1">
+  <h2>What changes when you press a link?</h2>
+  <p>Watch the blue text in the first row. The labels below show an icon with a title, a title alone and an icon alone. The test intercepted each destination so the windows stayed open.</p>
+  <fieldset class="picker">
+    <legend>Link state</legend>
+    <div class="air-segments">
+      {states.map(([id, name]) => <label class="air-segment">
+        <input type="radio" name="link-state" value={id} checked={id === "rest"} />
+        <span>{name}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {states.map(([id, name, caption]) => <div data-link={id}>
+    {(["light", "dark"] as const).map(theme => (
+      <figure class={"capture-" + theme} data-state={id}>
+        <div class="comparison">
+          {sources.map(([platform, folder, height]) => {
+            const path = folder.replace("{theme}", theme);
+            const src = captures[`../../../evidence/interaction/links/${path}/${id}.png`];
+            if (!src) throw new Error("Missing link capture for " + path + "/" + id);
+            return <div class="sample">
+              <span>{platform}</span>
+              <div class="crop">
+                <img src={src} width="720" height={height} loading="lazy"
+                  alt={`${platform === "SwiftUI" ? platform : "Glassloom on " + platform}, ${theme} mode. Field notes, ${name.toLowerCase()}, above Bookmarks, Downloads and the Favorites dot.`} />
+              </div>
+            </div>;
+          })}
+        </div>
+        <figcaption>{caption}</figcaption>
+        <p class="study-links"><a href="/source/links-focus.txt">Mac focus</a><a href="/source/links.txt">Mac actions</a><a href={`/source/links-${theme}.txt`}>Linux results</a><a href="/guide/#add-links-and-labels">Use links and labels</a></p>
+      </figure>
+    ))}
+  </div>)}
+  <p>The label edges landed within 0.5 pt of SwiftUI on Mac and 3.5 pt on Linux. Both Mac windows named the dot Favorites. Glassloom exposed it as static text and SwiftUI reported an unknown role.</p>
+</section>
+<style>
+  #links-and-labels:has([value="rest"]:checked) [data-link]:not([data-link="rest"]),
+  #links-and-labels:has([value="held"]:checked) [data-link]:not([data-link="held"]),
+  #links-and-labels:has([value="focus"]:checked) [data-link]:not([data-link="focus"]),
+  #links-and-labels:has([value="disabled"]:checked) [data-link]:not([data-link="disabled"]) { display: none; }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); }
+  .sample { text-align: center; font-size: var(--air-text-label); }
+  .crop { margin-block-start: var(--air-space-8); aspect-ratio: 160 / 300; overflow: hidden; position: relative; }
+  .crop img { position: absolute; inline-size: 225%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -46%); }
+  @media (max-width: 36rem) {
+    .crop { aspect-ratio: 120 / 300; }
+    .crop img { inline-size: 300%; }
+  }
+</style>
