@@ -23,9 +23,11 @@ recovery=evidence/renderer/recovery
 for theme in light dark; do
     "$python" scripts/verify-recovery.py "$recovery/linux/$theme" --linux "$theme" --check-recorded
 done
+"$python" scripts/verify-direct-windows.py
 regions=evidence/performance/regions
 for run in first repeat; do
     "$python" scripts/verify-regions.py "$regions/$run" --check-recorded
+    "$python" scripts/verify-regions.py "evidence/performance/direct/$run" --direct --check-recorded
 done
 "$python" - "$regions/slider" <<'END'
 from pathlib import Path

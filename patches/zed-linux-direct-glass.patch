@@ -1,0 +1,59 @@
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -484,5 +484,14 @@
++        // Linux glass can snapshot ordered paints from a readable swapchain.
++        // Keep the intermediate scene on render-only surfaces.
++        let readable = surface_caps.usages & wgpu::TextureUsages::COPY_SRC;
++        #[cfg(feature = "glass-recovery-probe")]
++        let readable = if std::env::var_os("GLASS_PROBE_INTERMEDIATE").is_some() {
++            wgpu::TextureUsages::empty()
++        } else {
++            readable
++        };
+         let surface_config = wgpu::SurfaceConfiguration {
+-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
++            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | readable,
+             format: surface_format,
+             color_space: wgpu::SurfaceColorSpace::Auto,
+             width: clamped_width.max(1),
+@@ -1510,20 +1519,26 @@
+         } else {
+             let extent = (size.width.0 as u32, size.height.0 as u32);
+             let format = frame_view.texture().format();
++            let direct = frame_view.texture().usage().contains(wgpu::TextureUsages::COPY_SRC);
+             if self
+                 .glass
+                 .as_ref()
+-                .is_none_or(|g| !g.matches(extent, format))
++                .is_none_or(|g| !g.matches(extent, format, direct))
+             {
++                #[cfg(feature = "glass-recovery-probe")]
++                if std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
++                    eprintln!("glass-target {}x{} direct={direct}", extent.0, extent.1);
++                }
+                 self.glass = Some(crate::liquid_glass::GlassTarget::new(
+                     &self.resources.device,
+                     extent,
+                     format,
++                    direct,
+                 ));
+             }
+             self.glass.as_ref()
+         };
+-        let target = glass.map_or(frame_view, |g| &g.view);
++        let target = glass.map_or(frame_view, |g| g.target(frame_view));
+         let depth_view = &self
+             .depth_texture
+             .as_ref()
+@@ -1702,9 +1717,9 @@
+             }
+             drop(pass);
+             let Some(range) = boundary else { break };
+-            let glass = glass.expect("backdrop frame has an intermediate target");
++            let glass = glass.expect("backdrop frame has a glass target");
+             for lens in &scene.backdrops[range] {
+-                glass.draw(&self.resources.device, &mut encoder, lens);
++                glass.draw(&self.resources.device, &mut encoder, target, lens);
+             }
+             first = false;
+         }

@@ -37,3 +37,29 @@ class RegionsTests(unittest.TestCase):
         for row in self.report["timings"][-1]["trials"]:
             row["bounded_us"] = row["full_us"] + 1
         self.assertEqual(grade(self.report)["windows"][-1]["faster_pairs"], 0)
+
+
+class DirectTests(unittest.TestCase):
+    def setUp(self):
+        self.report = json.loads((scripts.parent/"evidence/performance/direct/first/regions.json").read_text())
+        self.trial = self.report["timings"][0]["trials"][0]
+
+    def test_partial_direct_readback(self):
+        self.report["checks"][-1]["direct_comparisons"] = 31
+        with self.assertRaises(AssertionError):
+            grade(self.report, require_direct=True)
+
+    def test_duplicate_mode(self):
+        self.trial["order"] = [0, 1, 1]
+        with self.assertRaises(AssertionError):
+            grade(self.report, require_direct=True)
+
+    def test_missing_time(self):
+        self.trial["direct_us"] = 0
+        with self.assertRaises(AssertionError):
+            grade(self.report, require_direct=True)
+
+    def test_old_format_is_not_direct_evidence(self):
+        original = json.loads((scripts.parent/"evidence/performance/regions/first/regions.json").read_text())
+        with self.assertRaises(AssertionError):
+            grade(original, require_direct=True)

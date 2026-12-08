@@ -74,13 +74,12 @@ fn backdrop_regions(
 }
 
 pub(crate) struct GlassTarget {
-    color: gpu::Texture,
-    pub(crate) view: gpu::TextureView,
+    // Never retain a surface view across frames. Only the fallback owns a scene.
+    intermediate: Option<(gpu::TextureView, gpu::BindGroup)>,
     snapshot: gpu::Texture,
     snapshot_view: gpu::TextureView,
     sampler: gpu::Sampler,
     mips: Vec<(gpu::BindGroup, gpu::TextureView)>,
-    present_group: gpu::BindGroup,
     copy: gpu::RenderPipeline,
     lens: gpu::RenderPipeline,
 }
@@ -174,16 +173,23 @@ fn pass<'a>(
 }
 
 impl GlassTarget {
-    pub(crate) fn matches(&self, (width, height): (u32, u32), format: gpu::TextureFormat) -> bool {
-        self.color.width() == width
-            && self.color.height() == height
-            && self.color.format() == format
+    pub(crate) fn matches(
+        &self,
+        (width, height): (u32, u32),
+        format: gpu::TextureFormat,
+        direct: bool,
+    ) -> bool {
+        self.snapshot.width() == width
+            && self.snapshot.height() == height
+            && self.snapshot.format() == format
+            && self.intermediate.is_none() == direct
     }
 
     pub(crate) fn new(
         device: &gpu::Device,
         (width, height): (u32, u32),
         format: gpu::TextureFormat,
+        direct: bool,
     ) -> Self {
         let levels = (width.max(height).ilog2() + 1).min(MAX_LEVELS as u32);
         let texture = |label, mip_level_count, extra| {
@@ -204,8 +210,6 @@ impl GlassTarget {
                 view_formats: &[],
             })
         };
-        let color = texture("glass scene", 1, gpu::TextureUsages::COPY_SRC);
-        let view = color.create_view(&Default::default());
         let snapshot = texture("glass backdrop", levels, gpu::TextureUsages::COPY_DST);
         let snapshot_view = snapshot.create_view(&Default::default());
         let sampler = device.create_sampler(&gpu::SamplerDescriptor {
@@ -236,7 +240,12 @@ impl GlassTarget {
                 alpha,
             }),
         );
-        let present_group = group(device, &copy, &view, &sampler, None);
+        let intermediate = (!direct).then(|| {
+            let color = texture("glass scene", 1, gpu::TextureUsages::COPY_SRC);
+            let view = color.create_view(&Default::default());
+            let present = group(device, &copy, &view, &sampler, None);
+            (view, present)
+        });
         let mip = |level| {
             snapshot.create_view(&gpu::TextureViewDescriptor {
                 base_mip_level: level,
@@ -253,37 +262,41 @@ impl GlassTarget {
             })
             .collect();
         Self {
-            color,
-            view,
+            intermediate,
             snapshot,
             snapshot_view,
             sampler,
             mips,
-            present_group,
             copy,
             lens,
         }
+    }
+
+    pub(crate) fn target<'a>(&'a self, frame: &'a gpu::TextureView) -> &'a gpu::TextureView {
+        self.intermediate.as_ref().map_or(frame, |(view, _)| view)
     }
 
     pub(crate) fn draw(
         &self,
         device: &gpu::Device,
         encoder: &mut gpu::CommandEncoder,
+        scene: &gpu::TextureView,
         lens: &GlassBackdrop,
     ) {
         let regions = backdrop_regions(
             lens,
-            self.color.width(),
-            self.color.height(),
+            self.snapshot.width(),
+            self.snapshot.height(),
             self.mips.len(),
         );
-        self.draw_regions(device, encoder, lens, &regions);
+        self.draw_regions(device, encoder, scene, lens, &regions);
     }
 
     fn draw_regions(
         &self,
         device: &gpu::Device,
         encoder: &mut gpu::CommandEncoder,
+        scene: &gpu::TextureView,
         lens: &GlassBackdrop,
         regions: &[Region; MAX_LEVELS],
     ) {
@@ -296,8 +309,8 @@ impl GlassTarget {
         let rect = paint.intersect(&lens.content_mask.bounds);
         let x = rect.origin.x.0.floor().max(0.) as u32;
         let y = rect.origin.y.0.floor().max(0.) as u32;
-        let right = (rect.right().0.ceil() as u32).min(self.color.width());
-        let bottom = (rect.bottom().0.ceil() as u32).min(self.color.height());
+        let right = (rect.right().0.ceil() as u32).min(self.snapshot.width());
+        let bottom = (rect.bottom().0.ceil() as u32).min(self.snapshot.height());
         if right <= x || bottom <= y {
             return;
         }
@@ -311,7 +324,7 @@ impl GlassTarget {
         encoder.copy_texture_to_texture(
             gpu::TexelCopyTextureInfo {
                 origin,
-                ..self.color.as_image_copy()
+                ..scene.texture().as_image_copy()
             },
             gpu::TexelCopyTextureInfo {
                 origin,
@@ -327,8 +340,8 @@ impl GlassTarget {
             let r = regions[index + 1];
             let full = r.x == 0
                 && r.y == 0
-                && r.right == (self.color.width() >> (index + 1)).max(1)
-                && r.bottom == (self.color.height() >> (index + 1)).max(1);
+                && r.right == (self.snapshot.width() >> (index + 1)).max(1)
+                && r.bottom == (self.snapshot.height() >> (index + 1)).max(1);
             let load = if full {
                 gpu::LoadOp::Clear(gpu::Color::TRANSPARENT)
             } else {
@@ -382,7 +395,7 @@ impl GlassTarget {
             &self.sampler,
             Some(&buffer),
         );
-        let mut pass = pass(encoder, &self.view, gpu::LoadOp::Load);
+        let mut pass = pass(encoder, scene, gpu::LoadOp::Load);
         pass.set_pipeline(&self.lens);
         let a = f64::from(lens.opacity);
         pass.set_blend_constant(gpu::Color {
@@ -397,9 +410,12 @@ impl GlassTarget {
     }
 
     pub(crate) fn present(&self, encoder: &mut gpu::CommandEncoder, target: &gpu::TextureView) {
+        let Some((_, present_group)) = &self.intermediate else {
+            return;
+        };
         let mut pass = pass(encoder, target, gpu::LoadOp::Clear(gpu::Color::TRANSPARENT));
         pass.set_pipeline(&self.copy);
-        pass.set_bind_group(0, &self.present_group, &[]);
+        pass.set_bind_group(0, present_group, &[]);
         pass.draw(0..3, 0..1);
     }
 }

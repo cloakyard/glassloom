@@ -6,7 +6,7 @@ use serde_json::json;
 use std::time::{Duration, Instant};
 
 // Use the renderer, shader includes and wgpu revision from the live port.
-// The reference changes only the extent passed to the snapshot and mip passes.
+// Compare full and bounded snapshots, then isolate the final full-window blit.
 include!("../../../.deps/zed-linux/crates/gpui_wgpu/src/liquid_glass.rs");
 
 type Extent = (u32, u32);
@@ -77,17 +77,17 @@ impl Probe {
             .unwrap();
     }
 
-    fn read(&self, target: &GlassTarget) -> Vec<u8> {
-        let pitch = (target.color.width() * 4).next_multiple_of(gpu::COPY_BYTES_PER_ROW_ALIGNMENT);
+    fn read(&self, target: &gpu::Texture) -> Vec<u8> {
+        let pitch = (target.width() * 4).next_multiple_of(gpu::COPY_BYTES_PER_ROW_ALIGNMENT);
         let buffer = self.device.create_buffer(&gpu::BufferDescriptor {
             label: None,
-            size: u64::from(pitch) * u64::from(target.color.height()),
+            size: u64::from(pitch) * u64::from(target.height()),
             usage: gpu::BufferUsages::COPY_DST | gpu::BufferUsages::MAP_READ,
             mapped_at_creation: false,
         });
         let mut encoder = self.device.create_command_encoder(&Default::default());
         encoder.copy_texture_to_buffer(
-            target.color.as_image_copy(),
+            target.as_image_copy(),
             gpu::TexelCopyBufferInfo {
                 buffer: &buffer,
                 layout: gpu::TexelCopyBufferLayout {
@@ -96,7 +96,7 @@ impl Probe {
                     rows_per_image: None,
                 },
             },
-            target.color.size(),
+            target.size(),
         );
         self.finish(encoder);
         buffer
@@ -110,28 +110,41 @@ impl Probe {
             .unwrap();
         let data = buffer.slice(..).get_mapped_range().unwrap();
         data.chunks_exact(pitch as usize)
-            .flat_map(|row| row[..(target.color.width() * 4) as usize].iter().copied())
+            .flat_map(|row| row[..(target.width() * 4) as usize].iter().copied())
             .collect()
     }
 
-    // Time complete, serialized offscreen submissions. This includes the
-    // full-size final blit, queue submission and the CPU wait for completion.
+    fn frame(&self, dims: Extent, format: gpu::TextureFormat) -> gpu::TextureView {
+        self.device
+            .create_texture(&gpu::TextureDescriptor {
+                label: Some("readable frame"),
+                size: gpu::Extent3d {
+                    width: dims.0,
+                    height: dims.1,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: gpu::TextureDimension::D2,
+                format,
+                view_formats: &[],
+                usage: gpu::TextureUsages::RENDER_ATTACHMENT | gpu::TextureUsages::COPY_SRC,
+            })
+            .create_view(&Default::default())
+    }
+
+    // Serialize all three paths, including queue submission and the CPU wait.
+    // The first two still pay for the full-window blit.
     fn compare(&self, dims: Extent, scale: f32) -> serde_json::Value {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Bgra8Unorm;
-        let target = GlassTarget::new(&self.device, dims, format);
-        assert!(target.matches(dims, format));
-        let frame = self.device.create_texture(&gpu::TextureDescriptor {
-            label: None,
-            size: target.color.size(),
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: gpu::TextureDimension::D2,
-            format,
-            view_formats: &[],
-            usage: gpu::TextureUsages::RENDER_ATTACHMENT,
-        });
-        let view = frame.create_view(&Default::default());
+        let fallback = GlassTarget::new(&self.device, dims, format, false);
+        let direct = GlassTarget::new(&self.device, dims, format, true);
+        assert!(fallback.matches(dims, format, false));
+        assert!(direct.matches(dims, format, true));
+        assert!(!direct.matches(dims, format, false));
+        assert!(!fallback.matches(dims, format, true));
+        let view = self.frame(dims, format);
         let cx = w as f32 / 2.;
         let cy = h as f32 / 2.;
         let mut panel = lens(dims, cx - 140. * scale, cy + 16. * scale, scale, 0.5);
@@ -154,15 +167,24 @@ impl Probe {
                 scale,
                 0.5,
             );
-            let mut times = [0u64; 2];
-            for order in 0..2 {
-                // Alternate first draw and keep both paths on the same textures.
-                let mode = (i + order) % 2;
+            let mut times = [0u64; 3];
+            // Exercise every permutation. The bounded path is the control for both comparisons.
+            let order = [
+                [0, 1, 2],
+                [2, 1, 0],
+                [2, 0, 1],
+                [1, 0, 2],
+                [0, 2, 1],
+                [1, 2, 0],
+            ][i % 6];
+            for mode in order {
+                let target = if mode == 2 { &direct } else { &fallback };
+                let scene = target.target(&view);
                 let start = Instant::now();
                 let mut encoder = self.device.create_command_encoder(&Default::default());
                 drop(pass(
                     &mut encoder,
-                    &target.view,
+                    scene,
                     gpu::LoadOp::Clear(gpu::Color {
                         r: 0.18,
                         g: 0.46,
@@ -172,9 +194,9 @@ impl Probe {
                 ));
                 for glass in [&thumb, &panel] {
                     if mode == 0 {
-                        target.draw_regions(&self.device, &mut encoder, glass, &entire);
+                        target.draw_regions(&self.device, &mut encoder, scene, glass, &entire);
                     } else {
-                        target.draw(&self.device, &mut encoder, glass);
+                        target.draw(&self.device, &mut encoder, scene, glass);
                     }
                 }
                 target.present(&mut encoder, &view);
@@ -183,13 +205,13 @@ impl Probe {
             }
             if i >= 4 {
                 let regions =
-                    [&thumb, &panel].map(|g| backdrop_regions(g, w, h, target.mips.len()));
+                    [&thumb, &panel].map(|g| backdrop_regions(g, w, h, fallback.mips.len()));
                 let boxes = regions.map(|levels| {
                     let r = levels[0];
                     [r.x, r.y, r.right - r.x, r.bottom - r.y]
                 });
                 trials.push(json!({"full_us":times[0],"bounded_us":times[1],
-                    "full_first": i%2 == 0, "offset_pt":offset, "boxes":boxes,
+                    "full_first": i%2 == 0, "order":order, "direct_us":times[2], "offset_pt":offset, "boxes":boxes,
                     "copied":regions.iter().map(|r|pixels(&r[..1])).sum::<u64>(),
                     "downsampled":regions.iter().map(|r|pixels(&r[1..])).sum::<u64>()}));
             }
@@ -201,11 +223,18 @@ impl Probe {
     fn check(&self, dims: Extent) -> serde_json::Value {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Rgba8Unorm;
-        let reference = GlassTarget::new(&self.device, dims, format);
-        let bounded = GlassTarget::new(&self.device, dims, format);
+        let reference = GlassTarget::new(&self.device, dims, format, false);
+        let bounded = GlassTarget::new(&self.device, dims, format, false);
+        let direct = GlassTarget::new(&self.device, dims, format, true);
+        let frame = self.frame(dims, format);
+        let blit = self.frame(dims, format);
+        let a = reference.target(&blit);
+        let b = bounded.target(&blit);
+        let c = direct.target(&frame);
+        assert!(std::ptr::eq(c, &frame) && !std::ptr::eq(b, &blit));
         let input = self.device.create_texture(&gpu::TextureDescriptor {
             label: None,
-            size: reference.color.size(),
+            size: frame.texture().size(),
             mip_level_count: 1,
             sample_count: 1,
             dimension: gpu::TextureDimension::D2,
@@ -258,7 +287,7 @@ impl Probe {
                 input.size(),
             );
             let mut encoder = self.device.create_command_encoder(&Default::default());
-            for target in [&reference, &bounded] {
+            for (target, scene) in [(&reference, a), (&bounded, b), (&direct, c)] {
                 let seed = group(
                     &self.device,
                     &target.copy,
@@ -268,7 +297,7 @@ impl Probe {
                 );
                 let mut background = pass(
                     &mut encoder,
-                    &target.view,
+                    scene,
                     gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
                 );
                 background.set_pipeline(&target.copy);
@@ -279,22 +308,27 @@ impl Probe {
             let mut previous = bytes;
             for glass in [&thumb, &panel] {
                 let mut encoder = self.device.create_command_encoder(&Default::default());
-                reference.draw_regions(&self.device, &mut encoder, glass, &full(dims));
-                bounded.draw(&self.device, &mut encoder, glass);
+                reference.draw_regions(&self.device, &mut encoder, a, glass, &full(dims));
+                bounded.draw(&self.device, &mut encoder, b, glass);
+                bounded.present(&mut encoder, &blit);
+                direct.draw(&self.device, &mut encoder, c, glass);
+                direct.present(&mut encoder, &frame);
                 self.finish(encoder);
-                let a = self.read(&reference);
-                let b = self.read(&bounded);
-                let mismatches = a.iter().zip(&b).filter(|(x, y)| x != y).count();
-                assert_eq!(mismatches, 0, "{dims:?} trial {i}, {glass:?}");
-                if a != previous {
+                let expected = self.read(a.texture());
+                for (label, view) in [("bounded", b), ("blit", &blit), ("direct", &frame)] {
+                    let actual = self.read(view.texture());
+                    let mismatches = expected.iter().zip(&actual).filter(|(x, y)| x != y).count();
+                    assert_eq!(mismatches, 0, "{label} {dims:?} trial {i}, {glass:?}");
+                }
+                if expected != previous {
                     changed += 1;
                 }
-                previous = a;
+                previous = expected;
                 comparisons += 1;
             }
         }
         assert!(changed > 0);
-        json!({"size":dims,"comparisons":comparisons,"different_channels":0,"changed_images":changed})
+        json!({"size":dims,"comparisons":comparisons,"direct_comparisons":comparisons,"different_channels":0,"changed_images":changed})
     }
 }
 

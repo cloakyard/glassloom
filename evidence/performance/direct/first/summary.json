@@ -1,0 +1,95 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+  "comparisons": 192,
+  "windows": [
+    {
+      "width": 360,
+      "height": 200,
+      "scale": 1,
+      "copy_reduction_pct": 48.0,
+      "mip_reduction_pct": 48.01,
+      "full": {
+        "median_us": 4558.5,
+        "p95_us": 4731
+      },
+      "bounded": {
+        "median_us": 3655.5,
+        "p95_us": 3867
+      },
+      "faster_pairs": 32,
+      "direct": {
+        "median_us": 3211.0,
+        "p95_us": 3403
+      },
+      "direct_faster_pairs": 31,
+      "scene_bytes_saved": 288000
+    },
+    {
+      "width": 720,
+      "height": 400,
+      "scale": 2,
+      "copy_reduction_pct": 57.11,
+      "mip_reduction_pct": 57.11,
+      "full": {
+        "median_us": 5649.5,
+        "p95_us": 5935
+      },
+      "bounded": {
+        "median_us": 4567.0,
+        "p95_us": 4870
+      },
+      "faster_pairs": 32,
+      "direct": {
+        "median_us": 3828.0,
+        "p95_us": 4059
+      },
+      "direct_faster_pairs": 32,
+      "scene_bytes_saved": 1152000
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "copy_reduction_pct": 94.36,
+      "mip_reduction_pct": 94.36,
+      "full": {
+        "median_us": 6873.5,
+        "p95_us": 17195
+      },
+      "bounded": {
+        "median_us": 5183.0,
+        "p95_us": 6972
+      },
+      "faster_pairs": 31,
+      "direct": {
+        "median_us": 3603.0,
+        "p95_us": 4421
+      },
+      "direct_faster_pairs": 31,
+      "scene_bytes_saved": 3686400
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "scale": 2,
+      "copy_reduction_pct": 91.74,
+      "mip_reduction_pct": 91.75,
+      "full": {
+        "median_us": 10579.5,
+        "p95_us": 11588
+      },
+      "bounded": {
+        "median_us": 7487.5,
+        "p95_us": 7988
+      },
+      "faster_pairs": 32,
+      "direct": {
+        "median_us": 4578.5,
+        "p95_us": 5170
+      },
+      "direct_faster_pairs": 32,
+      "scene_bytes_saved": 8294400
+    }
+  ],
+  "direct_comparisons": 192
+}
