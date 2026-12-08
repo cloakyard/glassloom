@@ -6,7 +6,7 @@ toggle=no
 reverse=no
 paired=no
 queued=no
-unset GLASS_BUTTON_QUEUED GLASS_BUTTON_MATERIAL GLASS_BUTTON_OPAQUE_PERCENT
+unset GLASS_BUTTON_INTERRUPTS GLASS_BUTTON_QUEUED GLASS_BUTTON_MATERIAL GLASS_BUTTON_OPAQUE_PERCENT
 defer=no
 sustained=no
 isolated=no
@@ -84,6 +84,10 @@ elif [ "${1:-}" = --tones ]; then
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_FOCUS=1 GLASS_BUTTON_TONES=1
     verifier=verify-button-tones.py
     shift
+elif [ "${1:-}" = --interrupts ]; then
+    export GLASS_BUTTON_INTERRUPTS=1
+    verifier=verify-button-interruptions.py
+    shift
 elif [ "${1:-}" = --traversal ]; then
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_FOCUS=1 GLASS_BUTTON_TRAVERSAL=1
     verifier=verify-button-traversal.py
@@ -107,7 +111,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -145,7 +149,7 @@ capture() (
     esac
     local command=("$probe" --capture-button)
     if [ "$app" = swiftui ]; then command=("$run/native"); fi
-    if [ "$isolated" != yes ] && [ "$queued" != yes ]; then
+    if [ "$isolated" != yes ] && [ "$queued" != yes ] && [ -z "${GLASS_BUTTON_INTERRUPTS:-}" ]; then
         "${command[@]}" "$directory" "$theme"
         exit
     fi

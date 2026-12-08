@@ -1,0 +1,560 @@
+{
+  "backend": "x11",
+  "scale": 2,
+  "phases": [
+    {
+      "name": "open",
+      "actions": 0,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "escape-held",
+      "actions": 0,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "escape-interrupted",
+      "actions": 0,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "escape-before-up",
+      "actions": 0,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "escape-released",
+      "actions": 16,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "escape-restored",
+      "actions": 16,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "escape-fresh",
+      "actions": 16,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "escape-done",
+      "actions": 32,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disabled-held",
+      "actions": 32,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disabled-interrupted",
+      "actions": 32,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "disabled-released",
+      "actions": 32,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "disabled-restored",
+      "actions": 32,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disabled-fresh",
+      "actions": 32,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "disabled-done",
+      "actions": 48,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "removed-held",
+      "actions": 48,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "removed-interrupted",
+      "actions": 48,
+      "focused": [
+        0
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "removed-released",
+      "actions": 48,
+      "focused": [
+        0
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "removed-restored",
+      "actions": 48,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "removed-fresh",
+      "actions": 48,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "removed-done",
+      "actions": 64,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reenabled-held",
+      "actions": 64,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reenabled-interrupted",
+      "actions": 64,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "reenabled-before-up",
+      "actions": 64,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reenabled-released",
+      "actions": 80,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reenabled-restored",
+      "actions": 80,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reenabled-fresh",
+      "actions": 80,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reenabled-done",
+      "actions": 96,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "steady-held",
+      "actions": 96,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "steady-interrupted",
+      "actions": 96,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "steady-before-up",
+      "actions": 96,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "steady-released",
+      "actions": 112,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "steady-restored",
+      "actions": 112,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "steady-fresh",
+      "actions": 112,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "steady-done",
+      "actions": 128,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "outside-held",
+      "actions": 128,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "outside-interrupted",
+      "actions": 128,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [],
+      "route_enabled": true
+    },
+    {
+      "name": "outside-before-up",
+      "actions": 128,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "outside-released",
+      "actions": 128,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "outside-restored",
+      "actions": 128,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "outside-fresh",
+      "actions": 128,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "outside-done",
+      "actions": 144,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reinserted-held",
+      "actions": 144,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reinserted-interrupted",
+      "actions": 144,
+      "focused": [
+        0
+      ],
+      "buttons": 9
+    },
+    {
+      "name": "reinserted-before-up",
+      "actions": 144,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reinserted-released",
+      "actions": 144,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reinserted-restored",
+      "actions": 144,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reinserted-fresh",
+      "actions": 144,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    },
+    {
+      "name": "reinserted-done",
+      "actions": 160,
+      "focused": [
+        0
+      ],
+      "buttons": 10,
+      "route_actions": [
+        "click"
+      ],
+      "route_enabled": true
+    }
+  ]
+}

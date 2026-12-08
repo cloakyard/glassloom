@@ -1,0 +1,2183 @@
+{
+  "before": {
+    "checkpoints": 69,
+    "faceRGB": {
+      "disabled-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "disabled-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "disabled-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "disabled-interrupted": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "disabled-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "disabled-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "escape-before-up": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "escape-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "escape-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "escape-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "escape-interrupted": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "escape-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "escape-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "outside-before-up": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "outside-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "outside-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "outside-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "outside-interrupted": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "outside-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "outside-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reenabled-before-up": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reenabled-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reenabled-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "reenabled-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "reenabled-interrupted": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reenabled-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reenabled-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reinserted-before-up": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reinserted-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reinserted-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "reinserted-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "reinserted-interrupted": [
+        80.0,
+        141.0,
+        160.0
+      ],
+      "reinserted-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "reinserted-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "removed-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "removed-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "removed-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "removed-interrupted": [
+        80.0,
+        141.0,
+        160.0
+      ],
+      "removed-released": [
+        80.0,
+        141.0,
+        160.0
+      ],
+      "removed-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "rest": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "steady-before-up": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "steady-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "steady-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "steady-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "steady-interrupted": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "steady-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "steady-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-before-up": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "window-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "window-interrupted": [
+        116.0,
+        182.0,
+        202.0
+      ],
+      "window-outside-before-up": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-outside-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-outside-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "window-outside-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "window-outside-interrupted": [
+        116.0,
+        182.0,
+        202.0
+      ],
+      "window-outside-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-outside-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-restored": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-steady-before-up": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-steady-done": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-steady-fresh": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "window-steady-held": [
+        107.0,
+        172.5,
+        192.5
+      ],
+      "window-steady-interrupted": [
+        116.0,
+        182.0,
+        202.0
+      ],
+      "window-steady-released": [
+        126.0,
+        192.5,
+        212.5
+      ],
+      "window-steady-restored": [
+        126.0,
+        192.5,
+        212.5
+      ]
+    },
+    "frameIDs": {
+      "disabled-done": 0,
+      "disabled-fresh": 1,
+      "disabled-held": 1,
+      "disabled-interrupted": 2,
+      "disabled-released": 2,
+      "disabled-restored": 0,
+      "escape-before-up": 1,
+      "escape-done": 0,
+      "escape-fresh": 1,
+      "escape-held": 1,
+      "escape-interrupted": 1,
+      "escape-released": 0,
+      "escape-restored": 0,
+      "outside-before-up": 0,
+      "outside-done": 0,
+      "outside-fresh": 1,
+      "outside-held": 1,
+      "outside-interrupted": 2,
+      "outside-released": 0,
+      "outside-restored": 0,
+      "reenabled-before-up": 0,
+      "reenabled-done": 0,
+      "reenabled-fresh": 1,
+      "reenabled-held": 1,
+      "reenabled-interrupted": 2,
+      "reenabled-released": 0,
+      "reenabled-restored": 0,
+      "reinserted-before-up": 0,
+      "reinserted-done": 0,
+      "reinserted-fresh": 1,
+      "reinserted-held": 1,
+      "reinserted-interrupted": 3,
+      "reinserted-released": 0,
+      "reinserted-restored": 0,
+      "removed-done": 0,
+      "removed-fresh": 1,
+      "removed-held": 1,
+      "removed-interrupted": 3,
+      "removed-released": 3,
+      "removed-restored": 0,
+      "rest": 0,
+      "steady-before-up": 0,
+      "steady-done": 0,
+      "steady-fresh": 1,
+      "steady-held": 1,
+      "steady-interrupted": 2,
+      "steady-released": 0,
+      "steady-restored": 0,
+      "window-before-up": 0,
+      "window-done": 0,
+      "window-fresh": 1,
+      "window-held": 1,
+      "window-interrupted": 4,
+      "window-outside-before-up": 0,
+      "window-outside-done": 0,
+      "window-outside-fresh": 1,
+      "window-outside-held": 1,
+      "window-outside-interrupted": 4,
+      "window-outside-released": 0,
+      "window-outside-restored": 0,
+      "window-released": 0,
+      "window-restored": 0,
+      "window-steady-before-up": 0,
+      "window-steady-done": 0,
+      "window-steady-fresh": 1,
+      "window-steady-held": 1,
+      "window-steady-interrupted": 4,
+      "window-steady-released": 0,
+      "window-steady-restored": 0
+    },
+    "mismatches": [
+      "reenabled",
+      "steady",
+      "window",
+      "window-steady"
+    ],
+    "released": {
+      "disabled": false,
+      "escape": true,
+      "outside": false,
+      "reenabled": false,
+      "reinserted": false,
+      "removed": false,
+      "steady": false,
+      "window": false,
+      "window-outside": false,
+      "window-steady": false
+    }
+  },
+  "dark": {
+    "gpui": {
+      "checkpoints": 69,
+      "faceRGB": {
+        "disabled-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "disabled-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "disabled-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "disabled-interrupted": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "disabled-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "disabled-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "escape-before-up": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "escape-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "escape-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "escape-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "escape-interrupted": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "escape-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "escape-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "outside-before-up": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "outside-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "outside-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "outside-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "outside-interrupted": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "outside-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "outside-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "reenabled-before-up": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "reenabled-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "reenabled-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "reenabled-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "reenabled-interrupted": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "reenabled-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "reenabled-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "reinserted-before-up": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "reinserted-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "reinserted-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "reinserted-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "reinserted-interrupted": [
+          80.0,
+          141.0,
+          160.0
+        ],
+        "reinserted-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "reinserted-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "removed-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "removed-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "removed-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "removed-interrupted": [
+          80.0,
+          141.0,
+          160.0
+        ],
+        "removed-released": [
+          80.0,
+          141.0,
+          160.0
+        ],
+        "removed-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "rest": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "steady-before-up": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "steady-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "steady-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "steady-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "steady-interrupted": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "steady-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "steady-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-before-up": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "window-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "window-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "window-interrupted": [
+          92.0,
+          159.0,
+          179.0
+        ],
+        "window-outside-before-up": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-outside-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-outside-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "window-outside-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "window-outside-interrupted": [
+          92.0,
+          159.0,
+          179.0
+        ],
+        "window-outside-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-outside-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-restored": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-steady-before-up": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "window-steady-done": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-steady-fresh": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "window-steady-held": [
+          100.0,
+          168.5,
+          190.0
+        ],
+        "window-steady-interrupted": [
+          92.0,
+          159.0,
+          179.0
+        ],
+        "window-steady-released": [
+          81.0,
+          147.5,
+          169.0
+        ],
+        "window-steady-restored": [
+          81.0,
+          147.5,
+          169.0
+        ]
+      },
+      "frameIDs": {
+        "disabled-done": 0,
+        "disabled-fresh": 1,
+        "disabled-held": 1,
+        "disabled-interrupted": 2,
+        "disabled-released": 2,
+        "disabled-restored": 0,
+        "escape-before-up": 1,
+        "escape-done": 0,
+        "escape-fresh": 1,
+        "escape-held": 1,
+        "escape-interrupted": 1,
+        "escape-released": 0,
+        "escape-restored": 0,
+        "outside-before-up": 0,
+        "outside-done": 0,
+        "outside-fresh": 1,
+        "outside-held": 1,
+        "outside-interrupted": 2,
+        "outside-released": 0,
+        "outside-restored": 0,
+        "reenabled-before-up": 1,
+        "reenabled-done": 0,
+        "reenabled-fresh": 1,
+        "reenabled-held": 1,
+        "reenabled-interrupted": 2,
+        "reenabled-released": 0,
+        "reenabled-restored": 0,
+        "reinserted-before-up": 0,
+        "reinserted-done": 0,
+        "reinserted-fresh": 1,
+        "reinserted-held": 1,
+        "reinserted-interrupted": 3,
+        "reinserted-released": 0,
+        "reinserted-restored": 0,
+        "removed-done": 0,
+        "removed-fresh": 1,
+        "removed-held": 1,
+        "removed-interrupted": 3,
+        "removed-released": 3,
+        "removed-restored": 0,
+        "rest": 0,
+        "steady-before-up": 0,
+        "steady-done": 0,
+        "steady-fresh": 1,
+        "steady-held": 1,
+        "steady-interrupted": 2,
+        "steady-released": 0,
+        "steady-restored": 0,
+        "window-before-up": 1,
+        "window-done": 0,
+        "window-fresh": 1,
+        "window-held": 1,
+        "window-interrupted": 4,
+        "window-outside-before-up": 0,
+        "window-outside-done": 0,
+        "window-outside-fresh": 1,
+        "window-outside-held": 1,
+        "window-outside-interrupted": 4,
+        "window-outside-released": 0,
+        "window-outside-restored": 0,
+        "window-released": 0,
+        "window-restored": 0,
+        "window-steady-before-up": 1,
+        "window-steady-done": 0,
+        "window-steady-fresh": 1,
+        "window-steady-held": 1,
+        "window-steady-interrupted": 4,
+        "window-steady-released": 0,
+        "window-steady-restored": 0
+      },
+      "mismatches": [],
+      "released": {
+        "disabled": false,
+        "escape": true,
+        "outside": false,
+        "reenabled": true,
+        "reinserted": false,
+        "removed": false,
+        "steady": true,
+        "window": true,
+        "window-outside": false,
+        "window-steady": true
+      }
+    },
+    "maxFaceMeanError": 53.67,
+    "swiftui": {
+      "checkpoints": 69,
+      "faceRGB": {
+        "disabled-done": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "disabled-fresh": [
+          101.0,
+          167.0,
+          188.5
+        ],
+        "disabled-held": [
+          101.0,
+          167.0,
+          188.5
+        ],
+        "disabled-interrupted": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "disabled-released": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "disabled-restored": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "escape-before-up": [
+          101.0,
+          167.0,
+          188.5
+        ],
+        "escape-done": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "escape-fresh": [
+          101.0,
+          167.0,
+          188.5
+        ],
+        "escape-held": [
+          101.0,
+          167.0,
+          188.5
+        ],
+        "escape-interrupted": [
+          101.0,
+          167.0,
+          188.5
+        ],
+        "escape-released": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "escape-restored": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "outside-before-up": [
+          82.0,
+          161.0,
+          187.0
+        ],
+        "outside-done": [
+          84.0,
+          163.0,
+          188.0
+        ],
+        "outside-fresh": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "outside-held": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "outside-interrupted": [
+          80.0,
+          146.5,
+          168.0
+        ],
+        "outside-released": [
+          82.0,
+          154.0,
+          176.0
+        ],
+        "outside-restored": [
+          81.0,
+          148.0,
+          169.0
+        ],
+        "reenabled-before-up": [
+          116.0,
+          223.0,
+          255.0
+        ],
+        "reenabled-done": [
+          84.0,
+          160.0,
+          184.0
+        ],
+        "reenabled-fresh": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "reenabled-held": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "reenabled-interrupted": [
+          80.0,
+          146.5,
+          168.0
+        ],
+        "reenabled-released": [
+          84.0,
+          160.0,
+          183.0
+        ],
+        "reenabled-restored": [
+          81.0,
+          148.0,
+          169.0
+        ],
+        "reinserted-before-up": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "reinserted-done": [
+          84.0,
+          160.0,
+          184.0
+        ],
+        "reinserted-fresh": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "reinserted-held": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "reinserted-interrupted": [
+          80.0,
+          141.0,
+          161.0
+        ],
+        "reinserted-released": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "reinserted-restored": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "removed-done": [
+          84.0,
+          162.0,
+          186.0
+        ],
+        "removed-fresh": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "removed-held": [
+          101.0,
+          167.0,
+          188.5
+        ],
+        "removed-interrupted": [
+          80.0,
+          141.0,
+          161.0
+        ],
+        "removed-released": [
+          80.0,
+          141.0,
+          161.0
+        ],
+        "removed-restored": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "rest": [
+          81.0,
+          147.0,
+          168.0
+        ],
+        "steady-before-up": [
+          92.0,
+          206.0,
+          243.0
+        ],
+        "steady-done": [
+          84.0,
+          160.0,
+          185.0
+        ],
+        "steady-fresh": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "steady-held": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "steady-interrupted": [
+          80.0,
+          146.5,
+          168.0
+        ],
+        "steady-released": [
+          84.0,
+          160.0,
+          184.0
+        ],
+        "steady-restored": [
+          81.0,
+          148.0,
+          170.0
+        ],
+        "window-before-up": [
+          116.0,
+          223.0,
+          255.0
+        ],
+        "window-done": [
+          84.0,
+          160.0,
+          184.0
+        ],
+        "window-fresh": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "window-held": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "window-interrupted": [
+          112.0,
+          224.0,
+          255.0
+        ],
+        "window-outside-before-up": [
+          82.0,
+          161.0,
+          187.0
+        ],
+        "window-outside-done": [
+          84.0,
+          160.0,
+          184.0
+        ],
+        "window-outside-fresh": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "window-outside-held": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "window-outside-interrupted": [
+          112.0,
+          224.0,
+          255.0
+        ],
+        "window-outside-released": [
+          82.0,
+          155.0,
+          178.0
+        ],
+        "window-outside-restored": [
+          81.0,
+          148.0,
+          169.0
+        ],
+        "window-released": [
+          84.0,
+          160.0,
+          183.0
+        ],
+        "window-restored": [
+          81.0,
+          148.0,
+          170.0
+        ],
+        "window-steady-before-up": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "window-steady-done": [
+          84.0,
+          160.0,
+          184.0
+        ],
+        "window-steady-fresh": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "window-steady-held": [
+          118.0,
+          231.0,
+          255.0
+        ],
+        "window-steady-interrupted": [
+          112.0,
+          224.0,
+          255.0
+        ],
+        "window-steady-released": [
+          84.0,
+          160.0,
+          185.0
+        ],
+        "window-steady-restored": [
+          81.0,
+          148.0,
+          170.0
+        ]
+      },
+      "frameIDs": {
+        "disabled-done": 0,
+        "disabled-fresh": 1,
+        "disabled-held": 1,
+        "disabled-interrupted": 2,
+        "disabled-released": 2,
+        "disabled-restored": 0,
+        "escape-before-up": 1,
+        "escape-done": 0,
+        "escape-fresh": 1,
+        "escape-held": 1,
+        "escape-interrupted": 1,
+        "escape-released": 0,
+        "escape-restored": 0,
+        "outside-before-up": 21,
+        "outside-done": 25,
+        "outside-fresh": 24,
+        "outside-held": 20,
+        "outside-interrupted": 8,
+        "outside-released": 22,
+        "outside-restored": 23,
+        "reenabled-before-up": 9,
+        "reenabled-done": 13,
+        "reenabled-fresh": 12,
+        "reenabled-held": 7,
+        "reenabled-interrupted": 8,
+        "reenabled-released": 10,
+        "reenabled-restored": 11,
+        "reinserted-before-up": 4,
+        "reinserted-done": 16,
+        "reinserted-fresh": 5,
+        "reinserted-held": 26,
+        "reinserted-interrupted": 3,
+        "reinserted-released": 4,
+        "reinserted-restored": 4,
+        "removed-done": 6,
+        "removed-fresh": 5,
+        "removed-held": 1,
+        "removed-interrupted": 3,
+        "removed-released": 3,
+        "removed-restored": 4,
+        "rest": 0,
+        "steady-before-up": 15,
+        "steady-done": 19,
+        "steady-fresh": 18,
+        "steady-held": 14,
+        "steady-interrupted": 8,
+        "steady-released": 16,
+        "steady-restored": 17,
+        "window-before-up": 29,
+        "window-done": 33,
+        "window-fresh": 32,
+        "window-held": 27,
+        "window-interrupted": 28,
+        "window-outside-before-up": 40,
+        "window-outside-done": 44,
+        "window-outside-fresh": 43,
+        "window-outside-held": 39,
+        "window-outside-interrupted": 28,
+        "window-outside-released": 41,
+        "window-outside-restored": 42,
+        "window-released": 30,
+        "window-restored": 31,
+        "window-steady-before-up": 5,
+        "window-steady-done": 38,
+        "window-steady-fresh": 37,
+        "window-steady-held": 34,
+        "window-steady-interrupted": 28,
+        "window-steady-released": 35,
+        "window-steady-restored": 36
+      },
+      "mismatches": [],
+      "released": {
+        "disabled": false,
+        "escape": true,
+        "outside": false,
+        "reenabled": true,
+        "reinserted": false,
+        "removed": false,
+        "steady": true,
+        "window": true,
+        "window-outside": false,
+        "window-steady": true
+      }
+    }
+  },
+  "light": {
+    "gpui": {
+      "checkpoints": 69,
+      "faceRGB": {
+        "disabled-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "disabled-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "disabled-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "disabled-interrupted": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "disabled-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "disabled-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "escape-before-up": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "escape-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "escape-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "escape-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "escape-interrupted": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "escape-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "escape-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "outside-before-up": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "outside-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "outside-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "outside-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "outside-interrupted": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "outside-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "outside-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "reenabled-before-up": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "reenabled-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "reenabled-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "reenabled-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "reenabled-interrupted": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "reenabled-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "reenabled-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "reinserted-before-up": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "reinserted-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "reinserted-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "reinserted-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "reinserted-interrupted": [
+          80.0,
+          141.0,
+          160.0
+        ],
+        "reinserted-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "reinserted-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "removed-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "removed-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "removed-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "removed-interrupted": [
+          80.0,
+          141.0,
+          160.0
+        ],
+        "removed-released": [
+          80.0,
+          141.0,
+          160.0
+        ],
+        "removed-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "rest": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "steady-before-up": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "steady-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "steady-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "steady-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "steady-interrupted": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "steady-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "steady-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-before-up": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "window-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "window-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "window-interrupted": [
+          97.0,
+          162.0,
+          182.0
+        ],
+        "window-outside-before-up": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-outside-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-outside-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "window-outside-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "window-outside-interrupted": [
+          97.0,
+          162.0,
+          182.0
+        ],
+        "window-outside-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-outside-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-restored": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-steady-before-up": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "window-steady-done": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-steady-fresh": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "window-steady-held": [
+          107.0,
+          172.5,
+          192.5
+        ],
+        "window-steady-interrupted": [
+          97.0,
+          162.0,
+          182.0
+        ],
+        "window-steady-released": [
+          126.0,
+          192.5,
+          212.5
+        ],
+        "window-steady-restored": [
+          126.0,
+          192.5,
+          212.5
+        ]
+      },
+      "frameIDs": {
+        "disabled-done": 0,
+        "disabled-fresh": 1,
+        "disabled-held": 1,
+        "disabled-interrupted": 2,
+        "disabled-released": 2,
+        "disabled-restored": 0,
+        "escape-before-up": 1,
+        "escape-done": 0,
+        "escape-fresh": 1,
+        "escape-held": 1,
+        "escape-interrupted": 1,
+        "escape-released": 0,
+        "escape-restored": 0,
+        "outside-before-up": 0,
+        "outside-done": 0,
+        "outside-fresh": 1,
+        "outside-held": 1,
+        "outside-interrupted": 2,
+        "outside-released": 0,
+        "outside-restored": 0,
+        "reenabled-before-up": 1,
+        "reenabled-done": 0,
+        "reenabled-fresh": 1,
+        "reenabled-held": 1,
+        "reenabled-interrupted": 2,
+        "reenabled-released": 0,
+        "reenabled-restored": 0,
+        "reinserted-before-up": 0,
+        "reinserted-done": 0,
+        "reinserted-fresh": 1,
+        "reinserted-held": 1,
+        "reinserted-interrupted": 3,
+        "reinserted-released": 0,
+        "reinserted-restored": 0,
+        "removed-done": 0,
+        "removed-fresh": 1,
+        "removed-held": 1,
+        "removed-interrupted": 3,
+        "removed-released": 3,
+        "removed-restored": 0,
+        "rest": 0,
+        "steady-before-up": 0,
+        "steady-done": 0,
+        "steady-fresh": 1,
+        "steady-held": 1,
+        "steady-interrupted": 2,
+        "steady-released": 0,
+        "steady-restored": 0,
+        "window-before-up": 1,
+        "window-done": 0,
+        "window-fresh": 1,
+        "window-held": 1,
+        "window-interrupted": 4,
+        "window-outside-before-up": 0,
+        "window-outside-done": 0,
+        "window-outside-fresh": 1,
+        "window-outside-held": 1,
+        "window-outside-interrupted": 4,
+        "window-outside-released": 0,
+        "window-outside-restored": 0,
+        "window-released": 0,
+        "window-restored": 0,
+        "window-steady-before-up": 1,
+        "window-steady-done": 0,
+        "window-steady-fresh": 1,
+        "window-steady-held": 1,
+        "window-steady-interrupted": 4,
+        "window-steady-released": 0,
+        "window-steady-restored": 0
+      },
+      "mismatches": [],
+      "released": {
+        "disabled": false,
+        "escape": true,
+        "outside": false,
+        "reenabled": true,
+        "reinserted": false,
+        "removed": false,
+        "steady": true,
+        "window": true,
+        "window-outside": false,
+        "window-steady": true
+      }
+    },
+    "maxFaceMeanError": 22.67,
+    "swiftui": {
+      "checkpoints": 69,
+      "faceRGB": {
+        "disabled-done": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "disabled-fresh": [
+          102.0,
+          173.0,
+          196.0
+        ],
+        "disabled-held": [
+          102.0,
+          173.0,
+          196.0
+        ],
+        "disabled-interrupted": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "disabled-released": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "disabled-restored": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "escape-before-up": [
+          102.0,
+          173.0,
+          196.0
+        ],
+        "escape-done": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "escape-fresh": [
+          102.0,
+          173.0,
+          196.0
+        ],
+        "escape-held": [
+          102.0,
+          173.0,
+          196.0
+        ],
+        "escape-interrupted": [
+          102.0,
+          173.0,
+          196.0
+        ],
+        "escape-released": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "escape-restored": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "outside-before-up": [
+          123.0,
+          205.0,
+          232.0
+        ],
+        "outside-done": [
+          124.0,
+          198.0,
+          224.0
+        ],
+        "outside-fresh": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "outside-held": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "outside-interrupted": [
+          121.5,
+          193.0,
+          216.0
+        ],
+        "outside-released": [
+          123.0,
+          196.0,
+          221.0
+        ],
+        "outside-restored": [
+          122.0,
+          193.0,
+          217.0
+        ],
+        "reenabled-before-up": [
+          103.0,
+          195.0,
+          225.0
+        ],
+        "reenabled-done": [
+          124.0,
+          198.0,
+          224.0
+        ],
+        "reenabled-fresh": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "reenabled-held": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "reenabled-interrupted": [
+          121.5,
+          193.0,
+          216.0
+        ],
+        "reenabled-released": [
+          123.0,
+          199.0,
+          224.0
+        ],
+        "reenabled-restored": [
+          122.0,
+          193.0,
+          217.0
+        ],
+        "reinserted-before-up": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "reinserted-done": [
+          122.0,
+          201.0,
+          225.0
+        ],
+        "reinserted-fresh": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "reinserted-held": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "reinserted-interrupted": [
+          80.0,
+          141.0,
+          161.0
+        ],
+        "reinserted-released": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "reinserted-restored": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "removed-done": [
+          123.0,
+          199.0,
+          224.0
+        ],
+        "removed-fresh": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "removed-held": [
+          102.0,
+          173.0,
+          196.0
+        ],
+        "removed-interrupted": [
+          80.0,
+          141.0,
+          161.0
+        ],
+        "removed-released": [
+          80.0,
+          141.0,
+          161.0
+        ],
+        "removed-restored": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "rest": [
+          122.0,
+          193.0,
+          216.5
+        ],
+        "steady-before-up": [
+          126.0,
+          219.0,
+          249.0
+        ],
+        "steady-done": [
+          124.0,
+          198.0,
+          224.0
+        ],
+        "steady-fresh": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "steady-held": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "steady-interrupted": [
+          121.5,
+          193.0,
+          216.0
+        ],
+        "steady-released": [
+          124.0,
+          198.0,
+          224.0
+        ],
+        "steady-restored": [
+          122.0,
+          193.0,
+          217.0
+        ],
+        "window-before-up": [
+          103.0,
+          195.0,
+          225.0
+        ],
+        "window-done": [
+          122.0,
+          201.0,
+          225.0
+        ],
+        "window-fresh": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "window-held": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "window-interrupted": [
+          96.0,
+          191.0,
+          220.0
+        ],
+        "window-outside-before-up": [
+          123.0,
+          205.0,
+          232.0
+        ],
+        "window-outside-done": [
+          123.0,
+          199.0,
+          224.0
+        ],
+        "window-outside-fresh": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "window-outside-held": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "window-outside-interrupted": [
+          96.0,
+          191.0,
+          220.0
+        ],
+        "window-outside-released": [
+          123.0,
+          198.0,
+          221.0
+        ],
+        "window-outside-restored": [
+          122.0,
+          193.0,
+          217.0
+        ],
+        "window-released": [
+          122.0,
+          200.0,
+          225.0
+        ],
+        "window-restored": [
+          122.0,
+          193.0,
+          217.0
+        ],
+        "window-steady-before-up": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "window-steady-done": [
+          122.0,
+          201.0,
+          226.0
+        ],
+        "window-steady-fresh": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "window-steady-held": [
+          103.0,
+          197.0,
+          227.0
+        ],
+        "window-steady-interrupted": [
+          96.0,
+          191.0,
+          220.0
+        ],
+        "window-steady-released": [
+          122.0,
+          201.0,
+          225.0
+        ],
+        "window-steady-restored": [
+          122.0,
+          193.5,
+          218.0
+        ]
+      },
+      "frameIDs": {
+        "disabled-done": 3,
+        "disabled-fresh": 2,
+        "disabled-held": 2,
+        "disabled-interrupted": 4,
+        "disabled-released": 4,
+        "disabled-restored": 3,
+        "escape-before-up": 1,
+        "escape-done": 3,
+        "escape-fresh": 2,
+        "escape-held": 1,
+        "escape-interrupted": 1,
+        "escape-released": 0,
+        "escape-restored": 0,
+        "outside-before-up": 21,
+        "outside-done": 24,
+        "outside-fresh": 18,
+        "outside-held": 20,
+        "outside-interrupted": 8,
+        "outside-released": 22,
+        "outside-restored": 23,
+        "reenabled-before-up": 9,
+        "reenabled-done": 13,
+        "reenabled-fresh": 12,
+        "reenabled-held": 6,
+        "reenabled-interrupted": 8,
+        "reenabled-released": 10,
+        "reenabled-restored": 11,
+        "reinserted-before-up": 0,
+        "reinserted-done": 26,
+        "reinserted-fresh": 6,
+        "reinserted-held": 25,
+        "reinserted-interrupted": 5,
+        "reinserted-released": 0,
+        "reinserted-restored": 0,
+        "removed-done": 7,
+        "removed-fresh": 6,
+        "removed-held": 2,
+        "removed-interrupted": 5,
+        "removed-released": 5,
+        "removed-restored": 0,
+        "rest": 0,
+        "steady-before-up": 15,
+        "steady-done": 19,
+        "steady-fresh": 18,
+        "steady-held": 14,
+        "steady-interrupted": 8,
+        "steady-released": 16,
+        "steady-restored": 17,
+        "window-before-up": 29,
+        "window-done": 33,
+        "window-fresh": 32,
+        "window-held": 27,
+        "window-interrupted": 28,
+        "window-outside-before-up": 37,
+        "window-outside-done": 40,
+        "window-outside-fresh": 27,
+        "window-outside-held": 27,
+        "window-outside-interrupted": 28,
+        "window-outside-released": 38,
+        "window-outside-restored": 39,
+        "window-released": 30,
+        "window-restored": 31,
+        "window-steady-before-up": 6,
+        "window-steady-done": 36,
+        "window-steady-fresh": 27,
+        "window-steady-held": 34,
+        "window-steady-interrupted": 28,
+        "window-steady-released": 26,
+        "window-steady-restored": 35
+      },
+      "mismatches": [],
+      "released": {
+        "disabled": false,
+        "escape": true,
+        "outside": false,
+        "reenabled": true,
+        "reinserted": false,
+        "removed": false,
+        "steady": true,
+        "window": true,
+        "window-outside": false,
+        "window-steady": true
+      }
+    }
+  }
+}

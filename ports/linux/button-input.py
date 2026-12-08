@@ -94,6 +94,32 @@ def focus_run(out):
         return dict(backend=backend, scale=scale, phases=phases)
 
     snap("open")
+    if os.getenv("GLASS_BUTTON_INTERRUPTS") == "1":
+        for case in ("escape", "disabled", "removed", "reenabled", "steady", "outside", "reinserted"):
+            # Keep the compositor cursor clear of the center of the label.
+            pointer("move", 108, 170)
+            pointer("press")
+            snap(case+"-held")
+            key("Escape" if case == "escape" else ("r" if case in ("removed", "reinserted") else "d"))
+            snap(case+"-interrupted")
+            if case not in ("disabled", "removed"):
+                if case != "escape":
+                    key("e")
+                if case != "steady":
+                    pointer("move", 180 if case == "outside" else 113, 170)
+                snap(case+"-before-up")
+            pointer("release")
+            snap(case+"-released")
+            if case in ("disabled", "removed"):
+                key("e")
+            snap(case+"-restored")
+            pointer("move", 108, 170)
+            pointer("press")
+            snap(case+"-fresh")
+            pointer("release")
+            snap(case+"-done")
+        return dict(backend=backend, scale=scale, phases=phases)
+
     if traversal:
         # Each row starts where the preceding restored grid left focus.
         for case, change, tabs in (("pair", "p", 4), ("wrap", "w", 1),

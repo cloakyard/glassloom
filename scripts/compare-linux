@@ -16,6 +16,7 @@ nested=0
 button_sizes=0
 button_edges=0
 button_focus=0
+button_interrupts=0
 button_recovery=0
 button_traversal=0
 button_tones=0
@@ -43,7 +44,7 @@ elif [ "${1:-}" = --sheet ]; then
         nested=1
         shift
     fi
-elif [ "${1:-}" = --button-sizes ] || [ "${1:-}" = --button-edges ] || [ "${1:-}" = --button-focus ] || \
+elif [ "${1:-}" = --button-interrupts ] || [ "${1:-}" = --button-sizes ] || [ "${1:-}" = --button-edges ] || [ "${1:-}" = --button-focus ] || \
      [ "${1:-}" = --button-recovery ] || [ "${1:-}" = --button-traversal ] || [ "${1:-}" = --button-tones ] || [ "${1:-}" = --button-detail ] || [ "${1:-}" = --button-scroll ] || [ "${1:-}" = --button-stripes ]; then
     if [ "$1" = --button-stripes ]; then button_scroll=1; button_pattern=stripes; fi
     if [ "$1" = --button-scroll ]; then button_scroll=1; fi
@@ -51,6 +52,7 @@ elif [ "${1:-}" = --button-sizes ] || [ "${1:-}" = --button-edges ] || [ "${1:-}
     if [ "$1" = --button-tones ]; then button_focus=1; button_tones=1; fi
     if [ "$1" = --button-traversal ]; then button_focus=1; button_traversal=1; fi
     if [ "$1" = --button-recovery ]; then button_focus=1; button_recovery=1; fi
+    if [ "$1" = --button-interrupts ]; then button_focus=1; button_recovery=1; button_interrupts=1; fi
     if [ "$1" = --button-focus ]; then button_focus=1; fi
     if [ "$1" = --button-edges ]; then button_edges=1; fi
     example=button_sizes
@@ -115,6 +117,7 @@ run_window() {
     mkdir -p "$dir"
     docker run --rm "$@" -v "$PWD:/study:ro" -v "$dir:/out" -v "$cache-target":/build:ro \
         -e GLASS_SURFACE_LOSS="$surface_loss" -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
+        -e GLASS_BUTTON_INTERRUPTS="$button_interrupts" \
         -e GLASS_BUTTON_RECOVERY="$button_recovery" -e GLASS_BUTTON_FOCUS="$button_focus" -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SLIDER="$slider" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
             status=0
             runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "$2" || status=$?
@@ -155,6 +158,7 @@ if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then
     if [ "$button_sizes" = 1 ]; then verifier=verify-button-sizes.py; fi
     if [ "$button_focus" = 1 ]; then verifier=verify-button-focus.py; fi
     if [ "$button_recovery" = 1 ]; then verifier=verify-button-recovery.py; fi
+    if [ "$button_interrupts" = 1 ]; then verifier=verify-button-interruptions.py; fi
     if [ "$button_traversal" = 1 ]; then verifier=verify-button-traversal.py; fi
     if [ "$button_scroll" = 1 ]; then verifier=verify-linux-scroll.py; fi
     if [ "$button_detail" = 1 ]; then verifier=verify-button-detail.py; fi

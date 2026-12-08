@@ -15,10 +15,10 @@ def read(path):
     return json.loads((path/"focus.json").read_text())
 
 
-def frames(path, names):
+def frames(path, names, *, first="open"):
     # Keep an index of lossless RGB frames, including repeated settled states.
     index = path/"frames.json"
-    if (path/"open.png").exists():
+    if (path/(first+".png")).exists():
         unique = {}
         ids = []
         for name in names:

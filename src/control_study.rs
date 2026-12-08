@@ -509,6 +509,10 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     v.alternate = true;
                 }
                 4 => v.removed = true,
+                5 if v.control == Control::Button => {
+                    v.disabled = false;
+                    v.removed = false;
+                }
                 5 => return v.actions,
                 6 => return i32::from(v.focus.is_focused(w)),
                 _ if v.control != Control::Button => return v.selection as i32,
