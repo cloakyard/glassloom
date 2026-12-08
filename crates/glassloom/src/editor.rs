@@ -184,6 +184,20 @@ impl Editor {
 
 pub(crate) type Layout = Rc<RefCell<Option<(Bounds<Pixels>, Line)>>>;
 
+// Match the regular SwiftUI field only when GPUI fell back to DejaVu Sans.
+// Shape at the adjusted size so selection, hit testing and input-method
+// bounds all use the same advances. Leave application fonts alone.
+#[cfg(any(target_os = "linux", test))]
+fn linux_size(font: &gpui::Font, resolved: impl FnOnce() -> Option<gpui::Font>) -> Pixels {
+    if *font == gpui::font(".SystemUIFont")
+        && resolved().is_some_and(|f| f.family.as_ref() == "DejaVu Sans")
+    {
+        px(12.)
+    } else {
+        px(13.)
+    }
+}
+
 // SwiftUI's regular SecureField places 5.5 pt dots on 8 pt centers.
 // Never send the secret to shaping, font fallback, or the glyph cache.
 const ADVANCE: f32 = 8.;
@@ -270,7 +284,14 @@ impl Editor {
                 let line = if let Some(display) = display {
                     let mut run = w.text_style().to_run(display.len());
                     run.color = if empty { hint } else { text }.into();
-                    Line::Text(w.text_system().shape_line(display, px(13.), &[run], None))
+                    let system = w.text_system();
+                    #[cfg(target_os = "linux")]
+                    let size = linux_size(&run.font, || {
+                        system.get_font_for_id(system.resolve_font(&run.font))
+                    });
+                    #[cfg(not(target_os = "linux"))]
+                    let size = px(13.);
+                    Line::Text(system.shape_line(display, size, &[run], None))
                 } else {
                     Line::Mask(count)
                 };
@@ -444,6 +465,22 @@ pub(crate) use impl_input;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn linux_typography_only_adjusts_the_measured_fallback() {
+        let default = gpui::font(".SystemUIFont");
+        let fallback = || Some(gpui::font("DejaVu Sans"));
+        assert_eq!(linux_size(&default, fallback), px(12.));
+        assert_eq!(linux_size(&default, || None), px(13.));
+        assert_eq!(
+            linux_size(&default, || Some(gpui::font("Noto Sans"))),
+            px(13.)
+        );
+        assert_eq!(
+            linux_size(&gpui::font("DejaVu Sans"), || unreachable!()),
+            px(13.)
+        );
+    }
 
     #[test]
     fn utf16_offsets_round_trip_and_never_split_surrogates() {
