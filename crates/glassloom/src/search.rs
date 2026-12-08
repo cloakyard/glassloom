@@ -3,8 +3,8 @@ use crate::editor::{Editor, Layout, impl_input};
 use crate::{GlassMaterial, GlassSurface, focus::focus};
 use gpui::{
     App, Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, MouseButton,
-    MouseDownEvent, PathBuilder, Render, SharedString, Window, WindowAppearance, canvas, div,
-    point, prelude::*, px, rgb, rgba,
+    MouseDownEvent, MouseMoveEvent, PathBuilder, Render, SharedString, Window, WindowAppearance,
+    canvas, div, point, prelude::*, px, rgb, rgba,
 };
 
 /// One intentional submission, after any highlighted completion has replaced the query.
@@ -22,6 +22,7 @@ pub struct GlassSearch {
     focus: FocusHandle,
     editor: Editor,
     layout: Layout,
+    dragging: bool,
     presented: bool,
     scopes: Vec<SharedString>,
     scope: usize,
@@ -47,6 +48,8 @@ impl GlassSearch {
         .detach();
         cx.on_blur(&focus, w, |s, w, cx| {
             s.presented = false;
+            s.dragging = false;
+            s.editor.break_group();
             s.close_options();
             w.refresh();
             cx.notify();
@@ -55,8 +58,9 @@ impl GlassSearch {
         Self {
             prompt: prompt.into(),
             focus,
-            editor: Editor::default(),
+            editor: Editor::new(false),
             layout: Default::default(),
+            dragging: false,
             presented: false,
             scopes: Vec::new(),
             scope: 0,
@@ -87,8 +91,7 @@ impl GlassSearch {
         self.presented
     }
     pub fn set_query(&mut self, text: &str, cx: &mut Context<Self>) {
-        self.editor = Editor::default();
-        self.editor.replace(None, text, false, None);
+        self.editor.reset(text);
         self.close_options();
         cx.notify();
     }
@@ -129,7 +132,10 @@ impl GlassSearch {
         }
         let key = event.keystroke.key.as_str();
         let mods = event.keystroke.modifiers;
-        if self.editor.word_key(key, &mods, false) {
+        if self.editor.history_key(key, &mods) {
+            self.refresh(cx);
+            w.prevent_default();
+        } else if self.editor.word_key(key, &mods, false) {
             if matches!(key, "delete" | "backspace") {
                 self.refresh(cx);
             }
@@ -173,10 +179,7 @@ impl GlassSearch {
                 }
                 "left" | "right" => self.editor.step(key == "right", mods.shift),
                 "backspace" | "delete" => {
-                    if self.editor.selection().is_empty() {
-                        self.editor.step(key == "delete", true);
-                    }
-                    self.editor.replace(None, "", false, None);
+                    self.editor.delete(key == "delete");
                     self.refresh(cx);
                 }
                 _ => return,
@@ -300,15 +303,29 @@ impl Render for GlassSearch {
                 cx.listener(|s, e: &MouseDownEvent, w, cx| {
                     focus(&s.focus, w, cx);
                     s.presented = true;
+                    s.dragging = e.click_count == 1;
                     if let Some(i) = s.editor.index(&s.layout, e.position, false) {
-                        if e.click_count >= 2 {
-                            s.editor.select(0..s.editor.text.len());
-                        } else {
-                            s.editor.select(i..i);
-                        }
+                        s.editor.pointer(i, e.click_count, e.modifiers.shift, false);
                     }
                     cx.notify();
                 }),
+            )
+            .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| {
+                if s.dragging
+                    && e.pressed_button == Some(MouseButton::Left)
+                    && let Some(i) = s.editor.index(&s.layout, e.position, false)
+                {
+                    s.editor.head = i;
+                    cx.notify();
+                }
+            }))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|s, _, _, _| s.dragging = false),
+            )
+            .on_mouse_up_out(
+                MouseButton::Left,
+                cx.listener(|s, _, _, _| s.dragging = false),
             )
             .child(
                 canvas(

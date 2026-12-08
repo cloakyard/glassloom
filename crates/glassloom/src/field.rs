@@ -75,13 +75,14 @@ impl<const M: bool> GlassField<M> {
             field.pointer_focus = false;
             field.dragging = false;
             field.editor.marked = None;
+            field.editor.break_group();
             cx.notify();
         })
         .detach();
         Self {
             prompt: prompt.into(),
             focus,
-            editor: Editor::default(),
+            editor: Editor::new(M),
             layout: Layout::default(),
             clipboard: None,
             pointer_focus: false,
@@ -94,8 +95,7 @@ impl<const M: bool> GlassField<M> {
         self
     }
     pub fn set_text(&mut self, text: &str, cx: &mut Context<Self>) {
-        self.editor = Editor::default();
-        self.editor.replace(None, text, false, None);
+        self.editor.reset(text);
         cx.notify();
     }
     pub fn is_empty(&self) -> bool {
@@ -125,7 +125,7 @@ impl<const M: bool> GlassField<M> {
             None => cx.write_to_clipboard(ClipboardItem::new_string(text)),
         }
         if cut {
-            self.editor.replace(None, "", false, None);
+            self.editor.replace_separately("");
         }
     }
     fn paste(&mut self, cx: &mut Context<Self>) {
@@ -134,7 +134,7 @@ impl<const M: bool> GlassField<M> {
             None => cx.read_from_clipboard().and_then(|item| item.text()),
         };
         if let Some(value) = value {
-            self.editor.replace(None, &value, false, None);
+            self.editor.replace_separately(&value);
         }
     }
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
@@ -154,7 +154,7 @@ impl<const M: bool> GlassField<M> {
         if self.editor.marked.is_some() {
             return;
         }
-        if self.editor.word_key(key, &mods, M) {
+        if self.editor.history_key(key, &mods) || self.editor.word_key(key, &mods, M) {
             w.prevent_default();
             cx.stop_propagation();
             cx.notify();
@@ -180,10 +180,7 @@ impl<const M: bool> GlassField<M> {
                 "home" | "end" => self.edge(key == "end", mods.shift),
                 "left" | "right" => self.editor.step(key == "right", mods.shift),
                 "delete" | "backspace" => {
-                    if self.editor.selection().is_empty() {
-                        self.editor.step(key == "delete", true);
-                    }
-                    self.editor.replace(None, "", false, None);
+                    self.editor.delete(key == "delete");
                 }
                 "enter" => {
                     if !event.is_held {
@@ -213,6 +210,7 @@ impl<const M: bool> GlassField<M> {
         cx.notify();
     }
     fn edge(&mut self, end: bool, extend: bool) {
+        self.editor.break_group();
         self.editor.head = if end { self.editor.text.len() } else { 0 };
         if !extend {
             self.editor.anchor = self.editor.head;
@@ -278,13 +276,8 @@ where
                     field.pointer_focus = !field.focus.is_focused(w);
                     focus(&field.focus, w, cx);
                     field.dragging = e.click_count == 1;
-                    if e.click_count >= 2 {
-                        field.select_all(cx);
-                    } else if let Some(i) = field.editor.index(&field.layout, e.position, M) {
-                        if !e.modifiers.shift {
-                            field.editor.anchor = i;
-                        }
-                        field.editor.head = i;
+                    if let Some(i) = field.editor.index(&field.layout, e.position, M) {
+                        field.editor.pointer(i, e.click_count, e.modifiers.shift, M);
                     }
                     cx.notify();
                 }),

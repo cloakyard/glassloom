@@ -9,9 +9,11 @@ use unicode_segmentation::UnicodeSegmentation;
 
 #[cfg(gpui_accesskit)]
 mod accessibility;
+mod history;
 
 #[derive(Default)]
 pub(crate) struct Editor {
+    history: Option<history::History>,
     pub(crate) text: String,
     pub(crate) anchor: usize,
     pub(crate) head: usize,
@@ -41,6 +43,7 @@ impl Editor {
         start..start + self.text[range].encode_utf16().count()
     }
     pub(crate) fn select(&mut self, range: Range<usize>) {
+        self.break_group();
         self.anchor = range.start;
         self.head = range.end;
     }
@@ -51,6 +54,10 @@ impl Editor {
         marking: bool,
         relative: Option<Range<usize>>,
     ) {
+        let composing = self.marked.is_some();
+        if (marking || range.is_some()) && !composing {
+            self.break_group();
+        }
         let target = range
             .map(|r| self.bytes(r))
             .or_else(|| self.marked.take())
@@ -58,12 +65,20 @@ impl Editor {
         let value = value.replace(['\r', '\n', '\t'], " ");
         let start = target.start;
         let end = start + value.len();
+        if let Some(history) = &mut self.history {
+            history.record(&self.text, target.clone(), &value, composing);
+        }
         self.text.replace_range(target, &value);
         self.marked = (marking && !value.is_empty()).then_some(start..end);
-        self.select(match relative {
+        let selection = match relative {
             Some(r) => start + byte(&value, r.start)..start + byte(&value, r.end.max(r.start)),
             None => end..end,
-        });
+        };
+        self.anchor = selection.start;
+        self.head = selection.end;
+        if composing && !marking {
+            self.break_group();
+        }
     }
     /// Option on Mac and Ctrl on the other desktops. Move backward to a
     /// word start or forward to a word end, preserving a Shift anchor.
@@ -85,6 +100,9 @@ impl Editor {
         true
     }
     fn word(&mut self, right: bool, extend: bool, delete: bool, masked: bool) {
+        if !delete {
+            self.break_group();
+        }
         if !delete || self.selection().is_empty() {
             // Masked navigation must never reveal internal word boundaries.
             self.head = match (right, masked) {
@@ -110,7 +128,39 @@ impl Editor {
             self.anchor = self.head;
         }
     }
+    pub(crate) fn pointer(&mut self, index: usize, clicks: usize, extend: bool, masked: bool) {
+        self.break_group();
+        if clicks >= 3 || (clicks == 2 && masked) {
+            self.select(0..self.text.len());
+        } else if clicks == 2 {
+            if let Some((start, word)) = self
+                .text
+                .split_word_bound_indices()
+                .find(|(i, word)| i + word.len() > index || i + word.len() == self.text.len())
+            {
+                self.select(start..start + word.len());
+            }
+        } else {
+            if !extend {
+                self.anchor = index;
+            }
+            self.head = index;
+        }
+    }
+
+    pub(crate) fn delete(&mut self, right: bool) {
+        if self.selection().is_empty() {
+            self.move_head(right, true);
+        }
+        self.replace(None, "", false, None);
+    }
+
     pub(crate) fn step(&mut self, right: bool, extend: bool) {
+        self.break_group();
+        self.move_head(right, extend);
+    }
+
+    fn move_head(&mut self, right: bool, extend: bool) {
         let range = self.selection();
         self.head = if !range.is_empty() && !extend {
             if right { range.end } else { range.start }
@@ -313,6 +363,7 @@ macro_rules! impl_input {
             }
             fn unmark_text(&mut self, _: &mut Window, cx: &mut Context<Self>) {
                 self.editor.marked = None;
+                self.editor.break_group();
                 self.refresh(cx);
             }
             fn replace_text_in_range(

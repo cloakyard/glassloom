@@ -98,6 +98,7 @@ impl Editor {
         if self.marked.is_some() || text != self.text {
             return false;
         }
+        self.break_group();
         self.anchor = anchor;
         self.head = head;
         true
