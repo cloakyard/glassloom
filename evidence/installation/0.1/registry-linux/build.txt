@@ -33,3 +33,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 Verified the Linux app and 0.1 API from the temporary registry. Nothing was published.
 Verified slider range, AT-SPI set, keyboard focus, drag interruption, stretch, recoil and outside release in four Linux windows
 Verified slider range, AT-SPI set, keyboard focus, drag interruption, stretch, recoil and outside release in four Linux windows
+
+Repeat build with the same 12 archive checksums, compared with fresh preview windows
+Light · Matched all 28 resting slider images against the pinned preview
+Dark · Matched all 28 resting slider images against the pinned preview

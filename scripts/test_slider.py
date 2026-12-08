@@ -82,6 +82,16 @@ class SliderTests(unittest.TestCase):
         run["steps"]["maximum"]["focused"] = False
         self.assertNotEqual(contract(report), expected)
 
+    def test_registry_rejects_wrong_appearance_at_the_same_slider_value(self):
+        controls = scripts.parent/"evidence/installation/0.1/registry-linux/control"
+        actual = self.path.parent/"actual"
+        shutil.copytree(controls/"light", actual)
+        # Both images show the same minimum value with the same thumb position.
+        still = Path("wayland-2/minimum.png")
+        shutil.copyfile(controls/"dark"/still, actual/still)
+        with self.assertRaisesRegex(ValueError, "wayland-2/minimum.png"):
+            linux["compare_pixels"](actual, controls/"light")
+
     def test_wayland_hand_is_not_the_white_thumb(self):
         frames = self.check_pointer()["frames"]
         self.assertLess(frames["return"]["upper_white_area_pt2"], 10)
