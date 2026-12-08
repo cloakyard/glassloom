@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report release coverage and keep the README and Astro roadmap in sync."""
+"""Report outstanding component verification and release checks and keep the README and Astro roadmap in sync."""
 import argparse
 import re
 from pathlib import Path
@@ -41,15 +41,17 @@ def main():
     phases = count(ROADMAP.read_text())
     done = sum(map(sum, phases.values()))
     total = sum(map(len, phases.values()))
-    percent = (200 * done + total) // (2 * total)
-    summary = f"**{percent}% complete · {100-percent}% pending**"
-    label = f"{done} of {total} release milestones verified, {total-done} remaining"
-    print(summary, label)
+    label = f"{total-done} of {total} release checks remain open"
+    print("SwiftUI components", components.coverage(groups))
+    print(components.pair_summary(groups))
+    _, platforms, _ = components.workload(groups)
+    for os, row in platforms.items():
+        print(f"{os}   {row['Verified']} verified · {row['Partial']} partial · {row['Planned']} planned")
+    print(f"{label} · {done} done. Release checks have different scopes and can overlap component work.")
     for phase, items in phases.items():
         print(f"{phase}   {sum(items)}/{len(items)}")
     inventory = ROOT / "docs/components.md"
     expected = components.render(groups)
-    print("SwiftUI components", components.coverage(groups))
     stale = []
     if not inventory.exists() or inventory.read_text() != expected:
         if args.write:
@@ -58,9 +60,11 @@ def main():
             stale.append(inventory.name)
     for file, prefix in ((README, "docs/roadmap.md"), (ROADMAP, "")):
         content = file.read_text()
-        line = f"{summary} · [{label}]({prefix}#release-milestones)."
         target = "docs/components.md" if file == README else "components.md"
-        line += f"\n\n[SwiftUI component parity]({target}) · {components.coverage(groups)}"
+        line = f"**[SwiftUI component parity]({target})** · {components.coverage(groups)}"
+        line += f"\n\n{components.pair_summary(groups)}"
+        line += (f"\n\n[{label}]({prefix}#release-milestones). These checks cover different amounts "
+                 "of work and overlap with component testing.")
         updated, n = re.subn(r"<!-- progress:start -->.*?<!-- progress:end -->",
                              f"<!-- progress:start -->\n{line}\n<!-- progress:end -->", content, flags=re.S)
         if n != 1:

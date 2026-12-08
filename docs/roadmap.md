@@ -1,9 +1,11 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**80% complete · 20% pending** · [24 of 30 release milestones verified, 6 remaining](#release-milestones).
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 13 partial and 121 planned.
 
-[SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 13 partial and 121 planned.
+402 of 402 component–platform pairs still need verification (100.0% pending). 26 have evidence (6.5%), including 0 verified. 376 have no recorded comparison.
+
+[7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
 
 Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. The Windows D3D11 pass is opt-in and awaits its first native run. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
@@ -38,7 +40,7 @@ Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to
 
 ## Release milestones
 
-Each item counts once. Partial work stays pending until the stated check passes. The percentage tracks coverage of this release plan. It does not estimate time, engineering effort or visual similarity to SwiftUI. The platform table and [behavior study](research.md#liquid-glass-behavior-coverage) describe the limits of the recordings.
+Each item counts once. Partial work stays pending until the stated check passes. Running a benchmark records evidence. Meeting a performance target requires a passing result. We report open checks separately from component verification to avoid counting the same work twice. The platform table and [behavior study](research.md#liquid-glass-behavior-coverage) describe the limits of the recordings.
 
 ### 0 · Feasibility
 
@@ -81,7 +83,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 - **Done** Stabilize the [0.1 Rust API](integration.md#api-compatibility) and install GPUI from clean macOS and Linux consumer projects.
 - **Done** Measure [end-to-end frame times](research.md#metal-frame-times) for 1, 8 and 24 controls at 1080p and 4K on Metal.
-- **Done** Check idle redraws and estimated missed refreshes against the 60 Hz and 120 Hz targets on Metal. All 32 runs exceeded the latency budget.
+- **Pending** Meet the Metal end-to-end p95 budgets of 16.7 ms at 60 Hz and 8.3 ms at 120 Hz while keeping idle submissions at zero. The [32 recorded runs](research.md#metal-frame-times) passed the idle check and missed both latency budgets.
 - **Done** Publish a [support matrix](integration.md#platform-support) with reproducible visual, accessibility and performance checks.
 - **Pending** Publish Glassloom to crates.io and verify [`cargo add glassloom`](integration.md#install-from-cratesio) in a clean app on each supported platform.
 

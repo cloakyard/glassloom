@@ -26,6 +26,14 @@ const groups = catalog.map(group => ({
 const targets = groups.flatMap(g => g.rows).filter(r => r.progress !== "Reference");
 const verified = targets.filter(r => r.progress === "Verified").length;
 const partial = targets.filter(r => r.progress === "Partial").length;
+const breakdown = platforms.map((name, i) => {
+  const passed = targets.filter(row => row.states[i] === "Verified").length;
+  const started = targets.filter(row => row.states[i] === "Partial").length;
+  return { name, passed, started, planned: targets.length - passed - started };
+});
+const pairs = targets.length * platforms.length;
+const open = pairs - breakdown.reduce((sum, row) => sum + row.passed, 0);
+const missing = breakdown.reduce((sum, row) => sum + row.planned, 0);
 const references = groups.flatMap(g => g.rows).length - targets.length;
 const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
 ---
@@ -34,6 +42,16 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
     <h2 id="coverage" tabindex="-1">Coverage</h2>
     <p><strong>{partial} partial · {targets.length-partial-verified} planned · {verified} verified</strong></p>
     <p>We track {targets.length} desktop targets separately from the <a href="/roadmap/">release roadmap</a>. Full parity requires visual, motion, input, focus and accessibility checks on macOS, Linux and Windows.</p>
+    <p id="pair-summary"><strong>{open} of {pairs} component–platform pairs still need verification.</strong> {pairs - missing} have evidence ({((pairs - missing) * 100 / pairs).toFixed(1)}%). The other {missing} have no recorded comparison.</p>
+    <div class="table-scroll" role="region" aria-label="Verification by platform" tabindex="0">
+      <table id="platform-coverage">
+        <thead><tr><th scope="col">Platform</th><th scope="col">Verified</th><th scope="col">Partial</th><th scope="col">Planned</th><th scope="col">Still to verify</th></tr></thead>
+        <tbody>{breakdown.map(row => <tr>
+          <th scope="row">{row.name}</th><td>{row.passed}</td><td>{row.started}</td><td>{row.planned}</td><td>{row.started + row.planned}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p>Partial results stay open. Linux comparisons currently use software Vulkan. Each row counts one check per component, regardless of the engineering time needed.</p>
     <p>Styles are grouped by control. The {references} additional references cover specialized Apple experiences, legacy APIs and companion frameworks.</p>
     <div id="component-tools" hidden>
       <div class="component-filters">
@@ -45,9 +63,17 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
           </div>
         </div>
         <div>
-          <label class="air-label" for="component-status">Coverage</label>
+          <label class="air-label" for="component-platform">Platform</label>
+          <select id="component-platform" class="air-field">
+            <option value="">All platforms</option>
+            {platforms.map((name, index) => <option value={String(index)}>{name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="air-label" for="component-status">Status</label>
           <select id="component-status" class="air-field">
             <option value="">All entries</option>
+            <option value="open">Still to verify</option>
             {["Partial", "Planned", "Verified", "Reference"].map(s => <option>{s}</option>)}
           </select>
         </div>
@@ -61,7 +87,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
   {groups.map(({slug, text, rows}) => <section aria-labelledby={slug} class="component-section">
     <h2 id={slug} tabindex="-1">{text}</h2>
     <dl>
-      {rows.map(({item, apple, states, progress}) => <div class="component-row" data-status={progress}>
+      {rows.map(({item, apple, states, progress}) => <div class="component-row" data-status={progress} data-platforms={progress === "Reference" ? "" : states.join(",")}>
         <dt><a href={apple}>{item.name}</a><span>{progress}</span></dt>
         <dd>
           {item.rust && <div class="component-evidence">
@@ -79,6 +105,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
 <script>
   const query = document.querySelector<HTMLInputElement>("#component-query")!;
   const status = document.querySelector<HTMLSelectElement>("#component-status")!;
+  const platform = document.querySelector<HTMLSelectElement>("#component-platform")!;
   const clear = document.querySelector<HTMLButtonElement>("#component-clear")!;
   const reset = document.querySelector<HTMLButtonElement>("#component-reset")!;
   const matches = document.querySelector("#matches")!;
@@ -96,27 +123,40 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
     for (const {section, link, rows} of sections) {
       const before = count;
       for (const {row, text} of rows) {
-        row.hidden = !text.includes(term) || (!!status.value && status.value !== row.dataset.status);
+        const local = platform.value !== "";
+        const state = local ? row.dataset.platforms!.split(",")[Number(platform.value)] : row.dataset.status;
+        const match = status.value === "open" ? state === "Planned" || state === "Partial"
+          : !status.value || status.value === state;
+        row.hidden = !state || !text.includes(term) || !match;
+        row.querySelector("dt span")!.textContent = local && state
+          ? platform.selectedOptions[0].text + " · " + state : row.dataset.status!;
         if (!row.hidden) count++;
       }
       section.hidden = link.hidden = count === before;
     }
     clear.hidden = !query.value;
-    reset.hidden = !query.value && !status.value;
+    reset.hidden = !query.value && !status.value && !platform.value;
     matches.textContent = count ? `${count} ${count === 1 ? "entry" : "entries"}` : "No matches. Try another name or reset the filters.";
   }
   query.addEventListener("input", event => { if (!(event as InputEvent).isComposing) filter(); });
   query.addEventListener("compositionend", filter);
   status.addEventListener("change", filter);
+  platform.addEventListener("change", () => {
+    const reference = status.querySelector<HTMLOptionElement>('[value="Reference"]')!;
+    reference.disabled = !!platform.value;
+    if (reference.disabled && reference.selected) status.value = "";
+    filter();
+  });
   clear.addEventListener("click", () => { query.value = ""; filter(); query.focus(); });
-  reset.addEventListener("click", () => { status.value = ""; clear.click(); });
+  reset.addEventListener("click", () => { status.value = ""; platform.value = ""; platform.dispatchEvent(new Event("change")); clear.click(); });
   document.querySelector<HTMLElement>("#component-tools")!.hidden = false;
   const contents = document.querySelector<HTMLDetailsElement>(".air-contents")!;
   if (matchMedia("(min-width: 64rem)").matches) contents.open = true;
   filter();
 </script>
 <style>
-  .component-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 32%); gap: var(--air-space-16); }
+  #platform-coverage :is(td, th:not(:first-child)) { text-align: end; font-variant-numeric: tabular-nums; }
+  .component-filters { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(9rem, 26%)); gap: var(--air-space-16); }
   .component-filters > div { min-inline-size: 0; }
   .component-filters select { min-block-size: 46px; }
   .component-count, dt, .component-evidence { display: flex; align-items: center; gap: 0 var(--air-space-16); flex-wrap: wrap; }

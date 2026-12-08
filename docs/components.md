@@ -2,7 +2,17 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified across all three platforms (0% complete, 100% pending). 13 partial and 121 planned.**
+**0 of 134 verified on all three platforms. 13 partial and 121 planned.**
+
+402 of 402 component–platform pairs still need verification (100.0% pending). 26 have evidence (6.5%), including 0 verified. 376 have no recorded comparison.
+
+| Platform | Verified | Partial | Planned | Still to verify |
+| --- | ---: | ---: | ---: | ---: |
+| macOS | 0 | 13 | 121 | 134 |
+| Linux | 0 | 13 | 121 | 134 |
+| Windows | 0 | 0 | 134 | 134 |
+
+Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
 The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the desktop equivalents we want to support, including some interactions with iOS references. Platform-specific references, legacy APIs and companion frameworks appear separately at the end.
 

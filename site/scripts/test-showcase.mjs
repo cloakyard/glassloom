@@ -60,7 +60,6 @@ async function checkShell(page, route, width, textSize) {
     const labels = await milestones.allTextContents();
     assert(labels.length > 0 && labels.every(label => ["Done", "Pending"].includes(label)));
     const done = labels.filter(label => label === "Done").length;
-    const percent = Math.round(100 * done / labels.length);
     const phases = await page.locator(".phase-progress a").evaluateAll(links => links.map(link => {
       const heading = document.getElementById(link.hash.slice(1));
       const checks = [...heading.nextElementSibling.querySelectorAll("li > strong")];
@@ -77,8 +76,11 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(phases.reduce((n, p) => n + p.count, 0), labels.length);
     const summary = page.locator('article a[href="#release-milestones"]').locator("..");
     const text = await summary.innerText();
-    assert(text.includes(`${percent}% complete · ${100-percent}% pending`));
-    assert(text.includes(`${done} of ${labels.length} release milestones verified, ${labels.length-done} remaining`));
+    assert(text.includes(`${labels.length-done} of ${labels.length} release checks remain open`));
+    assert(!(await page.locator("article").innerText()).includes("% complete"));
+    assert(labels.includes("Pending"));
+    const latency = milestones.locator("..").filter({hasText: "end-to-end p95 budgets"});
+    assert.equal(await latency.locator("strong").innerText(), "Pending");
   }
   if (route === "/") {
     const type = await page.locator("h1").evaluate(el => {
@@ -153,6 +155,28 @@ async function checkComponents(page) {
   await page.locator("#component-reset").click();
   assert.equal(await rows.count(), total);
   assert.equal(await query.inputValue(), "");
+  const platform = page.locator("#component-platform");
+  const results = await page.locator("#platform-coverage tbody tr").evaluateAll(trs =>
+    trs.map(tr => [...tr.querySelectorAll("td")].map(cell => Number(cell.textContent))));
+  assert.equal(results.length, 3);
+  let open = 0, missing = 0, pairs = 0;
+  for (const [i, [passed, started, planned, pending]] of results.entries()) {
+    await platform.selectOption(String(i));
+    assert.equal(pending, started + planned);
+    for (const [key, n] of [["open", pending], ["Verified", passed], ["Partial", started], ["Planned", planned]]) {
+      await status.selectOption(key);
+      assert.equal(await rows.count(), n);
+    }
+    open += pending;
+    missing += planned;
+    pairs += pending + passed;
+  }
+  const summary = await page.locator("#pair-summary").innerText();
+  assert(summary.includes(`${open} of ${pairs} component–platform pairs`));
+  assert(summary.includes(`${pairs - missing} have evidence (${((pairs - missing) * 100 / pairs).toFixed(1)}%)`));
+  await page.locator("#component-reset").click();
+  assert.equal(await platform.inputValue(), "");
+  assert.equal(await rows.count(), total);
   await status.selectOption("Reference");
   assert(await rows.locator("dt a").evaluateAll(items => items.some(a => a.textContent === "PhotosPicker")));
   const noJS = await page.context().browser().newPage({javaScriptEnabled: false});

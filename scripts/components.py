@@ -68,21 +68,50 @@ def audit_sdk(groups):
     print(f"Found {len(expected)} SwiftUI names across the installed SDK interfaces")
 
 
-def coverage(groups):
+def workload(groups):
+    """Count one outstanding verification for each unfinished component on each OS."""
     targets = [item for group in groups if not group.get("reference") for item in group["items"]]
-    count = len(targets)
-    verified = sum(status(item) == "Verified" for item in targets)
-    partial = sum(status(item) == "Partial" for item in targets)
-    percent = (200*verified + count)//(2*count)
-    return (f"{verified} of {count} verified across all three platforms ({percent}% complete, {100-percent}% pending). "
-            f"{partial} partial and {count-verified-partial} planned.")
+    if not targets:
+        raise ValueError("No desktop components to verify")
+
+    def counts(states):
+        return {key: states.count(key) for key in ("Verified", "Partial", "Planned")}
+
+    platforms = {os: counts([item.get(os, {}).get("status", "Planned") for item in targets])
+                 for os in PLATFORMS}
+    pairs = {key: sum(row[key] for row in platforms.values())
+             for key in ("Verified", "Partial", "Planned")}
+    return counts([status(item) for item in targets]), platforms, pairs
+
+
+def coverage(groups):
+    components, _, _ = workload(groups)
+    return (f"{components['Verified']} of {sum(components.values())} verified on all three platforms. "
+            f"{components['Partial']} partial and {components['Planned']} planned.")
+
+
+def pair_summary(groups):
+    _, _, pairs = workload(groups)
+    total = sum(pairs.values())
+    pending = total - pairs["Verified"]
+    started = total - pairs["Planned"]
+    return (f"{pending} of {total} component–platform pairs still need verification "
+            f"({pending/total:.1%} pending). {started} have evidence ({started/total:.1%}), "
+            f"including {pairs['Verified']} verified. {pairs['Planned']} have no recorded comparison.")
 
 
 def render(groups):
+    _, platforms, _ = workload(groups)
     lines = [
         "# SwiftUI component parity", "",
         "<!-- Generated from swiftui-components.json by scripts/progress.py --write. -->", "",
-        "**"+coverage(groups)+"**", "",
+        "**"+coverage(groups)+"**", "", pair_summary(groups), "",
+        "| Platform | Verified | Partial | Planned | Still to verify |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        *(f"| {os} | {row['Verified']} | {row['Partial']} | {row['Planned']} | "
+          f"{row['Partial']+row['Planned']} |" for os, row in platforms.items()), "",
+        "Each target needs a separate check on each desktop OS. Partial results stay open. "
+        "These counts measure verification coverage. The time needed varies by control and platform.", "",
         "The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, "
         "containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the desktop "
         "equivalents we want to support, including some interactions with iOS references. Platform-specific references, "

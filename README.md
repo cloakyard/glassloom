@@ -17,9 +17,11 @@
 ## Overview
 
 <!-- progress:start -->
-**80% complete · 20% pending** · [24 of 30 release milestones verified, 6 remaining](docs/roadmap.md#release-milestones).
+**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 13 partial and 121 planned.
 
-[SwiftUI component parity](docs/components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 13 partial and 121 planned.
+402 of 402 component–platform pairs still need verification (100.0% pending). 26 have evidence (6.5%), including 0 verified. 376 have no recorded comparison.
+
+[7 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
 
 Glassloom is an open-source UI library by Cloakyard. Its controls refract the content behind them as you scroll, drag and change selections. We compare them with native SwiftUI controls on the same backdrops.
