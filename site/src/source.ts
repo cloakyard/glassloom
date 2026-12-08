@@ -110,6 +110,7 @@ export const sources = [
   { path: "evidence/interaction/toolbar-group/pair/results.json", file: "toolbar-groups", label: "Toolbar gap and silhouette measurements" },
   { path: "crates/glassloom/examples/toolbar.rs", file: "toolbar.rs", label: "Toolbar example application" },
   { path: "crates/glassloom/examples/toolbar/pair.rs", file: "toolbar-pair.rs", label: "Two- and three-button toolbar layout" },
+  { path: "evidence/interaction/switch/lift/results.json", file: "switch-lift", label: "First and repeat switch presses on Linux, SwiftUI and Metal" },
   { path: "evidence/interaction/switch/lifecycle/results.json", file: "switch-lifecycle", label: "Switch releases before and after calibration against SwiftUI" },
   { path: "evidence/interaction/switch/lifecycle/linux/light/drag-results.json", file: "switch-drag-light", label: "Linux switch travel in light windows" },
   { path: "evidence/interaction/switch/lifecycle/linux/dark/drag-results.json", file: "switch-drag-dark", label: "Linux switch travel in dark windows" },

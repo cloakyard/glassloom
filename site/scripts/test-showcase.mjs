@@ -1195,7 +1195,7 @@ async function checkCaptures(page) {
     assert((await toggle.innerText()).includes(switchMean.toFixed(2)));
     assert((await (await page.request.get(example)).text()).includes("GlassSwitch::new"));
     const releases = page.locator("#switch-release");
-    for (const gesture of ["late-left", "restored"]) {
+    for (const gesture of ["late-left", "restored", "lift"]) {
       await releases.locator(`input[value="${gesture}"]`).check();
       const panel = releases.locator("figure:visible");
       assert.equal(await panel.count(), 1);
@@ -1207,6 +1207,15 @@ async function checkCaptures(page) {
       }
       const [mac, linux] = await panel.locator("a").evaluateAll(links => links.map(a => a.href));
       const data = (await (await page.request.get(mac)).json())[appearance];
+      if (gesture === "lift") {
+        const before = data.cold["x11-2"].first.core_gone_ms[1];
+        const after = data.prepared["x11-2"].first.core_gone_ms[1];
+        assert(before > after);
+        assert.equal(Object.keys(data.early).length, 4);
+        const caption = await panel.innerText();
+        for (const ms of [before, after]) assert(caption.includes(Math.round(ms) + " ms"));
+        continue;
+      }
       assert.equal(data.gpui.matched, data.cases);
       assert.notEqual(data.before.releases[gesture], data.swiftui.releases[gesture]);
       assert((await panel.innerText()).includes(`${data.before.matched} of ${data.cases}`));
