@@ -248,3 +248,39 @@ fn stack_layout() {
             ),
     );
 }
+
+#[test]
+fn collection_layout() {
+    use glassloom::{
+        GlassGrid, GlassGridRow, GlassScrollAnchor, GlassScrollReader, GlassScrollView,
+        gpui::prelude::*,
+    };
+    element(
+        GlassGrid::new(3)
+            .w(px(244.))
+            .gap(px(8.))
+            .row(GlassGridRow::new().span(2, "Title").cell("Value"))
+            .row(GlassGridRow::new().cell("Next")),
+    );
+    let reader = GlassScrollReader::new();
+    for anchor in [
+        GlassScrollAnchor::Start,
+        GlassScrollAnchor::Center,
+        GlassScrollAnchor::End,
+    ] {
+        reader.scroll_to(9, anchor);
+        element(
+            GlassScrollView::vertical("rows", &reader, px(120.))
+                .lanes(3)
+                .gap(px(4.))
+                .items(100, size(px(24.), px(12.)), |i, _, _| i.to_string()),
+        );
+    }
+    element(
+        GlassScrollView::horizontal("rail", &reader, px(320.)).items(
+            0,
+            size(px(24.), px(20.)),
+            |_, _, _| div(),
+        ),
+    );
+}

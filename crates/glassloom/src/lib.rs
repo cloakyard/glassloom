@@ -13,7 +13,11 @@ mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
 mod checkbox;
+mod collection;
 pub use checkbox::{CheckState, GlassCheckbox};
+pub use collection::{
+    GlassGrid, GlassGridRow, GlassScrollAnchor, GlassScrollReader, GlassScrollView,
+};
 mod focus;
 mod indicators;
 mod progress_timer;

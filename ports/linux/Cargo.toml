@@ -80,5 +80,9 @@ name = "indicators"
 path = "../../crates/glassloom/examples/indicators.rs"
 
 [[example]]
+name = "collections"
+path = "../../crates/glassloom/examples/collections.rs"
+
+[[example]]
 name = "stacks"
 path = "../../crates/glassloom/examples/stacks.rs"
