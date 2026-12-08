@@ -36,6 +36,8 @@ mod picker;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod picker_access;
 pub use picker::GlassSegmentedPicker;
+mod shape;
+pub use shape::GlassShape;
 mod sheet;
 mod sheet_motion;
 pub use sheet::{GlassSheet, SheetAction};

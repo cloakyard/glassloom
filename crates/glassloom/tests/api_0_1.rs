@@ -303,3 +303,29 @@ fn sidebar_outline() {
     );
     let _: fn(GlassList, &FocusHandle) -> GlassList = GlassList::track_focus;
 }
+
+#[test]
+fn shapes_and_glass_frames() {
+    use glassloom::GlassShape;
+    let frame = Bounds::new(point(px(0.), px(0.)), size(px(96.), px(48.)));
+    let corner = GlassShape::UnevenRoundedRectangle {
+        top_left: px(24.),
+        top_right: px(0.),
+        bottom_right: px(8.),
+        bottom_left: px(0.),
+    };
+    for shape in [
+        GlassShape::Rectangle,
+        GlassShape::RoundedRectangle(px(8.)),
+        corner.mirrored(),
+        GlassShape::Circle,
+        GlassShape::Ellipse,
+        GlassShape::Capsule,
+    ] {
+        assert!(shape.contains(frame, frame.center()));
+        element(shape.fill(rgb(0x387ace)));
+        element(shape.stroke_border(rgb(0x387ace), px(2.)));
+    }
+    element(GlassShape::Circle.glass(GlassMaterial::Regular).unwrap());
+    element(GlassSurface::default_shape(GlassMaterial::Clear));
+}
