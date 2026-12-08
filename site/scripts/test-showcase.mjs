@@ -1220,16 +1220,24 @@ async function checkCaptures(page) {
     for (const asset of [await clip.getAttribute("poster"), await clip.locator("source").getAttribute("src")]) {
       assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
     }
-    const [scores, example] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
-    const switchTravel = await (await page.request.get(scores)).json();
+    const [scores, example, rimURL, original] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
+    const { summary: switchSummary } = await (await page.request.get(scores)).json();
     const switchCaption = await toggle.innerText();
     for (const app of ["previous", "gpui"]) {
-      const row = switchTravel[app][appearance];
-      assert.equal(row.count, 24);
-      assert(switchCaption.includes(row.span_mae_pt.toFixed(2)));
-      assert(switchCaption.includes(row.crossing_error_ms.toFixed(1)));
-      assert(switchCaption.includes(switchTravel[app].both.reversals["90"].center_mae_pt.toFixed(2)));
+      const row = switchSummary[app];
+      assert.equal(row.all.count, 24);
+      assert(switchCaption.includes(row.all.center_mae_pt.toFixed(3)));
+      for (const delay of ["90", "230"]) assert(switchCaption.includes(row.delays[delay].center_mae_pt.toFixed(3)));
     }
+    await switchStudy.locator('input[value="edge"]').check();
+    assert(!(await clip.isVisible()));
+    assert.equal(await toggle.locator("img:visible").count(), 3);
+    for (const img of await toggle.locator("img").all()) await img.evaluate(el => el.decode());
+    const colors = await (await page.request.get(rimURL)).json();
+    assert((await toggle.innerText()).includes(colors[appearance].plum.gpui.reflection.toFixed(2)));
+    await switchStudy.locator('input[value="motion"]').check();
+    assert(await clip.isVisible());
+    assert.equal((await (await page.request.get(original)).json()).gpui.both.count, 48);
     assert((await (await page.request.get(example)).text()).includes("GlassSwitch::new"));
     const releases = page.locator("#switch-release");
     for (const gesture of ["late-left", "restored", "lift", "startup"]) {

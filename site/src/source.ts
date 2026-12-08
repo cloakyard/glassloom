@@ -157,6 +157,8 @@ export const sources = [
   { path: "crates/glassloom/examples/sheet.rs", file: "sheet.rs", label: "Confirmation sheet example application" },
   { path: "evidence/interaction/menu/results.json", file: "menu-results", label: "Menu highlights, commands and panel measurements" },
   { path: "crates/glassloom/examples/menu.rs", file: "menu.rs", label: "Glass menu example application" },
+  { path: "evidence/interaction/switch/braking/paired/results.json", file: "switch-braking", label: "Switch reversals from both ends of the track" },
+  { path: "evidence/interaction/switch/braking/rim.json", file: "switch-rim", label: "Held switch reflections on teal and plum" },
   { path: "evidence/interaction/switch/travel/summary.json", file: "switch-travel", label: "Switch width, position and timing across 48 Mac crossings" },
   { path: "evidence/interaction/switch/results.json", file: "switch-results", label: "Switch motion, geometry and color measurements" },
   { path: "crates/glassloom/examples/slider.rs", file: "slider-example.rs", label: "Glass slider example application" },

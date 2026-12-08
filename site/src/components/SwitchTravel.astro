@@ -1,31 +1,56 @@
 ---
-import report from "../../../evidence/interaction/switch/travel/summary.json";
-import lightMovie from "../../../evidence/interaction/switch/travel/first/light.mp4?url";
-import darkMovie from "../../../evidence/interaction/switch/travel/first/dark.mp4?url";
-import lightPoster from "../../../evidence/interaction/switch/travel/first/light.png?url";
-import darkPoster from "../../../evidence/interaction/switch/travel/first/dark.png?url";
+import { summary } from "../../../evidence/interaction/switch/braking/paired/results.json";
+import rim from "../../../evidence/interaction/switch/braking/rim.json";
+import lightMovie from "../../../evidence/interaction/switch/braking/paired/light.mp4?url";
+import darkMovie from "../../../evidence/interaction/switch/braking/paired/dark.mp4?url";
+import lightPoster from "../../../evidence/interaction/switch/braking/paired/light.png?url";
+import darkPoster from "../../../evidence/interaction/switch/braking/paired/dark.png?url";
+
+const stills = import.meta.glob<string>("../../../evidence/interaction/switch/braking/plum/*/*.png",
+  { eager: true, query: "?url", import: "default" });
+const apps = [["swiftui", "SwiftUI"], ["previous", "Before"], ["gpui", "Glassloom"]];
+const { previous, gpui } = summary;
 ---
 <section id="glass-switch" tabindex="-1" class="measurement-study">
   <h2>Switch lift and stretch</h2>
-  <p>Watch the thumb widen as it crosses the track. On the last drag, the pointer turns back early. The new thumb keeps its stretch through the turn.</p>
+  <p>Watch the thumb turn back before it reaches the other side. Then inspect the thin line around the reflection on a different background.</p>
+  <fieldset class="picker">
+    <legend>Switch comparison</legend>
+    <div class="air-segments">
+      <label class="air-segment"><input type="radio" name="switch-detail" value="motion" checked /><span>Quick turns</span></label>
+      <label class="air-segment"><input type="radio" name="switch-detail" value="edge" /><span>Glass edge</span></label>
+    </div>
+  </fieldset>
   {(["light", "dark"] as const).map(theme => {
-    const before = report.previous[theme];
-    const current = report.gpui[theme];
+    const { previous: before, gpui: current } = rim[theme].plum;
     return <figure class={"capture-" + theme}>
-      <div class="columns"><span>SwiftUI</span><span>Before</span><span>Glassloom</span></div>
+      <div class="columns">{apps.map(([, label]) => <span>{label}</span>)}</div>
       <video controls playsinline preload="none" width="480" height="104"
-             aria-label={`SwiftUI, previous and current Glassloom switches crossing the track and turning back in ${theme} mode at quarter speed`}
+             aria-label={`SwiftUI, previous and current Glassloom switches turning back from both sides in ${theme} mode at quarter speed`}
              poster={theme === "light" ? lightPoster : darkPoster}>
         <source src={theme === "light" ? lightMovie : darkMovie} type="video/mp4" />
       </video>
-      <figcaption>At quarter speed, compare the edges of the three thumbs. Across {current.count} crossings in {theme} mode, the average width difference from SwiftUI fell from {before.span_mae_pt.toFixed(2)} to {current.span_mae_pt.toFixed(2)} pt. The average difference in midpoint timing fell from {before.crossing_error_ms.toFixed(1)} to {current.crossing_error_ms.toFixed(1)} ms.
-        <p>The earliest turns still need work. When we reversed after 90 ms, the average position error across both appearances rose from {report.previous.both.reversals["90"].center_mae_pt.toFixed(2)} to {report.gpui.both.reversals["90"].center_mae_pt.toFixed(2)} pt.</p>
-        <span class="study-links"><a href="/source/switch-travel.txt">Compare both runs</a><a href="/source/switch.rs.txt">Read the Rust example</a><a href="/source/switch-results.txt">Original switch study</a></span>
+      <div class="stills">{apps.map(([key, label]) =>
+        <img width="160" height="104" src={stills[`../../../evidence/interaction/switch/braking/plum/${theme}/${key}.png`]}
+             alt={`${label} switch held over plum in ${theme} mode`} />)}</div>
+      <figcaption>
+        <div class="motion">The replay runs at quarter speed. Each side starts with a 90 ms drag, then 150 and 230 ms. Across {gpui.all.count} turns in both appearances, the average position error fell from {previous.all.center_mae_pt.toFixed(3)} to {gpui.all.center_mae_pt.toFixed(3)} pt.
+          <p>At 90 ms the gap fell from {previous.delays["90"].center_mae_pt.toFixed(3)} to {gpui.delays["90"].center_mae_pt.toFixed(3)} pt. At 230 ms it grew from {previous.delays["230"].center_mae_pt.toFixed(3)} to {gpui.delays["230"].center_mae_pt.toFixed(3)} pt.</p>
+        </div>
+        <div class="edge">{theme === "dark"
+          ? <>Look above and below the bright band. A fine outline now separates it from the background. On plum, the average color difference from SwiftUI along those edges fell from {before.reflection.toFixed(2)} to {current.reflection.toFixed(2)} levels out of 255.</>
+          : <>In light mode the rim stays unchanged. On plum, the average color difference along the upper and lower edges held at {current.reflection.toFixed(2)} levels out of 255. Switch to dark mode to see the new outline.</>}
+        </div>
+        <span class="study-links"><a href="/source/switch-braking.txt">Compare the turns</a><a href="/source/switch.rs.txt">Read the Rust example</a><a href="/source/switch-rim.txt">Inspect edge colors</a><a href="/source/switch-travel.txt">Earlier travel study</a></span>
       </figcaption>
     </figure>;
   })}
 </section>
 <style>
+  .stills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stills img { width: 100%; height: auto; }
+  #glass-switch:has([value="motion"]:checked) :is(.stills, .edge),
+  #glass-switch:has([value="edge"]:checked) :is(video, .motion) { display: none; }
   figure { container-type: inline-size; }
   .columns {
     display: grid;

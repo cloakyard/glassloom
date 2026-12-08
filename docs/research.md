@@ -1473,6 +1473,40 @@ The [light](../evidence/interaction/switch/travel/linux/light/drag-results.json)
 
 [Light replay](../evidence/interaction/switch/travel/first/light.mp4) · [Dark replay](../evidence/interaction/switch/travel/first/dark.mp4) · [Run the comparison](integration.md#add-a-glass-switch)
 
+#### Short switch turns and reflections
+
+A requested 90 ms excursion lasted [116.23 ms](../evidence/interaction/switch/braking/first/results.json) in one GPUI recording. The earlier replay read the host state on the main thread before posting the return. That made the outward delay depend on how quickly each app could answer. The [new replay](../reference/interaction/SwitchReplay.swift) posts both pointer events before reading state. It measures the time between posts, preserves the original frame timestamps and checks that only the final release commits.
+
+**24 turns from both ends of the track.** In each appearance we tried 90, 150 and 230 ms, then reversed the order, first from the left and then from the right. The largest difference in outward duration between SwiftUI and the revised switch was 1.71 ms. The [grader](../scripts/verify-switch-braking.py) uses the most recent recorded frame every 10 ms for 400 ms after the return. Values below are mean absolute differences in thumb position from SwiftUI.
+
+| Requested turn | Previous | Strong braking trial | Revised |
+| --- | ---: | ---: | ---: |
+| 90 ms | 0.582 pt | 0.467 pt | 0.333 pt |
+| 150 ms | 0.444 pt | 0.602 pt | 0.396 pt |
+| 230 ms | 0.483 pt | 0.428 pt | 0.533 pt |
+| All turns | 0.503 pt | 0.499 pt | 0.421 pt |
+| Worst individual turn | 0.866 pt | 0.909 pt | 0.683 pt |
+
+The revised spring reduces the inherited speed by the square of the untraveled fraction. Short turns keep some outward motion. Near the far end the adjustment approaches zero. Mean error fell from 0.519 to 0.425 pt starting on the left and from 0.487 to 0.417 pt starting on the right. The late turn still varies. The three builds share the same SwiftUI recordings, and the revised build ran last. This comparison measures posted input and captured frames. It cannot establish physical input latency or GPU frame pacing.
+
+[Matched turns](../evidence/interaction/switch/braking/paired/results.json) · [Light replay](../evidence/interaction/switch/braking/paired/light.mp4) · [Dark replay](../evidence/interaction/switch/braking/paired/dark.mp4)
+
+**Rejected trial.** The stronger version halved the inherited speed and added a return impulse proportional to the cube of the remaining travel. In the [earlier two capture orders](../evidence/interaction/switch/braking/summary.json) it missed the reversal target, rising from 0.623 to 0.633 pt across 12 turns. Those files label this trial `gpui`. The matched experiment labels it `strong`. The 48 ordinary crossings in the earlier experiment bracketed the midpoint with median capture intervals of 9.19 ms in SwiftUI, 9.09 ms in the previous build and 8.93 ms in the trial. A single-frame timing difference can dominate a small apparent change. We retained the failed result separately.
+
+**Dark reflections.** A thin stroke just outside the upper and lower edges separates the highlight from the background. It fades with lift and Clear strength, disappearing by Regular. The effect requires an active window and a real glass lens. The initial full outline shaded the flanks and the interior too much. The [final check](../scripts/verify-switch-rim.py) measures a 2 pt band on either side of the nominal capsule boundary, isolating pixels over 13 pt above or below the center. The values are mean absolute RGB differences on a 0–255 scale.
+
+| Dark reflection | Previous | Revised |
+| --- | ---: | ---: |
+| Mac, left on teal | 21.64 | 15.34 |
+| Mac, right on teal | 13.40 | 12.33 |
+| Mac, left on plum | 12.70 | 11.83 |
+| X11 at 2×, left on teal | 23.42 | 17.77 |
+| Wayland at 2×, left on teal | 31.69 | 26.88 |
+
+Plum was reserved for validation of this change. Interior scores stayed unchanged and the full crop improved in each dark comparison. The thin colored glints in SwiftUI remain more pronounced. Linux uses llvmpipe. The Wayland capture includes the pointer, which affects absolute errors. At both scales the middle two points of the held thumb stayed pixel-identical to the earlier Linux build. At startup the final lens matched an independent warmed window for the same desktop, appearance and scale. Historical startup tests retain their original reference.
+
+[All rim measurements](../evidence/interaction/switch/braking/rim.json) · [How to reproduce these checks](integration.md#add-a-glass-switch)
+
 ### Switch reversals and Reduce Motion
 
 In this [second desktop replay](../reference/interaction/SwitchReplay.swift) the pointer crossed the center, then reversed after a requested 90, 150 or 230 ms. The script allowed the thumb to settle before the next turn. Releasing on the original side caused no change. Two more drags released about 100 ms into travel, one in each direction. Both implementations committed exactly once per early release and agreed on the binding at all 15 checkpoints in both appearances and motion settings. The input times in the [results](../evidence/interaction/switch/interruptions/results.json) include scheduling delays.
