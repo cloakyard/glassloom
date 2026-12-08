@@ -32,12 +32,12 @@ def expected(navigation, disabled_space):
     }
 
 
-def crop(folder, phase, scale):
+def crop(folder, phase, scale, button=False):
     with Image.open(folder / f"{phase}.png") as image:
         height = {"gpui": 341, "swiftui": 340}.get(folder.name, 200)
         assert image.size == (360*scale, height*scale), (folder, phase, image.size)
         x, y = image.width//2, image.height//2
-        r = scale*14
+        r = scale*(56 if button else 14)
         profile = image.info.get("icc_profile")
         tile = image.crop((x-r, y-r, x+r, y+r)).convert("RGB")
         if profile:
@@ -84,13 +84,61 @@ def gestures(frames, theme, scale, wayland=False):
             assert (x.min(), y.min(), x.max()+1, y.max()+1) == (6*scale, 6*scale, 22*scale, 22*scale), name
 
 
-def mac(folder, theme):
+BUTTON_HELD = ["on-down", "on-out", "on-back"]
+
+
+def button_role_frames(frames, theme, scale):
+    """Check the glass and accent independently of the platform font."""
+    sign = 1 if theme == "dark" else -1
+    for start, end in [("off", "pressed"), ("mixed", "mixed-down"), ("on", "on-down")]:
+        def sample(phase):
+            return frames[phase][51*scale:61*scale, 17*scale:21*scale]
+        assert sign*(sample(end)-sample(start)).mean() > 6, (theme, end)
+    for first, again in [("off", "mixed"), ("off", "reverse"), ("off", "outside"),
+                         ("off", "cancel"), ("mixed", "mixed-out"), ("mixed-down", "mixed-back"),
+                         ("on", "on-out"), ("on-down", "on-back"), ("on", "mixed-release")]:
+        assert abs(frames[first]-frames[again]).mean() < 1, (first, again)
+    assert abs(sample("on")-sample("off")).mean() > 30
+
+    def focused(name):
+        tile = frames[name]
+        return bool(abs(tile[42*scale, 36*scale]-tile[0, 0]).max() > 15)
+    # Both retain the visible focus ring after becoming disabled, even
+    # though SwiftUI stops reporting AXFocused on the disabled element.
+    assert focused("focus") == focused("space") == focused("disabled")
+    return focused("focus")
+
+
+def button_errors(frames, references, scale, wayland=False):
+    """Central 88 × 24 pt, two glass samples and the horizontal highlights."""
+    y, x = (np.indices((112*scale, 112*scale))+.5)/scale-56
+    masks = {
+        "face": (abs(x) < 44) & (abs(y) < 12),
+        "fill": (abs(x) > 35) & (abs(x) < 40) & (abs(y) < 7),
+        "rim": (abs(x) < 32) & (abs(y) >= 11) & (abs(y) < 12),
+    }
+    result = {}
+    for phase, reference in references.items():
+        if scale == 1:
+            reference = reference.reshape(112, 2, 112, 2, 3).mean(axis=(1, 3))
+        visible = np.ones_like(x, dtype=bool)
+        if wayland and phase in ("pressed", "mixed-down", "mixed-back", "on-down", "on-back"):
+            visible &= ~((x >= -1) & (x < 14) & (y >= 0))
+        error = abs(frames[phase]-reference)
+        scores = {key: round(float(error[mask & visible].mean()), 3) for key, mask in masks.items()}
+        assert scores["fill"] < 8 and scores["rim"] < 28, (phase, scores)
+        result[phase] = scores
+    return result
+
+
+def mac(folder, theme, button=False):
     frames = {}
     for source in ("swiftui", "gpui"):
         d = folder/source
         data = json.loads((d/"input.json").read_text())
         assert data["scale"] == 2 and data["dark"] == (theme == "dark"), d
         assert not any(data[k] for k in ("increaseContrast", "reduceMotion", "reduceTransparency")), d
+        assert data.get("buttonStyle", False) == button, d
         nav = data["keyboardNavigation"]
         # On this Mac a focused SwiftUI checkbox still accepts Space after
         # disablement. Preserve that observation separately from our contract.
@@ -98,7 +146,7 @@ def mac(folder, theme):
         states = expected(nav, disabled_space)
         # The first navigation-off baseline grouped the three disabled
         # inputs. The follow-up with navigation on isolates each one.
-        if not nav and "disabled-ax" not in data["states"]:
+        if not button and not nav and "disabled-ax" not in data["states"]:
             del states["disabled-ax"], states["disabled-click"]
         assert data["states"] == {k: dict(mask=m, changedItems=n) for k, (m, n) in states.items()}, d
         if source == "swiftui":
@@ -110,12 +158,17 @@ def mac(folder, theme):
         for name, value in dict(off=0, on=1, mixed=2, ax=2, focus=2, disabled=2).items():
             nodes = json.loads((d/f"check-{name}-ax.json").read_text())
             node, = [n for n in nodes if n["name"] == "Soundings"]
-            assert node["role"] == "AXCheckBox" and not node.get("subrole"), node
+            assert node["role"] == "AXCheckBox" and node.get("subrole") == ("AXToggle" if button else None), node
             assert node["value"] == value and node["enabled"] == (name != "disabled"), node
-            assert node.get("focused", False) == (nav and name != "disabled"), (d, name, node)
-        tiles = {k: crop(d, k, 2) for k in [*states, *HELD]}
-        gestures(tiles, theme, 2)
-        assert ring(tiles["focus"]) == nav and ring(tiles["space"]) == nav
+            retains_focus = button and source == "gpui"
+            assert node.get("focused", False) == (nav and (name != "disabled" or retains_focus)), (d, name, node)
+        held = HELD + BUTTON_HELD if button else HELD
+        tiles = {k: crop(d, k, 2, button) for k in [*states, *held]}
+        if button:
+            assert button_role_frames(tiles, theme, 2) == nav, d
+        else:
+            gestures(tiles, theme, 2)
+            assert ring(tiles["focus"]) == nav and ring(tiles["space"]) == nav
         for name in ("disabled-ax", "disabled-click", "blocked"):
             if name not in states:
                 continue
@@ -124,6 +177,11 @@ def mac(folder, theme):
         frames[source] = tiles
     swift, rust = frames.values()
     differences = [k for k in states if native["states"][k]["mask"] != data["states"][k]["mask"]]
+    if button:
+        scores = button_errors(rust, {k: v for k, v in swift.items() if k not in differences}, 2)
+        assert max(row["face"] for row in scores.values()) < 16, scores
+        return dict(os=data["os"], keyboardNavigation=nav, swiftui=native["states"], gpui=data["states"],
+                    selectionDifferences=differences, axChecks=6, errors=scores)
     errors = {k: round(float(abs(face(swift[k])-face(rust[k])).mean()), 3) for k in swift if k not in differences}
     ring_diff = [k for k in swift if ring(swift[k]) != ring(rust[k])]
     assert set(ring_diff) <= {"disabled", "disabled-ax", "disabled-click", "disabled-off", "disabled-on", "blocked",
@@ -138,18 +196,35 @@ def mac(folder, theme):
                 focusCropError=round(float(abs(swift["focus"]-rust["focus"]).mean()), 3))
 
 
-def linux(folder, theme, backend, scale):
+def linux(folder, theme, backend, scale, button=False):
     data = json.loads((folder/"input.json").read_text())
     assert data["backend"] == backend and data["scale"] == scale
-    assert (data["role"], data["name"]) == ("check box", "Soundings")
-    assert data["states"].keys() == LINUX.keys()
-    for name, value in LINUX.items():
-        enabled = name not in ("disabled", "blocked")
+    assert (data["role"], data["name"]) == ("toggle button" if button else "check box", "Soundings")
+    expected_states = LINUX.copy()
+    if button:
+        expected_states.update(dict.fromkeys(BUTTON_HELD, 1))
+        expected_states.update({"disabled-on": 1, "disabled-off": 0})
+    assert data["states"].keys() == expected_states.keys()
+    focused = {"focus", "space"}
+    if button:
+        focused.update(("disabled", "blocked", "disabled-on", "disabled-off", "label", "label-release"))
+    for name, value in expected_states.items():
+        enabled = not name.startswith("disabled") and name != "blocked"
         assert data["states"][name] == dict(checked=value == 1, mixed=value == 2, enabled=enabled,
-                                            click=enabled, focused=name in ("focus", "space")), (folder, name)
+                                            click=enabled, focused=name in focused), (folder, name)
     changes = (folder/"changes.txt").read_text().splitlines()
     assert changes == ["checkbox change " + v for v in ["true", "false"] + ["true"]*5], changes
-    tiles = {k: crop(folder, k, scale) for k in LINUX if not k.startswith("label")}
+    tiles = {k: crop(folder, k, scale, button) for k in expected_states if not k.startswith("label")}
+    adapter, = [line.split("=", 1)[1].strip() for line in (folder/"vulkan.txt").read_text().splitlines()
+                if "deviceName" in line]
+    if button:
+        assert button_role_frames(tiles, theme, scale)
+        assert abs(tiles["disabled"]-tiles["blocked"]).mean() < 1
+        reference = ARCHIVE.parent/"toggle-button"/theme/"swiftui"
+        refs = {k: crop(reference, {"focus": "mixed", "space": "on"}.get(k, k), 2, True) for k in tiles}
+        scores = button_errors(tiles, refs, scale, backend == "wayland")
+        return dict(adapter=adapter, heldCursorMasked=backend == "wayland", states=data["states"],
+                    callbacks=len(changes), errors=scores)
     gestures(tiles, theme, scale, backend == "wayland")
     assert abs(tiles["disabled"]-tiles["blocked"]).mean() < 1
     assert ring(tiles["focus"]) and ring(tiles["space"]) and not ring(tiles["disabled"])
@@ -162,8 +237,6 @@ def linux(folder, theme, backend, scale):
         mask = visible(face(tile), name, scale, backend == "wayland")
         errors[name] = round(float(abs(face(tile)-reference)[mask].mean()), 3)
     assert max(errors.values()) < 8, (folder, errors)
-    adapter, = [line.split("=", 1)[1].strip() for line in (folder/"vulkan.txt").read_text().splitlines()
-                if "deviceName" in line]
     return dict(adapter=adapter, heldCursorMasked=backend == "wayland", states=data["states"],
                 callbacks=len(changes), faceMeanAbsoluteError=errors)
 
@@ -171,16 +244,17 @@ def linux(folder, theme, backend, scale):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--button", action="store_true")
     parser.add_argument("--linux", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--require-navigation", action="store_true")
     args = parser.parse_args()
     d = args.folder
     if args.linux:
-        results = {f"{b}-{s}": linux(d/f"{b}-{s}", args.linux, b, s)
+        results = {f"{b}-{s}": linux(d/f"{b}-{s}", args.linux, b, s, args.button)
                    for b in ("x11", "wayland") for s in (1, 2)}
     else:
-        results = {theme: mac(d/theme, theme) for theme in ("light", "dark")}
+        results = {theme: mac(d/theme, theme, args.button) for theme in ("light", "dark")}
         assert results["light"]["keyboardNavigation"] == results["dark"]["keyboardNavigation"]
         if args.require_navigation:
             assert results["light"]["keyboardNavigation"], "Keyboard Navigation was not active"
@@ -191,8 +265,12 @@ def main():
         output.write_text(json.dumps(results, indent=2) + "\n")
     for name, run in results.items():
         count = len(run["states"] if args.linux else run["gpui"])
-        worst = max(run["faceMeanAbsoluteError"].values())
-        print(f"Checkbox {name}: {count} states, worst matched face MAE {worst}")
+        if args.button:
+            peaks = {part: max(row[part] for row in run["errors"].values()) for part in ("face", "fill", "rim")}
+            print(f"Toggle button {name}: {count} states, peak MAE {peaks}")
+        else:
+            worst = max(run["faceMeanAbsoluteError"].values())
+            print(f"Checkbox {name}: {count} states, worst matched face MAE {worst}")
         if run.get("selectionDifferences"):
             print("Different SwiftUI and Glassloom selections:", run["selectionDifferences"])
 

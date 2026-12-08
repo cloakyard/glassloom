@@ -1,9 +1,12 @@
 import AppKit
 import ScreenCaptureKit
 
+let buttonToggleStudy = ProcessInfo.processInfo.environment["GLASS_CHECKBOX_BUTTON"] == "1"
+
 @available(macOS 26, *)
 private func measureCheckbox(_ recording: ControlRecording, directory: URL, scale: CGFloat,
                              command: @escaping @MainActor (Int32) -> Int32) async throws {
+    let outside: CGFloat = buttonToggleStudy ? 270 : 220
     var states = [String: [String: Int32]]()
     func frame(_ name: String, op: Int32? = nil, held: Bool = false, ax: Bool = false) async throws {
         if let op, await command(op) < 0 { throw ReplayError(message: "Failed " + name) }
@@ -30,18 +33,28 @@ private func measureCheckbox(_ recording: ControlRecording, directory: URL, scal
     try await frame("off", ax: true)
     recording.mouse(.leftMouseDown, 180, 170)
     try await frame("pressed", held: true)
-    recording.mouse(.leftMouseDragged, 220, 170)
+    recording.mouse(.leftMouseDragged, outside, 170)
     try await frame("outside", held: true)
-    recording.mouse(.leftMouseUp, 220, 170)
+    recording.mouse(.leftMouseUp, outside, 170)
     try await frame("cancel")
     try await click()
     try await frame("on", ax: true)
-    try await click()
+    if buttonToggleStudy {
+        recording.mouse(.leftMouseDown, 180, 170)
+        try await frame("on-down", held: true)
+        recording.mouse(.leftMouseDragged, outside, 170)
+        try await frame("on-out", held: true)
+        recording.mouse(.leftMouseDragged, 180, 170)
+        try await frame("on-back", held: true)
+        recording.mouse(.leftMouseUp, 180, 170)
+    } else {
+        try await click()
+    }
     try await frame("off-again")
     try await frame("mixed", op: 11, ax: true)
     recording.mouse(.leftMouseDown, 180, 170)
     try await frame("mixed-down", held: true)
-    recording.mouse(.leftMouseDragged, 220, 170)
+    recording.mouse(.leftMouseDragged, outside, 170)
     try await frame("mixed-out", held: true)
     recording.mouse(.leftMouseDragged, 180, 170)
     try await frame("mixed-back", held: true)
@@ -71,7 +84,7 @@ private func measureCheckbox(_ recording: ControlRecording, directory: URL, scal
     try await frame("plum-off", op: 10)
     try await frame("plum-mixed", op: 11)
     let ws = NSWorkspace.shared
-    let data: [String: Any] = ["states": states, "scale": scale,
+    let data: [String: Any] = ["buttonStyle": buttonToggleStudy, "states": states, "scale": scale,
         "keyboardNavigation": await MainActor.run { NSApp.isFullKeyboardAccessEnabled },
         "dark": await MainActor.run { NSApp.keyWindow?.effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua },
         "os": ProcessInfo.processInfo.operatingSystemVersionString,

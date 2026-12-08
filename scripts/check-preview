@@ -25,6 +25,9 @@ activity=evidence/interaction/activity
 "$python" scripts/verify-activity.py "$activity" --check-recorded
 indicators=evidence/interaction/indicators
 "$python" scripts/verify-indicators.py "$indicators" --check-recorded
+toggle_button=evidence/interaction/toggle-button
+"$python" scripts/verify-checkbox.py "$toggle_button" --button --check-recorded
+"$python" scripts/verify-checkbox.py "$toggle_button/navigation" --button --require-navigation --check-recorded
 checkbox=evidence/interaction/checkbox
 "$python" scripts/verify-checkbox.py "$checkbox" --check-recorded
 "$python" scripts/verify-checkbox.py "$checkbox/navigation" --check-recorded --require-navigation
@@ -42,6 +45,7 @@ for theme in light dark; do
     "$python" scripts/verify-timed.py "$timed/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-activity.py "$activity/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-indicators.py "$indicators/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-checkbox.py "$toggle_button/linux/$theme" --button --linux "$theme" --check-recorded
     "$python" scripts/verify-checkbox.py "$checkbox/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-stepper.py "$stepper/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-button-interruptions.py "$interruptions/linux/$theme" --linux "$theme" --check-recorded

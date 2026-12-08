@@ -124,6 +124,7 @@ else
     set_appearance light
 fi
 options=()
+if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi
 if [[ ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
 if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then

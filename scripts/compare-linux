@@ -5,6 +5,7 @@ cache=${GLASSLOOM_LINUX_CACHE:-glassloom-linux}
 cd "$(dirname "$0")/.."
 example=linux_glass
 indicator_test=indicators
+checkbox_button=0
 surface_loss=0
 toolbar=0
 switch=0
@@ -43,6 +44,7 @@ elif [ "${1:-}" = --indicators ]; then
 elif [ "${1:-}" = --checkbox ]; then
     example=checkbox
     shift
+    if [ "${1:-}" = --button ]; then checkbox_button=1; shift; fi
 elif [ "${1:-}" = --stepper ]; then
     example=stepper
     shift
@@ -179,7 +181,7 @@ for backend in x11 wayland; do
                 if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 run_window "$@" ;;
             indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
-            checkbox) run_window -e GLASS_CHECKBOX=1 ;;
+            checkbox) run_window -e GLASS_CHECKBOX=1 -e GLASS_CHECKBOX_BUTTON="$checkbox_button" ;;
             stepper) run_window -e GLASS_STEPPER=1 ;;
             opaque_button) run_window -e GLASS_OPAQUE_BUTTON=1 ;;
             *) run_window ;;
@@ -191,7 +193,9 @@ if [ "$example" = indicators ]; then
     exit 0
 fi
 if [ "$example" = stepper ] || [ "$example" = checkbox ]; then
-    "${PYTHON:-python3}" scripts/verify-"$example".py "$out" --linux "$appearance"
+    set --
+    if [ "$checkbox_button" = 1 ]; then set -- --button; fi
+    "${PYTHON:-python3}" scripts/verify-"$example".py "$out" --linux "$appearance" "$@"
     exit 0
 fi
 if [ "$example" = opaque_button ]; then

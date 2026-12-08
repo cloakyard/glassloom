@@ -22,11 +22,19 @@ private final class Model: ObservableObject {
 private struct Specimen: View {
     @ObservedObject var model: Model
     @FocusState private var focused: Bool
+    let button: Bool
+    @ViewBuilder private var control: some View {
+        let toggle = Toggle("Soundings", sources: model.sources, isOn: \.self)
+        if button {
+            toggle.toggleStyle(.button).buttonStyle(.glass)
+        } else {
+            toggle.labelsHidden().toggleStyle(.checkbox)
+        }
+    }
     var body: some View {
         ZStack {
             (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
-            Toggle("Soundings", sources: model.sources, isOn: \.self)
-                .labelsHidden().toggleStyle(.checkbox).disabled(model.disabled)
+            control.disabled(model.disabled)
                 .focused($focused)
                 .onChange(of: model.focusRequested) { _, request in focused = request }
         }
@@ -46,7 +54,7 @@ private final class FixtureWindow: NSWindow {
         let window = FixtureWindow(contentRect: CGRect(x: 0, y: 0, width: 360, height: 340),
                                    styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: CommandLine.arguments[2] == "dark" ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: Specimen(model: model))
+        window.contentView = NSHostingView(rootView: Specimen(model: model, button: buttonToggleStudy))
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)

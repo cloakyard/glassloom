@@ -1,0 +1,100 @@
+{
+  "buttonStyle" : true,
+  "dark" : true,
+  "increaseContrast" : false,
+  "keyboardNavigation" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2,
+  "states" : {
+    "ax" : {
+      "changedItems" : 6,
+      "mask" : 1
+    },
+    "ax-release" : {
+      "changedItems" : 7,
+      "mask" : 3
+    },
+    "blocked" : {
+      "changedItems" : 9,
+      "mask" : 3
+    },
+    "cancel" : {
+      "changedItems" : 0,
+      "mask" : 0
+    },
+    "disabled" : {
+      "changedItems" : 8,
+      "mask" : 1
+    },
+    "disabled-ax" : {
+      "changedItems" : 8,
+      "mask" : 1
+    },
+    "disabled-click" : {
+      "changedItems" : 8,
+      "mask" : 1
+    },
+    "disabled-off" : {
+      "changedItems" : 9,
+      "mask" : 0
+    },
+    "disabled-on" : {
+      "changedItems" : 9,
+      "mask" : 3
+    },
+    "focus" : {
+      "changedItems" : 7,
+      "mask" : 2
+    },
+    "mixed" : {
+      "changedItems" : 4,
+      "mask" : 1
+    },
+    "mixed-again" : {
+      "changedItems" : 7,
+      "mask" : 2
+    },
+    "mixed-release" : {
+      "changedItems" : 5,
+      "mask" : 3
+    },
+    "off" : {
+      "changedItems" : 0,
+      "mask" : 0
+    },
+    "off-again" : {
+      "changedItems" : 4,
+      "mask" : 0
+    },
+    "on" : {
+      "changedItems" : 2,
+      "mask" : 3
+    },
+    "plum-mixed" : {
+      "changedItems" : 9,
+      "mask" : 1
+    },
+    "plum-off" : {
+      "changedItems" : 9,
+      "mask" : 0
+    },
+    "plum-on" : {
+      "changedItems" : 9,
+      "mask" : 3
+    },
+    "reverse" : {
+      "changedItems" : 5,
+      "mask" : 2
+    },
+    "reverse-release" : {
+      "changedItems" : 6,
+      "mask" : 3
+    },
+    "space" : {
+      "changedItems" : 8,
+      "mask" : 3
+    }
+  }
+}

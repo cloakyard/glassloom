@@ -288,30 +288,34 @@ impl Render for Specimen {
         }
         if self.control == Control::Checkbox {
             let items = [self.selection & 1 != 0, self.selection & 2 != 0];
+            let state = CheckState::from_values(items).unwrap();
+            let change = move |on: bool, _: &mut Window, cx: &mut App| {
+                let _ = view.update(cx, |v, cx| {
+                    let next = if on { 3 } else { 0 };
+                    v.actions += (v.selection ^ next).count_ones() as i32;
+                    v.selection = next;
+                    cx.notify();
+                });
+            };
+            let toggle = if std::env::var("GLASS_CHECKBOX_BUTTON").as_deref() == Ok("1") {
+                GlassButton::toggle("specimen", "Soundings", state, change)
+                    .track_focus(&self.focus)
+                    .disabled(self.disabled)
+                    .into_any_element()
+            } else {
+                GlassCheckbox::new("specimen", "Soundings", state, change)
+                    .track_focus(&self.focus)
+                    .labels_hidden(true)
+                    .disabled(self.disabled)
+                    .into_any_element()
+            };
             return div()
                 .size_full()
                 .flex()
                 .items_center()
                 .justify_center()
                 .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
-                .child(
-                    GlassCheckbox::new(
-                        "specimen",
-                        "Soundings",
-                        CheckState::from_values(items).unwrap(),
-                        move |on, _, cx| {
-                            let _ = view.update(cx, |v, cx| {
-                                let next = if on { 3 } else { 0 };
-                                v.actions += (v.selection ^ next).count_ones() as i32;
-                                v.selection = next;
-                                cx.notify();
-                            });
-                        },
-                    )
-                    .track_focus(&self.focus)
-                    .labels_hidden(true)
-                    .disabled(self.disabled),
-                );
+                .child(toggle);
         }
         if self.control == Control::Switch {
             return div()
