@@ -49,7 +49,24 @@ private func recordSwitch(windowID: Int, scale: CGFloat, directory: URL, command
         events.append(["name":name, "ms":time, "end":elapsed(), "value":value, "changes":changes])
     }
 
-    if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "lifecycle" {
+    if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "travel" {
+        // Alternate direction while held. Leave a complete settling interval
+        // after each crossing, then reverse three times before the spring settles.
+        try await phase("off", wait: 300)
+        try await phase("lift", .leftMouseDown, 172, wait: 420)
+        for i in 0..<6 {
+            try await phase("out-\(i)", .leftMouseDragged, 190, wait: 760)
+            try await phase("back-\(i)", .leftMouseDragged, 170, wait: 760)
+        }
+        for delay in [90, 150, 230] {
+            try await phase("turn-\(delay)", .leftMouseDragged, 190, wait: delay)
+            try await phase("return-\(delay)", .leftMouseDragged, 170, wait: 760)
+        }
+        try await phase("cancel", .leftMouseUp, 170, wait: 410)
+        try await phase("again", .leftMouseDown, 172, wait: 360)
+        try await phase("commit", .leftMouseDragged, 190, wait: 100)
+        try await phase("released", .leftMouseUp, 190, wait: 760)
+    } else if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "lifecycle" {
         for test in ["escape", "disabled", "restored", "replaced", "late-left", "late-right"] {
             try await phase(test + "-off", wait: 730, op: 8)
             try await phase(test + "-press", .leftMouseDown, 172, wait: 330)

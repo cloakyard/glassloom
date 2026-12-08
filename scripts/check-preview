@@ -51,6 +51,7 @@ interruptions=evidence/interaction/button/interruptions
 "$python" scripts/verify-switch-lift.py evidence/interaction/switch/handoff --handoff --check-recorded
 "$python" scripts/verify-switch-lift.py evidence/interaction/switch/lens --specialized --check-recorded
 "$python" scripts/verify-switch.py evidence/interaction/switch/drag-repeat --drag-repeat --check-recorded
+"$python" scripts/verify-switch-travel.py evidence/interaction/switch/travel --series --check-recorded
 switch=evidence/interaction/switch/lifecycle
 "$python" scripts/verify-switch-lifecycle.py "$switch" --check-recorded
 opaque=evidence/interaction/button/opaque
@@ -59,6 +60,7 @@ for theme in light dark; do
     "$python" scripts/verify-links.py "$links/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-button-variants.py "$variants/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-prominent.py "$prominent/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-switch-drag.py "evidence/interaction/switch/travel/linux/$theme" "$theme" --check-recorded
     "$python" scripts/verify-switch-drag.py "$switch/linux/$theme" "$theme" --check-recorded
     "$python" scripts/verify-timed.py "$timed/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-activity.py "$activity/linux/$theme" --linux "$theme" --check-recorded
