@@ -1,0 +1,142 @@
+{
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "light",
+    "clientsAgree": true,
+    "maxBarAndWheelChange": {
+      "finished": [
+        0,
+        0
+      ],
+      "half": [
+        0,
+        0
+      ],
+      "known": [
+        0,
+        0
+      ],
+      "reduced": [
+        0,
+        0
+      ],
+      "restart": [
+        206,
+        66
+      ],
+      "resume": [
+        206,
+        64
+      ],
+      "waiting": [
+        206,
+        64
+      ]
+    }
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "light",
+    "clientsAgree": true,
+    "maxBarAndWheelChange": {
+      "finished": [
+        0,
+        0
+      ],
+      "half": [
+        0,
+        0
+      ],
+      "known": [
+        0,
+        0
+      ],
+      "reduced": [
+        0,
+        0
+      ],
+      "restart": [
+        206,
+        64
+      ],
+      "resume": [
+        206,
+        64
+      ],
+      "waiting": [
+        206,
+        64
+      ]
+    }
+  },
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "light",
+    "clientsAgree": true,
+    "maxBarAndWheelChange": {
+      "finished": [
+        0,
+        0
+      ],
+      "half": [
+        0,
+        0
+      ],
+      "known": [
+        0,
+        0
+      ],
+      "reduced": [
+        0,
+        0
+      ],
+      "restart": [
+        206,
+        65
+      ],
+      "resume": [
+        206,
+        66
+      ],
+      "waiting": [
+        206,
+        65
+      ]
+    }
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "light",
+    "clientsAgree": true,
+    "maxBarAndWheelChange": {
+      "finished": [
+        0,
+        0
+      ],
+      "half": [
+        0,
+        0
+      ],
+      "known": [
+        0,
+        0
+      ],
+      "reduced": [
+        0,
+        0
+      ],
+      "restart": [
+        206,
+        63
+      ],
+      "resume": [
+        206,
+        63
+      ],
+      "waiting": [
+        206,
+        63
+      ]
+    }
+  }
+}

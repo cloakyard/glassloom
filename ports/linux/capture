@@ -146,7 +146,7 @@ if [[ ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_BUTTON_
         geometry=$(rect)
     fi
     if [[ ${GLASS_INDICATORS:-0} == 1 ]]; then
-        python3 /study/ports/linux/indicators.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
+        python3 /study/ports/linux/"${GLASS_INDICATOR_TEST:-indicators}".py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
     elif [[ ${GLASS_STEPPER:-0} == 1 ]]; then
         python3 /study/ports/linux/stepper.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
     elif [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then

@@ -9,6 +9,12 @@ import ScreenCaptureKit
             guard window.isKeyWindow else { throw ReplayError(message: "Inactive indicator window") }
             let scale = window.backingScaleFactor
             let recording = try await ControlRecording(windowID: window.windowNumber, scale: scale)
+            if ProcessInfo.processInfo.environment["GLASS_INDICATOR_ACTIVITY"] == "1" {
+                try await recordActivity(recording, window: window, directory: directory, scale: scale, command: command)
+                _ = command(9)
+                NSApp.terminate(nil)
+                return
+            }
             var levels = [Int32]()
             let steps = [0, 1, 25, 50, 73, 99, 100, 37, 0, 73, 25, 0]
             for (index, percent) in steps.enumerated() {

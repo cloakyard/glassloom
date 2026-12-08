@@ -1,0 +1,293 @@
+{
+  "backend": "x11",
+  "clientsAgree": true,
+  "phases": {
+    "finished": {
+      "Capacity": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 1.0
+      },
+      "Download": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "progress bar",
+        "value": 1.0
+      },
+      "Reserve": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 1.0
+      },
+      "Sync": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "progress bar",
+        "value": 1.0
+      }
+    },
+    "half": {
+      "Capacity": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.5
+      },
+      "Download": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "progress bar",
+        "value": 0.5
+      },
+      "Reserve": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.5
+      },
+      "Sync": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "progress bar",
+        "value": 0.5
+      }
+    },
+    "known": {
+      "Capacity": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Download": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "progress bar",
+        "value": 0.25
+      },
+      "Reserve": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Sync": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "progress bar",
+        "value": 0.25
+      }
+    },
+    "reduced": {
+      "Capacity": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Download": {
+        "busy": true,
+        "interfaces": [
+          "Accessible",
+          "Component"
+        ],
+        "role": "progress bar",
+        "value": null
+      },
+      "Reserve": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Sync": {
+        "busy": true,
+        "interfaces": [
+          "Accessible",
+          "Component"
+        ],
+        "role": "progress bar",
+        "value": null
+      }
+    },
+    "restart": {
+      "Capacity": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.5
+      },
+      "Download": {
+        "busy": true,
+        "interfaces": [
+          "Accessible",
+          "Component"
+        ],
+        "role": "progress bar",
+        "value": null
+      },
+      "Reserve": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.5
+      },
+      "Sync": {
+        "busy": true,
+        "interfaces": [
+          "Accessible",
+          "Component"
+        ],
+        "role": "progress bar",
+        "value": null
+      }
+    },
+    "resume": {
+      "Capacity": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Download": {
+        "busy": true,
+        "interfaces": [
+          "Accessible",
+          "Component"
+        ],
+        "role": "progress bar",
+        "value": null
+      },
+      "Reserve": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Sync": {
+        "busy": true,
+        "interfaces": [
+          "Accessible",
+          "Component"
+        ],
+        "role": "progress bar",
+        "value": null
+      }
+    },
+    "waiting": {
+      "Capacity": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Download": {
+        "busy": true,
+        "interfaces": [
+          "Accessible",
+          "Component"
+        ],
+        "role": "progress bar",
+        "value": null
+      },
+      "Reserve": {
+        "busy": false,
+        "interfaces": [
+          "Accessible",
+          "Component",
+          "Value"
+        ],
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Sync": {
+        "busy": true,
+        "interfaces": [
+          "Accessible",
+          "Component"
+        ],
+        "role": "progress bar",
+        "value": null
+      }
+    }
+  },
+  "scale": 2
+}

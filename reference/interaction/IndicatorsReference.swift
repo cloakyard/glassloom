@@ -3,18 +3,30 @@ import SwiftUI
 
 private final class IndicatorModel: ObservableObject {
     @Published var percent = 0
+    @Published var waiting = false
     @Published var rose = false
 }
 
 private struct Indicators: View {
     @ObservedObject var model: IndicatorModel
+    @ViewBuilder private func indicator(_ value: Double?) -> some View {
+        if ProcessInfo.processInfo.environment["GLASS_SWIFTUI_OPTIONAL"] == "1" {
+            ProgressView(value: value)
+        } else if let value {
+            ProgressView(value: value)
+        } else {
+            ProgressView()
+        }
+    }
+
     var body: some View {
         let fraction = Double(model.percent) / 100
+        let progress: Double? = model.waiting ? nil : fraction
         ZStack {
             Color(red: 56/255, green: 143/255, blue: 163/255)
-            ProgressView(value: fraction).accessibilityLabel("Download")
+            indicator(progress).accessibilityLabel("Download")
                 .progressViewStyle(.linear).frame(width: 240).offset(y: -100)
-            ProgressView(value: fraction).accessibilityLabel("Sync")
+            indicator(progress).accessibilityLabel("Sync")
                 .progressViewStyle(.circular).offset(y: -40)
             Gauge(value: fraction) { EmptyView() }.accessibilityLabel("Capacity")
                 .gaugeStyle(.linearCapacity).frame(width: 240).offset(y: 20)
@@ -43,11 +55,13 @@ private final class IndicatorsWindow: NSWindow {
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
         startIndicatorsReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1])) { op in
+            if op == 1 { model.waiting = true }
             if op >= 100 {
+                model.waiting = false
                 model.rose = op >= 300
                 model.percent = Int(op) - (model.rose ? 300 : 100)
             }
-            return Int32(model.percent)
+            return model.waiting ? -1 : Int32(model.percent)
         }
         app.run()
     }
