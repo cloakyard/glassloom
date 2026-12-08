@@ -27,13 +27,21 @@ impl Transition {
         }
     }
 
-    // A held drag begins with a small impulse toward the newly selected
-    // side. A reversal already has momentum from the previous segment.
+    // A fresh drag starts with an impulse. On reversal, dissipate more
+    // of the incoming speed for a short excursion. A return from the far
+    // edge already has very little incoming speed and needs no added push.
     fn preview(&mut self, to: f32, at: Instant, dragging: bool, instant: bool) {
-        let start_drag = dragging && self.to != to && !self.sample(at, true).1;
+        let drag = dragging && self.to != to && !instant;
+        let moving = drag && self.sample(at, true).1;
         self.target(to, at, true, instant);
-        if start_drag && !instant {
-            self.velocity = 1.6 * (to - self.from);
+        if drag {
+            let distance = to - self.from;
+            if moving {
+                let remaining = (1. - distance.abs()).max(0.);
+                self.velocity *= 1. - remaining * remaining;
+            } else {
+                self.velocity = 1.6 * distance;
+            }
         }
     }
 
@@ -431,11 +439,10 @@ impl RenderOnce for GlassSwitch {
                             w.request_animation_frame();
                         }
                     }
-                    if preparing
-                        || !GlassSurface::at_strength(self.strength, radius)
-                            .opaque(self.opaque)
-                            .paint_lens(thumb, 0., -5.25 * lift, w)
-                    {
+                    let glass =
+                        GlassSurface::at_strength(self.strength, radius).opaque(self.opaque);
+                    let clear = lift * (1. - glass.strength * 2.).max(0.);
+                    if preparing || !glass.paint_lens(thumb, 0., -5.25 * lift, w) {
                         w.paint_quad(
                             gpui::outline(
                                 thumb,
@@ -444,6 +451,23 @@ impl RenderOnce for GlassSwitch {
                             )
                             .corner_radii(radius)
                             .border_widths(px(0.85)),
+                        );
+                    } else if dark && clear > 0. && w.is_window_active() {
+                        // The reflected band of a dark Clear lens has a fine
+                        // outer stroke above and below it. Leave the two dark
+                        // flanks to the lens shader, including during stretch.
+                        w.paint_quad(
+                            gpui::outline(
+                                thumb.dilate(px(0.5)),
+                                Hsla::from(rgba(0x00182745)).opacity(clear),
+                                Default::default(),
+                            )
+                            .corner_radii(radius + px(0.5))
+                            .border_widths(gpui::Edges {
+                                top: px(1.),
+                                bottom: px(1.),
+                                ..Default::default()
+                            }),
                         );
                     }
                 }
@@ -671,6 +695,55 @@ mod tests {
                 assert_eq!(x.sample(at(delay + 700), true), (initial, false));
             }
         }
+    }
+
+    #[test]
+    fn short_turns_brake_more_than_late_turns_without_reversing_velocity() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for initial in [0., 1.] {
+            for delay in [90, 150, 230] {
+                let mut drag = Transition::at(initial, start);
+                drag.preview(1. - initial, start, true, false);
+                let turn = at(delay);
+                let mut passive = drag;
+                passive.preview(initial, turn, false, false);
+                drag.preview(initial, turn, true, false);
+                let signed_speed = drag.velocity * (1. - 2. * initial);
+                let fraction = signed_speed / passive.velocity.abs();
+                assert!(signed_speed > 0.);
+                match delay {
+                    90 => assert!((0.6..0.75).contains(&fraction)),
+                    150 => assert!((0.9..0.98).contains(&fraction)),
+                    _ => assert!(fraction > 0.99),
+                }
+                let later = at(delay + 100);
+                assert!(
+                    (drag.sample(later, true).0 - initial).abs()
+                        < (passive.sample(later, true).0 - initial).abs()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn successive_drag_turns_are_continuous_and_do_not_accumulate_speed() {
+        let start = Instant::now();
+        let mut drag = Transition::at(0., start);
+        for n in 0..24 {
+            let now = start + Duration::from_millis(45 * n);
+            let center = drag.sample(now, true).0;
+            let span = drag.stretch(now);
+            drag.preview((1 - n % 2) as f32, now, true, false);
+            assert!((drag.sample(now, true).0 - center).abs() < 1e-6);
+            assert_eq!(drag.stretch(now), span);
+            assert!((0. ..=1.).contains(&center));
+            assert!(drag.velocity.abs() < 4.);
+        }
+        assert_eq!(
+            drag.sample(start + Duration::from_secs(2), true),
+            (0., false)
+        );
     }
 
     #[test]
