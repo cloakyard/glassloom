@@ -29,6 +29,16 @@ class WorkloadTest(unittest.TestCase):
         self.assertEqual(components.status(item), "Verified")
         self.assertIn("0 of 3", components.pair_summary(groups))
 
+    def test_backlog_groups_open_platforms_and_excludes_finished_work(self):
+        verified = {"status": "Verified"}
+        groups = [{"items": [
+            {"name": "Toggle", "macOS": verified, "Linux": {"status": "Partial"}, "check": "Try Space"},
+            {"name": "Label", "check": "Read", **dict.fromkeys(components.PLATFORMS, verified)},
+        ]}, {"reference": True, "items": [{"name": "Legacy"}]}]
+        self.assertEqual(list(progress.remaining(groups)), ["Toggle · Linux Partial, Windows Planned · Try Space"])
+        self.assertEqual(list(progress.remaining(groups, "macOS")), [])
+        self.assertEqual(list(progress.remaining(groups, "Windows")), ["Toggle · Windows Planned · Try Space"])
+
     def test_only_explicitly_completed_checks_count(self):
         roadmap = ("## Release milestones\n### 0 · Probe\n- **Done** Measure\n"
                    "- **Pending** Meet target\n## Notes\n- **Done** unrelated\n")

@@ -142,7 +142,9 @@ def render(groups):
                     fields.append(f'[{item[os]["status"]}](../{item[os]["evidence"]})' if os in item else "Planned")
             lines.append("| "+" | ".join([*fields, item["check"]])+" |")
         lines.append("")
-    lines.extend(["## Maintenance", "", "Edit [the inventory](swiftui-components.json). Add the Rust export and a platform result "
+    lines.extend(["## Maintenance", "", "Run `python3 scripts/progress.py --remaining` to list the backlog. "
+                  "Append `macOS`, `Linux` or `Windows` to restrict component results to one platform. "
+                  "The release checks always cover the full project.", "", "Edit [the inventory](swiftui-components.json). Add the Rust export and a platform result "
                   "with its evidence path when a comparison lands. Run `python3 scripts/progress.py --write`, then "
                   "`python3 scripts/progress.py`. On a Mac with the macOS, watchOS and visionOS SDKs, add `--sdk` "
                   "to check the listed SwiftUI names. Review new APIs and explain any change to the denominator.", ""])
