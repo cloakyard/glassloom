@@ -1,0 +1,1174 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "hits": 21,
+      "restored": true,
+      "min_fill_overlap": 0.987369,
+      "min_border_overlap": 0.891773,
+      "min_glass_overlap": 0.985777
+    },
+    "states": {
+      "wide": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 8192.0,
+          "native_area_pt2": 8192.0
+        },
+        "rounded": {
+          "overlap": 0.996278,
+          "grid_max": 0.996278,
+          "area_pt2": 7784.0,
+          "native_area_pt2": 7771.0
+        },
+        "uneven": {
+          "overlap": 0.998241,
+          "grid_max": 0.998242,
+          "area_pt2": 7954.0,
+          "native_area_pt2": 7954.0
+        },
+        "circle": {
+          "overlap": 0.987369,
+          "grid_max": 0.987416,
+          "area_pt2": 3228.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.989801,
+          "grid_max": 0.989832,
+          "area_pt2": 6440.0,
+          "native_area_pt2": 6436.0
+        },
+        "capsule": {
+          "overlap": 0.994138,
+          "grid_max": 0.994142,
+          "area_pt2": 7324.0,
+          "native_area_pt2": 7305.0
+        },
+        "default": {
+          "overlap": 0.990739,
+          "grid_max": 0.993173,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.424,
+          "rim_mae": 19.835
+        },
+        "glass_capsule": {
+          "overlap": 0.994281,
+          "grid_max": 0.994553,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.457,
+          "rim_mae": 19.536
+        },
+        "glass_circle": {
+          "overlap": 0.987069,
+          "grid_max": 0.987681,
+          "area_pt2": 3240.0,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.683,
+          "rim_mae": 16.472
+        }
+      },
+      "tall": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 5632.0,
+          "native_area_pt2": 5632.0
+        },
+        "rounded": {
+          "overlap": 0.994457,
+          "grid_max": 0.994457,
+          "area_pt2": 5224.0,
+          "native_area_pt2": 5211.0
+        },
+        "uneven": {
+          "overlap": 0.997361,
+          "grid_max": 0.997362,
+          "area_pt2": 5394.0,
+          "native_area_pt2": 5392.25
+        },
+        "circle": {
+          "overlap": 0.987369,
+          "grid_max": 0.987416,
+          "area_pt2": 3228.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.988769,
+          "grid_max": 0.988804,
+          "area_pt2": 4432.0,
+          "native_area_pt2": 4422.0
+        },
+        "capsule": {
+          "overlap": 0.990997,
+          "grid_max": 0.991004,
+          "area_pt2": 4764.0,
+          "native_area_pt2": 4745.0
+        },
+        "default": {
+          "overlap": 0.985777,
+          "grid_max": 0.987836,
+          "area_pt2": 4776.0,
+          "native_area_pt2": 4718.0,
+          "interior_mae": 5.379,
+          "rim_mae": 14.18
+        },
+        "glass_capsule": {
+          "overlap": 0.991221,
+          "grid_max": 0.991637,
+          "area_pt2": 4776.0,
+          "native_area_pt2": 4750.0,
+          "interior_mae": 5.377,
+          "rim_mae": 14.336
+        },
+        "glass_circle": {
+          "overlap": 0.987069,
+          "grid_max": 0.987681,
+          "area_pt2": 3240.0,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.683,
+          "rim_mae": 16.472
+        }
+      },
+      "border": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 1472.0,
+          "native_area_pt2": 1472.0
+        },
+        "rounded": {
+          "overlap": 0.962445,
+          "grid_max": 0.962555,
+          "area_pt2": 1340.0,
+          "native_area_pt2": 1325.0
+        },
+        "uneven": {
+          "overlap": 0.981583,
+          "grid_max": 0.981655,
+          "area_pt2": 1399.0,
+          "native_area_pt2": 1398.5
+        },
+        "circle": {
+          "overlap": 0.907828,
+          "grid_max": 0.910539,
+          "area_pt2": 756.0,
+          "native_area_pt2": 755.0
+        },
+        "ellipse": {
+          "overlap": 0.891773,
+          "grid_max": 0.895769,
+          "area_pt2": 1180.0,
+          "native_area_pt2": 1188.5
+        },
+        "capsule": {
+          "overlap": 0.940678,
+          "grid_max": 0.9414,
+          "area_pt2": 1268.0,
+          "native_area_pt2": 1251.0
+        },
+        "default": {
+          "overlap": 0.990739,
+          "grid_max": 0.993173,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.424,
+          "rim_mae": 19.835
+        },
+        "glass_capsule": {
+          "overlap": 0.994281,
+          "grid_max": 0.994553,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.457,
+          "rim_mae": 19.536
+        },
+        "glass_circle": {
+          "overlap": 0.987069,
+          "grid_max": 0.987681,
+          "area_pt2": 3240.0,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.683,
+          "rim_mae": 16.472
+        }
+      },
+      "restored": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 8192.0,
+          "native_area_pt2": 8192.0
+        },
+        "rounded": {
+          "overlap": 0.996278,
+          "grid_max": 0.996278,
+          "area_pt2": 7784.0,
+          "native_area_pt2": 7771.0
+        },
+        "uneven": {
+          "overlap": 0.998241,
+          "grid_max": 0.998242,
+          "area_pt2": 7954.0,
+          "native_area_pt2": 7954.0
+        },
+        "circle": {
+          "overlap": 0.987369,
+          "grid_max": 0.987416,
+          "area_pt2": 3228.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.989801,
+          "grid_max": 0.989832,
+          "area_pt2": 6440.0,
+          "native_area_pt2": 6436.0
+        },
+        "capsule": {
+          "overlap": 0.994138,
+          "grid_max": 0.994142,
+          "area_pt2": 7324.0,
+          "native_area_pt2": 7305.0
+        },
+        "default": {
+          "overlap": 0.990739,
+          "grid_max": 0.993173,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.424,
+          "rim_mae": 19.834
+        },
+        "glass_capsule": {
+          "overlap": 0.994281,
+          "grid_max": 0.994553,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.457,
+          "rim_mae": 19.537
+        },
+        "glass_circle": {
+          "overlap": 0.987069,
+          "grid_max": 0.987681,
+          "area_pt2": 3240.0,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.683,
+          "rim_mae": 16.474
+        }
+      }
+    },
+    "hits": [
+      "rectangle",
+      "rectangle",
+      "background",
+      "rounded",
+      "background",
+      "rounded",
+      "uneven",
+      "background",
+      "uneven",
+      "uneven",
+      "background",
+      "circle",
+      "background",
+      "background",
+      "ellipse",
+      "ellipse",
+      "background",
+      "capsule",
+      "capsule",
+      "capsule",
+      "background"
+    ],
+    "default_path": [
+      {
+        "circular": false,
+        "continuous": true
+      },
+      {
+        "circular": false,
+        "continuous": true
+      }
+    ]
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "hits": 21,
+      "restored": true,
+      "min_fill_overlap": 0.997058,
+      "min_border_overlap": 0.972222,
+      "min_glass_overlap": 0.991072
+    },
+    "states": {
+      "wide": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 8192.0,
+          "native_area_pt2": 8192.0
+        },
+        "rounded": {
+          "overlap": 0.998972,
+          "grid_max": 1.0,
+          "area_pt2": 7779.0,
+          "native_area_pt2": 7771.0
+        },
+        "uneven": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 7954.0,
+          "native_area_pt2": 7954.0
+        },
+        "circle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 3223.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.998447,
+          "grid_max": 1.0,
+          "area_pt2": 6434.0,
+          "native_area_pt2": 6436.0
+        },
+        "capsule": {
+          "overlap": 0.998087,
+          "grid_max": 1.0,
+          "area_pt2": 7319.0,
+          "native_area_pt2": 7305.0
+        },
+        "default": {
+          "overlap": 0.994741,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.412,
+          "rim_mae": 19.641
+        },
+        "glass_capsule": {
+          "overlap": 0.998566,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.446,
+          "rim_mae": 18.491
+        },
+        "glass_circle": {
+          "overlap": 0.996744,
+          "grid_max": 1.0,
+          "area_pt2": 3224.5,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.676,
+          "rim_mae": 14.813
+        }
+      },
+      "tall": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 5632.0,
+          "native_area_pt2": 5632.0
+        },
+        "rounded": {
+          "overlap": 0.998467,
+          "grid_max": 1.0,
+          "area_pt2": 5219.0,
+          "native_area_pt2": 5211.0
+        },
+        "uneven": {
+          "overlap": 0.999583,
+          "grid_max": 1.0,
+          "area_pt2": 5394.0,
+          "native_area_pt2": 5392.25
+        },
+        "circle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 3223.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.99887,
+          "grid_max": 1.0,
+          "area_pt2": 4419.0,
+          "native_area_pt2": 4422.0
+        },
+        "capsule": {
+          "overlap": 0.997058,
+          "grid_max": 1.0,
+          "area_pt2": 4759.0,
+          "native_area_pt2": 4745.0
+        },
+        "default": {
+          "overlap": 0.991072,
+          "grid_max": 1.0,
+          "area_pt2": 4760.5,
+          "native_area_pt2": 4718.0,
+          "interior_mae": 5.374,
+          "rim_mae": 13.556
+        },
+        "glass_capsule": {
+          "overlap": 0.997794,
+          "grid_max": 1.0,
+          "area_pt2": 4760.5,
+          "native_area_pt2": 4750.0,
+          "interior_mae": 5.373,
+          "rim_mae": 13.022
+        },
+        "glass_circle": {
+          "overlap": 0.996744,
+          "grid_max": 1.0,
+          "area_pt2": 3224.5,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.676,
+          "rim_mae": 14.813
+        }
+      },
+      "border": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 1472.0,
+          "native_area_pt2": 1472.0
+        },
+        "rounded": {
+          "overlap": 0.988806,
+          "grid_max": 1.0,
+          "area_pt2": 1340.0,
+          "native_area_pt2": 1325.0
+        },
+        "uneven": {
+          "overlap": 0.99768,
+          "grid_max": 1.0,
+          "area_pt2": 1400.25,
+          "native_area_pt2": 1398.5
+        },
+        "circle": {
+          "overlap": 0.99473,
+          "grid_max": 1.0,
+          "area_pt2": 759.0,
+          "native_area_pt2": 755.0
+        },
+        "ellipse": {
+          "overlap": 0.972222,
+          "grid_max": 1.0,
+          "area_pt2": 1190.0,
+          "native_area_pt2": 1188.5
+        },
+        "capsule": {
+          "overlap": 0.984264,
+          "grid_max": 1.0,
+          "area_pt2": 1271.0,
+          "native_area_pt2": 1251.0
+        },
+        "default": {
+          "overlap": 0.994741,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.412,
+          "rim_mae": 19.641
+        },
+        "glass_capsule": {
+          "overlap": 0.998566,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.446,
+          "rim_mae": 18.491
+        },
+        "glass_circle": {
+          "overlap": 0.996744,
+          "grid_max": 1.0,
+          "area_pt2": 3224.5,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.676,
+          "rim_mae": 14.813
+        }
+      },
+      "restored": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 8192.0,
+          "native_area_pt2": 8192.0
+        },
+        "rounded": {
+          "overlap": 0.998972,
+          "grid_max": 1.0,
+          "area_pt2": 7779.0,
+          "native_area_pt2": 7771.0
+        },
+        "uneven": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 7954.0,
+          "native_area_pt2": 7954.0
+        },
+        "circle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 3223.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.998447,
+          "grid_max": 1.0,
+          "area_pt2": 6434.0,
+          "native_area_pt2": 6436.0
+        },
+        "capsule": {
+          "overlap": 0.998087,
+          "grid_max": 1.0,
+          "area_pt2": 7319.0,
+          "native_area_pt2": 7305.0
+        },
+        "default": {
+          "overlap": 0.994741,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.412,
+          "rim_mae": 19.64
+        },
+        "glass_capsule": {
+          "overlap": 0.998566,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.446,
+          "rim_mae": 18.492
+        },
+        "glass_circle": {
+          "overlap": 0.996744,
+          "grid_max": 1.0,
+          "area_pt2": 3224.5,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.676,
+          "rim_mae": 14.815
+        }
+      }
+    },
+    "hits": [
+      "rectangle",
+      "rectangle",
+      "background",
+      "rounded",
+      "background",
+      "rounded",
+      "uneven",
+      "background",
+      "uneven",
+      "uneven",
+      "background",
+      "circle",
+      "background",
+      "background",
+      "ellipse",
+      "ellipse",
+      "background",
+      "capsule",
+      "capsule",
+      "capsule",
+      "background"
+    ],
+    "default_path": [
+      {
+        "circular": false,
+        "continuous": true
+      },
+      {
+        "circular": false,
+        "continuous": true
+      }
+    ]
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "hits": 21,
+      "restored": true,
+      "min_fill_overlap": 0.987369,
+      "min_border_overlap": 0.891773,
+      "min_glass_overlap": 0.985777
+    },
+    "states": {
+      "wide": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 8192.0,
+          "native_area_pt2": 8192.0
+        },
+        "rounded": {
+          "overlap": 0.996278,
+          "grid_max": 0.996278,
+          "area_pt2": 7784.0,
+          "native_area_pt2": 7771.0
+        },
+        "uneven": {
+          "overlap": 0.998241,
+          "grid_max": 0.998242,
+          "area_pt2": 7954.0,
+          "native_area_pt2": 7954.0
+        },
+        "circle": {
+          "overlap": 0.987369,
+          "grid_max": 0.987416,
+          "area_pt2": 3228.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.989801,
+          "grid_max": 0.989832,
+          "area_pt2": 6440.0,
+          "native_area_pt2": 6436.0
+        },
+        "capsule": {
+          "overlap": 0.994138,
+          "grid_max": 0.994142,
+          "area_pt2": 7324.0,
+          "native_area_pt2": 7305.0
+        },
+        "default": {
+          "overlap": 0.990739,
+          "grid_max": 0.993173,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.424,
+          "rim_mae": 19.835
+        },
+        "glass_capsule": {
+          "overlap": 0.994281,
+          "grid_max": 0.994553,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.457,
+          "rim_mae": 19.536
+        },
+        "glass_circle": {
+          "overlap": 0.987069,
+          "grid_max": 0.987681,
+          "area_pt2": 3240.0,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.683,
+          "rim_mae": 16.472
+        }
+      },
+      "tall": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 5632.0,
+          "native_area_pt2": 5632.0
+        },
+        "rounded": {
+          "overlap": 0.994457,
+          "grid_max": 0.994457,
+          "area_pt2": 5224.0,
+          "native_area_pt2": 5211.0
+        },
+        "uneven": {
+          "overlap": 0.997361,
+          "grid_max": 0.997362,
+          "area_pt2": 5394.0,
+          "native_area_pt2": 5392.25
+        },
+        "circle": {
+          "overlap": 0.987369,
+          "grid_max": 0.987416,
+          "area_pt2": 3228.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.988769,
+          "grid_max": 0.988804,
+          "area_pt2": 4432.0,
+          "native_area_pt2": 4422.0
+        },
+        "capsule": {
+          "overlap": 0.990997,
+          "grid_max": 0.991004,
+          "area_pt2": 4764.0,
+          "native_area_pt2": 4745.0
+        },
+        "default": {
+          "overlap": 0.985777,
+          "grid_max": 0.987836,
+          "area_pt2": 4776.0,
+          "native_area_pt2": 4718.0,
+          "interior_mae": 5.379,
+          "rim_mae": 14.18
+        },
+        "glass_capsule": {
+          "overlap": 0.991221,
+          "grid_max": 0.991637,
+          "area_pt2": 4776.0,
+          "native_area_pt2": 4750.0,
+          "interior_mae": 5.377,
+          "rim_mae": 14.336
+        },
+        "glass_circle": {
+          "overlap": 0.987069,
+          "grid_max": 0.987681,
+          "area_pt2": 3240.0,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.683,
+          "rim_mae": 16.472
+        }
+      },
+      "border": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 1472.0,
+          "native_area_pt2": 1472.0
+        },
+        "rounded": {
+          "overlap": 0.962445,
+          "grid_max": 0.962555,
+          "area_pt2": 1340.0,
+          "native_area_pt2": 1325.0
+        },
+        "uneven": {
+          "overlap": 0.981583,
+          "grid_max": 0.981655,
+          "area_pt2": 1399.0,
+          "native_area_pt2": 1398.5
+        },
+        "circle": {
+          "overlap": 0.907828,
+          "grid_max": 0.910539,
+          "area_pt2": 756.0,
+          "native_area_pt2": 755.0
+        },
+        "ellipse": {
+          "overlap": 0.891773,
+          "grid_max": 0.895769,
+          "area_pt2": 1180.0,
+          "native_area_pt2": 1188.5
+        },
+        "capsule": {
+          "overlap": 0.940678,
+          "grid_max": 0.9414,
+          "area_pt2": 1268.0,
+          "native_area_pt2": 1251.0
+        },
+        "default": {
+          "overlap": 0.990739,
+          "grid_max": 0.993173,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.424,
+          "rim_mae": 19.835
+        },
+        "glass_capsule": {
+          "overlap": 0.994281,
+          "grid_max": 0.994553,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.457,
+          "rim_mae": 19.536
+        },
+        "glass_circle": {
+          "overlap": 0.987069,
+          "grid_max": 0.987681,
+          "area_pt2": 3240.0,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.683,
+          "rim_mae": 16.472
+        }
+      },
+      "restored": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 8192.0,
+          "native_area_pt2": 8192.0
+        },
+        "rounded": {
+          "overlap": 0.996278,
+          "grid_max": 0.996278,
+          "area_pt2": 7784.0,
+          "native_area_pt2": 7771.0
+        },
+        "uneven": {
+          "overlap": 0.998241,
+          "grid_max": 0.998242,
+          "area_pt2": 7954.0,
+          "native_area_pt2": 7954.0
+        },
+        "circle": {
+          "overlap": 0.987369,
+          "grid_max": 0.987416,
+          "area_pt2": 3228.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.989801,
+          "grid_max": 0.989832,
+          "area_pt2": 6440.0,
+          "native_area_pt2": 6436.0
+        },
+        "capsule": {
+          "overlap": 0.994138,
+          "grid_max": 0.994142,
+          "area_pt2": 7324.0,
+          "native_area_pt2": 7305.0
+        },
+        "default": {
+          "overlap": 0.990739,
+          "grid_max": 0.993173,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.424,
+          "rim_mae": 19.834
+        },
+        "glass_capsule": {
+          "overlap": 0.994281,
+          "grid_max": 0.994553,
+          "area_pt2": 7336.0,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.457,
+          "rim_mae": 19.537
+        },
+        "glass_circle": {
+          "overlap": 0.987069,
+          "grid_max": 0.987681,
+          "area_pt2": 3240.0,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.683,
+          "rim_mae": 16.474
+        }
+      }
+    },
+    "hits": [
+      "rectangle",
+      "rectangle",
+      "background",
+      "rounded",
+      "background",
+      "rounded",
+      "uneven",
+      "background",
+      "uneven",
+      "uneven",
+      "background",
+      "circle",
+      "background",
+      "background",
+      "ellipse",
+      "ellipse",
+      "background",
+      "capsule",
+      "capsule",
+      "capsule",
+      "background"
+    ],
+    "default_path": [
+      {
+        "circular": false,
+        "continuous": true
+      },
+      {
+        "circular": false,
+        "continuous": true
+      }
+    ]
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "hits": 21,
+      "restored": true,
+      "min_fill_overlap": 0.997058,
+      "min_border_overlap": 0.972222,
+      "min_glass_overlap": 0.991072
+    },
+    "states": {
+      "wide": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 8192.0,
+          "native_area_pt2": 8192.0
+        },
+        "rounded": {
+          "overlap": 0.998972,
+          "grid_max": 1.0,
+          "area_pt2": 7779.0,
+          "native_area_pt2": 7771.0
+        },
+        "uneven": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 7954.0,
+          "native_area_pt2": 7954.0
+        },
+        "circle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 3223.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.998447,
+          "grid_max": 1.0,
+          "area_pt2": 6434.0,
+          "native_area_pt2": 6436.0
+        },
+        "capsule": {
+          "overlap": 0.998087,
+          "grid_max": 1.0,
+          "area_pt2": 7319.0,
+          "native_area_pt2": 7305.0
+        },
+        "default": {
+          "overlap": 0.994741,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.412,
+          "rim_mae": 19.641
+        },
+        "glass_capsule": {
+          "overlap": 0.998566,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.446,
+          "rim_mae": 18.491
+        },
+        "glass_circle": {
+          "overlap": 0.996744,
+          "grid_max": 1.0,
+          "area_pt2": 3224.5,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.676,
+          "rim_mae": 14.813
+        }
+      },
+      "tall": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 5632.0,
+          "native_area_pt2": 5632.0
+        },
+        "rounded": {
+          "overlap": 0.998467,
+          "grid_max": 1.0,
+          "area_pt2": 5219.0,
+          "native_area_pt2": 5211.0
+        },
+        "uneven": {
+          "overlap": 0.999583,
+          "grid_max": 1.0,
+          "area_pt2": 5394.0,
+          "native_area_pt2": 5392.25
+        },
+        "circle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 3223.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.99887,
+          "grid_max": 1.0,
+          "area_pt2": 4419.0,
+          "native_area_pt2": 4422.0
+        },
+        "capsule": {
+          "overlap": 0.997058,
+          "grid_max": 1.0,
+          "area_pt2": 4759.0,
+          "native_area_pt2": 4745.0
+        },
+        "default": {
+          "overlap": 0.991072,
+          "grid_max": 1.0,
+          "area_pt2": 4760.5,
+          "native_area_pt2": 4718.0,
+          "interior_mae": 5.374,
+          "rim_mae": 13.556
+        },
+        "glass_capsule": {
+          "overlap": 0.997794,
+          "grid_max": 1.0,
+          "area_pt2": 4760.5,
+          "native_area_pt2": 4750.0,
+          "interior_mae": 5.373,
+          "rim_mae": 13.022
+        },
+        "glass_circle": {
+          "overlap": 0.996744,
+          "grid_max": 1.0,
+          "area_pt2": 3224.5,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.676,
+          "rim_mae": 14.813
+        }
+      },
+      "border": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 1472.0,
+          "native_area_pt2": 1472.0
+        },
+        "rounded": {
+          "overlap": 0.988806,
+          "grid_max": 1.0,
+          "area_pt2": 1340.0,
+          "native_area_pt2": 1325.0
+        },
+        "uneven": {
+          "overlap": 0.99768,
+          "grid_max": 1.0,
+          "area_pt2": 1400.25,
+          "native_area_pt2": 1398.5
+        },
+        "circle": {
+          "overlap": 0.99473,
+          "grid_max": 1.0,
+          "area_pt2": 759.0,
+          "native_area_pt2": 755.0
+        },
+        "ellipse": {
+          "overlap": 0.972222,
+          "grid_max": 1.0,
+          "area_pt2": 1190.0,
+          "native_area_pt2": 1188.5
+        },
+        "capsule": {
+          "overlap": 0.984264,
+          "grid_max": 1.0,
+          "area_pt2": 1271.0,
+          "native_area_pt2": 1251.0
+        },
+        "default": {
+          "overlap": 0.994741,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.412,
+          "rim_mae": 19.641
+        },
+        "glass_capsule": {
+          "overlap": 0.998566,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.446,
+          "rim_mae": 18.491
+        },
+        "glass_circle": {
+          "overlap": 0.996744,
+          "grid_max": 1.0,
+          "area_pt2": 3224.5,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.676,
+          "rim_mae": 14.813
+        }
+      },
+      "restored": {
+        "rectangle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 8192.0,
+          "native_area_pt2": 8192.0
+        },
+        "rounded": {
+          "overlap": 0.998972,
+          "grid_max": 1.0,
+          "area_pt2": 7779.0,
+          "native_area_pt2": 7771.0
+        },
+        "uneven": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 7954.0,
+          "native_area_pt2": 7954.0
+        },
+        "circle": {
+          "overlap": 1.0,
+          "grid_max": 1.0,
+          "area_pt2": 3223.0,
+          "native_area_pt2": 3223.0
+        },
+        "ellipse": {
+          "overlap": 0.998447,
+          "grid_max": 1.0,
+          "area_pt2": 6434.0,
+          "native_area_pt2": 6436.0
+        },
+        "capsule": {
+          "overlap": 0.998087,
+          "grid_max": 1.0,
+          "area_pt2": 7319.0,
+          "native_area_pt2": 7305.0
+        },
+        "default": {
+          "overlap": 0.994741,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7282.0,
+          "interior_mae": 5.412,
+          "rim_mae": 19.64
+        },
+        "glass_capsule": {
+          "overlap": 0.998566,
+          "grid_max": 1.0,
+          "area_pt2": 7320.5,
+          "native_area_pt2": 7310.0,
+          "interior_mae": 5.446,
+          "rim_mae": 18.492
+        },
+        "glass_circle": {
+          "overlap": 0.996744,
+          "grid_max": 1.0,
+          "area_pt2": 3224.5,
+          "native_area_pt2": 3214.0,
+          "interior_mae": 5.676,
+          "rim_mae": 14.815
+        }
+      }
+    },
+    "hits": [
+      "rectangle",
+      "rectangle",
+      "background",
+      "rounded",
+      "background",
+      "rounded",
+      "uneven",
+      "background",
+      "uneven",
+      "uneven",
+      "background",
+      "circle",
+      "background",
+      "background",
+      "ellipse",
+      "ellipse",
+      "background",
+      "capsule",
+      "capsule",
+      "capsule",
+      "background"
+    ],
+    "default_path": [
+      {
+        "circular": false,
+        "continuous": true
+      },
+      {
+        "circular": false,
+        "continuous": true
+      }
+    ]
+  }
+}

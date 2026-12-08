@@ -41,6 +41,9 @@ extra=
 if [ "${1:-}" = --regions ]; then
     example=backdrop_regions
     shift
+elif [ "${1:-}" = --shapes ]; then
+    example=shapes
+    shift
 elif [ "${1:-}" = --sidebar ]; then
     example=sidebar
     shift
@@ -157,7 +160,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = stacks ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = stacks ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -208,6 +211,7 @@ for backend in x11 wayland; do
                 if [ "$switch_submit" = 1 ]; then set -- "$@" -e GLASS_SWITCH_SUBMIT=1; fi
                 if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 run_window "$@" ;;
+            shapes) run_window -e GLASS_SHAPES=1 ;;
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
             stacks) run_window -e GLASS_STACKS=1 ;;
@@ -219,7 +223,7 @@ for backend in x11 wayland; do
         esac
     done
 done
-if [ "$example" = sidebar ] || [ "$example" = stacks ] || [ "$example" = collections ]; then
+if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = stacks ] || [ "$example" = collections ]; then
     "${PYTHON:-python3}" "scripts/verify-$example.py" "$out" --linux "$appearance"
     exit 0
 fi
