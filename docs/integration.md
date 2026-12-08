@@ -210,6 +210,10 @@ Omit `.control_size(...)` to keep the original 28 pt Large button. The [five des
 
 The default face follows the measured SwiftUI glass button in light and dark appearances. To follow your app's appearance slider, call `.strength(percent as f32 / 100.)`. Use `.opaque(reduce_transparency)` for solid glass and `.disabled(is_disabled)` to suppress activation. Supply `.track_focus(&self.focus)` when the host needs to move keyboard focus to the button.
 
+Standalone text buttons pair the solid face with a readable label automatically. For example, append `.strength(0.0).opaque(true)` to the builder for solid Clear. The Mac preview also follows Reduce Transparency. Use the app setting on Linux. Without a strength override, a solid button uses Regular. The label keeps its color through a press, drag out and return. In light mode near the change to black text, the button darkens less to preserve contrast. [Compare the press states](research.md#opaque-button-presses).
+
+This pairing covers the built-in text label. Set colors yourself for custom content. Shared toolbar surfaces and sheet openers retain their existing treatments.
+
 Use `.disabled(true)` to let the default [disabled label follow the glass color](research.md#disabled-labels-and-button-rims). When upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` for the Linux port and rebuild. No app code changes are needed. The treatment applies to standalone translucent buttons in the active window. Custom content, shared circles, sheet handoffs, inactive windows, opaque fallbacks and macOS Increase Contrast keep their existing text opacity.
 
 To show [refraction over scrolling content](research.md#button-refraction-over-photographs-and-lines), paint the photograph or list first, then place the button above it in the same window. Keep the button fixed as the content moves. The renderer scales the bend with button height. No extra texture or scroll listener is required. The [continuous comparison](research.md#continuous-scrolling-behind-a-button) shows how the disabled label changes as each photograph passes underneath.

@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import OpaqueButton from "../../components/OpaqueButton.astro";
 import PreferenceStudy from "../../components/PreferenceStudy.astro";
 import SliderTracking from "../../components/SliderTracking.astro";
 import SliderTravel from "../../components/SliderTravel.astro";
@@ -236,6 +237,7 @@ const measurements = [{
             <a href="#opaque-foreground">Opaque labels</a>
             <a href="#window-focus">Window states</a>
             <a href="#glass-button">Buttons</a>
+            <a href="#opaque-button">Solid buttons</a>
             <a href="#button-scroll">Scrolling</a>
             <a href="#scroll-restart">Scrolling after idle</a>
             <a href="#wheel-pulses">Single wheel events</a>
@@ -299,6 +301,7 @@ const measurements = [{
             </figure>;
           })}
         </section>
+        <OpaqueButton />
         <section id="button-sizes" tabindex="-1" class="measurement-study">
           <h2>Five control sizes</h2>
           {appearances.map(({ appearance, label }) => {

@@ -130,6 +130,8 @@ The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value
 
 ### Button interaction and focus
 
+[Solid button presses](research.md#opaque-button-presses) now keep the label readable at five sampled strengths on macOS and Linux. macOS matches the native press change within 2.5 levels per channel on average across each measured Clear and Regular pair. SwiftUI retains more backdrop color. Windows and touch behavior still need separate runs.
+
 [Five button sizes](research.md#glass-button-sizes) match SwiftUI’s focus ring heights at 2×. [Corner clicks and drags](research.md#button-corners-and-drag-tracking) match SwiftUI in 85 cases per appearance. [Focus after a click](research.md#button-focus-after-a-click) matches all 72 Mac checkpoints with Keyboard Navigation on and off. [Disabling and removing a focused button](research.md#disabling-and-removing-a-focused-button) matches 90 of 92 Mac checkpoints. GPUI blocks Space on a disabled button. [Batch removal and empty grids](research.md#focus-after-removing-several-buttons) match SwiftUI at 148 Mac checkpoints. X11 and Wayland passed 296 checks.
 
 ### Button optics

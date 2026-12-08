@@ -1,0 +1,73 @@
+---
+import results from "../../../evidence/interaction/button/opaque/results.json";
+
+const materials = [["clear", "0", "Clear"], ["regular", "50", "Regular"]] as const;
+const phases = [["rest", "Rest"], ["held", "Press"], ["drag-out", "Drag out"], ["reentered", "Drag back"], ["released", "Release"]] as const;
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/button/opaque/swiftui/*/*/{rest,held,drag-out,reentered,released}.png",
+  "../../../evidence/interaction/button/opaque/gpui/*/{0,50}/{rest,held,drag-out,reentered,released}.png",
+], { eager: true, query: "?url", import: "default" });
+---
+<section id="opaque-button" class="measurement-study" tabindex="-1">
+  <h2>Pressing a solid glass button</h2>
+  <p>Follow the pointer out of the button and back in. Both faces return to their resting shade outside the button. Drag back in and the pressed shade returns before you let go.</p>
+  <fieldset class="picker">
+    <legend>Button material</legend>
+    <div class="air-segments">
+      {materials.map(([style, , label]) => <label class="air-segment">
+        <input type="radio" name="solid-style" value={style} checked={style === "clear"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <fieldset class="picker">
+    <legend>Pointer action</legend>
+    <div class="air-segments">
+      {phases.map(([phase, label]) => <label class="air-segment">
+        <input type="radio" name="solid-phase" value={phase} checked={phase === "held"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {materials.map(([style, stop, material]) => <div data-style={style}>
+    {phases.map(([phase, action]) => <div data-phase={phase}>
+      {(["light", "dark"] as const).map(theme => {
+        const sample = results[theme].gpui[stop][phase];
+        return <figure class={"capture-" + theme}>
+          <div class="solid-pair">
+            {([["swiftui", style, "SwiftUI"], ["gpui", stop, "Glassloom"]] as const).map(([renderer, key, label]) => {
+              const src = images[`../../../evidence/interaction/button/opaque/${renderer}/${theme}/${key}/${phase}.png`];
+              if (!src) throw new Error("Missing button capture for " + [renderer,theme,key,phase].join("/"));
+              return <div>
+                <div class="crop">
+                  <img src={src} width="720" height={renderer === "swiftui" ? 680 : 682} loading="lazy"
+                       alt={`${label} in ${theme} mode, ${material} button, ${action.toLowerCase()}`} />
+                </div>
+                <span>{label}</span>
+              </div>;
+            })}
+          </div>
+          <figcaption>Glassloom uses {sample.ink ? "white" : "black"} text at {sample.contrast.toFixed(2)}:1 contrast. {sample.tone === results[theme].gpui[stop].rest.tone ? "The button is at rest." : `The face is ${theme === "dark" ? "lighter" : "darker"} by 20 levels out of 255.`}</figcaption>
+        </figure>;
+      })}
+    </div>)}
+  </div>)}
+  <p>With Reduce Transparency on, SwiftUI keeps some of the teal behind the button. Glassloom’s solid fill stays neutral. On Clear in light mode, it switches to white text for readability.</p>
+  <p class="study-links"><a href="/guide/#add-a-glass-button">Add a button</a><a href="/source/opaque-button.txt">Compare five strengths</a></p>
+</section>
+<style>
+  #opaque-button:has([value="clear"]:checked) [data-style="regular"],
+  #opaque-button:has([value="regular"]:checked) [data-style="clear"],
+  #opaque-button:has([value="rest"]:checked) [data-phase]:not([data-phase="rest"]),
+  #opaque-button:has([value="held"]:checked) [data-phase]:not([data-phase="held"]),
+  #opaque-button:has([value="drag-out"]:checked) [data-phase]:not([data-phase="drag-out"]),
+  #opaque-button:has([value="reentered"]:checked) [data-phase]:not([data-phase="reentered"]),
+  #opaque-button:has([value="released"]:checked) [data-phase]:not([data-phase="released"]) { display: none; }
+  .air-segments { flex-wrap: wrap; }
+  .solid-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
+  .solid-pair span { display: block; margin-block: var(--air-space-8); text-align: center; font-weight: 500; }
+  /* Both capture pipelines place the button at (360, 180) in a 720 px window. */
+  .crop { aspect-ratio: 288 / 120; overflow: hidden; position: relative; }
+  .crop img { position: absolute; inline-size: 250%; max-inline-size: none; left: -75%; top: -100%; }
+  @media (max-width: 36rem) { .solid-pair { grid-template-columns: minmax(0, 1fr); } }
+</style>

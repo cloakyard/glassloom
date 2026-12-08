@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/interaction/button/opaque/results.json", file: "opaque-button", label: "Opaque button press response and label contrast" },
   { path: "evidence/macos/preferences/paired/results.json", file: "paired-opaque", label: "Opaque surface colors, label contrast and SwiftUI rim comparisons" },
   { path: "evidence/macos/clear-rim/results.json", file: "clear-rim", label: "Clear reflection before and after calibration" },
   { path: "patches/gpui-0.2.2-glass-clear-rim.patch", file: "clear-rim.patch", label: "Metal Clear reflection" },

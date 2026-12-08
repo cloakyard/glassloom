@@ -455,6 +455,25 @@ The earlier one-button recording also shows a difference in initial focus. With 
 
 The same Rust example also ran in X11/Openbox and Wayland/Sway windows on Linux ARM64 with Mesa software Vulkan. An AT-SPI client found the push button by role and name, invoked its click action and read the action count change from zero to one in each window. The size study below adds Tab and Space coverage. Screen-reader navigation and hardware rendering still need independent checks. [X11 and Wayland action receipts](../evidence/interaction/button/linux-atspi.json) · [AT-SPI verifier](../ports/linux/verify-button.py)
 
+### Opaque button presses
+
+On macOS 27.2.1 at 2× we replayed a Large SwiftUI button with `.glass(.clear)` and `.glass(.regular)` in both appearances. Both the SwiftUI environment and the workspace reported Reduce Transparency on. We restored it to off, then ran the same input with Glassloom’s app-local `.opaque(true)` at 0%, 10%, 15%, 50% and 100%. The intermediate strengths bracket the light-mode foreground change. Frosted is a Glassloom preset in this test.
+
+The desktop SwiftUI face stayed the same width at rest, during the drag and on release. The GPUI scanline stayed within 2 pt of SwiftUI. Moving outside restored the face, returning inside restored the press, and releasing outside cancelled the action. This comparison covers settled pointer states. It cannot establish touch elasticity between frames.
+
+| Across Clear and Regular on teal and plum | Light | Dark |
+| --- | ---: | ---: |
+| Glassloom press change per channel | −20 | +20 |
+| Largest mean channel error in the press change, out of 255 | 2.50 | 0.67 |
+| Largest mean channel error at rest, out of 255 | 23.17 | 19.83 |
+| Lowest enabled label contrast across all five Glassloom strengths | 4.56:1 | 9.15:1 |
+
+SwiftUI keeps some backdrop color even with transparency reduced. Glassloom uses the same neutral on both backgrounds. At 15% in light mode it darkens from 130 to 117, keeping black text above 4.5:1. At 10% the label stays white throughout the press. Disabled labels dim separately. With Keyboard Navigation off, GPUI took focus and SwiftUI did not. Both accepted the external accessibility press and blocked disabled pointer and accessibility actions.
+
+Linux repeated the five strengths in real X11 and Wayland windows at 1× and 2× in both appearances with Mesa software Vulkan. Each press changed only its own row. A Clear drag tested reentry and cancellation. The AT-SPI client invoked the first button after five distinct pointer activations. The 1× text uses subpixel antialiasing, so the check verifies glyph polarity and computes contrast from the intended ink and measured face. Hardware Vulkan and Windows remain open.
+
+Run `./scripts/compare-opaque-button` on a matching Mac for an app-local comparison. Only `--change-system-settings` records new SwiftUI references and temporarily switches on desktop Reduce Transparency. Pass that run’s directory to `--reference` on the subsequent app-local run. Run `./scripts/compare-linux --opaque-button` with `GLASS_APPEARANCE=light` and `dark`. The [Mac report](../evidence/interaction/button/opaque/results.json) and [Linux captures](../evidence/interaction/button/opaque/linux) are checked offline by `./scripts/check-preview`.
+
 ### Glass button sizes
 
 SwiftUI changes the shape of a glass button as it grows. Mini, Small and Regular have rounded corners. Large and Extra Large have capsule ends. We measured “Route” and “Soundings” at each size on macOS 27.2.1 (26B131), M2 Max at 2×, with Keyboard Navigation on and standard contrast, motion and transparency. Both apps focused each button in turn and fired its action once on Space. The previous GPUI implementation drew all ten buttons at Large.

@@ -706,6 +706,32 @@ async function checkCaptures(page) {
         assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
       }
     }
+    const solid = page.locator("#opaque-button");
+    const solidReport = await (await page.request.get(new URL("/source/opaque-button.txt", origin).href)).json();
+    for (const [style, stop] of [["clear", 0], ["regular", 50]]) {
+      await solid.locator(`input[value="${style}"]`).check();
+      for (const phase of ["rest", "held", "drag-out", "reentered", "released"]) {
+        await solid.locator(`input[value="${phase}"]`).check();
+        const shown = solid.locator("figure:visible");
+        assert.equal(await shown.count(), 1);
+        assert.equal(await shown.getAttribute("class"), "capture-" + appearance);
+        const sample = solidReport[appearance].gpui[stop][phase];
+        assert((await shown.locator("figcaption").innerText()).includes(sample.contrast.toFixed(2)+":1"));
+        assert.equal(await shown.locator("img").count(), 2);
+        assert(await shown.evaluate(figure => {
+          const bounds = figure.getBoundingClientRect();
+          return [...figure.querySelectorAll(".crop")].every(crop => {
+            const box = crop.getBoundingClientRect();
+            return box.height > 50 && box.top >= bounds.top && box.bottom <= bounds.bottom;
+          });
+        }));
+        for (const img of await shown.locator("img").all()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+          assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+        }
+      }
+    }
     const surfaceRecovery = page.locator("#surface-recovery");
     for (const key of ["before", "linux", "metal", "swift"]) {
       await surfaceRecovery.locator(`input[value="${key}"]`).check();
