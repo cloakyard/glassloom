@@ -25,7 +25,15 @@ if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = -
     shift
     if [ "$isolated" = yes ]; then
         case "${1:-}" in
-            --restart) export GLASS_BUTTON_RESTART=1; shift ;;
+            --restart)
+                export GLASS_BUTTON_RESTART=1
+                shift
+                if [ "${1:-}" = --queued ]; then
+                    export GLASS_BUTTON_DISPLAY=1
+                    queued=yes
+                    shift
+                fi
+                ;;
             --spacing)
                 export GLASS_BUTTON_ADAPTIVE=1 GLASS_BUTTON_SPACING=1
                 verifier=verify-button-adaptive.py
@@ -99,7 +107,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -164,6 +172,7 @@ if [ "$isolated" = yes ]; then
     schedules=(gpui layer deferred-direct deferred updates-direct updates)
     if [ -n "${GLASS_BUTTON_PULSES:-}${GLASS_BUTTON_DISPLAY:-}" ]; then schedules=(gpui updates-direct); fi
     if [ "${GLASS_BUTTON_ADAPTIVE:-}" = 1 ]; then schedules=(gpui adaptive timeout); fi
+    if [ "$queued" = yes ]; then schedules=(gpui layer queued); fi
     rates=(60 120)
     if [ "$reverse" = yes ]; then rates=(120 60); fi
 fi
@@ -177,7 +186,9 @@ for theme in light dark; do
         done
     done
 done
-if [ "${GLASS_BUTTON_SPACING:-}" = 1 ]; then
+if [ "$isolated" = yes ] && [ "$queued" = yes ]; then
+    set -- --restart
+elif [ "${GLASS_BUTTON_SPACING:-}" = 1 ]; then
     set -- --spacing
     if [ "${GLASS_BUTTON_DISPLAY:-}" = 1 ]; then set -- "$@" --display; fi
 elif [ -n "${GLASS_BUTTON_DISPLAY:-}${GLASS_BUTTON_ADAPTIVE:-}" ]; then set --

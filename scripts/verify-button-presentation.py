@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Trace a Brick reversal or sustained stripe motion from local wheel input through presentation and capture."""
 import argparse
+from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
@@ -53,7 +54,9 @@ def restart_changes(offsets, times, restart_ms, initial=0):
             else:
                 # Step 385 is 383 pt. An unchanged frozen frame, regardless
                 # of which leg once requested it, earns no restart credit.
-                assert 336 <= x < 384, (x, ms, "outside return path")
+                # A late frame from the idle position can replace an already
+                # visible return step. Keep it as a regression to step 384.
+                assert 336 <= x <= 384, (x, ms, "outside return path")
                 steps.append((768-x, ms))
         previous = x
     return before, steps
@@ -65,6 +68,27 @@ def restart_metrics(steps, restart_ms):
     return dict(first_step=resumed[0][0] if resumed else None,
                 first_change_ms=round(resumed[0][1]-restart_ms, 3) if resumed else None,
                 first_eight=sum(i <= 8 for i in ids), positions=len(ids))
+
+
+def pixel_variants(frames, offsets, streams):
+    """Locate all unequal GPUI crops at one registered position, across both rates.
+
+    The shared lossless atlas gives identical crops a single tile ID. Use the
+    full channel range across variants so the result is independent of app order.
+    """
+    samples = defaultdict(lambda: defaultdict(Counter))
+    for label, ids in streams.items():
+        for tile, count in Counter(map(int, ids)).items():
+            samples[int(offsets[tile])][tile][label] += count
+    changes = []
+    for offset, tiles in sorted(samples.items()):
+        if len(tiles) < 2:
+            continue
+        delta = np.ptp(frames[sorted(tiles)], axis=0)
+        changes.append(dict(offset=offset, pixels=int(np.any(delta, axis=2).sum()),
+                            max_channel_range=int(delta.max()),
+                            tiles={str(tile): dict(counts) for tile, counts in tiles.items()}))
+    return changes
 
 
 PULSE_GAPS = (0, 25, 50, 100, -1, 100, 50, 25, 0)
@@ -224,11 +248,16 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None, display=Fa
             # All schedules must draw the same pixels whenever they visit
             # the same position. Compare repeated frames within a run too.
             seen = set()
+            changed = False
             for x, image in zip(positions[:-1], images, strict=True):
                 digest = hashlib.sha256(image).digest()
-                if sweep["pixels"].setdefault(int(x), digest) != digest:
+                if not changed and sweep["pixels"].setdefault(int(x), digest) != digest:
                     issues.append("pixel change at offset "+str(x))
-                    break
+                    if not display:
+                        break
+                    # The paired restart audit reports all variants separately.
+                    # Keep counting registered positions after a pixel mismatch.
+                    changed = True
                 seen.add(int(x))
             seen &= {int(expected[i-1]) for i, _ in stream}
             sweep["sets"].append(seen)
@@ -260,10 +289,22 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None, display=Fa
         assert len(arrivals) == len(stamps) and stamps[0] < 0 and arrivals[0] < 0
         assert np.all(np.diff(stamps) > 0) and np.all(np.diff(arrivals) >= 0)
         crop = path/"display"
-        frames = recorded_frames(crop, len(stamps), compact=True, dimensions=(224, 80))
+        if restart:
+            atlas, indices = sweep["recordings"]
+            assert len(indices[crop]) == len(stamps), crop
+            frames = atlas[indices[crop]]
+        else:
+            frames = recorded_frames(crop, len(stamps), compact=True, dimensions=(224, 80))
         offsets, score = positions_for(frames, chart, crop)
-        assert offsets[0] == 0 and 48 in offsets, (path, "missing display baseline or turn")
-        steps = changes(offsets.tolist(), stamps)
+        if restart:
+            if offsets[0] != 0:
+                issues.append("stale initial display frame")
+            hold["display"], steps = restart_changes(offsets.tolist(), stamps, resume_ms, int(offsets[0]))
+            result["display_rgb_sha256"] = hashlib.sha256(frames).hexdigest()
+            result["display_vs_still"] = mae((final-frames[-1])[sweep["face"]])
+        else:
+            assert offsets[0] == 0 and 48 in offsets, (path, "missing display baseline or turn")
+            steps = changes(offsets.tolist(), stamps)
         evaluate("display", steps)
         result["final"]["display"] = int(offsets[-1])
         result["display_min_correlation"] = round(score, 5)
@@ -426,16 +467,17 @@ if __name__ == "__main__":
     mode.add_argument("--pulses", action="store_true", help="Single wheel events and spaced pairs after idle")
     args = parser.parse_args()
     if args.queued:
-        if not args.display:
-            parser.error("--queued requires --display")
+        if not (args.display or args.restart):
+            parser.error("--queued requires --display or --restart")
         APPS["queued"] = "queued"
+    paired_restart = args.restart and args.queued
     restart = args.restart or args.pulses
     isolated = args.isolated or restart
     sustained = args.sustained or isolated
     defer = args.defer_repeats or sustained
     if args.pulses:
         APPS = {"swiftui": "swiftui", "gpui": "default", "updates-direct": "updates-direct"}
-    else:
+    elif not paired_restart:
         if defer:
             APPS["deferred"] = "deferred"
         if sustained:
@@ -448,17 +490,25 @@ if __name__ == "__main__":
     order = (args.root/"reversed.txt").read_text().strip()
     assert order in ("yes", "no")
     rates = [120, 60] if order == "yes" else [60, 120]
-    runs, timings, shared, launches = {}, {}, {}, {}
+    runs, timings, shared, launches, variants = {}, {}, {}, {}, {}
     apps = list(APPS)
     if isolated:
-        schedules = [app for app in ("gpui", "layer", "deferred-direct", "deferred", "updates-direct", "updates")
+        schedules = [app for app in ("gpui", "layer", "queued", "deferred-direct", "deferred", "updates-direct", "updates")
                      if app in APPS]
         apps = ["swiftui", *(reversed(schedules) if order == "yes" else schedules)]
     for theme in ("light", "dark"):
         if restart:
             # The same exact crop often appears in multiple GPUI schedules.
             folders = [args.root/theme/app/str(rate) for rate in rates for app in apps]
+            if paired_restart:
+                folders += [folder/"display" for folder in folders]
             recordings = indexed_recordings(folders, args.root/theme/"frames.webp", (224, 80))
+            if paired_restart:
+                atlas, indices = recordings
+                gpui = {str(p.relative_to(args.root/theme)): ids for p, ids in indices.items()
+                        if p.relative_to(args.root/theme).parts[0] != "swiftui"}
+                offsets, _ = positions_for(atlas, chart, args.root/theme)
+                variants[theme] = pixel_variants(atlas, offsets, gpui)
         for case in (rates if sustained else [f"brick-{i}" for i in range(1, 5)]):
             sweep = None
             if sustained:
@@ -474,7 +524,7 @@ if __name__ == "__main__":
                     sweep["launches"] = launches
             for app in apps:
                 key = f"{theme}/{app}/{case}"
-                runs[key], timings[key] = measure(args.root/key, theme, app, chart, defer, sweep, args.display)
+                runs[key], timings[key] = measure(args.root/key, theme, app, chart, defer, sweep, args.display or paired_restart)
             if sweep:
                 shared[f"{theme}/{case}"] = len(set.intersection(*sweep["sets"])-{0})
     assert len({t["os"] for t in runs.values()}) == 1
@@ -485,10 +535,17 @@ if __name__ == "__main__":
         result["shared_gpui_positions"] = shared
         result["summary"] = {str(rate): {app: summary(runs, timings, app, rate) for app in APPS} for rate in rates}
         result["capture_outside"] = [key for key in sorted(runs) if runs[key]["stream_vs_still"] >= 3]
+        if paired_restart:
+            result["pixel_variants"] = variants
+            result["capture_outside"].extend(key+"/display" for key in sorted(runs)
+                                             if runs[key]["display_vs_still"] >= 3)
     else:
         result["summary"] = {app: summary(runs, timings, app) for app in APPS}
     output = args.root/"results.json"
     failures = {key: run["outside"] for key, run in runs.items() if run["outside"]}
+    for theme, changes_at_offsets in variants.items():
+        if changes_at_offsets:
+            failures[theme+"/pixel_variants"] = [row["offset"] for row in changes_at_offsets]
     if args.check_recorded:
         assert json.loads(output.read_text()) == result, output
         print("Reproduced recorded presentation results", output, failures, result.get("capture_outside", []))

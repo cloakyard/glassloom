@@ -708,7 +708,28 @@ We replayed the 48 pt Brick reversal on the same M2 Max Mac with macOS 27.2.1 at
 
 All 64 trials ended at zero. With the existing layer request, Metal and the window recording showed four backward steps. Two occurred on the outward leg in [dark mode](../evidence/interaction/button/scroll/queued/forward/dark/layer/brick-3/timeline.json) (34 → 33 and 42 → 41). The other two occurred on the return in light mode ([93 → 92](../evidence/interaction/button/scroll/queued/forward/light/layer/brick-4/timeline.json) and [58 → 57](../evidence/interaction/button/scroll/queued/reverse/light/layer/brick-2/timeline.json)). The display capture missed the last inversion. In every case, a transaction overtook an older display-link frame by 8.33–8.34 ms. The issue can occur before a direction change.
 
-The queued probe made all 1,536 layer requests with zero transaction draws. Metal presented every requested step in order. The filtered display captured 1,535 steps and the window captured 1,530. Default GPUI and SwiftUI also preserved the observed order. Display capture timestamps and Metal presentation callbacks are separate measurements. The queued probe’s median display delay was 2.8–4.4 ms below default GPUI and 7.4–8.1 ms above SwiftUI. Keep the default unchanged. Before adopting a different path, test sustained motion, the first event after idle, resize synchronization and window recovery. The original single-stream incident still has no Metal trace.
+The queued probe made all 1,536 layer requests with zero transaction draws. Metal presented every requested step in order. The filtered display captured 1,535 steps and the window captured 1,530. Default GPUI and SwiftUI also preserved the observed order. Display capture timestamps and Metal presentation callbacks are separate measurements. The queued probe’s median display delay was 2.8–4.4 ms below default GPUI and 7.4–8.1 ms above SwiftUI. Keep the default unchanged. The next study tests sustained motion and the first event after idle. Resize synchronization and window recovery still need testing. The original single-stream incident still has no Metal trace.
+
+### Queued scrolling after idle
+
+Does the first reverse step appear after two seconds without input? We opened 32 fresh windows on the same 2× M2 Max Mac. Each received 384 one-point wheel events over stripes, held for two seconds, returned 48 points and stayed open for two more seconds. We recorded the window and the filtered display simultaneously. SwiftUI ran first in every group. In [forward order](../evidence/interaction/button/scroll/queued/restart/forward/results.json) GPUI started with its default at 60 Hz requested. In [reverse order](../evidence/interaction/button/scroll/queued/restart/reverse/results.json) the queued probe ran first among GPUI schedules at 120 Hz requested. Both orders covered both rates and appearances. Attempts that lost focus were excluded. Background build and Linux test activity overlapped parts of the experiment.
+
+Each row combines four windows. The last column gives the two run medians from local event dispatch to the first filtered display sample for each observed step. Missing samples can reflect capture cadence. They do not establish a dropped frame.
+
+| Requested rate | Schedule | Window steps / 1,728 | Display steps / 1,728 | Positive Metal steps / 1,728 | Display delay, forward / reverse |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 60 Hz | SwiftUI | 1,724 | 1,716 | — | 24.90 / 24.89 ms |
+| 60 Hz | GPUI default | 1,728 | 1,728 | 1,720 | 24.93 / 24.90 ms |
+| 60 Hz | Layer request | 1,727 | 1,694 | 1,711 | 24.91 / 24.90 ms |
+| 60 Hz | Queued | 1,728 | 1,728 | 1,720 | 24.90 / 24.90 ms |
+| 120 Hz | SwiftUI | 1,577 | 1,536 | — | 24.52 / 24.27 ms |
+| 120 Hz | GPUI default | 1,581 | 1,581 | 1,716 | 30.55 / 24.93 ms |
+| 120 Hz | Layer request | 1,583 | 1,580 | 1,711 | 21.93 / 21.92 ms |
+| 120 Hz | Queued | 1,592 | 1,590 | 1,716 | 31.48 / 31.12 ms |
+
+All windows reached 384 pt before restarting and 336 pt at rest. No stream reversed step order. Both captures showed the first return step in all eight queued trials. The first positive Metal timestamp corresponded to step three at 60 Hz and step four at 120 Hz. Relying on Metal alone would miss visible movement. At 120 Hz, the queued display medians exceeded SwiftUI’s by 6.8–7.0 ms.
+
+The live checks still flagged late submissions in 10 of 24 GPUI windows, including four of eight queued windows. The latest encoding finished 1,008.006 ms after the last event. Across GPUI schedules, rates and capture streams, 12 appearance and offset pairs in the forward run and six in the reverse run had unequal crops. The maximum difference was one level per RGB channel. The largest affected area was 1,738 pixels in a 224 × 80 crop. Both light SwiftUI streams differed from the final still by 4.933/255 in every light trial, above the 3/255 limit. Both dark streams matched. Keep the current scheduler and treat optical comparisons in light mode as provisional.
 
 ### Button settling and capture differences
 

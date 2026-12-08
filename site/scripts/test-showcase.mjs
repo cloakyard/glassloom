@@ -465,6 +465,24 @@ async function checkCaptures(page) {
     assert.deepEqual(cells, ["swiftui", "gpui", "layer", "queued"].map(key =>
       summary[key].display.median_ms.toFixed(1) + " ms"));
   }
+  const restart = page.locator("#button-input [data-queued-restart]");
+  const traces = await restart.locator("a").evaluateAll(links => links.map(a => a.href));
+  assert.equal(traces.length, 2);
+  for (const [index, url] of traces.entries()) {
+    const { reversed, independent_processes, summary } = await (await page.request.get(url)).json();
+    assert.equal(reversed, index === 1);
+    assert.equal(independent_processes, 16);
+    for (const rate of ["60", "120"]) {
+      for (const run of Object.values(summary[rate])) {
+        assert.equal(run.correct_before_restart, run.trials);
+        assert.equal(run.correct_endpoints, run.trials);
+      }
+      const { queued } = summary[rate];
+      assert.equal(queued.transactions, 0);
+      for (const stream of [queued.stream, queued.display]) assert.deepEqual(stream.restart.first_step, [1, 1]);
+      assert.deepEqual(queued.metal.restart.first_step, rate === "60" ? [3, 3] : [4, 4]);
+    }
+  }
   const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   const edges = page.locator("#button-edges");
   const interruptions = page.locator("#sheet-interruptions");

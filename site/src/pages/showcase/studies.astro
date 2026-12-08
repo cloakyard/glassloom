@@ -431,6 +431,12 @@ const measurements = [{
             <p>With the extra layer request, an older frame briefly replaced a newer one four times, twice before the scroll reversed. Sending both kinds of frames through the same Metal path kept all 1,536 steps in order. The queued probe still trailed SwiftUI by about 8 ms. SwiftUI ran before the three GPUI schedules in both tests.</p>
             <span class="study-links"><a href="/source/queued-forward.txt">Default first</a><a href="/source/queued-reverse.txt">Queued first</a></span>
           </div>
+          <div class="content-clip" data-queued-restart>
+            <h3>Scrolling again after a pause</h3>
+            <p>After 384 steps, we paused for two seconds and scrolled back 48. All 32 windows stopped in the right place. Both recordings showed the first step back in every queued trial, even when Metal’s first timestamp arrived on step three or four.</p>
+            <p>At 60 Hz the median display delay was about 25 ms for both SwiftUI and the queued probe. At 120 Hz the probe took about 31 ms against SwiftUI’s 24 ms. Four of eight queued windows kept submitting frames past the one-second limit.</p>
+            <span class="study-links"><a href="/source/queued-restart-forward.txt">Default first</a><a href="/source/queued-restart-reverse.txt">Queued first</a></span>
+          </div>
         </section>
         <section id="button-stripes" tabindex="-1" class="measurement-study">
           <h2>Reading through moving stripes</h2>

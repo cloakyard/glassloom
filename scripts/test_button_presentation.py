@@ -131,6 +131,23 @@ class PresentationTest(unittest.TestCase):
         self.assertEqual(VERIFY["restart_metrics"](steps, 2010),
                          dict(first_step=None, first_change_ms=None, first_eight=0, positions=0))
 
+    def test_late_idle_frame_is_a_regression_not_an_extra_return_step(self):
+        held, steps = VERIFY["restart_changes"](
+            [0, 384, 384, 383, 384, 383, 382], [0, 10, 2000, 2015, 2023, 2032, 2040], 2010)
+        self.assertEqual(held, 384)
+        self.assertEqual([i for i, _ in steps], [384, 385, 384, 385, 386])
+        self.assertEqual(VERIFY["restart_metrics"](steps, 2010),
+                         dict(first_step=1, first_change_ms=5, first_eight=2, positions=2))
+
+    def test_pixel_audit_includes_display_only_variants_and_repeated_tiles(self):
+        frames = np.zeros((4, 2, 2, 3), dtype=np.uint8)
+        frames[2, 0, 0, 0] = 1
+        frames[3, 1, 1, 2] = 255
+        streams = {"window": [0, 1, 1], "display": [0, 2, 3]}
+        changes = VERIFY["pixel_variants"](frames, [0, 13, 13, 13], streams)
+        self.assertEqual(changes, [dict(offset=13, pixels=2, max_channel_range=255,
+            tiles={"1": {"window": 2}, "2": {"display": 1}, "3": {"display": 1}})])
+
     def make_pulses(self):
         events = [{"ms": 0} for _ in range(384)]
         pulses = []

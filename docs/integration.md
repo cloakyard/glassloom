@@ -942,6 +942,8 @@ for order in forward reverse; do
 done
 ```
 
+For the [queued scroll after idle](research.md#queued-scrolling-after-idle), run `./scripts/compare-button --isolated --restart --queued` and repeat with `--reverse`. Keep the fixture in front throughout. The live check retains both streams and exits nonzero for timing or pixel differences. Compare the first step in each stream with the first positively timestamped Metal step. Inspect `pixel_variants` for every unequal crop at the same offset. Reproduce both saved results with `./scripts/check-preview`.
+
 The [deferred repeat experiment](research.md#deferring-repeated-presentations) adds a fourth schedule to this probe. The 32 ms interval applies only to repeat submissions of a clean scene. To compare it against the existing schedules in both orders, run the following commands. This is a diagnostic option for the probe.
 
 ```sh

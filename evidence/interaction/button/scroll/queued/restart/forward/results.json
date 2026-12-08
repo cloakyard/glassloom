@@ -1,0 +1,3355 @@
+{
+  "capture_outside": [
+    "light/swiftui/120",
+    "light/swiftui/60",
+    "light/swiftui/120/display",
+    "light/swiftui/60/display"
+  ],
+  "independent_processes": 16,
+  "pixel_variants": {
+    "dark": [
+      {
+        "max_channel_range": 1,
+        "offset": 147,
+        "pixels": 4,
+        "tiles": {
+          "532": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 2,
+            "gpui/60/display": 2,
+            "layer/60": 1,
+            "layer/60/display": 1,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 2
+          },
+          "770": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 243,
+        "pixels": 12,
+        "tiles": {
+          "628": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 2,
+            "gpui/60/display": 2,
+            "layer/60": 2,
+            "layer/60/display": 2,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 2
+          },
+          "771": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 303,
+        "pixels": 2,
+        "tiles": {
+          "688": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 2,
+            "gpui/60/display": 2,
+            "layer/60": 2,
+            "layer/60/display": 2,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 2
+          },
+          "772": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 325,
+        "pixels": 8,
+        "tiles": {
+          "710": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 2,
+            "gpui/60/display": 2,
+            "layer/60": 2,
+            "layer/60/display": 2,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 2
+          },
+          "773": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 339,
+        "pixels": 9,
+        "tiles": {
+          "724": {
+            "gpui/120": 1,
+            "gpui/120/display": 2,
+            "gpui/60": 3,
+            "gpui/60/display": 3,
+            "layer/120": 1,
+            "layer/120/display": 1,
+            "layer/60": 3,
+            "layer/60/display": 3,
+            "queued/120": 2,
+            "queued/120/display": 2,
+            "queued/60": 4,
+            "queued/60/display": 4
+          },
+          "774": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      }
+    ],
+    "light": [
+      {
+        "max_channel_range": 1,
+        "offset": 132,
+        "pixels": 24,
+        "tiles": {
+          "517": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 2,
+            "gpui/60/display": 2,
+            "layer/60": 1,
+            "layer/60/display": 1,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 1,
+            "queued/60/display": 1
+          },
+          "772": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 177,
+        "pixels": 74,
+        "tiles": {
+          "562": {
+            "gpui/120": 2,
+            "gpui/120/display": 2,
+            "gpui/60": 1,
+            "gpui/60/display": 2,
+            "layer/60": 2,
+            "layer/60/display": 2,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 1
+          },
+          "773": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 201,
+        "pixels": 1738,
+        "tiles": {
+          "586": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 2,
+            "gpui/60/display": 1,
+            "layer/60": 2,
+            "layer/60/display": 1,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 2
+          },
+          "774": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 228,
+        "pixels": 99,
+        "tiles": {
+          "613": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 1,
+            "gpui/60/display": 1,
+            "layer/60": 1,
+            "layer/60/display": 1,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 2
+          },
+          "775": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 288,
+        "pixels": 33,
+        "tiles": {
+          "673": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 2,
+            "gpui/60/display": 2,
+            "layer/60": 1,
+            "layer/60/display": 1,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 2
+          },
+          "776": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 310,
+        "pixels": 417,
+        "tiles": {
+          "695": {
+            "gpui/120": 1,
+            "gpui/120/display": 1,
+            "gpui/60": 2,
+            "gpui/60/display": 2,
+            "layer/60": 1,
+            "layer/60/display": 1,
+            "queued/120": 1,
+            "queued/120/display": 1,
+            "queued/60": 2,
+            "queued/60/display": 2
+          },
+          "777": {
+            "layer/120": 1,
+            "layer/120/display": 1
+          }
+        }
+      },
+      {
+        "max_channel_range": 1,
+        "offset": 336,
+        "pixels": 117,
+        "tiles": {
+          "721": {
+            "gpui/120": 148,
+            "gpui/120/display": 147,
+            "gpui/60": 172,
+            "gpui/60/display": 173,
+            "layer/120": 144,
+            "layer/120/display": 143,
+            "layer/60": 145,
+            "layer/60/display": 145,
+            "queued/120": 159,
+            "queued/120/display": 156,
+            "queued/60": 146,
+            "queued/60/display": 147
+          },
+          "770": {
+            "gpui/60": 1,
+            "gpui/60/display": 1
+          },
+          "771": {
+            "gpui/60": 1,
+            "gpui/60/display": 1
+          }
+        }
+      }
+    ]
+  },
+  "reversed": false,
+  "runs": {
+    "dark/gpui/120": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 120.0,
+      "display_final_ms": 31.637,
+      "display_min_correlation": 0.99999,
+      "display_missing": [
+        3,
+        14,
+        25,
+        41,
+        52,
+        64,
+        72,
+        88,
+        103,
+        112,
+        126,
+        137,
+        148,
+        161,
+        176,
+        190,
+        198,
+        209,
+        223,
+        231,
+        241,
+        254,
+        264,
+        276,
+        289,
+        301,
+        313,
+        324,
+        336,
+        349,
+        366,
+        375,
+        390,
+        394,
+        411,
+        419
+      ],
+      "display_only_ids": [
+        17,
+        28,
+        51,
+        61,
+        86,
+        100,
+        125,
+        136,
+        146,
+        174,
+        220,
+        285,
+        311,
+        364,
+        372,
+        382,
+        399,
+        410,
+        429
+      ],
+      "display_rgb_sha256": "db6c91ecdf9d9f976b79de6bbeb7a37aa9d66030c8328be195361aa4fb472fe0",
+      "display_steps": 396,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 7.534,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 103.674,
+      "initial_stream": 0,
+      "last_metal_ms": 1039.468,
+      "last_stream_ms": 2119.978,
+      "last_submission_ms": 1007.82,
+      "layer_requests": 0,
+      "maximum_fps": 120,
+      "metal_final_ms": 39.47,
+      "metal_missing": [
+        385,
+        386,
+        387
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2133.018,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 669,
+      "process_id": 10539,
+      "repeats_first_second": 119,
+      "repeats_second_second": 1,
+      "repeats_under_32ms": 6,
+      "restart": {
+        "delivered_hz": 114.67,
+        "display": {
+          "first_change_ms": 24.847,
+          "first_eight": 7,
+          "first_step": 1,
+          "positions": 44
+        },
+        "encoded": {
+          "first_change_ms": 8.612,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2075.087,
+        "idle_repeats": 119,
+        "link_wait_ms": 3.769,
+        "metal": {
+          "first_change_ms": 57.676,
+          "first_eight": 5,
+          "first_step": 4,
+          "positions": 45
+        },
+        "stream": {
+          "first_change_ms": 23.189,
+          "first_eight": 7,
+          "first_step": 1,
+          "positions": 43
+        }
+      },
+      "rgb_sha256": "7248c9f9b9da0783557c56778401d280b0c8135eb32df5686c49854ebf75cf90",
+      "skipped": 3,
+      "stream_final_ms": 28.912,
+      "stream_missing": [
+        17,
+        28,
+        41,
+        51,
+        61,
+        72,
+        86,
+        100,
+        112,
+        125,
+        136,
+        146,
+        161,
+        174,
+        190,
+        198,
+        209,
+        220,
+        231,
+        241,
+        254,
+        264,
+        276,
+        285,
+        301,
+        311,
+        324,
+        336,
+        349,
+        364,
+        372,
+        382,
+        390,
+        399,
+        410,
+        419,
+        429
+      ],
+      "stream_steps": 395,
+      "stream_vs_still": 0.0,
+      "submitted": 672,
+      "trailing_skips": 0,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 432,
+      "window_only_ids": [
+        3,
+        14,
+        25,
+        52,
+        64,
+        88,
+        103,
+        126,
+        137,
+        148,
+        176,
+        223,
+        289,
+        313,
+        366,
+        375,
+        394,
+        411
+      ]
+    },
+    "dark/gpui/60": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 60.0,
+      "display_final_ms": 24.899,
+      "display_min_correlation": 0.99999,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_rgb_sha256": "48731d670ce0e7d5ad1d7aaffaee9c517c301973909409be07b6fb3b9e762b5c",
+      "display_steps": 432,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 8.291,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 207.529,
+      "initial_stream": 0,
+      "last_metal_ms": 1024.398,
+      "last_stream_ms": 1978.315,
+      "last_submission_ms": 997.087,
+      "layer_requests": 0,
+      "maximum_fps": 120,
+      "metal_final_ms": 32.733,
+      "metal_missing": [
+        385,
+        386
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2001.646,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 1096,
+      "process_id": 10354,
+      "repeats_first_second": 119,
+      "repeats_second_second": 0,
+      "repeats_under_32ms": 436,
+      "restart": {
+        "delivered_hz": 60.0,
+        "display": {
+          "first_change_ms": 24.902,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "encoded": {
+          "first_change_ms": 9.843,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2099.997,
+        "idle_repeats": 119,
+        "link_wait_ms": 12.916,
+        "metal": {
+          "first_change_ms": 66.068,
+          "first_eight": 6,
+          "first_step": 3,
+          "positions": 46
+        },
+        "stream": {
+          "first_change_ms": 18.625,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        }
+      },
+      "rgb_sha256": "d81ff61affb9afe95f2dc3877619e70bb5092a023fa3ff1b93760c1298c13d60",
+      "skipped": 4,
+      "stream_final_ms": 23.099,
+      "stream_missing": [],
+      "stream_steps": 432,
+      "stream_vs_still": 0.0,
+      "submitted": 1100,
+      "trailing_skips": 0,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 432,
+      "window_only_ids": []
+    },
+    "dark/layer/120": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 119.89,
+      "display_final_ms": 21.9,
+      "display_min_correlation": 0.99999,
+      "display_missing": [
+        4,
+        16,
+        32,
+        41,
+        52,
+        61,
+        70,
+        82,
+        91,
+        102,
+        116,
+        128,
+        141,
+        153,
+        169,
+        180,
+        193,
+        201,
+        214,
+        225,
+        238,
+        253,
+        265,
+        275,
+        285,
+        300,
+        313,
+        329,
+        341,
+        353,
+        367,
+        385,
+        401,
+        410,
+        423
+      ],
+      "display_only_ids": [
+        2,
+        60,
+        125,
+        137,
+        148,
+        164,
+        176,
+        189,
+        224,
+        263,
+        273,
+        381,
+        409
+      ],
+      "display_rgb_sha256": "579cb5ca91393f128d2a63379bf0412eb7da821a1d45ad2b9fa075bdbf0f30d2",
+      "display_steps": 397,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 6.606,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 103.714,
+      "initial_stream": 0,
+      "last_metal_ms": 1021.398,
+      "last_stream_ms": 2066.417,
+      "last_submission_ms": 992.944,
+      "layer_requests": 432,
+      "maximum_fps": 120,
+      "metal_final_ms": 29.733,
+      "metal_missing": [
+        385,
+        386,
+        387
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2085.086,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "pixel change at offset 147"
+      ],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 666,
+      "process_id": 10564,
+      "repeats_first_second": 118,
+      "repeats_second_second": 0,
+      "repeats_under_32ms": 6,
+      "restart": {
+        "delivered_hz": 119.08,
+        "display": {
+          "first_change_ms": 33.256,
+          "first_eight": 7,
+          "first_step": 2,
+          "positions": 44
+        },
+        "encoded": {
+          "first_change_ms": 9.077,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2072.011,
+        "idle_repeats": 118,
+        "link_wait_ms": 3.661,
+        "metal": {
+          "first_change_ms": 57.759,
+          "first_eight": 5,
+          "first_step": 4,
+          "positions": 45
+        },
+        "stream": {
+          "first_change_ms": 18.341,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 45
+        }
+      },
+      "rgb_sha256": "e0db3021c723a45d223d7273560f24678c78a6ddf441794569327f1aad286723",
+      "skipped": 4,
+      "stream_final_ms": 20.415,
+      "stream_missing": [
+        2,
+        16,
+        32,
+        41,
+        52,
+        60,
+        70,
+        82,
+        91,
+        102,
+        116,
+        125,
+        137,
+        148,
+        164,
+        176,
+        189,
+        201,
+        214,
+        224,
+        238,
+        253,
+        263,
+        273,
+        285,
+        300,
+        313,
+        329,
+        341,
+        353,
+        367,
+        381,
+        401,
+        409,
+        423
+      ],
+      "stream_steps": 397,
+      "stream_vs_still": 0.0,
+      "submitted": 670,
+      "trailing_skips": 0,
+      "transaction_skips": 3,
+      "transactions": 432,
+      "view_count": 432,
+      "window_only_ids": [
+        4,
+        61,
+        128,
+        141,
+        153,
+        169,
+        180,
+        193,
+        225,
+        265,
+        275,
+        385,
+        410
+      ]
+    },
+    "dark/layer/60": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 60.0,
+      "display_final_ms": 24.883,
+      "display_min_correlation": 0.99999,
+      "display_missing": [
+        73,
+        99,
+        127,
+        395
+      ],
+      "display_only_ids": [],
+      "display_rgb_sha256": "798de417cf9bb5ffbfcd06b4911501543d77d0f03eeb4cd2bdfd5f9093185986",
+      "display_steps": 428,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 7.876,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 201.403,
+      "initial_stream": 0,
+      "last_metal_ms": 1024.381,
+      "last_stream_ms": 2121.113,
+      "last_submission_ms": 997.475,
+      "layer_requests": 432,
+      "maximum_fps": 120,
+      "metal_final_ms": 32.717,
+      "metal_missing": [
+        385,
+        386
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2129.669,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 839,
+      "process_id": 10404,
+      "repeats_first_second": 119,
+      "repeats_second_second": 0,
+      "repeats_under_32ms": 432,
+      "restart": {
+        "delivered_hz": 60.0,
+        "display": {
+          "first_change_ms": 24.895,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 47
+        },
+        "encoded": {
+          "first_change_ms": 10.357,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2133.37,
+        "idle_repeats": 119,
+        "link_wait_ms": 3.676,
+        "metal": {
+          "first_change_ms": 66.061,
+          "first_eight": 6,
+          "first_step": 3,
+          "positions": 46
+        },
+        "stream": {
+          "first_change_ms": 20.956,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        }
+      },
+      "rgb_sha256": "e155db9374f1f93d7d57c7a97f8dadf277588d4cbb965b4ba252bc1890714848",
+      "skipped": 257,
+      "stream_final_ms": 20.832,
+      "stream_missing": [],
+      "stream_steps": 432,
+      "stream_vs_still": 0.0,
+      "submitted": 1096,
+      "trailing_skips": 0,
+      "transaction_skips": 94,
+      "transactions": 432,
+      "view_count": 432,
+      "window_only_ids": [
+        73,
+        99,
+        127,
+        395
+      ]
+    },
+    "dark/queued/120": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 119.84,
+      "display_final_ms": 39.495,
+      "display_min_correlation": 0.99999,
+      "display_missing": [
+        11,
+        20,
+        33,
+        47,
+        63,
+        75,
+        89,
+        100,
+        112,
+        124,
+        140,
+        154,
+        161,
+        172,
+        182,
+        193,
+        203,
+        220,
+        232,
+        241,
+        252,
+        263,
+        275,
+        293,
+        301,
+        310,
+        318,
+        327,
+        337,
+        350,
+        358,
+        371,
+        390,
+        397,
+        409,
+        423
+      ],
+      "display_only_ids": [
+        44,
+        62,
+        74,
+        133,
+        143,
+        155,
+        166,
+        177,
+        189,
+        200,
+        213,
+        224,
+        236,
+        250,
+        285,
+        296,
+        369,
+        377
+      ],
+      "display_rgb_sha256": "2db9d1c721c1c541375b0bb67c0863f83102a026d6b2e60c0972b891480efec7",
+      "display_steps": 396,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 9.096,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 103.78,
+      "initial_stream": 0,
+      "last_metal_ms": 1038.994,
+      "last_stream_ms": 2125.991,
+      "last_submission_ms": 1007.213,
+      "layer_requests": 432,
+      "maximum_fps": 120,
+      "metal_final_ms": 47.329,
+      "metal_missing": [
+        385,
+        386,
+        387
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2133.234,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 665,
+      "process_id": 10668,
+      "repeats_first_second": 116,
+      "repeats_second_second": 1,
+      "repeats_under_32ms": 5,
+      "restart": {
+        "delivered_hz": 116.91,
+        "display": {
+          "first_change_ms": 33.187,
+          "first_eight": 7,
+          "first_step": 1,
+          "positions": 44
+        },
+        "encoded": {
+          "first_change_ms": 10.216,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2070.817,
+        "idle_repeats": 119,
+        "link_wait_ms": 2.575,
+        "metal": {
+          "first_change_ms": 66.021,
+          "first_eight": 5,
+          "first_step": 4,
+          "positions": 45
+        },
+        "stream": {
+          "first_change_ms": 19.296,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 45
+        }
+      },
+      "rgb_sha256": "e1a9fdbfd95648abd6cf3f359d04fd01f893a070b9e1d7d4b0ac7463515c549a",
+      "skipped": 5,
+      "stream_final_ms": 34.511,
+      "stream_missing": [
+        11,
+        20,
+        33,
+        44,
+        62,
+        74,
+        89,
+        100,
+        112,
+        124,
+        133,
+        143,
+        155,
+        166,
+        177,
+        189,
+        200,
+        213,
+        224,
+        236,
+        250,
+        263,
+        275,
+        285,
+        296,
+        310,
+        318,
+        327,
+        337,
+        350,
+        358,
+        369,
+        377,
+        397,
+        409,
+        423
+      ],
+      "stream_steps": 396,
+      "stream_vs_still": 0.0,
+      "submitted": 670,
+      "trailing_skips": 0,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 432,
+      "window_only_ids": [
+        47,
+        63,
+        75,
+        140,
+        154,
+        161,
+        172,
+        182,
+        193,
+        203,
+        220,
+        232,
+        241,
+        252,
+        293,
+        301,
+        371,
+        390
+      ]
+    },
+    "dark/queued/60": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 60.0,
+      "display_final_ms": 24.915,
+      "display_min_correlation": 0.99999,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_rgb_sha256": "3ffd02e0cee76bde5d5e8c6f62413ace5e1c1df45f78bea83ec98839912ef755",
+      "display_steps": 432,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 7.192,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 212.182,
+      "initial_stream": 0,
+      "last_metal_ms": 1024.413,
+      "last_stream_ms": 2120.153,
+      "last_submission_ms": 997.473,
+      "layer_requests": 432,
+      "maximum_fps": 120,
+      "metal_final_ms": 32.749,
+      "metal_missing": [
+        385,
+        386
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2129.677,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 1089,
+      "process_id": 10422,
+      "repeats_first_second": 119,
+      "repeats_second_second": 0,
+      "repeats_under_32ms": 430,
+      "restart": {
+        "delivered_hz": 60.0,
+        "display": {
+          "first_change_ms": 24.879,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "encoded": {
+          "first_change_ms": 6.637,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2116.682,
+        "idle_repeats": 118,
+        "link_wait_ms": 12.091,
+        "metal": {
+          "first_change_ms": 66.048,
+          "first_eight": 6,
+          "first_step": 3,
+          "positions": 46
+        },
+        "stream": {
+          "first_change_ms": 21.035,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        }
+      },
+      "rgb_sha256": "cc3577142c36b093e0b3472ca0f5289214f88e848c6378336f31f9f04d9bbd09",
+      "skipped": 4,
+      "stream_final_ms": 25.691,
+      "stream_missing": [],
+      "stream_steps": 432,
+      "stream_vs_still": 0.0,
+      "submitted": 1093,
+      "trailing_skips": 0,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 432,
+      "window_only_ids": []
+    },
+    "dark/swiftui/120": {
+      "before_restart": {
+        "display": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 119.98,
+      "display_final_ms": 24.13,
+      "display_min_correlation": 0.99987,
+      "display_missing": [
+        1,
+        2,
+        6,
+        16,
+        31,
+        43,
+        56,
+        64,
+        76,
+        92,
+        101,
+        113,
+        123,
+        133,
+        145,
+        158,
+        160,
+        170,
+        185,
+        200,
+        214,
+        226,
+        240,
+        253,
+        262,
+        273,
+        285,
+        295,
+        306,
+        318,
+        330,
+        342,
+        354,
+        359,
+        371,
+        382,
+        385,
+        386,
+        390,
+        394,
+        398,
+        402,
+        406,
+        410,
+        426
+      ],
+      "display_only_ids": [
+        4,
+        9,
+        18,
+        33,
+        44,
+        58,
+        65,
+        79,
+        94,
+        102,
+        114,
+        124,
+        135,
+        147,
+        159,
+        173,
+        186,
+        197,
+        218,
+        230,
+        242,
+        254,
+        265,
+        274,
+        286,
+        297,
+        310,
+        322,
+        332,
+        346,
+        358,
+        370,
+        392,
+        403,
+        413,
+        429
+      ],
+      "display_rgb_sha256": "7e1edb69bf0cfe752dbd7ca402b6b938d1d80dbba2d382a852201908e017ac81",
+      "display_steps": 387,
+      "display_vs_still": 0.0,
+      "final": {
+        "display": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 103.766,
+      "initial_stream": 0,
+      "last_stream_ms": 22.502,
+      "layer_requests": 0,
+      "maximum_fps": 120,
+      "min_correlation": 0.99987,
+      "observation_ms": 2053.942,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "process_id": 10466,
+      "restart": {
+        "delivered_hz": 119.77,
+        "display": {
+          "first_change_ms": 33.229,
+          "first_eight": 5,
+          "first_step": 3,
+          "positions": 39
+        },
+        "idle_ms": 2107.836,
+        "link_wait_ms": 5.059,
+        "stream": {
+          "first_change_ms": 31.965,
+          "first_eight": 5,
+          "first_step": 3,
+          "positions": 42
+        }
+      },
+      "rgb_sha256": "cd890cd17c62bbbb6a26b6846e3809c88935c62f474c68e63a47a6472d71223c",
+      "stream_final_ms": 13.963,
+      "stream_missing": [
+        1,
+        2,
+        4,
+        9,
+        18,
+        33,
+        44,
+        58,
+        65,
+        79,
+        94,
+        102,
+        114,
+        124,
+        135,
+        147,
+        159,
+        173,
+        186,
+        197,
+        218,
+        230,
+        242,
+        254,
+        265,
+        274,
+        286,
+        297,
+        310,
+        322,
+        332,
+        346,
+        358,
+        370,
+        385,
+        386,
+        392,
+        403,
+        413,
+        429
+      ],
+      "stream_steps": 392,
+      "stream_vs_still": 0.0,
+      "view_count": 432,
+      "window_only_ids": [
+        6,
+        16,
+        31,
+        43,
+        56,
+        64,
+        76,
+        92,
+        101,
+        113,
+        123,
+        133,
+        145,
+        158,
+        160,
+        170,
+        185,
+        200,
+        214,
+        226,
+        240,
+        253,
+        262,
+        273,
+        285,
+        295,
+        306,
+        318,
+        330,
+        342,
+        354,
+        359,
+        371,
+        382,
+        390,
+        394,
+        398,
+        402,
+        406,
+        410,
+        426
+      ]
+    },
+    "dark/swiftui/60": {
+      "before_restart": {
+        "display": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 60.0,
+      "display_final_ms": 24.93,
+      "display_min_correlation": 0.99987,
+      "display_missing": [
+        9,
+        241
+      ],
+      "display_only_ids": [
+        418
+      ],
+      "display_rgb_sha256": "edc0e409c512d1760f003a3642d0895fbe5c07000d15560229c14373cc479488",
+      "display_steps": 430,
+      "display_vs_still": 0.0,
+      "final": {
+        "display": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 206.451,
+      "initial_stream": 0,
+      "last_stream_ms": 22.788,
+      "layer_requests": 0,
+      "maximum_fps": 120,
+      "min_correlation": 0.99987,
+      "observation_ms": 2104.682,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "process_id": 10257,
+      "restart": {
+        "delivered_hz": 60.01,
+        "display": {
+          "first_change_ms": 24.852,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2133.404,
+        "link_wait_ms": 12.036,
+        "stream": {
+          "first_change_ms": 23.853,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 47
+        }
+      },
+      "rgb_sha256": "82217da790f7b7479a3fa27784b30ee90fc690950ad9533d4783735c9977f7ed",
+      "stream_final_ms": 22.788,
+      "stream_missing": [
+        418
+      ],
+      "stream_steps": 431,
+      "stream_vs_still": 0.0,
+      "view_count": 432,
+      "window_only_ids": [
+        9,
+        241
+      ]
+    },
+    "light/gpui/120": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 118.42,
+      "display_final_ms": 32.465,
+      "display_min_correlation": 0.99999,
+      "display_missing": [
+        2,
+        10,
+        20,
+        40,
+        49,
+        61,
+        73,
+        80,
+        92,
+        103,
+        115,
+        127,
+        137,
+        149,
+        157,
+        167,
+        192,
+        205,
+        213,
+        223,
+        232,
+        246,
+        264,
+        274,
+        282,
+        292,
+        305,
+        316,
+        324,
+        335,
+        347,
+        359,
+        363,
+        376,
+        403,
+        413,
+        424
+      ],
+      "display_only_ids": [
+        145,
+        243,
+        301,
+        311,
+        334,
+        412
+      ],
+      "display_rgb_sha256": "7c9f6d15011e17ed00de1b5c3e523ad097b9506bf23fbbda71a78983d9707591",
+      "display_steps": 395,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 8.22,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 103.75,
+      "initial_stream": 0,
+      "last_metal_ms": 1031.965,
+      "last_stream_ms": 2111.937,
+      "last_submission_ms": 1000.071,
+      "layer_requests": 0,
+      "maximum_fps": 120,
+      "metal_final_ms": 40.298,
+      "metal_missing": [
+        385,
+        386,
+        387
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2128.923,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 665,
+      "process_id": 10148,
+      "repeats_first_second": 116,
+      "repeats_second_second": 1,
+      "repeats_under_32ms": 6,
+      "restart": {
+        "delivered_hz": 119.79,
+        "display": {
+          "first_change_ms": 24.834,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 45
+        },
+        "encoded": {
+          "first_change_ms": 9.625,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2107.547,
+        "idle_repeats": 117,
+        "link_wait_ms": 8.891,
+        "metal": {
+          "first_change_ms": 57.669,
+          "first_eight": 5,
+          "first_step": 4,
+          "positions": 45
+        },
+        "stream": {
+          "first_change_ms": 21.12,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 45
+        }
+      },
+      "rgb_sha256": "f712769b77a3f6131eefdbb16761f604e081d782ee312fe2d3c452004ba8ad3f",
+      "skipped": 3,
+      "stream_final_ms": 32.631,
+      "stream_missing": [
+        2,
+        10,
+        20,
+        40,
+        49,
+        61,
+        73,
+        80,
+        92,
+        103,
+        115,
+        127,
+        137,
+        145,
+        157,
+        167,
+        192,
+        205,
+        223,
+        232,
+        243,
+        264,
+        274,
+        282,
+        292,
+        301,
+        311,
+        324,
+        334,
+        347,
+        359,
+        363,
+        376,
+        403,
+        412,
+        424
+      ],
+      "stream_steps": 396,
+      "stream_vs_still": 0.0,
+      "submitted": 668,
+      "trailing_skips": 0,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 432,
+      "window_only_ids": [
+        149,
+        213,
+        246,
+        305,
+        316,
+        335,
+        413
+      ]
+    },
+    "light/gpui/60": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 59.92,
+      "display_final_ms": 32.352,
+      "display_min_correlation": 0.99999,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_rgb_sha256": "1b42eac69a5bfdbdf03a8ffa5308ad6ac28b3d370290cf10b385ce9b4480237c",
+      "display_steps": 432,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 8.272,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 208.881,
+      "initial_stream": 0,
+      "last_metal_ms": 1031.851,
+      "last_stream_ms": 2121.518,
+      "last_submission_ms": 1000.127,
+      "layer_requests": 0,
+      "maximum_fps": 120,
+      "metal_final_ms": 40.189,
+      "metal_missing": [
+        385,
+        386
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2128.576,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "pixel change at offset 336",
+        "submission after one second"
+      ],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 1088,
+      "process_id": 10049,
+      "repeats_first_second": 118,
+      "repeats_second_second": 1,
+      "repeats_under_32ms": 428,
+      "restart": {
+        "delivered_hz": 59.31,
+        "display": {
+          "first_change_ms": 24.798,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "encoded": {
+          "first_change_ms": 8.564,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2141.066,
+        "idle_repeats": 117,
+        "link_wait_ms": 15.481,
+        "metal": {
+          "first_change_ms": 82.631,
+          "first_eight": 6,
+          "first_step": 3,
+          "positions": 46
+        },
+        "stream": {
+          "first_change_ms": 20.261,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        }
+      },
+      "rgb_sha256": "ff1c6671e0912e570d3cdb32fd3f42dbb45b49b865104124923b558ec6936051",
+      "skipped": 4,
+      "stream_final_ms": 32.264,
+      "stream_missing": [],
+      "stream_steps": 432,
+      "stream_vs_still": 0.0,
+      "submitted": 1092,
+      "trailing_skips": 0,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 432,
+      "window_only_ids": []
+    },
+    "light/layer/120": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 119.89,
+      "display_final_ms": 21.923,
+      "display_min_correlation": 0.99999,
+      "display_missing": [
+        9,
+        20,
+        30,
+        42,
+        55,
+        68,
+        78,
+        86,
+        100,
+        104,
+        105,
+        116,
+        127,
+        139,
+        153,
+        163,
+        174,
+        187,
+        200,
+        210,
+        222,
+        234,
+        247,
+        258,
+        272,
+        284,
+        293,
+        312,
+        324,
+        340,
+        351,
+        362,
+        374,
+        382,
+        389,
+        399,
+        404,
+        411,
+        412,
+        423
+      ],
+      "display_only_ids": [
+        76,
+        98,
+        185,
+        198,
+        245,
+        282
+      ],
+      "display_rgb_sha256": "0ed553319a57ff2d94b71541687c3de03cd7e35d0349d167b75d8b4687d97dfc",
+      "display_steps": 392,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 7.195,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 104.689,
+      "initial_stream": 0,
+      "last_metal_ms": 1021.419,
+      "last_stream_ms": 2109.475,
+      "last_submission_ms": 993.708,
+      "layer_requests": 432,
+      "maximum_fps": 120,
+      "metal_final_ms": 29.754,
+      "metal_missing": [
+        104,
+        385,
+        386,
+        389,
+        399
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2126.682,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "pixel change at offset 132"
+      ],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 663,
+      "process_id": 10157,
+      "repeats_first_second": 118,
+      "repeats_second_second": 0,
+      "repeats_under_32ms": 8,
+      "restart": {
+        "delivered_hz": 114.29,
+        "display": {
+          "first_change_ms": 24.826,
+          "first_eight": 7,
+          "first_step": 1,
+          "positions": 42
+        },
+        "encoded": {
+          "first_change_ms": 10.637,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2130.419,
+        "idle_repeats": 118,
+        "link_wait_ms": 4.593,
+        "metal": {
+          "first_change_ms": 57.66,
+          "first_eight": 5,
+          "first_step": 3,
+          "positions": 44
+        },
+        "stream": {
+          "first_change_ms": 21.344,
+          "first_eight": 7,
+          "first_step": 1,
+          "positions": 44
+        }
+      },
+      "rgb_sha256": "7655d6d41188e26b2013c102ddd0ded6a46d83fba2b6c77c8bf09bcc311d6087",
+      "skipped": 9,
+      "stream_final_ms": 22.458,
+      "stream_missing": [
+        9,
+        20,
+        30,
+        42,
+        55,
+        68,
+        76,
+        86,
+        98,
+        104,
+        116,
+        127,
+        139,
+        153,
+        163,
+        174,
+        185,
+        198,
+        210,
+        222,
+        234,
+        245,
+        258,
+        272,
+        282,
+        293,
+        312,
+        324,
+        340,
+        351,
+        362,
+        374,
+        382,
+        389,
+        399,
+        411,
+        423
+      ],
+      "stream_steps": 395,
+      "stream_vs_still": 0.0,
+      "submitted": 672,
+      "trailing_skips": 0,
+      "transaction_skips": 6,
+      "transactions": 432,
+      "view_count": 432,
+      "window_only_ids": [
+        78,
+        100,
+        105,
+        187,
+        200,
+        247,
+        284,
+        404,
+        412
+      ]
+    },
+    "light/layer/60": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 60.0,
+      "display_final_ms": 24.88,
+      "display_min_correlation": 0.99999,
+      "display_missing": [
+        31,
+        99,
+        114,
+        147,
+        273,
+        340,
+        362,
+        380
+      ],
+      "display_only_ids": [],
+      "display_rgb_sha256": "c0728146733e3f5b26bc90085d98a30d67828bdf77009009da84b26dc12e8b03",
+      "display_steps": 424,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 7.196,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 212.102,
+      "initial_stream": 0,
+      "last_metal_ms": 1032.711,
+      "last_stream_ms": 2129.868,
+      "last_submission_ms": 1001.01,
+      "layer_requests": 432,
+      "maximum_fps": 120,
+      "metal_final_ms": 32.713,
+      "metal_missing": [
+        62,
+        122,
+        222,
+        385,
+        386,
+        388,
+        392,
+        402
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2132.817,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "submission after one second"
+      ],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 859,
+      "process_id": 10101,
+      "repeats_first_second": 117,
+      "repeats_second_second": 1,
+      "repeats_under_32ms": 423,
+      "restart": {
+        "delivered_hz": 60.0,
+        "display": {
+          "first_change_ms": 33.191,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "encoded": {
+          "first_change_ms": 7.91,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2116.674,
+        "idle_repeats": 117,
+        "link_wait_ms": 0.942,
+        "metal": {
+          "first_change_ms": 66.024,
+          "first_eight": 4,
+          "first_step": 3,
+          "positions": 43
+        },
+        "stream": {
+          "first_change_ms": 26.158,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        }
+      },
+      "rgb_sha256": "5ad587e34cf7aa7f59d972278bcf471303bb54fe5592c70c2e306115054ed98c",
+      "skipped": 225,
+      "stream_final_ms": 21.361,
+      "stream_missing": [],
+      "stream_steps": 432,
+      "stream_vs_still": 0.0,
+      "submitted": 1084,
+      "trailing_skips": 0,
+      "transaction_skips": 57,
+      "transactions": 432,
+      "view_count": 432,
+      "window_only_ids": [
+        31,
+        99,
+        114,
+        147,
+        273,
+        340,
+        362,
+        380
+      ]
+    },
+    "light/queued/120": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 119.61,
+      "display_final_ms": 31.344,
+      "display_min_correlation": 0.99999,
+      "display_missing": [
+        11,
+        24,
+        35,
+        48,
+        60,
+        67,
+        81,
+        89,
+        99,
+        111,
+        122,
+        134,
+        142,
+        158,
+        170,
+        182,
+        194,
+        207,
+        218,
+        227,
+        235,
+        245,
+        258,
+        270,
+        281,
+        294,
+        308,
+        315,
+        327,
+        338,
+        349,
+        360,
+        372,
+        422
+      ],
+      "display_only_ids": [
+        76,
+        84,
+        121,
+        156,
+        168,
+        290,
+        304,
+        347
+      ],
+      "display_rgb_sha256": "ce9ec6caa5b4240269d4c5c6768fa39790ffd198010013417c34aa75336d25b0",
+      "display_steps": 398,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 8.392,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 103.729,
+      "initial_stream": 0,
+      "last_metal_ms": 1022.505,
+      "last_stream_ms": 2110.876,
+      "last_submission_ms": 994.451,
+      "layer_requests": 432,
+      "maximum_fps": 120,
+      "metal_final_ms": 39.174,
+      "metal_missing": [
+        385,
+        386,
+        387
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2127.785,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 665,
+      "process_id": 10164,
+      "repeats_first_second": 118,
+      "repeats_second_second": 0,
+      "repeats_under_32ms": 6,
+      "restart": {
+        "delivered_hz": 112.28,
+        "display": {
+          "first_change_ms": 24.927,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 47
+        },
+        "encoded": {
+          "first_change_ms": 6.369,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2139.676,
+        "idle_repeats": 118,
+        "link_wait_ms": 8.739,
+        "metal": {
+          "first_change_ms": 66.094,
+          "first_eight": 5,
+          "first_step": 4,
+          "positions": 45
+        },
+        "stream": {
+          "first_change_ms": 19.729,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 47
+        }
+      },
+      "rgb_sha256": "df298b8e03ffb7ec110d3b2bad1d7db91f1ae43f5db8eac9f228444ddb9f5bea",
+      "skipped": 5,
+      "stream_final_ms": 30.916,
+      "stream_missing": [
+        11,
+        24,
+        35,
+        48,
+        60,
+        67,
+        76,
+        84,
+        99,
+        111,
+        121,
+        134,
+        142,
+        156,
+        168,
+        182,
+        194,
+        207,
+        218,
+        227,
+        235,
+        245,
+        258,
+        270,
+        281,
+        290,
+        304,
+        315,
+        327,
+        338,
+        347,
+        360,
+        372,
+        422
+      ],
+      "stream_steps": 398,
+      "stream_vs_still": 0.0,
+      "submitted": 670,
+      "trailing_skips": 0,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 432,
+      "window_only_ids": [
+        81,
+        89,
+        122,
+        158,
+        170,
+        294,
+        308,
+        349
+      ]
+    },
+    "light/queued/60": {
+      "before_restart": {
+        "display": 384,
+        "encoded": 384,
+        "metal": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 60.0,
+      "display_final_ms": 24.9,
+      "display_min_correlation": 0.99999,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_rgb_sha256": "9e5ba1dd596eef0e95aae738202729121339a0efffb7895888da0c812fea1d37",
+      "display_steps": 432,
+      "display_vs_still": 0.0,
+      "encoded_final_ms": 7.966,
+      "encoded_missing": [],
+      "failed_buffers": 0,
+      "final": {
+        "display": 336,
+        "encoded": 336,
+        "metal": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 204.646,
+      "initial_stream": 0,
+      "last_metal_ms": 1024.398,
+      "last_stream_ms": 2128.76,
+      "last_submission_ms": 997.086,
+      "layer_requests": 432,
+      "maximum_fps": 120,
+      "metal_final_ms": 32.735,
+      "metal_missing": [
+        385,
+        386
+      ],
+      "min_correlation": 0.99999,
+      "observation_ms": 2132.9,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 1091,
+      "process_id": 10119,
+      "repeats_first_second": 119,
+      "repeats_second_second": 0,
+      "repeats_under_32ms": 431,
+      "restart": {
+        "delivered_hz": 60.0,
+        "display": {
+          "first_change_ms": 24.871,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "encoded": {
+          "first_change_ms": 9.946,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2116.666,
+        "idle_repeats": 119,
+        "link_wait_ms": 11.955,
+        "metal": {
+          "first_change_ms": 82.705,
+          "first_eight": 6,
+          "first_step": 3,
+          "positions": 46
+        },
+        "stream": {
+          "first_change_ms": 24.745,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        }
+      },
+      "rgb_sha256": "e764d0830a6e9c39839b62fc89df6b729a7fcea52456a6f63d673de7f86ccfb3",
+      "skipped": 4,
+      "stream_final_ms": 25.791,
+      "stream_missing": [],
+      "stream_steps": 432,
+      "stream_vs_still": 0.0,
+      "submitted": 1095,
+      "trailing_skips": 0,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 432,
+      "window_only_ids": []
+    },
+    "light/swiftui/120": {
+      "before_restart": {
+        "display": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 119.95,
+      "display_final_ms": 24.448,
+      "display_min_correlation": 0.99987,
+      "display_missing": [
+        1,
+        3,
+        5,
+        9,
+        16,
+        27,
+        42,
+        56,
+        70,
+        75,
+        77,
+        89,
+        99,
+        113,
+        116,
+        125,
+        137,
+        148,
+        161,
+        172,
+        184,
+        193,
+        204,
+        214,
+        228,
+        237,
+        249,
+        252,
+        261,
+        273,
+        282,
+        293,
+        297,
+        299,
+        313,
+        325,
+        328,
+        340,
+        349,
+        361,
+        377,
+        389,
+        393,
+        397,
+        400,
+        405,
+        409,
+        421,
+        423
+      ],
+      "display_only_ids": [
+        2,
+        4,
+        10,
+        25,
+        36,
+        54,
+        65,
+        78,
+        93,
+        106,
+        121,
+        164,
+        174,
+        185,
+        195,
+        205,
+        217,
+        229,
+        241,
+        253,
+        263,
+        275,
+        285,
+        301,
+        329,
+        341,
+        352,
+        364,
+        381,
+        385,
+        391,
+        401,
+        413,
+        425
+      ],
+      "display_rgb_sha256": "05174f02d7a7b5a77a18ef337f1e856bc03e2134d79e03d7570f684b636917c7",
+      "display_steps": 383,
+      "display_vs_still": 4.933,
+      "final": {
+        "display": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 103.792,
+      "initial_stream": 0,
+      "last_stream_ms": 25.16,
+      "layer_requests": 0,
+      "maximum_fps": 120,
+      "min_correlation": 0.99987,
+      "observation_ms": 2120.775,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "process_id": 10125,
+      "restart": {
+        "delivered_hz": 119.86,
+        "display": {
+          "first_change_ms": 24.908,
+          "first_eight": 7,
+          "first_step": 1,
+          "positions": 40
+        },
+        "idle_ms": 2140.397,
+        "link_wait_ms": 6.753,
+        "stream": {
+          "first_change_ms": 24.34,
+          "first_eight": 6,
+          "first_step": 2,
+          "positions": 43
+        }
+      },
+      "rgb_sha256": "1c7eaaacc00eb3d2a98eba5cd67dd67b1d3d6937392cd6b4b27ea7be0cf77bc9",
+      "stream_final_ms": 16.852,
+      "stream_missing": [
+        1,
+        2,
+        4,
+        10,
+        25,
+        36,
+        54,
+        65,
+        78,
+        93,
+        106,
+        121,
+        137,
+        148,
+        164,
+        174,
+        185,
+        195,
+        205,
+        217,
+        229,
+        241,
+        253,
+        263,
+        275,
+        285,
+        301,
+        313,
+        329,
+        341,
+        352,
+        364,
+        381,
+        385,
+        391,
+        401,
+        413,
+        425
+      ],
+      "stream_steps": 394,
+      "stream_vs_still": 4.933,
+      "view_count": 432,
+      "window_only_ids": [
+        3,
+        5,
+        9,
+        16,
+        27,
+        42,
+        56,
+        70,
+        75,
+        77,
+        89,
+        99,
+        113,
+        116,
+        125,
+        161,
+        172,
+        184,
+        193,
+        204,
+        214,
+        228,
+        237,
+        249,
+        252,
+        261,
+        273,
+        282,
+        293,
+        297,
+        299,
+        325,
+        328,
+        340,
+        349,
+        361,
+        377,
+        389,
+        393,
+        397,
+        400,
+        405,
+        409,
+        421,
+        423
+      ]
+    },
+    "light/swiftui/60": {
+      "before_restart": {
+        "display": 384,
+        "stream": 384,
+        "view": 384
+      },
+      "delivered_hz": 60.0,
+      "display_final_ms": 24.881,
+      "display_min_correlation": 0.99987,
+      "display_missing": [
+        336,
+        354
+      ],
+      "display_only_ids": [],
+      "display_rgb_sha256": "e8c143074bb83973da75d381d6122fa7033c47ac6dacf6ae3db994a6511276a0",
+      "display_steps": 430,
+      "display_vs_still": 4.933,
+      "final": {
+        "display": 336,
+        "still": 336,
+        "stream": 336,
+        "view": 336
+      },
+      "first_event_ms": 204.692,
+      "initial_stream": 0,
+      "last_stream_ms": 20.641,
+      "layer_requests": 0,
+      "maximum_fps": 120,
+      "min_correlation": 0.99987,
+      "observation_ms": 2113.008,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "process_id": 9991,
+      "restart": {
+        "delivered_hz": 60.0,
+        "display": {
+          "first_change_ms": 16.563,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        },
+        "idle_ms": 2116.679,
+        "link_wait_ms": 3.673,
+        "stream": {
+          "first_change_ms": 23.731,
+          "first_eight": 8,
+          "first_step": 1,
+          "positions": 48
+        }
+      },
+      "rgb_sha256": "1f4529fc0e8a1235f2bac9ce72cab1eb1e97686af6d5c716c2f061aa2d49ef13",
+      "stream_final_ms": 20.641,
+      "stream_missing": [],
+      "stream_steps": 432,
+      "stream_vs_still": 4.933,
+      "view_count": 432,
+      "window_only_ids": [
+        336,
+        354
+      ]
+    }
+  },
+  "shared_gpui_positions": {
+    "dark/120": 308,
+    "dark/60": 384,
+    "light/120": 305,
+    "light/60": 384
+  },
+  "summary": {
+    "120": {
+      "gpui": {
+        "correct_before_restart": 2,
+        "correct_endpoints": 2,
+        "delivered_hz": [
+          118.42,
+          120.0
+        ],
+        "display": {
+          "median_ms": 30.552,
+          "p95_ms": 32.644,
+          "positions": 791,
+          "restart": {
+            "first_change_ms": [
+              24.834,
+              24.847
+            ],
+            "first_eight": 15,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 89
+          }
+        },
+        "encoded": {
+          "median_ms": 8.015,
+          "p95_ms": 8.904,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              9.625,
+              8.612
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "evaluated": 864,
+        "failed_buffers": 0,
+        "last_submission_ms": [
+          1000.071,
+          1007.82
+        ],
+        "metal": {
+          "median_ms": 38.671,
+          "p95_ms": 40.477,
+          "positions": 858,
+          "restart": {
+            "first_change_ms": [
+              57.669,
+              57.676
+            ],
+            "first_eight": 10,
+            "first_step": [
+              4,
+              4
+            ],
+            "positions": 90
+          }
+        },
+        "metal_only": 73,
+        "pending": 0,
+        "presented": 1334,
+        "repeats_first_second": [
+          116,
+          119
+        ],
+        "repeats_second_second": [
+          1,
+          1
+        ],
+        "repeats_under_32ms": 12,
+        "requested": 864,
+        "skipped": 6,
+        "stream": {
+          "median_ms": 26.368,
+          "p95_ms": 33.359,
+          "positions": 791,
+          "restart": {
+            "first_change_ms": [
+              21.12,
+              23.189
+            ],
+            "first_eight": 15,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 88
+          }
+        },
+        "stream_only": 6,
+        "submitted": 1340,
+        "transaction_skips": 0,
+        "transactions": 0,
+        "trials": 2
+      },
+      "layer": {
+        "correct_before_restart": 2,
+        "correct_endpoints": 2,
+        "delivered_hz": [
+          119.89,
+          119.89
+        ],
+        "display": {
+          "median_ms": 21.926,
+          "p95_ms": 21.946,
+          "positions": 789,
+          "restart": {
+            "first_change_ms": [
+              24.826,
+              33.256
+            ],
+            "first_eight": 14,
+            "first_step": [
+              1,
+              2
+            ],
+            "positions": 86
+          }
+        },
+        "encoded": {
+          "median_ms": 6.675,
+          "p95_ms": 8.441,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              10.637,
+              9.077
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "evaluated": 864,
+        "failed_buffers": 0,
+        "last_submission_ms": [
+          993.708,
+          992.944
+        ],
+        "metal": {
+          "median_ms": 29.76,
+          "p95_ms": 29.779,
+          "positions": 856,
+          "restart": {
+            "first_change_ms": [
+              57.66,
+              57.759
+            ],
+            "first_eight": 10,
+            "first_step": [
+              3,
+              4
+            ],
+            "positions": 89
+          }
+        },
+        "metal_only": 69,
+        "pending": 0,
+        "presented": 1329,
+        "repeats_first_second": [
+          118,
+          118
+        ],
+        "repeats_second_second": [
+          0,
+          0
+        ],
+        "repeats_under_32ms": 14,
+        "requested": 864,
+        "skipped": 13,
+        "stream": {
+          "median_ms": 20.076,
+          "p95_ms": 22.558,
+          "positions": 792,
+          "restart": {
+            "first_change_ms": [
+              21.344,
+              18.341
+            ],
+            "first_eight": 15,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 89
+          }
+        },
+        "stream_only": 5,
+        "submitted": 1342,
+        "transaction_skips": 9,
+        "transactions": 864,
+        "trials": 2
+      },
+      "queued": {
+        "correct_before_restart": 2,
+        "correct_endpoints": 2,
+        "delivered_hz": [
+          119.61,
+          119.84
+        ],
+        "display": {
+          "median_ms": 31.481,
+          "p95_ms": 32.097,
+          "positions": 794,
+          "restart": {
+            "first_change_ms": [
+              24.927,
+              33.187
+            ],
+            "first_eight": 15,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 91
+          }
+        },
+        "encoded": {
+          "median_ms": 8.207,
+          "p95_ms": 10.403,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              6.369,
+              10.216
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "evaluated": 864,
+        "failed_buffers": 0,
+        "last_submission_ms": [
+          994.451,
+          1007.213
+        ],
+        "metal": {
+          "median_ms": 39.313,
+          "p95_ms": 39.913,
+          "positions": 858,
+          "restart": {
+            "first_change_ms": [
+              66.094,
+              66.021
+            ],
+            "first_eight": 10,
+            "first_step": [
+              4,
+              4
+            ],
+            "positions": 90
+          }
+        },
+        "metal_only": 70,
+        "pending": 0,
+        "presented": 1330,
+        "repeats_first_second": [
+          118,
+          116
+        ],
+        "repeats_second_second": [
+          0,
+          1
+        ],
+        "repeats_under_32ms": 11,
+        "requested": 864,
+        "skipped": 10,
+        "stream": {
+          "median_ms": 29.749,
+          "p95_ms": 33.293,
+          "positions": 794,
+          "restart": {
+            "first_change_ms": [
+              19.729,
+              19.296
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 92
+          }
+        },
+        "stream_only": 6,
+        "submitted": 1340,
+        "transaction_skips": 0,
+        "transactions": 0,
+        "trials": 2
+      },
+      "swiftui": {
+        "correct_before_restart": 2,
+        "correct_endpoints": 2,
+        "delivered_hz": [
+          119.95,
+          119.98
+        ],
+        "display": {
+          "median_ms": 24.519,
+          "p95_ms": 24.672,
+          "positions": 770,
+          "restart": {
+            "first_change_ms": [
+              24.908,
+              33.229
+            ],
+            "first_eight": 12,
+            "first_step": [
+              1,
+              3
+            ],
+            "positions": 79
+          }
+        },
+        "evaluated": 864,
+        "requested": 864,
+        "stream": {
+          "median_ms": 15.407,
+          "p95_ms": 19.184,
+          "positions": 786,
+          "restart": {
+            "first_change_ms": [
+              24.34,
+              31.965
+            ],
+            "first_eight": 11,
+            "first_step": [
+              2,
+              3
+            ],
+            "positions": 85
+          }
+        },
+        "trials": 2
+      }
+    },
+    "60": {
+      "gpui": {
+        "correct_before_restart": 2,
+        "correct_endpoints": 2,
+        "delivered_hz": [
+          59.92,
+          60.0
+        ],
+        "display": {
+          "median_ms": 24.93,
+          "p95_ms": 33.239,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              24.798,
+              24.902
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "encoded": {
+          "median_ms": 8.231,
+          "p95_ms": 8.838,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              8.564,
+              9.843
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "evaluated": 864,
+        "failed_buffers": 0,
+        "last_submission_ms": [
+          1000.127,
+          997.087
+        ],
+        "metal": {
+          "median_ms": 32.758,
+          "p95_ms": 40.478,
+          "positions": 860,
+          "restart": {
+            "first_change_ms": [
+              82.631,
+              66.068
+            ],
+            "first_eight": 12,
+            "first_step": [
+              3,
+              3
+            ],
+            "positions": 92
+          }
+        },
+        "metal_only": 0,
+        "pending": 0,
+        "presented": 2184,
+        "repeats_first_second": [
+          118,
+          119
+        ],
+        "repeats_second_second": [
+          1,
+          0
+        ],
+        "repeats_under_32ms": 864,
+        "requested": 864,
+        "skipped": 8,
+        "stream": {
+          "median_ms": 26.162,
+          "p95_ms": 33.535,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              20.261,
+              18.625
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "stream_only": 4,
+        "submitted": 2192,
+        "transaction_skips": 0,
+        "transactions": 0,
+        "trials": 2
+      },
+      "layer": {
+        "correct_before_restart": 2,
+        "correct_endpoints": 2,
+        "delivered_hz": [
+          60.0,
+          60.0
+        ],
+        "display": {
+          "median_ms": 24.906,
+          "p95_ms": 33.239,
+          "positions": 852,
+          "restart": {
+            "first_change_ms": [
+              33.191,
+              24.895
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 95
+          }
+        },
+        "encoded": {
+          "median_ms": 7.17,
+          "p95_ms": 9.251,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              7.91,
+              10.357
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "evaluated": 864,
+        "failed_buffers": 0,
+        "last_submission_ms": [
+          1001.01,
+          997.475
+        ],
+        "metal": {
+          "median_ms": 32.736,
+          "p95_ms": 32.768,
+          "positions": 854,
+          "restart": {
+            "first_change_ms": [
+              66.024,
+              66.061
+            ],
+            "first_eight": 10,
+            "first_step": [
+              3,
+              3
+            ],
+            "positions": 89
+          }
+        },
+        "metal_only": 0,
+        "pending": 0,
+        "presented": 1698,
+        "repeats_first_second": [
+          117,
+          119
+        ],
+        "repeats_second_second": [
+          1,
+          0
+        ],
+        "repeats_under_32ms": 855,
+        "requested": 864,
+        "skipped": 482,
+        "stream": {
+          "median_ms": 21.696,
+          "p95_ms": 26.219,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              26.158,
+              20.956
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "stream_only": 10,
+        "submitted": 2180,
+        "transaction_skips": 151,
+        "transactions": 864,
+        "trials": 2
+      },
+      "queued": {
+        "correct_before_restart": 2,
+        "correct_endpoints": 2,
+        "delivered_hz": [
+          60.0,
+          60.0
+        ],
+        "display": {
+          "median_ms": 24.9,
+          "p95_ms": 33.239,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              24.871,
+              24.879
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "encoded": {
+          "median_ms": 7.34,
+          "p95_ms": 9.126,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              9.946,
+              6.637
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "evaluated": 864,
+        "failed_buffers": 0,
+        "last_submission_ms": [
+          997.086,
+          997.473
+        ],
+        "metal": {
+          "median_ms": 32.731,
+          "p95_ms": 32.754,
+          "positions": 860,
+          "restart": {
+            "first_change_ms": [
+              82.705,
+              66.048
+            ],
+            "first_eight": 12,
+            "first_step": [
+              3,
+              3
+            ],
+            "positions": 92
+          }
+        },
+        "metal_only": 0,
+        "pending": 0,
+        "presented": 2180,
+        "repeats_first_second": [
+          119,
+          119
+        ],
+        "repeats_second_second": [
+          0,
+          0
+        ],
+        "repeats_under_32ms": 861,
+        "requested": 864,
+        "skipped": 8,
+        "stream": {
+          "median_ms": 24.186,
+          "p95_ms": 29.373,
+          "positions": 864,
+          "restart": {
+            "first_change_ms": [
+              24.745,
+              21.035
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "stream_only": 4,
+        "submitted": 2188,
+        "transaction_skips": 0,
+        "transactions": 0,
+        "trials": 2
+      },
+      "swiftui": {
+        "correct_before_restart": 2,
+        "correct_endpoints": 2,
+        "delivered_hz": [
+          60.0,
+          60.0
+        ],
+        "display": {
+          "median_ms": 24.9,
+          "p95_ms": 33.186,
+          "positions": 860,
+          "restart": {
+            "first_change_ms": [
+              16.563,
+              24.852
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 96
+          }
+        },
+        "evaluated": 864,
+        "requested": 864,
+        "stream": {
+          "median_ms": 21.401,
+          "p95_ms": 25.183,
+          "positions": 863,
+          "restart": {
+            "first_change_ms": [
+              23.731,
+              23.853
+            ],
+            "first_eight": 16,
+            "first_step": [
+              1,
+              1
+            ],
+            "positions": 95
+          }
+        },
+        "trials": 2
+      }
+    }
+  }
+}

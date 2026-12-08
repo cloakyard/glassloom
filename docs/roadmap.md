@@ -140,7 +140,7 @@ The [paired window and display recordings](research.md#button-rim-motion-on-the-
 
 ### Scrolling and redraws
 
-A [single Metal presentation path](research.md#one-metal-presentation-path) kept all 1,536 steps in order across both launch orders. The existing layer request showed four backward steps, including two before the turn. The queued probe’s median delay to the display capture was 24.4–24.9 ms against SwiftUI’s 16.8–17.0 ms. Keep the default and test sustained motion, input after idle, resize and recovery next.
+A [single Metal presentation path](research.md#one-metal-presentation-path) kept all 1,536 steps in order across both launch orders. The existing layer request showed four backward steps, including two before the turn. The queued probe’s median delay to the display capture was 24.4–24.9 ms against SwiftUI’s 16.8–17.0 ms. In [32 sustained scroll trials](research.md#queued-scrolling-after-idle) every window reached both resting positions. Both capture streams showed the first return step in all eight queued windows. At 120 Hz the queued display medians still trailed SwiftUI by 6.8–7.0 ms. Keep the default while investigating late submissions, latency, resize and recovery.
 
 The [paired Brick replay](research.md#brick-redraw-order-on-the-display) caught two older display-link frames appearing after newer AppKit transactions in one dark trial with the optional layer request. Metal and the filtered display agreed on both reversals. All 24 trials settled at zero. Verify intermediate presentation order as well as final redraws before enabling the hint by default.
 

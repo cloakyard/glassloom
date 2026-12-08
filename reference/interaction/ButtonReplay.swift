@@ -434,7 +434,7 @@ private final class DrawableTrace: @unchecked Sendable {
     let pairedFirst: Bool? = isolated && env["GLASS_BUTTON_SPACING"] == "1"
         ? env["GLASS_REVERSE_RATES"] == "yes" : nil
     let recordDisplay = env["GLASS_BUTTON_DISPLAY"] == "1"
-    let compareDisplay = isolated && recordDisplay && pairedFirst == nil
+    let compareDisplay = isolated && recordDisplay && pairedFirst == nil && env["GLASS_BUTTON_RESTART"] != "1"
     let cases: [(Int, String)]
     if compareDisplay {
         cases = Array(repeating: (6, String(rates[0])), count: 4)

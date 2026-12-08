@@ -157,6 +157,8 @@ export const sources = [
   { path: "evidence/interaction/button/scroll/deferred/repeat/results.json", file: "button-deferred-repeat", label: "Deferred repeat submissions in reverse schedule order" },
   { path: "evidence/interaction/button/scroll/presentation/repeat/results.json", file: "button-presentation-repeat", label: "Metal presentation with reversed GPUI schedule order" },
   { path: "evidence/interaction/button/scroll/presentation/results.json", file: "button-presentation", label: "Wheel input, Metal presentation and captured pixels" },
+  { path: "evidence/interaction/button/scroll/queued/restart/forward/results.json", file: "queued-restart-forward", label: "Scroll after idle, default GPUI first" },
+  { path: "evidence/interaction/button/scroll/queued/restart/reverse/results.json", file: "queued-restart-reverse", label: "Scroll after idle, queued GPUI first" },
   { path: "evidence/interaction/button/scroll/queued/forward/results.json", file: "queued-forward", label: "Brick reversal with queued presentation, default GPUI first" },
   { path: "evidence/interaction/button/scroll/queued/reverse/results.json", file: "queued-reverse", label: "Brick reversal with queued presentation, queued GPUI first" },
   { path: "evidence/interaction/button/scroll/input/results.json", file: "button-input", label: "Local drag and wheel timing against SwiftUI" },
