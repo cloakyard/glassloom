@@ -1,14 +1,14 @@
 ---
-import captures from "../../../evidence/performance/regions/first/regions.json";
-import first from "../../../evidence/performance/regions/first/summary.json";
-import repeat from "../../../evidence/performance/regions/repeat/summary.json";
+import captures from "../../../evidence/performance/direct/first/regions.json";
+import first from "../../../evidence/performance/direct/first/summary.json";
+import repeat from "../../../evidence/performance/direct/repeat/summary.json";
 
 const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
 ---
 
 <section class="measurement-study" id="linux-regions" tabindex="-1">
   <h2>How much of the window does glass need?</h2>
-  <p>A slider thumb and a panel each used to copy the entire window on Linux. Now each copies the area it can sample, including room for blur and refraction.</p>
+  <p>A slider thumb and a panel each used to copy the entire window on Linux. Each now copies only the area it can sample. When the window supports it, Glassloom also paints directly into the window and skips the final full-size copy.</p>
   <fieldset class="picker">
     <legend>Window width in pixels</legend>
     <div class="air-segments">{first.windows.map(({width}) =>
@@ -42,17 +42,18 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
       </figure>
       <table class="metrics">
         <caption>Median time for a complete offscreen draw on software Vulkan, including the wait for completion.</caption>
-        <thead><tr><th scope="col">Run</th><th scope="col">Full window</th><th scope="col">Local copy</th></tr></thead>
-        <tbody>{[row, repeat.windows[i]].map((trial, index) =>
-          <tr><th scope="row">{index ? "Repeat" : "First"}</th>
-            <td>{ms(trial.full.median_us)}</td><td>{ms(trial.bounded.median_us)}</td>
+        <thead><tr><th scope="col">Method</th><th scope="col">First</th><th scope="col">Repeat</th></tr></thead>
+        <tbody>{(["full", "bounded", "direct"] as const).map((key, index) =>
+          <tr><th scope="row">{["Full copy", "Local copy", "Local + direct"][index]}</th>
+            <td>{ms(row[key].median_us)}</td><td>{ms(repeat.windows[i][key].median_us)}</td>
           </tr>
         )}</tbody>
       </table>
+      <p>Direct rendering finished sooner in {row.direct_faster_pairs + repeat.windows[i].direct_faster_pairs} of 64 comparisons with the local copy alone. It also saved one {(row.scene_bytes_saved / 1048576).toFixed(2)} MiB color texture at this size.</p>
     </div>;
   })}
-  <p>All {first.comparisons} image pairs matched pixel for pixel in each run, including clipped and overlapping lenses. Display latency and hardware Vulkan still need testing.</p>
-  <p class="study-links"><a href="/source/region-samples.txt">First run</a><a href="/source/region-repeat.txt">Repeat</a><a href="/guide/#use-the-linux-wgpu-port">Run on Linux</a></p>
+  <p>All {first.direct_comparisons} direct renders matched the reference pixel for pixel in each run. All 200 X11 and Wayland window captures matched the previous renderer. Display latency and hardware Vulkan still need testing.</p>
+  <p class="study-links"><a href="/source/direct-samples.txt">First run</a><a href="/source/direct-repeat.txt">Repeat</a><a href="/guide/#use-the-linux-wgpu-port">Run on Linux</a></p>
 </section>
 
 <style>

@@ -544,7 +544,8 @@ async function checkCaptures(page) {
     }
   }
   const regions = page.locator("#linux-regions");
-  const raw = await (await page.request.get(new URL("/source/region-samples.txt", origin).href)).json();
+  const [raw, repeat] = await Promise.all(["direct-samples", "direct-repeat"].map(async file =>
+    (await page.request.get(new URL(`/source/${file}.txt`, origin).href)).json()));
   assert.equal(await regions.locator("[data-region]:visible").getAttribute("data-region"), "1280");
   for (const scene of raw.timings) {
     const [width] = scene.size;
@@ -555,7 +556,12 @@ async function checkCaptures(page) {
     const actual = await visible.locator("svg rect:first-child").evaluateAll(nodes =>
       nodes.map(node => ["x", "y", "width", "height"].map(name => Number(node.getAttribute(name)))));
     assert.deepEqual(actual, scene.trials[0].boxes);
-    assert.equal(await visible.locator("tbody tr").count(), 2);
+    const times = ["full_us", "bounded_us", "direct_us"].flatMap(key => [raw, repeat].map(report => {
+      const draws = report.timings.find(t => t.size[0] === width).trials.map(t => t[key]).sort((a, b) => a-b);
+      assert.equal(draws.length, 32);
+      return ((draws[15]+draws[16])/2000).toFixed(2)+" ms";
+    }));
+    assert.deepEqual(await visible.locator("tbody td").allTextContents(), times);
   }
   const buffers = page.locator("#metal-buffering");
   const bufferReport = await (await page.request.get(new URL("/source/buffering-results.txt", origin).href)).json();

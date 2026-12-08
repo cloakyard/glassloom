@@ -110,7 +110,9 @@ glassloom = { path = "../glassloom/ports/linux" }
 gpui_linux = { path = "../glassloom/.deps/zed-linux/crates/gpui_linux" }
 ```
 
-The Linux renderer now [limits each backdrop copy](research.md#linux-backdrop-copies) to the area the lens samples. Run `./scripts/prepare-linux` and rebuild an existing checkout. New installations include the change. Application code and the strength scale stay the same. Run `./scripts/compare-linux --regions` with Docker to compare the full and limited copies on software Vulkan.
+The Linux renderer [limits each backdrop copy](research.md#linux-backdrop-copies) to the area the lens samples. On readable Vulkan surfaces it [draws directly into the window](research.md#direct-linux-rendering). Render-only surfaces use an intermediate texture automatically. Run `./scripts/prepare-linux` and rebuild an existing checkout. New installations include both paths. Application code and the strength scale stay the same.
+
+Run `./scripts/compare-linux --regions` with Docker to compare full copies, local copies and direct rendering on software Vulkan. For a controlled 2× slider test, run `./scripts/compare-linux --slider --load` with CPUs 0 and 1 available to Docker and `PYTHON` pointing to the measurement environment. This exercises both rendering paths on X11 and Wayland in both launch orders. The normal `--slider` test keeps its stricter checks on every moving frame.
 
 To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
 

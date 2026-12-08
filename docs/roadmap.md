@@ -98,7 +98,7 @@ The maintainer has created a crates.io account. Publication and the public insta
 
 The [Mac release probe](research.md#metal-frame-times) showed no submissions during 32 idle checks. At 4K and a requested 120 Hz, sharing the backdrop across each row of eight buttons reduced GPU p95 from 6.52 to 2.35 ms for 24 controls. Update-to-screen p95 stayed near 40 ms. A [two-buffer trial](research.md#metal-buffering) reduced the delay for shared glass but slowed independent 4K surfaces in both launch orders. Keep three buffers as the default. Repeat the test on a physical 4K display and retain the latency targets for release. Hardware Linux and Windows timings remain open.
 
-The [Linux backdrop comparison](research.md#linux-backdrop-copies) matched 192 offscreen image pairs in each pass. For a panel and moving thumb at 1920 × 1080 the renderer copied 91.74% fewer pixels. The median time for the software Vulkan draw fell from 10.12 to 7.34 ms and from 10.38 to 7.37 ms on repeat. Physical GPU timing, compositor delay and the intermittent Wayland frame remain open.
+The [Linux backdrop comparison](research.md#linux-backdrop-copies) matched 192 offscreen image pairs in each pass. For a panel and moving thumb at 1920 × 1080 the renderer copied 91.74% fewer pixels. The median time for the software Vulkan draw fell from 10.12 to 7.34 ms and from 10.38 to 7.37 ms on repeat. [Direct rendering](research.md#direct-linux-rendering) then removed a full-window copy on readable surfaces. In a separate 1080p comparison median draw time fell from 7.49 to 4.58 ms and from 7.25 to 4.40 ms on repeat. All 200 window captures matched the previous renderer. Physical GPU timing, compositor delay and the intermittent 2× slider delays remain open.
 
 ## Launch video
 

@@ -21,6 +21,8 @@ export const sources = [
   { path: "evidence/installation/0.1/macos.txt", file: "install-macos", label: "Standalone Metal build" },
   { path: "evidence/installation/0.1/linux.txt", file: "install-linux", label: "Standalone Linux build" },
   { path: "evidence/installation/0.1/slider/slider.json", file: "install-slider", label: "SwiftUI slider recheck for the standalone preview" },
+  { path: "evidence/performance/direct/first/regions.json", file: "direct-samples", label: "Linux direct rendering and both copy methods" },
+  { path: "evidence/performance/direct/repeat/regions.json", file: "direct-repeat", label: "Linux direct rendering and both copy methods, repeated" },
   { path: "evidence/performance/regions/first/regions.json", file: "region-samples", label: "Linux glass copy bounds and paired timings" },
   { path: "evidence/performance/regions/repeat/regions.json", file: "region-repeat", label: "Linux glass copy bounds and paired timings, repeated" },
   { path: "evidence/performance/buffering/results.json", file: "buffering-results", label: "Two and three synchronized Metal drawables" },

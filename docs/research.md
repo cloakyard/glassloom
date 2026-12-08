@@ -233,7 +233,7 @@ The portable test also draws a moving color stripe into a GPU render target, end
 
 ### Live Linux GPUI windows
 
-The pinned Zed workspace now accepts an ordered backdrop primitive. A frame with glass renders into a reusable color texture. At each lens the renderer finishes all earlier paints, copies the part of the color texture that the lens can sample, generates the corresponding mip regions on the GPU and draws through the current content mask. Later elements then draw into the same color target. Restricting the opaque-quad depth prepass to each interval keeps a later opaque sibling out of the sampled backdrop. A frame without glass draws directly to the presentation view.
+The pinned Zed workspace now accepts an ordered backdrop primitive. A frame with glass uses the window texture when readable, with a reusable color texture as a fallback. At each lens the renderer finishes all earlier paints, copies the part of the color texture that the lens can sample, generates the corresponding mip regions on the GPU and draws through the current content mask. Later elements then draw into the same color target. Restricting the opaque-quad depth prepass to each interval keeps a later opaque sibling out of the sampled backdrop. A frame without glass draws directly to the presentation view.
 
 The test uses the Rust chart shared with the macOS probe. Each compositor runs one interactive window through a moving chart, a held-out tonal pattern, strength changes, a half-clipped lens, a solid foreground stripe, two overlapping lenses and a round-trip resize. It also draws the same 20 pt foreground label and the depth annotation beneath the glass for comparisons with SwiftUI. The foreground uses Nimbus Sans on Linux and the system font on macOS.
 
@@ -255,7 +255,7 @@ Regular now has the highest rim error on this fixture. On the two contour chart 
 
 For a 29 × 22 pt slider thumb and a 280 × 44 pt panel in a 1920 × 1080 window, the [Linux renderer](../ports/linux/renderer/liquid_glass.rs) copied 91.74% fewer pixels per draw. Each lens still samples everything painted before it. The textures keep their full dimensions so neighboring surfaces, content masks and shader coordinates work as before.
 
-The renderer starts with the entire lens, even when only a sliver is visible. Buttons sample the center and both ends to choose their contrast. The bounds include the maximum refraction, blur and contrast offsets, then an extra texel on each side at the coarsest mip for bilinear filtering. Projecting that rectangle back through each finer level with outward rounding covers odd dimensions and one-pixel axes. The base copy uses the resulting rectangle. Each downsampling pass draws only inside its own rectangle. Texture allocation and the final full-window blit are unchanged.
+The renderer starts with the entire lens, even when only a sliver is visible. Buttons sample the center and both ends to choose their contrast. The bounds include the maximum refraction, blur and contrast offsets, then an extra texel on each side at the coarsest mip for bilinear filtering. Projecting that rectangle back through each finer level with outward rounding covers odd dimensions and one-pixel axes. The base copy uses the resulting rectangle. Each downsampling pass draws only inside its own rectangle. This first optimization kept the color texture and the final full-window blit.
 
 The [Vulkan probe](../ports/linux/examples/backdrop_regions.rs) alternated which path ran first, using the same textures for both. After four warm-up pairs it timed 32 pairs at each size, cycling through 12 thumb positions on a solid background. A second process repeated the experiment. The local copy finished sooner in 254 of 256 pairs.
 
@@ -279,6 +279,29 @@ Run the first command with Docker for a new measurement. The other two verify sa
 python3 scripts/verify-regions.py evidence/performance/regions/first --check-recorded
 ./scripts/check-preview
 ```
+
+### Direct Linux rendering
+
+The [Linux window patch](../patches/zed-linux-direct-glass.patch) requests copy access only when the surface advertises it. Each frame uses the actual texture’s usage flags. With copy access, glass reads earlier paints from that frame and draws back into it. The renderer retains only the backdrop between frames. A render-only window still gets its own color texture and a final full-window draw. Changing size, format or copy access rebuilds the cached target.
+
+The [first run](../evidence/performance/direct/first/regions.json) and [repeat](../evidence/performance/direct/repeat/regions.json) rendered the same moving thumb and panel as the earlier study. Each process warmed up four times, then timed 32 sets of three draws per size. The order rotated through all six permutations. Every draw waited for the queue to finish. The two local-copy methods differ only in where the scene is painted and whether it needs a final copy.
+
+| Window in pixels | Local → direct, median ms | Repeat, ms | Direct faster | RGBA8 scene saved |
+| --- | ---: | ---: | ---: | ---: |
+| 360 × 200 | 3.66 → 3.21 | 3.68 → 3.27 | 63/64 | 0.27 MiB |
+| 720 × 400 | 4.57 → 3.83 | 4.61 → 3.91 | 64/64 | 1.10 MiB |
+| 1280 × 720 | 5.18 → 3.60 | 4.95 → 3.50 | 63/64 | 3.52 MiB |
+| 1920 × 1080 | 7.49 → 4.58 | 7.25 → 4.40 | 64/64 | 7.91 MiB |
+
+Direct rendering finished sooner in 254 of 256 comparisons. The byte counts describe the omitted texture at four bytes per pixel, before driver alignment. These Mesa llvmpipe results measure serialized offscreen work. The input and presentation queues still need separate measurement on physical GPUs.
+
+Each run compared every channel after each lens against full snapshots. All 192 comparisons matched for the intermediate scene, its final copy and direct output. All 200 [light](../evidence/performance/direct/light/windows.json) and [dark](../evidence/performance/direct/dark/windows.json) X11 and Wayland captures matched the previous renderer’s RGB hashes. The material and rim differences from SwiftUI stayed unchanged. The live replays also matched 48 recovered frames against their moving controls. Both the checkout and the [temporary Cargo registry build](../evidence/performance/direct/registry.txt) matched all 56 resting slider images against the pinned preview.
+
+The [two-CPU slider replay](../evidence/performance/direct/slider/summary.json) ran eight light-mode windows at 2× on llvmpipe. X11 and Wayland each ran the fallback followed by direct drawing, then reversed the order. The test pinned the app, compositor and capture tools to the same two virtual CPUs. Each window replayed cancellation and an outside release, then eight alternating 100 pt drags while pressed. Screenshots started near 32, 60, 155, 205 and 440 ms after the final move. The [traces](../evidence/performance/direct/slider/forward/wayland/direct/motion.json) include both ends of each capture interval.
+
+All 64 drags reached the target within 1 pt in all five samples, with 36 identical pairs of held and released images. At the measured horizontal cut the direct thumb stretched to 27 pt, recoiled to 23 pt and settled at 25 pt while held. The intermediate path reached 26–27 pt before the same recoil. Both paths retained keyboard focus and the correct accessible value. Restricting CPU affinity did not reproduce the delays seen during concurrent builds. A screenshot interval cannot establish the exact presentation time.
+
+Run `./scripts/compare-linux --slider --load` for a fresh replay and `./scripts/check-preview` to regrade the recordings. The [grader](../scripts/verify-slider-load.py) counts early misses independently of late endpoint checks. The ordinary slider test still rejects any missed sample.
 
 ### Drawing surface recovery
 
