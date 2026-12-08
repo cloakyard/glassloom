@@ -1762,6 +1762,7 @@ dependencies = [
  "gpui",
  "gpui_linux",
  "gpui_wgpu",
+ "image",
  "pollster",
  "serde_json",
  "unicode-segmentation",

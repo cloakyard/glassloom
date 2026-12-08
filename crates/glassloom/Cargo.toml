@@ -11,6 +11,7 @@ publish = false
 windows-glass = ["gpui/windows-glass"]
 
 [dependencies]
+image = { version = "0.25", default-features = false }
 unicode-segmentation = "1.12"
 gpui = { path = "../../.deps/gpui", features = ["runtime_shaders"] }
 

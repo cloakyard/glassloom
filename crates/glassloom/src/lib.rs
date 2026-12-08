@@ -28,6 +28,8 @@ pub use field::{
 mod focus;
 mod form;
 pub use form::{GlassForm, GlassGroup, GlassGroupBox, GlassLabeledContent};
+mod gradient;
+pub use gradient::{GlassColor, GlassGradient};
 mod indicators;
 mod progress_timer;
 pub use indicators::{GlassGauge, GlassProgressView};

@@ -453,3 +453,22 @@ fn adaptive_layout() {
         })
     }));
 }
+
+#[test]
+fn adaptive_colors_and_gradient_fills() {
+    use glassloom::{GlassColor, GlassGradient};
+    let colors = [
+        (0., GlassColor::rgb(0x2454ed)),
+        (0.4, GlassColor::adaptive(0x17beb7, 0x35d699).opacity(0.75)),
+        (1., GlassColor::rgb(0xff6040)),
+    ];
+    element(colors[0].1);
+    element(GlassGradient::linear(point(0., 0.), point(1., 1.), colors));
+    element(GlassGradient::radial(
+        point(0.5, 0.5),
+        px(12.),
+        px(60.),
+        colors,
+    ));
+    element(GlassGradient::angular(point(0.5, 0.5), -45., 270., colors));
+}
