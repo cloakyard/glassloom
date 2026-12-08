@@ -1,3 +1,4 @@
+//! Pass --links for a locally intercepted link and the three label layouts.
 //! Pass --variants for bordered, plain, destructive and default actions.
 //! Pass --prominent for the accented action style.
 //! Tab through two labels at each of the five desktop button sizes.

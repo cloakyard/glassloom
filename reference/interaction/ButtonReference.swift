@@ -62,6 +62,41 @@ private extension View {
     }
 }
 
+private struct LinkSpecimen: View {
+    @ObservedObject var model: StateModel
+    @Environment(\.colorScheme) var scheme
+    @FocusState var focused: Bool
+    var marker: some View {
+        Circle().fill(Color(red: 0.95, green: 0.36, blue: 0.18)).frame(width: 14, height: 14)
+    }
+    var body: some View {
+        ZStack {
+            if scheme == .dark { Color(red: 0.12, green: 0.13, blue: 0.15) }
+            else { Color(red: 0.96, green: 0.96, blue: 0.97) }
+            Link("Field notes", destination: URL(string: model.alternate ? "https://example.invalid/second?view=map#top" : "https://example.invalid/notes")!)
+                .focused($focused)
+                .environment(\.openURL, OpenURLAction { url in
+                    switch url.absoluteString {
+                    case "https://example.invalid/notes": model.actions += 1
+                    case "https://example.invalid/second?view=map#top": model.actions += 100
+                    default: model.actions = -10000
+                    }
+                    return .handled
+                })
+                .disabled(model.disableAll).offset(y: -120)
+            Label { Text("Bookmarks") } icon: { marker }
+                .labelStyle(.titleAndIcon).offset(y: -50)
+            Label { Text("Downloads") } icon: { marker }
+                .labelStyle(.titleOnly).offset(y: 20)
+            Label { Text("Favorites") } icon: { marker }
+                .labelStyle(.iconOnly).offset(y: 90)
+        }
+        .font(.system(size: 13))
+        .onChange(of: focused) { _, value in model.current = value ? 0 : nil }
+        .onChange(of: model.target) { _, value in focused = value == 0 }
+    }
+}
+
 private struct Specimen: View {
     @ObservedObject var model: StateModel
     @Environment(\.accessibilityReduceTransparency) private var reduced
@@ -152,7 +187,11 @@ private final class FixtureWindow: NSWindow {
         let window = FixtureWindow(contentRect: CGRect(x: 0, y: 0, width: 360, height: 340),
                                    styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: CommandLine.arguments[2] == "dark" ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: Specimen(model: model))
+        if ProcessInfo.processInfo.environment["GLASS_BUTTON_LINKS"] == "1" {
+            window.contentView = NSHostingView(rootView: LinkSpecimen(model: model))
+        } else {
+            window.contentView = NSHostingView(rootView: Specimen(model: model))
+        }
         window.title = "SwiftUI glass button"
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -193,6 +232,7 @@ private final class FixtureWindow: NSWindow {
                 model.tone = Color(red: Double(rgb >> 16) / 255, green: Double(rgb >> 8 & 255) / 255,
                                    blue: Double(rgb & 255) / 255)
                 model.disableAll = op < 80 && op % 2 == 1
+                if op == 36 { model.alternate = true }
             default: break
             }
             return model.actions

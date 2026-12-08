@@ -223,6 +223,67 @@ fn default_key(key: &str, modifiers: gpui::Modifiers) -> bool {
         } == Default::default()
 }
 
+/// A text link. By default the operating system opens the destination.
+/// Use `on_open` to route it within the application or to enforce a URL policy.
+#[derive(IntoElement)]
+pub struct GlassLink {
+    button: GlassButton,
+    destination: SharedString,
+}
+
+impl GlassLink {
+    pub fn new(
+        id: impl Into<ElementId>,
+        title: impl Into<SharedString>,
+        destination: impl Into<SharedString>,
+    ) -> Self {
+        let destination = destination.into();
+        let url = destination.clone();
+        let button = GlassButton::new(id, title, move |_, cx| cx.open_url(&url))
+            .style(GlassButtonStyle::Plain);
+        Self {
+            button,
+            destination,
+        }
+    }
+
+    /// Replace the system opener for pointer, keyboard and accessibility activation.
+    pub fn on_open(mut self, open: impl Fn(&str, &mut Window, &mut App) + 'static) -> Self {
+        let url = self.destination.clone();
+        self.button.press = Rc::new(move |w, cx| open(&url, w, cx));
+        self
+    }
+
+    pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
+        self.button = self.button.track_focus(focus);
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.button = self.button.disabled(disabled);
+        self
+    }
+}
+
+impl RenderOnce for GlassLink {
+    fn render(mut self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        self.button.link = Some(self.destination);
+        self.button
+    }
+}
+
+fn link_ink(dark: bool, pressed: bool, disabled: bool) -> u32 {
+    // sRGB samples of SwiftUI Link over the two neutral reference backgrounds.
+    match (dark, disabled, pressed) {
+        (false, true, _) => 0x005bdc72,
+        (false, false, true) => 0x004cb4ff,
+        (false, false, false) => 0x0068daff,
+        (true, true, _) => 0x419cff80,
+        (true, false, true) => 0x6fcaffff,
+        (true, false, false) => 0x419cffff,
+    }
+}
+
 /// An ordinary desktop action button. Provide a stable ID unique among its siblings.
 #[derive(IntoElement)]
 pub struct GlassButton {
@@ -230,6 +291,7 @@ pub struct GlassButton {
     label: SharedString,
     press: PressAction,
     toggle: Option<CheckState>,
+    link: Option<SharedString>,
     style: GlassButtonStyle,
     focus: Option<FocusHandle>,
     disabled: bool,
@@ -333,6 +395,7 @@ impl GlassButton {
             label: label.into(),
             press: Rc::new(press),
             toggle: None,
+            link: None,
             style: GlassButtonStyle::Glass,
             focus: None,
             disabled: false,
@@ -625,6 +688,14 @@ impl RenderOnce for GlassButton {
             state.update(cx, |s, cx| s.track(interrupted, cx));
         }
         let mut focus = state.read(cx).focus.clone();
+        // SwiftUI clears focus when a Link becomes disabled. Ordinary
+        // buttons retain their ring until the next traversal.
+        if self.link.is_some() && self.disabled && focus.is_focused(window) {
+            #[cfg(gpui_accesskit)]
+            window.blur(cx);
+            #[cfg(not(gpui_accesskit))]
+            window.blur();
+        }
         let retained = self.disabled && self.presenting.is_none() && focus.is_focused(window);
         if focus.tab_stop == self.disabled {
             focus = focus.tab_stop(!self.disabled);
@@ -635,6 +706,7 @@ impl RenderOnce for GlassButton {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
+        let is_link = self.link.is_some();
         let toggle = self.toggle;
         let style = if toggle.is_some() || (self.shared_size.is_some() && !self.style.is_glass()) {
             GlassButtonStyle::Glass
@@ -705,6 +777,8 @@ impl RenderOnce for GlassButton {
                 let state = state.clone();
                 #[cfg(gpui_accesskit)]
                 let keyboard_release = self.press.clone();
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                let destination = self.link.clone();
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 let (label, action, focus) =
                     (self.label.clone(), self.press.clone(), focus.clone());
@@ -860,6 +934,7 @@ impl RenderOnce for GlassButton {
                         let visible = bounds.intersect(&window.content_mask().bounds);
                         peer.update(cx, |peer, _| {
                             if let Some(peer) = peer {
+                                peer.set_link(destination.as_ref().map(|url| url.as_ref()));
                                 peer.update(
                                     &label,
                                     visible,
@@ -902,7 +977,9 @@ impl RenderOnce for GlassButton {
         };
         // SwiftUI offsets the face beneath disabled text by a nearly fixed
         // amount. Keep ordinary alpha for custom content and solid fallbacks.
-        let color = if style.is_glass() {
+        let color = if is_link {
+            link_ink(dark, pressed, disabled)
+        } else if style.is_glass() {
             color
         } else {
             style.ink(dark, pressed, disabled)
@@ -915,6 +992,7 @@ impl RenderOnce for GlassButton {
             && !self.opaque
             && window.is_window_active();
         let button = div()
+            .when(is_link && !disabled, |el| el.cursor_pointer())
             .when(glass_label, |button| button.disabled_glass_label(dark))
             .id(self.id)
             .relative()
@@ -941,7 +1019,10 @@ impl RenderOnce for GlassButton {
         let button = button
             // Both roles map to AT-SPI toggle buttons when toggled. The
             // pinned adapter only honors disabled state for Switch.
-            .role(if toggle.is_some() {
+            .when_some(self.link, |el, url| el.aria_description(url))
+            .role(if is_link {
+                gpui::Role::Link
+            } else if toggle.is_some() {
                 gpui::Role::Switch
             } else {
                 gpui::Role::Button

@@ -2,9 +2,9 @@
 //! Installed as an external integration test, with no access to crate internals.
 use glassloom::{
     CheckState, GlassBuffering, GlassButton, GlassButtonSize, GlassButtonStyle, GlassCheckbox,
-    GlassGauge, GlassMaterial, GlassMenu, GlassPairMotion, GlassProgressView, GlassSegmentedPicker,
-    GlassSheet, GlassSlider, GlassSliderThumb, GlassStepper, GlassSurface, GlassSwitch,
-    GlassToolbarGroup, SheetAction,
+    GlassGauge, GlassLabel, GlassLabelStyle, GlassLink, GlassMaterial, GlassMenu, GlassPairMotion,
+    GlassProgressView, GlassSegmentedPicker, GlassSheet, GlassSlider, GlassSliderThumb,
+    GlassStepper, GlassSurface, GlassSwitch, GlassToolbarGroup, SheetAction,
     gpui::{
         App, Axis, Bounds, FocusHandle, IntoElement, KeyDownEvent, Pixels, Window, div, point, px,
         rgb, size,
@@ -72,6 +72,15 @@ fn materials_and_controls() {
         .counts_down(false)
         .reduce_motion(true),
     );
+    element(GlassLink::new("help", "Help", "https://example.invalid/").disabled(true));
+    element(GlassLink::new("notes", "Notes", "app://notes").on_open(|_: &str, _, _| {}));
+    for style in [
+        GlassLabelStyle::TitleAndIcon,
+        GlassLabelStyle::TitleOnly,
+        GlassLabelStyle::IconOnly,
+    ] {
+        element(GlassLabel::new("saved", "Saved", div()).style(style));
+    }
     let button = || GlassButton::new("save", "Save", |_, _| {});
     element(button().prominent(true).disabled(false));
     assert_eq!(GlassButtonStyle::default(), GlassButtonStyle::Glass);

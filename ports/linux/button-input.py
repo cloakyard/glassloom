@@ -20,24 +20,33 @@ def counter():
 
 def focus_run(out):
     phases = []
+    links = os.getenv("GLASS_BUTTON_LINKS") == "1"
     variants = os.getenv("GLASS_BUTTON_VARIANTS") == "1"
     recovery = os.getenv("GLASS_BUTTON_RECOVERY") == "1"
     traversal = os.getenv("GLASS_BUTTON_TRAVERSAL") == "1"
     tones = os.getenv("GLASS_BUTTON_TONES") == "1"
     detail = os.getenv("GLASS_BUTTON_DETAIL") == "1"
-    if recovery or traversal or tones or detail or variants:
+    if recovery or traversal or tones or detail or variants or links:
         # Cached nodes can retain the pre-disable click action.
         app.set_cache_mask(Atspi.Cache.NONE)
 
     def snap(name):
         time.sleep(.17)
         path = f"{out}/{name}.png"
-        if variants and backend == "wayland" and name in ("Browse-held", "disabled"):
+        if (variants or links) and backend == "wayland" and name in ("Browse-held", "held", "disabled"):
             # Keep the early compositor frame even when it still shows the
             # previous state. Grade the settled image independently.
             snapshot(backend, geometry, f"{out}/early-{name}.png")
             time.sleep(.45)
         snapshot(backend, geometry, path)
+        if links:
+            nodes = [n for n in descendants(app) if n.get_name() in ("Field notes", "Bookmarks", "Downloads", "Favorites")]
+            link = next(n for n in nodes if n.get_name() == "Field notes")
+            phases.append(dict(name=name, actions=int(counter().split()[1]),
+                               focused=link.get_state_set().contains(Atspi.StateType.FOCUSED),
+                               roles=[(n.get_name(), n.get_role_name()) for n in nodes],
+                               destination=link.get_description(), verbs=verbs(link)))
+            return
         buttons = [n for n in descendants(app) if n.get_role() == Atspi.Role.PUSH_BUTTON]
         if variants:
             phases.append(dict(name=name, actions=int(counter().split()[1]),
@@ -89,11 +98,65 @@ def focus_run(out):
         subprocess.run(args, check=True)
         time.sleep(.08)
 
-    if variants:
-        def verbs(node):
-            iface = node.get_action_iface()
-            return [iface.get_action_name(j) for j in range(iface.get_n_actions())] if iface else []
+    def verbs(node):
+        iface = node.get_action_iface()
+        return [iface.get_action_name(j) for j in range(iface.get_n_actions())] if iface else []
 
+    if links:
+        def activate():
+            node = next(n for n in descendants(app) if n.get_name() == "Field notes")
+            assert node.get_action_iface().do_action(verbs(node).index("click"))
+
+        pointer("move", 12, 320)
+        snap("rest")
+        pointer("move", 198, 50)
+        snap("hover")
+        pointer("press")
+        snap("held")
+        pointer("move", 268, 50)
+        snap("outside")
+        pointer("release")
+        snap("cancel")
+        pointer("move", 198, 50)
+        pointer("press")
+        pointer("move", 268, 50)
+        pointer("move", 198, 50)
+        snap("back")
+        pointer("release")
+        snap("release")
+        for y in (120, 260):
+            pointer("move", 180, y)
+            pointer("press")
+            pointer("release")
+        pointer("move", 12, 320)
+        snap("labels")
+        activate()
+        snap("first-ax")
+        key("Tab")
+        snap("focus")
+        key("space")
+        snap("space")
+        key("Return")
+        snap("return")
+        key("2")
+        snap("disabled")
+        pointer("move", 198, 50)
+        pointer("press")
+        pointer("release")
+        snap("disabled-click")
+        key("space")
+        snap("disabled-space")
+        key("7")
+        snap("changed")
+        activate()
+        snap("changed-ax")
+        pointer("move", 202, 50)
+        pointer("press")
+        pointer("release")
+        snap("reopened")
+        return dict(backend=backend, scale=scale, phases=phases)
+
+    if variants:
         names = ("Browse", "Details", "Remove", "Save")
         pointer("move", 12, 320)
         snap("rest")

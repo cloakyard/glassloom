@@ -984,6 +984,85 @@ private func replayInterruptions(_ recording: ControlRecording, scale: CGFloat, 
 }
 
 @available(macOS 26, *)
+private func replayLinks(_ recording: ControlRecording, scale: CGFloat, directory: URL,
+                         command: @escaping ButtonCommand) async throws {
+    guard let client = ProcessInfo.processInfo.environment["GLASS_BUTTON_AX_CLIENT"] else {
+        throw ReplayError(message: "Missing link accessibility client")
+    }
+    var phases = [[String: Any]]()
+    func snap(_ name: String) async throws {
+        try await Task.sleep(for: .milliseconds(225))
+        try await recording.capture(to: directory.appendingPathComponent(name+".png"))
+        phases.append(["name": name, "actions": await command(0), "focus": await command(6)])
+    }
+    func inspect(_ name: String) async throws {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: client)
+        process.arguments = [String(getpid()), name, directory.appendingPathComponent(name+"-ax.json").path]
+        try process.run()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { throw ReplayError(message: "Link accessibility failed at "+name) }
+        try await snap(name+"-ax")
+    }
+    func click(_ x: CGFloat, _ y: CGFloat) {
+        recording.mouse(.leftMouseDown, x, y)
+        recording.mouse(.leftMouseUp, x, y)
+    }
+    func key(_ character: String, _ code: UInt16) {
+        recording.key(true, character, code)
+        recording.key(false, character, code)
+    }
+    try await snap("rest")
+    recording.mouse(.mouseMoved, 180, 50)
+    try await snap("hover")
+    recording.mouse(.leftMouseDown, 180, 50)
+    try await snap("held")
+    recording.mouse(.leftMouseDragged, 268, 50)
+    try await snap("outside")
+    recording.mouse(.leftMouseUp, 268, 50)
+    try await snap("cancel")
+    recording.mouse(.leftMouseDown, 180, 50)
+    recording.mouse(.leftMouseDragged, 268, 50)
+    recording.mouse(.leftMouseDragged, 180, 50)
+    try await snap("back")
+    recording.mouse(.leftMouseUp, 180, 50)
+    try await snap("release")
+    click(218, 50)
+    try await snap("beyond")
+    click(180, 120)
+    click(180, 260)
+    try await snap("labels")
+    try await inspect("first")
+    _ = await command(10)
+    try await snap("focus")
+    key(" ", 49)
+    try await snap("space")
+    key("\r", 36)
+    try await snap("return")
+    _ = await command(31)
+    try await snap("disabled")
+    try await inspect("disabled")
+    click(180, 50)
+    try await snap("disabled-click")
+    key(" ", 49)
+    try await snap("disabled-space")
+    _ = await command(36)
+    try await snap("changed")
+    try await inspect("changed")
+    click(180, 50)
+    try await snap("reopened")
+    let ws = NSWorkspace.shared
+    let data: [String: Any] = ["phases": phases, "scale": scale,
+        "os": ProcessInfo.processInfo.operatingSystemVersionString,
+        "keyboardNavigation": await MainActor.run { NSApp.isFullKeyboardAccessEnabled },
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+    try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+        .write(to: directory.appendingPathComponent("links.json"))
+}
+
+@available(macOS 26, *)
 private func replayVariants(_ recording: ControlRecording, scale: CGFloat, directory: URL,
                             command: @escaping ButtonCommand) async throws {
     let names = ["Browse", "Details", "Remove", "Save"]
@@ -1073,6 +1152,10 @@ private func replayVariants(_ recording: ControlRecording, scale: CGFloat, direc
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_LINKS"] == "1" {
+        try await replayLinks(recording, scale: scale, directory: directory, command: command)
+        return
+    }
     if ProcessInfo.processInfo.environment["GLASS_BUTTON_VARIANTS"] == "1" {
         try await replayVariants(recording, scale: scale, directory: directory, command: command)
         return

@@ -1,6 +1,6 @@
 //! Two labels at each control size, in row-major tab order.
 use glassloom::{
-    GlassButton, GlassButtonSize, GlassButtonStyle,
+    GlassButton, GlassButtonSize, GlassButtonStyle, GlassLabel, GlassLabelStyle, GlassLink,
     gpui::{
         Context, FocusHandle, KeyDownEvent, MouseButton, Render, Window, div, prelude::*, px, rgb,
     },
@@ -36,6 +36,7 @@ pub struct ButtonGrid {
     disable_all: bool,
     prominent: bool,
     variants: bool,
+    links: bool,
     detail: Option<usize>,
     scroll_offset: Option<usize>,
     pub on_scroll_render: Option<fn(usize)>,
@@ -51,6 +52,8 @@ impl ButtonGrid {
             actions: 0,
             backdrop: 0x388fa3,
             disable_all: false,
+            links: std::env::var("GLASS_BUTTON_LINKS").as_deref() == Ok("1")
+                || std::env::args_os().any(|arg| arg == "--links"),
             variants: std::env::var("GLASS_BUTTON_VARIANTS").as_deref() == Ok("1")
                 || std::env::args_os().any(|arg| arg == "--variants"),
             prominent: std::env::var("GLASS_BUTTON_PROMINENT").as_deref() == Ok("1")
@@ -65,13 +68,15 @@ impl ButtonGrid {
     }
 
     pub fn initial_focus(&self, window: &mut Window, cx: &mut glassloom::gpui::App) {
-        if self.variants {
+        if self.variants || self.links {
             #[cfg(gpui_accesskit)]
             window.focus(&self.container, cx);
             #[cfg(not(gpui_accesskit))]
             {
                 window.focus(&self.container);
-                GlassButton::focus_for_navigation(&self.stops[0], window, cx);
+                if !self.links {
+                    GlassButton::focus_for_navigation(&self.stops[0], window, cx);
+                }
             }
         } else {
             GlassButton::focus_for_navigation(&self.stops[0], window, cx);
@@ -156,7 +161,7 @@ impl ButtonGrid {
 }
 
 impl Render for ButtonGrid {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if let (Some(report), Some(offset)) = (self.on_scroll_render, self.scroll_offset) {
             report(offset);
         }
@@ -275,6 +280,64 @@ impl Render for ButtonGrid {
                     .text_size(px(10.))
                     .child(status),
             );
+        }
+        if self.links {
+            use glassloom::gpui::WindowAppearance;
+            const FIRST: &str = "https://example.invalid/notes";
+            const SECOND: &str = "https://example.invalid/second?view=map#top";
+            let dark = matches!(
+                window.appearance(),
+                WindowAppearance::Dark | WindowAppearance::VibrantDark
+            );
+            let destination = if self.backdrop == 0xa3617a {
+                SECOND
+            } else {
+                FIRST
+            };
+            let view = cx.weak_entity();
+            let notes = GlassLink::new("notes", "Field notes", destination)
+                .disabled(self.disable_all)
+                .track_focus(&self.stops[0])
+                .on_open(move |url, _, cx| {
+                    // Intercept every activation. The weighted counter also catches
+                    // stale or truncated destinations after the same ID is reused.
+                    let _ = view.update(cx, |v, cx| {
+                        v.actions += match url {
+                            FIRST => 1,
+                            SECOND => 100,
+                            _ => -10000,
+                        };
+                        cx.notify();
+                    });
+                });
+            let row = |y: f32| {
+                div()
+                    .absolute()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .top(px(y - 25.))
+                    .w_full()
+                    .h(px(50.))
+            };
+            root = root
+                .bg(rgb(if dark { 0x1f2126 } else { 0xf5f5f7 }))
+                .child(row(50.).child(notes));
+            for (i, (title, style)) in [
+                ("Bookmarks", GlassLabelStyle::TitleAndIcon),
+                ("Downloads", GlassLabelStyle::TitleOnly),
+                ("Favorites", GlassLabelStyle::IconOnly),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let marker = div().size(px(14.)).rounded_full().bg(rgb(0xf25c2e));
+                root = root.child(
+                    row(120. + i as f32 * 70.)
+                        .child(GlassLabel::new(title, title, marker).style(style)),
+                );
+            }
+            return root;
         }
         if self.variants {
             use GlassButtonStyle::*;
