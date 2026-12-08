@@ -1221,12 +1221,15 @@ async function checkCaptures(page) {
       assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
     }
     const [scores, example] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
-    const sample = (await (await page.request.get(scores)).json())[appearance];
-    assert.equal(sample.changes, 7);
-    const passes = Object.values(sample.motion);
-    assert.equal(passes.length, 4);
-    const switchMean = passes.reduce((sum, pass) => sum + pass.center_mae_pt, 0) / passes.length;
-    assert((await toggle.innerText()).includes(switchMean.toFixed(2)));
+    const switchTravel = await (await page.request.get(scores)).json();
+    const switchCaption = await toggle.innerText();
+    for (const app of ["previous", "gpui"]) {
+      const row = switchTravel[app][appearance];
+      assert.equal(row.count, 24);
+      assert(switchCaption.includes(row.span_mae_pt.toFixed(2)));
+      assert(switchCaption.includes(row.crossing_error_ms.toFixed(1)));
+      assert(switchCaption.includes(switchTravel[app].both.reversals["90"].center_mae_pt.toFixed(2)));
+    }
     assert((await (await page.request.get(example)).text()).includes("GlassSwitch::new"));
     const releases = page.locator("#switch-release");
     for (const gesture of ["late-left", "restored", "lift", "startup"]) {

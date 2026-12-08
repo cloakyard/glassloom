@@ -1,0 +1,45 @@
+---
+import report from "../../../evidence/interaction/switch/travel/summary.json";
+import lightMovie from "../../../evidence/interaction/switch/travel/first/light.mp4?url";
+import darkMovie from "../../../evidence/interaction/switch/travel/first/dark.mp4?url";
+import lightPoster from "../../../evidence/interaction/switch/travel/first/light.png?url";
+import darkPoster from "../../../evidence/interaction/switch/travel/first/dark.png?url";
+---
+<section id="glass-switch" tabindex="-1" class="measurement-study">
+  <h2>Switch lift and stretch</h2>
+  <p>Watch the thumb widen as it crosses the track. On the last drag, the pointer turns back early. The new thumb keeps its stretch through the turn.</p>
+  {(["light", "dark"] as const).map(theme => {
+    const before = report.previous[theme];
+    const current = report.gpui[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="columns"><span>SwiftUI</span><span>Before</span><span>Glassloom</span></div>
+      <video controls playsinline preload="none" width="480" height="104"
+             aria-label={`SwiftUI, previous and current Glassloom switches crossing the track and turning back in ${theme} mode at quarter speed`}
+             poster={theme === "light" ? lightPoster : darkPoster}>
+        <source src={theme === "light" ? lightMovie : darkMovie} type="video/mp4" />
+      </video>
+      <figcaption>At quarter speed, compare the edges of the three thumbs. Across {current.count} crossings in {theme} mode, the average width difference from SwiftUI fell from {before.span_mae_pt.toFixed(2)} to {current.span_mae_pt.toFixed(2)} pt. The average difference in midpoint timing fell from {before.crossing_error_ms.toFixed(1)} to {current.crossing_error_ms.toFixed(1)} ms.
+        <p>The earliest turns still need work. When we reversed after 90 ms, the average position error across both appearances rose from {report.previous.both.reversals["90"].center_mae_pt.toFixed(2)} to {report.gpui.both.reversals["90"].center_mae_pt.toFixed(2)} pt.</p>
+        <span class="study-links"><a href="/source/switch-travel.txt">Compare both runs</a><a href="/source/switch.rs.txt">Read the Rust example</a><a href="/source/switch-results.txt">Original switch study</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  figure { container-type: inline-size; }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+    margin-block-end: var(--air-space-8);
+    font-size: var(--air-text-label);
+    overflow-wrap: anywhere;
+  }
+  .measurement-study video {
+    inline-size: 100%;
+    block-size: calc(100cqi * 104 / 480 + var(--air-space-64));
+    object-fit: contain;
+    object-position: center top;
+    background: var(--air-surface-soft);
+  }
+</style>

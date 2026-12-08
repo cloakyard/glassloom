@@ -1448,6 +1448,31 @@ On Linux, an external AT-SPI client found the AccessKit switch as a toggle butto
 
 [Measurements](../evidence/interaction/switch/results.json) · [Aqua replay](../evidence/interaction/switch/light.mp4) · [Dark Aqua replay](../evidence/interaction/switch/dark.mp4) · [Linux light](../evidence/interaction/switch/linux/light/results.json) · [Linux dark](../evidence/interaction/switch/linux/dark/results.json)
 
+#### Repeated switch crossings
+
+The [paired measurements](../evidence/interaction/switch/travel/summary.json) cover 48 crossings per implementation on macOS 27.2.1 at 2×. Each window starts off. The pointer holds the lens up for six round trips, reverses at three earlier times, cancels on the original side, then releases on the opposite side during travel. The binding must change just once, on that final release. [The first comparison](../evidence/interaction/switch/travel/first/results.json) used an initial SwiftUI recording and the earlier GPUI switch to guide tuning. The [repeat](../evidence/interaction/switch/travel/repeat/results.json) recorded fresh windows in reverse order, starting with the revised switch in Dark Aqua.
+
+The earlier spring waited for displacement to build from zero velocity. A new drag from rest now starts with a velocity of 1.6 track lengths per second toward its destination. In-flight turns retain the original momentum rule. The lens reaches peak stretch after 165 ms. A reversal carries the existing stretch into the next movement so the edge stays continuous. Settled dimensions, click behavior and motion overrides are unchanged.
+
+| Compared with SwiftUI, both runs | Earlier | Revised |
+| --- | ---: | ---: |
+| Mean absolute difference in midpoint crossing | 12.46 ms | 8.94 ms |
+| Largest difference in midpoint crossing | 27.81 ms | 31.16 ms |
+| Mean absolute center error | 0.580 pt | 0.528 pt |
+| Mean absolute rim span error | 0.499 pt | 0.348 pt |
+| Mean span at maximum stretch | 52.66 pt | 52.50 pt |
+| Mean center error after reversing at 90 ms | 0.654 pt | 0.980 pt |
+| After reversing at 150 ms | 0.617 pt | 0.434 pt |
+| After reversing at 230 ms | 0.884 pt | 0.889 pt |
+
+The [grader](../scripts/verify-switch-travel.py) compares the last presented frame at 10 ms intervals through 350 ms of travel, or 400 ms from a reversal. The midpoint is the first recorded frame that reaches or passes the center. The settled crop is 70 × 36 pt at 700 ms. Timing varies between runs. Width error fell in all four appearance and order combinations, but center error rose in the first dark run and the light repeat. The earliest turns and the largest timing miss still need work.
+
+**Rim shape and color.** A trial that narrowed the held thumb by 1 pt matched the native 50.5 pt distance between the darkest strokes. It moved the visible boundary inward, increasing held crop error from 6.36 to 7.37 levels in light mode and 7.96 to 8.91 in dark mode on the initial press. The shipped geometry keeps the wider outline. In the two full comparisons, settled crop error remained about 7.1 levels out of 255. The bright reflection in dark mode still differs from SwiftUI.
+
+The [light](../evidence/interaction/switch/travel/linux/light/drag-results.json) and [dark](../evidence/interaction/switch/travel/linux/dark/drag-results.json) Linux replays cover 42 checkpoints per window on llvmpipe, X11 and Wayland at 1× and 2×. Sampled stretch reached 1–2 pt beyond the held span in both directions. These four samples per leg check geometry and release behavior. Only the Mac comparison measures midpoint timing from presented frames.
+
+[Light replay](../evidence/interaction/switch/travel/first/light.mp4) · [Dark replay](../evidence/interaction/switch/travel/first/dark.mp4) · [Run the comparison](integration.md#add-a-glass-switch)
+
 ### Switch reversals and Reduce Motion
 
 In this [second desktop replay](../reference/interaction/SwitchReplay.swift) the pointer crossed the center, then reversed after a requested 90, 150 or 230 ms. The script allowed the thumb to settle before the next turn. Releasing on the original side caused no change. Two more drags released about 100 ms into travel, one in each direction. Both implementations committed exactly once per early release and agreed on the binding at all 15 checkpoints in both appearances and motion settings. The input times in the [results](../evidence/interaction/switch/interruptions/results.json) include scheduling delays.
