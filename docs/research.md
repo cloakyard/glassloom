@@ -525,6 +525,22 @@ The [grader](../scripts/verify-collections.py) checks SwiftUI and GPUI against t
 
 On the Mac, each view received precise local wheel events on its horizontal and vertical grids. Both moved 48 pt, leaving the neighboring stacks unchanged. Reversing the events restored the original pixels. The Linux comparison uses jumps and pointer input. Trackpad momentum, overscroll, dynamic item sizes, insertion and removal, pinned sections, keyboard traversal and assistive navigation remain open.
 
+### Search and completion
+
+The [SwiftUI scene](../reference/interaction/SearchReference.swift) uses the native window toolbar, `searchable`, `searchScopes`, `searchSuggestions`, `searchCompletion` and `ContentUnavailableView.search`. The [Rust scene](../crates/glassloom/examples/search/scene.rs) draws a toolbar in GPUI content and keeps its window size fixed. Both use the [same 19 steps](../reference/interaction/search.steps) in light and dark. Mac uses window-local AppKit events for SwiftUI and GPUI keystroke dispatch for the Rust input handler. X11 and Wayland use virtual input at 1× and 2× on llvmpipe.
+
+Focusing search adds a 36 pt scope row. SwiftUI also grows the window from 412 to 448 pt. Glassloom keeps spare space at the bottom when the row is hidden. Typing `la` shows three suggestions. Down, Down, Up, Down moves the highlight between centers at y = 64 and 88 pt while the query stays unchanged. Return accepts Lagoon. Escape clears it and hides the scopes. Water narrows the list to two entries. Typing `laz` shows the empty state. Backspace restores both entries. A plain Return submits the text, the clear button empties the query and Escape dismisses the field while preserving Water.
+
+| Largest difference from SwiftUI | [Mac](../evidence/interaction/search/results.json) | [Linux light](../evidence/interaction/search/linux/light/results.json) | [Linux dark](../evidence/interaction/search/linux/dark/results.json) |
+| --- | ---: | ---: | ---: |
+| Result marker center | 0 pt | 0 pt | 0 pt |
+| Suggestion highlight center | 0 pt | 0 pt | 0 pt |
+| Empty icon and text vertical bounds | 1 pt | 1.5 pt | 1.5 pt |
+
+The [grader](../scripts/verify-search.py) checks logs separately from the painted focus ring, scope highlight, suggestion rows and result markers. All ten Glassloom runs reproduced the query, scope value, visible results and focus. Two differences remain. SwiftUI invoked the search handler twice on keyboard completion and once on plain Return. Glassloom intentionally emits one event per action. In seven native captures the selection binding and results switched to Water while All stayed highlighted. Glassloom highlights Water. These observations apply to this fixture on macOS 27.2.1.
+
+Run `./scripts/compare-search` on a 2× Mac and `./scripts/compare-linux --search` in each appearance. The saved window heights are post-input samples. Timing, token editing, pointer completion, live IME composition, accessibility and Windows remain open. This search fixture does not establish standalone TextField parity.
+
 ### Navigation and restoration
 
 The [SwiftUI window](../reference/interaction/NavigationReference.swift) and [Rust scene](../crates/glassloom/examples/navigation/scene.rs) share a 620 × 400 pt content area and [17 steps](../reference/interaction/navigation.steps). Each window starts at Library. A drag ending outside the link cancels activation. Opening the album and its photo adds two values to the path. Back removes one. Home saves the reopened path in memory and clears it. Restore returns to the photo. These three buttons are host actions in both implementations.
@@ -541,6 +557,8 @@ The 2× Mac ran macOS 27.2.1 with active light and dark windows and standard acc
 | Detail movement on collapse | 88 pt | 88 pt | 88 pt |
 
 Tab samples use small areas clear of text. They do not measure the rim or animation. Linux fonts still differ. The trace uses explicit column visibility and an in-memory path. Interactive back gestures, transition timing, automatic resizing, keyboard traversal, assistive navigation, restoration after relaunch and Windows need separate tests.
+
+With `GLASS_NAVIGATION_MOTION=1 ./scripts/compare-navigation`, both Mac fixtures request additional frames 20, 100, 200 and 350 ms after posting release for Open album, Back, Hide sidebar and Show sidebar. In all [32 paired samples](../evidence/interaction/navigation/motion/motion.json), the card was already at its destination within 0.5 pt of SwiftUI. The log records request and return time. A screenshot can arrive after the requested instant. These sparse observations cannot rule out motion between samples or establish presentation latency.
 
 Run `./scripts/compare-navigation` on a 2× Mac. Run `./scripts/compare-linux --navigation` with `GLASS_APPEARANCE=light` and again with `GLASS_APPEARANCE=dark`. Use `./scripts/check-preview` to regrade the archive.
 

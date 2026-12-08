@@ -17,9 +17,9 @@
 ## Overview
 
 <!-- progress:start -->
-**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 48 partial and 86 planned.
+**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 52 partial and 82 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 96 have evidence (23.9%), including 0 verified. 306 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 104 have evidence (25.9%), including 0 verified. 298 have no recorded comparison.
 
 [7 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -39,6 +39,7 @@ The macOS preview uses Metal. An experimental Linux port runs the same surface A
 - [Draw shapes](docs/integration.md#draw-shapes) with fills, inside borders and pointer tests. Choose continuous glass corners or circular ends. [Rust example](crates/glassloom/examples/shapes.rs)
 - [Build a sidebar](docs/integration.md#build-a-sidebar) with sections, nested folders and unread counts. Selection follows the folder when favorites move. [Rust example](crates/glassloom/examples/sidebar.rs)
 - [Browse 1,250 swatches](crates/glassloom/examples/collections.rs) with a virtualized grid. Jump to the selected color or move with the arrow keys. [Collection guide](docs/integration.md#scroll-through-a-collection)
+- [Search a collection](docs/integration.md#search-a-collection) with keyboard suggestions, filters and an empty state. [Rust example](crates/glassloom/examples/search.rs)
 - [Keep your place across tabs](docs/integration.md#navigate-between-views) with a typed path, glass links and a collapsible sidebar. [Rust example](crates/glassloom/examples/navigation.rs)
 - [Build a settings form](docs/integration.md#build-a-settings-form) with aligned labels, nested boxes and a working switch. [Rust example](crates/glassloom/examples/forms.rs)
 - [Lay out a glass panel](docs/integration.md#lay-out-a-glass-panel) with `GlassStack` rows, columns, spacers and dividers. Use `GlassLayers` to place controls above a surface. [Preferences example](crates/glassloom/examples/stacks.rs) · [SwiftUI comparison](docs/research.md#stack-spacing-and-layer-order)

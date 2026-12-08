@@ -759,9 +759,29 @@ async function checkCaptures(page) {
       assert(caption.includes(collectionReport.wheel.grid_displacement_pt + " pt"));
       assert(caption.includes({center: "item 61", end: "1,243", initial: "sixth item"}[state]));
     }
+    const searchStudy = page.locator("#search-completion");
+    const searchFigure = searchStudy.locator("figure:visible");
+    const searchLinks = await searchFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
+    const searchMac = (await (await page.request.get(searchLinks[0])).json())[appearance].score;
+    assert.equal(new URL(searchLinks[2]).hash, "#search-a-collection");
+    for (const state of ["prefix", "second", "complete", "filtered", "miss"]) {
+      await searchStudy.locator('input[value="' + state + '"]').check();
+      const pictures = searchFigure.locator("img:visible");
+      assert.equal(await pictures.count(), 4);
+      for (const img of await pictures.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute("class"), state);
+      }
+      const caption = await searchFigure.locator("figcaption").innerText();
+      assert(caption.includes(searchMac.query_scope_results_and_focus + " steps"));
+      assert.equal(await searchFigure.locator("figcaption > span." + state + ":visible").count(), 1);
+      if (state === "filtered") assert(caption.includes(searchMac.different_scope_highlights.length + " SwiftUI frames"));
+      if (state === "complete") assert(caption.includes("twice"));
+    }
     const navigation = page.locator("#navigation-path");
     const navFigure = navigation.locator("figure:visible");
-    const navLinks = await navFigure.locator("a").evaluateAll(links => links.map(a => a.href));
+    const navLinks = await navFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
     const navMac = (await (await page.request.get(navLinks[0])).json())[appearance].score;
     const navLinux = await (await page.request.get(navLinks[1])).json();
     assert.equal(new URL(navLinks[2]).hash, "#navigate-between-views");

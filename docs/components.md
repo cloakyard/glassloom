@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 48 partial and 86 planned.**
+**0 of 134 verified on all three platforms. 52 partial and 82 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 96 have evidence (23.9%), including 0 verified. 306 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 104 have evidence (25.9%), including 0 verified. 298 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 48 | 86 | 134 |
-| Linux | 0 | 48 | 86 | 134 |
+| macOS | 0 | 52 | 82 | 134 |
+| Linux | 0 | 52 | 82 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -72,7 +72,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Check multiline selection, rich text, undo, find, scrolling and composition. |
 | [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassProgressView` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Check system Reduce Motion, time labels, spoken announcements and Windows rendering. |
 | [`Gauge`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassGauge` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Compare labeled and accessory styles, spoken range changes and Windows rendering. |
-| [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare icon, title, description, actions and empty search states. |
+| [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassContentUnavailableView` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | Planned | Check custom labels, actions, wrapping, localization and accessibility. |
 
 ## Menus and commands
 
@@ -101,9 +101,9 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`tabViewBottomAccessory`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Verify expanded and inline accessory placement when a tab bar minimizes. |
 | [`TabSection`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Compare tab grouping, headers, visibility and reordering. |
 | [`inspector`](https://developer.apple.com/documentation/swiftui/navigation) | — | Planned | Planned | Planned | Compare trailing detail presentation, resizing, dismissal and focus return. |
-| [`searchable`](https://developer.apple.com/documentation/swiftui/search) | — | Planned | Planned | Planned | Match field placement, focus, tokens, cancellation and submit. |
-| [`searchSuggestions`](https://developer.apple.com/documentation/swiftui/search) | — | Planned | Planned | Planned | Check suggestion replacement, keyboard navigation and empty results. |
-| [`searchScopes`](https://developer.apple.com/documentation/swiftui/search) | — | Planned | Planned | Planned | Match scope selection and activation as the search field gains focus. |
+| [`searchable`](https://developer.apple.com/documentation/swiftui/search) | `GlassSearch` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | Planned | Compare window toolbar placement, tokens, focus recovery, composition and submit counts. |
+| [`searchSuggestions`](https://developer.apple.com/documentation/swiftui/search) | `GlassSearch::suggestions` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | Planned | Compare pointer selection, custom completions, long lists and assistive navigation. |
+| [`searchScopes`](https://developer.apple.com/documentation/swiftui/search) | `GlassSearch::scopes` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | Planned | Resolve the native scope highlight discrepancy and compare keyboard selection and compact placement. |
 
 ## Toolbars and chrome
 

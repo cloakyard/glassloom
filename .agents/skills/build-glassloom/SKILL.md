@@ -79,6 +79,8 @@ For sidebar changes replay `./scripts/compare-sidebar` and `./scripts/compare-li
 
 For collection changes run `./scripts/compare-collections` on a 2× Mac and `./scripts/compare-linux --collections` in both appearances. Check all five positions, the incomplete final grid track, per-state sets of constructed indices and the click sequence. Verify Mac wheel isolation and reversal separately. Keep fixed-size viewport evidence separate from variable sizing, focus and native prefetch behavior.
 
+For search changes run `./scripts/compare-search` and `./scripts/compare-linux --search` in both appearances. Check result and highlight pixels independently of the state log, especially after Escape. Preserve the separate native and Rust callback counts. For navigation timing use `GLASS_NAVIGATION_MOTION=1 ./scripts/compare-navigation`. Keep capture intervals separate from display latency.
+
 For navigation changes run `./scripts/compare-navigation` and `./scripts/compare-linux --navigation` in both appearances. Match the path, folder and selection after every step and check the event count independently. Confirm that the visible tab, sidebar labels and card agree with the model. The [navigation study](../../../docs/research.md#navigation-and-restoration) covers settled states. Keep motion, focus and restoration across launches open until separately measured.
 
 For `GlassForm`, `GlassLabeledContent`, `GlassGroupBox` and `GlassGroup`, run `./scripts/compare-forms` and `./scripts/compare-linux --forms` in both appearances. Check the compact column and mirrored edges, nested fills and individual group padding. Compare text ink separately from marker edges. Require the switch to change twice and return visually, then check marker hits and both misses.

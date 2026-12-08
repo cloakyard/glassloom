@@ -52,7 +52,7 @@
       {"name": "TextEditor", "check": "Check multiline selection, rich text, undo, find, scrolling and composition."},
       {"name": "ProgressView", "check": "Check system Reduce Motion, time labels, spoken announcements and Windows rendering.", "topic": "controls-and-indicators", "rust": "GlassProgressView", "macOS": {"status": "Partial", "evidence": "evidence/interaction/indicators/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/indicators/linux/light/results.json"}},
       {"name": "Gauge", "check": "Compare labeled and accessory styles, spoken range changes and Windows rendering.", "topic": "controls-and-indicators", "rust": "GlassGauge", "macOS": {"status": "Partial", "evidence": "evidence/interaction/indicators/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/indicators/linux/light/results.json"}},
-      {"name": "ContentUnavailableView", "check": "Compare icon, title, description, actions and empty search states.", "topic": "controls-and-indicators"}
+      {"name": "ContentUnavailableView", "check": "Check custom labels, actions, wrapping, localization and accessibility.", "topic": "controls-and-indicators", "rust": "GlassContentUnavailableView", "macOS": {"status": "Partial", "evidence": "evidence/interaction/search/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/search/linux/light/results.json"}}
     ]
   },
   {
@@ -83,9 +83,9 @@
       {"name": "tabViewBottomAccessory", "check": "Verify expanded and inline accessory placement when a tab bar minimizes."},
       {"name": "TabSection", "check": "Compare tab grouping, headers, visibility and reordering."},
       {"name": "inspector", "check": "Compare trailing detail presentation, resizing, dismissal and focus return."},
-      {"name": "searchable", "check": "Match field placement, focus, tokens, cancellation and submit.", "topic": "search"},
-      {"name": "searchSuggestions", "check": "Check suggestion replacement, keyboard navigation and empty results.", "topic": "search"},
-      {"name": "searchScopes", "check": "Match scope selection and activation as the search field gains focus.", "topic": "search"}
+      {"name": "searchable", "check": "Compare window toolbar placement, tokens, focus recovery, composition and submit counts.", "topic": "search", "rust": "GlassSearch", "macOS": {"status": "Partial", "evidence": "evidence/interaction/search/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/search/linux/light/results.json"}},
+      {"name": "searchSuggestions", "check": "Compare pointer selection, custom completions, long lists and assistive navigation.", "topic": "search", "rust": "GlassSearch::suggestions", "macOS": {"status": "Partial", "evidence": "evidence/interaction/search/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/search/linux/light/results.json"}},
+      {"name": "searchScopes", "check": "Resolve the native scope highlight discrepancy and compare keyboard selection and compact placement.", "topic": "search", "rust": "GlassSearch::scopes", "macOS": {"status": "Partial", "evidence": "evidence/interaction/search/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/search/linux/light/results.json"}}
     ]
   },
   {

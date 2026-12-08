@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 48 partial and 86 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 52 partial and 82 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 96 have evidence (23.9%), including 0 verified. 306 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 104 have evidence (25.9%), including 0 verified. 298 have no recorded comparison.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -151,6 +151,10 @@ The [shape study](research.md#shape-outlines-and-glass) compares six filled shap
 ### Scrolling and grids
 
 [Scrolling and grid placement](research.md#scrolling-and-grid-placement) covers fixed-size lazy stacks and grids on both axes, index jumps, clipped cells, explicit rows and a two-column span. The Mac and Linux runs matched all 200 pointer targets. Mac also matched a 48 pt wheel step and reversal. Variable sizes, adaptive tracks, focus and accessibility across recycled cells, Linux wheel motion and Windows remain open.
+
+### Search and completion
+
+The [search study](research.md#search-and-completion) covers 19 states including arrow-key completion, Return, scope filtering, dismissal and an empty result on Mac and software Linux. Investigate the two native differences in submission counts and painted scope. Test pointer completion, composition, screen readers, window integration and Windows.
 
 ### Navigation and tabs
 

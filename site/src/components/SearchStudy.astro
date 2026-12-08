@@ -1,0 +1,74 @@
+---
+import mac from "../../../evidence/interaction/search/results.json";
+import light from "../../../evidence/interaction/search/linux/light/results.json";
+import dark from "../../../evidence/interaction/search/linux/dark/results.json";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/search/**/{prefix,second,complete,filtered,miss}.png",
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const frames = [
+  ["prefix", "Type", "Three places matching la."],
+  ["second", "Move down", "Lagoon highlighted while the field still reads la."],
+  ["complete", "Return", "Lagoon in the field and one matching place."],
+  ["filtered", "Water", "Two places remain after filtering by Water."],
+  ["miss", "No results", "An empty state for laz."],
+] as const;
+---
+<section id="search-completion" tabindex="-1" class="measurement-study">
+  <h2>From a few letters to a result</h2>
+  <p>Type “la” and press Down twice. The highlight moves to Lagoon while the original letters stay in the field. Return accepts the suggestion.</p>
+  <fieldset class="picker">
+    <legend>Search step</legend>
+    <div class="air-segments">
+      {frames.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name="search-frame" value={value} checked={value === "second"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const { score } = mac[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class:list={["crop", {metal: folder === "gpui"}]}>
+            {frames.map(([state, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/search/" + prefix + theme + "/" + folder + "/" + state + ".png";
+              if (!images[path]) throw new Error("Missing search capture " + path);
+              return <img class={state} src={images[path]} width={folder === "x11-1" ? 600 : 1200}
+                height={folder === "x11-1" ? 448 : folder === "gpui" ? 962 : 896}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        <span class="prefix">Lake, Lagoon and Larch all match. The list of suggestions sits above the results.</span>
+        <span class="second">The highlight moved 24 pt. Its center matched SwiftUI on Mac, X11 and Wayland.</span>
+        <span class="complete">SwiftUI called the submit handler twice for this Return. Glassloom submitted once to avoid repeating the action.</span>
+        <span class="filtered">Both lists show only water. In {score.different_scope_highlights.length} SwiftUI frames, All stayed highlighted after Water was selected. Glassloom highlights Water.</span>
+        <span class="miss">Adding “z” leaves no matches. The icon and text were within {score.max_empty_vertical_error_pt} pt of SwiftUI vertically on Mac and {Math.max(...Object.values(linux).map(row => row.score.max_empty_vertical_error_pt))} pt on Linux.</span>
+        <p>The query, filter value, result count and focus matched across {score.query_scope_results_and_focus} steps. Glassloom draws search inside the window. SwiftUI uses the window toolbar.</p>
+        <span class="study-links"><a href="/source/search-mac.txt">Mac measurements</a><a href={"/source/search-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#search-a-collection">Build the example</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #search-completion:not(:has([value="prefix"]:checked)) .prefix,
+  #search-completion:not(:has([value="second"]:checked)) .second,
+  #search-completion:not(:has([value="complete"]:checked)) .complete,
+  #search-completion:not(:has([value="filtered"]:checked)) .filtered,
+  #search-completion:not(:has([value="miss"]:checked)) .miss { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 600 / 268; --top: 0; }
+  .metal { --chrome: 32; }
+  .crop img { margin-block-start: calc(-100% * (var(--top) + var(--chrome, 0)) / 600); }
+  #search-completion:has([value="miss"]:checked) .crop { aspect-ratio: 600 / 176; --top: 172; }
+</style>

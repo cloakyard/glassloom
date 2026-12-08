@@ -184,6 +184,37 @@ On translucent glass the helper returns the window’s usual black or white text
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Other platforms need the host to supply the preference through `.opaque(true)`. A renderer without the backdrop operation defaults to an appearance-based solid fill. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
+## Search a collection
+
+Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.
+
+Create a `GlassSearch` entity once in your view constructor. Keep it in the host so focus, selection and the composing range survive a render.
+
+```rust
+use glassloom::{GlassSearch, gpui::{Context, Entity, Window, prelude::*}};
+
+fn search<T: 'static>(window: &mut Window, cx: &mut Context<T>) -> Entity<GlassSearch> {
+    cx.new(|cx| {
+        GlassSearch::new("Find places", window, cx)
+            .scopes(["All", "Water"])
+            .suggestions(|query, scope| {
+                let term = query.to_lowercase();
+                ["Lake", "Lagoon", "Larch", "Pine"].into_iter()
+                    .take(if scope == 0 { 4 } else { 2 })
+                    .filter(|name| name.to_lowercase().contains(&term))
+                    .map(Into::into)
+                    .collect()
+            })
+    })
+}
+```
+
+Mount the entity with `.child(self.search.clone())`. Give it the full toolbar width and let the suggestion panel overlap the results. The field is right-aligned. The toolbar occupies 52 pt plus 36 pt when scopes are visible. Use `cx.observe` to rerender your results from `.query()` and `.scope()`. Subscribe to `GlassSearchSubmit` for an explicit search action. The [working scene](../crates/glassloom/examples/search/scene.rs) shows both callbacks and uses `GlassContentUnavailableView::search(query)` when no rows match.
+
+The provider supplies up to eight visible suggestions. Call `.refresh(cx)` when the underlying data changes. `.set_query(text, cx)` replaces the text and closes suggestions without submitting. Keep expensive lookups outside the render path. Keyboard completion emits one submit event per Return. The [SwiftUI comparison](research.md#search-and-completion) records an extra callback in the native fixture.
+
+This preview draws in the content area. It does not install a window toolbar or resize the outer window. Text entry uses GPUI’s input handler. Full grapheme editing, clipboard commands, live IME composition, assistive navigation and Windows behavior still need work.
+
 ## Navigate between views
 
 Run the [navigation example](../crates/glassloom/examples/navigation.rs) with `cargo run --locked -p glassloom --example navigation` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example navigation` on Linux. Open an album and a photo, choose Home, then Restore. Switch to Folders, select Favorites and hide the sidebar. Return to Library to find the same photo.

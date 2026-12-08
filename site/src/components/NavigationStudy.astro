@@ -54,6 +54,7 @@ const frames = [
         <span class="collapsed">The photo moved {score.shift_pt} pt to the left on Mac and {linux["wayland-2"].score.shift_pt} pt on Wayland. The selected folder stayed the same.</span>
         <span class="library">Returning to Library kept both destinations. Back still leads to Landscapes.</span>
         <p>All {score.states} settled views and {score.matched_events} changes matched SwiftUI’s sequence. Heading edges differed by up to {score.max_heading_edge_error_pt} pt on Mac and {Math.max(...Object.values(linux).map(row => row.score.max_heading_edge_error_pt))} pt on Linux.</p>
+        <p>In <a href="/source/navigation-motion.txt">32 paired Mac samples</a> after release, the card was already at its destination. These frames do not show the motion between samples.</p>
         <span class="study-links"><a href="/source/navigation-mac.txt">Mac measurements</a><a href={"/source/navigation-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#navigate-between-views">Build the example</a></span>
       </figcaption>
     </figure>;
