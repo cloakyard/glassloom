@@ -158,15 +158,14 @@ Add the surface as the first child of a sized, positioned container. Paint somet
 
 ```rust
 use glassloom::{
-    gpui::{div, prelude::*, px, rgb, Window, WindowAppearance},
+    gpui::{div, prelude::*, px, Window},
     GlassMaterial, GlassSurface,
 };
 
 fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
-    let foreground = match window.appearance() {
-        WindowAppearance::Dark | WindowAppearance::VibrantDark => 0xffffff,
-        _ => 0x121820,
-    };
+    let (surface, foreground) = GlassSurface::new(GlassMaterial::Clear, px(38.))
+        .opaque(reduce_transparency)
+        .with_adaptive_foreground(window);
     div()
         .relative()
         .w(px(220.))
@@ -174,13 +173,16 @@ fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
         .flex()
         .items_center()
         .justify_center()
-        .child(GlassSurface::new(GlassMaterial::Clear, px(38.))
-            .opaque(reduce_transparency))
-        .child(div().text_color(rgb(foreground)).child("Soundings"))
+        .child(surface)
+        .child(div().text_color(foreground).child("Soundings"))
 }
 ```
 
-Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Supply a suitable foreground and pass any additional app preference through `.opaque(true)`. Other platforms still need the host to supply that preference. The same solid surface is the default fallback on renderers without the backdrop operation. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
+Call `with_adaptive_foreground(window)` during each render after setting opacity. Use both returned values together. With explicit opacity or macOS Reduce Transparency, the [paired surface and label](research.md#opaque-surfaces-and-labels) change together as the strength moves. Clear uses a dark face and white text in both appearances. In light mode the label changes to black as the face brightens toward Regular. Existing surfaces without this call keep their original fallback colors.
+
+On translucent glass the helper returns the window’s usual black or white text. Check the label over the actual content behind your surface. The opaque contrast measurements apply to solid fills only.
+
+Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Other platforms need the host to supply the preference through `.opaque(true)`. A renderer without the backdrop operation defaults to an appearance-based solid fill. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
 ## Add a glass button
 
@@ -1149,9 +1151,11 @@ fn tinted_surface(amount: f32, appearance: WindowAppearance) -> GlassSurface {
 }
 ```
 
-This helper leaves the desktop slider alone. At 50% tint it returns 0.75 in light mode and 0.55 in dark mode. It approximates active Regular glass. Keep `at_strength` for the full Clear through Frosted range. On Mac, Reduce Transparency takes priority over either choice, including when `.opaque(false)` is set. GPUI keeps a solid light or dark background even for Clear, which differs from SwiftUI’s darker reduced Clear. Use dark text on the light fallback and light text on the dark fallback. Rerun `./scripts/prepare` to update an existing Mac checkout.
+This helper leaves the desktop slider alone. At 50% tint it returns 0.75 in light mode and 0.55 in dark mode. It approximates active Regular glass. Keep `at_strength` for the full Clear through Frosted range. On Mac, Reduce Transparency takes priority over either choice, including when `.opaque(false)` is set. Use the [surface and foreground example](#put-glass-behind-content) to opt into the darker reduced Clear treatment. Rerun `./scripts/prepare` to update an existing Mac checkout.
 
 ### Replay the preference comparison
+
+Run `./scripts/compare-preferences --paired` on a 2× Mac with the same OS build as the recorded reference, standard contrast, Reduce Transparency off and Reduce Motion off. It captures the app’s opaque setting across 21 strengths on two backgrounds in each appearance. The desktop settings stay unchanged. Keep the window in front. Regrade the saved comparison with `python3 scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded`.
 
 Run `python3 scripts/verify-preferences.py evidence/macos/preferences --check-recorded` with Pillow and NumPy for an offline comparison. The [recorded results](../evidence/macos/preferences/results.json) include all three native styles, the neutral steps, the rim and idle recovery.
 

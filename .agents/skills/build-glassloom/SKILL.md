@@ -43,7 +43,7 @@ When changing Linux snapshot bounds, tap positions, frost, refraction or mip fil
 
 ## Check system preferences
 
-Run `python3 scripts/verify-preferences.py evidence/macos/preferences --check-recorded` for an offline check. Keep app strength separate from the optional Regular tint curve. Fit the curve on the chart and reserve the steps for validation. Check reduced colors, the separate rim score and both idle transitions. Report the reduced Clear mismatch. Only with explicit permission to change both desktop settings, run `./scripts/compare-preferences --change-system-settings` in the documented Mac session. Verify the before and after values in `settings.json` before reporting restoration.
+Run `python3 scripts/verify-preferences.py evidence/macos/preferences --check-recorded` for an offline check. Keep app strength separate from the optional Regular tint curve. Fit the curve on the chart and reserve the steps for validation. Check reduced colors, the separate rim score and both idle transitions. Keep the original reduced Clear mismatch as the unpaired control. For the opt-in foreground pair, run `./scripts/compare-preferences --paired` without changing desktop settings. Check all opaque tones, label contrast, Clear restoration and the outer 2 pt rim separately. Regrade `python3 scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded`. Only with explicit permission to change both desktop settings, run `./scripts/compare-preferences --change-system-settings` in the documented Mac session. Verify the before and after values in `settings.json` before reporting restoration.
 
 ## Check control behavior
 

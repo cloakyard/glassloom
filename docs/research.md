@@ -146,6 +146,27 @@ With tint back at zero, we enabled Reduce Transparency and verified the SwiftUI 
 
 In each appearance we then toggled the preference on and off while an existing GPUI window was idle. The probe waited for the OS and read the cached window flag without asking the view to redraw. Both the interior and rim returned to their original pixels. These comparisons cover the Mac surface and its live preference path. They do not establish cross-platform control parity.
 
+### Opaque surfaces and labels
+
+The [paired foreground example](integration.md#put-glass-behind-content) opts into a separate opaque tone for each material. On the same macOS build and 2× display, we compared the new GPUI app-local opaque option with the earlier [SwiftUI Reduce Transparency captures](../evidence/macos/preferences/reduced). The desktop preference stayed off for the new recordings. The [grader](../scripts/verify-paired-opaque.py) checks active windows, the appearance, the two different preference states and identical bare chart pixels around the capsule. The window chrome and footer can change with the OS preference.
+
+The color chart supplied the median channel values for Clear and composed Frosted. We kept the existing Regular midpoint. The resulting neutral fills are 79, 248 and 243 in Aqua and 14, 52 and 52 in Dark Aqua. The horizontal highlights on the chart fade sooner on Clear. A 0.8 pt top and bottom border follows the rounded ends. In light mode it grows to 1.4 pt at Regular and stays there through Frosted. The surface uses a single opaque quad and never samples the background.
+
+The table shows mean absolute RGB differences out of 255 on the separate neutral steps. Interior measurements exclude the text and the outer 2 pt. The rim improved on both backdrops for all three presets in both appearances. SwiftUI still retains some background color, so the solid face cannot match every pixel. [All measurements and contrast ratios](../evidence/macos/preferences/paired/results.json)
+
+| Appearance | Material | Interior, original → paired | Rim, original → paired |
+| --- | --- | ---: | ---: |
+| Light | Clear | 170.42 → 4.89 | 124.20 → 19.67 |
+| Light | Regular | 4.37 → 4.37 | 11.09 → 8.32 |
+| Light | Frosted | 5.22 → 1.62 | 9.13 → 6.78 |
+| Dark | Clear | 38.75 → 4.14 | 29.95 → 13.94 |
+| Dark | Regular | 3.09 → 3.09 | 24.37 → 10.72 |
+| Dark | Frosted | 1.67 → 1.67 | 22.08 → 9.08 |
+
+In [Aqua Clear](../evidence/macos/preferences/reduced/light/steps-swiftui-000.png), SwiftUI kept black letters over the dark fill. [Glassloom uses white](../evidence/macos/preferences/paired/light/steps-opaque-000.png) to improve legibility. The helper chooses whichever of black and white has greater contrast against the resolved neutral fill. We measured solid glyph cores and the surrounding fill across 21 stops per backdrop. The minimum was 4.88:1 in Aqua and 12.45:1 in Dark Aqua. Antialiased edges, translucent labels and individual controls need separate checks.
+
+Each of the four sequences included a bare backdrop, unpaired live Clear, paired live Clear, 21 opaque frames and restored live Clear. The three live frames matched pixel for pixel within each sequence. Repeating the complete 100-frame run produced an identical measurements report. The [Rust tests](../crates/glassloom/src/lib.rs) compare the system and explicit opacity branches at 1,001 strengths per appearance. A fresh desktop-wide transition with the paired label remains open.
+
 ## What the implementations teach us
 
 | Component | Behavior to reproduce | Implication for GPUI |

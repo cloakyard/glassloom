@@ -1,7 +1,11 @@
 ---
+import paired from "../../../evidence/macos/preferences/paired/results.json";
 import results from "../../../evidence/macos/preferences/results.json";
 
+const presets = [["0", "Clear"], ["50", "Regular"], ["100", "Frosted"]] as const;
 const images = import.meta.glob<string>([
+  "../../../evidence/macos/preferences/reduced/*/steps-swiftui-{000,050,100}.png",
+  "../../../evidence/macos/preferences/paired/*/steps-opaque-{000,050,100}.png",
   "../../../evidence/macos/preferences/tint-*/*/chart-swiftui-050.png",
   "../../../evidence/macos/preferences/grid/*/chart-gpui-{050,055,060,075,085,095,100}.png",
   "../../../evidence/macos/preferences/reduced/*/chart-{swiftui,gpui}-050.png",
@@ -55,10 +59,51 @@ function capture(theme: typeof themes[number], index: number, renderer: "swiftui
         : `At ${tint}% tint the mean color difference inside the capsule is ${results.appearances[theme].chart.mapped_error[index].toFixed(2)} out of 255. The score excludes the label and the outer rim.`}</figcaption>
     </figure>)}
   </div>)}
-  <p>On a second chart with neutral steps, adjusting the strength cut the average color error from 17.23 to 4.72 in light mode and from 17.02 to 4.32 in dark mode. These measurements cover Regular glass. With Reduce Transparency on, SwiftUI Clear is much darker than the light GPUI fallback.</p>
+  <p>On a second chart with neutral steps, adjusting the strength cut the average color error from 17.23 to 4.72 in light mode and from 17.02 to 4.32 in dark mode. These measurements cover Regular glass.</p>
   <p><a href="/guide/#give-users-an-appearance-setting">Use the tint curve</a> · <a href="/source/preferences.txt">Measurements</a> · <a href="/source/preference-settings.txt">System readings</a></p>
 </section>
+<section id="opaque-foreground" class="measurement-study" tabindex="-1">
+  <h2>Keeping a label readable on solid glass</h2>
+  <p>With Reduce Transparency on, SwiftUI gives Clear a dark face even in light mode. Glassloom can pair that face with white text. Choose a material to see how the label changes against the same neutral steps.</p>
+  <fieldset class="picker">
+    <legend>Opaque material</legend>
+    <div class="air-segments">
+      {presets.map(([stop, label]) => <label class="air-segment">
+        <input name="opaque-material" type="radio" value={stop} checked={stop === "0"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {presets.map(([stop, material]) => <div data-opaque={stop}>
+    {themes.map(theme => {
+      const report = paired[theme];
+      const scores = report.scenes.steps[stop];
+      const sample = report.samples[Number(stop) / 5];
+      return <figure class={"capture-" + theme}>
+        <div class="tint-pair">
+          {([["reduced", "swiftui", "SwiftUI"], ["paired", "opaque", "Glassloom"]] as const).map(([group, kind, label]) => {
+            const src = images[`../../../evidence/macos/preferences/${group}/${theme}/steps-${kind}-${pad(Number(stop))}.png`];
+            if (!src) throw new Error("Missing opaque capture for " + material);
+            return <div>
+              <div class="crop">
+                <img src={src} width="1400" height="794" loading="lazy"
+                     alt={`${label} ${material} with a Soundings label over neutral steps in ${theme} mode`} />
+              </div>
+              <span>{label}</span>
+            </div>;
+          })}
+        </div>
+        <figcaption>Glassloom uses {sample.ink ? "white" : "black"} text with {sample.contrast.toFixed(2)}:1 contrast. The average color error against SwiftUI is {scores.paired.interior.toFixed(2)} out of 255 inside the face and {scores.paired.rim.toFixed(2)} at the rim.</figcaption>
+      </figure>;
+    })}
+  </div>)}
+  <p>The SwiftUI captures use the Mac setting. The Glassloom captures use the app’s opaque option. The comparison measures the background separately from the label, so a deliberate change in text color stays visible.</p>
+  <p class="study-links"><a href="/guide/#put-glass-behind-content">Pair the surface and label</a><a href="/source/paired-opaque.txt">All 21 strengths</a></p>
+</section>
 <style>
+  #opaque-foreground:has([value="0"]:checked) [data-opaque]:not([data-opaque="0"]),
+  #opaque-foreground:has([value="50"]:checked) [data-opaque]:not([data-opaque="50"]),
+  #opaque-foreground:has([value="100"]:checked) [data-opaque]:not([data-opaque="100"]) { display: none; }
   .air-segments { flex-wrap: wrap; }
   #system-tint:has([value="0"]:checked) [data-tint]:not([data-tint="0"]),
   #system-tint:has([value="25"]:checked) [data-tint]:not([data-tint="25"]),

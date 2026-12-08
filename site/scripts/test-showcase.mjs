@@ -686,6 +686,26 @@ async function checkCaptures(page) {
         assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
       }
     }
+    const opaque = page.locator("#opaque-foreground");
+    const pairs = await (await page.request.get(new URL("/source/paired-opaque.txt", origin).href)).json();
+    for (const stop of [0, 50, 100]) {
+      await opaque.locator(`input[value="${stop}"]`).check();
+      const figure = opaque.locator("figure:visible");
+      assert.equal(await figure.count(), 1);
+      assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
+      assert.equal(await opaque.locator("[data-opaque]:visible").getAttribute("data-opaque"), String(stop));
+      const sample = pairs[appearance].samples[stop / 5];
+      const caption = await figure.locator("figcaption").innerText();
+      assert(caption.includes(sample.contrast.toFixed(2)+":1"));
+      assert(caption.includes(sample.ink ? "white text" : "black text"));
+      assert(caption.includes(pairs[appearance].scenes.steps[stop].paired.rim.toFixed(2)));
+      await figure.scrollIntoViewIfNeeded();
+      assert.equal(await figure.locator("img").count(), 2);
+      for (const image of await figure.locator("img").all()) {
+        await image.evaluate(img => img.decode());
+        assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
+      }
+    }
     const surfaceRecovery = page.locator("#surface-recovery");
     for (const key of ["before", "linux", "metal", "swift"]) {
       await surfaceRecovery.locator(`input[value="${key}"]`).check();
