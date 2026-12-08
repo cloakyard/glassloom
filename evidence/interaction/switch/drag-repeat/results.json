@@ -1,0 +1,18 @@
+{
+  "first": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui_crossing_ms": 141.0,
+    "gpui_crossing_ms": 184.7,
+    "center_mae_pt": 2.299,
+    "span_mae_pt": 0.569,
+    "passed": false
+  },
+  "repeat": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui_crossing_ms": 136.4,
+    "gpui_crossing_ms": 144.7,
+    "center_mae_pt": 0.292,
+    "span_mae_pt": 0.583,
+    "passed": true
+  }
+}
