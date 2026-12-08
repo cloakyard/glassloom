@@ -26,6 +26,8 @@ mod shape_study;
 #[cfg(target_os = "macos")]
 mod sidebar_study;
 #[cfg(target_os = "macos")]
+mod split_study;
+#[cfg(target_os = "macos")]
 mod stack_study;
 use chart::draw_chart;
 #[cfg(target_os = "macos")]
@@ -353,6 +355,14 @@ fn main() {
         && matches!(appearance.as_str(), "light" | "dark")
     {
         fields_study::run(path.into(), appearance == "dark", flag);
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-splits"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        split_study::run(path.into(), appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]

@@ -1,0 +1,15 @@
+initial
+miss 230 60 260 60
+grip 226 60 256 60
+reverse 252 60 222 60
+miss-vertical 224 238 224 252
+grip-vertical 224 234 224 252
+reverse-vertical 224 248 224 230
+wider 224 60 286 60
+leading 286 60 9 60
+trailing 112 60 440 60
+centered 311 60 224 60
+taller 224 232 224 260
+top 224 260 224 112
+bottom 224 176 224 349
+restored 224 271 224 232

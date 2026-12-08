@@ -1,0 +1,276 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "leading_sizes_pt": {
+        "initial": [
+          199.5,
+          103.5
+        ],
+        "miss": [
+          199.5,
+          103.5
+        ],
+        "grip": [
+          229.5,
+          103.5
+        ],
+        "reverse": [
+          199.5,
+          103.5
+        ],
+        "miss-vertical": [
+          199.5,
+          103.5
+        ],
+        "grip-vertical": [
+          199.5,
+          121.5
+        ],
+        "reverse-vertical": [
+          199.5,
+          103.5
+        ],
+        "wider": [
+          261.5,
+          103.5
+        ],
+        "leading": [
+          88.0,
+          103.5
+        ],
+        "trailing": [
+          287.0,
+          103.5
+        ],
+        "centered": [
+          200.0,
+          103.5
+        ],
+        "taller": [
+          200.0,
+          131.5
+        ],
+        "top": [
+          200.0,
+          48.0
+        ],
+        "bottom": [
+          200.0,
+          143.0
+        ],
+        "restored": [
+          200.0,
+          104.0
+        ]
+      }
+    },
+    "gpui": {
+      "leading_sizes_pt": {
+        "initial": [
+          199.5,
+          103.5
+        ],
+        "miss": [
+          199.5,
+          103.5
+        ],
+        "grip": [
+          229.5,
+          103.5
+        ],
+        "reverse": [
+          199.5,
+          103.5
+        ],
+        "miss-vertical": [
+          199.5,
+          103.5
+        ],
+        "grip-vertical": [
+          199.5,
+          121.5
+        ],
+        "reverse-vertical": [
+          199.5,
+          103.5
+        ],
+        "wider": [
+          261.5,
+          103.5
+        ],
+        "leading": [
+          88.0,
+          103.5
+        ],
+        "trailing": [
+          287.0,
+          103.5
+        ],
+        "centered": [
+          200.0,
+          103.5
+        ],
+        "taller": [
+          200.0,
+          131.5
+        ],
+        "top": [
+          200.0,
+          48.0
+        ],
+        "bottom": [
+          200.0,
+          143.0
+        ],
+        "restored": [
+          200.0,
+          104.0
+        ]
+      }
+    },
+    "score": {
+      "pointer_states": 15,
+      "max_column_error_pt": 0.0,
+      "max_row_error_pt": 0.0,
+      "divider_thickness_pt": 1
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "leading_sizes_pt": {
+        "initial": [
+          199.5,
+          103.5
+        ],
+        "miss": [
+          199.5,
+          103.5
+        ],
+        "grip": [
+          229.5,
+          103.5
+        ],
+        "reverse": [
+          199.5,
+          103.5
+        ],
+        "miss-vertical": [
+          199.5,
+          103.5
+        ],
+        "grip-vertical": [
+          199.5,
+          121.5
+        ],
+        "reverse-vertical": [
+          199.5,
+          103.5
+        ],
+        "wider": [
+          261.5,
+          103.5
+        ],
+        "leading": [
+          88.0,
+          103.5
+        ],
+        "trailing": [
+          287.0,
+          103.5
+        ],
+        "centered": [
+          200.0,
+          103.5
+        ],
+        "taller": [
+          200.0,
+          131.5
+        ],
+        "top": [
+          200.0,
+          48.0
+        ],
+        "bottom": [
+          200.0,
+          143.0
+        ],
+        "restored": [
+          200.0,
+          104.0
+        ]
+      }
+    },
+    "gpui": {
+      "leading_sizes_pt": {
+        "initial": [
+          199.5,
+          103.5
+        ],
+        "miss": [
+          199.5,
+          103.5
+        ],
+        "grip": [
+          229.5,
+          103.5
+        ],
+        "reverse": [
+          199.5,
+          103.5
+        ],
+        "miss-vertical": [
+          199.5,
+          103.5
+        ],
+        "grip-vertical": [
+          199.5,
+          121.5
+        ],
+        "reverse-vertical": [
+          199.5,
+          103.5
+        ],
+        "wider": [
+          261.5,
+          103.5
+        ],
+        "leading": [
+          88.0,
+          103.5
+        ],
+        "trailing": [
+          287.0,
+          103.5
+        ],
+        "centered": [
+          200.0,
+          103.5
+        ],
+        "taller": [
+          200.0,
+          131.5
+        ],
+        "top": [
+          200.0,
+          48.0
+        ],
+        "bottom": [
+          200.0,
+          143.0
+        ],
+        "restored": [
+          200.0,
+          104.0
+        ]
+      }
+    },
+    "score": {
+      "pointer_states": 15,
+      "max_column_error_pt": 0.0,
+      "max_row_error_pt": 0.0,
+      "divider_thickness_pt": 1
+    }
+  }
+}

@@ -67,6 +67,9 @@ elif [ "${1:-}" = --navigation ]; then
 elif [ "${1:-}" = --forms ]; then
     example=forms
     shift
+elif [ "${1:-}" = --splits ]; then
+    example=splits
+    shift
 elif [ "${1:-}" = --stacks ]; then
     example=stacks
     shift
@@ -177,7 +180,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = stacks ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -235,6 +238,7 @@ for backend in x11 wayland; do
             search) run_window -e GLASS_SEARCH=1 ;;
             navigation) run_window -e GLASS_NAVIGATION=1 ;;
             forms) run_window -e GLASS_FORMS=1 ;;
+            splits) run_window -e GLASS_SPLITS=1 ;;
             stacks) run_window -e GLASS_STACKS=1 ;;
             indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
             checkbox) run_window -e GLASS_CHECKBOX=1 -e GLASS_CHECKBOX_BUTTON="$checkbox_button" ;;
@@ -244,7 +248,7 @@ for backend in x11 wayland; do
         esac
     done
 done
-if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = stacks ] || [ "$example" = collections ]; then
+if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = collections ]; then
     set -- "$out" --linux "$appearance"
     if [ "$field_study" != fields ]; then set -- "$@" "--$field_study"; fi
     if [ "$field_study" = typography ]; then

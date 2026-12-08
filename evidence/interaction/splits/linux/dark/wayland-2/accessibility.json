@@ -1,0 +1,530 @@
+{
+  "initial": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 199.5
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.5
+    }
+  },
+  "miss": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 199.5
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.5
+    }
+  },
+  "grip": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 229.5
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.5
+    }
+  },
+  "reverse": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 199.5
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.5
+    }
+  },
+  "miss-vertical": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 199.5
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.5
+    }
+  },
+  "grip-vertical": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 199.5
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 121.49609375
+    }
+  },
+  "reverse-vertical": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 199.5
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.4921875
+    }
+  },
+  "wider": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 261.5
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.4921875
+    }
+  },
+  "leading": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 88.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.4921875
+    }
+  },
+  "trailing": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 287.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.4921875
+    }
+  },
+  "centered": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.4921875
+    }
+  },
+  "taller": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 131.49609375
+    }
+  },
+  "top": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 48.0
+    }
+  },
+  "bottom": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 143.0
+    }
+  },
+  "restored": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 103.99609375
+    }
+  },
+  "up": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 95.99609375
+    }
+  },
+  "wrong-axis": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 95.99609375
+    }
+  },
+  "end": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 143.0
+    }
+  },
+  "home": {
+    "Column width": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 48.0
+    }
+  },
+  "tab": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 48.0
+    }
+  },
+  "left": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 192.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 48.0
+    }
+  },
+  "right": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 200.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 48.0
+    }
+  },
+  "ax-column": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 156.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 48.0
+    }
+  },
+  "ax-row": {
+    "Column width": {
+      "role": "separator",
+      "focused": true,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ],
+      "value": 156.0
+    },
+    "Row height": {
+      "role": "separator",
+      "focused": false,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ],
+      "value": 120.0
+    }
+  }
+}
