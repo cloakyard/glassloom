@@ -8,7 +8,7 @@ import subprocess
 import numpy as np
 from PIL import Image
 
-from switch_recording import Recording, rim
+from switch_recording import Recording, edge_error, rim
 
 CROSSINGS = [f"{direction}-{i}" for i in range(6) for direction in ("out", "back")]
 TURNS = [90, 150, 230]
@@ -33,7 +33,7 @@ def trace(run, name, duration=350):
     return np.array([rim(run.at(name, ms)) for ms in range(0, duration+1, 10)])
 
 
-def crossing(run, name):
+def crossing(run, name, timing=False):
     sign = 1 if name.startswith("out-") else -1
     dt = run.times-run.events[name]["ms"]
     ids = np.flatnonzero((dt >= 0) & (dt <= 700))
@@ -45,13 +45,18 @@ def crossing(run, name):
     assert spans.max() > spans[-1] and spans.max() <= 54, name
     first = int(np.flatnonzero(centers >= 0)[0])
     last = int(np.flatnonzero(abs(centers-9) > .5)[-1])
-    return dict(crossing_ms=round(float(dt[ids[first]]), 2),
-                settled_ms=round(float(dt[ids[last+1]]), 2),
-                peak_span_pt=float(spans.max()), held_span_pt=float(spans[-1]),
-                overshoot_pt=float(centers.max()-9))
+    result = dict(crossing_ms=round(float(dt[ids[first]]), 2),
+                  settled_ms=round(float(dt[ids[last+1]]), 2),
+                  peak_span_pt=float(spans.max()), held_span_pt=float(spans[-1]),
+                  overshoot_pt=float(centers.max()-9))
+    if timing:
+        # The midpoint could have been reached anywhere inside this interval.
+        # ScreenCaptureKit spacing is not a GPU frame-time measurement.
+        result["midpoint_interval_ms"] = round(float(dt[ids[first]]-dt[ids[first-1]]), 2)
+    return result
 
 
-def inspect(run):
+def inspect(run, timing=False):
     last = 0
     for name, event in run.events.items():
         assert last <= event["ms"] < event["end"]
@@ -66,7 +71,7 @@ def inspect(run):
     assert 90 <= early <= 145
     held = rim(run.at("lift", 395))
     assert abs(held[0]+9) < 1 and 48 <= held[1] <= 53
-    legs = {name: crossing(run, name) for name in CROSSINGS}
+    legs = {name: crossing(run, name, timing) for name in CROSSINGS}
     turns = {}
     for delay in TURNS:
         name = f"return-{delay}"
@@ -84,12 +89,12 @@ def motion_error(ref, other):
     return dict(center_mae_pt=average(errors[:, 0]), span_mae_pt=average(errors[:, 1]))
 
 
-def compare(root, theme):
+def compare(root, theme, turns=False):
     apps = ["swiftui", "gpui"]
     if (root/theme/"previous").is_dir():
         apps.insert(1, "previous")
     runs = {app: Recording(root/theme/app, theme, PHASES) for app in apps}
-    scores = {app: inspect(run) for app, run in runs.items()}
+    scores = {app: inspect(run, turns) for app, run in runs.items()}
     native = runs["swiftui"]
     for app in apps[1:]:
         run, score = runs[app], scores[app]
@@ -97,6 +102,8 @@ def compare(root, theme):
         for name, leg in score["crossings"].items():
             leg.update(motion_error(trace(native, name), trace(run, name)))
             leg["crossing_error_ms"] = round(abs(leg["crossing_ms"]-scores["swiftui"]["crossings"][name]["crossing_ms"]), 2)
+            if turns:
+                leg["held"] = edge_error(native.at(name, 700), run.at(name, 700), name.startswith("out-"))
         for key, turn in score["turns"].items():
             name = "return-"+key
             turn.update(motion_error(trace(native, name, 400), trace(run, name, 400)))
@@ -143,6 +150,43 @@ def summarize(trials):
     return result
 
 
+def turn_summary(trials):
+    summary = summarize(trials)
+    for app in ("swiftui", "previous", "gpui"):
+        rows = [row[app] for trial in trials for row in trial.values()]
+        legs = [leg for row in rows for leg in row["crossings"].values()]
+        gaps = [leg["midpoint_interval_ms"] for leg in legs]
+        assert len(gaps) == 48 and min(gaps) > 0
+        summary.setdefault(app, {})["midpoint_intervals_ms"] = dict(
+            median=round(float(np.median(gaps)), 2), largest=max(gaps),
+            over_25_ms=sum(gap > 25 for gap in gaps))
+        if app == "swiftui":
+            continue
+        summary[app]["both"]["turn_mae_pt"] = average(
+            [turn["center_mae_pt"] for row in rows for turn in row["turns"].values()])
+        for theme in ("light", "dark"):
+            by_side = {}
+            for prefix in ("out", "back"):
+                held = [leg["held"] for trial in trials
+                        for name, leg in trial[theme][app]["crossings"].items() if name.startswith(prefix)]
+                assert len(held) == 12
+                by_side[prefix] = {key: average([item[key] for item in held]) for key in held[0]}
+            summary[app][theme]["held"] = by_side
+    summary["turn_target_met"] = summary["gpui"]["both"]["turn_mae_pt"] < summary["previous"]["both"]["turn_mae_pt"]
+    return summary
+
+
+def check_turns(summary):
+    before, after = [summary[app] for app in ("previous", "gpui")]
+    for side in ("out", "back"):
+        a, b = [report["dark"]["held"][side] for report in (before, after)]
+        for key in ("reflection", "crop"):
+            assert b[key] < a[key], (side, key, a, b)
+        assert abs(a["interior"] - b["interior"]) < .1
+    assert abs(before["light"]["held_mae_255"] - after["light"]["held_mae_255"]) < .1
+
+
+
 def check_series(trials, summary):
     for trial in trials:
         for theme in ("light", "dark"):
@@ -166,22 +210,29 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true")
-    parser.add_argument("--series", action="store_true", help="compare first and reverse-order trials")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--turns", action="store_true", help="grade the braking and dark reflection series")
+    mode.add_argument("--series", action="store_true", help="compare first and reverse-order trials")
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
     trials = []
-    for folder in (["first", "repeat"] if args.series else ["."]):
+    for folder in (["first", "repeat"] if args.series or args.turns else ["."]):
         study = args.root/folder
         result = {}
         for theme in ("light", "dark"):
-            result[theme], runs = compare(study, theme)
+            result[theme], runs = compare(study, theme, args.turns)
             if args.video and folder != "repeat":
                 movie(study/theme, runs)
             print(study.name, theme, result[theme]["gpui"]["median_crossing_ms"], "ms median")
         save(study/"results.json", result, args.check_recorded)
         trials.append(result)
-    if args.series:
-        summary = summarize(trials)
-        check_series(trials, summary)
+    if args.series or args.turns:
+        if args.turns:
+            summary = turn_summary(trials)
+            check_turns(summary)
+            print("Reversal target:", "met" if summary["turn_target_met"] else "missed")
+        else:
+            summary = summarize(trials)
+            check_series(trials, summary)
         save(args.root/"summary.json", summary, args.check_recorded)
         print("Verified 48 paired switch crossings and 12 reversals")

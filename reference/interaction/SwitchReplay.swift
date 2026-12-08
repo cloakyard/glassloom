@@ -49,7 +49,29 @@ private func recordSwitch(windowID: Int, scale: CGFloat, directory: URL, command
         events.append(["name":name, "ms":time, "end":elapsed(), "value":value, "changes":changes])
     }
 
-    if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "travel" {
+    if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "braking" {
+        // Keep main-actor state reads out of the interval between pointer posts.
+        // A busy renderer can otherwise lengthen a requested 90 ms excursion.
+        try await phase("off", wait: 300)
+        try await phase("lift", .leftMouseDown, 172, wait: 420)
+        for side in ["left", "right"] {
+            let away: CGFloat = side == "left" ? 190 : 170
+            let home: CGFloat = side == "left" ? 170 : 190
+            if side == "right" { try await phase("across", .leftMouseDragged, home, wait: 760) }
+            for (i, delay) in [90, 150, 230, 230, 150, 90].enumerated() {
+                let time = elapsed()
+                recording.mouse(.leftMouseDragged, away, 170)
+                try await Task.sleep(for: .milliseconds(delay), tolerance: .microseconds(100))
+                let turn = elapsed()
+                recording.mouse(.leftMouseDragged, home, 170)
+                try await Task.sleep(for: .milliseconds(740))
+                let value = await command(0), changes = await command(5)
+                events.append(["name":"\(side)-\(i)", "ms":time, "turn":turn, "end":elapsed(),
+                               "value":value, "changes":changes])
+            }
+        }
+        try await phase("commit", .leftMouseUp, 190, wait: 760)
+    } else if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "travel" {
         // Alternate direction while held. Leave a complete settling interval
         // after each crossing, then reverse three times before the spring settles.
         try await phase("off", wait: 300)

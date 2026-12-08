@@ -1,0 +1,298 @@
+{
+  "backend": "wayland",
+  "scale": 2,
+  "events": [
+    {
+      "name": "lift",
+      "beginMs": 959.34,
+      "endMs": 975.24,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "right-0",
+      "beginMs": 86.18,
+      "endMs": 104.89,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "right-1",
+      "beginMs": 158.54,
+      "endMs": 178.21,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "right-2",
+      "beginMs": 310.39,
+      "endMs": 331.0,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "right-3",
+      "beginMs": 766.96,
+      "endMs": 778.39,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "left-0",
+      "beginMs": 85.9,
+      "endMs": 105.9,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "left-1",
+      "beginMs": 158.48,
+      "endMs": 185.7,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "left-2",
+      "beginMs": 310.96,
+      "endMs": 323.57,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "left-3",
+      "beginMs": 765.94,
+      "endMs": 780.9,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "returned",
+      "beginMs": 788.51,
+      "endMs": 802.7,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "early",
+      "beginMs": 118.34,
+      "endMs": 153.32,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "reverse",
+      "beginMs": 752.52,
+      "endMs": 763.49,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "canceled",
+      "beginMs": 790.17,
+      "endMs": 805.33,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "vertical",
+      "beginMs": 320.42,
+      "endMs": 332.04,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "outside",
+      "beginMs": 780.88,
+      "endMs": 795.83,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "beyond",
+      "beginMs": 324.95,
+      "endMs": 350.97,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "drag-on",
+      "beginMs": 781.88,
+      "endMs": 798.68,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "early-off",
+      "beginMs": 100.09,
+      "endMs": 126.71,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "off-again",
+      "beginMs": 790.18,
+      "endMs": 807.38,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "strict-drag",
+      "beginMs": 381.36,
+      "endMs": 396.22,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "strict-disabled",
+      "beginMs": 328.28,
+      "endMs": 345.05,
+      "checked": false,
+      "click": false
+    },
+    {
+      "name": "strict-release",
+      "beginMs": 781.99,
+      "endMs": 796.77,
+      "checked": false,
+      "click": false
+    },
+    {
+      "name": "strict-back",
+      "beginMs": 326.65,
+      "endMs": 342.9,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "replaced-drag",
+      "beginMs": 380.08,
+      "endMs": 403.4,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "remove",
+      "beginMs": 326.88,
+      "endMs": 341.67
+    },
+    {
+      "name": "replaced-back",
+      "beginMs": 324.24,
+      "endMs": 338.16,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "replaced-release",
+      "beginMs": 790.17,
+      "endMs": 805.15,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "restore-drag",
+      "beginMs": 383.16,
+      "endMs": 411.84,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "restore-disabled",
+      "beginMs": 330.19,
+      "endMs": 345.32,
+      "checked": false,
+      "click": false
+    },
+    {
+      "name": "restore-back",
+      "beginMs": 327.56,
+      "endMs": 342.3,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "restore-release",
+      "beginMs": 785.4,
+      "endMs": 801.84,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "restore-reset",
+      "beginMs": 784.61,
+      "endMs": 799.32,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "finish-drag",
+      "beginMs": 380.81,
+      "endMs": 407.17,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "finish-disabled",
+      "beginMs": 321.11,
+      "endMs": 342.5,
+      "checked": false,
+      "click": false
+    },
+    {
+      "name": "finish-release",
+      "beginMs": 780.26,
+      "endMs": 795.76,
+      "checked": true,
+      "click": false
+    },
+    {
+      "name": "finish-back",
+      "beginMs": 321.26,
+      "endMs": 340.15,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "finish-reset",
+      "beginMs": 784.2,
+      "endMs": 798.78,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "still-held",
+      "beginMs": 321.55,
+      "endMs": 336.29,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "still-on",
+      "beginMs": 330.14,
+      "endMs": 344.41,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "still-release",
+      "beginMs": 787.56,
+      "endMs": 801.91,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "fresh",
+      "beginMs": 782.16,
+      "endMs": 796.63,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "idle",
+      "beginMs": 505.05,
+      "endMs": 520.15,
+      "checked": false,
+      "click": true
+    }
+  ]
+}

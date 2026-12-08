@@ -64,7 +64,7 @@ def mac(root, theme, app):
     return report
 
 
-def window(folder, theme, backend, scale, cold, immediate, mode=None):
+def window(folder, theme, backend, scale, cold, immediate, mode=None, held_reference=None):
     data = json.loads((folder/"lift.json").read_text())
     assert data["backend"] == backend and data["scale"] == scale and data["immediate"] is immediate
     lines = (folder/"window.log").read_text().splitlines()
@@ -105,8 +105,15 @@ def window(folder, theme, backend, scale, cold, immediate, mode=None):
         assert data["startup"] is (mode in ("contended", "startup", "turn", "submit", "uncapped")), folder
         assert bool(data.get("turn")) == (mode == "turn"), folder
         if not cold:
-            with Image.open(REFERENCE/"lift"/"cold"/theme/f"{backend}-{scale}"/"lift.png") as image:
-                original = np.asarray(image)[-104*scale:-52*scale]
+            if held_reference is None:
+                # The original startup studies predate the dark edge stroke.
+                with Image.open(REFERENCE/"lift"/"cold"/theme/f"{backend}-{scale}"/"lift.png") as image:
+                    original = np.asarray(image)[-104*scale:-52*scale]
+            else:
+                # A separate, fully warmed window at the same pointer position.
+                with Image.open(held_reference/theme/f"{backend}-{scale}"/"lift.png") as image:
+                    assert image.size == (360*scale, 200*scale)
+                    original = np.asarray(image.convert("RGB"))[74*scale:126*scale, 140*scale:220*scale]
             assert ready or mode == "contended", folder
     if mode in ("submit", "uncapped"):
         report["submission"] = submission(lines, data["events"][0], submit)
@@ -142,8 +149,8 @@ def window(folder, theme, backend, scale, cold, immediate, mode=None):
     return report
 
 
-def compare(root, theme, cold, immediate, reference=REFERENCE, mode=None):
-    windows = {f"{backend}-{scale}": window(root/f"{backend}-{scale}", theme, backend, scale, cold, immediate, mode)
+def compare(root, theme, cold, immediate, reference=REFERENCE, mode=None, held_reference=None):
+    windows = {f"{backend}-{scale}": window(root/f"{backend}-{scale}", theme, backend, scale, cold, immediate, mode, held_reference)
                for backend in ("x11", "wayland") for scale in (1, 2)}
     return dict(appearance=theme, prepared=not cold, immediate=immediate,
                 mac={app: mac(reference, theme, app) for app in ("swiftui", "gpui")}, windows=windows)
@@ -205,7 +212,7 @@ def handoff_metrics(samples, times, scale, held):
     fraction = (255-core)/(255-core[-1])
     bins = np.floor(fraction[(fraction >= .1) & (fraction < .9)] * 10)
     matches = np.all(samples == held, axis=(1, 2, 3))
-    assert matches[-2:].all(), "held crop differs from the original shader"
+    assert matches[-2:].all(), "held crop differs from the reference window"
     first = int(np.flatnonzero(~matches)[-1]+1) if not matches.all() else 0
     return dict(intermediate_deciles=len(np.unique(bins)), exact_held_ms=times[first].tolist())
 
@@ -314,6 +321,7 @@ if __name__ == "__main__":
     schedule.add_argument("--startup-turn", action="store_true")
     schedule.add_argument("--immediate", action="store_true")
     parser.add_argument("--cold", action="store_true")
+    parser.add_argument("--held-reference", type=Path, help="independent Linux drag windows for exact held pixels")
     parser.add_argument("--native", type=Path, default=REFERENCE)
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--video", action="store_true")
@@ -331,7 +339,8 @@ if __name__ == "__main__":
             print("Verified startup and steady switch motion in 40 Linux windows")
     elif args.theme:
         result = compare(args.root, args.theme, args.cold, args.immediate or args.startup or args.submit, args.native,
-                         "submit" if args.submit else "turn" if args.startup_turn else "startup" if args.startup else None)
+                         "submit" if args.submit else "turn" if args.startup_turn else "startup" if args.startup else None,
+                         args.held_reference)
         for name, row in {**result["mac"], **result["windows"]}.items():
             print(name, "first and repeat white core loss (ms)", row["first"]["core_gone_ms"], row["repeat"]["core_gone_ms"])
     else:

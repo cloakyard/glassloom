@@ -1,0 +1,242 @@
+{
+  "light": {
+    "plum": {
+      "previous": {
+        "reflection": 11.021,
+        "flanks": 10.208,
+        "interior": 6.352,
+        "crop": 6.194
+      },
+      "gpui": {
+        "reflection": 11.021,
+        "flanks": 10.208,
+        "interior": 6.352,
+        "crop": 6.194
+      }
+    },
+    "left": {
+      "mac": {
+        "previous": {
+          "reflection": 12.43,
+          "flanks": 10.399,
+          "interior": 6.247,
+          "crop": 6.346
+        },
+        "gpui": {
+          "reflection": 12.43,
+          "flanks": 10.399,
+          "interior": 6.247,
+          "crop": 6.346
+        }
+      },
+      "x11-1": {
+        "changed_pixels": 0
+      },
+      "x11-2": {
+        "changed_pixels": 0,
+        "previous": {
+          "reflection": 16.411,
+          "flanks": 12.501,
+          "interior": 12.101,
+          "crop": 12.209
+        },
+        "gpui": {
+          "reflection": 16.411,
+          "flanks": 12.501,
+          "interior": 12.101,
+          "crop": 12.209
+        }
+      },
+      "wayland-1": {
+        "changed_pixels": 0
+      },
+      "wayland-2": {
+        "changed_pixels": 0,
+        "previous": {
+          "reflection": 25.33,
+          "flanks": 12.501,
+          "interior": 20.436,
+          "crop": 17.224
+        },
+        "gpui": {
+          "reflection": 25.33,
+          "flanks": 12.501,
+          "interior": 20.436,
+          "crop": 17.224
+        }
+      }
+    },
+    "right": {
+      "mac": {
+        "previous": {
+          "reflection": 12.179,
+          "flanks": 12.62,
+          "interior": 6.927,
+          "crop": 7.05
+        },
+        "gpui": {
+          "reflection": 12.178,
+          "flanks": 12.618,
+          "interior": 6.927,
+          "crop": 7.05
+        }
+      },
+      "x11-1": {
+        "changed_pixels": 0
+      },
+      "x11-2": {
+        "changed_pixels": 0,
+        "previous": {
+          "reflection": 16.176,
+          "flanks": 18.767,
+          "interior": 18.475,
+          "crop": 16.817
+        },
+        "gpui": {
+          "reflection": 16.176,
+          "flanks": 18.767,
+          "interior": 18.475,
+          "crop": 16.817
+        }
+      },
+      "wayland-1": {
+        "changed_pixels": 0
+      },
+      "wayland-2": {
+        "changed_pixels": 0,
+        "previous": {
+          "reflection": 25.258,
+          "flanks": 18.767,
+          "interior": 26.421,
+          "crop": 21.671
+        },
+        "gpui": {
+          "reflection": 25.258,
+          "flanks": 18.767,
+          "interior": 26.421,
+          "crop": 21.671
+        }
+      }
+    }
+  },
+  "dark": {
+    "plum": {
+      "previous": {
+        "reflection": 12.704,
+        "flanks": 12.324,
+        "interior": 6.453,
+        "crop": 6.774
+      },
+      "gpui": {
+        "reflection": 11.83,
+        "flanks": 12.241,
+        "interior": 6.453,
+        "crop": 6.657
+      }
+    },
+    "left": {
+      "mac": {
+        "previous": {
+          "reflection": 21.643,
+          "flanks": 12.92,
+          "interior": 6.545,
+          "crop": 7.958
+        },
+        "gpui": {
+          "reflection": 15.342,
+          "flanks": 12.689,
+          "interior": 6.545,
+          "crop": 7.146
+        }
+      },
+      "x11-1": {
+        "changed_pixels": 150
+      },
+      "x11-2": {
+        "changed_pixels": 520,
+        "previous": {
+          "reflection": 23.421,
+          "flanks": 14.926,
+          "interior": 8.819,
+          "crop": 11.947
+        },
+        "gpui": {
+          "reflection": 17.769,
+          "flanks": 14.743,
+          "interior": 8.819,
+          "crop": 11.221
+        }
+      },
+      "wayland-1": {
+        "changed_pixels": 146
+      },
+      "wayland-2": {
+        "changed_pixels": 495,
+        "previous": {
+          "reflection": 31.69,
+          "flanks": 14.926,
+          "interior": 17.763,
+          "crop": 17.165
+        },
+        "gpui": {
+          "reflection": 26.883,
+          "flanks": 14.743,
+          "interior": 17.763,
+          "crop": 16.545
+        }
+      }
+    },
+    "right": {
+      "mac": {
+        "previous": {
+          "reflection": 13.395,
+          "flanks": 14.651,
+          "interior": 8.247,
+          "crop": 8.044
+        },
+        "gpui": {
+          "reflection": 12.333,
+          "flanks": 14.466,
+          "interior": 8.247,
+          "crop": 7.893
+        }
+      },
+      "x11-1": {
+        "changed_pixels": 150
+      },
+      "x11-2": {
+        "changed_pixels": 520,
+        "previous": {
+          "reflection": 16.189,
+          "flanks": 19.412,
+          "interior": 14.153,
+          "crop": 14.808
+        },
+        "gpui": {
+          "reflection": 14.972,
+          "flanks": 19.075,
+          "interior": 14.153,
+          "crop": 14.624
+        }
+      },
+      "wayland-1": {
+        "changed_pixels": 146
+      },
+      "wayland-2": {
+        "changed_pixels": 495,
+        "previous": {
+          "reflection": 25.286,
+          "flanks": 19.412,
+          "interior": 22.777,
+          "crop": 19.98
+        },
+        "gpui": {
+          "reflection": 24.322,
+          "flanks": 19.075,
+          "interior": 22.777,
+          "crop": 19.828
+        }
+      }
+    }
+  }
+}

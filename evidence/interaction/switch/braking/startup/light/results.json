@@ -1,0 +1,295 @@
+{
+  "appearance": "light",
+  "prepared": true,
+  "immediate": true,
+  "mac": {
+    "swiftui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "first": {
+        "core_gone_ms": [
+          68.97,
+          68.97
+        ],
+        "halfway_ms": [
+          113.24,
+          113.24
+        ],
+        "near_held_ms": [
+          191.74,
+          191.74
+        ],
+        "intermediate_samples": 12,
+        "rim_span_pt": 50.5
+      },
+      "repeat": {
+        "core_gone_ms": [
+          82.3,
+          82.3
+        ],
+        "halfway_ms": [
+          129.22,
+          129.22
+        ],
+        "near_held_ms": [
+          203.93,
+          203.93
+        ],
+        "intermediate_samples": 11,
+        "rim_span_pt": 50.5
+      }
+    },
+    "gpui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "first": {
+        "core_gone_ms": [
+          52.6,
+          52.6
+        ],
+        "halfway_ms": [
+          116.26,
+          116.26
+        ],
+        "near_held_ms": [
+          194.66,
+          194.66
+        ],
+        "intermediate_samples": 14,
+        "rim_span_pt": 51.5
+      },
+      "repeat": {
+        "core_gone_ms": [
+          89.34,
+          89.34
+        ],
+        "halfway_ms": [
+          143.89,
+          143.89
+        ],
+        "near_held_ms": [
+          220.01,
+          220.01
+        ],
+        "intermediate_samples": 13,
+        "rim_span_pt": 51.5
+      }
+    }
+  },
+  "windows": {
+    "x11-1": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "worker_launch_us": 40,
+      "prepare_submit_us": 146203,
+      "reused": true,
+      "visible_ms": [
+        531.881,
+        540.986
+      ],
+      "press_after_observation_ms": 66.27,
+      "other_appearance": 0,
+      "first": {
+        "core_gone_ms": [
+          76.72,
+          89.41
+        ],
+        "halfway_ms": [
+          133.74,
+          145.45
+        ],
+        "near_held_ms": [
+          211.1,
+          223.15
+        ],
+        "intermediate_samples": 6,
+        "rim_span_pt": 51.0,
+        "intermediate_deciles": 6,
+        "exact_held_ms": [
+          231.341,
+          243.2
+        ]
+      },
+      "repeat": {
+        "core_gone_ms": [
+          47.02,
+          61.43
+        ],
+        "halfway_ms": [
+          125.69,
+          138.9
+        ],
+        "near_held_ms": [
+          202.24,
+          214.67
+        ],
+        "intermediate_samples": 7,
+        "rim_span_pt": 51.0,
+        "intermediate_deciles": 7,
+        "exact_held_ms": [
+          221.98,
+          234.428
+        ]
+      }
+    },
+    "x11-2": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "worker_launch_us": 30,
+      "prepare_submit_us": 145512,
+      "reused": true,
+      "visible_ms": [
+        533.881,
+        550.936
+      ],
+      "press_after_observation_ms": 70.37,
+      "other_appearance": 0,
+      "first": {
+        "core_gone_ms": [
+          76.06,
+          95.43
+        ],
+        "halfway_ms": [
+          131.8,
+          151.68
+        ],
+        "near_held_ms": [
+          189.35,
+          210.34
+        ],
+        "intermediate_samples": 4,
+        "rim_span_pt": 51.5,
+        "intermediate_deciles": 4,
+        "exact_held_ms": [
+          221.22,
+          242.811
+        ]
+      },
+      "repeat": {
+        "core_gone_ms": [
+          50.73,
+          68.76
+        ],
+        "halfway_ms": [
+          133.14,
+          152.62
+        ],
+        "near_held_ms": [
+          190.11,
+          212.13
+        ],
+        "intermediate_samples": 5,
+        "rim_span_pt": 51.5,
+        "intermediate_deciles": 5,
+        "exact_held_ms": [
+          221.502,
+          241.236
+        ]
+      }
+    },
+    "wayland-1": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "worker_launch_us": 61,
+      "prepare_submit_us": 142899,
+      "reused": true,
+      "visible_ms": [
+        754.349,
+        757.899
+      ],
+      "press_after_observation_ms": 60.94,
+      "other_appearance": 0,
+      "first": {
+        "core_gone_ms": [
+          58.07,
+          65.66
+        ],
+        "halfway_ms": [
+          124.7,
+          133.06
+        ],
+        "near_held_ms": [
+          195.68,
+          204.14
+        ],
+        "intermediate_samples": 7,
+        "rim_span_pt": 51.0,
+        "intermediate_deciles": 7,
+        "exact_held_ms": [
+          231.392,
+          239.92
+        ]
+      },
+      "repeat": {
+        "core_gone_ms": [
+          58.05,
+          66.03
+        ],
+        "halfway_ms": [
+          125.5,
+          132.46
+        ],
+        "near_held_ms": [
+          192.84,
+          203.39
+        ],
+        "intermediate_samples": 7,
+        "rim_span_pt": 51.0,
+        "intermediate_deciles": 7,
+        "exact_held_ms": [
+          227.848,
+          239.293
+        ]
+      }
+    },
+    "wayland-2": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "worker_launch_us": 52,
+      "prepare_submit_us": 143491,
+      "reused": true,
+      "visible_ms": [
+        752.268,
+        763.816
+      ],
+      "press_after_observation_ms": 81.04,
+      "other_appearance": 0,
+      "first": {
+        "core_gone_ms": [
+          58.61,
+          85.55
+        ],
+        "halfway_ms": [
+          127.31,
+          153.18
+        ],
+        "near_held_ms": [
+          200.32,
+          226.83
+        ],
+        "intermediate_samples": 4,
+        "rim_span_pt": 51.5,
+        "intermediate_deciles": 4,
+        "exact_held_ms": [
+          237.337,
+          259.596
+        ]
+      },
+      "repeat": {
+        "core_gone_ms": [
+          55.02,
+          85.36
+        ],
+        "halfway_ms": [
+          131.04,
+          156.44
+        ],
+        "near_held_ms": [
+          198.46,
+          223.3
+        ],
+        "intermediate_samples": 4,
+        "rim_span_pt": 51.5,
+        "intermediate_deciles": 4,
+        "exact_held_ms": [
+          231.621,
+          256.857
+        ]
+      }
+    }
+  }
+}

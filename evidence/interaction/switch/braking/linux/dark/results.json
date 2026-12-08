@@ -1,0 +1,61 @@
+{
+  "appearance": "dark",
+  "actions": {
+    "x11-1": [
+      {
+        "name": "Soundings",
+        "role": "toggle button",
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "Soundings",
+        "role": "toggle button",
+        "before": true,
+        "after": false
+      }
+    ],
+    "wayland-1": [
+      {
+        "name": "Soundings",
+        "role": "toggle button",
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "Soundings",
+        "role": "toggle button",
+        "before": true,
+        "after": false
+      }
+    ],
+    "x11-2": [
+      {
+        "name": "Soundings",
+        "role": "toggle button",
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "Soundings",
+        "role": "toggle button",
+        "before": true,
+        "after": false
+      }
+    ],
+    "wayland-2": [
+      {
+        "name": "Soundings",
+        "role": "toggle button",
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "Soundings",
+        "role": "toggle button",
+        "before": true,
+        "after": false
+      }
+    ]
+  }
+}

@@ -276,7 +276,7 @@ if [ "$switch_lift" = 1 ]; then
     elif [ "$switch_turn" = 1 ]; then set -- "$@" --startup-turn
     elif [ "$switch_startup" = 1 ]; then set -- "$@" --startup
     elif [ "$switch_immediate" = 1 ]; then set -- "$@" --immediate; fi
-    "${PYTHON:-python3}" scripts/verify-switch-lift.py "$@"
+    "${PYTHON:-python3}" scripts/verify-switch-lift.py "$@" --held-reference evidence/interaction/switch/braking/linux
     exit 0
 fi
 if [ "$switch" = 1 ]; then
