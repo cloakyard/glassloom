@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Measure switch lift using window screenshots and the paired macOS recordings."""
+import argparse
+import json
+from pathlib import Path
+import re
+import runpy
+import subprocess
+
+import numpy as np
+from PIL import Image
+
+from switch_recording import Recording
+
+REFERENCE = Path(__file__).resolve().parents[1]/"evidence/interaction/switch"
+
+
+def rest(frame, scale):
+    white = np.flatnonzero(frame[26*scale].min(axis=1) > 235)
+    assert 31*scale <= len(white) <= 33*scale and np.all(np.diff(white) == 1)
+    assert abs((white[0]+white[-1]+1)/(2*scale)-31) <= 1
+
+
+def lift(frames, times, scale):
+    # White core loss is an early landmark, not the end of the lift.
+    assert len(times) == len(frames) >= 5
+    assert np.all(times[:, 0] <= times[:, 1]) and np.all(times[1:, 0] > times[:-1, 1])
+    line = frames[:, 26*scale]
+    white = (line.min(axis=2) > 235).sum(axis=1)
+    assert not white[-1]
+    row = frames[-1, 25*scale:27*scale].mean(axis=(0, 2))
+    left, right = int(row[:40*scale].argmin()), 40*scale+int(row[40*scale:].argmin())
+    assert abs((left+right+1)/(2*scale)-31) < 2 and 48 <= (right-left)/scale <= 53
+    core = line[:, 22*scale:40*scale].mean(axis=(1, 2))
+    assert 75 < core[-1] < 175
+    fraction = (255-core)/(255-core[-1])
+
+    def sustained(mask):
+        assert mask[-1]
+        i = int(np.flatnonzero(~mask)[-1]+1) if not mask.all() else 0
+        return [round(float(v), 2) for v in times[i]]
+
+    return dict(core_gone_ms=sustained(white == 0), halfway_ms=sustained(fraction >= .5),
+                near_held_ms=sustained(fraction >= .95),
+                intermediate_samples=int(((fraction >= .1) & (fraction < .9)).sum()),
+                rim_span_pt=(right-left)/scale)
+
+
+def recording(root, theme, app):
+    phases = runpy.run_path(str(Path(__file__).with_name("verify-switch.py")))["PHASES"]
+    return Recording(root/theme/app, theme, phases)
+
+
+def mac(root, theme, app):
+    run = recording(root, theme, app)
+    report = dict(os=run.os)
+    for key, phase in (("first", "press"), ("repeat", "press-again")):
+        event = run.events[phase]
+        assert not event["value"] and event["changes"] == 0
+        rest(run.at(phase, -1), 2)
+        ids = (run.times >= event["ms"]) & (run.times < event["end"])
+        elapsed = run.times[ids]-event["ms"]
+        report[key] = lift(run.frames[ids], np.column_stack((elapsed, elapsed)), 2)
+    return report
+
+
+def window(folder, theme, backend, scale, cold, immediate):
+    data = json.loads((folder/"lift.json").read_text())
+    assert data["backend"] == backend and data["scale"] == scale and data["immediate"] is immediate
+    lines = (folder/"window.log").read_text().splitlines()
+    assert not any(line.startswith("switch change ") for line in lines)
+    traces = [line for line in lines if line.startswith("glass-")]
+    target = f"glass-target {360*scale}x{200*scale} direct=true"
+    launch = submit = ready = None
+    if cold:
+        assert traces == [target], traces
+    else:
+        assert len(traces) == 4 and traces.count(target) == 1, traces
+        def trace(pattern):
+            matches = [m[1] for line in traces if (m := re.fullmatch(pattern, line))]
+            assert len(matches) == 1, traces
+            return matches[0]
+        launch = int(trace(r"glass-worker launch_us=(\d+)"))
+        submit = int(trace(r"glass-prepared 16x16 submit_us=(\d+)"))
+        ready = trace(r"glass-ready (true|false)") == "true"
+        assert launch > 0 and submit > 0 and (ready or immediate)
+        assert traces.index(f"glass-ready {str(ready).lower()}") < traces.index(target)
+    adapter = next(line.split("=", 1)[1].strip() for line in (folder/"vulkan.txt").read_text().splitlines()
+                   if "deviceName" in line)
+    with Image.open(folder/"lift.png") as atlas:
+        assert atlas.width == 80*scale
+        frames = np.asarray(atlas.convert("RGB")).reshape(-1, 52*scale, 80*scale, 3)
+    rest(frames[0], scale)
+    assert (int(frames[0, 26*scale, 58*scale, 0]) > 56) == (theme == "dark")
+    visible = data["visible_ms"]
+    assert 0 < visible[0] < visible[1]
+    delay = data["events"][0]["press_ms"]-visible[1]
+    assert (0 < delay < 500 if immediate else delay >= 1000)
+    report = dict(adapter=adapter, worker_launch_us=launch, prepare_submit_us=submit,
+                  reused=ready, visible_ms=visible,
+                  press_after_observation_ms=round(delay, 2))
+    frames = frames[1:]
+    last = visible[1]
+    held = None
+    for key, event in zip(("first", "repeat"), data["events"], strict=True):
+        assert event["name"] == key and event["press_ms"] > last
+        times = np.array(event["samples_ms"])
+        assert 0 < event["sent_ms"] <= times[0, 0] and times[-1, 0] >= 800
+        last = event["press_ms"]+times[-1, 1]
+        rest(frames[0], scale)
+        rest(frames[len(times)+1], scale)
+        samples = frames[1:len(times)+1]
+        report[key] = lift(samples, times, scale)
+        if key == "repeat" or (not cold and not immediate):
+            assert report[key]["intermediate_samples"] >= 2, (folder, key, report[key])
+        assert np.array_equal(samples[-1], samples[-2])
+        if held is not None:
+            assert np.array_equal(held, samples[-1])
+        held = samples[-1]
+        frames = frames[len(times)+2:]
+    assert not len(frames)
+    return report
+
+
+def compare(root, theme, cold, immediate, reference=REFERENCE):
+    windows = {f"{backend}-{scale}": window(root/f"{backend}-{scale}", theme, backend, scale, cold, immediate)
+               for backend in ("x11", "wayland") for scale in (1, 2)}
+    return dict(appearance=theme, prepared=not cold, immediate=immediate,
+                mac={app: mac(reference, theme, app) for app in ("swiftui", "gpui")}, windows=windows)
+
+
+def suite(root, reference):
+    results = {}
+    for theme in ("light", "dark"):
+        result = {"mac": {app: mac(reference, theme, app) for app in ("swiftui", "gpui")}}
+        for mode in ("cold", "prepared", "early-cold", "early"):
+            result[mode] = {}
+            for backend in ("x11", "wayland"):
+                for scale in (1, 2):
+                    name = f"{backend}-{scale}"
+                    folder = root/mode/theme/name
+                    row = window(folder, theme, backend, scale, mode.endswith("cold"), mode.startswith("early"))
+                    # Compare the complete held crop, including the keyline and focus outline.
+                    with Image.open(folder/"lift.png") as image:
+                        held = np.asarray(image)[-104*scale:-52*scale]
+                    with Image.open(root/"cold"/theme/name/"lift.png") as image:
+                        assert np.array_equal(held, np.asarray(image)[-104*scale:-52*scale]), folder
+                    result[mode][name] = row
+        for name, row in result["prepared"].items():
+            cold = result["cold"][name]
+            assert row["adapter"] == cold["adapter"]
+            assert row["first"]["core_gone_ms"][1] < cold["first"]["core_gone_ms"][0]
+        results[theme] = result
+    return results
+
+
+def movie(root, theme, reference):
+    native = recording(reference, theme, "swiftui")
+    panels = []
+    for mode in ("cold", "prepared"):
+        folder = root/mode/theme/"x11-2"
+        event = json.loads((folder/"lift.json").read_text())["events"][0]
+        times = np.array(event["samples_ms"])[:, 1]
+        with Image.open(folder/"lift.png") as atlas:
+            frames = np.asarray(atlas).reshape(-1, 104, 160, 3)
+        panels.append((times, frames[1:len(times)+2]))
+    # Quarter speed. Hold only the last completed screenshot at each timestamp.
+    path = root/theme
+    cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", "480x104", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "14",
+           "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path.with_suffix(".mp4"))]
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as writer:
+        for index in range(-12, 96):
+            ms = index*1000/120
+            images = [native.at("press", min(ms, 340))]
+            images.extend(frames[np.searchsorted(times, ms, side="right")] for times, frames in panels)
+            frame = np.concatenate(images, axis=1)
+            if index == 30:
+                Image.fromarray(frame).save(path.with_suffix(".png"))
+            writer.stdin.write(frame.tobytes())
+        writer.stdin.close()
+        assert writer.wait() == 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("theme", nargs="?", choices=("light", "dark"))
+    parser.add_argument("--cold", action="store_true")
+    parser.add_argument("--immediate", action="store_true")
+    parser.add_argument("--native", type=Path, default=REFERENCE)
+    parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--video", action="store_true")
+    args = parser.parse_args()
+    if args.theme:
+        result = compare(args.root, args.theme, args.cold, args.immediate, args.native)
+        for name, row in {**result["mac"], **result["windows"]}.items():
+            print(name, "first and repeat white core loss (ms)", row["first"]["core_gone_ms"], row["repeat"]["core_gone_ms"])
+    else:
+        result = suite(args.root, args.native)
+        print("Verified 32 Linux switch windows and both Mac appearances")
+        if args.video:
+            for theme in result:
+                movie(args.root, theme, args.native)
+    path = args.root/"results.json"
+    if args.check_recorded:
+        assert result == json.loads(path.read_text()), path
+    else:
+        path.write_text(json.dumps(result, indent=2)+"\n")

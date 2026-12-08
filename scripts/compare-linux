@@ -9,6 +9,9 @@ surface_loss=0
 toolbar=0
 switch=0
 switch_drag=0
+switch_lift=0
+switch_cold=0
+switch_immediate=0
 slider=0
 load=0
 installed=0
@@ -87,7 +90,15 @@ elif [ "${1:-}" = --switch ]; then
     example=switch
     switch=1
     shift
-    if [ "${1:-}" = --drag ]; then switch_drag=1; shift; fi
+    case "${1:-}" in
+        --drag) switch_drag=1; shift ;;
+        --first-press)
+            switch_lift=1
+            shift
+            if [ "${1:-}" = --cold ]; then switch_cold=1; shift; fi
+            if [ "${1:-}" = --immediate ]; then switch_immediate=1; shift; fi
+            ;;
+    esac
 elif [ "${1:-}" = --toolbar ]; then
     example=toolbar
     toolbar=1
@@ -114,7 +125,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -160,7 +171,10 @@ for backend in x11 wayland; do
     for scale in 1 2; do
         dir="$out/$backend-$scale"
         case "$example" in
-            switch) run_window -e GLASS_SWITCH_DRAG="$switch_drag" ;;
+            switch)
+                set -- -e GLASS_SWITCH_LIFT="$switch_lift" -e GLASS_SWITCH_DRAG="$switch_drag" -e GLASS_IMMEDIATE="$switch_immediate"
+                if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
+                run_window "$@" ;;
             indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
             stepper) run_window -e GLASS_STEPPER=1 ;;
             opaque_button) run_window -e GLASS_OPAQUE_BUTTON=1 ;;
@@ -216,6 +230,13 @@ if [ "$slider" = 1 ]; then
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
         python3 /study/scripts/verify-slider-linux.py /out "$appearance" "$@"
     echo "Linux slider comparisons: $out"
+    exit 0
+fi
+if [ "$switch_lift" = 1 ]; then
+    set -- "$out" "$appearance"
+    if [ "$switch_cold" = 1 ]; then set -- "$@" --cold; fi
+    if [ "$switch_immediate" = 1 ]; then set -- "$@" --immediate; fi
+    "${PYTHON:-python3}" scripts/verify-switch-lift.py "$@"
     exit 0
 fi
 if [ "$switch" = 1 ]; then

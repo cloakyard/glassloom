@@ -1425,9 +1425,44 @@ When disabled mid-drag, the native thumb turned white on the preview side while 
 
 We sampled each direction about 85, 158, 310 and 760 ms after issuing the move. The rim widened from 51–51.5 pt at rest under the pointer to a sampled maximum of 52–53 pt. The thumb center overshot by 1 pt and settled 9 pt from center. The Mac SwiftUI peak in the [continuous recording](#desktop-glass-switch) was 52.5 pt. Linux snapshots bracket capture requests, so they cannot resolve the exact peak or frame delivery latency.
 
-**First press remains open.** In an earlier run, all six windows sampled about 320 ms after the press helper returned still showed a white thumb. The other two sampled at 950 ms showed a lens. The helper waits 50 ms after sending the press. We kept the earlier `first-hold.png` and timing record beside each window and used a 950 ms hold in all eight travel runs to separate sustained drag behavior from first-use latency. These runs used software Vulkan. Hardware timing, physical touch, Windows and spoken feedback need separate checks.
+**First press in the original drag study.** In an earlier run, all six windows sampled about 320 ms after the press helper returned still showed a white thumb. The other two sampled at 950 ms showed a lens. The helper waits 50 ms after sending the press. We kept the earlier `first-hold.png` and timing record beside each window and used a 950 ms hold in all eight travel runs to separate sustained drag behavior from first-use latency. These runs used software Vulkan. Hardware timing, physical touch, Windows and spoken feedback need separate checks.
 
 [Linux light](../evidence/interaction/switch/lifecycle/linux/light/drag-results.json) · [Linux dark](../evidence/interaction/switch/lifecycle/linux/dark/drag-results.json) · [Reproduce the study](integration.md#add-a-glass-switch)
+
+### First switch press on Linux
+
+A switch can be the first thing in a window to draw glass. The resting thumb is a white quad. On software Vulkan, waiting until the first press to draw a lens skipped the transition entirely. After a one-second pause, the first screenshot showing the white core gone took a median **442 ms** without preparation and **73 ms** with it. The eight prepared windows each showed four to eight intermediate samples. Their settled crops matched the unprepared runs byte for byte.
+
+[Watch light](../evidence/interaction/switch/lift/light.mp4) · [Watch dark](../evidence/interaction/switch/lift/dark.mp4) · [Timing records](../evidence/interaction/switch/lift/results.json). Left to right, the clips show SwiftUI, unprepared Linux and prepared Linux on X11 at 2×. The replay runs at quarter speed, holds each Linux screenshot until the next one completes and holds the last Mac pose before the next gesture. There are no interpolated frames.
+
+| Press after a one-second pause | White core gone | Halfway to held color | 95% of held color |
+| --- | --- | --- | --- |
+| SwiftUI, Aqua and Dark Aqua | 68–69 ms | 113–119 ms | 183–192 ms |
+| Linux without preparation, eight windows | 418–473 ms | 418–473 ms | 418–473 ms |
+| Linux with preparation, eight windows | 67–93 ms | 127–150 ms | 199–215 ms |
+
+The pause applies to Linux. The [Mac reference](../reference/interaction/SwitchReplay.swift) posts a local AppKit event and uses ScreenCaptureKit timestamps. Replaying it again on macOS 27.2.1 yielded 65 and 66 ms for the first white core loss. The Linux figures use the end of a screenshot request relative to issuing pointer input. They include delivery and capture time. The two methods cannot establish equal presentation latency.
+
+The [Linux replay](../ports/linux/switch-lift.py) launched 32 fresh windows with Mesa 25.0.7 llvmpipe on arm64. We crossed X11 and Wayland, 1× and 2×, light and dark, preparation on and off, and two press schedules. Every window also had a repeat press. Both releases followed a short drag on the original side. The [verifier](../scripts/verify-switch-lift.py) checks that the value never changed, the thumb returned to its starting position and the two held crops matched. It tracks sustained loss of all centerline pixels with every RGB channel above 235. It measures color progress over the central 18 pt of the thumb and counts samples between 10% and 90%.
+
+**What changed.** An earlier experiment prepared glass synchronously after presenting the window. It spent about 150 ms on the event thread and [one Wayland capture](../evidence/interaction/switch/lift/synchronous/lift.png) stayed white through the entire first hold. The [renderer patch](../patches/zed-linux-prepare-glass.patch) now starts a worker after presentation. It renders the existing shader on a [private 16 × 16 texture](../ports/linux/renderer/liquid_glass.rs) with five mip levels. The first real draw can reuse the pipelines for the same texture format. The renderer retains no window image and never waits for the worker to reply. Launching the worker took 32–86 µs. Submission from the worker took 378–403 ms from launch. This includes scheduling and setup and does not isolate shader compilation or GPU execution.
+
+**Pressing during startup.** Removing the pause issued the press 59–74 ms after the first observed resting screenshot. All four X11 presses beat the worker and fell back to ordinary drawing. They still jumped to glass at 341–368 ms. All four Wayland presses reused the pipelines and showed intermediate motion at this schedule. The Wayland input fixture takes longer to initialize, so this result cannot rank the two compositors. Hardware Vulkan and input during launch remain open.
+
+To recreate a full study, use the [measurement environment](integration.md#add-a-glass-switch) and run the following from the checkout. Pass a fresh Mac comparison directory with `--native` to replace the archived Mac reference for a local run.
+
+```sh
+run=target/switch-lift
+for theme in light dark; do
+    export GLASS_APPEARANCE="$theme"
+    ./scripts/compare-linux --switch --first-press --cold "$run/cold/$theme"
+    ./scripts/compare-linux --switch --first-press "$run/prepared/$theme"
+    ./scripts/compare-linux --switch --first-press --cold --immediate "$run/early-cold/$theme"
+    ./scripts/compare-linux --switch --first-press --immediate "$run/early/$theme"
+done
+"${PYTHON:-python3}" scripts/verify-switch-lift.py "$run" --video
+"${PYTHON:-python3}" scripts/verify-switch-lift.py evidence/interaction/switch/lift --check-recorded
+```
 
 ### Desktop glass menu
 
@@ -1876,7 +1911,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | Press illumination and elasticity | [Corner presses and drags](#button-corners-and-drag-tracking) match SwiftUI across five desktop button sizes. The darkest outline stayed fixed. The segmented picker previews a drag and its reversal at a fixed width. The GPUI thumb enlarges, stretches horizontally during movement and settles when held | Touch selection in GPUI, pointer-local illumination, continuous motion and release trajectories |
 | Disabled text and rims | [Paired captures](#disabled-labels-and-button-rims) cover five sizes and four solid backgrounds in both appearances. X11 and Wayland agree at each scale | [Photographs and lines](#button-refraction-over-photographs-and-lines) cover three distinct positions and the return. [Continuous scrolling](#continuous-scrolling-behind-a-button) covers three calibration photos. The [contrast comparison](#contrast-across-a-button-and-redraw-timing) passed on Astronaut. [Local input replays](#drag-and-wheel-events-behind-a-button) passed on Brick. [Moving stripes](#moving-grayscale-stripes-and-display-cadence) still miss the label, interior and motion limits |
 | Button focus | [Click and Space](#button-focus-after-a-click) and [removal and restoration](#disabling-and-removing-a-focused-button) cover pointer, keyboard, rings and action delivery. GPUI blocks Space on disabled buttons | [Several removals](#focus-after-removing-several-buttons) cover wraparound, explicit host focus and an empty grid. Linux still reports disabled controls as enabled |
-| Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. Check physical touch, Linux pointer travel and late-turn timing across displays |
+| Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. [First press on Linux](#first-switch-press-on-linux) still depends on startup timing. Check physical touch and late turns across displays |
 | Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. [Nested motion](#nested-sheet-motion) covers four transitions on Mac. [Interrupted confirmations](#interrupted-nested-sheets) cover two delays on Mac. [Focus recovery](#focus-after-multiple-removals) covers two missing controls with two survivors |
 | Menu selection and dismissal | [Mac comparison](#desktop-glass-menu) covers keyboard, pointer, disabled rows, drag cancellation and focus retention. Linux checks cover command dispatch and dismissal | Native opening motion, trigger-origin drag, submenus and disabled announcement on Linux |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
