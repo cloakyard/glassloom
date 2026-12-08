@@ -3,7 +3,11 @@
 set -eu
 cd "$(dirname "$0")/.."
 verifier=verify-indicators.py
-if [ "${1:-}" = --activity ]; then
+if [ "${1:-}" = --timed ]; then
+    shift
+    export GLASS_INDICATOR_ACTIVITY=timed
+    verifier=verify-timed.py
+elif [ "${1:-}" = --activity ]; then
     shift
     export GLASS_INDICATOR_ACTIVITY=1
     verifier=verify-activity.py

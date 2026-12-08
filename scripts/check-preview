@@ -18,6 +18,9 @@ done
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
 "$python" scripts/verify-button-inactive.py evidence/interaction/button/inactive --check-recorded
+timed=evidence/interaction/timed
+"$python" scripts/verify-timed.py "$timed" --check-recorded
+"$python" scripts/verify-timed.py "$timed/active" --check-recorded
 activity=evidence/interaction/activity
 "$python" scripts/verify-activity.py "$activity" --check-recorded
 indicators=evidence/interaction/indicators
@@ -29,6 +32,7 @@ interruptions=evidence/interaction/button/interruptions
 opaque=evidence/interaction/button/opaque
 "$python" scripts/verify-opaque-button.py "$opaque" --check-recorded
 for theme in light dark; do
+    "$python" scripts/verify-timed.py "$timed/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-activity.py "$activity/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-indicators.py "$indicators/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-stepper.py "$stepper/linux/$theme" --linux "$theme" --check-recorded

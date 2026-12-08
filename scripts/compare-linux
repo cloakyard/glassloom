@@ -32,7 +32,10 @@ if [ "${1:-}" = --regions ]; then
 elif [ "${1:-}" = --indicators ]; then
     example=indicators
     shift
-    if [ "${1:-}" = --activity ]; then indicator_test=activity; shift; fi
+    case "${1:-}" in
+        --activity) indicator_test=activity; shift ;;
+        --timed) indicator_test=timed; shift ;;
+    esac
 elif [ "${1:-}" = --stepper ]; then
     example=stepper
     shift

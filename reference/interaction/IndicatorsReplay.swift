@@ -5,12 +5,16 @@ import ScreenCaptureKit
 @MainActor func startIndicatorsReplay(window: NSWindow, directory: URL, command: @escaping @MainActor (Int32) -> Int32) {
     Task {
         do {
-            try await Task.sleep(for: .milliseconds(700))
-            guard window.isKeyWindow else { throw ReplayError(message: "Inactive indicator window") }
+            let mode = ProcessInfo.processInfo.environment["GLASS_INDICATOR_ACTIVITY"]
+            let background = mode == "timed" && ProcessInfo.processInfo.environment["GLASS_TIMER_BACKGROUND"] == "1"
+            try await Task.sleep(for: .milliseconds(400))
+            if background { NSApp.deactivate() }
+            try await Task.sleep(for: .milliseconds(300))
+            guard window.isKeyWindow != background else { throw ReplayError(message: "Unexpected indicator window activation") }
             let scale = window.backingScaleFactor
             let recording = try await ControlRecording(windowID: window.windowNumber, scale: scale)
-            if ProcessInfo.processInfo.environment["GLASS_INDICATOR_ACTIVITY"] == "1" {
-                try await recordActivity(recording, window: window, directory: directory, scale: scale, command: command)
+            if mode == "1" || mode == "timed" {
+                try await recordActivity(recording, window: window, directory: directory, scale: scale, timed: mode == "timed", command: command)
                 _ = command(9)
                 NSApp.terminate(nil)
                 return

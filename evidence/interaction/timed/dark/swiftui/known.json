@@ -1,0 +1,42 @@
+{
+  "Capacity" : {
+    "actions" : [
+
+    ],
+    "max" : 1,
+    "min" : 0,
+    "role" : "AXUnknown",
+    "value" : 0.25,
+    "writable" : false
+  },
+  "Download" : {
+    "actions" : [
+
+    ],
+    "max" : 1,
+    "min" : 0,
+    "role" : "AXProgressIndicator",
+    "value" : 0.25,
+    "writable" : false
+  },
+  "Reserve" : {
+    "actions" : [
+
+    ],
+    "max" : 1,
+    "min" : 0,
+    "role" : "AXUnknown",
+    "value" : 0.25,
+    "writable" : false
+  },
+  "Sync" : {
+    "actions" : [
+
+    ],
+    "max" : 1,
+    "min" : 0,
+    "role" : "AXProgressIndicator",
+    "value" : 0.25,
+    "writable" : false
+  }
+}

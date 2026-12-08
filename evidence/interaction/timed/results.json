@@ -1,0 +1,58 @@
+{
+  "dark": {
+    "gpui": {
+      "down": {
+        "settleMs": 2417,
+        "spinnerMs": 800
+      },
+      "up": {
+        "settleMs": 2467,
+        "spinnerMs": 800
+      }
+    },
+    "key": false,
+    "meanErrorPt": {
+      "down": 1.365,
+      "up": 1.908
+    },
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "down": {
+        "settleMs": 2483,
+        "spinnerMs": 800
+      },
+      "up": {
+        "settleMs": 2500,
+        "spinnerMs": 800
+      }
+    }
+  },
+  "light": {
+    "gpui": {
+      "down": {
+        "settleMs": 2433,
+        "spinnerMs": 805
+      },
+      "up": {
+        "settleMs": 2467,
+        "spinnerMs": 800
+      }
+    },
+    "key": false,
+    "meanErrorPt": {
+      "down": 1.144,
+      "up": 1.563
+    },
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "down": {
+        "settleMs": 2467,
+        "spinnerMs": 800
+      },
+      "up": {
+        "settleMs": 2500,
+        "spinnerMs": 800
+      }
+    }
+  }
+}

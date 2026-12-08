@@ -1,11 +1,10 @@
 """Regrade indeterminate progress from timestamped Mac crops or Linux window samples."""
 import argparse
 import json
-import subprocess
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from indicator_motion import crops, movie, period
 from fixture import read_rgb
 
 LEVELS = dict(known=25, waiting=25, reduced=25, still=25, resume=25, half=50,
@@ -65,25 +64,6 @@ def linux_run(folder, theme, scale):
     adapter = next(line.split("=", 1)[1].strip() for line in (folder/"vulkan.txt").read_text().splitlines()
                    if line.strip().startswith("deviceName"))
     return dict(appearance=theme, adapter=adapter, clientsAgree=True, maxBarAndWheelChange=results)
-
-
-def crops(folder, count):
-    archive = folder/"motion.npz"
-    raw = folder/"frames.bgra"
-    if raw.exists():
-        frames = np.memmap(raw, dtype="u1", mode="r").reshape(count, 180, 480, 4)[:, :, :, 2::-1]
-        np.savez_compressed(archive, bar=frames[:, 12:28], wheel=frames[:, 108:172, 208:272])
-    with np.load(archive, allow_pickle=False) as saved:
-        bar, wheel = saved["bar"], saved["wheel"]
-    assert bar.shape == (count, 16, 480, 3) and wheel.shape == (count, 64, 64, 3)
-    return bar, wheel
-
-
-def period(times, values, low, high):
-    # Use presentation time, rather than assuming a fixed refresh rate.
-    grid = np.arange(times[0], times[-1], 5)
-    samples = np.stack([np.interp(grid, times, channel) for channel in values.T], axis=1)
-    return min(range(low//5, high//5+1), key=lambda n: abs(samples[n:]-samples[:-n]).mean())*5
 
 
 def motion(times, line, spokes, dark):
@@ -153,25 +133,6 @@ def difference(native, actual):
         return bar[idx].astype(int), wheel[idx].astype(int)
     bar, wheel = [round(float(np.abs(a-b).mean()), 3) for a, b in zip(sample(native), sample(actual))]
     return dict(bar=bar, spinner=wheel)
-
-
-def movie(root, theme, tracks):
-    # Match by elapsed time from the command. Hold each sample until its successor.
-    frames = []
-    for t in np.arange(0, 3500, 1000/30):
-        image = np.empty((256, 512, 3), dtype="u1")
-        for y, (times, bar, wheel) in zip((0, 128), tracks):
-            i = np.searchsorted(times, t, side="right")-1
-            assert 0 <= i < len(times)
-            image[y:y+128] = wheel[i, 0, 0]
-            image[y+16:y+32, 16:496] = bar[i]
-            image[y+48:y+112, 224:288] = wheel[i]
-        frames.append(image)
-    Image.fromarray(frames[10]).save(root/f"{theme}.png")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                    "-s", "512x256", "-r", "30", "-i", "-", "-an", "-vcodec", "libx264",
-                    "-crf", "15", "-pix_fmt", "yuv420p", "-movflags", "+faststart", root/f"{theme}.mp4"],
-                   input=np.stack(frames).tobytes(), check=True)
 
 
 def verify(root, linux=None, video=False):

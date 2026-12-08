@@ -4,13 +4,20 @@ import SwiftUI
 private final class IndicatorModel: ObservableObject {
     @Published var percent = 0
     @Published var waiting = false
+    @Published var timer: (interval: ClosedRange<Date>, down: Bool)?
     @Published var rose = false
 }
 
 private struct Indicators: View {
     @ObservedObject var model: IndicatorModel
     @ViewBuilder private func indicator(_ value: Double?) -> some View {
-        if ProcessInfo.processInfo.environment["GLASS_SWIFTUI_OPTIONAL"] == "1" {
+        if let timer = model.timer {
+            ProgressView(timerInterval: timer.interval, countsDown: timer.down) {
+                EmptyView()
+            } currentValueLabel: {
+                EmptyView()
+            }
+        } else if ProcessInfo.processInfo.environment["GLASS_SWIFTUI_OPTIONAL"] == "1" {
             ProgressView(value: value)
         } else if let value {
             ProgressView(value: value)
@@ -55,12 +62,18 @@ private final class IndicatorsWindow: NSWindow {
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
         startIndicatorsReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1])) { op in
+            if op == 3 || op == 4 {
+                let start = Date.now
+                model.timer = (start...start.addingTimeInterval(2), op == 4)
+            }
             if op == 1 { model.waiting = true }
+            if op == 1 || op >= 100 { model.timer = nil }
             if op >= 100 {
                 model.waiting = false
                 model.rose = op >= 300
                 model.percent = Int(op) - (model.rose ? 300 : 100)
             }
+            if let timer = model.timer { return timer.down ? -4 : -3 }
             return model.waiting ? -1 : Int32(model.percent)
         }
         app.run()
