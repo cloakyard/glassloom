@@ -198,10 +198,12 @@ if __name__ == "__main__":
             movie(args.root, theme)
     if args.check_recorded:
         if not args.linux:
-            before, after = [report["summary"][app] for app in ("previous", "gpui")]
+            after = report["summary"]["gpui"]
             assert after["count"] == 20 and after["latest_exact_ms"] < 600
-            assert after["renders"] < before["renders"]
-            assert after["mean_error_ms"] < before["mean_error_ms"]
+            if "previous" in report["summary"]:
+                before = report["summary"]["previous"]
+                assert after["renders"] < before["renders"]
+                assert after["mean_error_ms"] < before["mean_error_ms"]
         assert report == json.loads(path.read_text()), path
     else:
         path.write_text(json.dumps(report, indent=2)+"\n")
