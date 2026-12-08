@@ -22,6 +22,8 @@ pub fn run(dir: PathBuf, dark: bool) {
         cx.activate(true);
         cx.spawn(async move |cx| {
             let mut states = String::new();
+            let sampling = std::env::var("GLASS_NAVIGATION_MOTION").as_deref() == Ok("1");
+            let mut samples = String::new();
             for line in include_str!("../reference/interaction/navigation.steps").lines() {
                 let mut fields = line.split_whitespace();
                 let name = fields.next().unwrap();
@@ -42,6 +44,32 @@ pub fn run(dir: PathBuf, dark: bool) {
                                 crate::mac::strength_pointer(w, phase, position)
                             })
                             .unwrap();
+                        if phase == 2
+                            && sampling
+                            && matches!(name, "album" | "back" | "collapsed" | "expanded")
+                        {
+                            let start = std::time::Instant::now();
+                            for delay in [20, 100, 200, 350] {
+                                cx.background_executor()
+                                    .timer(
+                                        Duration::from_millis(delay)
+                                            .saturating_sub(start.elapsed()),
+                                    )
+                                    .await;
+                                let frame = format!("{name}-{delay}");
+                                let requested = start.elapsed().as_secs_f64() * 1000.;
+                                let capture = handle
+                                    .update(cx, |_, w, _| {
+                                        crate::mac::capture(w, &dir.join(format!("{frame}.png")))
+                                    })
+                                    .unwrap();
+                                assert!(capture.await.unwrap());
+                                samples.push_str(&format!(
+                                    "{frame} {requested} {}\n",
+                                    start.elapsed().as_secs_f64() * 1000.
+                                ));
+                            }
+                        }
                         cx.background_executor()
                             .timer(Duration::from_millis(80))
                             .await;
@@ -57,6 +85,9 @@ pub fn run(dir: PathBuf, dark: bool) {
                     })
                     .unwrap();
                 assert!(capture.await.unwrap());
+            }
+            if sampling {
+                std::fs::write(dir.join("samples.txt"), samples).unwrap();
             }
             std::fs::write(dir.join("states.txt"), states).unwrap();
             cx.update(|cx| cx.quit()).unwrap();

@@ -107,6 +107,8 @@ private final class StudyWindow: NSWindow {
                 let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
                 let steps = try String(contentsOfFile: CommandLine.arguments[3], encoding: .utf8)
                 var states = [String]()
+                let sampling = ProcessInfo.processInfo.environment["GLASS_NAVIGATION_MOTION"] == "1"
+                var samples = [String]()
                 for line in steps.split(separator: "\n") {
                     let args = line.split(separator: " ")
                     if args.count > 1 {
@@ -122,11 +124,26 @@ private final class StudyWindow: NSWindow {
                             recorder.mouse(.leftMouseUp, x, y)
                         }
                     }
+                    if sampling && ["album", "back", "collapsed", "expanded"].contains(args[0]) {
+                        let start = ProcessInfo.processInfo.systemUptime
+                        for delay in [20, 100, 200, 350] {
+                            let wait = Double(delay) / 1000 - (ProcessInfo.processInfo.systemUptime - start)
+                            if wait > 0 { try await Task.sleep(for: .seconds(wait)) }
+                            let name = "\(args[0])-\(delay)"
+                            let requested = (ProcessInfo.processInfo.systemUptime - start) * 1000
+                            try await recorder.capture(to: out.appendingPathComponent(name + ".png"))
+                            samples.append("\(name) \(requested) \((ProcessInfo.processInfo.systemUptime - start) * 1000)")
+                        }
+                    }
                     try await Task.sleep(for: .milliseconds(600))
                     guard window.isKeyWindow && NSApp.isActive else { throw ReplayError(message: "Inactive navigation reference") }
                     try await recorder.capture(to: out.appendingPathComponent(String(args[0]) + ".png"))
                     states.append(String(args[0]) + " " + model.status)
                     print(states.last!)
+                }
+                if sampling {
+                    try (samples.joined(separator: "\n") + "\n").write(
+                        to: out.appendingPathComponent("samples.txt"), atomically: true, encoding: .utf8)
                 }
                 try (states.joined(separator: "\n") + "\n").write(
                     to: out.appendingPathComponent("states.txt"), atomically: true, encoding: .utf8)

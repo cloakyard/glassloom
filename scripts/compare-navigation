@@ -16,3 +16,6 @@ for theme in light dark; do
     sed -n 's/^navigation event //p' "$run/$theme/window.log" >"$run/$theme/gpui/events.txt"
 done
 "${PYTHON:-python3}" scripts/verify-navigation.py "$run"
+if [ "${GLASS_NAVIGATION_MOTION:-0}" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-navigation-motion.py "$run"
+fi
