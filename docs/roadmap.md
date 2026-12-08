@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 39 partial and 95 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 43 partial and 91 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 78 have evidence (19.4%), including 0 verified. 324 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 86 have evidence (21.4%), including 0 verified. 316 have no recorded comparison.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -151,6 +151,10 @@ The [shape study](research.md#shape-outlines-and-glass) compares six filled shap
 ### Scrolling and grids
 
 [Scrolling and grid placement](research.md#scrolling-and-grid-placement) covers fixed-size lazy stacks and grids on both axes, index jumps, clipped cells, explicit rows and a two-column span. The Mac and Linux runs matched all 200 pointer targets. Mac also matched a 48 pt wheel step and reversal. Variable sizes, adaptive tracks, focus and accessibility across recycled cells, Linux wheel motion and Windows remain open.
+
+### Settings forms
+
+The [column form study](research.md#settings-forms) covers shared labels, nested group boxes, per-child padding, mirrored layout and switch input on Mac and software Linux. Check long labels, grouped form styles, keyboard traversal, accessible associations and Windows. The Linux label column still moves the switch 5 pt to the right.
 
 ### Stack layouts
 

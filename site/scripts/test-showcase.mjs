@@ -759,6 +759,29 @@ async function checkCaptures(page) {
       assert(caption.includes(collectionReport.wheel.grid_displacement_pt + " pt"));
       assert(caption.includes({center: "item 61", end: "1,243", initial: "sixth item"}[state]));
     }
+    const forms = page.locator("#settings-form");
+    const form = forms.locator("figure:visible");
+    const formLinks = await form.locator("a").evaluateAll(links => links.map(a => a.href));
+    const formData = (await (await page.request.get(formLinks[0])).json())[appearance];
+    const formLinux = await (await page.request.get(formLinks[1])).json();
+    assert.equal(new URL(formLinks[2]).hash, "#build-a-settings-form");
+    for (const state of ["wide", "compact", "mirrored", "silent", "settings"]) {
+      await forms.locator('input[value="' + state + '"]').check();
+      const pictures = form.locator("img:visible");
+      assert.equal(await pictures.count(), 4);
+      for (const img of await pictures.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute("class"), state);
+      }
+      const text = await form.locator("figcaption").innerText();
+      assert(text.includes(formData.score.matched_events + " events"));
+      if (["settings", "silent"].includes(state)) {
+        assert(text.includes(formLinux["x11-1"].score.switch_offset_pt + " pt"));
+      } else {
+        assert(text.includes(formData.swiftui.states[state].tiles.first[state === "mirrored" ? 2 : 0] + " pt"));
+      }
+    }
     const stacks = page.locator("#stack-layout");
     const figure = stacks.locator("figure:visible");
     const reports = await figure.locator("a").evaluateAll(links => links.map(a => a.href));

@@ -1,0 +1,75 @@
+---
+import mac from "../../../evidence/interaction/forms/results.json";
+import light from "../../../evidence/interaction/forms/linux/light/results.json";
+import dark from "../../../evidence/interaction/forms/linux/dark/results.json";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/forms/**/{settings,silent,wide,compact,mirrored}.png",
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const frames = [
+  ["settings", "Sound on", "Notifications with Play sounds on."],
+  ["silent", "Sound off", "The same settings after the first click."],
+  ["wide", "Wide", "Nested boxes, a group, three aligned rows and a separate label and value."],
+  ["compact", "Narrow", "The same groups with a shorter middle label in a narrow frame."],
+  ["mirrored", "Right to left", "The wide layout mirrored, with labels on the right."],
+] as const;
+---
+<section id="settings-form" tabindex="-1" class="measurement-study">
+  <h2>How labels line up</h2>
+  <p>Compare the switch before and after a click. Then choose Wide or Narrow to see the layout without text. The longest label sets the column for all three blue values.</p>
+  <fieldset class="picker">
+    <legend>Form comparison</legend>
+    <div class="air-segments">
+      {frames.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name="form-frame" value={value} checked={value === "settings"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const { score, swiftui } = mac[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class:list={["crop", {metal: folder === "gpui"}]}>
+            {frames.map(([state, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/forms/" + prefix + theme + "/" + folder + "/" + state + ".png";
+              if (!images[path]) throw new Error("Missing form capture " + path);
+              return <img class={state} src={images[path]} width={folder === "x11-1" ? 520 : 1040}
+                height={folder === "x11-1" ? 352 : folder === "gpui" ? 770 : 704}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        <span class="panel">The thumb moved {score.travel_pt} pt and returned to its starting point. The Mac switch aligned with SwiftUI. The wider Linux label moved the switch {linux["x11-1"].score.switch_offset_pt} pt to the right.</span>
+        <span class="wide">The blue values start at {swiftui.states.wide.tiles.first[0]} pt. The bottom pair sits together in the center, outside the form.</span>
+        <span class="compact">With a shorter middle label, all three blue values move left to {swiftui.states.compact.tiles.first[0]} pt. The bottom pair stays centered in its narrower frame.</span>
+        <span class="mirrored">The blue values share a right edge at {swiftui.states.mirrored.tiles.first[2]} pt. The nested headers and the three siblings above the form also reverse direction.</span>
+        <p>Each window reproduced all {score.matched_events} events, including both changes to Play sounds.</p>
+        <span class="study-links"><a href="/source/forms-mac.txt">Mac measurements</a><a href={"/source/forms-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#build-a-settings-form">Build a form</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #settings-form:not(:has([value="settings"]:checked)) .settings,
+  #settings-form:not(:has([value="silent"]:checked)) .silent,
+  #settings-form:not(:has([value="wide"]:checked)) .wide,
+  #settings-form:not(:has([value="compact"]:checked)) .compact,
+  #settings-form:not(:has([value="mirrored"]:checked)) .mirrored,
+  #settings-form:not(:has(:is([value="settings"], [value="silent"]):checked)) .panel { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 520 / 336; --start: 8; }
+  .metal { --chrome: 32; }
+  .crop img { margin-block-start: calc(-100% * (var(--start) + var(--chrome, 0)) / 520); }
+  #settings-form:has(:is([value="settings"], [value="silent"]):checked) .crop { aspect-ratio: 400 / 154; --start: 99; }
+  .crop :is(.settings, .silent) { width: 130%; max-width: none; margin-inline-start: -15%; margin-block-start: calc(-100% * (var(--start) + var(--chrome, 0)) / 400); }
+</style>

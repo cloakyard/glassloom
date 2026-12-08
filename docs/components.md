@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 39 partial and 95 planned.**
+**0 of 134 verified on all three platforms. 43 partial and 91 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 78 have evidence (19.4%), including 0 verified. 324 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 86 have evidence (21.4%), including 0 verified. 316 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 39 | 95 | 134 |
-| Linux | 0 | 39 | 95 | 134 |
+| macOS | 0 | 43 | 91 | 134 |
+| Linux | 0 | 43 | 91 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -30,9 +30,9 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`GlassEffectContainer`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | `GlassSurface` | [Partial](../evidence/interaction/toolbar-group/pair/results.json) | [Partial](../evidence/interaction/toolbar-group/linux/light/results.json) | Planned | GlassToolbarGroup covers circular actions. Compare arbitrary members, identity, union, morphing and interrupted separation. |
 | [`Material`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Compare the five translucent thicknesses, vibrancy and opaque fallbacks separately from Liquid Glass. |
 | [`ControlGroup`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Check grouped controls, compact menus, palettes, navigation and individual activation. |
-| [`GroupBox`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Match labeled surfaces, content insets and nested backgrounds. |
-| [`Form`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Compare grouped and column layouts, section spacing and label alignment. |
-| [`LabeledContent`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Match title, subtitle, value and control alignment at narrow widths. |
+| [`GroupBox`](https://developer.apple.com/documentation/swiftui/view-groupings) | `GlassGroupBox` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | Planned | Compare unlabeled boxes, alternate materials, focus order and accessibility groups. |
+| [`Form`](https://developer.apple.com/documentation/swiftui/view-groupings) | `GlassForm` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | Planned | Check grouped and sectioned styles, wrapping, scrolling and assistive navigation. |
+| [`LabeledContent`](https://developer.apple.com/documentation/swiftui/view-groupings) | `GlassLabeledContent` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | Planned | Check long labels, subtitles, editable values, baselines and accessible associations. |
 | [`Divider`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassStack::divider` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check Clear, Frosted, high contrast, fractional scaling and system color changes. |
 
 ## Buttons and links
@@ -142,7 +142,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`DisclosureGroup`](https://developer.apple.com/documentation/swiftui/lists) | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare standalone content, animation and native expanded state. Linux AT-SPI still omits the expanded flag. |
 | [`Section`](https://developer.apple.com/documentation/swiftui/view-groupings) | `GlassListSection` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare pinned headers, footers, collapsible sections and non-list containers. |
 | [`ForEach`](https://developer.apple.com/documentation/swiftui/view-groupings) | `GlassListSection` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Check focused edits, selection deletion, transition timing and non-list identity. |
-| [`Group`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Verify transparent grouping, modifier propagation and accessibility grouping. |
+| [`Group`](https://developer.apple.com/documentation/swiftui/view-groupings) | `GlassGroup` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | Planned | Check conditional children, modifier order, identity and accessibility grouping. |
 | [`badge`](https://developer.apple.com/documentation/swiftui/lists) | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Check text badges, tab placement, dynamic count updates and announcements. |
 | [`refreshable`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Compare pull threshold, progress, cancellation and completion. |
 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Match edge actions, full swipe, cancellation and alternate keyboard actions. |

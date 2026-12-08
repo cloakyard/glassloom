@@ -184,6 +184,37 @@ On translucent glass the helper returns the window’s usual black or white text
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Other platforms need the host to supply the preference through `.opaque(true)`. A renderer without the backdrop operation defaults to an appearance-based solid fill. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
+## Build a settings form
+
+Use `GlassForm::columns()` when several rows should share a label column. The form measures the widest label each time you render. A standalone `GlassLabeledContent` centers the pair in its frame. Pass a switch or another GPUI element as the value and keep its state in the host.
+
+```rust
+use glassloom::{GlassForm, GlassGroupBox, GlassLabeledContent, GlassSwitch};
+use glassloom::gpui::{App, Window, div, prelude::*, px};
+
+fn notifications(
+    sounds: bool,
+    changed: impl Fn(bool, &mut Window, &mut App) + 'static,
+) -> impl IntoElement {
+    let rows = GlassForm::columns()
+        .row(GlassLabeledContent::text("Delivery", "Immediately"))
+        .row(GlassLabeledContent::text("Preview", "When unlocked"))
+        .row(GlassLabeledContent::new("Play sounds",
+            GlassSwitch::new("sounds", "Play sounds", sounds, changed)
+        ).centered());
+
+    div().w(px(360.)).text_size(px(13.)).line_height(px(16.))
+        .child(GlassGroupBox::new("Notifications")
+            .child(div().w_full().p(px(12.)).child(rows)))
+}
+```
+
+Use `.centered()` for tall controls. Other custom rows line up at the bottom. Call `.mirrored()` on the form, each box and standalone pairs for right-to-left layout. Reserve enough width for both columns and the 8 pt gap. Long labels do not automatically switch to a stacked layout.
+
+A `GlassGroupBox` adds a heading and subtle fill that deepens when nested. To share modifiers without adding a layout container, pass `GlassGroup::new().child(a).child(b).each(|item| div().px(px(4.)).child(item))` to the parent’s `.children(...)`. The parent still controls spacing between those siblings.
+
+Run the [Notifications example](../crates/glassloom/examples/forms.rs) with `cargo run --locked -p glassloom --example forms` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example forms` on Linux. Click Play sounds to change the value. Press C to inspect the [layout probes](../crates/glassloom/examples/forms/scene.rs) and [SwiftUI measurements](research.md#settings-forms).
+
 ## Lay out a glass panel
 
 Use `GlassStack::horizontal()` for a row and `GlassStack::vertical()` for a column. Both center their children and use an 8 pt gap by default. Set a width on the row so flexible space can push values to the far edge. Each `.spacer(minimum)` shares the remaining space along the stack’s axis. A `.divider()` draws a one-point rule across the stack and follows the window appearance.

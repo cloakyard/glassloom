@@ -525,6 +525,28 @@ The [grader](../scripts/verify-collections.py) checks SwiftUI and GPUI against t
 
 On the Mac, each view received precise local wheel events on its horizontal and vertical grids. Both moved 48 pt, leaving the neighboring stacks unchanged. Reversing the events restored the original pixels. The Linux comparison uses jumps and pointer input. Trackpad momentum, overscroll, dynamic item sizes, insertion and removal, pinned sections, keyboard traversal and assistive navigation remain open.
 
+### Settings forms
+
+The [SwiftUI reference](../reference/interaction/FormReference.swift) and [Glassloom example](../crates/glassloom/examples/forms/scene.rs) put the same marker views in nested boxes, a horizontal group, a column form and a standalone pair. They also mount a Notifications panel with real text and a switch. The seven captures cover wide, compact, mirrored, sound on, sound off, sound on again and restoration. The reference ran on a 2× Mac in both active appearances with standard accessibility settings. Linux ran under X11 and Wayland at 1× and 2× using Mesa software Vulkan.
+
+The 472 pt form starts at x = 24 pt. Its widest label is 96 pt, followed by an 8 pt gap. All three values start at x = 128 pt. In the compact case the host narrows to 256 pt and the longest label shortens to 68 pt. This moves all values to x = 100 pt. The two inputs change together, so this comparison does not establish automatic wrapping. The mirrored wide form shares a right edge at x = 392 pt. The standalone pair remains centered within its own frame.
+
+The nested boxes have 5 pt content insets and 10 pt heading insets. On the separate sibling row, SwiftUI distributes a 4 pt horizontal padding modifier to each member of a Group. With a 6 pt parent gap the first two markers are 14 pt apart. The last grouped marker sits 10 pt from the unpadded sibling. Glassloom applies the modifier to each member and passes the resulting children directly to the parent.
+
+| Largest measured difference from SwiftUI | [Mac](../evidence/interaction/forms/results.json) | [Linux light](../evidence/interaction/forms/linux/light/results.json) | [Linux dark](../evidence/interaction/forms/linux/dark/results.json) |
+| --- | ---: | ---: | ---: |
+| Marker and straight box edges | 0 pt | 0 pt | 0 pt |
+| Nested fill channel levels | 1/255 | 1/255 | 0/255 |
+| Text ink bounds | 1 pt | 12.5 pt | 13 pt |
+| Switch position | 0 pt | 5 pt | 5 pt |
+| Thumb travel difference | 0 pt | 0 pt | 0 pt |
+
+The [grader](../scripts/verify-forms.py) locates the 14 colored rectangles by channel separation and row order. It checks the straight box edges on vertical and horizontal scanlines. These samples exclude corner curvature. Text bounds use a separate foreground threshold for each appearance. Font metrics affect the column width. The Linux switch moved 5 pt to the right even though the same geometry with fixed-size markers matched exactly.
+
+Each window reproduced both switch changes and all 15 marker callbacks at [17 pointer locations](../reference/interaction/forms.points), including two gaps that produced no callback. The thumb moved 18 pt and returned. All ten GPUI windows restored both the settings pixels and the marker layout. The marker test compares SwiftUI tap targets with GPUI pointer-down targets. Press cancellation, keyboard focus, accessible associations, long labels, grouped form styling and Windows remain open.
+
+Run `./scripts/compare-forms` on Mac and `./scripts/compare-linux --forms` with `GLASS_APPEARANCE=light` and `GLASS_APPEARANCE=dark`. Regrade the saved results with `./scripts/check-preview`.
+
 ### Stack spacing and layer order
 
 The [SwiftUI reference](../reference/interaction/StackReference.swift) and [Rust scene](../crates/glassloom/examples/stacks/scene.rs) display the same 520 × 352 pt layout. We recorded a wide row, a narrow mirrored row and the restored wide layout in each appearance. The second row changes from bottom to top alignment and the column from trailing to leading. The [grader](../scripts/verify-stacks.py) measures 14 colored tile bounds and visible areas, three one-point dividers and two flexible spaces in every frame. It excludes the window controls and the Mac window’s extra bottom border.
