@@ -1,0 +1,64 @@
+---
+import report from "../../../evidence/interaction/switch/lifecycle/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/switch/lifecycle/*.{mp4,png}",
+  { eager: true, query: "?url", import: "default" });
+const gestures = [
+  { id: "late-left", label: "Release left", caption: "The last drag points right, but the pointer lifts on the left. The old switch turned on. SwiftUI and Glassloom both return to off." },
+  { id: "restored", label: "Restore", caption: "The app disables the switch mid-drag, then enables it again. Watch the thumb turn white on the right, lift again and switch on when released. The old thumb drops back to the left." },
+] as const;
+---
+<section id="switch-release" class="measurement-study" tabindex="-1">
+  <h2>Where the switch lands</h2>
+  <p>Choose a gesture and watch the three recordings at half speed. Each starts with the same switch turned off.</p>
+  <fieldset class="picker">
+    <legend>Gesture</legend>
+    <div class="air-segments">
+      {gestures.map(({ id, label }) => <label class="air-segment">
+        <input type="radio" name="switch-release" value={id} checked={id === "late-left"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {gestures.map(({ id, caption }) => <div data-gesture={id}>
+    {(["light", "dark"] as const).map(theme => {
+      const path = "../../../evidence/interaction/switch/lifecycle/" + theme + "-" + id;
+      const poster = captures[path + ".png"];
+      const clip = captures[path + ".mp4"];
+      if (!poster || !clip) throw new Error("Missing switch capture " + path);
+      const { before, gpui, cases } = report[theme];
+      return <figure class={"capture-" + theme}>
+        <div class="columns"><span>SwiftUI</span><span>Before</span><span>Glassloom</span></div>
+        <video controls playsinline preload="none" width="480" height="104" poster={poster}
+               aria-label={`SwiftUI, previous build and Glassloom in ${theme} mode. ${caption}`}>
+          <source src={clip} type="video/mp4" />
+        </video>
+        <figcaption>
+          {caption}
+          <p>Glassloom matched SwiftUI on {gpui.matched} of {cases} releases in {theme} mode, up from {before.matched} of {cases}. These runs allow a drag to finish while disabled. By default, disabling cancels it.</p>
+          <p class="study-links"><a href="/source/switch-lifecycle.txt">Compare all six releases</a><a href={`/source/switch-drag-${theme}.txt`}>Inspect Linux travel</a><a href="/guide/#add-a-glass-switch">Use the switch</a></p>
+        </figcaption>
+      </figure>;
+    })}
+  </div>)}
+</section>
+<style>
+  #switch-release:has([value="late-left"]:checked) [data-gesture="restored"],
+  #switch-release:has([value="restored"]:checked) [data-gesture="late-left"] { display: none; }
+  figure { container-type: inline-size; }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+    margin-block-end: var(--air-space-8);
+    font-size: var(--air-text-label);
+    overflow-wrap: anywhere;
+  }
+  .measurement-study video {
+    inline-size: 100%;
+    block-size: calc(100cqi * 104 / 480 + var(--air-space-64));
+    object-fit: contain;
+    object-position: center top;
+    background: var(--air-surface-soft);
+  }
+</style>

@@ -130,7 +130,7 @@ The [desktop stepper](research.md#desktop-stepper) matched SwiftUI’s value and
 
 ### Switches and menus
 
-The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value changes through press, reversal, release, Space and accessibility actions. Its lifted lens stretches and settles on Mac. Both Linux desktops passed resting and accessibility checks. [Rapid reversals and Reduce Motion](research.md#switch-reversals-and-reduce-motion) now have paired Mac recordings and a separate SwiftUI touch reference on the iPhone simulator. The latest reversal still varies between runs. [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. Linux exposes the disabled row without a click action but still reports it as enabled.
+The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value changes through press, reversal, release, Space and accessibility actions. Its lifted lens stretches and settles on Mac. The [release study](research.md#switch-release-and-interruption) covers six Mac interruptions and Linux pointer travel across X11 and Wayland. Check first-press latency on hardware, physical touch and Windows before closing the drag milestone. [Rapid reversals and Reduce Motion](research.md#switch-reversals-and-reduce-motion) now have paired Mac recordings and a separate SwiftUI touch reference on the iPhone simulator. The latest reversal still varies between runs. [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. Linux exposes the disabled row without a click action but still reports it as enabled.
 
 ### Sheets
 

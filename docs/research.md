@@ -1378,7 +1378,7 @@ The [verifier](../scripts/verify-switch.py) samples the last presented frame eve
 
 GPUI’s spring is an empirical fit. The GPUI rim remains more uniform and the blue transition differs, especially while held. The comparison covers two solid backgrounds on one display. VoiceOver announcements, physical touch and Windows still need dedicated switch measurements.
 
-On Linux, an external AT-SPI client found the AccessKit switch as a toggle button and checked the pressed state before and after two actions. The initial and restored switch pixels matched. X11 and Wayland crops agreed in light and dark at 1× and 2× on Mesa llvmpipe. The [offscreen checks](../evidence/interaction/switch/offscreen.txt) exercise lens contraction on Metal and software Vulkan. The Linux window captures cover resting geometry and accessibility actions. They leave the pointer trajectory unverified.
+On Linux, an external AT-SPI client found the AccessKit switch as a toggle button and checked the pressed state before and after two actions. The initial and restored switch pixels matched. X11 and Wayland crops agreed in light and dark at 1× and 2× on Mesa llvmpipe. The [offscreen checks](../evidence/interaction/switch/offscreen.txt) exercise lens contraction on Metal and software Vulkan. The original Linux run covers resting geometry and accessibility actions. The [release study](#switch-release-and-interruption) adds pointer travel.
 
 [Measurements](../evidence/interaction/switch/results.json) · [Aqua replay](../evidence/interaction/switch/light.mp4) · [Dark Aqua replay](../evidence/interaction/switch/dark.mp4) · [Linux light](../evidence/interaction/switch/linux/light/results.json) · [Linux dark](../evidence/interaction/switch/linux/dark/results.json)
 
@@ -1401,6 +1401,33 @@ The first two turns improved, while the latest lost accuracy. At 230 ms a [fresh
 **iPhone touch.** On the iPhone 17 Pro simulator running iOS 26.2 at 3×, XCTest dragged the SwiftUI switch from left to right and back. The accessible value went from off to on and back to off. The white resting core measured 37 pt and the held glass rim spanned 58 pt in both directions, even with Reduce Motion enabled. UIKit confirmed the setting before each replay. These are distinct measures of the white core and lifted rim from the simulator movie. Touch behavior still needs physical device validation. The Rust switch currently targets desktop input.
 
 [Mac half-speed replay in Aqua](../evidence/interaction/switch/interruptions/light.mp4) · [Dark Aqua](../evidence/interaction/switch/interruptions/dark.mp4) · [iPhone measurements](../evidence/interaction/switch/ios/switch.json) · [Standard touch](../evidence/interaction/switch/ios/standard/switch.mp4) · [Reduced touch](../evidence/interaction/switch/ios/reduced/switch.mp4)
+
+### Switch release and interruption
+
+Where should a switch land if the pointer moves right and lifts on the left without another drag event? The Mac switch uses the **release position**. The previous Rust implementation used the last drag event. A click with no drag still toggles in either direction.
+
+We ran the [same six gestures](../reference/interaction/SwitchReplay.swift) against SwiftUI, the switch from `edd29d5` with the new replay harness, and the updated control with `.finish_drag_when_disabled(true)`. Each case began off. These outcomes repeated in Aqua and Dark Aqua on macOS 27.2.1 at 2×. The [verifier](../scripts/verify-switch-lifecycle.py) checks the binding, cumulative changes and the presented thumb independently at 33 checkpoints per run.
+
+| Gesture | SwiftUI | Before | Glassloom with opt-in |
+| --- | --- | --- | --- |
+| Drag right, press Escape, release right | On | On | On |
+| Disable during a rightward drag, release while disabled | On | Off | On |
+| Disable, restore and release on the right | On | Off | On |
+| Remove and remount before release | Off | Off | Off |
+| Last drag right, release left | Off | On | Off |
+| Last drag left, release right | On | Off | On |
+
+When disabled mid-drag, the native thumb turned white on the preview side while the bound value stayed off. Restoring the control before release brought the lens back. Removing the switch entirely discarded the drag. A final independent click proved that the replacement still worked. The eight changes in the native and updated runs include four successful drag releases, three host resets and that final click. The default Rust policy still cancels on disable so existing apps can rely on disabling to suppress a pending callback. The opt-in only preserves an existing drag.
+
+[Mac results and geometry](../evidence/interaction/switch/lifecycle/results.json) · [Release on the opposite side](../evidence/interaction/switch/lifecycle/light-late-left.mp4) · [Disable and restore](../evidence/interaction/switch/lifecycle/dark-restored.mp4). The clips show SwiftUI, the earlier build and Glassloom from left to right. They align the start of each input phase at half speed.
+
+**Linux pointer travel.** On Mesa llvmpipe, X11 and Wayland ran [the pointer replay](../ports/linux/switch-drag.py) in light and dark at 1× and 2×. Each of eight windows passed 42 checkpoints. AT-SPI continued to report the committed value during the preview. Disabled switches lost their click action, and removal cleared both the visual and accessibility nodes. The host logged two initial accessibility changes and eight pointer changes. The last click restored off and the pixels stayed unchanged for another half second.
+
+We sampled each direction about 85, 158, 310 and 760 ms after issuing the move. The rim widened from 51–51.5 pt at rest under the pointer to a sampled maximum of 52–53 pt. The thumb center overshot by 1 pt and settled 9 pt from center. The Mac SwiftUI peak in the [continuous recording](#desktop-glass-switch) was 52.5 pt. Linux snapshots bracket capture requests, so they cannot resolve the exact peak or frame delivery latency.
+
+**First press remains open.** In an earlier run, all six windows sampled about 320 ms after the press helper returned still showed a white thumb. The other two sampled at 950 ms showed a lens. The helper waits 50 ms after sending the press. We kept the earlier `first-hold.png` and timing record beside each window and used a 950 ms hold in all eight travel runs to separate sustained drag behavior from first-use latency. These runs used software Vulkan. Hardware timing, physical touch, Windows and spoken feedback need separate checks.
+
+[Linux light](../evidence/interaction/switch/lifecycle/linux/light/drag-results.json) · [Linux dark](../evidence/interaction/switch/lifecycle/linux/dark/drag-results.json) · [Reproduce the study](integration.md#add-a-glass-switch)
 
 ### Desktop glass menu
 

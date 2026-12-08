@@ -6,6 +6,7 @@ import ButtonInterruptions from "../../components/ButtonInterruptions.astro";
 import OpaqueButton from "../../components/OpaqueButton.astro";
 import PreferenceStudy from "../../components/PreferenceStudy.astro";
 import SliderTracking from "../../components/SliderTracking.astro";
+import SwitchRelease from "../../components/SwitchRelease.astro";
 import TimedStudy from "../../components/TimedStudy.astro";
 import ActivityStudy from "../../components/ActivityStudy.astro";
 import IndicatorStudy from "../../components/IndicatorStudy.astro";
@@ -256,6 +257,7 @@ const measurements = [{
             <a href="#input-pairs">Paired wheel input</a>
             <a href="#button-focus">Keyboard focus</a>
             <a href="#segmented-picker">Selection and switches</a>
+            <a href="#switch-release">Switch release</a>
             <a href="#glass-slider">Slider stretch</a>
             <a href="#slider-travel">Slider travel</a>
             <a href="#slider-tracking">Slider release</a>
@@ -650,6 +652,7 @@ const measurements = [{
             </figcaption>
           </figure>
         </section>
+        <SwitchRelease />
         <section id="glass-menu" tabindex="-1" class="measurement-study">
           <h2>Menu selection</h2>
           {appearances.map(({ appearance, label }) => {

@@ -1194,6 +1194,26 @@ async function checkCaptures(page) {
     const switchMean = passes.reduce((sum, pass) => sum + pass.center_mae_pt, 0) / passes.length;
     assert((await toggle.innerText()).includes(switchMean.toFixed(2)));
     assert((await (await page.request.get(example)).text()).includes("GlassSwitch::new"));
+    const releases = page.locator("#switch-release");
+    for (const gesture of ["late-left", "restored"]) {
+      await releases.locator(`input[value="${gesture}"]`).check();
+      const panel = releases.locator("figure:visible");
+      assert.equal(await panel.count(), 1);
+      assert.equal(await panel.getAttribute("class"), "capture-" + appearance);
+      const movie = panel.locator("video");
+      assert(await movie.evaluate(el => el.controls && el.paused && !el.autoplay));
+      for (const asset of [await movie.getAttribute("poster"), await movie.locator("source").getAttribute("src")]) {
+        assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+      }
+      const [mac, linux] = await panel.locator("a").evaluateAll(links => links.map(a => a.href));
+      const data = (await (await page.request.get(mac)).json())[appearance];
+      assert.equal(data.gpui.matched, data.cases);
+      assert.notEqual(data.before.releases[gesture], data.swiftui.releases[gesture]);
+      assert((await panel.innerText()).includes(`${data.before.matched} of ${data.cases}`));
+      const travel = await (await page.request.get(linux)).json();
+      assert.equal(travel.appearance, appearance);
+      assert.equal(Object.keys(travel.windows).length, 4);
+    }
     const reversal = turns.locator(`.capture-${appearance}`);
     assert.equal(await turns.locator("video:visible").count(), 1);
     const replay = reversal.locator("video");
