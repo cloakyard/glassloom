@@ -1,0 +1,71 @@
+---
+import report from "../../../evidence/interaction/button/interruptions/results.json";
+
+const cases = [
+  ["reenabled", "Disable briefly", "Disabled", "The original button is enabled again before release."],
+  ["reinserted", "Replace button", "Removed", "The replacement looks identical. It never received the original press."],
+  ["window", "Switch windows", "Inactive", "Another window of the same app briefly takes keyboard focus."],
+] as const;
+const images = import.meta.glob<string>(
+  "../../../evidence/interaction/button/interruptions/{light,dark}/{swiftui,gpui}/frame-*.png",
+  { eager: true, query: "?url", import: "default" },
+);
+---
+<section id="button-interruptions" class="measurement-study" tabindex="-1">
+  <h2>Which clicks survive an interruption?</h2>
+  <p>Press and hold the button, interrupt it, then drag slightly and release inside. Watch the last column for the pressed shade just before release.</p>
+  <fieldset class="picker">
+    <legend>While holding the button</legend>
+    <div class="air-segments">
+      {cases.map(([kind, title]) => <label class="air-segment">
+        <input type="radio" name="button-interruption" value={kind} checked={kind === "reenabled"} />
+        <span>{title}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {cases.map(([kind, , middle, description]) => <div data-interruption={kind}>
+    {(["light", "dark"] as const).map(theme => {
+      const runs = report[theme];
+      const fires = runs.gpui.released[kind];
+      if (fires !== runs.swiftui.released[kind]) throw new Error("Button release mismatch in " + kind);
+      return <figure class={"capture-" + theme}>
+        <div class="timeline">
+          <span></span><span>Held</span><span>{middle}</span><span>Before release</span>
+          {(["swiftui", "gpui"] as const).map(source => {
+            const label = source === "gpui" ? "Glassloom" : "SwiftUI";
+            return <>
+              <span class="renderer">{label}</span>
+              {(["held", "interrupted", "before-up"] as const).map(phase => {
+                const id = runs[source].frameIDs[`${kind}-${phase}`];
+                const src = images[`../../../evidence/interaction/button/interruptions/${theme}/${source}/frame-${id}.png`];
+                if (!src) throw new Error("Missing interruption frame " + id);
+                return <div class="crop">
+                  <img src={src} width="720" height={source === "swiftui" ? 680 : 682} loading="lazy"
+                       alt={`${label} in ${theme} mode, ${phase === "interrupted" ? middle.toLowerCase() : phase === "held" ? "held" : "just before release"}`} />
+                </div>;
+              })}
+            </>;
+          })}
+        </div>
+        <figcaption><strong>{fires ? "Both fired once." : "Both cancelled the click."}</strong> {description} The next click fired once in each app.</figcaption>
+      </figure>;
+    })}
+  </div>)}
+  <p class="study-links"><a href="/source/button-interruptions.txt">Compare all ten cases</a><a href="/source/button-replay.txt">Read the Swift replay</a></p>
+</section>
+<style>
+  #button-interruptions:has([value="reenabled"]:checked) [data-interruption]:not([data-interruption="reenabled"]),
+  #button-interruptions:has([value="reinserted"]:checked) [data-interruption]:not([data-interruption="reinserted"]),
+  #button-interruptions:has([value="window"]:checked) [data-interruption]:not([data-interruption="window"]) { display: none; }
+  .air-segments { flex-wrap: wrap; }
+  .timeline { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); align-items: center; }
+  .timeline span { text-align: center; font-weight: 500; font-size: .875rem; }
+  .timeline .renderer { text-align: start; padding-inline-end: var(--air-space-8); }
+  .crop { aspect-ratio: 240 / 108; overflow: hidden; position: relative; }
+  .crop img { position: absolute; inline-size: 300%; max-inline-size: none; left: -100%; top: -116.6667%; }
+  @media (max-width: 42rem) {
+    .timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .timeline > :first-child { display: none; }
+    .timeline .renderer { grid-column: 1 / -1; }
+  }
+</style>

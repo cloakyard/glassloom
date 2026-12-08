@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/interaction/button/interruptions/results.json", file: "button-interruptions", label: "Held button interruptions and release decisions" },
   { path: "evidence/interaction/button/opaque/results.json", file: "opaque-button", label: "Opaque button press response and label contrast" },
   { path: "evidence/macos/preferences/paired/results.json", file: "paired-opaque", label: "Opaque surface colors, label contrast and SwiftUI rim comparisons" },
   { path: "evidence/macos/clear-rim/results.json", file: "clear-rim", label: "Clear reflection before and after calibration" },

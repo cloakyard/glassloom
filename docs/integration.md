@@ -212,6 +212,8 @@ The default face follows the measured SwiftUI glass button in light and dark app
 
 Standalone text buttons pair the solid face with a readable label automatically. For example, append `.strength(0.0).opaque(true)` to the builder for solid Clear. The Mac preview also follows Reduce Transparency. Use the app setting on Linux. Without a strength override, a solid button uses Regular. The label keeps its color through a press, drag out and return. In light mode near the change to black text, the button darkens less to preserve contrast. [Compare the press states](research.md#opaque-button-presses).
 
+A press belongs to a specific button. If the same button becomes available again before release, releasing inside can still trigger it. A release while disabled, a release outside or removal cancels the action. Keep the element ID stable while it represents the same action. Give a replacement action a distinct ID. [See the interruption tests](research.md#interrupted-button-presses).
+
 This pairing covers the built-in text label. Set colors yourself for custom content. Shared toolbar surfaces and sheet openers retain their existing treatments.
 
 Use `.disabled(true)` to let the default [disabled label follow the glass color](research.md#disabled-labels-and-button-rims). When upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` for the Linux port and rebuild. No app code changes are needed. The treatment applies to standalone translucent buttons in the active window. Custom content, shared circles, sheet handoffs, inactive windows, opaque fallbacks and macOS Increase Contrast keep their existing text opacity.

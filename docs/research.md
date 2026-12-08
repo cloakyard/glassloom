@@ -474,6 +474,26 @@ Linux repeated the five strengths in real X11 and Wayland windows at 1× and 2×
 
 Run `./scripts/compare-opaque-button` on a matching Mac for an app-local comparison. Only `--change-system-settings` records new SwiftUI references and temporarily switches on desktop Reduce Transparency. Pass that run’s directory to `--reference` on the subsequent app-local run. Run `./scripts/compare-linux --opaque-button` with `GLASS_APPEARANCE=light` and `dark`. The [Mac report](../evidence/interaction/button/opaque/results.json) and [Linux captures](../evidence/interaction/button/opaque/linux) are checked offline by `./scripts/check-preview`.
 
+### Interrupted button presses
+
+A SwiftUI glass button can finish a press after a short interruption. We sent the same mouse and keyboard events to the native Large button and `GlassButton` on macOS 27.2.1 at 2×. Each sequence ends with a separate click that must fire exactly once. The [original light-mode GPUI run](../evidence/interaction/button/interruptions/before/interruptions.json) missed four actions. The [updated runs](../evidence/interaction/button/interruptions/results.json) matched the ten release decisions in each appearance and passed 69 checkpoints per appearance.
+
+| What happened between press and release | Release inside | Release outside |
+| --- | --- | --- |
+| Escape, then a small drag | Fires | Untested here |
+| Button remained disabled or absent | Cancels | Untested here |
+| Same button re-enabled, with or without further movement | Fires | Cancels |
+| Button removed and a replacement inserted | Cancels | Untested here |
+| Another window of the same app took focus and returned it, with or without further movement | Fires | Cancels |
+
+Disabling removes the pressed shade. Re-enabling without moving leaves the face near its resting shade until release. A drag back inside restores the pressed shade. The button still needs the original pointer down to fire. A blocked sheet opener discards the press. The window comparison covers a second window of the same Mac app. Switching applications and losing input capture need separate tests.
+
+The largest mean channel error in the face sample occurred while another window was key, at 22.67 out of 255 in light mode and 53.67 in dark mode. SwiftUI also changed its highlights briefly after reinsertion. The grader checks release decisions, label availability, press direction and return to rest. These results leave color and timing differences open.
+
+On Linux, keyboard input suppressed hover until the next pointer movement. In the [first keyboard replay](../evidence/interaction/button/interruptions/linux/light/x11-1/before.json), releasing without another movement lost the action. The Linux handler now checks the actual position against the visible hitbox when hover is suppressed. The Regular Route button passed seven cases in X11 and Wayland windows at 1× and 2× in [light](../evidence/interaction/button/interruptions/linux/light/results.json) and [dark](../evidence/interaction/button/interruptions/linux/dark/results.json) appearances. Across the eight software Vulkan runs, the 384 checkpoints include action counts, AT-SPI availability and visible state. Same-app window changes were only tested on macOS.
+
+Use `./scripts/compare-button --interrupts` on a 2× Mac and `./scripts/compare-linux --button-interrupts` with `GLASS_APPEARANCE=light` and `dark` on the Linux fixture. The runs use standard display accessibility settings. The [offline verifier](../scripts/verify-button-interruptions.py) reads the lossless captures and action receipts through `./scripts/check-preview`.
+
 ### Glass button sizes
 
 SwiftUI changes the shape of a glass button as it grows. Mini, Small and Regular have rounded corners. Large and Extra Large have capsule ends. We measured “Route” and “Soundings” at each size on macOS 27.2.1 (26B131), M2 Max at 2×, with Keyboard Navigation on and standard contrast, motion and transparency. Both apps focused each button in turn and fired its action once on Space. The previous GPUI implementation drew all ten buttons at Large.

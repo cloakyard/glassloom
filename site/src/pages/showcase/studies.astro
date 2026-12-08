@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import ButtonInterruptions from "../../components/ButtonInterruptions.astro";
 import OpaqueButton from "../../components/OpaqueButton.astro";
 import PreferenceStudy from "../../components/PreferenceStudy.astro";
 import SliderTracking from "../../components/SliderTracking.astro";
@@ -302,6 +303,7 @@ const measurements = [{
           })}
         </section>
         <OpaqueButton />
+        <ButtonInterruptions />
         <section id="button-sizes" tabindex="-1" class="measurement-study">
           <h2>Five control sizes</h2>
           {appearances.map(({ appearance, label }) => {

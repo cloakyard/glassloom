@@ -706,6 +706,21 @@ async function checkCaptures(page) {
         assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
       }
     }
+    const interruptedButton = page.locator("#button-interruptions");
+    for (const kind of ["reenabled", "reinserted", "window"]) {
+      await interruptedButton.locator(`input[value="${kind}"]`).check();
+      const figure = interruptedButton.locator("figure:visible");
+      assert.equal(await figure.count(), 1);
+      assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
+      assert.equal(await figure.locator("strong").textContent(),
+        kind === "reinserted" ? "Both cancelled the click." : "Both fired once.");
+      await figure.scrollIntoViewIfNeeded();
+      assert.equal(await figure.locator("img").count(), 6);
+      for (const img of await figure.locator("img").all()) {
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+      }
+    }
     const solid = page.locator("#opaque-button");
     const solidReport = await (await page.request.get(new URL("/source/opaque-button.txt", origin).href)).json();
     for (const [style, stop] of [["clear", 0], ["regular", 50]]) {
