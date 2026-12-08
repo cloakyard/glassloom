@@ -50,7 +50,7 @@
       {"name": "SecureField", "check": "Protect input and accessibility output while matching editing and autofill behavior."},
       {"name": "TextInputBorderShape", "check": "Compare native text input outlines, corner adaptation and focus indication.", "topic": "shapes"},
       {"name": "TextEditor", "check": "Check multiline selection, rich text, undo, find, scrolling and composition."},
-      {"name": "ProgressView", "check": "Compare indeterminate and timed updates, reduced motion, spoken announcements and Windows rendering.", "topic": "controls-and-indicators", "rust": "GlassProgressView", "macOS": {"status": "Partial", "evidence": "evidence/interaction/indicators/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/indicators/linux/light/results.json"}},
+      {"name": "ProgressView", "check": "Compare timed updates, system Reduce Motion, spoken announcements and Windows rendering.", "topic": "controls-and-indicators", "rust": "GlassProgressView", "macOS": {"status": "Partial", "evidence": "evidence/interaction/indicators/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/indicators/linux/light/results.json"}},
       {"name": "Gauge", "check": "Compare labeled and accessory styles, spoken range changes and Windows rendering.", "topic": "controls-and-indicators", "rust": "GlassGauge", "macOS": {"status": "Partial", "evidence": "evidence/interaction/indicators/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/indicators/linux/light/results.json"}},
       {"name": "ContentUnavailableView", "check": "Compare icon, title, description, actions and empty search states.", "topic": "controls-and-indicators"}
     ]

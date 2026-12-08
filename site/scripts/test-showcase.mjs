@@ -714,6 +714,19 @@ async function checkCaptures(page) {
         assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
       }
     }
+    const waiting = page.locator("#waiting-progress figure:visible");
+    assert.equal(await waiting.count(), 1);
+    const activityClip = waiting.locator("video");
+    assert((await activityClip.getAttribute("aria-label")).includes(appearance + " mode"));
+    assert(await activityClip.evaluate(el => el.controls && el.paused && !el.autoplay && el.clientHeight >= el.clientWidth / 2 + 50));
+    for (const asset of [await activityClip.getAttribute("poster"), await activityClip.locator("source").getAttribute("src")]) {
+      assert((await page.request.head(new URL(asset, origin).href)).ok());
+    }
+    const activity = await (await page.request.get(new URL("/source/activity.txt", origin).href)).json();
+    const activityTiming = activity[appearance];
+    for (const value of [activityTiming.gpui.barMs + " ms", activityTiming.swiftui.spinnerMs + " ms", activityTiming.rgbMAE.spinner.toFixed(2)]) {
+      assert((await waiting.innerText()).includes(value));
+    }
     const indicators = page.locator("#glass-indicators");
     const indicatorReport = await (await page.request.get(new URL("/source/indicators.txt", origin).href)).json();
     for (const i of [0, 3, 6, 9]) {

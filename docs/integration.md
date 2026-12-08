@@ -789,7 +789,23 @@ let indicators = div().w(px(240.)).flex().flex_col().child(download).child(stora
 
 Bars take the available width. Use `.circular()` for a 32 pt progress ring or a 58 pt capacity ring. The gauge requires a finite increasing range. Both controls clamp out-of-range values and treat NaN as the minimum. They expose the current reading without adding an extra Tab stop. Call `cx.notify()` after a host value changes.
 
-Run the [example](../crates/glassloom/examples/indicators.rs) and adjust the percentage with the Stepper or Left and Right. Click the material name to cycle through Clear, Regular and Frosted. The bar and ring are foreground content on one shared glass panel.
+When a total is unavailable, switch between the two constructors with the same ID and label. For example, let the host supply a fraction as an `Option<f64>`.
+
+```rust
+use glassloom::GlassProgressView;
+
+fn sync_progress(fraction: Option<f64>, reduce_motion: bool) -> GlassProgressView {
+    let progress = match fraction {
+        Some(value) => GlassProgressView::new("sync", "Sync", value),
+        None => GlassProgressView::indeterminate("sync", "Sync"),
+    };
+    progress.circular().reduce_motion(reduce_motion)
+}
+```
+
+Omit `.circular()` for a moving bar. Tint applies to the bar. The spinner uses the appearance’s neutral foreground. The waiting state has no percentage range. Use `.reduce_motion(true)` to hold a still symbol. Passing `false` leaves system motion preferences in effect. When a fraction arrives, render the same ID with `new` and call `cx.notify()` as usual.
+
+Run the [example](../crates/glassloom/examples/indicators.rs) and adjust the percentage with the Stepper or Left and Right. Press W to wait and R to hold still. Changing the value restores the percentage. Click the material name to cycle through Clear, Regular and Frosted. The bar and ring are foreground content on one shared glass panel.
 
 ```sh
 cargo run --locked -p glassloom --example indicators
@@ -798,6 +814,8 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example indicators
 ```
 
 Append `-- --study` to show the [four comparison styles](../crates/glassloom/examples/indicators/scene.rs) on a plain background. Home and End select the endpoints. Keys 1 through 6 select amber samples and 7 and 8 select rose. For a [SwiftUI comparison](research.md#progress-and-capacity) run `./scripts/compare-indicators` on a 2× Mac with Screen Recording and Accessibility access. For the Linux replays, run `./scripts/compare-linux --indicators` and repeat with `GLASS_APPEARANCE=dark`.
+
+To reproduce the [waiting and restart comparison](research.md#waiting-for-progress), run `./scripts/compare-indicators --activity` on the same Mac setup. Keep the fixture in front until the replay ends. Run `./scripts/compare-linux --indicators --activity` in both appearances for X11 and Wayland. The reduced state in this replay uses the app override.
 
 ## Add a stepper
 

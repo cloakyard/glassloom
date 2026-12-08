@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/interaction/activity/results.json", file: "activity", label: "Bar and spinner motion against SwiftUI" },
+  { path: "evidence/interaction/activity/linux/light/results.json", file: "activity-linux-light", label: "Waiting and reduced motion on Linux in light mode" },
+  { path: "evidence/interaction/activity/linux/dark/results.json", file: "activity-linux-dark", label: "Waiting and reduced motion on Linux in dark mode" },
   { path: "evidence/interaction/indicators/results.json", file: "indicators", label: "Progress and capacity against SwiftUI in both appearances" },
   { path: "evidence/interaction/indicators/linux/light/results.json", file: "indicators-linux-light", label: "Light progress and capacity on X11 and Wayland" },
   { path: "evidence/interaction/indicators/linux/dark/results.json", file: "indicators-linux-dark", label: "Dark progress and capacity on X11 and Wayland" },
