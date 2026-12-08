@@ -90,3 +90,47 @@ class Preferences(unittest.TestCase):
 
         with patch.object(preferences, "read_rgb", leak), self.assertRaisesRegex(ValueError, "leaked"):
             preferences.grade(DATA)
+
+
+paired_spec = importlib.util.spec_from_file_location("paired", HERE / "verify-paired-opaque.py")
+paired = importlib.util.module_from_spec(paired_spec)
+paired_spec.loader.exec_module(paired)
+
+
+class PairedOpacity(unittest.TestCase):
+    def setUp(self):
+        self.frame = paired.read_rgb(DATA/"paired/light", "chart-opaque-000")
+        _, masks = paired.capsule_masks(self.frame, 365)
+        self.inside = masks["interior"]
+        self.label = paired.np.s_[341:389, 594:806]
+
+    def measure(self):
+        return paired.measure(self.frame, self.inside, self.label, "Clear")
+
+    def test_white_ink_on_clear(self):
+        self.assertEqual(self.measure()["ink"], 255)
+
+    def test_missing_label(self):
+        self.frame[self.label] = 79
+        with self.assertRaisesRegex(ValueError, "missing"):
+            self.measure()
+
+    def test_wrong_foreground(self):
+        text = self.frame[self.label]
+        text[text == 255] = 0
+        with self.assertRaisesRegex(ValueError, "contrast"):
+            self.measure()
+
+    def test_one_leaking_channel(self):
+        self.frame[365, 540, 0] += 1
+        with self.assertRaisesRegex(ValueError, "leak"):
+            self.measure()
+
+    def test_unrestored_clear(self):
+        read = paired.read_rgb
+
+        def stale(directory, name):
+            return read(directory, "chart-opaque-000" if name == "chart-restored-000" else name)
+
+        with patch.object(paired, "read_rgb", stale), self.assertRaisesRegex(ValueError, "restored"):
+            paired.grade(DATA/"paired")

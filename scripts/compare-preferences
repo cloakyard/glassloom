@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in test. Temporarily changes the macOS tint slider and Reduce Transparency."""
+"""Replay app-local opacity or opt into a temporary macOS preference change."""
 import argparse
 import json
 import os
@@ -140,7 +140,9 @@ def live(binary, output, control):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--change-system-settings", action="store_true", required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--change-system-settings", action="store_true")
+    mode.add_argument("--paired", action="store_true", help="capture app-local opacity without changing settings")
     parser.add_argument("--probe", type=Path)
     args = parser.parse_args()
     os.chdir(ROOT)
@@ -151,6 +153,12 @@ if __name__ == "__main__":
     (ROOT/"target").mkdir(exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix="glass-preferences.",dir=ROOT/"target"))
     print("Captures", out, flush=True)
-    subprocess.run(["xcrun", "swiftc", "reference/DisplayContrast.swift", "-o", out/"control"], check=True)
-    live(probe, out, out/"control")
-    subprocess.run([os.environ.get("PYTHON", sys.executable), "scripts/verify-preferences.py", out], check=True)
+    if args.paired:
+        subprocess.run([probe, "--capture-preferences", out], check=True,
+                       env=dict(os.environ, GLASSLOOM_PREFERENCE_STUDY="paired"))
+        verifier = "scripts/verify-paired-opaque.py"
+    else:
+        subprocess.run(["xcrun", "swiftc", "reference/DisplayContrast.swift", "-o", out/"control"], check=True)
+        live(probe, out, out/"control")
+        verifier = "scripts/verify-preferences.py"
+    subprocess.run([os.environ.get("PYTHON", sys.executable), verifier, out], check=True)

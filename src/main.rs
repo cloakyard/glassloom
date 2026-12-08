@@ -53,6 +53,7 @@ struct Probe {
     slider_editing: bool,
     slider_comparison: bool,
     preference_path: Option<std::path::PathBuf>,
+    paired_opaque: Option<bool>,
     neutral: bool,
     calibration_ramp: bool,
     calibration_fill: Option<u32>,
@@ -103,13 +104,16 @@ impl Render for Probe {
             .size_full(),
         );
         let capsule = capsule.when(matches!(mode, Mode::Glass | Mode::Flat), |host| {
-            host.child(
-                GlassSurface::at_strength(f32::from(percent) / 100., px(38.))
-                    .refraction(mode == Mode::Glass),
-            )
-            .child(
+            let surface = GlassSurface::at_strength(f32::from(percent) / 100., px(38.))
+                .refraction(mode == Mode::Glass);
+            let (surface, ink) = match self.paired_opaque {
+                Some(opaque) => surface.opaque(opaque).with_adaptive_foreground(window),
+                // Preserve the original unpaired preference study as a control.
+                None => (surface, rgb(if dark { 0xffffff } else { 0x000000 })),
+            };
+            host.child(surface).child(
                 div()
-                    .text_color(rgb(if dark { 0xffffff } else { 0x000000 }))
+                    .text_color(ink)
                     .text_size(px(20.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child("Soundings"),
@@ -416,6 +420,7 @@ fn main() {
                             slider_editing: false,
                             slider_comparison: slider_capture,
                             preference_path,
+                            paired_opaque: (!preference_capture).then_some(false),
                             neutral: false,
                             calibration_ramp: false,
                             calibration_fill: None,

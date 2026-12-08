@@ -16,6 +16,7 @@ done
 "$python" scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
+"$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
 "$python" scripts/verify-slider.py evidence/installation/0.1/slider --check-recorded
 "$python" scripts/verify-slider.py evidence/installation/0.1/registry-shared/preview-slider --check-recorded
 recovery=evidence/renderer/recovery

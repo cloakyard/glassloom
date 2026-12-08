@@ -1,0 +1,354 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "scenes": {
+      "chart": {
+        "0": {
+          "before": {
+            "interior": 176.245,
+            "rim": 130.591
+          },
+          "paired": {
+            "interior": 10.553,
+            "rim": 22.24
+          }
+        },
+        "50": {
+          "before": {
+            "interior": 13.489,
+            "rim": 15.354
+          },
+          "paired": {
+            "interior": 13.489,
+            "rim": 14.03
+          }
+        },
+        "100": {
+          "before": {
+            "interior": 7.35,
+            "rim": 9.646
+          },
+          "paired": {
+            "interior": 4.101,
+            "rim": 7.443
+          }
+        }
+      },
+      "steps": {
+        "0": {
+          "before": {
+            "interior": 170.42,
+            "rim": 124.202
+          },
+          "paired": {
+            "interior": 4.888,
+            "rim": 19.667
+          }
+        },
+        "50": {
+          "before": {
+            "interior": 4.371,
+            "rim": 11.087
+          },
+          "paired": {
+            "interior": 4.371,
+            "rim": 8.321
+          }
+        },
+        "100": {
+          "before": {
+            "interior": 5.217,
+            "rim": 9.129
+          },
+          "paired": {
+            "interior": 1.622,
+            "rim": 6.781
+          }
+        }
+      }
+    },
+    "samples": [
+      {
+        "tone": 79,
+        "ink": 255,
+        "contrast": 8.191
+      },
+      {
+        "tone": 96,
+        "ink": 255,
+        "contrast": 6.289
+      },
+      {
+        "tone": 113,
+        "ink": 255,
+        "contrast": 4.881
+      },
+      {
+        "tone": 130,
+        "ink": 0,
+        "contrast": 5.465
+      },
+      {
+        "tone": 147,
+        "ink": 0,
+        "contrast": 6.835
+      },
+      {
+        "tone": 164,
+        "ink": 0,
+        "contrast": 8.425
+      },
+      {
+        "tone": 180,
+        "ink": 0,
+        "contrast": 10.128
+      },
+      {
+        "tone": 197,
+        "ink": 0,
+        "contrast": 12.167
+      },
+      {
+        "tone": 214,
+        "ink": 0,
+        "contrast": 14.449
+      },
+      {
+        "tone": 231,
+        "ink": 0,
+        "contrast": 16.982
+      },
+      {
+        "tone": 248,
+        "ink": 0,
+        "contrast": 19.774
+      },
+      {
+        "tone": 248,
+        "ink": 0,
+        "contrast": 19.774
+      },
+      {
+        "tone": 247,
+        "ink": 0,
+        "contrast": 19.602
+      },
+      {
+        "tone": 247,
+        "ink": 0,
+        "contrast": 19.602
+      },
+      {
+        "tone": 246,
+        "ink": 0,
+        "contrast": 19.432
+      },
+      {
+        "tone": 246,
+        "ink": 0,
+        "contrast": 19.432
+      },
+      {
+        "tone": 245,
+        "ink": 0,
+        "contrast": 19.262
+      },
+      {
+        "tone": 245,
+        "ink": 0,
+        "contrast": 19.262
+      },
+      {
+        "tone": 244,
+        "ink": 0,
+        "contrast": 19.093
+      },
+      {
+        "tone": 244,
+        "ink": 0,
+        "contrast": 19.093
+      },
+      {
+        "tone": 243,
+        "ink": 0,
+        "contrast": 18.925
+      }
+    ]
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "scenes": {
+      "chart": {
+        "0": {
+          "before": {
+            "interior": 40.974,
+            "rim": 30.525
+          },
+          "paired": {
+            "interior": 5.948,
+            "rim": 13.113
+          }
+        },
+        "50": {
+          "before": {
+            "interior": 10.503,
+            "rim": 24.92
+          },
+          "paired": {
+            "interior": 10.503,
+            "rim": 15.191
+          }
+        },
+        "100": {
+          "before": {
+            "interior": 3.018,
+            "rim": 20.992
+          },
+          "paired": {
+            "interior": 3.018,
+            "rim": 8.751
+          }
+        }
+      },
+      "steps": {
+        "0": {
+          "before": {
+            "interior": 38.751,
+            "rim": 29.949
+          },
+          "paired": {
+            "interior": 4.138,
+            "rim": 13.938
+          }
+        },
+        "50": {
+          "before": {
+            "interior": 3.088,
+            "rim": 24.372
+          },
+          "paired": {
+            "interior": 3.088,
+            "rim": 10.722
+          }
+        },
+        "100": {
+          "before": {
+            "interior": 1.674,
+            "rim": 22.08
+          },
+          "paired": {
+            "interior": 1.674,
+            "rim": 9.079
+          }
+        }
+      }
+    },
+    "samples": [
+      {
+        "tone": 14,
+        "ink": 255,
+        "contrast": 19.305
+      },
+      {
+        "tone": 18,
+        "ink": 255,
+        "contrast": 18.734
+      },
+      {
+        "tone": 22,
+        "ink": 255,
+        "contrast": 18.096
+      },
+      {
+        "tone": 25,
+        "ink": 255,
+        "contrast": 17.582
+      },
+      {
+        "tone": 29,
+        "ink": 255,
+        "contrast": 16.858
+      },
+      {
+        "tone": 33,
+        "ink": 255,
+        "contrast": 16.102
+      },
+      {
+        "tone": 37,
+        "ink": 255,
+        "contrast": 15.328
+      },
+      {
+        "tone": 41,
+        "ink": 255,
+        "contrast": 14.548
+      },
+      {
+        "tone": 44,
+        "ink": 255,
+        "contrast": 13.965
+      },
+      {
+        "tone": 48,
+        "ink": 255,
+        "contrast": 13.198
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      },
+      {
+        "tone": 52,
+        "ink": 255,
+        "contrast": 12.45
+      }
+    ]
+  }
+}
