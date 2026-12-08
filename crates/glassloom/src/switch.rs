@@ -14,6 +14,7 @@ struct Transition {
     start: Instant,
     velocity: f32,
     strain: f32,
+    strain_rate: f32,
     spring_end: f32,
 }
 
@@ -28,13 +29,14 @@ impl Transition {
             start: now,
             velocity: 0.,
             strain: 0.,
+            strain_rate: 0.,
             spring_end: Self::HELD_END,
         }
     }
 
     // A fresh drag starts with an impulse. On reversal, dissipate more
     // of the incoming speed for a short excursion. A return from the far
-    // edge takes up a fraction of the impulse of a fresh drag.
+    // edge can take up the full impulse of a fresh drag.
     fn preview(&mut self, to: f32, at: Instant, dragging: bool, instant: bool) {
         let drag = dragging && self.to != to && !instant;
         let moving = drag && self.sample(at, true).1;
@@ -44,9 +46,11 @@ impl Transition {
             if moving {
                 let remaining = (1. - distance.abs()).max(0.);
                 self.velocity *= 1. - remaining * remaining;
-                // Blend in the return impulse over the last fifth of travel.
-                let edge = (1. - remaining * 5.).max(0.);
-                self.velocity += 0.8 * distance.clamp(-1., 1.) * edge * edge * (3. - 2. * edge);
+                // As the thumb approaches the midpoint, start the return
+                // progressively. Short excursions can still coast outward.
+                let across = ((distance.abs() - 0.45) / 0.4).clamp(0., 1.);
+                self.velocity +=
+                    1.6 * distance.clamp(-1., 1.) * across * across * (3. - 2. * across);
             } else {
                 self.velocity = 1.6 * distance;
             }
@@ -61,17 +65,32 @@ impl Transition {
         self.spring_end = self.spring_end.min(t + 0.48);
     }
 
-    // The lens reaches its widest point just after the midpoint crossing.
-    // A turn inherits the visible stretch and blends into the new pulse.
     fn stretch(self, now: Instant) -> f32 {
+        self.deformation(now).0
+    }
+
+    // Finish the incoming stretch through a turn. A lens still under
+    // tension briefly narrows before it can extend in the other direction.
+    fn deformation(self, now: Instant) -> (f32, f32) {
         let t = now.saturating_duration_since(self.start).as_secs_f32();
         const DURATION: f32 = 0.33;
+        const RELAX: f32 = 0.15;
         if t >= DURATION {
-            return 0.;
+            return (0., 0.);
         }
-        let wave = (std::f32::consts::PI * (t / DURATION)).sin().powi(2);
-        let carry = if t < DURATION / 2. { self.strain } else { 0. };
-        carry + ((self.from - self.to).abs() - carry) * wave
+        // Cubic Hermite decay to zero strain and zero strain rate.
+        let u = (t / RELAX).min(1.);
+        let v = 1. - u;
+        let carry = self.strain * v * v * (1. + 2. * u) + self.strain_rate * t * v * v;
+        let rate = -6. * self.strain * u * v / RELAX + self.strain_rate * v * (1. - 3. * u);
+        let tension = self.strain.clamp(0., 1.);
+        let amplitude = (self.from - self.to).abs() * (1. - tension) - 0.55 * tension;
+        let frequency = std::f32::consts::PI / DURATION;
+        let (sin, cos) = (frequency * t).sin_cos();
+        (
+            carry + amplitude * sin * sin,
+            rate + 2. * amplitude * frequency * sin * cos,
+        )
     }
 
     // Damped displacement and its derivative, in track lengths and lengths/second.
@@ -134,17 +153,19 @@ impl Transition {
             } else {
                 0.
             };
+            let (strain, strain_rate) = if spring && moving {
+                self.deformation(now)
+            } else {
+                (0., 0.)
+            };
             *self = Self {
                 from,
                 to,
                 start: now,
                 velocity,
                 spring_end: Self::HELD_END,
-                strain: if spring && moving {
-                    self.stretch(now)
-                } else {
-                    0.
-                },
+                strain,
+                strain_rate,
             };
         }
     }
@@ -742,14 +763,56 @@ mod tests {
                 let fraction = signed_speed / passive.velocity.abs();
                 match delay {
                     90 => assert!((0.6..0.75).contains(&fraction)),
-                    150 => assert!((0.9..0.98).contains(&fraction)),
-                    _ => assert!((-0.85..-0.6).contains(&signed_speed)),
+                    150 => assert!(signed_speed.abs() < 0.15),
+                    _ => assert!((-1.65..-1.45).contains(&signed_speed)),
                 }
                 let later = at(delay + 100);
                 assert!(
                     (drag.sample(later, true).0 - initial).abs()
                         < (passive.sample(later, true).0 - initial).abs()
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn reversing_a_stretched_lens_preserves_its_rate_then_narrows_it() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for initial in [0., 1.] {
+            for delay in [90, 120, 150, 190, 230, 280] {
+                let mut x = Transition::at(initial, start);
+                x.preview(1. - initial, start, true, false);
+                let incoming = x.deformation(at(delay));
+                x.preview(initial, at(delay), true, false);
+                assert_eq!(x.deformation(at(delay)), incoming);
+                if delay == 150 {
+                    assert!(x.stretch(at(delay + 165)) < -0.4);
+                }
+                for t in [15, 65, 135, 155, 220, 300] {
+                    let now = at(delay + t);
+                    let dt = Duration::from_micros(250);
+                    let measured = (x.stretch(now + dt) - x.stretch(now - dt)) / 0.0005;
+                    assert!((measured - x.deformation(now).1).abs() < 0.002);
+                }
+                assert_eq!(x.deformation(at(delay + 330)), (0., 0.));
+            }
+        }
+    }
+
+    #[test]
+    fn repeated_turns_keep_lens_deformation_bounded() {
+        for period in [8, 16, 45, 90, 130, 180, 260] {
+            let start = Instant::now();
+            let mut x = Transition::at(0., start);
+            for i in 0..64 {
+                let turn = start + Duration::from_millis(i * period);
+                x.preview((1 - i % 2) as f32, turn, true, false);
+                for t in (0..period).step_by(4) {
+                    let (strain, rate) = x.deformation(turn + Duration::from_millis(t));
+                    assert!((-0.6..=1.2).contains(&strain), "{period} {strain}");
+                    assert!(rate.abs() < 20.);
+                }
             }
         }
     }
