@@ -1,0 +1,18 @@
+#!/bin/bash
+# Capture the native progress and capacity styles and their Rust counterparts in matched windows.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/indicators.XXXXXX")
+echo "Indicators captures: $run"
+xcrun swiftc reference/interaction/IndicatorsAX.swift -o "$run/ax"
+xcrun swiftc reference/interaction/{ControlRecording,IndicatorsReplay,IndicatorsReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+export GLASS_INDICATORS_AX_CLIENT="$run/ax"
+for theme in light dark; do
+    mkdir -p "$run/$theme"/{swiftui,gpui}
+    "$run/native" "$run/$theme/swiftui" "$theme"
+    "$probe" --capture-indicators "$run/$theme/gpui" "$theme"
+done
+"${PYTHON:-python3}" scripts/verify-indicators.py "$run"

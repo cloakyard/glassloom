@@ -28,6 +28,9 @@ extra=
 if [ "${1:-}" = --regions ]; then
     example=backdrop_regions
     shift
+elif [ "${1:-}" = --indicators ]; then
+    example=indicators
+    shift
 elif [ "${1:-}" = --stepper ]; then
     example=stepper
     shift
@@ -150,12 +153,17 @@ for backend in x11 wayland; do
     for scale in 1 2; do
         dir="$out/$backend-$scale"
         case "$example" in
+            indicators) run_window -e GLASS_INDICATORS=1 ;;
             stepper) run_window -e GLASS_STEPPER=1 ;;
             opaque_button) run_window -e GLASS_OPAQUE_BUTTON=1 ;;
             *) run_window ;;
         esac
     done
 done
+if [ "$example" = indicators ]; then
+    "${PYTHON:-python3}" scripts/verify-indicators.py "$out" --linux "$appearance"
+    exit 0
+fi
 if [ "$example" = stepper ]; then
     "${PYTHON:-python3}" scripts/verify-stepper.py "$out" --linux "$appearance"
     exit 0

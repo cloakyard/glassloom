@@ -1,6 +1,8 @@
 //! Live comparison using the public Rust control and the SwiftUI fixture's event driver.
 #[path = "../crates/glassloom/examples/button/grid.rs"]
 mod grid;
+#[path = "../crates/glassloom/examples/indicators/scene.rs"]
+mod indicators;
 #[path = "../crates/glassloom/examples/sheet/nested.rs"]
 mod nested;
 use glassloom::{
@@ -23,6 +25,7 @@ enum Control {
     Picker,
     Slider,
     Stepper,
+    Indicators,
     Switch,
     Menu,
     Sheet,
@@ -223,6 +226,9 @@ impl Render for Specimen {
                     ),
             );
         }
+        if self.control == Control::Indicators {
+            return indicators::scene(self.selection, self.alternate);
+        }
         if self.control == Control::Stepper {
             let view = cx.weak_entity();
             return div()
@@ -382,6 +388,12 @@ unsafe extern "C" {
         context: *mut c_void,
         command: extern "C" fn(*mut c_void, i32) -> i32,
     );
+    fn probe_start_indicators_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
     fn probe_start_stepper_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -509,6 +521,14 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     _ => i32::from(v.parent.is_some()),
                 });
             }
+            if v.control == Control::Indicators {
+                if (100..=200).contains(&op) || (300..=400).contains(&op) {
+                    v.alternate = op >= 300;
+                    v.selection = ((op - 100) % 200) as usize;
+                    cx.notify();
+                }
+                return v.selection as i32;
+            }
             if v.control == Control::Stepper {
                 match op {
                     1 => v.selection = 10,
@@ -611,6 +631,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             .expect("install the presentation observer once");
     }
     let control = match flag {
+        "--capture-indicators" => Control::Indicators,
         "--capture-stepper" => Control::Stepper,
         "--capture-slider-motion" => Control::Slider,
         "--capture-switch" => Control::Switch,
@@ -697,6 +718,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         Control::Picker => probe_start_picker_replay,
                         Control::Slider => probe_start_slider_replay,
                         Control::Stepper => probe_start_stepper_replay,
+                        Control::Indicators => probe_start_indicators_replay,
                         Control::Switch => probe_start_switch_replay,
                         Control::Menu => probe_start_menu_replay,
                         Control::Sheet => probe_start_sheet_replay,

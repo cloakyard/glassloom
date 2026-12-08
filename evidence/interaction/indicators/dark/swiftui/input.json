@@ -1,0 +1,21 @@
+{
+  "increaseContrast" : false,
+  "levels" : [
+    0,
+    1,
+    25,
+    50,
+    73,
+    99,
+    100,
+    37,
+    0,
+    73,
+    25,
+    0
+  ],
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

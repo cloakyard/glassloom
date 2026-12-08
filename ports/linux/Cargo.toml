@@ -70,3 +70,7 @@ path = "../../crates/glassloom/examples/stepper.rs"
 [[test]]
 name = "api_0_1"
 path = "../../crates/glassloom/tests/api_0_1.rs"
+
+[[example]]
+name = "indicators"
+path = "../../crates/glassloom/examples/indicators.rs"
