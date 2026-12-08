@@ -14,9 +14,13 @@ struct Transition {
     start: Instant,
     velocity: f32,
     strain: f32,
+    spring_end: f32,
 }
 
 impl Transition {
+    const HELD_END: f32 = 0.70;
+    const FINISH: f32 = 0.14;
+
     fn at(value: f32, now: Instant) -> Self {
         Self {
             from: value,
@@ -24,12 +28,13 @@ impl Transition {
             start: now,
             velocity: 0.,
             strain: 0.,
+            spring_end: Self::HELD_END,
         }
     }
 
     // A fresh drag starts with an impulse. On reversal, dissipate more
     // of the incoming speed for a short excursion. A return from the far
-    // edge already has very little incoming speed and needs no added push.
+    // edge takes up a fraction of the impulse of a fresh drag.
     fn preview(&mut self, to: f32, at: Instant, dragging: bool, instant: bool) {
         let drag = dragging && self.to != to && !instant;
         let moving = drag && self.sample(at, true).1;
@@ -39,10 +44,21 @@ impl Transition {
             if moving {
                 let remaining = (1. - distance.abs()).max(0.);
                 self.velocity *= 1. - remaining * remaining;
+                // Blend in the return impulse over the last fifth of travel.
+                let edge = (1. - remaining * 5.).max(0.);
+                self.velocity += 0.8 * distance.clamp(-1., 1.) * edge * edge * (3. - 2. * edge);
             } else {
                 self.velocity = 1.6 * distance;
             }
         }
+    }
+
+    // The lifted glass keeps its long recoil. Once released, settle the
+    // white thumb before the spring can start a second visible oscillation.
+    // Count from release, preserving any earlier natural stop on a long drag.
+    fn release(&mut self, now: Instant) {
+        let t = now.saturating_duration_since(self.start).as_secs_f32();
+        self.spring_end = self.spring_end.min(t + 0.48);
     }
 
     // The lens reaches its widest point just after the midpoint crossing.
@@ -68,12 +84,21 @@ impl Transition {
         let b = (self.velocity + DECAY * a) / RATE;
         let offset = envelope * (a * cos + b * sin);
         let speed = envelope * RATE * (b * cos - a * sin) - DECAY * offset;
+        let left = self.spring_end - t;
+        if self.spring_end < Self::HELD_END && left < Self::FINISH {
+            // Differentiate the envelope as well as the spring. A new drag
+            // interrupting the finish inherits the actual attenuated speed.
+            let u = (left / Self::FINISH).max(0.);
+            let weight = u * u * (3. - 2. * u);
+            let slope = -6. * u * (1. - u) / Self::FINISH;
+            return (self.to + weight * offset, weight * speed + slope * offset);
+        }
         (self.to + offset, speed)
     }
 
     fn sample(self, now: Instant, spring: bool) -> (f32, bool) {
         let t = now.saturating_duration_since(self.start).as_secs_f32();
-        let end = if spring { 0.70 } else { 0.205 };
+        let end = if spring { self.spring_end } else { 0.205 };
         if (self.from == self.to && self.velocity == 0.) || t >= end {
             return (self.to, false);
         }
@@ -114,6 +139,7 @@ impl Transition {
                 to,
                 start: now,
                 velocity,
+                spring_end: Self::HELD_END,
                 strain: if spring && moving {
                     self.stretch(now)
                 } else {
@@ -223,6 +249,9 @@ impl State {
             lift_enabled && matches!(self.gesture, Gesture::Drag(_)),
             motion == Motion::Instant,
         );
+        if self.gesture == Gesture::Idle && motion == Motion::Glass {
+            self.position.release(start);
+        }
         let (lift, rising) = self.lift.sample(now, false);
         let (position, moving) = self.position.sample(now, true);
         let stretch = self.position.stretch(now) * lift;
@@ -698,7 +727,7 @@ mod tests {
     }
 
     #[test]
-    fn short_turns_brake_more_than_late_turns_without_reversing_velocity() {
+    fn short_turns_coast_while_late_turns_start_the_return() {
         let start = Instant::now();
         let at = |ms| start + Duration::from_millis(ms);
         for initial in [0., 1.] {
@@ -711,11 +740,10 @@ mod tests {
                 drag.preview(initial, turn, true, false);
                 let signed_speed = drag.velocity * (1. - 2. * initial);
                 let fraction = signed_speed / passive.velocity.abs();
-                assert!(signed_speed > 0.);
                 match delay {
                     90 => assert!((0.6..0.75).contains(&fraction)),
                     150 => assert!((0.9..0.98).contains(&fraction)),
-                    _ => assert!(fraction > 0.99),
+                    _ => assert!((-0.85..-0.6).contains(&signed_speed)),
                 }
                 let later = at(delay + 100);
                 assert!(
@@ -724,6 +752,47 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn white_thumb_finishes_from_release_without_extending_a_held_spring() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for delay in [0, 65, 95, 230, 650] {
+            let mut x = Transition::at(0., start);
+            x.preview(1., start, delay > 0, false);
+            let held = x;
+            x.release(at(delay));
+            let end = (delay + 480).min(700);
+            assert_eq!(x.sample(at(delay), true), held.sample(at(delay), true));
+            assert!(x.sample(at(end - 1), true).1);
+            x.release(at(end - 1));
+            assert_eq!(x.sample(at(end + 1), true), (1., false));
+            assert_eq!(x.sample(at(1200), true), (1., false));
+            assert!(held.sample(at(699), true).1);
+        }
+    }
+
+    #[test]
+    fn interrupted_finish_inherits_the_visible_position_and_derivative() {
+        let start = Instant::now();
+        let mut x = Transition::at(0., start);
+        x.preview(1., start, false, false);
+        x.release(start);
+        // Keep each difference on a single side of the envelope boundary.
+        for t in [0.339, 0.341, 0.39, 0.43, 0.475] {
+            let numerical = (x.spring(t + 0.0005).0 - x.spring(t - 0.0005).0) / 0.001;
+            assert!((x.spring(t).1 - numerical).abs() < 0.001, "{t}");
+        }
+        let now = start + Duration::from_millis(405);
+        let position = x.sample(now, true).0;
+        x.preview(0., now, true, false);
+        assert!((x.sample(now, true).0 - position).abs() < 1e-6);
+        assert!(x.sample(now + Duration::from_millis(600), true).1);
+        assert_eq!(
+            x.sample(now + Duration::from_millis(700), true),
+            (0., false)
+        );
     }
 
     #[test]
