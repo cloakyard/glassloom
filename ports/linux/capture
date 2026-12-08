@@ -209,7 +209,7 @@ PYTHON
         exit 0
     elif [[ ${GLASS_FIELDS:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
-        python3 /study/ports/linux/fields.py "$app_pid" "$backend" "$scale" "$geometry" "$out"
+        python3 /study/ports/linux/fields.py "$app_pid" "$backend" "$scale" "$geometry" "$out" "${GLASS_FIELD_STUDY:-fields}"
         vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
         exit 0
     elif [[ ${GLASS_SEARCH:-0} == 1 ]]; then

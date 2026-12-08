@@ -73,11 +73,12 @@ impl Example {
             None | Some("") => "empty",
             Some("ke") => "pair",
             Some("lakeke") => "full",
+            Some("lake lake") => "phrase",
             _ => "unexpected",
         };
         let plain = match name.text() {
             "" | "l" | "la" | "lak" | "lake" | "lakek" | "lakeke" | "lake " | "lake l"
-            | "lake la" | "lake lak" | "lake lake" => name.text(),
+            | "lake la" | "lake lak" | "lake lake" | "lake k" => name.text(),
             _ => "unexpected",
         };
         format!(

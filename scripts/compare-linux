@@ -3,6 +3,7 @@
 set -eu
 cache=${GLASSLOOM_LINUX_CACHE:-glassloom-linux}
 cd "$(dirname "$0")/.."
+field_study=fields
 example=linux_glass
 indicator_test=indicators
 checkbox_button=0
@@ -49,6 +50,10 @@ elif [ "${1:-}" = --sidebar ]; then
     shift
 elif [ "${1:-}" = --collections ]; then
     example=collections
+    shift
+elif [ "${1:-}" = --editing ]; then
+    example=fields
+    field_study=editing
     shift
 elif [ "${1:-}" = --fields ]; then
     example=fields
@@ -226,7 +231,7 @@ for backend in x11 wayland; do
             shapes) run_window -e GLASS_SHAPES=1 ;;
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
-            fields) run_window -e GLASS_FIELDS=1 ;;
+            fields) run_window -e GLASS_FIELDS=1 -e GLASS_FIELD_STUDY="$field_study" ;;
             search) run_window -e GLASS_SEARCH=1 ;;
             navigation) run_window -e GLASS_NAVIGATION=1 ;;
             forms) run_window -e GLASS_FORMS=1 ;;
@@ -240,7 +245,9 @@ for backend in x11 wayland; do
     done
 done
 if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = stacks ] || [ "$example" = collections ]; then
-    "${PYTHON:-python3}" "scripts/verify-$example.py" "$out" --linux "$appearance"
+    set -- "$out" --linux "$appearance"
+    if [ "$field_study" = editing ]; then set -- "$@" --editing; fi
+    "${PYTHON:-python3}" "scripts/verify-$example.py" "$@"
     exit 0
 fi
 if [ "$example" = indicators ]; then

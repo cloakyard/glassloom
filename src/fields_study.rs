@@ -4,7 +4,7 @@ mod scene;
 use gpui::{App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size};
 use std::{path::PathBuf, time::Duration};
 
-pub fn run(dir: PathBuf, dark: bool) {
+pub fn run(dir: PathBuf, dark: bool, editing: bool) {
     Application::new().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(416.), px(206.)), cx);
         let handle = cx
@@ -22,18 +22,50 @@ pub fn run(dir: PathBuf, dark: bool) {
         cx.activate(true);
         cx.spawn(async move |cx| {
             let mut states = String::new();
-            for line in include_str!("../reference/interaction/fields.steps").lines() {
+            let steps = if editing {
+                include_str!("../reference/interaction/editing.steps")
+            } else {
+                include_str!("../reference/interaction/fields.steps")
+            };
+            for line in steps.lines() {
                 let mut fields = line.split_whitespace();
                 let name = fields.next().unwrap();
                 match fields.collect::<Vec<_>>().as_slice() {
-                    [x, y] => {
-                        let point = gpui::point(px(x.parse().unwrap()), px(y.parse().unwrap()));
-                        for phase in [0, 2] {
+                    args @ ([_, _] | [_, _, _]) => {
+                        let (action, x, end) = match args {
+                            [x, y] => ("click", x, y),
+                            [kind, x, y] => (*kind, x, y),
+                            _ => unreachable!(),
+                        };
+                        let (x, end) = (x.parse::<f32>().unwrap(), end.parse::<f32>().unwrap());
+                        let mut events = Vec::new();
+                        if action == "drag" {
+                            events.extend([
+                                (0, x, 83., 1),
+                                (1, (x + end) * 0.5, 83., 1),
+                                (1, end, 83., 1),
+                                (2, end, 83., 1),
+                            ]);
+                        } else {
+                            let count = match action {
+                                "click" => 1,
+                                "double" => 2,
+                                "triple" => 3,
+                                _ => panic!("Invalid click"),
+                            };
+                            for click in 1..=count {
+                                events.extend([(0, x, end, click), (2, x, end, click)]);
+                            }
+                        }
+                        for (phase, x, y, count) in events {
+                            let point = gpui::point(px(x), px(y));
                             handle
-                                .update(cx, |_, w, _| crate::mac::strength_pointer(w, phase, point))
+                                .update(cx, |_, w, _| {
+                                    crate::mac::pointer_clicks(w, phase, point, count)
+                                })
                                 .unwrap();
                             cx.background_executor()
-                                .timer(Duration::from_millis(75))
+                                .timer(Duration::from_millis(60))
                                 .await;
                         }
                     }

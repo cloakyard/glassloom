@@ -9,7 +9,7 @@ from atspi_fixture import Atspi, descendants, example_application
 from gi.repository import GLib
 from pointer_fixture import fixture_pointer, snapshot
 
-pid, backend, scale, geometry, directory = sys.argv[1:]
+pid, backend, scale, geometry, directory, study = sys.argv[1:]
 out = Path(directory)
 keys = {"left": "Left", "right": "Right", "tab": "Tab", "enter": "Return", "backspace": "BackSpace"}
 
@@ -63,7 +63,7 @@ def accessibility():
         if not secure and text:
             value = Atspi.Text.get_text(text, 0, -1)
             assert value in ("", "l", "la", "lak", "lake", "lakek", "lakeke",
-                             "lake ", "lake l", "lake la", "lake lak", "lake lake")
+                             "lake ", "lake l", "lake la", "lake lak", "lake lake", "lake k")
             result[key].update(value=value, caret=Atspi.Text.get_caret_offset(text), selections=[
                 [r.start_offset, r.end_offset] for i in range(Atspi.Text.get_n_selections(text))
                 for r in [Atspi.Text.get_selection(text, i)]])
@@ -73,9 +73,22 @@ def accessibility():
 tree = {}
 states = []
 with fixture_pointer(backend, int(scale), geometry) as pointer:
-    for line in Path("/study/reference/interaction/fields.steps").read_text().splitlines():
+    for line in Path(f"/study/reference/interaction/{study}.steps").read_text().splitlines():
         name, *args = line.split()
-        if len(args) == 2:
+        if len(args) == 3:
+            action, x, end = args[0], int(args[1]), int(args[2])
+            if action == "drag":
+                pointer("move", x, 83)
+                pointer("press")
+                pointer("move", (x+end)//2, 83)
+                pointer("move", end, 83)
+                pointer("release")
+            else:
+                pointer("move", x, end)
+                for _ in range({"double": 2, "triple": 3}[action]):
+                    pointer("press")
+                    pointer("release")
+        elif len(args) == 2:
             pointer("move", *map(int, args))
             pointer("press", delay=.065)
             pointer("release")
@@ -87,7 +100,7 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
         log = (out/"window.log").read_text().splitlines()
         state = next(s.removeprefix("fields state ") for s in reversed(log) if s.startswith("fields state "))
         states.append(name+" "+state)
-        if name == "two-words":
+        if study == "fields" and name == "two-words":
             node, = [n for n in descendants(app) if n.get_role() == Atspi.Role.ENTRY]
             text = node.get_text_iface()
             for step, action in [("ax-select", lambda: Atspi.Text.add_selection(text, 0, 4)),

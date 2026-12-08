@@ -80,3 +80,30 @@ class FieldsTest(unittest.TestCase):
                     (path/(action+".png")).write_bytes((folder/(source+".png")).read_bytes())
                 with self.subTest(step=step), self.assertRaises(AssertionError):
                     study["check_actions"](path, 1, "light", frames)
+
+
+class EditingTest(unittest.TestCase):
+    folder = study["REFERENCE"]/"editing/light/gpui"
+
+    def test_undo_requires_a_painted_selection(self):
+        stale = study["read"](self.folder/"redo-edit.png", 2, metal=True)
+        with self.assertRaises(AssertionError):
+            study["measure"](stale, 2, "light", "undo-edit", study["EDITING"])
+
+    def test_redo_after_new_edit_must_leave_the_new_text(self):
+        text = (self.folder/"states.txt").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path/"states.txt").write_text(text.replace("stale-redo name=lake k", "stale-redo name=lake la"))
+            with self.assertRaises(AssertionError):
+                study["check_trace"](path, study["EDITING"])
+
+    def test_reverse_drag_requires_the_left_caret(self):
+        source = study["REFERENCE"]/"editing/linux/light/x11-1/accessibility.json"
+        tree = json.loads(source.read_text())
+        tree["drag-left"]["name"]["caret"] = 9
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path/"accessibility.json").write_text(json.dumps(tree))
+            with self.assertRaises(AssertionError):
+                study["check_accessibility"](path, study["EDITING"])

@@ -60,15 +60,56 @@ STATES = {
 }
 
 
+# A separate, initially empty editing session. Undo restores the range
+# replaced by a typing group, including both characters of a repeated delete.
+def entry(value, selection, clip="empty"):
+    return (value, 0, "name", selection, clip, 0)
+
+
+PHRASE = "lake lake"
+EDITING = {
+    "initial": STATES["initial"],
+    "name": STATES["name"],
+    **{key: entry(PHRASE[:n], f"{n}+0") for n, key in enumerate(
+        ("letter", "word", "third", "fourth", "space", "next-l", "next-la", "next-lak", "two-words"), 1)},
+    "undo-typing": entry("", "0+0"),
+    "redo-typing": entry(PHRASE, "9+0"),
+    "drag-right": entry(PHRASE, "0+2"),
+    "drag-left": entry(PHRASE, "2+7"),
+    "reset": entry(PHRASE, "9+0"),
+    "second": entry(PHRASE, "5+4"),
+    "replace": entry("lake l", "6+0"),
+    "append": entry("lake la", "7+0"),
+    "undo-edit": entry(PHRASE, "5+4"),
+    "redo-edit": entry("lake la", "7+0"),
+    "restore": entry(PHRASE, "5+4"),
+    "branch": entry("lake k", "6+0"),
+    "stale-redo": entry("lake k", "6+0"),
+    "undo-branch": entry(PHRASE, "5+4"),
+    "first": entry(PHRASE, "0+4"),
+    "whole": entry(PHRASE, "0+9"),
+    "cut-all": entry("", "0+0", "phrase"),
+    "undo-cut": entry(PHRASE, "0+9", "phrase"),
+    "redo-cut": entry("", "0+0", "phrase"),
+    "paste-all": entry(PHRASE, "9+0", "phrase"),
+    "undo-paste": entry("", "0+0", "phrase"),
+    "redo-paste": entry(PHRASE, "9+0", "phrase"),
+    "remove": entry("lake lak", "8+0", "phrase"),
+    "remove-again": entry("lake la", "7+0", "phrase"),
+    "undo-delete": entry(PHRASE, "7+2", "phrase"),
+    "redo-delete": entry("lake la", "7+0", "phrase"),
+}
+
+
 # Linux-only requests inserted between the last typed letter and the first
 # word jump. They must restore the caret before the shared trace resumes.
 ACTIONS = {"ax-select": ("lake lake", 1, "name", "0+4", "full", 1),
            "ax-caret": ("lake lake", 1, "name", "9+0", "full", 1)}
 
 
-def check_trace(folder):
+def check_trace(folder, states=STATES):
     expected = [f"{key} name={plain} masked={count} focus={focus} selection={sel} clip={clip} submits={submits}"
-                for key, (plain, count, focus, sel, clip, submits) in STATES.items()]
+                for key, (plain, count, focus, sel, clip, submits) in states.items()]
     assert (folder/"states.txt").read_text().splitlines() == expected, folder
 
 
@@ -86,8 +127,8 @@ def bounds(mask, scale, left=0, top=0):
             float((x.max()+1)/scale+left), float((y.max()+1)/scale+top)]
 
 
-def measure(image, scale, theme, name):
-    plain, count, focus, selection, _, _ = (STATES if name in STATES else ACTIONS)[name]
+def measure(image, scale, theme, name, states=STATES):
+    plain, count, focus, selection, _, _ = (states if name in states else ACTIONS)[name]
     r, g, b = image.transpose(2, 0, 1)
     blue = b-r > 42
     # Only a focus ring crosses the empty right side of a field.
@@ -132,10 +173,26 @@ def measure(image, scale, theme, name):
     return dict(ring_pt=ring, selection_pt=highlight, mask_pt=dots, text_pt=text)
 
 
-def inspect(folder, scale, theme, metal=False):
-    check_trace(folder)
-    frames = {name: measure(read(folder/(name+".png"), scale, metal), scale, theme, name)
-              for name in STATES}
+def inspect(folder, scale, theme, metal=False, states=STATES):
+    check_trace(folder, states)
+    frames = {name: measure(read(folder/(name+".png"), scale, metal), scale, theme, name, states)
+              for name in states}
+    if states is EDITING:
+        for before, after in [("second", "undo-edit"), ("append", "redo-edit"), ("second", "restore"),
+                              ("branch", "stale-redo"), ("second", "undo-branch"), ("whole", "undo-cut"),
+                              ("paste-all", "redo-paste"), ("remove-again", "redo-delete")]:
+            # A blinking native caret can cover the last half-point of ink.
+            assert error(frames[before]["text_pt"], frames[after]["text_pt"]) <= 0.5, (folder, before, after)
+            for key in ("selection_pt", "ring_pt"):
+                assert frames[before][key] == frames[after][key], (folder, before, after, key)
+        # The two opposite drags partition the line at the same insertion point.
+        a, b, first, second, whole, deleted = [frames[k]["selection_pt"] for k in
+            ("drag-right", "drag-left", "first", "second", "whole", "undo-delete")]
+        assert error([a[0], b[1]], whole) <= 1 and abs(a[1]-b[0]) <= 1, (folder, a, b)
+        assert first[0] == whole[0] and a[1] < first[1] < second[0] < deleted[0], folder
+        assert deleted[1] == second[1] == whole[1], folder
+        assert frames["remove-again"]["text_pt"][2] < frames["remove"]["text_pt"][2] < frames["redo-paste"]["text_pt"][2]
+        return frames
     for before, after in [("pair", "copy"), ("paste", "restore"), ("select", "blocked-copy"),
                           ("select", "blocked-cut"), ("replace", "erase")]:
         assert frames[before] == frames[after], (folder, before, after)
@@ -152,34 +209,35 @@ def error(left, right):
 
 def compare(native, trial):
     def maximum(field):
-        return max(error(native[name][field], trial[name][field]) for name in STATES)
+        return max(error(native[name][field], trial[name][field]) for name in native)
     ring, selection, text = map(maximum, ("ring_pt", "selection_pt", "text_pt"))
-    mask = max(error(a, b) for name in STATES
-               for a, b in zip(native[name]["mask_pt"], trial[name]["mask_pt"], strict=True))
-    assert ring <= 1.5 and mask <= 1.5 and selection <= 6 and text <= 6, (ring, mask, selection, text)
-    return dict(states=len(STATES), max_ring_edge_error_pt=ring, max_mask_edge_error_pt=mask,
+    mask = max((error(a, b) for name in native
+                for a, b in zip(native[name]["mask_pt"], trial[name]["mask_pt"], strict=True)), default=None)
+    assert mask is None or mask <= 1.5, mask
+    assert ring <= 1.5 and selection <= 6 and text <= 6, (ring, selection, text)
+    return dict(states=len(native), max_ring_edge_error_pt=ring, max_mask_edge_error_pt=mask,
                 max_selection_edge_error_pt=selection, max_text_edge_error_pt=text)
 
 
-def mac(root, theme):
+def mac(root, theme, states=STATES):
     folder = root/theme
     conditions = json.loads((folder/"swiftui/conditions.json").read_text())
     assert conditions["scale"] == 2 and conditions["keyWindow"]
     assert conditions["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
     assert not any(conditions[k] for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
     windows = json.loads((folder/"gpui/conditions.json").read_text())
-    for state in STATES:
+    for state in states:
         window = windows[state+".png"]
         assert window["applicationActive"] and window["mainWindow"]
         assert all(window[k] == v for k, v in conditions.items())
-    native = inspect(folder/"swiftui", 2, theme)
-    gpui = inspect(folder/"gpui", 2, theme, True)
+    native = inspect(folder/"swiftui", 2, theme, states=states)
+    gpui = inspect(folder/"gpui", 2, theme, True, states)
     return dict(os=conditions["os"], swiftui=native, gpui=gpui, score=compare(native, gpui))
 
 
-def check_accessibility(folder):
+def check_accessibility(folder, states=STATES):
     tree = json.loads((folder/"accessibility.json").read_text())
-    expected = {**STATES, **ACTIONS}
+    expected = {**states, **ACTIONS} if states is STATES else states
     assert set(tree) == set(expected), folder
     for name, (value, _, focus, selection, _, _) in expected.items():
         assert set(tree[name]) == {"name", "password"}, (folder, name)
@@ -198,10 +256,10 @@ def check_accessibility(folder):
         start, length = map(int, selection.split("+"))
         end = start + length
         assert plain["selections"] == ([[start, end]] if length else []), (folder, name)
-        caret = start if name in ("left", "pair", "copy", "select-word") else end
+        caret = start if name in ("left", "pair", "copy", "select-word", "drag-left") else end
         assert plain["caret"] == caret, (folder, name, caret)
-    return dict(matched_roles_labels_and_focus=len(STATES), matched_plain_text_and_selection=len(tree),
-                text_interface_states={field: sum(tree[name][field]["text_interface"] for name in STATES)
+    return dict(matched_roles_labels_and_focus=len(states), matched_plain_text_and_selection=len(tree),
+                text_interface_states={field: sum(tree[name][field]["text_interface"] for name in states)
                                        for field in ("name", "password")})
 
 
@@ -222,18 +280,19 @@ def check_actions(folder, scale, theme, frames):
     return dict(first_word_pt=first, restored_caret_pt=x)
 
 
-def linux(root, theme, reference=REFERENCE):
-    native = mac(reference, theme)["swiftui"]
+def linux(root, theme, reference=REFERENCE, states=STATES):
+    native = mac(reference, theme, states)["swiftui"]
     report = {}
     for backend in ("x11", "wayland"):
         for scale in (1, 2):
             folder = root/f"{backend}-{scale}"
-            run = inspect(folder, scale, theme)
+            run = inspect(folder, scale, theme, states=states)
             device = next(line.split("=", 1)[1].strip() for line in (folder/"vulkan.txt").read_text().splitlines()
                           if "deviceName" in line)
             report[folder.name] = dict(adapter=device, score=compare(native, run), frames=run,
-                                       accessibility=check_accessibility(folder),
-                                       assistive_actions=check_actions(folder, scale, theme, run))
+                                       accessibility=check_accessibility(folder, states))
+            if states is STATES:
+                report[folder.name]["assistive_actions"] = check_actions(folder, scale, theme, run)
     return report
 
 
@@ -242,8 +301,12 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--linux", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--editing", action="store_true")
     args = parser.parse_args()
-    report = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
+    states = EDITING if args.editing else STATES
+    reference = REFERENCE/"editing" if args.editing else REFERENCE
+    report = (linux(args.root, args.linux, reference, states) if args.linux else
+              {t: mac(args.root, t, states) for t in ("light", "dark")})
     path = args.root/"results.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text()), path

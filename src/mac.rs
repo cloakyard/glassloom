@@ -19,7 +19,7 @@ unsafe extern "C" {
     fn probe_set_capture_key(view: *mut c_void, key: bool);
     fn probe_has_appkit_glass() -> bool;
     fn probe_collection_wheel(view: *mut c_void, x: f64, y: f64, dx: i32, dy: i32) -> bool;
-    fn probe_strength_pointer(view: *mut c_void, phase: u8, x: f64, y: f64);
+    fn probe_strength_pointer(view: *mut c_void, phase: u8, x: f64, y: f64, clicks: u8);
     fn probe_native_glass(
         view: *mut c_void,
         kind: i32,
@@ -113,12 +113,17 @@ pub fn collection_wheel(window: &Window, x: f64, y: f64, dx: i32, dy: i32) {
 }
 
 pub fn strength_pointer(window: &Window, phase: u8, point: gpui::Point<Pixels>) {
+    pointer_clicks(window, phase, point, 1);
+}
+
+pub fn pointer_clicks(window: &Window, phase: u8, point: gpui::Point<Pixels>, clicks: u8) {
     unsafe {
         probe_strength_pointer(
             host(window),
             phase,
             f32::from(point.x).into(),
             f32::from(point.y).into(),
+            clicks,
         )
     }
 }

@@ -1,0 +1,2090 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "letter": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          64.5,
+          88.0
+        ]
+      },
+      "word": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          71.5,
+          88.0
+        ]
+      },
+      "third": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          78.5,
+          88.0
+        ]
+      },
+      "fourth": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          85.5,
+          88.0
+        ]
+      },
+      "space": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          85.5,
+          88.0
+        ]
+      },
+      "next-l": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          92.0,
+          88.0
+        ]
+      },
+      "next-la": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      },
+      "next-lak": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          106.5,
+          88.0
+        ]
+      },
+      "two-words": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "undo-typing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "redo-typing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "drag-right": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          72.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "drag-left": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          72.5,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "reset": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "second": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "replace": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          92.0,
+          88.0
+        ]
+      },
+      "append": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      },
+      "undo-edit": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "redo-edit": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      },
+      "restore": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "branch": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          96.0,
+          88.0
+        ]
+      },
+      "stale-redo": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          96.5,
+          88.0
+        ]
+      },
+      "undo-branch": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "first": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          86.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "whole": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "cut-all": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "undo-cut": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "redo-cut": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "paste-all": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "undo-paste": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "redo-paste": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "remove": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          106.5,
+          88.0
+        ]
+      },
+      "remove-again": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      },
+      "undo-delete": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          100.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "redo-delete": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      }
+    },
+    "gpui": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "letter": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          64.5,
+          88.0
+        ]
+      },
+      "word": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          71.5,
+          88.0
+        ]
+      },
+      "third": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          79.0,
+          88.0
+        ]
+      },
+      "fourth": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          85.5,
+          88.0
+        ]
+      },
+      "space": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          85.5,
+          88.0
+        ]
+      },
+      "next-l": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          92.0,
+          88.0
+        ]
+      },
+      "next-la": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      },
+      "next-lak": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          107.0,
+          88.0
+        ]
+      },
+      "two-words": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "undo-typing": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "redo-typing": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "drag-right": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          72.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "drag-left": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          72.5,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "reset": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "second": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "replace": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          92.0,
+          88.0
+        ]
+      },
+      "append": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      },
+      "undo-edit": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "redo-edit": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      },
+      "restore": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "branch": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          96.5,
+          88.0
+        ]
+      },
+      "stale-redo": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          96.5,
+          88.0
+        ]
+      },
+      "undo-branch": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "first": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          86.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "whole": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "cut-all": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "undo-cut": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "redo-cut": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "paste-all": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "undo-paste": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "redo-paste": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "remove": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          107.0,
+          88.0
+        ]
+      },
+      "remove-again": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      },
+      "undo-delete": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          100.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "redo-delete": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.5,
+          88.0
+        ]
+      }
+    },
+    "score": {
+      "states": 37,
+      "max_ring_edge_error_pt": 0.5,
+      "max_mask_edge_error_pt": null,
+      "max_selection_edge_error_pt": 0,
+      "max_text_edge_error_pt": 0.5
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "letter": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          64.0,
+          88.0
+        ]
+      },
+      "word": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          71.0,
+          88.0
+        ]
+      },
+      "third": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          78.5,
+          88.0
+        ]
+      },
+      "fourth": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          85.5,
+          88.0
+        ]
+      },
+      "space": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          85.5,
+          88.0
+        ]
+      },
+      "next-l": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          92.0,
+          88.0
+        ]
+      },
+      "next-la": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          99.0,
+          88.0
+        ]
+      },
+      "next-lak": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          106.5,
+          88.0
+        ]
+      },
+      "two-words": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "undo-typing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "redo-typing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "drag-right": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          72.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "drag-left": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          72.5,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "reset": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "second": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "replace": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          92.0,
+          88.0
+        ]
+      },
+      "append": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          99.0,
+          88.0
+        ]
+      },
+      "undo-edit": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "redo-edit": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          99.0,
+          88.0
+        ]
+      },
+      "restore": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "branch": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          96.0,
+          88.0
+        ]
+      },
+      "stale-redo": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          96.5,
+          88.0
+        ]
+      },
+      "undo-branch": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "first": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          86.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "whole": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "cut-all": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "undo-cut": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "redo-cut": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "paste-all": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "undo-paste": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "redo-paste": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "remove": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          106.5,
+          88.0
+        ]
+      },
+      "remove-again": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          99.0,
+          88.0
+        ]
+      },
+      "undo-delete": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          100.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          113.5,
+          88.0
+        ]
+      },
+      "redo-delete": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          99.0,
+          88.0
+        ]
+      }
+    },
+    "gpui": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "letter": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          64.0,
+          88.0
+        ]
+      },
+      "word": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          71.5,
+          88.0
+        ]
+      },
+      "third": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          79.0,
+          88.0
+        ]
+      },
+      "fourth": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          85.5,
+          88.0
+        ]
+      },
+      "space": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          85.5,
+          88.0
+        ]
+      },
+      "next-l": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          92.0,
+          88.0
+        ]
+      },
+      "next-la": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.0,
+          88.0
+        ]
+      },
+      "next-lak": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          107.0,
+          88.0
+        ]
+      },
+      "two-words": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "undo-typing": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "redo-typing": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "drag-right": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          72.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "drag-left": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          72.5,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          114.0,
+          88.5
+        ]
+      },
+      "reset": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "second": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          114.0,
+          88.5
+        ]
+      },
+      "replace": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          92.0,
+          88.0
+        ]
+      },
+      "append": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.0,
+          88.0
+        ]
+      },
+      "undo-edit": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          114.0,
+          88.5
+        ]
+      },
+      "redo-edit": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.0,
+          88.0
+        ]
+      },
+      "restore": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          114.0,
+          88.5
+        ]
+      },
+      "branch": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          96.5,
+          88.0
+        ]
+      },
+      "stale-redo": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          96.5,
+          88.0
+        ]
+      },
+      "undo-branch": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          90.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          114.0,
+          88.5
+        ]
+      },
+      "first": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          86.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.5
+        ]
+      },
+      "whole": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          114.0,
+          88.5
+        ]
+      },
+      "cut-all": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "undo-cut": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          114.0,
+          88.5
+        ]
+      },
+      "redo-cut": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "paste-all": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "undo-paste": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "redo-paste": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          113.5,
+          88.0
+        ]
+      },
+      "remove": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          107.0,
+          88.0
+        ]
+      },
+      "remove-again": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.0,
+          88.0
+        ]
+      },
+      "undo-delete": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          100.0,
+          114.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          114.0,
+          88.5
+        ]
+      },
+      "redo-delete": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          99.0,
+          88.0
+        ]
+      }
+    },
+    "score": {
+      "states": 37,
+      "max_ring_edge_error_pt": 0.5,
+      "max_mask_edge_error_pt": null,
+      "max_selection_edge_error_pt": 0,
+      "max_text_edge_error_pt": 0.5
+    }
+  }
+}

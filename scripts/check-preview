@@ -26,6 +26,11 @@ for layout in fields search navigation forms stacks collections sidebar shapes; 
         "$python" "scripts/verify-$layout.py" "$root/linux/$theme" --linux "$theme" --check-recorded
     done
 done
+editing=evidence/interaction/fields/editing
+"$python" scripts/verify-fields.py "$editing" --editing --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-fields.py "$editing/linux/$theme" --linux "$theme" --editing --check-recorded
+done
 timed=evidence/interaction/timed
 "$python" scripts/verify-timed.py "$timed" --check-recorded
 "$python" scripts/verify-timed.py "$timed/active" --check-recorded

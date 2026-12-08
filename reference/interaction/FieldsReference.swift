@@ -66,7 +66,25 @@ private final class StudyWindow: NSWindow {
         var states = [String]()
         for line in steps.split(separator: "\n") {
             let args = line.split(separator: " ").map(String.init)
-            if args.count == 3 {
+            if args.count == 4 {
+                let x = CGFloat(Int(args[2])!), end = CGFloat(Int(args[3])!)
+                if args[1] == "drag" {
+                    recorder.mouse(.leftMouseDown, x, 83)
+                    try await Task.sleep(for: .milliseconds(65))
+                    recorder.mouse(.leftMouseDragged, (x + end) / 2, 83)
+                    try await Task.sleep(for: .milliseconds(65))
+                    recorder.mouse(.leftMouseDragged, end, 83)
+                    try await Task.sleep(for: .milliseconds(65))
+                    recorder.mouse(.leftMouseUp, end, 83)
+                } else {
+                    for count in 1...(args[1] == "double" ? 2 : 3) {
+                        recorder.mouse(.leftMouseDown, x, end, clicks: count)
+                        try await Task.sleep(for: .milliseconds(50))
+                        recorder.mouse(.leftMouseUp, x, end, clicks: count)
+                        try await Task.sleep(for: .milliseconds(50))
+                    }
+                }
+            } else if args.count == 3 {
                 let x = CGFloat(Int(args[1])!), y = CGFloat(Int(args[2])!)
                 recorder.mouse(.leftMouseDown, x, y)
                 try await Task.sleep(for: .milliseconds(65))
@@ -76,6 +94,11 @@ private final class StudyWindow: NSWindow {
                 if key.hasPrefix("mod-") {
                     guard let editor = window.firstResponder as? NSTextView else { throw ReplayError(message: "No field editor at " + args[0]) }
                     switch key {
+                    case "mod-z", "mod-shift-z":
+                        guard !(editor.delegate is NSSecureTextField), let history = editor.undoManager else {
+                            throw ReplayError(message: "Missing plain undo manager")
+                        }
+                        if key == "mod-z" { history.undo() } else { history.redo() }
                     case "mod-a": editor.selectAll(nil)
                     case "mod-v": editor.insertText(board.string(forType: .string)!, replacementRange: editor.selectedRange())
                     case "mod-c", "mod-x":
@@ -117,9 +140,9 @@ private final class StudyWindow: NSWindow {
             let selection = editor?.selectedRange() ?? NSRange(location: 0, length: 0)
             let focus = editor == nil ? "none" : ((editor?.delegate is NSSecureTextField) ? "password" : "name")
             let clip = board.string(forType: .string)
-            let tag = clip == nil ? "empty" : clip == "ke" ? "pair" : clip == "lakeke" ? "full" : "unexpected"
+            let tag = clip == nil ? "empty" : clip == "ke" ? "pair" : clip == "lakeke" ? "full" : clip == "lake lake" ? "phrase" : "unexpected"
             guard ["", "l", "la", "lak", "lake", "lakeke", "lakek", "lake ", "lake l",
-                   "lake la", "lake lak", "lake lake"].contains(model.name) else {
+                   "lake la", "lake lak", "lake lake", "lake k"].contains(model.name) else {
                 throw ReplayError(message: "Unexpected plain field value")
             }
             let state = "\(args[0]) name=\(model.name) masked=\(model.secret.utf16.count) focus=\(focus) selection=\(selection.location)+\(selection.length) clip=\(tag) submits=\(model.submissions)"

@@ -2,17 +2,21 @@
 # Compare editing and masked input without changing the Mac clipboard.
 set -eu
 cd "$(dirname "$0")/.."
+study=fields
+if [ "${1:-}" = --editing ]; then study=editing; shift; fi
 if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
 probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
 mkdir -p target
-run=$(mktemp -d "$PWD/target/fields-comparison.XXXXXX")
+run=$(mktemp -d "$PWD/target/$study-comparison.XXXXXX")
 echo "Fields captures: $run"
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/FieldsReference.swift \
     -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 for theme in light dark; do
     mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
-    "$run/native" "$run/$theme/swiftui" "$theme" reference/interaction/fields.steps
+    "$run/native" "$run/$theme/swiftui" "$theme" "reference/interaction/$study.steps"
     test -s "$run/$theme/swiftui/states.txt"
-    "$probe" --capture-fields "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+    "$probe" "--capture-$study" "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
 done
-"${PYTHON:-python3}" scripts/verify-fields.py "$run"
+set -- "$run"
+if [ "$study" = editing ]; then set -- "$@" --editing; fi
+"${PYTHON:-python3}" scripts/verify-fields.py "$@"

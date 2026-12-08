@@ -35,10 +35,10 @@ struct ControlRecording {
         }
         CFRunLoopWakeUp(loop)
     }
-    func mouse(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat) {
+    func mouse(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat, clicks: Int = 1) {
         post(NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: height-y), modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: windowID, context: nil,
-            eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!)
+            eventNumber: 0, clickCount: clicks, pressure: type == .leftMouseUp ? 0 : 1)!)
     }
     func key(_ down: Bool, _ character: String, _ code: UInt16, repeatEvent: Bool = false, modifiers: NSEvent.ModifierFlags = []) {
         post(NSEvent.keyEvent(with: down ? .keyDown : .keyUp, location: .zero, modifierFlags: modifiers,
