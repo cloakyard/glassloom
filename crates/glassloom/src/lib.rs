@@ -31,7 +31,11 @@ pub use label::{GlassLabel, GlassLabelStyle};
 mod list;
 pub use list::{GlassList, GlassListRow, GlassListSection, GlassListState};
 mod menu;
+mod navigation;
 pub use menu::GlassMenu;
+pub use navigation::{
+    GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack, GlassTab, GlassTabView,
+};
 mod pair_motion;
 pub use pair_motion::GlassPairMotion;
 mod picker;

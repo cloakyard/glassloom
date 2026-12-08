@@ -350,3 +350,31 @@ fn settings_layout() {
         ),
     );
 }
+
+#[test]
+fn navigation() {
+    use glassloom::{
+        GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack, GlassTab, GlassTabView,
+    };
+    let mut stack = GlassNavigationStack::new();
+    assert_eq!(stack.pop(), None);
+    stack.push("album");
+    stack.push("photo");
+    assert_eq!(stack.current(), Some(&"photo"));
+    let path = stack.pop_to_root();
+    assert!(stack.path().is_empty());
+    assert!(stack.replace(path).is_empty());
+    assert_eq!(stack.pop(), Some("photo"));
+    element(stack.destination(|route| {
+        assert_eq!(route, Some(&"album"));
+        GlassNavigationLink::new("open", "Photo", 7, |_, _, _| {}).disabled(false)
+    }));
+    let split = GlassNavigationSplitView::new(div(), div())
+        .sidebar_width(px(180.))
+        .detail_only(true);
+    element(
+        GlassTabView::new("tabs", "folders", |_, _, _| {})
+            .tab(GlassTab::new("library", "Library", div))
+            .tab(GlassTab::new("folders", "Folders", move || split)),
+    );
+}
