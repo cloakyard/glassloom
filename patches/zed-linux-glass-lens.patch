@@ -1,0 +1,48 @@
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -64,7 +64,7 @@
+     pub polychrome_sprites: Vec<PolychromeSprite>,
+     pub surfaces: Vec<PaintSurface>,
+     pub backdrops: Vec<GlassBackdrop>,
+-    pub prepare_glass: Option<std::sync::Weak<std::sync::atomic::AtomicBool>>,
++    pub prepare_glass: Option<std::sync::Weak<()>>,
+     pub native_views: Vec<PaintNativeView>,
+     animations: Vec<SpriteAnimation>,
+ }
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1490,7 +1490,7 @@
+     pub(crate) rendered_frame: Frame,
+     pub(crate) next_frame: Frame,
+     // Only the window and an active preparation worker own strong references.
+-    glass_worker: Arc<std::sync::atomic::AtomicBool>,
++    glass_worker: Arc<()>,
+     next_hitbox_id: HitboxId,
+     native_views: Vec<std::rc::Weak<NativeViewState>>,
+     next_native_view_id: u64,
+@@ -6104,12 +6104,8 @@
+
+     /// Whether the optional first-use glass worker is still preparing pipelines.
+     /// A control can keep animating with quads until its first real lens is cheap.
+-    pub fn preparing_interactive_glass(&self, moving: bool) -> bool {
+-        let pending = Arc::strong_count(&self.glass_worker) > 1;
+-        if pending && moving {
+-            self.glass_worker.store(true, std::sync::atomic::Ordering::Relaxed);
+-        }
+-        pending
++    pub fn preparing_interactive_glass(&self) -> bool {
++        Arc::strong_count(&self.glass_worker) > 1
+     }
+
+     /// Opt a standalone button into the narrow directional edge treatment.
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1290,7 +1290,7 @@
+                 .name("gpui-glass".into())
+                 .spawn(move || {
+                     let ready = crate::liquid_glass::GlassTarget::prepare(
+-                        &device, &queue, format, software.then_some(&worker),
++                        &device, &queue, format, software,
+                     );
+                     #[cfg(feature = "glass-recovery-probe")]
+                     eprintln!("glass-prepared 16x16 submit_us={}", start.elapsed().as_micros());

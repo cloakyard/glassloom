@@ -224,9 +224,12 @@ impl Probe {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Rgba8Unorm;
         let reference = GlassTarget::new(&self.device, dims, format, false, None);
-        let warm = GlassTarget::prepare(&self.device, &self.queue, format);
+        let warm = GlassTarget::prepare(&self.device, &self.queue, format, true);
+        assert!(warm.lifted.is_some() && warm.lens.get().is_none());
         let bounded = GlassTarget::new(&self.device, dims, format, false, Some(&warm));
         let direct = GlassTarget::new(&self.device, dims, format, true, Some(&bounded));
+        assert!(bounded.lifted.is_some() && direct.lifted.is_some());
+        assert!(reference.lifted.is_none());
         let frame = self.frame(dims, format);
         let blit = self.frame(dims, format);
         let a = reference.target(&blit);
@@ -251,6 +254,9 @@ impl Probe {
             let y = [h as f32 * 0.5, -2.25, h as f32 - 13.25, h as f32 * 0.72][i / 4];
             let mut thumb = lens(dims, x, y, scale, [0., 0.5, 1., 0.35][(i / 4 + i) % 4]);
             thumb.dark = i % 2 == 0;
+            thumb.bend = -[0.25, 3., 5.25, 2.25][i % 4] * scale;
+            thumb.brightness = [0., 0.025, -0.04, 0.][i % 4];
+            thumb.opacity = if i % 3 == 0 { 0.7 } else { 1. };
             let mut panel = lens(dims, x - 50., y - 10., scale, 0.5);
             panel.bounds = rect(x - 50., y - 10., 124. * scale, 44. * scale);
             panel.bend = 45. * scale;
@@ -327,6 +333,10 @@ impl Probe {
                 previous = expected;
                 comparisons += 1;
             }
+        }
+        // The mixed scene must also exercise lazy fallback after the warm-up.
+        if w >= 360 {
+            assert!(bounded.lens.get().is_some() && direct.lens.get().is_some());
         }
         assert!(changed > 0);
         json!({"size":dims,"comparisons":comparisons,"direct_comparisons":comparisons,"different_channels":0,"changed_images":changed})

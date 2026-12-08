@@ -52,6 +52,17 @@ impl Transition {
         (self.from + (self.to - self.from) * progress, true)
     }
 
+    // If software Vulkan held the queue across a paint, preserve the middle
+    // of the 205 ms fade. Only the rising lens can borrow time. Horizontal
+    // travel, release and subsequent warm frames keep their input timestamps.
+    #[cfg(any(test, all(target_os = "linux", gpui_accesskit)))]
+    fn resume_lift(&mut self, last: Instant, now: Instant) {
+        if self.to == 1. && last >= self.start {
+            let gap = now.saturating_duration_since(last);
+            self.start += gap.saturating_sub(std::time::Duration::from_millis(50));
+        }
+    }
+
     fn target(&mut self, to: f32, now: Instant, spring: bool, reduced: bool) {
         if reduced {
             *self = Self::at(to, now);
@@ -129,6 +140,8 @@ struct State {
     gesture: Gesture,
     finishing_disabled_drag: bool,
     changed_at: Option<Instant>,
+    #[cfg(all(target_os = "linux", gpui_accesskit))]
+    preparing_at: Option<Instant>,
     lift: Transition,
     position: Transition,
 }
@@ -285,6 +298,8 @@ impl RenderOnce for GlassSwitch {
                 gesture: Gesture::Idle,
                 finishing_disabled_drag: false,
                 changed_at: None,
+                #[cfg(all(target_os = "linux", gpui_accesskit))]
+                preparing_at: None,
                 lift: Transition::at(0., now),
                 position: Transition::at(checked as u8 as f32, now),
             }
@@ -301,8 +316,27 @@ impl RenderOnce for GlassSwitch {
             window.blur();
         }
         let motion = Motion::resolve(disabled, self.reduce_motion, reduced_motion(cx));
-        let (lift, position, stretch, animating) =
-            state.update(cx, |s, _| s.sample(checked, disabled, motion, now));
+        #[cfg(all(target_os = "linux", gpui_accesskit))]
+        let preparing = !self.opaque && window.preparing_interactive_glass();
+        #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
+        let preparing = false;
+        let (lift, position, stretch, animating) = state.update(cx, |s, _| {
+            #[cfg(all(target_os = "linux", gpui_accesskit))]
+            if let Some(last) = s.preparing_at.take()
+                && !self.opaque
+                && motion == Motion::Glass
+                && s.gesture != Gesture::Idle
+                && checked == s.checked
+            {
+                s.lift.resume_lift(last, now);
+            }
+            let sample = s.sample(checked, disabled, motion, now);
+            #[cfg(all(target_os = "linux", gpui_accesskit))]
+            if preparing && s.lift.to == 1. && sample.0 < 1. {
+                s.preparing_at = Some(now);
+            }
+            sample
+        });
         if animating {
             window.request_animation_frame();
         }
@@ -364,10 +398,6 @@ impl RenderOnce for GlassSwitch {
                     // A press can arrive before Linux finishes preparing the
                     // shader. Keep the same lift, stretch and pointer trajectory
                     // using a tinted quad until the real backdrop can take over.
-                    #[cfg(all(target_os = "linux", gpui_accesskit))]
-                    let preparing = !self.opaque && w.preparing_interactive_glass(animating);
-                    #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
-                    let preparing = false;
                     if preparing {
                         let tint = if dark { 0xffffff18 } else { 0x0000001a };
                         w.paint_quad(fill(thumb, rgba(tint)).corner_radii(radius));
@@ -509,6 +539,23 @@ impl RenderOnce for GlassSwitch {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn queue_delay_preserves_lift_without_retiming_release() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut lift = Transition::at(0., start);
+        lift.target(1., start, false, false);
+        lift.resume_lift(start, at(16));
+        assert_eq!(lift.start, start);
+        let expected = lift.sample(at(66), false);
+        lift.resume_lift(at(16), at(136));
+        assert_eq!(lift.sample(at(136), false), expected);
+        assert_eq!(lift.sample(at(275), false), (1., false));
+        lift.target(0., at(275), false, false);
+        lift.resume_lift(at(280), at(400));
+        assert_eq!(lift.sample(at(480), false), (0., false));
+    }
 
     #[test]
     fn click_toggles_and_drag_commits_only_a_changed_preview() {
