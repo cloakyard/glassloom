@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/button/variants/results.json", file: "button-variants", label: "Mac button styles, edge hits and shortcuts" },
+  { path: "evidence/interaction/button/variants/navigation/results.json", file: "button-variants-focus", label: "Space and Return across four focused buttons" },
+  { path: "evidence/interaction/button/variants/linux/light/results.json", file: "button-variants-light", label: "Light button styles on X11 and Wayland" },
+  { path: "evidence/interaction/button/variants/linux/dark/results.json", file: "button-variants-dark", label: "Dark button styles on X11 and Wayland" },
   { path: "evidence/interaction/button/prominent/results.json", file: "prominent", label: "Mac prominent button actions and press colors" },
   { path: "evidence/interaction/button/prominent/navigation/results.json", file: "prominent-navigation", label: "Focused prominent actions and disabled Space" },
   { path: "evidence/interaction/button/prominent/tones/results.json", file: "prominent-tones", label: "Prominent buttons on four backdrops" },

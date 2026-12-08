@@ -142,6 +142,8 @@ The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value
 
 ### Button interaction and focus
 
+[Button styles and default actions](research.md#button-variants) cover bordered, plain, destructive glass and default glass actions on macOS and Linux. Space followed focus and Return activated the default across all four stops. Early Wayland frames, additional control sizes, destructive actions in other contexts and Windows input still need verification.
+
 [Prominent buttons](research.md#prominent-glass-button) now cover five sizes, four backdrops and two appearances. The desktop action keeps its outline during drag. The light rim and ivory backdrop still diverge from SwiftUI. Custom accents, disabled keyboard behavior and live Windows comparisons remain open.
 
 [Interrupted presses](research.md#interrupted-button-presses) match SwiftUI’s ten release decisions in both Mac appearances. A temporarily disabled button can finish a press, while a replacement cannot inherit one. Keep the broader interruption milestone open for other controls, touch paths and platform checks.

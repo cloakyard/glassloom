@@ -774,6 +774,7 @@ async function checkCaptures(page) {
     }
     for (const [selector, phases] of [
       ["#glass-toggle-button", ["off", "mixed", "on", "on-down", "disabled-on"]],
+      ["#button-variants", ["Browse", "Details", "Remove", "Save"]],
       ["#prominent-glass-button", ["rest", "held", "drag-out", "reentered", "disabled"]],
     ]) {
       const study = page.locator(selector);

@@ -455,6 +455,20 @@ The earlier one-button recording also shows a difference in initial focus. With 
 
 The same Rust example also ran in X11/Openbox and Wayland/Sway windows on Linux ARM64 with Mesa software Vulkan. An AT-SPI client found the push button by role and name, invoked its click action and read the action count change from zero to one in each window. The size study below adds Tab and Space coverage. Screen-reader navigation and hardware rendering still need independent checks. [X11 and Wayland action receipts](../evidence/interaction/button/linux-atspi.json) · [AT-SPI verifier](../ports/linux/verify-button.py)
 
+### Button variants
+
+The four Large buttons share one window. Browse uses SwiftUI’s bordered style and Details uses plain. Remove is a destructive action with glass. Save uses glass with the default keyboard shortcut. Each button increments a separate bit weight so an activation can be attributed to the exact control at each checkpoint. No files are removed.
+
+The [Mac comparison](../evidence/interaction/button/variants/results.json) recorded 41 checkpoints per appearance with Keyboard Navigation off on macOS 27.2.1. The [focused replay](../evidence/interaction/button/variants/navigation/results.json) recorded 53 with it on. SwiftUI and GPUI matched every action count. Return worked before a pointer click, Shift-Return fired once and a repeated key-down fired again. Space followed focus while Return kept activating Save. Disabling the group blocked the shortcut, pointer presses and external AXPress. Re-enabling on plum restored the shortcut. Focus bounds differed by at most half a point in width. All four heights matched.
+
+The borderless label rejected probes 26 pt to the right and 11 pt above center and accepted one 18 pt to the right. Browse rejected the outer corner and accepted the inset point. On press, Browse changed its translucent fill and Details softened its ink. For these two controls the largest mean absolute channel errors across both appearances were 1.67 for the face and 2.33 for label strokes on a 0–255 scale. Measurements compare an upper strip and dense strokes in the left half after conversion to sRGB. They do not grade glyph alignment or animation.
+
+In this window SwiftUI gave Remove and Save the ordinary glass treatment and exposed both as buttons with AXPress. Glassloom uses an ordinary action for Remove. The host defines its consequences. Destructive styling in menus, confirmation dialogs and other contexts remains unverified.
+
+[Light](../evidence/interaction/button/variants/linux/light/results.json) and [dark](../evidence/interaction/button/variants/linux/dark/results.json) X11 and Wayland sessions use software Vulkan at 1× and 2×. Each replay follows 47 checkpoints, including real Tab traversal, activation through AT-SPI and disabled click availability. The Linux font produces wider labels. The Linux run omits Mac-specific hit probes and synthetic Return repeat.
+
+On the first light Wayland run the accessibility tree already reported disabled while both scales still displayed the enabled frame. The 2× first press also showed the previous face. The [first captures](../evidence/interaction/button/variants/first) preserve those misses. The replay now saves both the early image and another after a 450 ms wait for these two transitions. The report scores the later image and records early differences separately. Settled agreement does not establish reliable first-frame delivery.
+
 ### Prominent glass button
 
 The fixture uses SwiftUI’s `.buttonStyle(.glassProminent)` and Glassloom’s `.prominent(true)` on the same Large action. The [2× Mac replay](../evidence/interaction/button/prominent/results.json) on macOS 27.2.1 records 21 checkpoints in each appearance. The visible outline stayed at 93 × 29 pt in light mode and 93 × 28 pt in dark mode through the inside drag, exit, re-entry and release. The button did not stretch in these captures. A held press changed green by −20 levels in light mode and +21 in dark mode in both renderers. Sliding out restored the resting shade. Sliding back in restored the held shade. Release inside and AXPress each fired once.

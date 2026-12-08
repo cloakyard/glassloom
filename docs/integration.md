@@ -298,6 +298,43 @@ cargo build --locked --manifest-path ports/linux/Cargo.toml --example button
 python3 ports/linux/verify-button.py "$!"
 ```
 
+## Choose a default action
+
+Use `GlassButtonStyle::Bordered` for a subdued capsule or `GlassButtonStyle::Plain` for an unframed label. Both respond to presses. Plain limits hit testing to the label box. The glass options are `Glass` and `GlassProminent`.
+
+For a dialog with one default action, finish configuring the button with `.into_default_action()`. It returns the button and a bubbling key handler that share a callback. Attach the handler once to the common parent of the focusable controls.
+
+```rust
+use glassloom::{GlassButton, GlassButtonStyle, gpui::{div, prelude::*}};
+
+let view = cx.weak_entity();
+let (save, on_return) = GlassButton::new("save", "Save", move |_, cx| {
+    let _ = view.update(cx, |view, cx| view.save(cx));
+})
+.disabled(!self.can_save)
+.into_default_action();
+
+div()
+    .track_focus(&self.container)
+    .on_key_down(GlassButton::handle_tab)
+    .on_key_down(on_return)
+    .child(GlassButton::new("details", "Details", show_details)
+        .style(GlassButtonStyle::Plain))
+    .child(save)
+```
+
+Supply your own `save` and `show_details` callbacks and a persistent `container` focus handle. Focus the container or a descendant when opening the dialog. Rebuild the pair together when availability changes. Remove both when the action leaves the layout. A text editor that consumes Return prevents it from reaching the parent. Avoid binding the same shortcut twice in a scope.
+
+Space activates the focused button. Return, Shift-Return and repeated Return key-downs activate the default. Other modifier combinations remain available to the host. The handler ignores disabled actions, buttons presenting a sheet and toggles. The shortcut leaves the button’s appearance unchanged. Use a separate confirmation flow for destructive work.
+
+```sh
+cargo run --locked -p glassloom --example button_sizes -- --variants
+# Linux after ./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example button_sizes -- --variants
+```
+
+The [four-button comparison](research.md#button-variants) uses counters for every action, including Remove. On a 2× Mac run `./scripts/compare-button --variants`. Add `--keyboard-navigation` to temporarily enable the desktop setting for the focused replay and restore it on exit. Run `./scripts/compare-linux --button-variants` in each appearance with `GLASS_APPEARANCE=light` or `dark`.
+
 ## Emphasize an action
 
 Use `.prominent(true)` on the primary action in a group. The modifier leaves the button’s size, accessibility role and action handler intact. The host still decides what Return does.

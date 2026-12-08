@@ -1,0 +1,62 @@
+---
+const names = ["Browse", "Details", "Remove", "Save"] as const;
+const sources = [
+  ["SwiftUI", "navigation/{theme}/swiftui", 680],
+  ["Mac", "navigation/{theme}/gpui", 682],
+  ["Linux", "linux/{theme}/x11-2", 680],
+] as const;
+const captures = import.meta.glob<string>([
+  "../../../evidence/interaction/button/variants/navigation/{light,dark}/{swiftui,gpui}/*-focus.png",
+  "../../../evidence/interaction/button/variants/linux/{light,dark}/x11-2/*-focus.png",
+], { eager: true, query: "?url", import: "default" });
+---
+<section id="button-variants" class="measurement-study" tabindex="-1">
+  <h2>Which button gets Return?</h2>
+  <p>Choose a focus target to compare the recorded windows. Browse has a border, Details has a plain label, and Remove and Save use glass. Only Save has the default shortcut.</p>
+  <fieldset class="picker">
+    <legend>Keyboard focus</legend>
+    <div class="air-segments">
+      {names.map(name => <label class="air-segment">
+        <input type="radio" name="button-variants" value={name} checked={name === "Details"} />
+        <span>{name}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {names.map(name => <div data-focus={name}>
+    {(["light", "dark"] as const).map(theme => (
+      <figure class={"capture-" + theme} data-state={name}>
+        <div class="comparison">
+          {sources.map(([platform, folder, height]) => {
+            const path = folder.replace("{theme}", theme);
+            const src = captures[`../../../evidence/interaction/button/variants/${path}/${name}-focus.png`];
+            if (!src) throw new Error("Missing button focus capture for " + path + "/" + name);
+            return <div class="sample">
+              <span>{platform}</span>
+              <div class="crop">
+                <img src={src} width="720" height={height} loading="lazy"
+                  alt={`${platform === "SwiftUI" ? platform : "Glassloom on " + platform} in ${theme} mode with a focus ring around ${name}`} />
+              </div>
+            </div>;
+          })}
+        </div>
+        <figcaption>{name === "Save" ? "Save has focus and the default shortcut. Space and Return each activated it once." : `Space activated ${name}. Return activated Save while the focus ring stayed on ${name}.`}</figcaption>
+        <p class="study-links"><a href="/source/button-variants-focus.txt">Mac focus</a><a href="/source/button-variants.txt">Pointer and keyboard</a><a href={`/source/button-variants-${theme}.txt`}>Linux results</a><a href="/guide/#choose-a-default-action">Use this shortcut</a></p>
+      </figure>
+    ))}
+  </div>)}
+  <p>SwiftUI gave the destructive Remove action the same glass treatment as Save in this window. Each action updated a counter, so testing Remove left files untouched.</p>
+</section>
+<style>
+  #button-variants:has([value="Browse"]:checked) [data-focus]:not([data-focus="Browse"]),
+  #button-variants:has([value="Details"]:checked) [data-focus]:not([data-focus="Details"]),
+  #button-variants:has([value="Remove"]:checked) [data-focus]:not([data-focus="Remove"]),
+  #button-variants:has([value="Save"]:checked) [data-focus]:not([data-focus="Save"]) { display: none; }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); }
+  .sample { text-align: center; font-size: var(--air-text-label); }
+  .crop { margin-block-start: var(--air-space-8); aspect-ratio: 160 / 320; overflow: hidden; position: relative; }
+  .crop img { position: absolute; inline-size: 225%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  @media (max-width: 36rem) {
+    .crop { aspect-ratio: 120 / 320; }
+    .crop img { inline-size: 300%; }
+  }
+</style>
