@@ -426,3 +426,16 @@ fn field_contract() {
     assert!(board.text().is_none());
     assert_eq!(std::mem::size_of::<GlassFieldSubmit>(), 0);
 }
+
+#[test]
+fn split_views_accept_arbitrary_panes() {
+    use glassloom::GlassSplitView;
+    element(
+        GlassSplitView::horizontal("workspace", div(), "Detail")
+            .minimums(px(80.), px(100.))
+            .initial_size(px(120.))
+            .label("Sidebar width")
+            .on_resize(|_: Pixels, _, _| {}),
+    );
+    element(GlassSplitView::vertical("preview", "Preview", div()));
+}

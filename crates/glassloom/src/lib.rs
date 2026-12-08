@@ -59,6 +59,8 @@ mod slider;
 mod slider_access;
 mod slider_control;
 pub use slider_control::GlassSlider;
+mod split;
+pub use split::GlassSplitView;
 mod stack;
 pub use stack::{GlassLayers, GlassStack};
 mod stepper;
