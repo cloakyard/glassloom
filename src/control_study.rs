@@ -35,6 +35,7 @@ struct Specimen {
     nested: Option<gpui::Entity<nested::NestedSheet>>,
     grid: Option<gpui::Entity<grid::ButtonGrid>>,
     opaque_percent: Option<u8>,
+    button_tone: Option<u32>,
     fallback: FocusHandle,
     fallback_actions: i32,
     cancelled: i32,
@@ -302,7 +303,11 @@ impl Render for Specimen {
         div()
             .size_full()
             .relative()
-            .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+            .bg(rgb(self.button_tone.unwrap_or(if self.alternate {
+                0xa3617a
+            } else {
+                0x388fa3
+            })))
             .when(!self.removed, |root| {
                 root.child(
                     div()
@@ -509,6 +514,12 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     v.alternate = true;
                 }
                 4 => v.removed = true,
+                80..=86 if v.control == Control::Button => {
+                    let tones = [
+                        0x388fa3, 0x252830, 0xeee7d6, 0xa3617a, 0x858585, 0xd59f36, 0x4261c7,
+                    ];
+                    v.button_tone = Some(tones[(op - 80) as usize]);
+                }
                 5 if v.control == Control::Button => {
                     v.disabled = false;
                     v.removed = false;
@@ -576,6 +587,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         focus: cx.focus_handle(),
                         actions: 0,
                         sheet: None,
+                        button_tone: None,
                         opaque_percent: std::env::var("GLASS_BUTTON_OPAQUE_PERCENT")
                             .ok()
                             .map(|v| v.parse().expect("button strength in percent")),

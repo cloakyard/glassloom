@@ -43,6 +43,21 @@ fn same_app_handoff(window: &Window) -> bool {
     }
 }
 
+// A small inactive button is a little brighter than an inactive panel.
+// Leave the separate system contrast treatment unchanged.
+fn inactive_face_offset() -> f32 {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    unsafe {
+        unsafe extern "C" {
+            fn gpg_button_increased_contrast() -> bool;
+        }
+        if gpg_button_increased_contrast() {
+            return 0.;
+        }
+    }
+    4. / 255.
+}
+
 fn tab_direction(key: &str, mut modifiers: gpui::Modifiers) -> Option<bool> {
     let backward = modifiers.shift;
     modifiers.shift = false;
@@ -452,6 +467,18 @@ impl RenderOnce for GlassButton {
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
             && window.is_window_active();
+        let inactive_offset = if !window.is_window_active()
+            && !self.opaque
+            && !disabled
+            && self.strength.is_none()
+            && self.content.is_none()
+            && shared_size.is_none()
+            && !self.sheet_opener
+        {
+            inactive_face_offset()
+        } else {
+            0.
+        };
         let label_for_width = (shared_size.is_none()
             && self.content.is_none()
             && !self.opaque
@@ -513,7 +540,11 @@ impl RenderOnce for GlassButton {
                                 face.size.width = px(width);
                             }
                         }
-                        face_material.paint_with_brightness(face, brightness, window);
+                        face_material.paint_with_brightness(
+                            face,
+                            brightness + inactive_offset,
+                            window,
+                        );
                     } else if pressed {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));

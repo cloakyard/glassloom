@@ -1,0 +1,178 @@
+{
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : {
+    "blue-early" : {
+      "actions" : 6,
+      "key" : 0
+    },
+    "blue-held" : {
+      "actions" : 6,
+      "key" : 1
+    },
+    "blue-idle" : {
+      "actions" : 6,
+      "key" : 0
+    },
+    "blue-released" : {
+      "actions" : 7,
+      "key" : 1
+    },
+    "blue-rest" : {
+      "actions" : 6,
+      "key" : 1
+    },
+    "blue-settled" : {
+      "actions" : 6,
+      "key" : 0
+    },
+    "gold-early" : {
+      "actions" : 5,
+      "key" : 0
+    },
+    "gold-held" : {
+      "actions" : 5,
+      "key" : 1
+    },
+    "gold-idle" : {
+      "actions" : 5,
+      "key" : 0
+    },
+    "gold-released" : {
+      "actions" : 6,
+      "key" : 1
+    },
+    "gold-rest" : {
+      "actions" : 5,
+      "key" : 1
+    },
+    "gold-settled" : {
+      "actions" : 5,
+      "key" : 0
+    },
+    "graphite-early" : {
+      "actions" : 1,
+      "key" : 0
+    },
+    "graphite-held" : {
+      "actions" : 1,
+      "key" : 1
+    },
+    "graphite-idle" : {
+      "actions" : 1,
+      "key" : 0
+    },
+    "graphite-released" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "graphite-rest" : {
+      "actions" : 1,
+      "key" : 1
+    },
+    "graphite-settled" : {
+      "actions" : 1,
+      "key" : 0
+    },
+    "gray-early" : {
+      "actions" : 4,
+      "key" : 0
+    },
+    "gray-held" : {
+      "actions" : 4,
+      "key" : 1
+    },
+    "gray-idle" : {
+      "actions" : 4,
+      "key" : 0
+    },
+    "gray-released" : {
+      "actions" : 5,
+      "key" : 1
+    },
+    "gray-rest" : {
+      "actions" : 4,
+      "key" : 1
+    },
+    "gray-settled" : {
+      "actions" : 4,
+      "key" : 0
+    },
+    "ivory-early" : {
+      "actions" : 2,
+      "key" : 0
+    },
+    "ivory-held" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "ivory-idle" : {
+      "actions" : 2,
+      "key" : 0
+    },
+    "ivory-released" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "ivory-rest" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "ivory-settled" : {
+      "actions" : 2,
+      "key" : 0
+    },
+    "plum-early" : {
+      "actions" : 3,
+      "key" : 0
+    },
+    "plum-held" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "plum-idle" : {
+      "actions" : 3,
+      "key" : 0
+    },
+    "plum-released" : {
+      "actions" : 4,
+      "key" : 1
+    },
+    "plum-rest" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "plum-settled" : {
+      "actions" : 3,
+      "key" : 0
+    },
+    "teal-early" : {
+      "actions" : 0,
+      "key" : 0
+    },
+    "teal-held" : {
+      "actions" : 0,
+      "key" : 1
+    },
+    "teal-idle" : {
+      "actions" : 0,
+      "key" : 0
+    },
+    "teal-released" : {
+      "actions" : 1,
+      "key" : 1
+    },
+    "teal-rest" : {
+      "actions" : 0,
+      "key" : 1
+    },
+    "teal-settled" : {
+      "actions" : 0,
+      "key" : 0
+    }
+  },
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

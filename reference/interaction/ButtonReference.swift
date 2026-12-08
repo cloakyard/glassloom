@@ -162,12 +162,12 @@ private final class FixtureWindow: NSWindow {
             case 40...69:
                 model.detail = Int(op - 40)
                 model.disableAll = op % 10 >= 5
-            case 30...37:
-                let colors = [0x388fa3, 0x252830, 0xeee7d6, 0xa3617a]
-                let rgb = colors[Int(op - 30) / 2]
+            case 30...37, 80...86:
+                let colors = [0x388fa3, 0x252830, 0xeee7d6, 0xa3617a, 0x858585, 0xd59f36, 0x4261c7]
+                let rgb = colors[op >= 80 ? Int(op - 80) : Int(op - 30) / 2]
                 model.tone = Color(red: Double(rgb >> 16) / 255, green: Double(rgb >> 8 & 255) / 255,
                                    blue: Double(rgb & 255) / 255)
-                model.disableAll = op % 2 == 1
+                model.disableAll = op < 80 && op % 2 == 1
             default: break
             }
             return model.actions

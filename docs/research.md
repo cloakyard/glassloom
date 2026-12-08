@@ -474,6 +474,14 @@ Linux repeated the five strengths in real X11 and Wayland windows at 1× and 2×
 
 Run `./scripts/compare-opaque-button` on a matching Mac for an app-local comparison. Only `--change-system-settings` records new SwiftUI references and temporarily switches on desktop Reduce Transparency. Pass that run’s directory to `--reference` on the subsequent app-local run. Run `./scripts/compare-linux --opaque-button` with `GLASS_APPEARANCE=light` and `dark`. The [Mac report](../evidence/interaction/button/opaque/results.json) and [Linux captures](../evidence/interaction/button/opaque/linux) are checked offline by `./scripts/check-preview`.
 
+### Inactive button faces
+
+The [continuous-window study](../evidence/interaction/button/inactive/results.json) keeps a Large button mounted while a sibling Mac window takes focus. It measures idle glass and the held face at 180 ms and about 700 ms after focus leaves. The larger transient in the [reinsertion study](#interrupted-button-presses) did not recur in this sequence. Its cause remains open.
+
+A four-level lift on the default inactive translucent button reduced mean absolute RGB error on teal, graphite, ivory and plum from 4.56 to 2.53 in light mode and 4.75 to 3.67 in dark mode. On gray, gold and blue the face changed from 5.59 to 3.04 and 4.26 to 1.56 respectively. The outer 2 pt rim changed from 5.66 to 3.28 and 4.27 to 1.71. Individual colors can still regress, especially dark graphite. All active GPUI frames were byte-identical after RGB conversion. The fit excludes custom strengths, shared surfaces, disabled buttons, opaque glass and macOS Increase Contrast.
+
+Run `./scripts/compare-button --inactive` for the same seven backgrounds at 2×. The grader checks the key window and callback count at each capture. It compares the current run with the archived GPUI baseline and the fresh SwiftUI reference.
+
 ### Interrupted button presses
 
 A SwiftUI glass button can finish a press after a short interruption. We sent the same mouse and keyboard events to the native Large button and `GlassButton` on macOS 27.2.1 at 2×. Each sequence ends with a separate click that must fire exactly once. The [original light-mode GPUI run](../evidence/interaction/button/interruptions/before/interruptions.json) missed four actions. The [updated runs](../evidence/interaction/button/interruptions/results.json) matched the ten release decisions in each appearance and passed 69 checkpoints per appearance.

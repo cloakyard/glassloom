@@ -851,11 +851,10 @@ private func replayFocus(_ recording: ControlRecording, scale: CGFloat, director
 }
 
 @available(macOS 26, *)
-private func replayInterruptions(_ recording: ControlRecording, scale: CGFloat, directory: URL,
-                                 command: @escaping ButtonCommand) async throws {
+private func buttonWindows(_ recording: ControlRecording) async throws -> (NSWindow, NSWindow) {
     // Use a second window in this process so the reference and probe lose key
     // status without changing the user's desktop preferences or other apps.
-    let (fixture, other) = try await MainActor.run {
+    return try await MainActor.run {
         guard let fixture = NSApp.window(withWindowNumber: recording.windowID) else {
             throw ReplayError(message: "Missing button window")
         }
@@ -866,6 +865,64 @@ private func replayInterruptions(_ recording: ControlRecording, scale: CGFloat, 
         other.isReleasedWhenClosed = false
         return (fixture, other)
     }
+}
+
+@available(macOS 26, *)
+private func replayInactiveFaces(_ recording: ControlRecording, scale: CGFloat, directory: URL,
+                                 command: @escaping ButtonCommand) async throws {
+    let (fixture, other) = try await buttonWindows(recording)
+    var phases = [String: [String: Int]]()
+    func focus(_ active: Bool) async {
+        await MainActor.run {
+            if active {
+                fixture.makeKeyAndOrderFront(nil)
+                other.orderOut(nil)
+            } else {
+                other.makeKeyAndOrderFront(nil)
+            }
+        }
+    }
+    func frame(_ name: String, _ key: Bool, delay: Int = 230) async throws {
+        try await Task.sleep(for: .milliseconds(delay))
+        let valid = await MainActor.run {
+            NSApp.isActive && fixture.isKeyWindow == key && other.isKeyWindow != key
+        }
+        guard valid else { throw ReplayError(message: "Unexpected key window at " + name) }
+        try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
+        phases[name] = ["actions": Int(await command(0)), "key": key ? 1 : 0]
+    }
+    for (i, scene) in ["teal", "graphite", "ivory", "plum", "gray", "gold", "blue"].enumerated() {
+        _ = await command(Int32(80+i))
+        try await frame(scene+"-rest", true)
+        await focus(false)
+        try await frame(scene+"-idle", false, delay: 600)
+        await focus(true)
+        try await Task.sleep(for: .milliseconds(300))
+        recording.mouse(.leftMouseDown, 180, 90)
+        try await frame(scene+"-held", true)
+        await focus(false)
+        try await frame(scene+"-early", false, delay: 180)
+        try await frame(scene+"-settled", false, delay: 520)
+        await focus(true)
+        try await Task.sleep(for: .milliseconds(240))
+        recording.mouse(.leftMouseUp, 180, 90)
+        try await frame(scene+"-released", true, delay: 450)
+    }
+    let ws = NSWorkspace.shared
+    let data: [String: Any] = ["phases": phases, "scale": scale,
+        "os": ProcessInfo.processInfo.operatingSystemVersionString,
+        "keyboardNavigation": await MainActor.run { NSApp.isFullKeyboardAccessEnabled },
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+    try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+        .write(to: directory.appendingPathComponent("faces.json"))
+}
+
+@available(macOS 26, *)
+private func replayInterruptions(_ recording: ControlRecording, scale: CGFloat, directory: URL,
+                                 command: @escaping ButtonCommand) async throws {
+    let (fixture, other) = try await buttonWindows(recording)
     var phases = [String: [String: Int]]()
     func frame(_ name: String, key: Bool = true) async throws {
         try await Task.sleep(for: .milliseconds(180))
@@ -929,6 +986,10 @@ private func replayInterruptions(_ recording: ControlRecording, scale: CGFloat, 
 @available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_INACTIVE"] == "1" {
+        try await replayInactiveFaces(recording, scale: scale, directory: directory, command: command)
+        return
+    }
     if ProcessInfo.processInfo.environment["GLASS_BUTTON_INTERRUPTS"] == "1" {
         try await replayInterruptions(recording, scale: scale, directory: directory, command: command)
         return
