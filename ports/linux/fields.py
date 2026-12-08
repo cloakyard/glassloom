@@ -15,20 +15,21 @@ keys = {"left": "Left", "right": "Right", "tab": "Tab", "enter": "Return", "back
 
 
 def send(action):
-    modifier, _, key = action.rpartition("-")
-    if modifier == "mod":
-        modifier = "ctrl"
+    *modifiers, key = action.split("-")
+    modifiers = ["ctrl" if m in ("mod", "alt") else m for m in modifiers]
+    if key == "delete":
+        key = "Delete"
     if key == "digit":
         key = secrets.choice("1234")
     key = keys.get(key, key)
     if backend == "x11":
-        cmd = ["xdotool", "key", (modifier+"+" if modifier else "")+key]
+        cmd = ["xdotool", "key", "+".join([*modifiers, key])]
     else:
         cmd = ["wtype", "-s", "100"]
-        if modifier:
+        for modifier in modifiers:
             cmd.extend(["-M", modifier])
         cmd.extend(["-P", key, "-s", "60", "-p", key])
-        if modifier:
+        for modifier in reversed(modifiers):
             cmd.extend(["-m", modifier])
     subprocess.run(cmd, check=True)
 
@@ -55,10 +56,17 @@ def accessibility():
         if secure:
             assert not node.get_description(), "Unexpected password description"
             if text:
-                assert set(text.get_text(0, -1) or "") <= set("•●*"), "Password visible over AT-SPI"
+                assert set(Atspi.Text.get_text(text, 0, -1) or "") <= set("•●*"), "Password visible over AT-SPI"
         result[key] = dict(role=node.get_role_name(), label_matches=node.get_name() == label,
                            focused=node.get_state_set().contains(Atspi.StateType.FOCUSED),
                            text_interface=bool(text))
+        if not secure and text:
+            value = Atspi.Text.get_text(text, 0, -1)
+            assert value in ("", "l", "la", "lak", "lake", "lakek", "lakeke",
+                             "lake ", "lake l", "lake la", "lake lak", "lake lake")
+            result[key].update(value=value, caret=Atspi.Text.get_caret_offset(text), selections=[
+                [r.start_offset, r.end_offset] for i in range(Atspi.Text.get_n_selections(text))
+                for r in [Atspi.Text.get_selection(text, i)]])
     return result
 
 
@@ -79,5 +87,14 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
         log = (out/"window.log").read_text().splitlines()
         state = next(s.removeprefix("fields state ") for s in reversed(log) if s.startswith("fields state "))
         states.append(name+" "+state)
+        if name == "two-words":
+            node, = [n for n in descendants(app) if n.get_role() == Atspi.Role.ENTRY]
+            text = node.get_text_iface()
+            for step, action in [("ax-select", lambda: Atspi.Text.add_selection(text, 0, 4)),
+                                 ("ax-caret", lambda: Atspi.Text.set_caret_offset(text, 9))]:
+                assert action(), step
+                pointer("move", 6, 190, delay=.3)
+                snapshot(backend, geometry, out/(step+".png"))
+                tree[step] = accessibility()
 (out/"states.txt").write_text("\n".join(states)+"\n")
 (out/"accessibility.json").write_text(json.dumps(tree, indent=2)+"\n")

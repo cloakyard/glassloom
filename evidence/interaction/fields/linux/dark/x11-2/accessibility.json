@@ -4,7 +4,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "",
+      "caret": 0,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -18,7 +21,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "",
+      "caret": 0,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -32,7 +38,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "l",
+      "caret": 1,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -46,7 +55,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "la",
+      "caret": 2,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -60,7 +72,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lak",
+      "caret": 3,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -74,7 +89,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lake",
+      "caret": 4,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -88,7 +106,15 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lake",
+      "caret": 3,
+      "selections": [
+        [
+          3,
+          4
+        ]
+      ]
     },
     "password": {
       "role": "password text",
@@ -102,7 +128,15 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lake",
+      "caret": 2,
+      "selections": [
+        [
+          2,
+          4
+        ]
+      ]
     },
     "password": {
       "role": "password text",
@@ -116,7 +150,15 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lake",
+      "caret": 2,
+      "selections": [
+        [
+          2,
+          4
+        ]
+      ]
     },
     "password": {
       "role": "password text",
@@ -130,7 +172,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lake",
+      "caret": 4,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -144,7 +189,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakeke",
+      "caret": 6,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -158,7 +206,15 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakeke",
+      "caret": 6,
+      "selections": [
+        [
+          0,
+          6
+        ]
+      ]
     },
     "password": {
       "role": "password text",
@@ -172,7 +228,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "",
+      "caret": 0,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -186,7 +245,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakeke",
+      "caret": 6,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -200,7 +262,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -214,7 +279,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -228,7 +296,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -242,7 +313,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -256,7 +330,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -270,7 +347,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -284,7 +364,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -298,7 +381,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -312,7 +398,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -326,7 +415,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -340,7 +432,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -354,7 +449,10 @@
       "role": "entry",
       "label_matches": true,
       "focused": false,
-      "text_interface": false
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
     },
     "password": {
       "role": "password text",
@@ -368,7 +466,387 @@
       "role": "entry",
       "label_matches": true,
       "focused": true,
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": [
+        [
+          0,
+          5
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
       "text_interface": false
+    }
+  },
+  "at-end": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lakek",
+      "caret": 5,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "trim": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake",
+      "caret": 4,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "space": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake ",
+      "caret": 5,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "next-l": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake l",
+      "caret": 6,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "next-la": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake la",
+      "caret": 7,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "next-lak": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lak",
+      "caret": 8,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "two-words": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 9,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "ax-select": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 4,
+      "selections": [
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "ax-caret": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 9,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "jump-back": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 5,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "jump-home": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 0,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "jump-next": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 4,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "extend-word": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 9,
+      "selections": [
+        [
+          4,
+          9
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "end-word": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 9,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "select-word": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 5,
+      "selections": [
+        [
+          5,
+          9
+        ]
+      ]
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "end-selection": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake lake",
+      "caret": 9,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "delete-word": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lake ",
+      "caret": 5,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "delete-first": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "",
+      "caret": 0,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "paste-word": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lakeke",
+      "caret": 6,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "word-home": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "lakeke",
+      "caret": 0,
+      "selections": []
+    },
+    "password": {
+      "role": "password text",
+      "label_matches": true,
+      "focused": false,
+      "text_interface": false
+    }
+  },
+  "delete-next": {
+    "name": {
+      "role": "entry",
+      "label_matches": true,
+      "focused": true,
+      "text_interface": true,
+      "value": "",
+      "caret": 0,
+      "selections": []
     },
     "password": {
       "role": "password text",

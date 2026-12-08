@@ -49,3 +49,34 @@ class FieldsTest(unittest.TestCase):
                 (path/"accessibility.json").write_text(json.dumps(tree))
                 with self.subTest(key=key), self.assertRaises(AssertionError):
                     study["check_accessibility"](path)
+
+    def test_plain_ranges_and_password_privacy(self):
+        source = study["REFERENCE"]/"linux/light/x11-1/accessibility.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            for step, field, key, value in [
+                ("select-word", "name", "caret", 9),
+                ("extend-word", "name", "selections", [[5, 9]]),
+                ("three", "password", "text_interface", True),
+                ("select", "password", "value", "unexpected"),
+                ("ax-select", "name", "selections", []),
+                ("ax-caret", "name", "caret", 4),
+                ("jump-home", "name", "value", "lake"),
+            ]:
+                tree = json.loads(source.read_text())
+                tree[step][field][key] = value
+                (path/"accessibility.json").write_text(json.dumps(tree))
+                with self.subTest(step=step), self.assertRaises(AssertionError):
+                    study["check_accessibility"](path)
+
+    def test_accessibility_requests_must_repaint(self):
+        folder = study["REFERENCE"]/"linux/light/x11-1"
+        frames = study["inspect"](folder, 1, "light")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            for step, stale in [("ax-select", "select-word"), ("ax-caret", "jump-home")]:
+                for action in study["ACTIONS"]:
+                    source = stale if action == step else action
+                    (path/(action+".png")).write_bytes((folder/(source+".png")).read_bytes())
+                with self.subTest(step=step), self.assertRaises(AssertionError):
+                    study["check_actions"](path, 1, "light", frames)

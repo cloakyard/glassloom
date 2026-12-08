@@ -62,7 +62,7 @@ private final class StudyWindow: NSWindow {
         defer { board.releaseGlobally() }
         let keys: [String: (String, UInt16)] = ["l": ("l",37), "a": ("a",0), "k": ("k",40), "e": ("e",14),
             "left": ("\u{f702}",123), "right": ("\u{f703}",124), "backspace": ("\u{7f}",51),
-            "tab": ("\t",48), "enter": ("\r",36)]
+            "space": (" ",49), "delete": ("\u{f728}",117), "tab": ("\t",48), "enter": ("\r",36)]
         var states = [String]()
         for line in steps.split(separator: "\n") {
             let args = line.split(separator: " ").map(String.init)
@@ -103,7 +103,9 @@ private final class StudyWindow: NSWindow {
                     }
                     let digit = Int.random(in: 1...4)
                     let (text, code) = base == "digit" ? (String(digit),UInt16(17+digit)) : keys[base]!
-                    let flags: NSEvent.ModifierFlags = key.hasPrefix("shift-") ? .shift : []
+                    var flags = NSEvent.ModifierFlags()
+                    if key.hasPrefix("shift-") { flags.insert(.shift) }
+                    if key.contains("alt-") { flags.insert(.option) }
                     recorder.key(true, text, code, modifiers: flags)
                     try await Task.sleep(for: .milliseconds(55))
                     recorder.key(false, text, code, modifiers: flags)
@@ -116,7 +118,8 @@ private final class StudyWindow: NSWindow {
             let focus = editor == nil ? "none" : ((editor?.delegate is NSSecureTextField) ? "password" : "name")
             let clip = board.string(forType: .string)
             let tag = clip == nil ? "empty" : clip == "ke" ? "pair" : clip == "lakeke" ? "full" : "unexpected"
-            guard ["", "l", "la", "lak", "lake", "lakeke", "lakek"].contains(model.name) else {
+            guard ["", "l", "la", "lak", "lake", "lakeke", "lakek", "lake ", "lake l",
+                   "lake la", "lake lak", "lake lake"].contains(model.name) else {
                 throw ReplayError(message: "Unexpected plain field value")
             }
             let state = "\(args[0]) name=\(model.name) masked=\(model.secret.utf16.count) focus=\(focus) selection=\(selection.location)+\(selection.length) clip=\(tag) submits=\(model.submissions)"

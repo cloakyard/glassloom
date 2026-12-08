@@ -38,7 +38,32 @@ STATES = {
     "erase": ("lakek", 1, "password", "1+0", "full", 0),
     "submit": ("lakek", 1, "password", "0+1", "full", 1),
     "previous": ("lakek", 1, "name", "0+5", "full", 1),
+    "at-end": ("lakek", 1, "name", "5+0", "full", 1),
+    "trim": ("lake", 1, "name", "4+0", "full", 1),
+    "space": ("lake ", 1, "name", "5+0", "full", 1),
+    "next-l": ("lake l", 1, "name", "6+0", "full", 1),
+    "next-la": ("lake la", 1, "name", "7+0", "full", 1),
+    "next-lak": ("lake lak", 1, "name", "8+0", "full", 1),
+    "two-words": ("lake lake", 1, "name", "9+0", "full", 1),
+    "jump-back": ("lake lake", 1, "name", "5+0", "full", 1),
+    "jump-home": ("lake lake", 1, "name", "0+0", "full", 1),
+    "jump-next": ("lake lake", 1, "name", "4+0", "full", 1),
+    "extend-word": ("lake lake", 1, "name", "4+5", "full", 1),
+    "end-word": ("lake lake", 1, "name", "9+0", "full", 1),
+    "select-word": ("lake lake", 1, "name", "5+4", "full", 1),
+    "end-selection": ("lake lake", 1, "name", "9+0", "full", 1),
+    "delete-word": ("lake ", 1, "name", "5+0", "full", 1),
+    "delete-first": ("", 1, "name", "0+0", "full", 1),
+    "paste-word": ("lakeke", 1, "name", "6+0", "full", 1),
+    "word-home": ("lakeke", 1, "name", "0+0", "full", 1),
+    "delete-next": ("", 1, "name", "0+0", "full", 1),
 }
+
+
+# Linux-only requests inserted between the last typed letter and the first
+# word jump. They must restore the caret before the shared trace resumes.
+ACTIONS = {"ax-select": ("lake lake", 1, "name", "0+4", "full", 1),
+           "ax-caret": ("lake lake", 1, "name", "9+0", "full", 1)}
 
 
 def check_trace(folder):
@@ -62,7 +87,7 @@ def bounds(mask, scale, left=0, top=0):
 
 
 def measure(image, scale, theme, name):
-    plain, count, focus, selection, _, _ = STATES[name]
+    plain, count, focus, selection, _, _ = (STATES if name in STATES else ACTIONS)[name]
     r, g, b = image.transpose(2, 0, 1)
     blue = b-r > 42
     # Only a focus ring crosses the empty right side of a field.
@@ -116,6 +141,8 @@ def inspect(folder, scale, theme, metal=False):
         assert frames[before] == frames[after], (folder, before, after)
     widths = [frames[k]["text_pt"][2] for k in ("letter", "word", "third", "fourth", "shorten", "paste")]
     assert all(b > a+3 for a, b in zip(widths, widths[1:])), widths
+    forward, backward = (frames[k]["selection_pt"] for k in ("extend-word", "select-word"))
+    assert 2 <= backward[0]-forward[0] <= 6 and abs(backward[1]-forward[1]) <= 1, (forward, backward)
     return frames
 
 
@@ -152,17 +179,47 @@ def mac(root, theme):
 
 def check_accessibility(folder):
     tree = json.loads((folder/"accessibility.json").read_text())
-    assert set(tree) == set(STATES), folder
-    for name, (_, _, focus, _, _, _) in STATES.items():
+    expected = {**STATES, **ACTIONS}
+    assert set(tree) == set(expected), folder
+    for name, (value, _, focus, selection, _, _) in expected.items():
         assert set(tree[name]) == {"name", "password"}, (folder, name)
         for field, role in (("name", "entry"), ("password", "password text")):
             row = tree[name][field]
             assert row["role"] == role and row["label_matches"] is True, (folder, name, field)
             assert row["focused"] is (field == focus), (folder, name, field)
-    # Record the absence of an AT-SPI Text interface separately from role and focus.
-    return dict(matched_roles_labels_and_focus=len(tree),
-                text_interface_states={field: sum(frame[field]["text_interface"] for frame in tree.values())
+        password = tree[name]["password"]
+        assert set(password) == {"role", "label_matches", "focused", "text_interface"}
+        assert password["text_interface"] is False, (folder, name)
+        plain = tree[name]["name"]
+        assert plain["text_interface"] is True and plain["value"] == value, (folder, name)
+        # Even during password edits the unfocused entry still contains lakek.
+        if focus == "password":
+            selection = "5+0"
+        start, length = map(int, selection.split("+"))
+        end = start + length
+        assert plain["selections"] == ([[start, end]] if length else []), (folder, name)
+        caret = start if name in ("left", "pair", "copy", "select-word") else end
+        assert plain["caret"] == caret, (folder, name, caret)
+    return dict(matched_roles_labels_and_focus=len(STATES), matched_plain_text_and_selection=len(tree),
+                text_interface_states={field: sum(tree[name][field]["text_interface"] for name in STATES)
                                        for field in ("name", "password")})
+
+
+def check_actions(folder, scale, theme, frames):
+    selected, caret = [read(folder/(step+".png"), scale) for step in ACTIONS]
+    first = measure(selected, scale, theme, "ax-select")["selection_pt"]
+    restored = measure(caret, scale, theme, "ax-caret")
+    # The first selected word must end where forward extension starts.
+    left, right = frames["extend-word"]["selection_pt"]
+    assert error(first, [62, left]) <= 1, (folder, first)
+    assert restored == frames["two-words"], folder
+    strip = caret[74*scale:93*scale, 60*scale:152*scale]
+    blue = (strip[:, :, 2]-strip[:, :, 0] > 120) & (strip[:, :, 0] < 90)
+    cols = np.flatnonzero(blue.sum(axis=0) > 11*scale)
+    assert cols.size and cols.size <= 2*scale, folder
+    x = float(60+cols[0]/scale)
+    assert abs(x-right) <= 1, (folder, x, right)
+    return dict(first_word_pt=first, restored_caret_pt=x)
 
 
 def linux(root, theme, reference=REFERENCE):
@@ -175,7 +232,8 @@ def linux(root, theme, reference=REFERENCE):
             device = next(line.split("=", 1)[1].strip() for line in (folder/"vulkan.txt").read_text().splitlines()
                           if "deviceName" in line)
             report[folder.name] = dict(adapter=device, score=compare(native, run), frames=run,
-                                       accessibility=check_accessibility(folder))
+                                       accessibility=check_accessibility(folder),
+                                       assistive_actions=check_actions(folder, scale, theme, run))
     return report
 
 

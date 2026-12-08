@@ -76,7 +76,8 @@ impl Example {
             _ => "unexpected",
         };
         let plain = match name.text() {
-            "" | "l" | "la" | "lak" | "lake" | "lakek" | "lakeke" => name.text(),
+            "" | "l" | "la" | "lak" | "lake" | "lakek" | "lakeke" | "lake " | "lake l"
+            | "lake la" | "lake lak" | "lake lake" => name.text(),
             _ => "unexpected",
         };
         format!(
