@@ -308,6 +308,8 @@ impl GlassButton {
         self
     }
 
+    /// Use a solid face. Standalone text buttons keep one readable label color
+    /// through presses, drag-out and reentry. Custom children own their colors.
     pub fn opaque(mut self, opaque: bool) -> Self {
         self.opaque = opaque;
         self
@@ -318,6 +320,27 @@ impl GlassButton {
         self.strength = Some(strength);
         self
     }
+}
+
+// Only ordinary standalone labels own both the face and its foreground.
+// Resolve the pair before painting so the text and pressed face agree.
+fn opaque_face(surface: GlassSurface, dark: bool, pressed: bool) -> (GlassSurface, bool) {
+    let (mut surface, ink) = surface.resolve_foreground(dark, false);
+    let white = ink.r == 1.;
+    if pressed {
+        let [tone, edge] = surface.paired_tones.as_mut().expect("opaque button");
+        // SwiftUI presses darken Aqua and lighten Dark Aqua by about 20
+        // levels. Keep the same ink through drag-out and reentry. At the
+        // black/white crossover, cap the face shift and keep rim feedback.
+        if dark {
+            *tone = tone.saturating_add(20);
+            *edge = edge.saturating_add(20);
+        } else {
+            *tone = tone.saturating_sub(20).max(if white { 0 } else { 117 });
+            *edge = edge.saturating_sub(20);
+        }
+    }
+    (surface, white)
 }
 
 impl RenderOnce for GlassButton {
@@ -366,13 +389,24 @@ impl RenderOnce for GlassButton {
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
         let metrics = self.size.metrics();
-        // The smaller Aqua face admits more of the backdrop than the broad Regular capsule.
+        let paired = self.opaque
+            && self.shared_size.is_none()
+            && self.content.is_none()
+            && !self.sheet_opener;
+        // The smaller translucent Aqua face admits more of the backdrop than
+        // Regular. An opaque button starts at the Regular neutral instead.
         let mut face_material = GlassSurface::at_strength(
-            self.strength.unwrap_or(if dark { 0.5 } else { 0.35 }),
+            self.strength
+                .unwrap_or(if dark || paired { 0.5 } else { 0.35 }),
             px(metrics.radius),
         )
         .opaque(self.opaque);
         face_material.button_rim = true;
+        let (face_material, white_ink) = if paired {
+            opaque_face(face_material, dark, pressed)
+        } else {
+            (face_material, dark)
+        };
         let shared_size = self.shared_size;
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
@@ -401,7 +435,7 @@ impl RenderOnce for GlassButton {
                     if state.read(cx).target != target {
                         state.update(cx, |s, _| s.target = target);
                     }
-                    let brightness = if pressed {
+                    let brightness = if pressed && !paired {
                         // Match the measured ~20-code-value press after display conversion.
                         if dark { 21. / 255. } else { -20. / 255. }
                     } else {
@@ -497,7 +531,7 @@ impl RenderOnce for GlassButton {
         .inset_0()
         .size_full();
 
-        let color = match (dark, disabled && !handoff) {
+        let color = match (white_ink, disabled && !handoff) {
             (false, false) => 0x000000ff,
             (true, false) => 0xffffffff,
             (false, true) => 0x00000055,
@@ -622,6 +656,38 @@ impl RenderOnce for GlassButton {
 mod tests {
     use super::{GlassButtonSize::*, HitTarget};
     use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn opaque_presses_keep_the_label_readable_throughout_the_strength_range() {
+        for dark in [false, true] {
+            for n in 0..=1000 {
+                let surface =
+                    super::GlassSurface::at_strength(n as f32 / 1000., px(14.)).opaque(true);
+                let (idle, white) = super::opaque_face(surface, dark, false);
+                let (held, held_white) = super::opaque_face(surface, dark, true);
+                let [face, rim] = idle.paired_tones.unwrap();
+                let [down, down_rim] = held.paired_tones.unwrap();
+                assert_eq!(white, held_white);
+                assert_eq!(down_rim as i16 - rim as i16, if dark { 20 } else { -20 });
+                let change = down as i16 - face as i16;
+                if !dark && (118..137).contains(&face) {
+                    assert_eq!(down, 117);
+                } else {
+                    assert_eq!(change, if dark { 20 } else { -20 });
+                }
+                for tone in [face, down] {
+                    let v = f64::from(tone) / 255.;
+                    let y = ((v + 0.055) / 1.055).powf(2.4);
+                    let ratio = if white {
+                        1.05 / (y + 0.05)
+                    } else {
+                        (y + 0.05) / 0.05
+                    };
+                    assert!(ratio >= 4.5, "strength {n}, tone {tone}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn only_plain_tab_and_backtab_move_focus() {
