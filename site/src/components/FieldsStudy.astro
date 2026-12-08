@@ -1,0 +1,72 @@
+---
+import mac from "../../../evidence/interaction/fields/results.json";
+import light from "../../../evidence/interaction/fields/linux/light/results.json";
+import dark from "../../../evidence/interaction/fields/linux/dark/results.json";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/fields/**/{pair,paste,three,select,previous}.png",
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const frames = [
+  ["pair", "Select", "The last two letters in lake are selected."],
+  ["paste", "Paste", "Pasting the copied letters gives lakeke."],
+  ["three", "Type", "Three dots in the password field."],
+  ["select", "Select all", "All three dots are highlighted."],
+  ["previous", "Shift–Tab", "Focus has returned to the name, with lakek selected."],
+] as const;
+---
+<section id="single-line-fields" tabindex="-1" class="measurement-study">
+  <h2>What the password field reveals</h2>
+  <p>Copy the last two letters of “lake” and paste them at the end. Now select the dots in Password and try Copy or Cut. The dots stay selected and the clipboard keeps its previous contents.</p>
+  <fieldset class="picker">
+    <legend>Editing step</legend>
+    <div class="air-segments">
+      {frames.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name="field-frame" value={value} checked={value === "three"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const { score } = mac[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class:list={["crop", {metal: folder === "gpui"}]}>
+            {frames.map(([state, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/fields/" + prefix + theme + "/" + folder + "/" + state + ".png";
+              if (!images[path]) throw new Error("Missing field capture " + path);
+              return <img data-step={state} src={images[path]} width={folder === "x11-1" ? 416 : 832}
+                height={folder === "x11-1" ? 206 : folder === "gpui" ? 478 : 412}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        <span data-step="pair">Two presses of Shift–Left select “ke”. Compare where the blue highlight starts.</span>
+        <span data-step="paste">Right moves the caret to the end. Paste adds just the selected letters. The next steps cut, restore and delete the last letter.</span>
+        <span data-step="three">SwiftUI spaces the dots 8 pt apart. Their edges differed by at most {score.max_mask_edge_error_pt} pt on Mac and {Math.max(...Object.values(linux).map(row => row.score.max_mask_edge_error_pt))} pt on Linux.</span>
+        <span data-step="select">SwiftUI disables Copy and Cut. Glassloom blocks both shortcuts. Glassloom still lacks OS secure keyboard entry.</span>
+        <span data-step="previous">After replacing the selection and submitting once, Shift–Tab selects the entire name. On Linux, assistive technology tracked focus through all {Math.min(...Object.values(linux).map(row => row.accessibility.matched_roles_labels_and_focus))} steps. Neither field exposed the AT-SPI Text interface.</span>
+        <p>Focus, selection, clipboard state and submission count matched across {score.states} steps. The Mac replay used private clipboards. Linux ran in isolated desktops.</p>
+        <span class="study-links"><a href="/source/fields-mac.txt">Mac measurements</a><a href={"/source/fields-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#edit-single-line-fields">Build the example</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #single-line-fields:not(:has([value="pair"]:checked)) [data-step="pair"],
+  #single-line-fields:not(:has([value="paste"]:checked)) [data-step="paste"],
+  #single-line-fields:not(:has([value="three"]:checked)) [data-step="three"],
+  #single-line-fields:not(:has([value="select"]:checked)) [data-step="select"],
+  #single-line-fields:not(:has([value="previous"]:checked)) [data-step="previous"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 416 / 206; }
+  .metal img { margin-block-start: calc(-100% * 32 / 416); }
+</style>

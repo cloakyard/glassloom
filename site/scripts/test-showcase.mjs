@@ -759,6 +759,38 @@ async function checkCaptures(page) {
       assert(caption.includes(collectionReport.wheel.grid_displacement_pt + " pt"));
       assert(caption.includes({center: "item 61", end: "1,243", initial: "sixth item"}[state]));
     }
+    const fields = page.locator("#single-line-fields");
+    const fieldsFigure = fields.locator("figure:visible");
+    const fieldLinks = await fieldsFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
+    const fieldMac = (await (await page.request.get(fieldLinks[0])).json())[appearance].score;
+    const fieldLinux = await (await page.request.get(fieldLinks[1])).json();
+    assert.equal(new URL(fieldLinks[2]).hash, "#edit-single-line-fields");
+    for (const state of ["pair", "paste", "three", "select", "previous"]) {
+      await fields.locator('input[value="' + state + '"]').check();
+      const images = fieldsFigure.locator("img:visible");
+      assert.equal(await images.count(), 4);
+      for (const img of await images.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute("data-step"), state);
+        assert(await img.evaluate(el => el.naturalWidth === Number(el.getAttribute("width"))
+          && el.naturalHeight === Number(el.getAttribute("height"))));
+      }
+      const caption = await fieldsFigure.locator("figcaption").innerText();
+      assert(caption.includes(fieldMac.states + " steps"));
+      assert.equal(await fieldsFigure.locator('figcaption > span[data-step="' + state + '"]:visible').count(), 1);
+      if (state === "previous") {
+        for (const {accessibility} of Object.values(fieldLinux)) {
+          assert.equal(accessibility.matched_roles_labels_and_focus, fieldMac.states);
+          assert.deepEqual(accessibility.text_interface_states, {name: 0, password: 0});
+        }
+        assert(caption.includes("AT-SPI Text interface"));
+      }
+      if (state === "three") {
+        assert(caption.includes(fieldMac.max_mask_edge_error_pt + " pt on Mac"));
+        assert(caption.includes(Math.max(...Object.values(fieldLinux).map(r => r.score.max_mask_edge_error_pt)) + " pt on Linux"));
+      }
+    }
     const searchStudy = page.locator("#search-completion");
     const searchFigure = searchStudy.locator("figure:visible");
     const searchLinks = await searchFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));

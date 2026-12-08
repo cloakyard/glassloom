@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 52 partial and 82 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 54 partial and 80 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 104 have evidence (25.9%), including 0 verified. 298 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 108 have evidence (26.9%), including 0 verified. 294 have no recorded comparison.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -151,6 +151,10 @@ The [shape study](research.md#shape-outlines-and-glass) compares six filled shap
 ### Scrolling and grids
 
 [Scrolling and grid placement](research.md#scrolling-and-grid-placement) covers fixed-size lazy stacks and grids on both axes, index jumps, clipped cells, explicit rows and a two-column span. The Mac and Linux runs matched all 200 pointer targets. Mac also matched a 48 pt wheel step and reversal. Variable sizes, adaptive tracks, focus and accessibility across recycled cells, Linux wheel motion and Windows remain open.
+
+### Single-line fields
+
+The [field comparison](research.md#single-line-fields) covers editing, focus, masked rendering and clipboard behavior on Mac and software Linux. Check mouse selection across a scrolling edge, undo, word navigation, validation, input methods, native clipboard commands, secure keyboard entry, autofill, accessibility and Windows before treating these fields as verified.
 
 ### Search and completion
 

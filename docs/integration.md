@@ -184,6 +184,30 @@ On translucent glass the helper returns the window’s usual black or white text
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Other platforms need the host to supply the preference through `.opaque(true)`. A renderer without the backdrop operation defaults to an appearance-based solid fill. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
+## Edit single-line fields
+
+Run the [fields example](../crates/glassloom/examples/fields.rs) with `cargo run --locked -p glassloom --example fields` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example fields` on Linux. Click Name, type `lake`, press Shift–Left twice and copy. Press Right and paste. You should see `lakeke`. Tab to Password and enter test text. Return submits once and selects it. Shift–Tab selects the name.
+
+Create the fields once in the host view's constructor. Keep each entity on the host and render it with `.child(self.name.clone())` or `.child(self.password.clone())`. The controls fill their parent horizontally and use a 24 pt row. Allow space around each for the focus ring.
+
+```rust
+use glassloom::{GlassTextField, GlassSecureField, gpui::{Context, Entity, Window, prelude::*}};
+
+fn fields<T: 'static>(window: &mut Window, cx: &mut Context<T>)
+    -> (Entity<GlassTextField>, Entity<GlassSecureField>)
+{
+    let name = cx.new(|cx| GlassTextField::new("Enter name", window, cx));
+    let password = cx.new(|cx| GlassSecureField::new("Enter password", window, cx));
+    (name, password)
+}
+```
+
+The [example view](../crates/glassloom/examples/fields/scene.rs) subscribes to `GlassFieldSubmit` on each field. The event carries no value. Read the name with `self.name.read(cx).text()`. Both controls support `set_text`, `select_all` and `selection_utf16`. Keyboard movement and deletion work in grapheme clusters. Platform selections use UTF-16 offsets. Tabs and line breaks in inserted text become spaces.
+
+**Masked input is experimental.** Use synthetic values while evaluating it. The secure field paints one dot per grapheme, blocks Copy and Cut and declines platform text-range reads. It accepts Paste. The host can read the original with `expose_secret()`. Values live in ordinary memory without guaranteed erasure. Linux AT-SPI reports both roles and focus but lacks the Text interface for reading and editing. OS secure keyboard entry, password manager support, input methods and screen reader disclosure still need work and testing.
+
+The default clipboard belongs to the system. Pass `.private_clipboard(board.clone())` to each constructor's result with a shared `GlassFieldClipboard::default()` to keep transfers inside your app. The [comparison](research.md#single-line-fields) uses this option on Mac.
+
 ## Search a collection
 
 Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.

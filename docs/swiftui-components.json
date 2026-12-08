@@ -46,8 +46,8 @@
     "items": [
       {"name": "Text", "check": "Check attributed text, selection, wrapping, truncation, dynamic sizing and material contrast."},
       {"name": "Label", "check": "Compare title and icon arrangements, baseline, hidden labels and accessible name.", "rust": "GlassLabel", "macOS": {"status": "Partial", "evidence": "evidence/interaction/links/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/links/linux/light/results.json"}},
-      {"name": "TextField", "check": "Match placeholder, caret, selection, validation, IME composition and submit."},
-      {"name": "SecureField", "check": "Protect input and accessibility output while matching editing and autofill behavior."},
+      {"name": "TextField", "check": "Check pointer drag, validation, undo, composition, assistive editing and native clipboard commands.", "rust": "GlassTextField", "macOS": {"status": "Partial", "evidence": "evidence/interaction/fields/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/fields/linux/light/results.json"}},
+      {"name": "SecureField", "check": "Verify secure keyboard entry, disclosure through accessibility, autofill and composition.", "rust": "GlassSecureField", "macOS": {"status": "Partial", "evidence": "evidence/interaction/fields/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/fields/linux/light/results.json"}},
       {"name": "TextInputBorderShape", "check": "Compare native text input outlines, corner adaptation and focus indication.", "topic": "shapes"},
       {"name": "TextEditor", "check": "Check multiline selection, rich text, undo, find, scrolling and composition."},
       {"name": "ProgressView", "check": "Check system Reduce Motion, time labels, spoken announcements and Windows rendering.", "topic": "controls-and-indicators", "rust": "GlassProgressView", "macOS": {"status": "Partial", "evidence": "evidence/interaction/indicators/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/indicators/linux/light/results.json"}},

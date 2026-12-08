@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 52 partial and 82 planned.**
+**0 of 134 verified on all three platforms. 54 partial and 80 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 104 have evidence (25.9%), including 0 verified. 298 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 108 have evidence (26.9%), including 0 verified. 294 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 52 | 82 | 134 |
-| Linux | 0 | 52 | 82 | 134 |
+| macOS | 0 | 54 | 80 | 134 |
+| Linux | 0 | 54 | 80 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -66,8 +66,8 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | --- | --- | --- | --- | --- | --- |
 | [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Check attributed text, selection, wrapping, truncation, dynamic sizing and material contrast. |
 | [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | `GlassLabel` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
-| [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Match placeholder, caret, selection, validation, IME composition and submit. |
-| [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Protect input and accessibility output while matching editing and autofill behavior. |
+| [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | `GlassTextField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | Planned | Check pointer drag, validation, undo, composition, assistive editing and native clipboard commands. |
+| [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | `GlassSecureField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | Planned | Verify secure keyboard entry, disclosure through accessibility, autofill and composition. |
 | [`TextInputBorderShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Compare native text input outlines, corner adaptation and focus indication. |
 | [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Check multiline selection, rich text, undo, find, scrolling and composition. |
 | [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassProgressView` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Check system Reduce Motion, time labels, spoken announcements and Windows rendering. |
