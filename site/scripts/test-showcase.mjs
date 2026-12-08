@@ -674,6 +674,28 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const sidebar = page.locator("#sidebar-selection");
+    const sidebarFigure = sidebar.locator("figure:visible");
+    const sidebarLinks = await sidebarFigure.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+    const sidebarData = (await (await page.request.get(sidebarLinks[0])).json())[appearance];
+    const sidebarLinux = await (await page.request.get(sidebarLinks[1])).json();
+    assert.equal(sidebarLinux["wayland-2"].score.matched_states, sidebarData.score.matched_states);
+    assert.equal(sidebarLinux["x11-1"].access.actions, 2);
+    assert((await page.request.head(sidebarLinks[2])).ok());
+    for (const state of ["folded", "reopened", "inserted", "parent"]) {
+      await sidebar.locator('input[value="' + state + '"]').check();
+      const shots = sidebarFigure.locator("img:visible");
+      assert.equal(await shots.count(), 4);
+      assert.equal(await sidebarFigure.locator("img." + state + ":visible").count(), 4);
+      for (const img of await shots.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+        assert(await img.evaluate(el => Math.abs(el.clientWidth / el.parentElement.clientWidth - 520 / 248) < .02));
+      }
+      const description = await sidebarFigure.locator("figcaption").innerText();
+      assert(description.includes(sidebarData.score.matched_states + " stops"));
+      assert(description.includes({folded: "no visible highlight", reopened: "highlighted again", inserted: "103", parent: "Design is selected"}[state]));
+    }
     const collections = page.locator("#collection-layout");
     const visible = collections.locator("figure:visible");
     const collectionLinks = await visible.locator("a").evaluateAll(nodes => nodes.map(a => a.href));

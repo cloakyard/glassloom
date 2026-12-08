@@ -436,6 +436,25 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Sidebar selection and disclosure
+
+The [native view](../reference/interaction/SidebarReference.swift) uses a SwiftUI sidebar list with a selection binding. It contains two sections, a mutable ForEach, an explicit DisclosureGroup, a recursive OutlineGroup and numeric badges. The [Rust view](../crates/glassloom/examples/sidebar/scene.rs) uses the public list with a flat sidebar fill calibrated to the recorded window. The example puts glass on a separate detail panel. This test covers settled sidebar behavior and placement. It does not establish live material parity.
+
+The [20 steps](../reference/interaction/sidebar.steps) replay pointer and arrow input along with model edits. The SwiftUI harness mutates favorites directly. The GPUI example routes the same edits through M, I and D. The list starts with a gray selection. Clicking Saved focuses the list and turns the selection blue. Saved follows its ID through reversal, insertion and removal. Down skips the Library heading, Right expands Local. A second Right keeps Local selected without another change callback. Down then chooses Recent.
+
+| Checkpoint | Bound selection | Visible result |
+| --- | --- | --- |
+| Close Local | Recent | No highlight moves to Projects |
+| Open Projects and Design | Recent | The hidden selection stays bound while new rows appear |
+| Click Icons, then press Left | Design | The parent becomes selected |
+| Fold Projects | Design | Its rows and selection highlight disappear |
+| Reopen Projects | Design | The highlight returns and Design still exposes Icons |
+| Left, Down, Up | Design | The branch closes, selection visits Notes and returns |
+
+The [Mac results](../evidence/interaction/sidebar/results.json) and Linux [light](../evidence/interaction/sidebar/linux/light/results.json) and [dark](../evidence/interaction/sidebar/linux/dark/results.json) results cover ten GPUI windows across two appearances, including X11 and Wayland at 1× and 2× on software Vulkan. The [grader](../scripts/verify-sidebar.py) checks each recorded selection, marker identity, 12 pt indentation step, header, visible chevron direction, selection band and count presence. It checks badge width by digit count and the trailing edge. It does not read individual digits. The row markers and highlights landed at the same positions. Badge ink ended within 0.5 pt on Mac and 1 pt on Linux. Header center differences reached 0.25 pt and 0.75 pt respectively.
+
+After each Linux replay, AT-SPI opened Design and selected Icons. Focus and selection followed the new row. The pinned AccessKit adapter reports the expanded flag as false even with Icons visible. The disclosure action therefore changes its name from Expand Design to Collapse Design. The missing state remains an accessibility gap. The Mac run does not test VoiceOver. Expansion timing, editing the selected item itself, multi-selection and non-sidebar uses of these SwiftUI APIs need separate comparisons.
+
 ### Scrolling and grid placement
 
 The [SwiftUI view](../reference/interaction/CollectionReference.swift) places a horizontal and vertical lazy stack and two three-lane lazy grids in independent scroll views. Each holds 1,250 distinct swatches. The [GPUI scene](../crates/glassloom/examples/collections/scene.rs) uses the public collection APIs. Each viewport shows 256 pt along its scrolling axis, with 40 pt cells and 8 pt gaps. The small eager grid below uses two explicit rows. The fourth swatch spans two 80 pt columns and their 8 pt gap.

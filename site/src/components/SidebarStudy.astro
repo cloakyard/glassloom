@@ -1,0 +1,61 @@
+---
+import mac from "../../../evidence/interaction/sidebar/results.json";
+import panel from "../../../evidence/interaction/sidebar/panel.png?url";
+const images = import.meta.glob<string>("../../../evidence/interaction/sidebar/**/{parent,folded,reopened,inserted}.png",
+  { eager: true, query: "?url", import: "default" });
+const states = [
+  ["parent", "Select", "Design is selected and its child Icons is visible."],
+  ["folded", "Fold", "Projects is closed. Design remains selected, with no visible highlight."],
+  ["reopened", "Reopen", "Design is highlighted again and Icons is still visible."],
+  ["inserted", "Insert", "Shared appears above Saved with a count of 103. Saved keeps its selection."],
+] as const;
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+---
+<section id="sidebar-selection" tabindex="-1" class="measurement-study">
+  <h2>Selection inside a folder</h2>
+  <p>Fold Projects, then reopen it. Watch the highlight on Design and the arrow beside it. Insert shows a separate edit to Favorites.</p>
+  <fieldset class="picker">
+    <legend>Sidebar state</legend>
+    <div class="air-segments">
+      {states.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name="sidebar-position" value={value} checked={value === "parent"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => <figure class={"capture-" + theme}>
+    <div class="windows">
+      {systems.map(([folder, label]) => <div>
+        <span>{label}</span>
+        <div class:list={["viewport", {metal: folder === "gpui"}]}>
+          {states.map(([state, , description]) => {
+            const prefix = folder === "swiftui" || folder === "gpui" ? "" : "linux/";
+            const path = "../../../evidence/interaction/sidebar/" + prefix + theme + "/" + folder + "/" + state + ".png";
+            if (!images[path]) throw new Error("Missing sidebar capture " + path);
+            return <img class={state} src={images[path]} width={folder === "x11-1" ? 520 : 1040}
+              height={folder === "x11-1" ? 352 : folder === "gpui" ? 770 : 704}
+              alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+          })}
+        </div>
+      </div>)}
+    </div>
+    <figcaption>
+      {states.map(([state, , description]) => <span class={state}>{description}</span>)}
+      <p>Selection and row placement matched SwiftUI at all {mac[theme].score.matched_states} stops. On Linux, assistive tools can open a folder and select its child. The button name changes, but the expanded flag stays off.</p>
+      <span class="study-links"><a href="/source/sidebar-mac.txt">Mac measurements</a><a href={"/source/sidebar-linux-" + theme + ".txt"}>Linux measurements</a><a href={panel}>View the example</a><a href="/guide/#build-a-sidebar">Build a sidebar</a></span>
+    </figcaption>
+  </figure>)}
+</section>
+<style>
+  #sidebar-selection:not(:has([value="parent"]:checked)) .parent,
+  #sidebar-selection:not(:has([value="folded"]:checked)) .folded,
+  #sidebar-selection:not(:has([value="reopened"]:checked)) .reopened,
+  #sidebar-selection:not(:has([value="inserted"]:checked)) .inserted { display: none; }
+  .windows { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .windows span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .viewport { overflow: hidden; aspect-ratio: 248 / 302; border-radius: var(--air-radius-control); }
+  .windows .viewport img { inline-size: calc(100% * 520 / 248); max-inline-size: none; }
+  .metal img { margin-block-start: calc(-100% * 32 / 248); }
+</style>

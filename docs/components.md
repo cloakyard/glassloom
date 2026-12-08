@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 26 partial and 108 planned.**
+**0 of 134 verified on all three platforms. 32 partial and 102 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 52 have evidence (12.9%), including 0 verified. 350 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 64 have evidence (15.9%), including 0 verified. 338 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 26 | 108 | 134 |
-| Linux | 0 | 26 | 108 | 134 |
+| macOS | 0 | 32 | 102 | 134 |
+| Linux | 0 | 32 | 102 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -137,13 +137,13 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 
 | Apple API | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- |
-| [`List`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Match styles, selection, separators, keyboard movement, drag reordering and row reuse. |
-| [`OutlineGroup`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Check recursive expansion, selection and identity after edits. |
-| [`DisclosureGroup`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Verify expansion timing, keyboard control and accessible expanded state. |
-| [`Section`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Compare headers, footers, pinned content and collapse in each container. |
-| [`ForEach`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Preserve identity, focus and transitions through insertion, moves and deletion. |
+| [`List`](https://developer.apple.com/documentation/swiftui/lists) | `GlassList` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare multiple selection, additional styles, drag reordering, scrolling and Mac accessibility. |
+| [`OutlineGroup`](https://developer.apple.com/documentation/swiftui/lists) | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare focus after deletion, deep scrolling and assistive navigation across levels. |
+| [`DisclosureGroup`](https://developer.apple.com/documentation/swiftui/lists) | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare standalone content, animation and native expanded state. Linux AT-SPI still omits the expanded flag. |
+| [`Section`](https://developer.apple.com/documentation/swiftui/view-groupings) | `GlassListSection` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare pinned headers, footers, collapsible sections and non-list containers. |
+| [`ForEach`](https://developer.apple.com/documentation/swiftui/view-groupings) | `GlassListSection` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Check focused edits, selection deletion, transition timing and non-list identity. |
 | [`Group`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Verify transparent grouping, modifier propagation and accessibility grouping. |
-| [`badge`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Match counts, labels, empty states and announcements in lists and tabs. |
+| [`badge`](https://developer.apple.com/documentation/swiftui/lists) | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Check text badges, tab placement, dynamic count updates and announcements. |
 | [`refreshable`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Compare pull threshold, progress, cancellation and completion. |
 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/lists) | — | Planned | Planned | Planned | Match edge actions, full swipe, cancellation and alternate keyboard actions. |
 | [`Table`](https://developer.apple.com/documentation/swiftui/tables) | — | Planned | Planned | Planned | Match row selection, sorting, column customization, keyboard movement and scrolling. |
