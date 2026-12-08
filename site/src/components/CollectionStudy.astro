@@ -1,0 +1,61 @@
+---
+import mac from "../../../evidence/interaction/collections/results.json";
+import palette from "../../../evidence/interaction/collections/palette.png?url";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/collections/**/{initial,center,end}.png",
+  { eager: true, query: "?url", import: "default" });
+const states = [["initial", "Start"], ["center", "Center"], ["end", "End"]] as const;
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+---
+<section id="collection-layout" tabindex="-1" class="measurement-study">
+  <h2>Scrolling through a grid</h2>
+  <p>Each color identifies one of 1,250 items. Choose Center to bring item 61 to the middle of all four views. At End, the last row and column each have an empty spot.</p>
+  <fieldset class="picker">
+    <legend>Scroll position</legend>
+    <div class="air-segments">
+      {states.map(([value, title]) => <label class="air-segment">
+        <input type="radio" name="collection-position" value={value} checked={value === "initial"} /><span>{title}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const { score, wheel, swiftui } = mac[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="windows">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class="viewport">
+            {states.map(([state, title]) => {
+              const prefix = folder === "swiftui" || folder === "gpui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/collections/" + prefix + theme + "/" + folder + "/" + state + ".png";
+              if (!images[path]) throw new Error("Missing collection capture " + path);
+              const range = swiftui.ranges[state];
+              return <img class={state} src={images[path]} width={folder === "x11-1" ? 520 : 1040}
+                height={folder === "x11-1" ? 352 : folder === "gpui" ? 706 : 704}
+                alt={label + " in " + theme + " mode. " + title + ". Stacks show items " + range.v.join(" to ") + ", grids show " + range.vg.join(" to ") + "."} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        <span class="initial">The stacks show part of a sixth item. Both grids show part of their sixth group of three.</span>
+        <span class="center">A click in the middle of each view reached item 61.</span>
+        <span class="end">The same click now reaches item 1,247 in each stack and item 1,243 in each grid.</span>
+        <p>Glassloom built at most {score.max_visible} distinct cells per position across {score.source_items.toLocaleString("en-US")} items. On Mac, a {wheel.grid_displacement_pt} pt wheel step moved only the targeted grids. Reversing it restored the original pixels.</p>
+        <span class="study-links"><a href="/source/collections-mac.txt">Mac measurements</a><a href={"/source/collections-linux-" + theme + ".txt"}>Linux measurements</a><a href={palette}>See the swatch browser</a><a href="/guide/#scroll-through-a-collection">Build a grid</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #collection-layout:not(:has([value="initial"]:checked)) .initial,
+  #collection-layout:not(:has([value="center"]:checked)) .center,
+  #collection-layout:not(:has([value="end"]:checked)) .end { display: none; }
+  .windows { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .windows span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .viewport { overflow: hidden; aspect-ratio: 520 / 296; border-radius: var(--air-radius-control); }
+  .viewport img { margin-block-start: -5.385%; }
+</style>

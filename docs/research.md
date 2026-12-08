@@ -436,6 +436,24 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Scrolling and grid placement
+
+The [SwiftUI view](../reference/interaction/CollectionReference.swift) places a horizontal and vertical lazy stack and two three-lane lazy grids in independent scroll views. Each holds 1,250 distinct swatches. The [GPUI scene](../crates/glassloom/examples/collections/scene.rs) uses the public collection APIs. Each viewport shows 256 pt along its scrolling axis, with 40 pt cells and 8 pt gaps. The small eager grid below uses two explicit rows. The fourth swatch spans two 80 pt columns and their 8 pt gap.
+
+| Jump | Stack center hit | Grid center hit | Visible indices per stack | Visible indices per grid |
+| --- | ---: | ---: | --- | --- |
+| Initial | 2 | 7 | 0–5 | 0–17 |
+| Center 61 | 61 | 61 | 58–64 | 51–71 |
+| End 1,249 | 1,247 | 1,243 | 1,244–1,249 | 1,233–1,249 |
+| Start 12 | 14 | 19 | 12–17 | 12–29 |
+| Return to 0 | 2 | 7 | 0–5 | 0–17 |
+
+Both directions use zero-based indices. The final grid track holds two swatches. Each state receives a click at the center of each viewport. [Mac](../evidence/interaction/collections/results.json) and Linux [light](../evidence/interaction/collections/linux/light/results.json) and [dark](../evidence/interaction/collections/linux/dark/results.json) captures matched all 20 target indices per window. The ten GPUI windows cover both appearances on Metal at 2× and Mesa llvmpipe Vulkan on X11 and Wayland at 1× and 2×. All restored the measured area exactly.
+
+The [grader](../scripts/verify-collections.py) checks SwiftUI and GPUI against the same per-pixel item map. It converts tagged captures to sRGB and allows seven levels per channel for conversion. The palette separates IDs by at least 20 levels in one channel. The test includes margins, gaps and clipped partial items. GPUI construction logs collect the distinct indices requested per state across repaints. The largest set contained 56 of 5,000 source items. This measures visible work in GPUI. SwiftUI prefetching and allocation counts were not measured.
+
+On the Mac, each view received precise local wheel events on its horizontal and vertical grids. Both moved 48 pt, leaving the neighboring stacks unchanged. Reversing the events restored the original pixels. The Linux comparison uses jumps and pointer input. Trackpad momentum, overscroll, dynamic item sizes, insertion and removal, pinned sections, keyboard traversal and assistive navigation remain open.
+
 ### Stack spacing and layer order
 
 The [SwiftUI reference](../reference/interaction/StackReference.swift) and [Rust scene](../crates/glassloom/examples/stacks/scene.rs) display the same 520 × 352 pt layout. We recorded a wide row, a narrow mirrored row and the restored wide layout in each appearance. The second row changes from bottom to top alignment and the column from trailing to leading. The [grader](../scripts/verify-stacks.py) measures 14 colored tile bounds and visible areas, three one-point dividers and two flexible spaces in every frame. It excludes the window controls and the Mac window’s extra bottom border.

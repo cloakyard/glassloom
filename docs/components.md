@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 18 partial and 116 planned.**
+**0 of 134 verified on all three platforms. 26 partial and 108 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 36 have evidence (9.0%), including 0 verified. 366 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 52 have evidence (12.9%), including 0 verified. 350 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 18 | 116 | 134 |
-| Linux | 0 | 18 | 116 | 134 |
+| macOS | 0 | 26 | 108 | 134 |
+| Linux | 0 | 26 | 108 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -155,17 +155,17 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 
 | Apple API | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- |
-| [`ScrollView`](https://developer.apple.com/documentation/swiftui/scroll-views) | — | Planned | Planned | Planned | Match both axes, momentum, bounce, content margins, scroll indicators and snapping. |
-| [`ScrollViewReader`](https://developer.apple.com/documentation/swiftui/scroll-views) | — | Planned | Planned | Planned | Check programmatic anchors and scrolling after content updates. |
+| [`ScrollView`](https://developer.apple.com/documentation/swiftui/scroll-views) | `GlassScrollView` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare inertia, bounce, scroll indicators, margins, snapping and nested gesture routing. |
+| [`ScrollViewReader`](https://developer.apple.com/documentation/swiftui/scroll-views) | `GlassScrollReader` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare arbitrary IDs, animated jumps, content edits and focus after scrolling. |
 | [`HStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassStack::horizontal` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check text baselines, mixed priorities, contextual gaps and automatic direction changes. |
 | [`VStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassStack::vertical` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check custom alignment guides, dynamic text, compression and nested controls. |
 | [`ZStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassLayers` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check intrinsic sizing, noncenter alignment, focus and hit testing during animated changes. |
-| [`LazyHStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check horizontal virtualization, retained state and pinned sections. |
-| [`LazyVStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check estimated heights, prefetching and scroll position through edits. |
-| [`Grid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Verify row and column alignment, spans and unsized axes. |
-| [`GridRow`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare cell placement, baselines and implicit empty cells. |
-| [`LazyHGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match adaptive rows, spacing, virtualization and pinned headers. |
-| [`LazyVGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match adaptive columns, spacing, virtualization and pinned headers. |
+| [`LazyHStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassScrollView::horizontal` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare variable widths, state retention, prefetching and pinned sections. |
+| [`LazyVStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassScrollView::vertical` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Check estimated heights, pinned sections and stable position through edits. |
+| [`Grid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassGrid` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare intrinsic column widths, unsized axes and alignment guides. |
+| [`GridRow`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassGridRow` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare baselines, ragged rows and dynamic row insertion. |
+| [`LazyHGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassScrollView::horizontal` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Check adaptive row counts, variable sizes, focus traversal and pinned headers. |
+| [`LazyVGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassScrollView::vertical` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Check adaptive column counts, keyboard focus and pinned headers during resizing. |
 | [`HSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check horizontal divider drag, minimum sizes, persistence and keyboard access. |
 | [`VSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check vertical divider drag, minimum sizes, persistence and keyboard access. |
 | [`ArrangementView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare primary and secondary content under adaptive constraints. |

@@ -17,9 +17,9 @@
 ## Overview
 
 <!-- progress:start -->
-**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 18 partial and 116 planned.
+**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 26 partial and 108 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 36 have evidence (9.0%), including 0 verified. 366 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 52 have evidence (12.9%), including 0 verified. 350 have no recorded comparison.
 
 [7 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -36,6 +36,7 @@ The macOS preview uses Metal. An experimental Linux port runs the same surface A
 - Open a `GlassMenu` with a click or Space. Arrow keys skip disabled commands. Drag between rows to choose a command on release. [Menu guide](docs/integration.md#add-a-glass-menu) · [SwiftUI comparison](evidence/interaction/menu/light.png)
 - Use [`GlassButton::toggle`](docs/integration.md#add-a-toggle-button) to keep a selected setting highlighted. A mixed group turns on with one click.
 - Use [`GlassCheckbox`](docs/integration.md#add-a-checkbox) for one option or a group. A dash means only some items are checked. Click it to select the entire group.
+- [Browse 1,250 swatches](crates/glassloom/examples/collections.rs) with a virtualized grid. Jump to the selected color or move with the arrow keys. [Collection guide](docs/integration.md#scroll-through-a-collection)
 - [Lay out a glass panel](docs/integration.md#lay-out-a-glass-panel) with `GlassStack` rows, columns, spacers and dividers. Use `GlassLayers` to place controls above a surface. [Preferences example](crates/glassloom/examples/stacks.rs) · [SwiftUI comparison](docs/research.md#stack-spacing-and-layer-order)
 - Use `GlassSwitch` for an on/off setting. The thumb lifts into glass, [stretches through quick turns](docs/research.md#switch-stretch-through-a-turn) and [settles on release](docs/research.md#switch-release-and-final-pixels). On Linux, a temporary fill keeps the thumb moving while the [lens shader](docs/research.md#faster-switch-refraction-on-software-vulkan) loads. [Compare interrupted drags with SwiftUI](docs/research.md#switch-release-and-interruption). [Switch guide](docs/integration.md#add-a-glass-switch) · [Half-speed replay](evidence/interaction/switch/light.mp4) · [Rapid turns and Reduce Motion](docs/research.md#switch-reversals-and-reduce-motion) · [SwiftUI comparison](docs/research.md#desktop-glass-switch)
 - Select Clear, Regular or Frosted with the desktop segmented picker. Drag across choices to preview them, release to select, or use the arrow keys and Space. In the Mac fixture the selected face measured 53 pt throughout the drag in both GPUI and SwiftUI. [Picker guide](docs/integration.md#add-a-segmented-picker) · [Native comparison](docs/research.md#desktop-segmented-picker)

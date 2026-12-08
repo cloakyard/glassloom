@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 18 partial and 116 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 26 partial and 108 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 36 have evidence (9.0%), including 0 verified. 366 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 52 have evidence (12.9%), including 0 verified. 350 have no recorded comparison.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -139,6 +139,10 @@ The [desktop checkbox](research.md#desktop-checkbox) covers single values and mi
 The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value changes through press, reversal, release, Space and accessibility actions. Its lifted lens stretches and settles on Mac. The [release study](research.md#switch-release-and-interruption) covers six Mac interruptions and Linux pointer travel across X11 and Wayland. Preparing the shader restored [first-press motion](research.md#first-switch-press-on-linux) in eight software Vulkan windows after a one-second pause. The [smaller lens shader](research.md#faster-switch-refraction-on-software-vulkan) cut median time to exact held pixels from 571 to 246 ms across 16 early presses. The white center took 14 ms longer to fade at the median. Five presses overlapped queue submission and eight reversals returned to off. Across [48 Mac crossings](research.md#repeated-switch-crossings), mean timing error fell from 12.46 to 8.94 ms and rim span error fell from 0.499 to 0.348 pt. The next [24 turns from both sides](research.md#short-switch-turns-and-reflections) reduced mean error at 90 ms from 0.582 to 0.333 pt. At 230 ms it rose by 0.050 pt. The dark rim improved on both teal and plum.
 
 A [follow-up on release](research.md#switch-release-and-final-pixels) brought mean settling-time error from 166 to 17 ms across 20 Mac releases. All 80 Linux releases matched independent clicks at 600 and 1,000 ms on software Vulkan. In a fresh set of 24 turns, position error at 230 ms fell from 0.501 to 0.371 pt, while error at 150 ms grew by 0.015 pt. The next [48 turns](research.md#switch-stretch-through-a-turn) reduced width error at all six delays. At 150 ms, position error fell from 0.623 to 0.411 pt. The additional 120 ms case lost 0.033 pt and the worst turn grew by 0.074 pt. Check early turns, timing outliers, the first dark frame, final redraws on other paths, hardware Vulkan, physical touch and Windows before closing the drag milestone. [Rapid reversals and Reduce Motion](research.md#switch-reversals-and-reduce-motion) now have paired Mac recordings and a separate SwiftUI touch reference on the iPhone simulator. The latest reversal still varies between runs. [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. Linux exposes the disabled row without a click action but still reports it as enabled.
+
+### Scrolling and grids
+
+[Scrolling and grid placement](research.md#scrolling-and-grid-placement) covers fixed-size lazy stacks and grids on both axes, index jumps, clipped cells, explicit rows and a two-column span. The Mac and Linux runs matched all 200 pointer targets. Mac also matched a 48 pt wheel step and reversal. Variable sizes, adaptive tracks, focus and accessibility across recycled cells, Linux wheel motion and Windows remain open.
 
 ### Stack layouts
 

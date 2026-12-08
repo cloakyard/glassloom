@@ -674,6 +674,23 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const collections = page.locator("#collection-layout");
+    const visible = collections.locator("figure:visible");
+    const collectionLinks = await visible.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+    const collectionReport = (await (await page.request.get(collectionLinks[0])).json())[appearance];
+    const grids = await (await page.request.get(collectionLinks[1])).json();
+    assert.equal(grids["wayland-2"].score.max_visible, collectionReport.score.max_visible);
+    assert((await page.request.head(collectionLinks[2])).ok());
+    for (const state of ["center", "end", "initial"]) {
+      await collections.locator('input[value="' + state + '"]').check();
+      assert.equal(await visible.locator("img:visible").count(), 4);
+      assert.equal(await visible.locator("img." + state + ":visible").count(), 4);
+      for (const img of await visible.locator("img:visible").all()) await img.evaluate(el => el.decode());
+      const caption = await visible.locator("figcaption").innerText();
+      assert(caption.includes(collectionReport.score.max_visible + " distinct cells"));
+      assert(caption.includes(collectionReport.wheel.grid_displacement_pt + " pt"));
+      assert(caption.includes({center: "item 61", end: "1,243", initial: "sixth item"}[state]));
+    }
     const stacks = page.locator("#stack-layout");
     const figure = stacks.locator("figure:visible");
     const reports = await figure.locator("a").evaluateAll(links => links.map(a => a.href));

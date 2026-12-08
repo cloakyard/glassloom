@@ -141,6 +141,7 @@ import turnsPosterDark from "../../../../evidence/interaction/switch/interruptio
 import phoneSwitch from "../../../../evidence/interaction/switch/ios/switch.png?url";
 import phoneStandard from "../../../../evidence/interaction/switch/ios/standard/switch.mp4?url";
 import phoneReduced from "../../../../evidence/interaction/switch/ios/reduced/switch.mp4?url";
+import CollectionStudy from "../../components/CollectionStudy.astro";
 import StackStudy from "../../components/StackStudy.astro";
 import SwitchTravel from "../../components/SwitchTravel.astro";
 import pickerLight from "../../../../evidence/interaction/picker/light.png?url";
@@ -244,6 +245,7 @@ const measurements = [{
             <a href="#system-tint">System tint</a>
             <a href="#opaque-foreground">Opaque labels</a>
             <a href="#window-focus">Window states</a>
+            <a href="#collection-layout">Scrolling through a grid</a>
             <a href="#stack-layout">Spacing and layers</a>
             <a href="#glass-button">Buttons</a>
             <a href="#opaque-button">Solid buttons</a>
@@ -306,6 +308,7 @@ const measurements = [{
               <figcaption>{caption} <a href={scores}>View all measurements</a></figcaption>
             </figure>)}
         </section>)}
+        <CollectionStudy />
         <StackStudy />
         <section id="glass-button" tabindex="-1" class="measurement-study">
           <h2>Button states and actions</h2>

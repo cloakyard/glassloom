@@ -214,6 +214,38 @@ The [preferences example](../crates/glassloom/examples/stacks.rs) uses two worki
 
 Reproduce the [stack comparison](research.md#stack-spacing-and-layer-order) with `./scripts/compare-stacks` on a 2× Mac using standard contrast and transparency. Run `./scripts/compare-linux --stacks` on Linux or in Docker and repeat with `GLASS_APPEARANCE=dark`. The Linux grader reads the archived SwiftUI reference. Check the saved Mac and Linux results together with `./scripts/check-preview`.
 
+## Scroll through a collection
+
+Keep one `GlassScrollReader` in your view for each viewport. Pass it to `GlassScrollView::vertical` or `GlassScrollView::horizontal` with a stable ID and the viewport length. One lane makes a stack. More lanes give you columns in a vertical grid or rows in a horizontal grid.
+
+```rust
+use glassloom::{GlassScrollAnchor, GlassScrollReader, GlassScrollView};
+use glassloom::gpui::{div, prelude::*, px, size};
+
+fn library(reader: &GlassScrollReader) -> impl IntoElement {
+    GlassScrollView::vertical("library", reader, px(220.))
+        .lanes(3)
+        .gap(px(8.))
+        .items(1250, size(px(96.), px(32.)), |index, _, _| {
+            div().size_full().child(format!("Item {index}"))
+        })
+}
+
+fn show_selection(reader: &GlassScrollReader, index: usize) {
+    reader.scroll_to(index, GlassScrollAnchor::Center);
+}
+```
+
+Call `show_selection` from an event handler, then call `cx.notify()` on the view. The last request before rendering wins. Use `Start`, `Center` or `End` to place the item along the scrolling axis. A request past the end lands on the final item. Short collections stay at the origin.
+
+Each cell gets its zero-based source index. Keep selection and editable values in your data model so they survive leaving the viewport. The example above needs 304 pt of width for three 96 pt columns and two 8 pt gaps. Items share a fixed size. The callback runs during prepaint and can run more than once for the same index.
+
+For short tables, `GlassGrid::new(3)` accepts explicit rows such as `GlassGridRow::new().span(2, "Title").cell("Value")`. Set the grid width and gap with GPUI styling. Columns have equal widths. A row may omit trailing cells. Adding cells beyond the declared width panics.
+
+Run the [swatch browser](../crates/glassloom/examples/collections.rs) with `cargo run --locked -p glassloom --example collections` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example collections` on Linux. Click a color or use the arrows, Home and End. First and Last move the viewport while Selected brings the current choice back. Append `-- --study` and press C to cycle through the [reference layouts](../crates/glassloom/examples/collections/scene.rs).
+
+Run `./scripts/compare-collections` on a 2× Mac. Repeat `./scripts/compare-linux --collections` in light and with `GLASS_APPEARANCE=dark` on the Docker host. The [collection study](research.md#scrolling-and-grid-placement) describes the measured states and remaining gaps.
+
 ## Add a glass button
 
 Use `GlassButton` for an ordinary desktop action. Give it a stable ID unique among its siblings and a label that describes the action. In a GPUI view's `render` method, capture a weak reference to the view so the same callback can handle pointer, keyboard and accessibility activation.
