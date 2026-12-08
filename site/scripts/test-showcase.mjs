@@ -123,6 +123,9 @@ async function checkComponents(page) {
   assert(total > 130);
   assert.equal(await count.innerText(), `${total} entries`);
   assert.equal(await page.locator("#component-clear").isVisible(), false);
+  await query.fill("glassstepper");
+  assert.equal(await rows.locator("dt a").innerText(), "Stepper");
+  assert.equal(await rows.locator(".component-evidence a").count(), 2);
   await query.fill("glassslider");
   assert.equal(await rows.locator(".component-evidence a").count(), 2);
   assert.equal(await count.innerText(), "1 entry");
@@ -705,6 +708,20 @@ async function checkCaptures(page) {
         await image.evaluate(img => img.decode());
         assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
       }
+    }
+    const stepper = page.locator("#glass-stepper figure:visible");
+    const timings = (await (await page.request.get(new URL("/source/stepper.txt", origin).href)).json())[appearance];
+    assert.equal(await stepper.getAttribute("class"), "capture-" + appearance);
+    await stepper.scrollIntoViewIfNeeded();
+    assert.equal(await stepper.locator("img").count(), 8);
+    for (const img of await stepper.locator("img").all()) {
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+    }
+    const caption = await stepper.locator("figcaption").innerText();
+    for (const { timing } of [timings.swiftui, timings.gpui]) {
+      assert(caption.includes(timing.firstRepeatMs + " ms"));
+      assert(caption.includes(timing.medianIntervalMs + " ms"));
     }
     const interruptedButton = page.locator("#button-interruptions");
     for (const kind of ["reenabled", "reinserted", "window"]) {

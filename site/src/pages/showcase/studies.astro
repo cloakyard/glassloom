@@ -6,6 +6,7 @@ import ButtonInterruptions from "../../components/ButtonInterruptions.astro";
 import OpaqueButton from "../../components/OpaqueButton.astro";
 import PreferenceStudy from "../../components/PreferenceStudy.astro";
 import SliderTracking from "../../components/SliderTracking.astro";
+import StepperStudy from "../../components/StepperStudy.astro";
 import SliderTravel from "../../components/SliderTravel.astro";
 import RecoveryStudy from "../../components/RecoveryStudy.astro";
 import ClearRim from "../../components/ClearRim.astro";
@@ -255,6 +256,7 @@ const measurements = [{
             <a href="#glass-slider">Slider stretch</a>
             <a href="#slider-travel">Slider travel</a>
             <a href="#slider-tracking">Slider release</a>
+            <a href="#glass-stepper">Stepper repeat</a>
             <a href="#glass-menu">Menus and sheets</a>
             <a href="#toolbar-groups">Grouped controls</a>
             <a href="#toolbar-refraction">Refraction</a>
@@ -597,6 +599,7 @@ const measurements = [{
         </section>
         <SliderTravel />
         <SliderTracking />
+        <StepperStudy />
         <section id="glass-switch" tabindex="-1" class="measurement-study">
           <h2>Switch lift and stretch</h2>
           {appearances.map(({ appearance, label }) => {

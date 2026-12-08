@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/stepper/results.json", file: "stepper", label: "Stepper repeat timing, arrow appearance and Mac accessibility" },
+  { path: "evidence/interaction/stepper/linux/light/results.json", file: "stepper-linux-light", label: "Stepper on X11 and Wayland in light mode" },
+  { path: "evidence/interaction/stepper/linux/dark/results.json", file: "stepper-linux-dark", label: "Stepper on X11 and Wayland in dark mode" },
+  { path: "crates/glassloom/examples/stepper.rs", file: "stepper-example.rs", label: "Stepper example with a quantity label" },
   { path: "evidence/interaction/button/interruptions/results.json", file: "button-interruptions", label: "Held button interruptions and release decisions" },
   { path: "evidence/interaction/button/opaque/results.json", file: "opaque-button", label: "Opaque button press response and label contrast" },
   { path: "evidence/macos/preferences/paired/results.json", file: "paired-opaque", label: "Opaque surface colors, label contrast and SwiftUI rim comparisons" },

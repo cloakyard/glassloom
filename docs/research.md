@@ -1291,6 +1291,19 @@ The selected face measured 53 pt across the pointer drag in both window appearan
 
 On Linux ARM64, the same Rust example exposed the Range group and all three radio choices in X11/Openbox and Wayland/Sway. An external AT-SPI client selected Far and read back Far as the only checked choice. These runs exercised accessibility on Mesa software Vulkan. The optical comparison above used macOS Metal. [Linux action receipts](../evidence/interaction/picker/linux-atspi.json)
 
+### Desktop stepper
+
+The [SwiftUI Stepper](https://developer.apple.com/documentation/swiftui/stepper) in the [native fixture](../reference/interaction/StepperReference.swift) uses a hidden label, a range of 0 through 20 and a step of two. Both windows ran the [same pointer replay](../reference/interaction/StepperReplay.swift) on macOS 27.2.1 at 2×. The verifier centers the 40 × 48 pixel crop in each window, accounting for GPUI’s one additional point of window height. The measurements cover the default compact face on one teal background.
+
+| Appearance | First repeat, SwiftUI / Glassloom | Median later interval, SwiftUI / Glassloom | Resting RGB error | Held RGB error |
+| --- | --- | --- | --- | --- |
+| Light | 509 / 520 ms | 97 / 101 ms | 1.947 / 255 | 1.930 / 255 |
+| Dark | 507 / 514 ms | 101 / 103 ms | 2.201 / 255 | 2.402 / 255 |
+
+The [recorded runs](../evidence/interaction/stepper/results.json) matched values and callback counts at all 14 checkpoints in both appearances. A press changed the value before release. A hold repeated up to the bound. Dragging out after pressing Down kept the change from 10 to 8 without another callback. Times reflect observed value changes sampled about every 8 ms. Each median covers three intervals in one hold. Error is the mean absolute difference across the crop’s RGB channels.
+
+An external macOS client found Quantity as an AXIncrementor and changed 10 → 12 → 10. In both apps the client then followed the parent’s increment and decrement links to two 20 × 12 pt AXButton children. It checked their arrow subroles, positions and order, then pressed them to reproduce 10 → 12 → 10. The [light](../evidence/interaction/stepper/linux/light/results.json) and [dark](../evidence/interaction/stepper/linux/dark/results.json) Linux runs exercised an AT-SPI spin button, value snapping, Tab focus, arrow keys, Home, End, pointer repeat and drag cancellation on X11 and Wayland at 1× and 2× with llvmpipe. Spoken announcements, Mac keyboard behavior, Windows, hardware Vulkan and the optional live glass background remain unverified.
+
 ### Desktop glass switch
 
 The [SwiftUI fixture](../reference/interaction/SwitchReference.swift) uses a standard `Toggle` with `.toggleStyle(.switch)`. The [GPUI fixture](../src/control_study.rs) uses the public [GlassSwitch](../crates/glassloom/src/switch.rs). Both received the [same pointer and keyboard events](../reference/interaction/SwitchReplay.swift) in key windows on an M2 Max running macOS 27.2.1 (26B131) at 2×. The blue accent, standard contrast, motion and transparency were active. ScreenCaptureKit recorded complete window frames with the cursor hidden. Each 160 × 104 px crop is centered on the control to account for the 1 pt difference in window height.

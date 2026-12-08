@@ -2,7 +2,7 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.**
+**0 of 134 verified across all three platforms (0% complete, 100% pending). 9 partial and 125 planned.**
 
 The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the desktop equivalents we want to support, including some interactions with iOS references. Platform-specific references, legacy APIs and companion frameworks appear separately at the end.
 
@@ -45,7 +45,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`Toggle`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSwitch` | [Partial](../evidence/interaction/switch/results.json) | [Partial](../evidence/interaction/switch/linux/light/results.json) | Planned | Compare switch drag and reversal, checkbox, button style, mixed values and accessible state changes. |
 | [`Picker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSegmentedPicker` | [Partial](../evidence/interaction/picker/results.json) | [Partial](../evidence/interaction/picker/linux-atspi.json) | Planned | Extend segmented selection to menu, inline, radio group, palette, navigation link and wheel variants. |
 | [`Slider`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassSlider` | [Partial](../evidence/interaction/slider/travel/results.json) | [Partial](../evidence/interaction/slider/linux/light/results.json) | Planned | Measure fast turns and Wayland frame delays on hardware, check Windows redraws, then verify focus recovery and spoken feedback. |
-| [`Stepper`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Check repeat timing, increments, bound disabling and value announcements. |
+| [`Stepper`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassStepper` | [Partial](../evidence/interaction/stepper/results.json) | [Partial](../evidence/interaction/stepper/linux/light/results.json) | Planned | Compare keyboard focus and spoken values, then verify Windows input and rendering. |
 | [`DatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare field, compact, graphical and wheel presentations with locale, calendar and range changes. |
 | [`MultiDatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare multiple selection, calendar navigation and disabled dates using an iOS reference. |
 | [`ColorPicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match swatch, color spaces, opacity, live changes and cancel. |

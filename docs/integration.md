@@ -772,6 +772,40 @@ python3 scripts/verify-sheet-interrupts.py evidence/interaction/sheet/interrupti
 
 Use `--pack DEST` on a fresh capture directory to save lossless frames. Add `--video` to generate the half-speed clips.
 
+## Add a stepper
+
+Use `GlassStepper` for a quantity with a lower and upper limit. Keep the current value in your view and display it beside the arrows. Supply a stable ID and an accessible label even when the visible label lives elsewhere.
+
+```rust
+use glassloom::GlassStepper;
+
+let view = cx.weak_entity();
+let stepper = GlassStepper::new("quantity", "Quantity", 0.0..=20.0, self.value,
+    move |value, _, cx| {
+        let _ = view.update(cx, |view, cx| {
+            view.value = value;
+            cx.notify();
+        });
+    })
+    .step(2.);
+```
+
+Add `stepper` as a child of your layout. The default increment is one. A positive step starts at the lower bound and the final step can be shorter. Pressing changes the value immediately. Holding repeats after half a second, then about every 100 ms. Dragging off the pressed half stops the repeat and keeps changes already made. Each arrow stops at its own limit. Use `.disabled(true)` to block both.
+
+The default 20 × 24 pt face follows the compact Mac control. Use `.strength(fraction)` for a live Clear–Regular–Frosted background or `.opaque(true)` for a solid one. The native comparison covers the default face. With focus, Up and Down change the value and Home and End choose the bounds. Use `.track_focus(&handle)` for a host-owned focus handle. The example routes Tab at the root.
+
+```sh
+cargo run --locked -p glassloom --example stepper
+# Linux, after ./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example stepper
+```
+
+[Complete example](../crates/glassloom/examples/stepper.rs) · [Native comparison](research.md#desktop-stepper)
+
+When copying the entire example into a standalone app, replace each `gpui_accesskit` condition with `target_os = "linux"`. The repository sets that flag in its Linux build script. Follow [Install into an existing app](#install-into-an-existing-app) for the Linux platform dependency.
+
+To reproduce the comparison on a 2× Mac with Screen Recording and Accessibility access, run `./scripts/compare-stepper` with standard contrast, transparency and motion. For Linux use `./scripts/compare-linux --stepper`, then repeat with `GLASS_APPEARANCE=dark`.
+
 ## Add a glass slider
 
 Use `GlassSlider` for a horizontal value. The view owns the current `f64`. Supply a stable ID, a label for assistive technology and a finite increasing range. In the view’s `render` method, return the new value on the next render.
