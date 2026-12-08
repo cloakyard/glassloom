@@ -402,6 +402,36 @@ Give each alternative an intrinsic or explicit size on the tested axes. The read
 
 Resize the [sync example](../crates/glassloom/examples/adaptive.rs) with `cargo run --locked -p glassloom --example adaptive` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example adaptive` on Linux. Append `-- --study` and press C to cycle through the [SwiftUI comparison](research.md#adaptive-layout-and-coordinates).
 
+## Place color behind glass
+
+Use `GlassColor::rgb(0xRRGGBB)` for a fixed fill or `GlassColor::adaptive(light, dark)` to follow window appearance. A color can fill a bounded parent directly. Call `.resolve(window)` for a GPUI background or text color. Each `.opacity(fraction)` multiplies the existing alpha.
+
+```rust
+use glassloom::{GlassColor, GlassGradient, GlassMaterial, GlassSurface,
+    gpui::{IntoElement, Window, div, point, prelude::*, px}};
+
+pub fn album(window: &Window) -> impl IntoElement {
+    let stops = [
+        (0.0, GlassColor::rgb(0x193379)),
+        (0.4, GlassColor::adaptive(0x229fbb, 0x068984)),
+        (1.0, GlassColor::rgb(0xe15a54)),
+    ];
+    let background = GlassGradient::linear(point(0.0, 0.8), point(1.0, 0.2), stops);
+    let (surface, ink) = GlassSurface::new(GlassMaterial::Regular, px(28.0))
+        .with_adaptive_foreground(window);
+    div().relative().w(px(360.0)).h(px(180.0)).flex().items_center().justify_center()
+        .child(div().absolute().inset_0().child(background))
+        .child(div().relative().w(px(132.0)).h(px(56.0)).flex().items_center().justify_center()
+            .child(surface).child(div().text_color(ink).child("Albums")))
+}
+```
+
+Paint the background first. Points are fractions of the frame measured from the top left. A radial fill such as `GlassGradient::radial(point(0.5, 0.5), px(12.0), px(80.0), stops)` uses circular radii in logical pixels. For `GlassGradient::angular(point(0.5, 0.5), -45.0, 240.0, stops)`, the last number before the stops is the clockwise sweep in degrees. Zero points right. The frame stretches the unit circle. Each endpoint fills half the uncovered arc.
+
+Stops are sorted and clamped to 0–1. A single color fills the frame. Empty stops leave it clear. The preview caches CPU-generated images, up to 2,048 pixels per axis and 16 MiB of pixel data per app. Use these fills for static backgrounds. Continuous animation and large-window scaling still need profiling.
+
+Run the [glass backdrop example](../crates/glassloom/examples/gradients.rs) with `cargo run --locked -p glassloom --example gradients` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example gradients` on Linux. Press C to cycle through the fills. Append `-- --study` to see the [SwiftUI comparison](research.md#adaptive-color-and-gradients).
+
 ## Draw shapes
 
 Use `GlassShape` for a rectangle, rounded rectangle, uneven rounded rectangle, circle, ellipse or capsule. A circle stays centered and fits the shorter side. An ellipse stretches to both edges. The fill and inside stroke take the size of their parent.

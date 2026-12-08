@@ -87,6 +87,8 @@ For navigation changes run `./scripts/compare-navigation` and `./scripts/compare
 
 For `GlassForm`, `GlassLabeledContent`, `GlassGroupBox` and `GlassGroup`, run `./scripts/compare-forms` and `./scripts/compare-linux --forms` in both appearances. Check the compact column and mirrored edges, nested fills and individual group padding. Compare text ink separately from marker edges. Require the switch to change twice and return visually, then check marker hits and both misses.
 
+For `GlassColor` and `GlassGradient`, run `./scripts/compare-gradients` and `./scripts/compare-linux --gradients` in both appearances. Normalize the embedded profiles and inspect each tile, including the single-pixel seam errors at 1×. Report the [swatch, opaque and varying-opacity errors](../../../docs/research.md#adaptive-color-and-gradients) separately. Press C in the gradients example to inspect the backdrops under glass.
+
 For `GlassViewThatFits` and `GlassGeometryReader`, run `./scripts/compare-adaptive` on a 2× Mac and `./scripts/compare-linux --adaptive` in both appearances. Check the two single-axis thresholds, the overflowing final choice, 28 hits from 32 probes, the translated panel and the one-device-pixel rule. Keep the odd proposals in the [layout study](../../../docs/research.md#adaptive-layout-and-coordinates) to detect double rounding at 1×.
 
 For `GlassSplitView`, run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` in both appearances. Check off-center grabs, misses and pane limits separately for each axis. Verify both AT-SPI writes against the painted frames. Keep Linux-only keyboard tests separate from the [native pointer comparison](../../../docs/research.md#resizable-split-views).

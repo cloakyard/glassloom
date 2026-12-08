@@ -125,7 +125,7 @@ async function checkComponents(page) {
   assert(total > 130);
   assert.equal(await count.innerText(), `${total} entries`);
   assert.equal(await page.locator("#component-clear").isVisible(), false);
-  for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader"]) {
+  for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader", "Color"]) {
     await query.fill("Glass" + name);
     assert.equal(await rows.locator("dt a").innerText(), name);
     assert.equal(await rows.locator(".component-evidence a").count(), 2);
@@ -911,6 +911,35 @@ async function checkCaptures(page) {
         assert(text.includes(formLinux["x11-1"].score.switch_offset_pt + " pt"));
       } else {
         assert(text.includes(formData.swiftui.states[state].tiles.first[state === "mirrored" ? 2 : 0] + " pt"));
+      }
+    }
+    {
+      const fills = page.locator("#gradient-fills");
+      const frame = fills.locator("figure:visible");
+      for (const shape of ["angular", "radial", "linear"]) {
+        await fills.locator('input[value="' + shape + '"]').check();
+        const example = fills.locator(".backdrop img:visible");
+        assert.equal(await example.getAttribute("data-fill"), shape);
+        await example.scrollIntoViewIfNeeded();
+        await example.evaluate(el => el.decode());
+      }
+      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const scores = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#place-color-behind-glass");
+      for (const step of ["standard", "shifted", "translucent"]) {
+        await fills.locator('input[value="' + step + '"]').check();
+        const images = frame.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-fill"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const text = await frame.locator("figcaption").innerText();
+        const key = step === "translucent" ? "translucent" : "opaque";
+        const worst = Math.max(scores.score[key], ...Object.values(linux).map(r => r.score[key]));
+        assert(text.includes(worst.toFixed(2) + " out of 255"));
       }
     }
     {

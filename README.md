@@ -17,9 +17,9 @@
 ## Overview
 
 <!-- progress:start -->
-**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 58 partial and 76 planned.
+**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 62 partial and 72 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 116 have evidence (28.9%), including 0 verified. 286 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 124 have evidence (30.8%), including 0 verified. 278 have no recorded comparison.
 
 [7 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->

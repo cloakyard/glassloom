@@ -170,10 +170,10 @@
       {"name": "TimelineView", "check": "Match update schedules, pauses and reduced cadence.", "topic": "drawing-and-graphics"},
       {"name": "PhaseAnimator", "check": "Verify phase progression, triggers, interruption and reduced motion.", "topic": "animations"},
       {"name": "KeyframeAnimator", "check": "Check duration, timing curves and retargeting of independent tracks.", "topic": "animations"},
-      {"name": "Color", "check": "Compare adaptive color, gamut, opacity and compositing over glass.", "topic": "drawing-and-graphics"},
-      {"name": "LinearGradient", "check": "Check stops, interpolation and start and end points.", "topic": "drawing-and-graphics"},
-      {"name": "RadialGradient", "check": "Compare center, radii and color blending.", "topic": "drawing-and-graphics"},
-      {"name": "AngularGradient", "check": "Match angular extent, seam and antialiasing.", "topic": "drawing-and-graphics"},
+      {"name": "Color", "check": "Compare wide gamut, system colors, contrast changes and translucent blending over glass.", "topic": "drawing-and-graphics", "rust": "GlassColor", "macOS": {"status": "Partial", "evidence": "evidence/interaction/gradients/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/gradients/linux/light/results.json"}},
+      {"name": "LinearGradient", "check": "Check repeated stops, alternate interpolation spaces, dynamic updates and compositing over glass.", "topic": "drawing-and-graphics", "rust": "GlassGradient::linear", "macOS": {"status": "Partial", "evidence": "evidence/interaction/gradients/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/gradients/linux/light/results.json"}},
+      {"name": "RadialGradient", "check": "Compare animated centers, reversed radii and clipped or transformed gradients.", "topic": "drawing-and-graphics", "rust": "GlassGradient::radial", "macOS": {"status": "Partial", "evidence": "evidence/interaction/gradients/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/gradients/linux/light/results.json"}},
+      {"name": "AngularGradient", "check": "Resolve single-pixel seam differences at 1× and compare multiple turns and animated angles.", "topic": "drawing-and-graphics", "rust": "GlassGradient::angular", "macOS": {"status": "Partial", "evidence": "evidence/interaction/gradients/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/gradients/linux/light/results.json"}},
       {"name": "MeshGradient", "check": "Match moving control points, edge colors and interpolation.", "topic": "drawing-and-graphics"}
     ]
   },

@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 58 partial and 76 planned.**
+**0 of 134 verified on all three platforms. 62 partial and 72 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 116 have evidence (28.9%), including 0 verified. 286 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 124 have evidence (30.8%), including 0 verified. 278 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 58 | 76 | 134 |
-| Linux | 0 | 58 | 76 | 134 |
+| macOS | 0 | 62 | 72 | 134 |
+| Linux | 0 | 62 | 72 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -183,10 +183,10 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`TimelineView`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Match update schedules, pauses and reduced cadence. |
 | [`PhaseAnimator`](https://developer.apple.com/documentation/swiftui/animations) | — | Planned | Planned | Planned | Verify phase progression, triggers, interruption and reduced motion. |
 | [`KeyframeAnimator`](https://developer.apple.com/documentation/swiftui/animations) | — | Planned | Planned | Planned | Check duration, timing curves and retargeting of independent tracks. |
-| [`Color`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Compare adaptive color, gamut, opacity and compositing over glass. |
-| [`LinearGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Check stops, interpolation and start and end points. |
-| [`RadialGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Compare center, radii and color blending. |
-| [`AngularGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Match angular extent, seam and antialiasing. |
+| [`Color`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | `GlassColor` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | Planned | Compare wide gamut, system colors, contrast changes and translucent blending over glass. |
+| [`LinearGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | `GlassGradient::linear` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | Planned | Check repeated stops, alternate interpolation spaces, dynamic updates and compositing over glass. |
+| [`RadialGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | `GlassGradient::radial` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | Planned | Compare animated centers, reversed radii and clipped or transformed gradients. |
+| [`AngularGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | `GlassGradient::angular` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | Planned | Resolve single-pixel seam differences at 1× and compare multiple turns and animated angles. |
 | [`MeshGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | — | Planned | Planned | Planned | Match moving control points, edge colors and interpolation. |
 
 ## Shapes and masks

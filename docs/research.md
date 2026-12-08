@@ -436,6 +436,25 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Adaptive color and gradients
+
+The [native SwiftUI scene](../reference/interaction/GradientReference.swift) and [GPUI scene](../crates/glassloom/examples/gradients/scene.rs) draw six 160 × 112 pt fills and three swatches. The second frame reverses the horizontal axis, moves the intermediate stop from 36% to 68%, moves the centers and rotates the full sweep. A third frame varies stop opacity independently. The fourth returns to the first. All ten GPUI windows restored the measured region exactly.
+
+The first horizontal strip in light mode favored Oklab interpolation. The mean absolute error of the three sRGB channels was 13.11 levels for direct sRGB interpolation, 5.30 for linear light and 0.44 for Oklab in a numerical fit to the column averages. This fit describes one reference strip. The table below uses the rendered images, including diagonal clamping, a nonzero inner radius and the seam on a 240° sweep.
+
+| Largest tile mean absolute error, out of 255 | Opaque gradients | Varying opacity | Solid swatches |
+| --- | ---: | ---: | ---: |
+| [Mac at 2×](../evidence/interaction/gradients/results.json), light | 1.369 | 3.300 | 7.333 |
+| Mac at 2×, dark | 1.335 | 1.452 | 1.667 |
+| [Linux at 1× and 2×](../evidence/interaction/gradients/linux/light/results.json), light | 1.665 | 3.352 | 6.667 |
+| [Linux at 1× and 2×](../evidence/interaction/gradients/linux/dark/results.json), dark | 1.651 | 1.885 | 2.000 |
+
+The rotated seam showed that angular fills use unit coordinates. With physical angles the shifted light Mac tile averaged 15.35 levels of error. Using the unit rectangle and blending endpoints over about 1.4° reduced that to 0.77. The blend width is an empirical fit. A 1× pixel can span opposite sides of a 2× seam, with single-channel errors as high as 221. The largest swatch discrepancy is the half-opacity adaptive color on a light background. Color management, wide gamut and compositing still need work.
+
+The [grader](../scripts/verify-gradients.py) converts embedded profiles to sRGB, repeats 1× pixels on the native 2× grid and checks each tile’s mean, 99th percentile and peak or seam outliers. It grades the fills before glass. The [live example](../crates/glassloom/examples/gradients.rs) shows Clear, Regular and Frosted over the fills. Its screenshots illustrate the effect separately. Linux used software Vulkan on X11 and Wayland. Windows execution and performance at animation rates remain open.
+
+Reproduce the initial interpolation and angle fits with `python3 scripts/fit-gradients.py`. Run `./scripts/compare-gradients` on a 2× Mac and `./scripts/compare-linux --gradients` with `GLASS_APPEARANCE=light` and `dark`. Regrade the archived captures with `./scripts/check-preview`.
+
 ### Shape outlines and glass
 
 The [SwiftUI fixture](../reference/interaction/ShapeReference.swift) and [GPUI scene](../crates/glassloom/examples/shapes/scene.rs) draw a rectangle, two types of rounded rectangle, a circle, an ellipse and a capsule. The frames change from 128 × 64 pt to 64 × 88 pt with right-to-left layout, then show a 4 pt inside stroke at the original size. The final frame restores the fills. The lower row compares implicit Regular glass, a circular capsule and a circle on a uniform teal backdrop.
