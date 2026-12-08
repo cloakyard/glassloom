@@ -13,6 +13,7 @@ struct Transition {
     to: f32,
     start: Instant,
     velocity: f32,
+    strain: f32,
 }
 
 impl Transition {
@@ -22,7 +23,31 @@ impl Transition {
             to: value,
             start: now,
             velocity: 0.,
+            strain: 0.,
         }
+    }
+
+    // A held drag begins with a small impulse toward the newly selected
+    // side. A reversal already has momentum from the previous segment.
+    fn preview(&mut self, to: f32, at: Instant, dragging: bool, instant: bool) {
+        let start_drag = dragging && self.to != to && !self.sample(at, true).1;
+        self.target(to, at, true, instant);
+        if start_drag && !instant {
+            self.velocity = 1.6 * (to - self.from);
+        }
+    }
+
+    // The lens reaches its widest point just after the midpoint crossing.
+    // A turn inherits the visible stretch and blends into the new pulse.
+    fn stretch(self, now: Instant) -> f32 {
+        let t = now.saturating_duration_since(self.start).as_secs_f32();
+        const DURATION: f32 = 0.33;
+        if t >= DURATION {
+            return 0.;
+        }
+        let wave = (std::f32::consts::PI * (t / DURATION)).sin().powi(2);
+        let carry = if t < DURATION / 2. { self.strain } else { 0. };
+        carry + ((self.from - self.to).abs() - carry) * wave
     }
 
     // Damped displacement and its derivative, in track lengths and lengths/second.
@@ -81,6 +106,11 @@ impl Transition {
                 to,
                 start: now,
                 velocity,
+                strain: if spring && moving {
+                    self.stretch(now)
+                } else {
+                    0.
+                },
             };
         }
     }
@@ -179,19 +209,15 @@ impl State {
             false,
             !lift_enabled,
         );
-        self.position
-            .target(preview as u8 as f32, start, true, motion == Motion::Instant);
+        self.position.preview(
+            preview as u8 as f32,
+            start,
+            lift_enabled && matches!(self.gesture, Gesture::Drag(_)),
+            motion == Motion::Instant,
+        );
         let (lift, rising) = self.lift.sample(now, false);
         let (position, moving) = self.position.sample(now, true);
-        let t = now
-            .saturating_duration_since(self.position.start)
-            .as_secs_f32();
-        let stretch = if moving {
-            let strain = (std::f32::consts::PI * (t / 0.30).min(1.)).sin().max(0.);
-            (self.position.from - self.position.to).abs() * strain * lift
-        } else {
-            0.
-        };
+        let stretch = self.position.stretch(now) * lift;
         (lift, position, stretch, rising || moving)
     }
 }
@@ -387,8 +413,8 @@ impl RenderOnce for GlassSwitch {
                 let amount =
                     (position + 0.16 * stretch).clamp(0., 1.) * if disabled { 0.5 } else { 1. };
                 w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
-                let width = 32. + 20. * lift + 1.5 * stretch;
-                let height = 20. + 12. * lift - stretch;
+                let width = 32. + 20. * lift + 1.3 * stretch;
+                let height = 20. + 12. * lift - stretch * 0.75;
                 let thumb = Bounds::new(
                     center + point(px(18. * position - 9. - width / 2.), px(-height / 2.)),
                     size(px(width), px(height)),
@@ -599,6 +625,52 @@ mod tests {
         position.target(0., at(120), true, false);
         assert_eq!(position.sample(at(120), true).0, middle);
         assert_eq!(position.sample(at(820), true), (0., false));
+    }
+
+    #[test]
+    fn held_drags_start_faster_without_restarting_the_same_leg() {
+        for initial in [0., 1.] {
+            let start = Instant::now();
+            let target = 1. - initial;
+            let mut drag = Transition::at(initial, start);
+            let mut click = drag;
+            drag.preview(target, start, true, false);
+            click.preview(target, start, false, false);
+            let sample = start + Duration::from_millis(105);
+            let distance = |x: Transition| (x.sample(sample, true).0 - initial).abs();
+            assert!(distance(drag) > distance(click));
+            assert_eq!(click.velocity, 0.);
+            let before = drag.sample(sample, true);
+            drag.preview(target, sample, true, false);
+            assert_eq!(drag.sample(sample, true), before);
+            assert_eq!(drag.start, start);
+            drag.preview(initial, sample, true, true);
+            assert_eq!(drag.sample(sample, true), (initial, false));
+            assert_eq!(drag.stretch(sample), 0.);
+        }
+    }
+
+    #[test]
+    fn turns_preserve_stretch_and_settle_with_the_thumb() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for initial in [0., 1.] {
+            for delay in [90, 150, 230] {
+                let mut x = Transition::at(initial, start);
+                x.preview(1. - initial, start, true, false);
+                assert_eq!(x.stretch(start), 0.);
+                assert!((x.stretch(at(165)) - 1.).abs() < 0.001);
+                let turn = at(delay);
+                let center = x.sample(turn, true).0;
+                let stretch = x.stretch(turn);
+                assert!(stretch > 0.25);
+                x.preview(initial, turn, true, false);
+                assert!((x.sample(turn, true).0 - center).abs() < f32::EPSILON);
+                assert_eq!(x.stretch(turn), stretch);
+                assert_eq!(x.stretch(at(delay + 330)), 0.);
+                assert_eq!(x.sample(at(delay + 700), true), (initial, false));
+            }
+        }
     }
 
     #[test]
