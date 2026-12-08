@@ -1,0 +1,64 @@
+{
+  "before": [
+    {
+      "name": "Design",
+      "role": "tree item",
+      "selected": true,
+      "expanded": false,
+      "focused": true
+    },
+    {
+      "name": "Expand Design",
+      "role": "button",
+      "selected": false,
+      "expanded": false,
+      "focused": false
+    }
+  ],
+  "ax-open": [
+    {
+      "name": "Design",
+      "role": "tree item",
+      "selected": true,
+      "expanded": false,
+      "focused": true
+    },
+    {
+      "name": "Collapse Design",
+      "role": "button",
+      "selected": false,
+      "expanded": false,
+      "focused": false
+    },
+    {
+      "name": "Icons",
+      "role": "tree item",
+      "selected": false,
+      "expanded": false,
+      "focused": false
+    }
+  ],
+  "ax-select": [
+    {
+      "name": "Design",
+      "role": "tree item",
+      "selected": false,
+      "expanded": false,
+      "focused": false
+    },
+    {
+      "name": "Collapse Design",
+      "role": "button",
+      "selected": false,
+      "expanded": false,
+      "focused": false
+    },
+    {
+      "name": "Icons",
+      "role": "tree item",
+      "selected": true,
+      "expanded": false,
+      "focused": true
+    }
+  ]
+}

@@ -18,7 +18,7 @@ done
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
 "$python" scripts/verify-button-inactive.py evidence/interaction/button/inactive --check-recorded
-for layout in stacks collections; do
+for layout in stacks collections sidebar; do
     root=evidence/interaction/$layout
     "$python" "scripts/verify-$layout.py" "$root" --check-recorded
     for theme in light dark; do
