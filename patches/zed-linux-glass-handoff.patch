@@ -1,0 +1,95 @@
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -64,7 +64,7 @@
+     pub polychrome_sprites: Vec<PolychromeSprite>,
+     pub surfaces: Vec<PaintSurface>,
+     pub backdrops: Vec<GlassBackdrop>,
+-    pub prepare_glass: bool,
++    pub prepare_glass: Option<std::sync::Weak<std::sync::atomic::AtomicBool>>,
+     pub native_views: Vec<PaintNativeView>,
+     animations: Vec<SpriteAnimation>,
+ }
+@@ -85,7 +85,7 @@
+         self.polychrome_sprites.clear();
+         self.surfaces.clear();
+         self.backdrops.clear();
+-        self.prepare_glass = false;
++        self.prepare_glass = None;
+         self.native_views.clear();
+         self.animations.clear();
+     }
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1489,6 +1489,8 @@
+     pub(crate) image_cache_stack: Vec<AnyImageCache>,
+     pub(crate) rendered_frame: Frame,
+     pub(crate) next_frame: Frame,
++    // Only the window and an active preparation worker own strong references.
++    glass_worker: Arc<std::sync::atomic::AtomicBool>,
+     next_hitbox_id: HitboxId,
+     native_views: Vec<std::rc::Weak<NativeViewState>>,
+     next_native_view_id: u64,
+@@ -2693,6 +2695,7 @@
+             focused_text_input: None,
+             rendered_frame: Frame::new(DispatchTree::new(cx.keymap.clone(), cx.actions.clone())),
+             next_frame: Frame::new(DispatchTree::new(cx.keymap.clone(), cx.actions.clone())),
++            glass_worker: Arc::default(),
+             next_frame_callbacks,
+             next_hitbox_id: HitboxId(0),
+             native_views: Vec::new(),
+@@ -6095,8 +6098,18 @@
+         if self.element_opacity() > 0.0
+             && !bounds.intersect(&self.content_mask().bounds).is_empty()
+         {
+-            self.next_frame.scene.prepare_glass = true;
+-        }
++            self.next_frame.scene.prepare_glass = Some(Arc::downgrade(&self.glass_worker));
++        }
++    }
++
++    /// Whether the optional first-use glass worker is still preparing pipelines.
++    /// A control can keep animating with quads until its first real lens is cheap.
++    pub fn preparing_interactive_glass(&self, moving: bool) -> bool {
++        let pending = Arc::strong_count(&self.glass_worker) > 1;
++        if pending && moving {
++            self.glass_worker.store(true, std::sync::atomic::Ordering::Relaxed);
++        }
++        pending
+     }
+
+     /// Opt a standalone button into the narrow directional edge treatment.
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1272,10 +1272,13 @@
+         core.resources.queue.present(frame);
+         // The first glass may appear only after a press. Never compile on the
+         // event thread here or hold a surface view while preparing the shader.
+-        let prepare = scene.prepare_glass && core.glass.is_none() && core.glass_preparation.is_none();
++        let prepare = core.glass.is_none() && core.glass_preparation.is_none();
+         #[cfg(feature = "glass-recovery-probe")]
+         let prepare = prepare && std::env::var_os("GLASS_PROBE_COLD").is_none();
+-        if prepare {
++        if prepare
++            && let Some(worker) = scene.prepare_glass.as_ref().and_then(std::sync::Weak::upgrade)
++        {
++            let software = core.adapter_info.device_type == wgpu::DeviceType::Cpu;
+             let device = core.resources.device.clone();
+             let queue = core.resources.queue.clone();
+             let format = self.surface_config.format;
+@@ -1286,10 +1289,15 @@
+             if let Err(error) = std::thread::Builder::new()
+                 .name("gpui-glass".into())
+                 .spawn(move || {
+-                    let ready = crate::liquid_glass::GlassTarget::prepare(&device, &queue, format);
++                    let ready = crate::liquid_glass::GlassTarget::prepare(
++                        &device, &queue, format, software.then_some(&worker),
++                    );
+                     #[cfg(feature = "glass-recovery-probe")]
+                     eprintln!("glass-prepared 16x16 submit_us={}", start.elapsed().as_micros());
+                     let _ = tx.send(ready);
++                    // Release after sending. Failed spawn or unwind also drops
++                    // this token, so an interactive fallback cannot get stuck.
++                    drop(worker);
+                 })
+             {
+                 log::warn!("Could not prepare interactive glass: {error}");

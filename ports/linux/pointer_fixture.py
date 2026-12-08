@@ -8,17 +8,19 @@ from contextlib import contextmanager
 @contextmanager
 def fixture_pointer(backend, scale, geometry):
     if backend == "wayland":
-        window = json.loads(geometry)
         device = subprocess.Popen(["/build/debug/examples/fixture_pointer"], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True)
 
     def pointer(action, x=0, y=0, *, delay=.05):
         assert action in ("move", "press", "release")
+        # The startup test connects the device before the window is mapped.
+        target = geometry() if callable(geometry) else geometry
         if backend == "x11":
-            args = (["mousemove", "--window", geometry, str(x*scale), str(y*scale)]
+            args = (["mousemove", "--window", target, str(x*scale), str(y*scale)]
                     if action == "move" else ["mousedown" if action == "press" else "mouseup", "1"])
             subprocess.run(["xdotool", *args], check=True)
         else:
+            window = json.loads(target)
             cmd = f"move {window['x']+x} {window['y']+y}" if action == "move" else action
             print(cmd, file=device.stdin, flush=True)
             assert device.stdout.readline().strip() == "ok"

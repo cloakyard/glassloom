@@ -129,6 +129,10 @@ if [[ ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
 if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then
     export GLASS_LAUNCH=$(python3 -c 'import time; print(time.monotonic())')
+    if [[ ${GLASS_STARTUP:-0} == 1 ]]; then
+        python3 /study/ports/linux/switch-lift.py "$backend" "$scale" - "$out" >"$out/lift.json" &
+        companion_pid=$!
+    fi
 fi
 GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" "${options[@]}" >"$out/window.log" 2>&1 &
 app_pid=$!
@@ -294,7 +298,14 @@ fi
 if [[ ${GLASS_SWITCH:-0} == 1 ]]; then
     if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then
         if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
-        python3 /study/ports/linux/switch-lift.py "$backend" "$scale" "$geometry" "$out" >"$out/lift.json"
+        if [[ ${GLASS_STARTUP:-0} == 1 ]]; then
+            echo "$geometry" >"$XDG_RUNTIME_DIR/mapping"
+            mv "$XDG_RUNTIME_DIR/mapping" "$XDG_RUNTIME_DIR/mapped"
+            wait "$companion_pid"
+            companion_pid=
+        else
+            python3 /study/ports/linux/switch-lift.py "$backend" "$scale" "$geometry" "$out" >"$out/lift.json"
+        fi
         if grep -q '^switch change ' "$out/window.log"; then exit 1; fi
         vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
         exit 0

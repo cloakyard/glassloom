@@ -286,6 +286,7 @@ impl GlassTarget {
         device: &gpu::Device,
         queue: &gpu::Queue,
         format: gpu::TextureFormat,
+        software_motion: Option<&std::sync::atomic::AtomicBool>,
     ) -> Self {
         let target = Self::new(device, (16, 16), format, false, None);
         let scene = &target.intermediate.as_ref().unwrap().0;
@@ -325,6 +326,26 @@ impl GlassTarget {
                 opacity: 1.,
             },
         );
+        // On software Vulkan, the first real draw can monopolize the shared
+        // queue during lazy compilation. Allow an in-flight lift to finish
+        // on quads first. Only the worker waits, bounded even during long drags.
+        if let Some(motion) = software_motion {
+            // Software drivers can execute the warm-up on the same queue as
+            // the first visible frames. Give a new window a short input grace
+            // period (two lift durations), ending it as soon as motion begins.
+            for _ in 0..8 {
+                if motion.load(std::sync::atomic::Ordering::Relaxed) {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            for _ in 0..12 {
+                if !motion.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+        }
         let _ = queue.submit([encoder.finish()]);
         target
     }

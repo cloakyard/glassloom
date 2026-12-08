@@ -48,6 +48,7 @@ stepper=evidence/interaction/stepper
 interruptions=evidence/interaction/button/interruptions
 "$python" scripts/verify-button-interruptions.py "$interruptions" --check-recorded
 "$python" scripts/verify-switch-lift.py evidence/interaction/switch/lift --check-recorded
+"$python" scripts/verify-switch-lift.py evidence/interaction/switch/handoff --handoff --check-recorded
 switch=evidence/interaction/switch/lifecycle
 "$python" scripts/verify-switch-lifecycle.py "$switch" --check-recorded
 opaque=evidence/interaction/button/opaque

@@ -64,7 +64,7 @@ def mac(root, theme, app):
     return report
 
 
-def window(folder, theme, backend, scale, cold, immediate):
+def window(folder, theme, backend, scale, cold, immediate, mode=None):
     data = json.loads((folder/"lift.json").read_text())
     assert data["backend"] == backend and data["scale"] == scale and data["immediate"] is immediate
     lines = (folder/"window.log").read_text().splitlines()
@@ -99,8 +99,20 @@ def window(folder, theme, backend, scale, cold, immediate):
     report = dict(adapter=adapter, worker_launch_us=launch, prepare_submit_us=submit,
                   reused=ready, visible_ms=visible,
                   press_after_observation_ms=round(delay, 2))
-    frames = frames[1:]
+    if mode:
+        assert data["startup"] is (mode in ("contended", "startup", "turn")), folder
+        assert bool(data.get("turn")) == (mode == "turn"), folder
+        if not cold:
+            with Image.open(REFERENCE/"lift"/"cold"/theme/f"{backend}-{scale}"/"lift.png") as image:
+                original = np.asarray(image)[-104*scale:-52*scale]
+            assert ready or mode == "contended", folder
     last = visible[1]
+    if mode == "turn":
+        turn = data["turn"]
+        report["turn"] = startup_turn(turn, frames, scale, last)
+        last = turn["press_ms"] + turn["release_ms"] + turn["late"][1]
+        frames = frames[4:]
+    frames = frames[1:]
     held = None
     for key, event in zip(("first", "repeat"), data["events"], strict=True):
         assert event["name"] == key and event["press_ms"] > last
@@ -111,6 +123,10 @@ def window(folder, theme, backend, scale, cold, immediate):
         rest(frames[len(times)+1], scale)
         samples = frames[1:len(times)+1]
         report[key] = lift(samples, times, scale)
+        if mode and not cold:
+            report[key].update(handoff_metrics(samples, times, scale, original))
+            if mode != "contended" or key == "repeat":
+                check_motion(report[key])
         if key == "repeat" or (not cold and not immediate):
             assert report[key]["intermediate_samples"] >= 2, (folder, key, report[key])
         assert np.array_equal(samples[-1], samples[-2])
@@ -122,8 +138,8 @@ def window(folder, theme, backend, scale, cold, immediate):
     return report
 
 
-def compare(root, theme, cold, immediate, reference=REFERENCE):
-    windows = {f"{backend}-{scale}": window(root/f"{backend}-{scale}", theme, backend, scale, cold, immediate)
+def compare(root, theme, cold, immediate, reference=REFERENCE, mode=None):
+    windows = {f"{backend}-{scale}": window(root/f"{backend}-{scale}", theme, backend, scale, cold, immediate, mode)
                for backend in ("x11", "wayland") for scale in (1, 2)}
     return dict(appearance=theme, prepared=not cold, immediate=immediate,
                 mac={app: mac(reference, theme, app) for app in ("swiftui", "gpui")}, windows=windows)
@@ -154,11 +170,69 @@ def suite(root, reference):
     return results
 
 
-def movie(root, theme, reference):
+def startup_turn(turn, frames, scale, observed):
+    # The first image is the off-state reference. The turn begins before
+    # either of the two long holds used to check the eventual glass pixels.
+    assert 0 < turn["press_ms"]-observed < 500
+    right, back = turn["right"], turn["back"]
+    assert 205 <= right[0] < right[1] < back[0] < back[1] <= turn["release_ms"] < 500
+    assert 400 <= turn["settled"][0] < turn["settled"][1] < turn["late"][0] < turn["late"][1]
+    positions = []
+    for frame in frames[1:3]:
+        row = frame[25*scale:27*scale].mean(axis=(0, 2))
+        left, end = int(row[:40*scale].argmin()), 40*scale+int(row[40*scale:].argmin())
+        assert 48 <= (end-left)/scale <= 55
+        positions.append((left+end+1)/(2*scale)-40)
+    assert positions[0] > 4 and positions[1] < positions[0], positions
+    rest(frames[3], scale)
+    rest(frames[4], scale)
+    # Sway includes the pointer. Compare releases at the same coordinate
+    # against the independent, fully warmed hold at the end of this window.
+    assert np.array_equal(frames[4], frames[-1]), "late release differs from the warm control"
+    return dict(press_after_observation_ms=round(turn["press_ms"]-observed, 2),
+                center_pt=positions, release_ms=turn["release_ms"], exact_rest_ms=turn["late"])
+
+
+def handoff_metrics(samples, times, scale, held):
+    # A run of identical intermediate crops is a stall, even if the white
+    # center is gone. Count distinct deciles and measure full pixel agreement
+    # separately from the color landmarks.
+    core = samples[:, 26*scale, 22*scale:40*scale].mean(axis=(1, 2))
+    fraction = (255-core)/(255-core[-1])
+    bins = np.floor(fraction[(fraction >= .1) & (fraction < .9)] * 10)
+    matches = np.all(samples == held, axis=(1, 2, 3))
+    assert matches[-2:].all(), "held crop differs from the original shader"
+    first = int(np.flatnonzero(~matches)[-1]+1) if not matches.all() else 0
+    return dict(intermediate_deciles=len(np.unique(bins)), exact_held_ms=times[first].tolist())
+
+
+def check_motion(row):
+    assert row["intermediate_deciles"] >= 2, row
+    assert row["core_gone_ms"][1] < row["near_held_ms"][0], row
+
+
+def handoff(root, reference):
+    result = {}
+    for theme in ("light", "dark"):
+        result[theme] = {"mac": {app: mac(reference, theme, app) for app in ("swiftui", "gpui")}}
+        for mode in ("contended", "startup", "immediate", "paused", "turn"):
+            rows = {}
+            for backend in ("x11", "wayland"):
+                for scale in (1, 2):
+                    name = f"{backend}-{scale}"
+                    folder = root/mode/theme/name
+                    rows[name] = window(folder, theme, backend, scale, False, mode not in ("paused", "turn"), mode)
+            result[theme][mode] = rows
+    return result
+
+
+def movie(root, theme, reference, startup=False):
     native = recording(reference, theme, "swiftui")
     panels = []
-    for mode in ("cold", "prepared"):
-        folder = root/mode/theme/"x11-2"
+    folders = ([REFERENCE/"lift"/"early", root/"immediate"] if startup
+               else [root/"cold", root/"prepared"])
+    for mode in folders:
+        folder = mode/theme/"x11-2"
         event = json.loads((folder/"lift.json").read_text())["events"][0]
         times = np.array(event["samples_ms"])[:, 1]
         with Image.open(folder/"lift.png") as atlas:
@@ -186,14 +260,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("theme", nargs="?", choices=("light", "dark"))
+    parser.add_argument("--handoff", action="store_true")
+    parser.add_argument("--startup", action="store_true")
+    parser.add_argument("--startup-turn", action="store_true")
     parser.add_argument("--cold", action="store_true")
     parser.add_argument("--immediate", action="store_true")
     parser.add_argument("--native", type=Path, default=REFERENCE)
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
-    if args.theme:
-        result = compare(args.root, args.theme, args.cold, args.immediate, args.native)
+    if args.handoff:
+        result = handoff(args.root, args.native)
+        if args.video:
+            for theme in result:
+                movie(args.root, theme, args.native, startup=True)
+        print("Verified startup and steady switch motion in 40 Linux windows")
+    elif args.theme:
+        result = compare(args.root, args.theme, args.cold, args.immediate or args.startup, args.native,
+                         "turn" if args.startup_turn else "startup" if args.startup else None)
         for name, row in {**result["mac"], **result["windows"]}.items():
             print(name, "first and repeat white core loss (ms)", row["first"]["core_gone_ms"], row["repeat"]["core_gone_ms"])
     else:

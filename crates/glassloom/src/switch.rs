@@ -361,9 +361,24 @@ impl RenderOnce for GlassSwitch {
                 );
                 let radius = px(height / 2.);
                 if lift > 0. {
-                    if !GlassSurface::at_strength(self.strength, radius)
-                        .opaque(self.opaque)
-                        .paint_lens(thumb, 0., -5.25 * lift, w)
+                    // A press can arrive before Linux finishes preparing the
+                    // shader. Keep the same lift, stretch and pointer trajectory
+                    // using a tinted quad until the real backdrop can take over.
+                    #[cfg(all(target_os = "linux", gpui_accesskit))]
+                    let preparing = !self.opaque && w.preparing_interactive_glass(animating);
+                    #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
+                    let preparing = false;
+                    if preparing {
+                        let tint = if dark { 0xffffff18 } else { 0x0000001a };
+                        w.paint_quad(fill(thumb, rgba(tint)).corner_radii(radius));
+                        if !animating {
+                            w.request_animation_frame();
+                        }
+                    }
+                    if preparing
+                        || !GlassSurface::at_strength(self.strength, radius)
+                            .opaque(self.opaque)
+                            .paint_lens(thumb, 0., -5.25 * lift, w)
                     {
                         w.paint_quad(
                             gpui::outline(

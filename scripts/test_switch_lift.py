@@ -1,11 +1,14 @@
 """Reject transient, reordered and missing switch lifts."""
+import json
 from pathlib import Path
 import runpy
 import unittest
 
 import numpy as np
+from PIL import Image
 
-lift = runpy.run_path(str(Path(__file__).with_name("verify-switch-lift.py")))["lift"]
+verify = runpy.run_path(str(Path(__file__).with_name("verify-switch-lift.py")))
+lift = verify["lift"]
 
 
 class SwitchLiftTest(unittest.TestCase):
@@ -36,3 +39,40 @@ class SwitchLiftTest(unittest.TestCase):
         self.frames[-1] = self.frames[0]
         with self.assertRaises(AssertionError):
             lift(self.frames, self.times, 1)
+
+    def test_frozen_midpoint_cannot_pass_as_motion(self):
+        self.frames[1:5] = self.frames[3]
+        self.frames[-2] = self.frames[-1]
+        row = lift(self.frames, self.times, 1)
+        self.assertGreater(row["intermediate_samples"], 2)
+        row.update(verify["handoff_metrics"](self.frames, self.times, 1, self.frames[-1]))
+        self.assertEqual(row["intermediate_deciles"], 1)
+        with self.assertRaises(AssertionError):
+            verify["check_motion"](row)
+
+    def test_exact_handoff_includes_the_outer_rim(self):
+        self.frames[-2] = self.frames[-1]
+        held = self.frames[-1].copy()
+        metrics = verify["handoff_metrics"](self.frames, self.times, 1, held)
+        self.assertEqual(metrics["exact_held_ms"], [100, 108])
+        self.frames[-2, 25, 5, 0] += 1
+        with self.assertRaises(AssertionError):
+            verify["handoff_metrics"](self.frames, self.times, 1, held)
+
+    def test_startup_turn_requires_reversal_and_the_same_released_image(self):
+        folder = verify["REFERENCE"]/"handoff"/"turn"/"light"/"wayland-1"
+        data = json.loads((folder/"lift.json").read_text())
+        with Image.open(folder/"lift.png") as atlas:
+            frames = np.array(atlas).reshape(-1, 52, 80, 3)
+
+        def check():
+            verify["startup_turn"](data["turn"], frames, 1, data["visible_ms"][1])
+
+        check()
+        frames[4, 25, 20, 0] ^= 1
+        with self.assertRaises(AssertionError):
+            check()
+        frames[4] = frames[-1]
+        frames[2] = frames[1]
+        with self.assertRaises(AssertionError):
+            check()
