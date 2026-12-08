@@ -206,6 +206,12 @@ The [example view](../crates/glassloom/examples/fields/scene.rs) subscribes to `
 
 To move by word in Name or search, use Option–Left or Option–Right on Mac and Ctrl–Left or Ctrl–Right on Linux. Hold Shift to extend the selection. Use the same modifier with Backspace or Delete to delete toward the previous word start or the next word end. In a masked field, these shortcuts treat the entire value as one unit to avoid disclosing word boundaries.
 
+In plain fields and search, drag inside the field to select text, Shift-click to extend the selection, double-click for a word or triple-click for the line. Double-clicking masked text selects the whole value.
+
+Use Command–Z on Mac or Ctrl–Z elsewhere to undo. Add Shift to redo. Ctrl–Y also redoes on Linux and Windows. Consecutive typing and repeated deletions form groups. Undo restores replaced or deleted text and selects it. Editing after Undo discards the redo branch. See the [pointer and undo study](research.md#pointer-selection-and-undo).
+
+Plain editors keep up to 100 groups and 1 MiB of inserted and removed text combined. Calling `set_text` or `set_query` resets history. Masked fields keep no undo history.
+
 On Linux, `GlassTextField` exposes plain text, caret and selection over AT-SPI. A client can change the caret or select a range. AT-SPI counts Unicode code points, while `selection_utf16()` counts UTF-16 units. The password field exposes its role and label without a readable text value.
 
 **Masked input is experimental.** Use synthetic values while evaluating it. The secure field paints one dot per grapheme, blocks Copy and Cut and declines platform text-range reads. It accepts Paste. The host can read the original with `expose_secret()`. Values live in ordinary memory without guaranteed erasure. OS secure keyboard entry, password manager support, input methods and screen reader disclosure still need work and testing.

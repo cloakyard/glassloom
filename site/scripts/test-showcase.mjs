@@ -802,6 +802,28 @@ async function checkCaptures(page) {
         assert(caption.includes(Math.max(...Object.values(fieldLinux).map(r => r.score.max_mask_edge_error_pt)) + " pt on Linux"));
       }
     }
+    const history = page.locator("#editing-history");
+    const historyFigure = history.locator("figure:visible");
+    const historyLinks = await historyFigure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+    const historyMac = (await (await page.request.get(historyLinks[0])).json())[appearance].score;
+    const historyLinux = await (await page.request.get(historyLinks[1])).json();
+    assert.equal(historyMac.max_selection_edge_error_pt, 0);
+    for (const step of ["drag-left", "second", "append", "undo-edit", "stale-redo", "undo-delete"]) {
+      await history.locator('input[value="' + step + '"]').check();
+      const images = historyFigure.locator("img:visible");
+      assert.equal(await images.count(), 4);
+      for (const img of await images.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(node => node.decode());
+        assert.equal(await img.getAttribute("data-step"), step);
+      }
+      const caption = await historyFigure.locator("figcaption").innerText();
+      assert(caption.includes(historyMac.states + " steps"));
+      assert.equal(await historyFigure.locator('figcaption [data-step="' + step + '"]:visible').count(), 1);
+      if (step === "undo-edit") {
+        assert(caption.includes(Math.max(...Object.values(historyLinux).map(r => r.score.max_selection_edge_error_pt)) + " pt"));
+      }
+    }
     const searchStudy = page.locator("#search-completion");
     const searchFigure = searchStudy.locator("figure:visible");
     const searchLinks = await searchFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));

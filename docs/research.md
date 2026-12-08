@@ -550,6 +550,14 @@ The original Linux fields exposed roles and focus without a Text interface. The 
 
 Run `./scripts/compare-fields` on a 2× Mac. For Linux run `./scripts/compare-linux --fields` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --fields` against the archived SwiftUI samples.
 
+### Pointer selection and undo
+
+Type “lake lake” into a SwiftUI text field. One Undo clears all nine characters. Redo, double-click the second word and type “la”. Undo restores “lake” and selects that word. Type “k” now and Redo leaves “lake k” alone. Two consecutive Backspaces also undo together, with both restored letters selected.
+
+The [37 steps](../reference/interaction/editing.steps) include drags in both directions inside the field, double and triple clicks, replacement, Cut and Paste. The SwiftUI fixture calls the field editor’s undo manager and uses a private pasteboard. The Mac GPUI fixture dispatches shortcuts. Linux sends pointer and keyboard input to isolated desktops and reads the text, selection and active caret through AT-SPI. These runs do not test the Mac menu command path.
+
+All 12 runs agreed on text, selection ranges and clipboard tags across 444 frames. On [Mac](../evidence/interaction/fields/editing/results.json), painted selection edges matched at 2× in both appearances. Text and focus edges differed by at most 0.5 pt. On software X11 and Wayland at 1× and 2×, the largest highlight difference was 5.5 pt in [light](../evidence/interaction/fields/editing/linux/light/results.json) and [dark](../evidence/interaction/fields/editing/linux/dark/results.json) mode. The replay measures a plain field. Search shares the editor. Drag scrolling, live composition, undo across focus changes and Windows still need native comparisons.
+
 ### Search and completion
 
 The [SwiftUI scene](../reference/interaction/SearchReference.swift) uses the native window toolbar, `searchable`, `searchScopes`, `searchSuggestions`, `searchCompletion` and `ContentUnavailableView.search`. The [Rust scene](../crates/glassloom/examples/search/scene.rs) draws a toolbar in GPUI content and keeps its window size fixed. Both use the [same 19 steps](../reference/interaction/search.steps) in light and dark. Mac uses window-local AppKit events for SwiftUI and GPUI keystroke dispatch for the Rust input handler. X11 and Wayland use virtual input at 1× and 2× on llvmpipe.
