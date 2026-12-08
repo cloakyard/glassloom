@@ -56,6 +56,11 @@ fn materials_and_controls() {
             .circular()
             .tint(rgb(0xffb333)),
     );
+    element(
+        GlassProgressView::indeterminate("sync", "Sync")
+            .circular()
+            .reduce_motion(true),
+    );
     let button = || GlassButton::new("save", "Save", |_, _| {});
     assert_eq!(GlassButtonSize::default(), GlassButtonSize::Large);
     for size in [

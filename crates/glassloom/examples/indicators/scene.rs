@@ -3,7 +3,19 @@ use glassloom::{
     gpui::{div, prelude::*, px, rgb},
 };
 
-pub fn scene(percent: usize, alternate: bool) -> glassloom::gpui::Div {
+pub fn progress(
+    id: &'static str,
+    label: &'static str,
+    fraction: f64,
+    waiting: Option<bool>,
+) -> GlassProgressView {
+    match waiting {
+        Some(reduced) => GlassProgressView::indeterminate(id, label).reduce_motion(reduced),
+        None => GlassProgressView::new(id, label, fraction),
+    }
+}
+
+pub fn scene(percent: usize, alternate: bool, waiting: Option<bool>) -> glassloom::gpui::Div {
     let fraction = percent as f64 / 100.;
     let tint = rgb(if alternate { 0xf04f7a } else { 0xffb333 });
     let row = |y: f32| {
@@ -19,10 +31,10 @@ pub fn scene(percent: usize, alternate: bool) -> glassloom::gpui::Div {
         .size_full()
         .relative()
         .bg(rgb(0x388fa3))
-        .child(row(60.).child(GlassProgressView::new("download", "Download", fraction).tint(tint)))
+        .child(row(60.).child(progress("download", "Download", fraction, waiting).tint(tint)))
         .child(
             row(114.).child(
-                GlassProgressView::new("sync", "Sync", fraction)
+                progress("sync", "Sync", fraction, waiting)
                     .circular()
                     .tint(tint),
             ),

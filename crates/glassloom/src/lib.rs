@@ -8,6 +8,7 @@
 //! positions. Breaking changes require a new minor version. Pin the matching
 //! renderer for each platform. Pixel calibration and timing can change.
 
+mod activity;
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;

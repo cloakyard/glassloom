@@ -47,6 +47,7 @@ struct Specimen {
     selection: usize,
     disabled: bool,
     alternate: bool,
+    waiting: Option<bool>,
     removed: bool,
     input: Option<BackdropInput>,
 }
@@ -227,7 +228,7 @@ impl Render for Specimen {
             );
         }
         if self.control == Control::Indicators {
-            return indicators::scene(self.selection, self.alternate);
+            return indicators::scene(self.selection, self.alternate, self.waiting);
         }
         if self.control == Control::Stepper {
             let view = cx.weak_entity();
@@ -522,12 +523,20 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 });
             }
             if v.control == Control::Indicators {
-                if (100..=200).contains(&op) || (300..=400).contains(&op) {
+                if op == 1 || op == 2 {
+                    v.waiting = Some(op == 2);
+                    cx.notify();
+                } else if (100..=200).contains(&op) || (300..=400).contains(&op) {
+                    v.waiting = None;
                     v.alternate = op >= 300;
                     v.selection = ((op - 100) % 200) as usize;
                     cx.notify();
                 }
-                return v.selection as i32;
+                return match v.waiting {
+                    Some(false) => -1,
+                    Some(true) => -2,
+                    None => v.selection as i32,
+                };
             }
             if v.control == Control::Stepper {
                 match op {
@@ -678,6 +687,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         },
                         disabled: false,
                         alternate: false,
+                        waiting: None,
                         removed: false,
                         input: matches!(
                             std::env::var("GLASS_BUTTON_SCROLL").as_deref(),

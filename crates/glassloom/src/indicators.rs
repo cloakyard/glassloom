@@ -1,12 +1,15 @@
 //! Read-only progress and capacity indicators. Values are supplied by the host.
-use crate::slider_control::Scale;
+use crate::{
+    activity::{self, Activity},
+    slider_control::Scale,
+};
 use gpui::{
     App, Bounds, ElementId, Hsla, PathBuilder, Pixels, SharedString, Window, WindowAppearance,
     canvas, div, fill, outline, point, prelude::*, px, rgb, size,
 };
 use std::{f32::consts::TAU, ops::RangeInclusive};
 
-/// A determinate progress bar, or a 32 pt ring with [`Self::circular`].
+/// A progress bar, or a 32 pt circular indicator with [`Self::circular`].
 /// The accessible name is independent of any visible label supplied by the host.
 #[derive(IntoElement)]
 pub struct GlassProgressView(Indicator);
@@ -21,6 +24,21 @@ impl GlassProgressView {
             fraction,
             false,
         ))
+    }
+    /// Use a moving bar when the total is unknown. With [`Self::circular`],
+    /// this displays a neutral spinner. Reuse the same ID with [`Self::new`]
+    /// once a fraction is available.
+    pub fn indeterminate(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+        let mut control = Self::new(id, label, 0.);
+        control.0.activity = Activity::Waiting { reduced: false };
+        control
+    }
+    /// Show a still waiting symbol. System Reduce Motion takes precedence.
+    pub fn reduce_motion(mut self, reduced: bool) -> Self {
+        if self.0.activity.busy() {
+            self.0.activity = Activity::Waiting { reduced };
+        }
+        self
     }
     pub fn circular(mut self) -> Self {
         self.0.circular = true;
@@ -76,6 +94,7 @@ struct Indicator {
     gauge: bool,
     circular: bool,
     tint: Hsla,
+    activity: Activity,
 }
 
 impl Indicator {
@@ -95,6 +114,7 @@ impl Indicator {
             gauge,
             circular: false,
             tint: rgb(0x0088ff).into(),
+            activity: Activity::Known,
         }
     }
 
@@ -107,8 +127,17 @@ impl Indicator {
             gauge,
             circular,
             tint,
+            activity,
         } = self;
         let fraction = scale.fraction(value);
+        // AT-SPI clients cache interfaces by node ID. A waiting bar lacks
+        // Value, so give it a distinct identity while keeping the caller's ID.
+        #[cfg(gpui_accesskit)]
+        let id = if activity.busy() {
+            ElementId::NamedChild(id.into(), "waiting".into())
+        } else {
+            id
+        };
         let control = div().id(id);
         let control = if circular {
             control.flex_none().size(px(if gauge { 58. } else { 32. }))
@@ -123,9 +152,11 @@ impl Indicator {
                 gpui::Role::ProgressIndicator
             })
             .aria_label(label)
-            .aria_min_numeric_value(scale.min)
-            .aria_max_numeric_value(scale.max)
-            .aria_numeric_value(value);
+            .when(!activity.busy(), |el| {
+                el.aria_min_numeric_value(scale.min)
+                    .aria_max_numeric_value(scale.max)
+                    .aria_numeric_value(value)
+            });
         #[cfg(all(not(gpui_accesskit), not(target_os = "macos")))]
         let _ = label;
         control.child(
@@ -137,7 +168,9 @@ impl Indicator {
                         WindowAppearance::Dark | WindowAppearance::VibrantDark
                     );
                     let ink = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
-                    if circular {
+                    if let Activity::Waiting { reduced } = activity {
+                        activity::paint(w, _cx, bounds, circular, tint, ink, dark, reduced);
+                    } else if circular {
                         let thickness = if gauge { 5.5 } else { 4.8 };
                         let track = if gauge {
                             tint.opacity(0.35)
@@ -176,7 +209,7 @@ impl Indicator {
                             w.use_keyed_state("indicator-ax", _cx, |w, _| access::Peer::new(w));
                         let visible = bounds.intersect(&w.content_mask().bounds);
                         if let Some(peer) = peer.read(_cx) {
-                            peer.update(&label, visible, scale, value, gauge);
+                            peer.update(&label, visible, scale, value, gauge, activity.busy());
                         }
                     }
                 },
@@ -303,6 +336,7 @@ mod access {
             max: f64,
             value: f64,
             gauge: bool,
+            busy: bool,
         );
         fn glass_indicator_drop(peer: *mut c_void);
     }
@@ -324,6 +358,7 @@ mod access {
             scale: Scale,
             value: f64,
             gauge: bool,
+            busy: bool,
         ) {
             let frame = [
                 bounds.origin.x,
@@ -342,6 +377,7 @@ mod access {
                     scale.max,
                     value,
                     gauge,
+                    busy,
                 )
             }
         }

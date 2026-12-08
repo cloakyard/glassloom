@@ -1,16 +1,16 @@
 //! Use Left and Right to adjust the value, Home to reset and End to finish.
+//! W starts waiting, R shows reduced motion, and a new value resumes progress.
 #[path = "indicators/scene.rs"]
 mod scene;
 use glassloom::gpui::{
     App, Application, Bounds, Context, Div, FocusHandle, KeyDownEvent, Render, Window,
     WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
 };
-use glassloom::{
-    GlassButton, GlassButtonSize, GlassGauge, GlassProgressView, GlassStepper, GlassSurface,
-};
+use glassloom::{GlassButton, GlassButtonSize, GlassGauge, GlassStepper, GlassSurface};
 
 struct Example {
     study: bool,
+    waiting: Option<bool>,
     material: usize,
     value: usize,
     alternate: bool,
@@ -27,6 +27,7 @@ impl Example {
             self.value as f64,
             move |next, _, cx| {
                 let _ = view.update(cx, |view, cx| {
+                    view.waiting = None;
                     view.value = next as usize;
                     cx.notify();
                 });
@@ -93,11 +94,16 @@ impl Example {
                                     .items_center()
                                     .justify_between()
                                     .child("Download")
-                                    .child(format!("{}%", self.value))
+                                    .child(if self.waiting.is_some() {
+                                        "Waiting".to_owned()
+                                    } else {
+                                        format!("{}%", self.value)
+                                    })
                                     .child(stepper),
                             )
                             .child(
-                                GlassProgressView::new("download", "Download", fraction).tint(tint),
+                                scene::progress("download", "Download", fraction, self.waiting)
+                                    .tint(tint),
                             )
                             .child(
                                 div()
@@ -132,7 +138,7 @@ impl Example {
 impl Render for Example {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let content = if self.study {
-            scene::scene(self.value, self.alternate)
+            scene::scene(self.value, self.alternate, self.waiting)
         } else {
             self.dashboard(window, cx)
         };
@@ -141,6 +147,11 @@ impl Render for Example {
             .track_focus(&self.root)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
                 let key = event.keystroke.key.as_str();
+                if matches!(key, "w" | "r") {
+                    this.waiting = Some(key == "r");
+                    cx.notify();
+                    return;
+                }
                 this.value = match key {
                     "left" => this.value.saturating_sub(1),
                     "right" => (this.value + 1).min(100),
@@ -156,6 +167,7 @@ impl Render for Example {
                     "8" => 25,
                     _ => return,
                 };
+                this.waiting = None;
                 if !matches!(key, "left" | "right") {
                     this.alternate = matches!(key, "7" | "8");
                 }
@@ -183,6 +195,7 @@ fn main() {
                 #[cfg(not(gpui_accesskit))]
                 window.focus(&root);
                 cx.new(|_| Example {
+                    waiting: None,
                     study: std::env::args().any(|arg| arg == "--study"),
                     material: 1,
                     value: 50,
