@@ -7,6 +7,9 @@ use gpui::{
 use std::{cell::RefCell, ops::Range, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 
+#[cfg(gpui_accesskit)]
+mod accessibility;
+
 #[derive(Default)]
 pub(crate) struct Editor {
     pub(crate) text: String,
@@ -61,6 +64,51 @@ impl Editor {
             Some(r) => start + byte(&value, r.start)..start + byte(&value, r.end.max(r.start)),
             None => end..end,
         });
+    }
+    /// Option on Mac and Ctrl on the other desktops. Move backward to a
+    /// word start or forward to a word end, preserving a Shift anchor.
+    pub(crate) fn word_key(&mut self, key: &str, mods: &gpui::Modifiers, masked: bool) -> bool {
+        let word = if cfg!(target_os = "macos") {
+            mods.alt && !mods.control
+        } else {
+            mods.control && !mods.alt
+        };
+        if !word || mods.platform || !matches!(key, "left" | "right" | "backspace" | "delete") {
+            return false;
+        }
+        self.word(
+            matches!(key, "right" | "delete"),
+            mods.shift,
+            matches!(key, "backspace" | "delete"),
+            masked,
+        );
+        true
+    }
+    fn word(&mut self, right: bool, extend: bool, delete: bool, masked: bool) {
+        if !delete || self.selection().is_empty() {
+            // Masked navigation must never reveal internal word boundaries.
+            self.head = match (right, masked) {
+                (true, true) => self.text.len(),
+                (false, true) => 0,
+                (true, false) => self
+                    .text
+                    .unicode_word_indices()
+                    .map(|(i, word)| i + word.len())
+                    .find(|&end| end > self.head)
+                    .unwrap_or(self.text.len()),
+                (false, false) => self
+                    .text
+                    .unicode_word_indices()
+                    .rev()
+                    .find(|&(i, _)| i < self.head)
+                    .map_or(0, |(i, _)| i),
+            };
+        }
+        if delete {
+            self.replace(None, "", false, None);
+        } else if !extend {
+            self.anchor = self.head;
+        }
     }
     pub(crate) fn step(&mut self, right: bool, extend: bool) {
         let range = self.selection();
@@ -408,5 +456,38 @@ mod tests {
         assert_eq!(line.closest_index_for_x(px(13.)), 2);
         assert_eq!(line.closest_index_for_x(px(900.)), 3);
         assert_eq!(line.x_for_index(3), px(24.));
+    }
+
+    #[test]
+    fn word_steps_include_separators_only_between_boundaries() {
+        let mut e = Editor::default();
+        e.replace(None, "lake lake", false, None);
+        e.word(false, true, false, false);
+        assert_eq!(e.selection(), 5..9);
+        e.word(false, true, false, false);
+        assert_eq!(e.selection(), 0..9);
+        e.word(true, true, false, false);
+        assert_eq!(e.selection(), 4..9);
+        e.word(true, false, true, false);
+        assert_eq!(e.text, "lake");
+        e.word(false, false, true, false);
+        assert!(e.text.is_empty());
+    }
+
+    #[test]
+    fn word_editing_respects_utf8_and_does_not_leak_masked_boundaries() {
+        let mut e = Editor::default();
+        e.replace(None, "cafe\u{301}  l’été", false, None);
+        e.word(false, false, true, false);
+        assert_eq!(e.text, "cafe\u{301}  ");
+        e.word(false, false, false, false);
+        assert_eq!(e.head, 0);
+        e.word(true, false, true, false);
+        assert_eq!(e.text, "  ");
+        e.replace(None, "two words", false, None);
+        e.word(false, true, false, true);
+        assert_eq!(e.head, 0);
+        e.word(true, false, false, true);
+        assert_eq!(e.head, e.text.len());
     }
 }

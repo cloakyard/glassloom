@@ -129,7 +129,12 @@ impl GlassSearch {
         }
         let key = event.keystroke.key.as_str();
         let mods = event.keystroke.modifiers;
-        if mods.platform || mods.control {
+        if self.editor.word_key(key, &mods, false) {
+            if matches!(key, "delete" | "backspace") {
+                self.refresh(cx);
+            }
+            w.prevent_default();
+        } else if mods.platform || mods.control {
             if key != "a" {
                 return;
             }
@@ -358,7 +363,17 @@ impl Render for GlassSearch {
         let field = field
             .role(gpui::Role::SearchInput)
             .aria_label(self.prompt.clone())
-            .aria_value(self.query().to_owned())
+            .when(w.is_a11y_active(), |field| {
+                let owner = cx.weak_entity();
+                self.editor
+                    .accessible(field, move |text, anchor, head, cx| {
+                        let _ = owner.update(cx, |search, cx| {
+                            if search.editor.apply_selection(text, anchor, head) {
+                                cx.notify();
+                            }
+                        });
+                    })
+            })
             .aria_expanded(!self.options.is_empty());
         let mut view = div()
             .relative()

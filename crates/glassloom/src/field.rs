@@ -151,7 +151,16 @@ impl<const M: bool> GlassField<M> {
             w.prevent_default();
             return;
         }
-        if self.editor.marked.is_some() || mods.alt {
+        if self.editor.marked.is_some() {
+            return;
+        }
+        if self.editor.word_key(key, &mods, M) {
+            w.prevent_default();
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
+        if mods.alt {
             return;
         }
         if primary {
@@ -307,7 +316,17 @@ where
             })
             .aria_label(self.prompt.clone())
             .aria_placeholder(self.prompt.clone())
-            .when(!M, |field| field.aria_value(self.editor.text.clone()));
+            .when(!M && w.is_a11y_active(), |field| {
+                let owner = cx.weak_entity();
+                self.editor
+                    .accessible(field, move |text, anchor, head, cx| {
+                        let _ = owner.update(cx, |field, cx| {
+                            if field.editor.apply_selection(text, anchor, head) {
+                                cx.notify();
+                            }
+                        });
+                    })
+            });
         field
     }
 }
