@@ -119,6 +119,8 @@ The library is a developer preview distributed as a standalone Cargo path depend
 
 ## Contributing
 
+Ongoing work lands on [`dev`](https://github.com/cloakyard/glassloom/tree/dev). Target contributions there. When a [release milestone](docs/roadmap.md#release-milestones) passes its checks, open a pull request from `dev` into `main` with the measurements and remaining gaps.
+
 Start from the matching native SwiftUI component or fixture. Include the change in visual metrics, foreground behavior and tested OS, and keep each phase independently reproducible. Agents working in the checkout can use `$build-glassloom`. [Contributor skill](.agents/skills/build-glassloom/SKILL.md)
 
 ## License
