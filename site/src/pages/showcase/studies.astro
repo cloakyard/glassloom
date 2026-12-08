@@ -168,6 +168,8 @@ import buttonStripesDark from "../../../../evidence/interaction/button/scroll/ex
 import buttonStripesPosterLight from "../../../../evidence/interaction/button/scroll/exposure/light.png?url";
 import buttonStripesPosterDark from "../../../../evidence/interaction/button/scroll/exposure/dark.png?url";
 import buttonPresentation from "../../../../evidence/interaction/button/scroll/presentation/results.json";
+import queueForward from "../../../../evidence/interaction/button/scroll/queued/forward/results.json";
+import queueReverse from "../../../../evidence/interaction/button/scroll/queued/reverse/results.json";
 import buttonInput from "../../../../evidence/interaction/button/scroll/input/results.json";
 import buttonInputLight from "../../../../evidence/interaction/button/scroll/input/light.mp4?url";
 import buttonInputDark from "../../../../evidence/interaction/button/scroll/input/dark.mp4?url";
@@ -414,6 +416,21 @@ const measurements = [{
               </figcaption>
             </figure>;
           })}
+          <div class="content-clip" data-queued>
+            <div class="table-scroll" role="region" aria-label="Brick redraw timing" tabindex="0">
+              <table class="metrics">
+                <caption>Median time from wheel input to the filtered display capture · both appearances</caption>
+                <thead><tr><th scope="col">Schedule</th><th scope="col">Default first</th><th scope="col">Queued first</th></tr></thead>
+                <tbody>
+                  {([["swiftui", "SwiftUI"], ["gpui", "GPUI default"], ["layer", "Layer request"], ["queued", "Queued presentation"]] as const).map(([key, label]) =>
+                    <tr><th scope="row">{label}</th>{[queueForward, queueReverse].map(run =>
+                      <td>{run.summary[key].display.median_ms.toFixed(1)} ms</td>)}</tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p>With the extra layer request, an older frame briefly replaced a newer one four times, twice before the scroll reversed. Sending both kinds of frames through the same Metal path kept all 1,536 steps in order. The queued probe still trailed SwiftUI by about 8 ms. SwiftUI ran before the three GPUI schedules in both tests.</p>
+            <span class="study-links"><a href="/source/queued-forward.txt">Default first</a><a href="/source/queued-reverse.txt">Queued first</a></span>
+          </div>
         </section>
         <section id="button-stripes" tabindex="-1" class="measurement-study">
           <h2>Reading through moving stripes</h2>

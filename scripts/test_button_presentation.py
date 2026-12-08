@@ -14,13 +14,34 @@ from toolbar_metrics import indexed_recordings, recorded_frames
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "evidence/interaction/button/scroll/sustained/light"
 VERIFY = runpy.run_path(str(ROOT / "scripts/verify-button-presentation.py"))
-VERIFY["APPS"].update(deferred="deferred", updates="updates")
+VERIFY["APPS"].update(deferred="deferred", updates="updates", queued="queued")
 
 
 class PresentationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.chart = reference("stripes")
+
+    def test_queued_requires_a_layer_request_and_no_transaction_draws(self):
+        source = STUDY.parents[1] / "queued/reverse/light/queued/brick-1"
+        chart = reference("brick")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "brick-1"
+            shutil.copytree(source, path)
+            timeline = path / "timeline.json"
+            data = json.loads(timeline.read_text())
+            report, _ = VERIFY["measure"](path, "light", "queued", chart, display=True)
+            self.assertEqual(report["outside"], [])
+            self.assertEqual(report["metal_missing"], [])
+            data["drawables"][0]["transaction"] = 1
+            timeline.write_text(json.dumps(data))
+            with self.assertRaisesRegex(AssertionError, "unexpected transaction"):
+                VERIFY["measure"](path, "light", "queued", chart, display=True)
+            data["drawables"][0]["transaction"] = 0
+            del data["receipts"][0]["layer_us"]
+            timeline.write_text(json.dumps(data))
+            with self.assertRaisesRegex(AssertionError, "missing layer request"):
+                VERIFY["measure"](path, "light", "queued", chart, display=True)
 
     def test_display_reversal_survives_a_correct_final_still(self):
         source = STUDY.parents[1] / "paired/brick/dark/layer/brick-1"

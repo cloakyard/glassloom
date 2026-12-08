@@ -1,0 +1,35 @@
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -2185,7 +2185,16 @@
+     let mut lock = window_state.lock();
+     if let Some(mut callback) = lock.request_frame_callback.take() {
+         #[cfg(not(feature = "macos-blade"))]
+-        lock.renderer.set_presents_with_transaction(true);
++        {
++            // The single-window Brick study keeps layer invalidation but
++            // queues presentation with the display-link draws. Leave live
++            // resize and ordinary application transactions untouched.
++            #[cfg(feature = "glass-presentation-trace")]
++            let queued = *crate::GLASS_QUEUE_LAYER.get_or_init(|| false);
++            #[cfg(not(feature = "glass-presentation-trace"))]
++            let queued = false;
++            lock.renderer.set_presents_with_transaction(!queued);
++        }
+         lock.stop_display_link();
+         drop(lock);
+         callback(Default::default());
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -20,6 +20,11 @@
+ pub static GLASS_REPEAT_FILTER: std::sync::OnceLock<unsafe extern "C" fn() -> bool> =
+     std::sync::OnceLock::new();
+-
++
++/// Probe-only override for comparing Metal presentation paths in one fixed window.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub static GLASS_QUEUE_LAYER: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++
+ #[macro_use]
+ mod action;
+ mod app;

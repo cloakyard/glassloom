@@ -165,8 +165,8 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None, display=Fa
         resume_ms = events[384]["ms"]
         assert requested - events[383]["ms"] >= 1999
         assert requested <= events[384]["callback_ms"] <= resume_ms
-    if app in ("layer", "deferred", "updates"):
-        assert all(r["layer_us"] >= 0 for r in receipts)
+    if app in ("layer", "deferred", "updates", "queued"):
+        assert all(r.get("layer_us", -1) >= 0 for r in receipts), (path, "missing layer request")
     else:
         assert all("layer_us" not in r for r in receipts), (path, "unexpected layer request")
     assert np.all(np.diff([v["step"] for v in views]) > 0)
@@ -276,6 +276,8 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None, display=Fa
         assert "drawables" not in data
     else:
         rows = data["drawables"]
+        if app == "queued":
+            assert display and all(r["transaction"] == 0 for r in rows), (path, "unexpected transaction")
         if sustained:
             # Twelve warmup display callbacks precede the first wheel event.
             # Only a submission of the untouched scene can belong to step 0.
@@ -414,6 +416,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--queued", action="store_true", help="Include the command-buffer-only layer probe")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--defer-repeats", action="store_true")
     mode.add_argument("--display", action="store_true", help="Grade simultaneous filtered display and window Brick crops")
@@ -422,6 +425,10 @@ if __name__ == "__main__":
     mode.add_argument("--restart", action="store_true", help="Isolated sweeps with 48 reverse steps after idle")
     mode.add_argument("--pulses", action="store_true", help="Single wheel events and spaced pairs after idle")
     args = parser.parse_args()
+    if args.queued:
+        if not args.display:
+            parser.error("--queued requires --display")
+        APPS["queued"] = "queued"
     restart = args.restart or args.pulses
     isolated = args.isolated or restart
     sustained = args.sustained or isolated
@@ -435,7 +442,7 @@ if __name__ == "__main__":
             APPS["updates"] = "updates"
         if isolated:
             APPS.update({"deferred-direct": "deferred-direct", "updates-direct": "updates-direct"})
-    for app in ("updates-direct", "deferred", "updates", "layer"):
+    for app in ("updates-direct", "deferred", "updates", "layer", "queued"):
         assert (args.root/"light"/app).exists() == (app in APPS), "Check the study mode"
     chart = reference("stripes" if sustained else "brick")
     order = (args.root/"reversed.txt").read_text().strip()

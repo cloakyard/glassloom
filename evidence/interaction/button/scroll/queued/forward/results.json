@@ -1,0 +1,1429 @@
+{
+  "reversed": false,
+  "runs": {
+    "dark/gpui/brick-1": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 31.646,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 7.439,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1039.477,
+      "last_stream_ms": 1451.69,
+      "metal_missing": [],
+      "metal_return_ms": 39.479,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 353,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 30.144,
+      "stream_steps": 96,
+      "submitted": 353,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/gpui/brick-2": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 30.601,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 6.307,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1038.436,
+      "last_stream_ms": 1341.948,
+      "metal_missing": [],
+      "metal_return_ms": 38.44,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 332,
+      "skipped": 1,
+      "stream_missing": [],
+      "stream_return_ms": 29.324,
+      "stream_steps": 96,
+      "submitted": 333,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/gpui/brick-3": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 27.59,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 10.062,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1035.422,
+      "last_stream_ms": 1364.605,
+      "metal_missing": [],
+      "metal_return_ms": 35.424,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 323,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 21.886,
+      "stream_steps": 96,
+      "submitted": 323,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/gpui/brick-4": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 28.45,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 9.638,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1027.948,
+      "last_stream_ms": 1340.45,
+      "metal_missing": [],
+      "metal_return_ms": 36.283,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 324,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 28.579,
+      "stream_steps": 96,
+      "submitted": 324,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/layer/brick-1": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 13.041,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 2.727,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1020.869,
+      "last_stream_ms": 1393.074,
+      "metal_missing": [],
+      "metal_return_ms": 20.872,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 311,
+      "skipped": 30,
+      "stream_missing": [],
+      "stream_return_ms": 12.043,
+      "stream_steps": 96,
+      "submitted": 341,
+      "transaction_skips": 7,
+      "transactions": 96,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/layer/brick-2": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [
+        51,
+        66
+      ],
+      "display_only_ids": [],
+      "display_return_ms": 23.567,
+      "display_steps": 94,
+      "encoded_missing": [],
+      "encoded_return_ms": 2.206,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1031.4,
+      "last_stream_ms": 1352.24,
+      "metal_missing": [],
+      "metal_return_ms": 23.072,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 306,
+      "skipped": 15,
+      "stream_missing": [],
+      "stream_return_ms": 11.833,
+      "stream_steps": 96,
+      "submitted": 321,
+      "transaction_skips": 11,
+      "transactions": 96,
+      "view_count": 96,
+      "window_only_ids": [
+        51,
+        66
+      ]
+    },
+    "dark/layer/brick-3": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [
+        35
+      ],
+      "display_only_ids": [],
+      "display_regressions": [
+        {
+          "ms": 586.872,
+          "previous": 34,
+          "step": 33
+        },
+        {
+          "ms": 728.538,
+          "previous": 42,
+          "step": 41
+        }
+      ],
+      "display_return_ms": 15.827,
+      "display_steps": 98,
+      "encoded_missing": [],
+      "encoded_return_ms": 2.707,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1040.325,
+      "last_stream_ms": 1436.229,
+      "metal_missing": [
+        35
+      ],
+      "metal_regressions": [
+        {
+          "ms": 594.708,
+          "previous": 34,
+          "step": 33
+        },
+        {
+          "ms": 736.371,
+          "previous": 42,
+          "step": 41
+        }
+      ],
+      "metal_return_ms": 23.66,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "stream out of order",
+        "display out of order",
+        "metal out of order"
+      ],
+      "pending": 0,
+      "presentation_inversions": [
+        {
+          "encoding_gap_ms": 1.663,
+          "first_id": 851,
+          "presentation_gap_ms": 8.336,
+          "second_id": 850,
+          "steps": [
+            34,
+            33
+          ],
+          "transaction": [
+            1,
+            0
+          ]
+        },
+        {
+          "encoding_gap_ms": 3.117,
+          "first_id": 872,
+          "presentation_gap_ms": 8.333,
+          "second_id": 871,
+          "steps": [
+            42,
+            41
+          ],
+          "transaction": [
+            1,
+            0
+          ]
+        }
+      ],
+      "presented": 316,
+      "skipped": 15,
+      "stream_missing": [
+        35
+      ],
+      "stream_regressions": [
+        {
+          "ms": 588.96,
+          "previous": 34,
+          "step": 33
+        },
+        {
+          "ms": 728.387,
+          "previous": 42,
+          "step": 41
+        }
+      ],
+      "stream_return_ms": 14.72,
+      "stream_steps": 98,
+      "submitted": 331,
+      "transaction_skips": 9,
+      "transactions": 96,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/layer/brick-4": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [
+        18,
+        21,
+        37,
+        52,
+        69
+      ],
+      "display_only_ids": [],
+      "display_return_ms": 15.1,
+      "display_steps": 91,
+      "encoded_missing": [],
+      "encoded_return_ms": 2.855,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1039.598,
+      "last_stream_ms": 1343.966,
+      "metal_missing": [
+        18,
+        69
+      ],
+      "metal_return_ms": 22.933,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 307,
+      "skipped": 12,
+      "stream_missing": [
+        18,
+        21,
+        69
+      ],
+      "stream_return_ms": 14.235,
+      "stream_steps": 93,
+      "submitted": 319,
+      "transaction_skips": 8,
+      "transactions": 96,
+      "view_count": 96,
+      "window_only_ids": [
+        37,
+        52
+      ]
+    },
+    "dark/queued/brick-1": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 17.719,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 3.936,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1033.884,
+      "last_stream_ms": 1396.68,
+      "metal_missing": [],
+      "metal_return_ms": 25.553,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 322,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 14.939,
+      "stream_steps": 96,
+      "submitted": 322,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/queued/brick-2": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 18.159,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 4.714,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1034.324,
+      "last_stream_ms": 1388.552,
+      "metal_missing": [],
+      "metal_return_ms": 25.994,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 324,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 16.783,
+      "stream_steps": 96,
+      "submitted": 324,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/queued/brick-3": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 22.449,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 3.25,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1038.614,
+      "last_stream_ms": 1400.77,
+      "metal_missing": [],
+      "metal_return_ms": 30.281,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 325,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 22.765,
+      "stream_steps": 96,
+      "submitted": 325,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/queued/brick-4": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 21.851,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 3.618,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1038.015,
+      "last_stream_ms": 1442.043,
+      "metal_missing": [],
+      "metal_return_ms": 29.686,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 320,
+      "skipped": 1,
+      "stream_missing": [],
+      "stream_return_ms": 20.835,
+      "stream_steps": 96,
+      "submitted": 321,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "dark/swiftui/brick-1": {
+      "display_min_correlation": 0.99938,
+      "display_missing": [
+        3
+      ],
+      "display_only_ids": [],
+      "display_return_ms": 11.796,
+      "display_steps": 95,
+      "final": {
+        "display": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_stream_ms": 22.888,
+      "min_correlation": 0.99938,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "stream_missing": [],
+      "stream_return_ms": 22.888,
+      "stream_steps": 96,
+      "view_count": 96,
+      "window_only_ids": [
+        3
+      ]
+    },
+    "dark/swiftui/brick-2": {
+      "display_min_correlation": 0.99938,
+      "display_missing": [
+        71
+      ],
+      "display_only_ids": [],
+      "display_return_ms": 14.519,
+      "display_steps": 95,
+      "final": {
+        "display": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_stream_ms": 13.813,
+      "min_correlation": 0.99938,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "stream_missing": [],
+      "stream_return_ms": 13.813,
+      "stream_steps": 96,
+      "view_count": 96,
+      "window_only_ids": [
+        71
+      ]
+    },
+    "dark/swiftui/brick-3": {
+      "display_min_correlation": 0.99938,
+      "display_missing": [
+        28,
+        36,
+        88
+      ],
+      "display_only_ids": [
+        24
+      ],
+      "display_return_ms": 17.65,
+      "display_steps": 93,
+      "final": {
+        "display": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_stream_ms": 12.845,
+      "min_correlation": 0.99938,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "stream_missing": [
+        24,
+        88
+      ],
+      "stream_return_ms": 12.845,
+      "stream_steps": 94,
+      "view_count": 96,
+      "window_only_ids": [
+        28,
+        36
+      ]
+    },
+    "dark/swiftui/brick-4": {
+      "display_min_correlation": 0.99938,
+      "display_missing": [],
+      "display_only_ids": [
+        24
+      ],
+      "display_return_ms": 14.108,
+      "display_steps": 96,
+      "final": {
+        "display": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_stream_ms": 9.427,
+      "min_correlation": 0.99938,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "stream_missing": [
+        24
+      ],
+      "stream_return_ms": 9.427,
+      "stream_steps": 95,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/gpui/brick-1": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 28.995,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 5.555,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1045.16,
+      "last_stream_ms": 1453.785,
+      "metal_missing": [],
+      "metal_return_ms": 36.829,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 327,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 26.656,
+      "stream_steps": 96,
+      "submitted": 327,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/gpui/brick-2": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 30.95,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 6.882,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1038.784,
+      "last_stream_ms": 1369.201,
+      "metal_missing": [],
+      "metal_return_ms": 38.784,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 326,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 29.959,
+      "stream_steps": 96,
+      "submitted": 326,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/gpui/brick-3": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 21.693,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 3.407,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1029.522,
+      "last_stream_ms": 1341.653,
+      "metal_missing": [],
+      "metal_return_ms": 29.529,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 325,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 20.509,
+      "stream_steps": 96,
+      "submitted": 325,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/gpui/brick-4": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 25.848,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 6.922,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1025.342,
+      "last_stream_ms": 1372.24,
+      "metal_missing": [],
+      "metal_return_ms": 33.678,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 324,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 23.925,
+      "stream_steps": 96,
+      "submitted": 324,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/layer/brick-1": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [
+        21,
+        73,
+        75
+      ],
+      "display_only_ids": [],
+      "display_return_ms": 15.08,
+      "display_steps": 93,
+      "encoded_missing": [],
+      "encoded_return_ms": 2.363,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1039.578,
+      "last_stream_ms": 1377.147,
+      "metal_missing": [
+        21,
+        75
+      ],
+      "metal_return_ms": 22.913,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 314,
+      "skipped": 19,
+      "stream_missing": [
+        21,
+        75
+      ],
+      "stream_return_ms": 12.115,
+      "stream_steps": 94,
+      "submitted": 333,
+      "transaction_skips": 9,
+      "transactions": 96,
+      "view_count": 96,
+      "window_only_ids": [
+        73
+      ]
+    },
+    "light/layer/brick-2": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [
+        18,
+        52,
+        69,
+        82,
+        93
+      ],
+      "display_only_ids": [],
+      "display_return_ms": 37.002,
+      "display_steps": 91,
+      "encoded_missing": [],
+      "encoded_return_ms": 3.236,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1028.167,
+      "last_stream_ms": 1373.788,
+      "metal_missing": [
+        18,
+        52,
+        69,
+        81,
+        82
+      ],
+      "metal_return_ms": 44.835,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 300,
+      "skipped": 24,
+      "stream_missing": [
+        18,
+        52,
+        69,
+        82
+      ],
+      "stream_return_ms": 34.814,
+      "stream_steps": 92,
+      "submitted": 324,
+      "transaction_skips": 11,
+      "transactions": 96,
+      "view_count": 96,
+      "window_only_ids": [
+        93
+      ]
+    },
+    "light/layer/brick-3": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 26.628,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 4.534,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1026.126,
+      "last_stream_ms": 1345.671,
+      "metal_missing": [],
+      "metal_return_ms": 26.128,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 308,
+      "skipped": 21,
+      "stream_missing": [],
+      "stream_return_ms": 19.768,
+      "stream_steps": 96,
+      "submitted": 329,
+      "transaction_skips": 11,
+      "transactions": 96,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/layer/brick-4": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [
+        46,
+        89
+      ],
+      "display_only_ids": [],
+      "display_regressions": [
+        {
+          "ms": 1668.978,
+          "previous": 93,
+          "step": 92
+        }
+      ],
+      "display_return_ms": 12.034,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 1.25,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1028.199,
+      "last_stream_ms": 1380.91,
+      "metal_missing": [
+        89
+      ],
+      "metal_regressions": [
+        {
+          "ms": 1676.811,
+          "previous": 93,
+          "step": 92
+        }
+      ],
+      "metal_return_ms": 19.867,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [
+        "stream out of order",
+        "display out of order",
+        "metal out of order"
+      ],
+      "pending": 0,
+      "presentation_inversions": [
+        {
+          "encoding_gap_ms": 1.708,
+          "first_id": 1326,
+          "presentation_gap_ms": 8.333,
+          "second_id": 1325,
+          "steps": [
+            93,
+            92
+          ],
+          "transaction": [
+            1,
+            0
+          ]
+        }
+      ],
+      "presented": 320,
+      "skipped": 27,
+      "stream_missing": [
+        89
+      ],
+      "stream_regressions": [
+        {
+          "ms": 1668.528,
+          "previous": 93,
+          "step": 92
+        }
+      ],
+      "stream_return_ms": 6.065,
+      "stream_steps": 97,
+      "submitted": 347,
+      "transaction_skips": 11,
+      "transactions": 96,
+      "view_count": 96,
+      "window_only_ids": [
+        46
+      ]
+    },
+    "light/queued/brick-1": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 28.669,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 4.336,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1036.502,
+      "last_stream_ms": 1357.179,
+      "metal_missing": [],
+      "metal_return_ms": 36.506,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 317,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 24.436,
+      "stream_steps": 96,
+      "submitted": 317,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/queued/brick-2": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [
+        85
+      ],
+      "display_return_ms": 22.78,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 5.64,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1038.945,
+      "last_stream_ms": 1426.34,
+      "metal_missing": [],
+      "metal_return_ms": 30.613,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 320,
+      "skipped": 0,
+      "stream_missing": [
+        85
+      ],
+      "stream_return_ms": 19.153,
+      "stream_steps": 95,
+      "submitted": 320,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/queued/brick-3": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 26.384,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 4.774,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1034.216,
+      "last_stream_ms": 1371.921,
+      "metal_missing": [],
+      "metal_return_ms": 34.218,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 318,
+      "skipped": 0,
+      "stream_missing": [],
+      "stream_return_ms": 27.334,
+      "stream_steps": 96,
+      "submitted": 318,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/queued/brick-4": {
+      "display_min_correlation": 0.99982,
+      "display_missing": [],
+      "display_only_ids": [
+        82
+      ],
+      "display_return_ms": 23.377,
+      "display_steps": 96,
+      "encoded_missing": [],
+      "encoded_return_ms": 2.874,
+      "failed_buffers": 0,
+      "final": {
+        "display": 0,
+        "encoded": 0,
+        "metal": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_metal_ms": 1022.876,
+      "last_stream_ms": 1443.668,
+      "metal_missing": [],
+      "metal_return_ms": 31.211,
+      "min_correlation": 0.99982,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "pending": 0,
+      "presentation_inversions": [],
+      "presented": 322,
+      "skipped": 0,
+      "stream_missing": [
+        82
+      ],
+      "stream_return_ms": 24.26,
+      "stream_steps": 95,
+      "submitted": 322,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/swiftui/brick-1": {
+      "display_min_correlation": 0.99938,
+      "display_missing": [
+        34
+      ],
+      "display_only_ids": [
+        2
+      ],
+      "display_return_ms": 17.662,
+      "display_steps": 95,
+      "final": {
+        "display": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_stream_ms": 11.985,
+      "min_correlation": 0.99938,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "stream_missing": [
+        2
+      ],
+      "stream_return_ms": 11.985,
+      "stream_steps": 95,
+      "view_count": 96,
+      "window_only_ids": [
+        34
+      ]
+    },
+    "light/swiftui/brick-2": {
+      "display_min_correlation": 0.99938,
+      "display_missing": [],
+      "display_only_ids": [],
+      "display_return_ms": 25.399,
+      "display_steps": 96,
+      "final": {
+        "display": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_stream_ms": 11.465,
+      "min_correlation": 0.99938,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "stream_missing": [],
+      "stream_return_ms": 11.465,
+      "stream_steps": 96,
+      "view_count": 96,
+      "window_only_ids": []
+    },
+    "light/swiftui/brick-3": {
+      "display_min_correlation": 0.99938,
+      "display_missing": [
+        31
+      ],
+      "display_only_ids": [
+        3
+      ],
+      "display_return_ms": 21.851,
+      "display_steps": 95,
+      "final": {
+        "display": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_stream_ms": 19.822,
+      "min_correlation": 0.99938,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "stream_missing": [
+        3
+      ],
+      "stream_return_ms": 19.822,
+      "stream_steps": 95,
+      "view_count": 96,
+      "window_only_ids": [
+        31
+      ]
+    },
+    "light/swiftui/brick-4": {
+      "display_min_correlation": 0.99938,
+      "display_missing": [
+        6,
+        89,
+        92
+      ],
+      "display_only_ids": [
+        14
+      ],
+      "display_return_ms": 19.801,
+      "display_steps": 93,
+      "final": {
+        "display": 0,
+        "still": 0,
+        "stream": 0,
+        "view": 0
+      },
+      "last_stream_ms": 21.879,
+      "min_correlation": 0.99938,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "outside": [],
+      "stream_missing": [
+        6,
+        14,
+        92
+      ],
+      "stream_return_ms": 21.879,
+      "stream_steps": 93,
+      "view_count": 96,
+      "window_only_ids": [
+        89
+      ]
+    }
+  },
+  "summary": {
+    "gpui": {
+      "correct_returns": 8,
+      "display": {
+        "median_ms": 27.212,
+        "p95_ms": 34.383,
+        "positions": 768
+      },
+      "encoded": {
+        "median_ms": 6.911,
+        "p95_ms": 10.618,
+        "positions": 768
+      },
+      "evaluated": 768,
+      "failed_buffers": 0,
+      "metal": {
+        "median_ms": 34.565,
+        "p95_ms": 40.011,
+        "positions": 768
+      },
+      "metal_only": 0,
+      "pending": 0,
+      "presented": 2634,
+      "requested": 768,
+      "skipped": 1,
+      "stream": {
+        "median_ms": 25.593,
+        "p95_ms": 32.345,
+        "positions": 768
+      },
+      "stream_only": 0,
+      "submitted": 2635,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "trials": 8
+    },
+    "layer": {
+      "correct_returns": 8,
+      "display": {
+        "median_ms": 16.92,
+        "p95_ms": 27.804,
+        "positions": 750
+      },
+      "encoded": {
+        "median_ms": 2.817,
+        "p95_ms": 4.608,
+        "positions": 768
+      },
+      "evaluated": 768,
+      "failed_buffers": 0,
+      "metal": {
+        "median_ms": 24.361,
+        "p95_ms": 32.032,
+        "positions": 757
+      },
+      "metal_only": 1,
+      "pending": 0,
+      "presented": 2482,
+      "requested": 768,
+      "skipped": 163,
+      "stream": {
+        "median_ms": 14.843,
+        "p95_ms": 22.709,
+        "positions": 757
+      },
+      "stream_only": 1,
+      "submitted": 2645,
+      "transaction_skips": 77,
+      "transactions": 768,
+      "trials": 8
+    },
+    "queued": {
+      "correct_returns": 8,
+      "display": {
+        "median_ms": 24.404,
+        "p95_ms": 32.248,
+        "positions": 768
+      },
+      "encoded": {
+        "median_ms": 3.288,
+        "p95_ms": 5.612,
+        "positions": 768
+      },
+      "evaluated": 768,
+      "failed_buffers": 0,
+      "metal": {
+        "median_ms": 31.652,
+        "p95_ms": 36.891,
+        "positions": 768
+      },
+      "metal_only": 2,
+      "pending": 0,
+      "presented": 2568,
+      "requested": 768,
+      "skipped": 1,
+      "stream": {
+        "median_ms": 22.763,
+        "p95_ms": 28.976,
+        "positions": 766
+      },
+      "stream_only": 0,
+      "submitted": 2569,
+      "transaction_skips": 0,
+      "transactions": 0,
+      "trials": 8
+    },
+    "swiftui": {
+      "correct_returns": 8,
+      "display": {
+        "median_ms": 16.986,
+        "p95_ms": 24.32,
+        "positions": 758
+      },
+      "evaluated": 768,
+      "requested": 768,
+      "stream": {
+        "median_ms": 14.066,
+        "p95_ms": 20.057,
+        "positions": 760
+      },
+      "trials": 8
+    }
+  }
+}

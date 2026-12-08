@@ -450,6 +450,18 @@ async function checkMaterials(page) {
 
 async function checkCaptures(page) {
   await page.goto(new URL("/showcase/studies/", origin).href);
+  const queued = page.locator("#button-input [data-queued]");
+  const reports = await queued.locator("a").evaluateAll(links => links.map(a => a.href));
+  assert.equal(reports.length, 2);
+  for (const [column, url] of reports.entries()) {
+    const { reversed, summary } = await (await page.request.get(url)).json();
+    assert.equal(reversed, column === 1);
+    assert.equal(summary.queued.transactions, 0);
+    assert.equal(summary.queued.correct_returns, summary.queued.trials);
+    const cells = await queued.locator(`tbody td:nth-child(${column + 2})`).allTextContents();
+    assert.deepEqual(cells, ["swiftui", "gpui", "layer", "queued"].map(key =>
+      summary[key].display.median_ms.toFixed(1) + " ms"));
+  }
   const studies = ["#window-focus", "#increase-contrast", "#glass-button", "#button-sizes", "#button-tones", "#button-focus", "#button-recovery", "#button-traversal", "#nested-sheets", "#sheet-recovery", "#glass-sheet", "#glass-menu", "#segmented-picker", "#toolbar-groups", "#toolbar-trio", "#toolbar-layouts", "#toolbar-contours", "#toolbar-rim", "#toolbar-refraction", "#toolbar-content", "#toolbar-field", "#toolbar-overlap"].map(id => page.locator(id));
   const edges = page.locator("#button-edges");
   const interruptions = page.locator("#sheet-interruptions");

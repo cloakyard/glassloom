@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 toggle=no
 reverse=no
 paired=no
+queued=no
+unset GLASS_BUTTON_QUEUED
 defer=no
 sustained=no
 isolated=no
@@ -38,6 +40,7 @@ if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = -
     if [ "$sustained" = no ]; then
         case "${1:-}" in
             --defer-repeats) defer=yes; shift ;;
+            --queued) export GLASS_BUTTON_DISPLAY=1; queued=yes; shift ;;
             --display) export GLASS_BUTTON_DISPLAY=1; shift ;;
         esac
     fi
@@ -96,7 +99,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -125,7 +128,8 @@ capture() (
         directory="$directory/$2"
     fi
     mkdir -p "$directory"
-    case "$app" in layer|deferred|updates) export GLASS_BUTTON_LAYER=1 ;; esac
+    case "$app" in layer|deferred|updates|queued) export GLASS_BUTTON_LAYER=1 ;; esac
+    if [ "$app" = queued ]; then export GLASS_BUTTON_QUEUED=1; fi
     case "$app" in
         adaptive|timeout) export GLASS_BUTTON_DEFER_REPEATS="$app" ;;
         deferred|deferred-direct) export GLASS_BUTTON_DEFER_REPEATS=1 ;;
@@ -133,7 +137,7 @@ capture() (
     esac
     local command=("$probe" --capture-button)
     if [ "$app" = swiftui ]; then command=("$run/native"); fi
-    if [ "$isolated" != yes ]; then
+    if [ "$isolated" != yes ] && [ "$queued" != yes ]; then
         "${command[@]}" "$directory" "$theme"
         exit
     fi
@@ -141,7 +145,7 @@ capture() (
     for attempt in 1 2 3; do
         if "${command[@]}" "$directory" "$theme" 2>"$directory/replay.log"; then exit 0; fi
         cat "$directory/replay.log" >&2
-        if [ "$attempt" -eq 3 ] || ! grep -Eq 'key window|lost key status|lost focus' "$directory/replay.log"; then
+        if [ "$attempt" -eq 3 ] || ! grep -Eq 'key window|lost key status|lost focus|Missing display fixture' "$directory/replay.log"; then
             exit 1
         fi
         mv "$directory" "$run/interrupted-$theme-$app-$2-$attempt"
@@ -152,6 +156,7 @@ capture() (
 
 schedules=(gpui)
 if [ "$paired" = yes ]; then schedules+=(layer); fi
+if [ "$queued" = yes ]; then schedules+=(queued); fi
 if [ "$defer" = yes ]; then schedules+=(deferred); fi
 if [ "$sustained" = yes ]; then schedules+=(updates); fi
 rates=(both)
@@ -186,6 +191,7 @@ if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
     echo "$reverse" > "$run/reversed.txt"
     if [ -z "${GLASS_BUTTON_PRESENTATION:-}" ]; then set -- "--$GLASS_BUTTON_SCROLL"; fi
     if [ "$isolated" = no ] && [ "${GLASS_BUTTON_DISPLAY:-}" = 1 ]; then set -- "$@" --display; fi
+    if [ "$queued" = yes ]; then set -- "$@" --queued; fi
 fi
 if [ "${GLASS_BUTTON_SCROLL:-}" = validation ]; then set -- --validation; fi
 if [ "$verifier" = verify-button-tones.py ]; then set -- --disabled-strokes; fi

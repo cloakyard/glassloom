@@ -689,6 +689,27 @@ In the [fourth dark layer trial](../evidence/interaction/button/scroll/paired/br
 
 Every independent final screenshot showed zero. The default schedule and SwiftUI kept their observed steps in order. Keep the layer request opt-in. A candidate fix needs to preserve ordering across both presentation paths and still reach the final position after idle.
 
+### One Metal presentation path
+
+Can we keep the extra layer request without showing an old frame after a new one? The [fixed-window probe](../patches/gpui-0.2.2-glass-queued.patch) keeps the same wheel events, layer invalidations and display-link repeats. For the queued schedule only, GPUI submits both kinds of draws through Metal command buffers. The existing layer schedule presents AppKit updates inside transactions and uses command buffers for repeats. The probe leaves the live resize path alone.
+
+We replayed the 48 pt Brick reversal on the same M2 Max Mac with macOS 27.2.1 at 2×. SwiftUI ran first in each appearance. GPUI ran in [reverse order](../evidence/interaction/button/scroll/queued/reverse/results.json) with the queued schedule first, then in [forward order](../evidence/interaction/button/scroll/queued/forward/results.json) with the default first. Two earlier attempts lost the key window and were excluded. A background Cargo build overlapped part of the reverse run. Treat these timings as observations under the recorded conditions. Each schedule received 768 events per order across four trials in each appearance. The times below measure the first observation of each distinct step from local wheel dispatch.
+
+| GPUI launch order | Schedule | Window steps | Display steps | Metal steps | Median to display | Median to Metal |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Default first | SwiftUI | 760 | 758 | — | 16.99 ms | — |
+| Default first | GPUI default | 768 | 768 | 768 | 27.21 ms | 34.57 ms |
+| Default first | Layer request | 757 | 750 | 757 | 16.92 ms | 24.36 ms |
+| Default first | Queued | 766 | 768 | 768 | 24.40 ms | 31.65 ms |
+| Queued first | SwiftUI | 762 | 763 | — | 16.76 ms | — |
+| Queued first | GPUI default | 768 | 768 | 768 | 29.27 ms | 36.48 ms |
+| Queued first | Layer request | 754 | 746 | 754 | 17.02 ms | 24.41 ms |
+| Queued first | Queued | 764 | 767 | 768 | 24.87 ms | 32.40 ms |
+
+All 64 trials ended at zero. With the existing layer request, Metal and the window recording showed four backward steps. Two occurred on the outward leg in [dark mode](../evidence/interaction/button/scroll/queued/forward/dark/layer/brick-3/timeline.json) (34 → 33 and 42 → 41). The other two occurred on the return in light mode ([93 → 92](../evidence/interaction/button/scroll/queued/forward/light/layer/brick-4/timeline.json) and [58 → 57](../evidence/interaction/button/scroll/queued/reverse/light/layer/brick-2/timeline.json)). The display capture missed the last inversion. In every case, a transaction overtook an older display-link frame by 8.33–8.34 ms. The issue can occur before a direction change.
+
+The queued probe made all 1,536 layer requests with zero transaction draws. Metal presented every requested step in order. The filtered display captured 1,535 steps and the window captured 1,530. Default GPUI and SwiftUI also preserved the observed order. Display capture timestamps and Metal presentation callbacks are separate measurements. The queued probe’s median display delay was 2.8–4.4 ms below default GPUI and 7.4–8.1 ms above SwiftUI. Keep the default unchanged. Before adopting a different path, test sustained motion, the first event after idle, resize synchronization and window recovery. The original single-stream incident still has no Metal trace.
+
 ### Button settling and capture differences
 
 The [first run](../evidence/interaction/button/scroll/settle/results.json) and [repeat](../evidence/interaction/button/scroll/settle/repeat/results.json) held the same disabled Large button still before and after 384 local wheel events at a requested 60 Hz. The [driver](../reference/interaction/ButtonReplay.swift) sampled the latest complete ScreenCaptureKit frame alongside an independent screenshot. It then stopped the stream, took another screenshot, started a new stream and requested a redraw without changing the model. The comparison uses a common interior mask that excludes text in all three fixtures. Values are mean absolute RGB differences out of 255.

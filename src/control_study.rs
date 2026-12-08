@@ -536,6 +536,11 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 .set(probe_button_allow_repeat)
                 .expect("install the repeat filter once");
         }
+        if std::env::var("GLASS_BUTTON_QUEUED").as_deref() == Ok("1") {
+            gpui::GLASS_QUEUE_LAYER
+                .set(true)
+                .expect("configure the fixed-window presentation probe once");
+        }
         gpui::GLASS_PRESENTATION_TRACE
             .set(probe_button_drawable)
             .expect("install the presentation observer once");

@@ -997,7 +997,9 @@ public func startGPUIButtonReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
     case "adaptive": ScrollTrace.schedule = "adaptive"
     case "timeout": ScrollTrace.schedule = "timeout"
     case "off": ScrollTrace.schedule = requestDisplay ? "updates" : "updates-direct"
-    default: ScrollTrace.schedule = requestDisplay ? "layer" : "default"
+    default:
+        let queued = ProcessInfo.processInfo.environment["GLASS_BUTTON_QUEUED"] == "1"
+        ScrollTrace.schedule = requestDisplay ? (queued ? "queued" : "layer") : "default"
     }
     startButtonReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) { op in
         command(context, op)

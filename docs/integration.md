@@ -928,6 +928,17 @@ python3 scripts/verify-button-presentation.py evidence/interaction/button/scroll
 
 Inspect `presentation_inversions` for drawable IDs, transaction flags and the time between presentations. Compare the affected steps with `stream_regressions` and `display_regressions`. A window recording can miss a brief return to an older frame.
 
+The [single presentation path experiment](research.md#one-metal-presentation-path) adds a fourth schedule. The probe still requests a layer update on each event. It presents those frames through Metal command buffers, just like the display-link repeats. Keep the fixed-size fixture in front for each run. A focus interruption discards that fixture’s entire attempt from the results. The ordinary library keeps GPUI’s transaction behavior.
+
+```sh
+./scripts/compare-button --presentation --queued
+./scripts/compare-button --presentation --queued --reverse
+study=evidence/interaction/button/scroll/queued
+for order in forward reverse; do
+    python3 scripts/verify-button-presentation.py "$study/$order" --display --queued --check-recorded
+done
+```
+
 The [deferred repeat experiment](research.md#deferring-repeated-presentations) adds a fourth schedule to this probe. The 32 ms interval applies only to repeat submissions of a clean scene. To compare it against the existing schedules in both orders, run the following commands. This is a diagnostic option for the probe.
 
 ```sh

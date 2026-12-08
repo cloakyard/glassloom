@@ -8,6 +8,9 @@ python=${PYTHON:-python3}
 "$python" scripts/verify.py evidence/macos/dark
 "$python" scripts/verify-button-exposure.py
 "$python" scripts/verify-button-presentation.py evidence/interaction/button/scroll/paired/brick --display --check-recorded
+for order in forward reverse; do
+    "$python" scripts/verify-button-presentation.py "evidence/interaction/button/scroll/queued/$order" --display --queued --check-recorded
+done
 "$python" scripts/verify-button-scroll.py evidence/interaction/button/scroll/paired/stripes --stripes --display --check-recorded
 "$python" scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
