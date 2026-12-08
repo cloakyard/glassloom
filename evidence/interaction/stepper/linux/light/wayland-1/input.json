@@ -1,0 +1,28 @@
+{
+  "backend": "wayland",
+  "scale": 1,
+  "name": "Quantity",
+  "role": "spin button",
+  "focused": true,
+  "limits": [
+    0.0,
+    20.0,
+    2.0
+  ],
+  "states": {
+    "rest": 10.0,
+    "pressed": 12.0,
+    "released": 12.0,
+    "down": 10.0,
+    "repeat-end": 20.0,
+    "blocked-high": 20.0,
+    "outside": 18.0,
+    "snap": 12.0,
+    "Up": 14.0,
+    "Down": 12.0,
+    "End": 20.0,
+    "Home": 0.0,
+    "blocked-low": 0.0,
+    "restored": 10.0
+  }
+}

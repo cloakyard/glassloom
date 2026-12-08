@@ -28,6 +28,9 @@ extra=
 if [ "${1:-}" = --regions ]; then
     example=backdrop_regions
     shift
+elif [ "${1:-}" = --stepper ]; then
+    example=stepper
+    shift
 elif [ "${1:-}" = --opaque-button ]; then
     example=opaque_button
     shift
@@ -101,7 +104,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -146,9 +149,17 @@ fi
 for backend in x11 wayland; do
     for scale in 1 2; do
         dir="$out/$backend-$scale"
-        if [ "$example" = opaque_button ]; then run_window -e GLASS_OPAQUE_BUTTON=1; else run_window; fi
+        case "$example" in
+            stepper) run_window -e GLASS_STEPPER=1 ;;
+            opaque_button) run_window -e GLASS_OPAQUE_BUTTON=1 ;;
+            *) run_window ;;
+        esac
     done
 done
+if [ "$example" = stepper ]; then
+    "${PYTHON:-python3}" scripts/verify-stepper.py "$out" --linux "$appearance"
+    exit 0
+fi
 if [ "$example" = opaque_button ]; then
     "${PYTHON:-python3}" scripts/verify-opaque-button.py "$out" --linux "$appearance"
     exit 0

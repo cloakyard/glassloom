@@ -5,7 +5,7 @@ mod grid;
 mod nested;
 use glassloom::{
     GlassButton, GlassButtonSize, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSlider,
-    GlassSwitch, SheetAction,
+    GlassStepper, GlassSwitch, SheetAction,
 };
 use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
@@ -22,6 +22,7 @@ enum Control {
     Button,
     Picker,
     Slider,
+    Stepper,
     Switch,
     Menu,
     Sheet,
@@ -222,6 +223,32 @@ impl Render for Specimen {
                     ),
             );
         }
+        if self.control == Control::Stepper {
+            let view = cx.weak_entity();
+            return div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(0x388fa3))
+                .child(
+                    GlassStepper::new(
+                        "quantity",
+                        "Quantity",
+                        0.0..=20.0,
+                        self.selection as f64,
+                        move |value, _, cx| {
+                            let _ = view.update(cx, |v, cx| {
+                                v.selection = value as usize;
+                                v.actions += 1;
+                                cx.notify();
+                            });
+                        },
+                    )
+                    .step(2.)
+                    .disabled(self.disabled),
+                );
+        }
         if self.control == Control::Slider {
             let schedule = std::env::var("GLASS_SLIDER_SCHEDULE");
             let hint = matches!(schedule.as_deref(), Ok("layer" | "both"));
@@ -355,6 +382,12 @@ unsafe extern "C" {
         context: *mut c_void,
         command: extern "C" fn(*mut c_void, i32) -> i32,
     );
+    fn probe_start_stepper_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
     fn probe_start_slider_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -476,6 +509,19 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     _ => i32::from(v.parent.is_some()),
                 });
             }
+            if v.control == Control::Stepper {
+                match op {
+                    1 => v.selection = 10,
+                    2 => v.selection = 0,
+                    3 => v.selection = 20,
+                    4 => v.disabled = true,
+                    5 => return v.actions,
+                    6 => v.disabled = false,
+                    _ => return v.selection as i32,
+                }
+                cx.notify();
+                return v.selection as i32;
+            }
             if v.control == Control::Slider {
                 return match op {
                     5 => v.actions,
@@ -565,6 +611,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             .expect("install the presentation observer once");
     }
     let control = match flag {
+        "--capture-stepper" => Control::Stepper,
         "--capture-slider-motion" => Control::Slider,
         "--capture-switch" => Control::Switch,
         "--capture-menu" => Control::Menu,
@@ -603,7 +650,11 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         fallback_actions: 0,
                         cancelled: 0,
                         control,
-                        selection: if control == Control::Slider { 5000 } else { 0 },
+                        selection: match control {
+                            Control::Slider => 5000,
+                            Control::Stepper => 10,
+                            _ => 0,
+                        },
                         disabled: false,
                         alternate: false,
                         removed: false,
@@ -645,6 +696,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         Control::Button => probe_start_button_replay,
                         Control::Picker => probe_start_picker_replay,
                         Control::Slider => probe_start_slider_replay,
+                        Control::Stepper => probe_start_stepper_replay,
                         Control::Switch => probe_start_switch_replay,
                         Control::Menu => probe_start_menu_replay,
                         Control::Sheet => probe_start_sheet_replay,

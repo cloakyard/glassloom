@@ -5,7 +5,7 @@ typedef void (*SliderAction)(void *, int, double);
 @interface GPGGlassSliderPeer : NSView <NSAccessibilitySlider>
 @property(nonatomic) void *context;
 @property(nonatomic) SliderAction bridge;
-@property(nonatomic) BOOL available;
+@property(nonatomic) BOOL available, incrementor;
 @property(nonatomic) BOOL keyboardFocused;
 @property(nonatomic) double minimum, maximum, current;
 @property(nonatomic, copy) NSString *name;
@@ -14,14 +14,14 @@ typedef void (*SliderAction)(void *, int, double);
 @implementation GPGGlassSliderPeer
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 - (BOOL)isAccessibilityElement { return !self.hidden; }
-- (NSString *)accessibilityRole { return NSAccessibilitySliderRole; }
+- (NSString *)accessibilityRole { return self.incrementor ? NSAccessibilityIncrementorRole : NSAccessibilitySliderRole; }
 - (NSString *)accessibilityLabel { return self.name; }
 - (BOOL)isAccessibilityFocused { return self.keyboardFocused; }
 - (BOOL)isAccessibilityEnabled { return self.available; }
 - (id)accessibilityMinValue { return @(self.minimum); }
 - (id)accessibilityMaxValue { return @(self.maximum); }
 - (id)accessibilityValue { return @(self.current); }
-- (NSAccessibilityOrientation)accessibilityOrientation { return NSAccessibilityOrientationHorizontal; }
+- (NSAccessibilityOrientation)accessibilityOrientation { return self.incrementor ? NSAccessibilityOrientationVertical : NSAccessibilityOrientationHorizontal; }
 - (BOOL)send:(int)operation value:(double)value {
     if (!self.available || self.hidden || !self.bridge) return NO;
     self.bridge(self.context, operation, value);
@@ -36,8 +36,9 @@ typedef void (*SliderAction)(void *, int, double);
 }
 @end
 
-void *gpg_slider_new(void *host, void *context, SliderAction action) {
+void *gpg_slider_new(void *host, bool incrementor, void *context, SliderAction action) {
     GPGGlassSliderPeer *peer = [[GPGGlassSliderPeer alloc] initWithFrame:NSZeroRect];
+    peer.incrementor = incrementor;
     peer.context = context;
     peer.bridge = action;
     [(__bridge NSView *)host addSubview:peer];

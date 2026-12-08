@@ -1,0 +1,122 @@
+{
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "dark",
+    "backend": "wayland",
+    "focused": true,
+    "limits": [
+      0.0,
+      20.0,
+      2.0
+    ],
+    "name": "Quantity",
+    "role": "spin button",
+    "scale": 1,
+    "states": {
+      "Down": 12.0,
+      "End": 20.0,
+      "Home": 0.0,
+      "Up": 14.0,
+      "blocked-high": 20.0,
+      "blocked-low": 0.0,
+      "down": 10.0,
+      "outside": 18.0,
+      "pressed": 12.0,
+      "released": 12.0,
+      "repeat-end": 20.0,
+      "rest": 10.0,
+      "restored": 10.0,
+      "snap": 12.0
+    }
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "dark",
+    "backend": "wayland",
+    "focused": true,
+    "limits": [
+      0.0,
+      20.0,
+      2.0
+    ],
+    "name": "Quantity",
+    "role": "spin button",
+    "scale": 2,
+    "states": {
+      "Down": 12.0,
+      "End": 20.0,
+      "Home": 0.0,
+      "Up": 14.0,
+      "blocked-high": 20.0,
+      "blocked-low": 0.0,
+      "down": 10.0,
+      "outside": 18.0,
+      "pressed": 12.0,
+      "released": 12.0,
+      "repeat-end": 20.0,
+      "rest": 10.0,
+      "restored": 10.0,
+      "snap": 12.0
+    }
+  },
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "dark",
+    "backend": "x11",
+    "focused": true,
+    "limits": [
+      0.0,
+      20.0,
+      2.0
+    ],
+    "name": "Quantity",
+    "role": "spin button",
+    "scale": 1,
+    "states": {
+      "Down": 12.0,
+      "End": 20.0,
+      "Home": 0.0,
+      "Up": 14.0,
+      "blocked-high": 20.0,
+      "blocked-low": 0.0,
+      "down": 10.0,
+      "outside": 18.0,
+      "pressed": 12.0,
+      "released": 12.0,
+      "repeat-end": 20.0,
+      "rest": 10.0,
+      "restored": 10.0,
+      "snap": 12.0
+    }
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "dark",
+    "backend": "x11",
+    "focused": true,
+    "limits": [
+      0.0,
+      20.0,
+      2.0
+    ],
+    "name": "Quantity",
+    "role": "spin button",
+    "scale": 2,
+    "states": {
+      "Down": 12.0,
+      "End": 20.0,
+      "Home": 0.0,
+      "Up": 14.0,
+      "blocked-high": 20.0,
+      "blocked-low": 0.0,
+      "down": 10.0,
+      "outside": 18.0,
+      "pressed": 12.0,
+      "released": 12.0,
+      "repeat-end": 20.0,
+      "rest": 10.0,
+      "restored": 10.0,
+      "snap": 12.0
+    }
+  }
+}

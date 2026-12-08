@@ -1,0 +1,11 @@
+{
+  "label" : "Quantity",
+  "max" : 20,
+  "min" : 0,
+  "role" : "AXIncrementor",
+  "values" : [
+    10,
+    12,
+    10
+  ]
+}

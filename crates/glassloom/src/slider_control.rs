@@ -19,16 +19,29 @@ pub(crate) struct Scale {
 
 impl Scale {
     fn new(range: RangeInclusive<f64>) -> Self {
+        Self::for_control(range, "slider")
+    }
+
+    pub(crate) fn for_control(range: RangeInclusive<f64>, control: &str) -> Self {
         let (min, max) = range.into_inner();
         assert!(
             max > min && (max - min).is_finite(),
-            "slider requires a finite increasing range"
+            "{control} requires a finite increasing range"
         );
         Self {
             min,
             max,
             step: None,
         }
+    }
+
+    pub(crate) fn stepped(mut self, step: f64, control: &str) -> Self {
+        assert!(
+            step.is_finite() && step > 0. && (self.span() / step).is_finite(),
+            "{control} step must be finite and positive"
+        );
+        self.step = Some(step.min(self.span()));
+        self
     }
 
     fn span(self) -> f64 {
@@ -45,7 +58,7 @@ impl Scale {
         }
     }
 
-    fn snap(self, value: f64) -> f64 {
+    pub(crate) fn snap(self, value: f64) -> f64 {
         if value.is_nan() || value <= self.min {
             return self.min;
         }
@@ -70,11 +83,11 @@ impl Scale {
         ((self.snap(value) - self.min) / self.span()) as f32
     }
 
-    fn increment(self) -> f64 {
+    pub(crate) fn increment(self) -> f64 {
         self.step.unwrap_or(self.span() / 100.)
     }
 
-    fn key(self, value: f64, key: &str) -> Option<f64> {
+    pub(crate) fn key(self, value: f64, key: &str) -> Option<f64> {
         let by = match key {
             "left" | "down" => -1.,
             "right" | "up" => 1.,
@@ -115,7 +128,12 @@ pub(crate) enum Input {
 }
 
 impl Input {
-    fn resolve(self, scale: Scale, old: f64, last_pointer: &mut Option<f64>) -> Option<f64> {
+    pub(crate) fn resolve(
+        self,
+        scale: Scale,
+        old: f64,
+        last_pointer: &mut Option<f64>,
+    ) -> Option<f64> {
         let next = match self {
             // macOS repeats a stationary drag. The host may have rounded the
             // last continuous request before rendering it back to us.
@@ -239,11 +257,7 @@ impl GlassSlider {
     }
     /// Snap to multiples of a positive step measured from the lower limit.
     pub fn step(mut self, step: f64) -> Self {
-        assert!(
-            step.is_finite() && step > 0. && (self.scale.span() / step).is_finite(),
-            "slider step must be finite and positive"
-        );
-        self.scale.step = Some(step.min(self.scale.span()));
+        self.scale = self.scale.stepped(step, "slider");
         self
     }
     /// Show tick marks for stepped values when there is space for them.

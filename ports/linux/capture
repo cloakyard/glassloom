@@ -5,6 +5,7 @@ backend=${1:?expected x11 or wayland}
 out=${2:?expected an output directory}
 binary=${3:-/build/debug/examples/linux_glass}
 title='GPUI Linux Glass'
+if [[ ${GLASS_STEPPER:-0} == 1 ]]; then title='Glass stepper'; fi
 if [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then title='Glass opaque buttons'; fi
 if [[ ${GLASS_SLIDER:-0} == 1 ]]; then title='Glass slider'; fi
 if [[ ${GLASS_BUTTON_SIZES:-0} == 1 ]]; then title='Glass button sizes'; fi
@@ -113,7 +114,7 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
     gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
@@ -135,14 +136,16 @@ for _ in {1..200}; do
     sleep .1
 done
 focus_fixture
-if [[ ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
+if [[ ${GLASS_STEPPER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
     sleep 1
     if [[ $backend == x11 ]]; then
         geometry="$wid"
     else
         geometry=$(rect)
     fi
-    if [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
+    if [[ ${GLASS_STEPPER:-0} == 1 ]]; then
+        python3 /study/ports/linux/stepper.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
+    elif [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
         python3 /study/ports/linux/opaque-button.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
     elif [[ ${GLASS_BUTTON_SCROLL:-0} == 1 ]]; then
         key s

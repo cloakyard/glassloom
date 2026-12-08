@@ -30,6 +30,8 @@ mod slider;
 mod slider_access;
 mod slider_control;
 pub use slider_control::GlassSlider;
+mod stepper;
+pub use stepper::GlassStepper;
 mod switch;
 mod toolbar_group;
 pub use button::{GlassButton, GlassButtonSize};

@@ -7,6 +7,7 @@ use std::{ffi::c_void, ptr::NonNull};
 unsafe extern "C" {
     fn gpg_slider_new(
         host: *mut c_void,
+        incrementor: bool,
         context: *mut c_void,
         action: extern "C" fn(*mut c_void, i32, f64),
     ) -> *mut c_void;
@@ -58,6 +59,25 @@ pub(super) struct Peer {
 
 impl Peer {
     pub fn new(window: &Window, cx: &App, focus: FocusHandle, adjust: Adjust) -> Option<Self> {
+        Self::numeric(window, cx, focus, adjust, false)
+    }
+
+    pub fn incrementor(
+        window: &Window,
+        cx: &App,
+        focus: FocusHandle,
+        adjust: Adjust,
+    ) -> Option<Self> {
+        Self::numeric(window, cx, focus, adjust, true)
+    }
+
+    fn numeric(
+        window: &Window,
+        cx: &App,
+        focus: FocusHandle,
+        adjust: Adjust,
+        incrementor: bool,
+    ) -> Option<Self> {
         let RawWindowHandle::AppKit(host) = HasWindowHandle::window_handle(window).ok()?.as_raw()
         else {
             return None;
@@ -70,6 +90,7 @@ impl Peer {
         let view = unsafe {
             gpg_slider_new(
                 host.ns_view.as_ptr(),
+                incrementor,
                 (&mut *action as *mut Action).cast(),
                 perform,
             )

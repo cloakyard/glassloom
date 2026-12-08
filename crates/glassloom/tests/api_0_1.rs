@@ -2,8 +2,8 @@
 //! Installed as an external integration test, with no access to crate internals.
 use glassloom::{
     GlassBuffering, GlassButton, GlassButtonSize, GlassMaterial, GlassMenu, GlassPairMotion,
-    GlassSegmentedPicker, GlassSheet, GlassSlider, GlassSliderThumb, GlassSurface, GlassSwitch,
-    GlassToolbarGroup, SheetAction,
+    GlassSegmentedPicker, GlassSheet, GlassSlider, GlassSliderThumb, GlassStepper, GlassSurface,
+    GlassSwitch, GlassToolbarGroup, SheetAction,
     gpui::{
         App, Axis, Bounds, FocusHandle, IntoElement, KeyDownEvent, Pixels, Window, div, point, px,
         rgb, size,
@@ -144,6 +144,14 @@ fn in_window(focus: &FocusHandle, window: &mut Window, cx: &mut App) {
             .track_focus(focus)
             .presenting_sheet(Some(&sheet)),
     );
+    element(
+        GlassStepper::new("quantity", "Quantity", 0.0..=20.0, 10., |_, _, _| {})
+            .step(2.)
+            .disabled(false)
+            .opaque(false)
+            .strength(0.5),
+    );
+    let _: fn(GlassStepper, &FocusHandle) -> GlassStepper = GlassStepper::track_focus;
     element(GlassSlider::new("s", "Amount", 0.0..=1.0, 0.5, |_, _, _| {}).track_focus(focus));
     element(GlassSwitch::new("t", "Wi-Fi", true, |_, _, _| {}).track_focus(focus));
     element(GlassSegmentedPicker::new("p", "Sort", ["A", "B"], 1, |_, _, _| {}).track_focus(focus));
