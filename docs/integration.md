@@ -353,6 +353,30 @@ The [preferences example](../crates/glassloom/examples/stacks.rs) uses two worki
 
 Reproduce the [stack comparison](research.md#stack-spacing-and-layer-order) with `./scripts/compare-stacks` on a 2× Mac using standard contrast and transparency. Run `./scripts/compare-linux --stacks` on Linux or in Docker and repeat with `GLASS_APPEARANCE=dark`. The Linux grader reads the archived SwiftUI reference. Check the saved Mac and Linux results together with `./scripts/check-preview`.
 
+## Resize two panes
+
+Use `GlassSplitView::horizontal` for a sidebar and detail view. Use `GlassSplitView::vertical` to put a preview above notes. Each pane accepts any GPUI element. The split fills its parent, so give the parent a definite size.
+
+```rust
+use glassloom::{GlassSplitView, gpui::{IntoElement, div, prelude::*, px}};
+
+fn workspace() -> impl IntoElement {
+    let detail = GlassSplitView::vertical("detail", "Preview", "Notes")
+        .minimums(px(100.), px(60.))
+        .label("Preview height");
+    div().w(px(720.)).h(px(480.)).child(
+        GlassSplitView::horizontal("workspace", "Library", detail)
+            .minimums(px(100.), px(180.))
+            .initial_size(px(170.))
+            .label("Library width")
+    )
+}
+```
+
+A stable ID keeps the leading size while the split stays mounted. Without an initial size, both panes share the available space equally until one reaches its minimum. Allow room for both minimums and a 1 pt divider. A smaller parent clips the trailing pane. To remember a size across launches, save the logical width or height from `.on_resize(|size, window, cx| { /* update your view */ })` and pass it back to `.initial_size(...)` on the next mount.
+
+Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and End go to the limits. Attach `GlassButton::handle_tab` to the enclosing focus scope for Tab traversal, as in the [nested example](../crates/glassloom/examples/splits.rs). Run `cargo run --locked -p glassloom --example splits`. The [comparison](research.md#resizable-split-views) covers pointer input on Mac and Linux and extra keyboard and accessibility checks on Linux.
+
 ## Draw shapes
 
 Use `GlassShape` for a rectangle, rounded rectangle, uneven rounded rectangle, circle, ellipse or capsule. A circle stays centered and fits the shorter side. An ellipse stretches to both edges. The fill and inside stroke take the size of their parent.

@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 54 partial and 80 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 56 partial and 78 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 108 have evidence (26.9%), including 0 verified. 294 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 112 have evidence (27.9%), including 0 verified. 290 have no recorded comparison.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -171,6 +171,10 @@ The [column form study](research.md#settings-forms) covers shared labels, nested
 ### Stack layouts
 
 [Stack spacing and layer order](research.md#stack-spacing-and-layer-order) covers horizontal, vertical and overlapping groups, flexible space and dividers. All measured edges matched at 2× in both appearances on Mac and software Vulkan. Some 1× edges differed by half a point. The three foreground layers received the same click sequence as SwiftUI. Baselines, layout priorities, focus and automatic direction changes remain open.
+
+### Resizable panes
+
+The [split view study](research.md#resizable-split-views) covers both axes, off-center grabs, missed drags, reversals and all four minimums on Mac and software Linux. Linux also covers keyboard input and AT-SPI resizing. Compare live drag timing, parent resize, nested panes, persisted positions, Mac accessibility and native Windows before verification.
 
 ### Sheets
 

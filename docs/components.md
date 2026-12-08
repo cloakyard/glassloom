@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 54 partial and 80 planned.**
+**0 of 134 verified on all three platforms. 56 partial and 78 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 108 have evidence (26.9%), including 0 verified. 294 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 112 have evidence (27.9%), including 0 verified. 290 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 54 | 80 | 134 |
-| Linux | 0 | 54 | 80 | 134 |
+| macOS | 0 | 56 | 78 | 134 |
+| Linux | 0 | 56 | 78 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -166,8 +166,8 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`GridRow`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassGridRow` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare baselines, ragged rows and dynamic row insertion. |
 | [`LazyHGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassScrollView::horizontal` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Check adaptive row counts, variable sizes, focus traversal and pinned headers. |
 | [`LazyVGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassScrollView::vertical` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Check adaptive column counts, keyboard focus and pinned headers during resizing. |
-| [`HSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check horizontal divider drag, minimum sizes, persistence and keyboard access. |
-| [`VSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check vertical divider drag, minimum sizes, persistence and keyboard access. |
+| [`HSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassSplitView::horizontal` | [Partial](../evidence/interaction/splits/results.json) | [Partial](../evidence/interaction/splits/linux/light/results.json) | Planned | Compare resizing the parent, multiple panes, saved positions, native keyboard focus and screen readers. |
+| [`VSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassSplitView::vertical` | [Partial](../evidence/interaction/splits/results.json) | [Partial](../evidence/interaction/splits/linux/light/results.json) | Planned | Compare resizing the parent, multiple panes, saved positions, native keyboard focus and screen readers. |
 | [`ArrangementView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare primary and secondary content under adaptive constraints. |
 | [`ViewThatFits`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match first fitting proposal and fallback without losing focus. |
 | [`GeometryReader`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare local, named and global coordinates, scale and safe area. |

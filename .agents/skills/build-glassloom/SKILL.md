@@ -87,6 +87,8 @@ For navigation changes run `./scripts/compare-navigation` and `./scripts/compare
 
 For `GlassForm`, `GlassLabeledContent`, `GlassGroupBox` and `GlassGroup`, run `./scripts/compare-forms` and `./scripts/compare-linux --forms` in both appearances. Check the compact column and mirrored edges, nested fills and individual group padding. Compare text ink separately from marker edges. Require the switch to change twice and return visually, then check marker hits and both misses.
 
+For `GlassSplitView`, run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` in both appearances. Check off-center grabs, misses and pane limits separately for each axis. Verify both AT-SPI writes against the painted frames. Keep Linux-only keyboard tests separate from the [native pointer comparison](../../../docs/research.md#resizable-split-views).
+
 For `GlassStack` and `GlassLayers`, run `./scripts/compare-stacks` on a 2× Mac and `./scripts/compare-linux --stacks` in each appearance. Keep the 1× half-point rounding allowance separate from 2× checks. Verify both spacer minima, restored pixels and the clipped click sequence in the [stack study](../../../docs/research.md#stack-spacing-and-layer-order).
 
 For the final switch frame, run `./scripts/compare-switch --settle` and `./scripts/compare-linux --switch --settle` in both appearances. Check the exact endpoint against a separate click, verify callback counts and keep host render counts separate from GPU submissions. Regrade the [saved release study](../../../docs/research.md#switch-release-and-final-pixels) with `python3 scripts/verify-switch-settle.py evidence/interaction/switch/settle --check-recorded`.

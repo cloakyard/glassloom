@@ -913,6 +913,29 @@ async function checkCaptures(page) {
         assert(text.includes(formData.swiftui.states[state].tiles.first[state === "mirrored" ? 2 : 0] + " pt"));
       }
     }
+    {
+      const split = page.locator("#split-views");
+      const frame = split.locator("figure:visible");
+      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const scores = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#resize-two-panes");
+      assert.equal(linux["wayland-2"].accessibility.external_changes, 2);
+      for (const step of ["initial", "grip", "leading", "trailing", "top", "bottom"]) {
+        await split.locator('input[value="' + step + '"]').check();
+        const images = frame.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-split"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const caption = await frame.locator("figcaption").innerText();
+        const [width, height] = scores.swiftui.leading_sizes_pt[step];
+        assert(caption.includes(width + " pt wide") && caption.includes(height + " pt tall"));
+        assert(caption.includes(scores.score.pointer_states + " pointer states"));
+      }
+    }
     const stacks = page.locator("#stack-layout");
     const figure = stacks.locator("figure:visible");
     const reports = await figure.locator("a").evaluateAll(links => links.map(a => a.href));

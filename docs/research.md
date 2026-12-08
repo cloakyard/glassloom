@@ -648,6 +648,22 @@ The lower stack places a rule over Regular glass and clips a cross to 80 × 72 p
 
 Linux used llvmpipe. These samples leave automatic direction changes, baseline layout, conflicting priorities, unbounded sizing, assistive navigation, other materials, hardware Vulkan and Windows open.
 
+### Resizable split views
+
+The [SwiftUI reference](../reference/interaction/SplitReference.swift) uses an HSplitView measuring 400 × 88 pt and a VSplitView measuring 400 × 208 pt. The [same pane layout](../crates/glassloom/examples/splits/scene.rs) runs through the public GlassSplitView. Both axes start with equal panes around a 1 pt divider. That leaves 199.5 pt for each column and 103.5 pt for each row.
+
+The [15 pointer states](../reference/interaction/splits.steps) include a miss 6 pt from each divider and a successful drag starting 2 pt off center. A 30 pt horizontal movement increased the left pane by 30 pt. An 18 pt vertical movement increased the top pane by 18 pt. Reversing each drag restored the initial widths and heights. Dragging past each boundary left 88 pt on the left, 112 pt on the right, 48 pt at the top or 64 pt at the bottom. After grabbing the edge of a clamped divider and returning to the center coordinate, SwiftUI kept the half-point grab offset. The leading panes finished at 200 and 104 pt.
+
+| Largest divider position difference | Columns | Rows |
+| --- | ---: | ---: |
+| [Mac at 2×](../evidence/interaction/splits/results.json) | 0 pt | 0 pt |
+| X11 and Wayland at 2×, [light](../evidence/interaction/splits/linux/light/results.json) and [dark](../evidence/interaction/splits/linux/dark/results.json) | 0 pt | 0 pt |
+| X11 and Wayland at 1×, both appearances | 0.5 pt | 0.5 pt |
+
+The [grader](../scripts/verify-splits.py) measures each pane boundary and checks that the rule is continuous and one point thick. It excludes the Mac window buttons from the solid panel check. The 252 images include 180 shared pointer frames and 72 additional Linux frames. Linux used llvmpipe. Across all eight Linux runs, AT-SPI exposed two named separators with distinct limits. Up changed the row height by 8 pt, Right left that height alone, Home and End reached the limits, and Tab moved focus to the column divider. Two AT-SPI value changes resized the left pane to 156 pt and the top pane to 120 pt. Both changes appeared in the captured pixels.
+
+Run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` with `GLASS_APPEARANCE=light` and `dark`. These are settled positions. Live drag timing, native keyboard behavior, spoken output, automatic persistence, resizing the parent, nested interaction and Windows remain open.
+
 ### Desktop glass button
 
 The SwiftUI reference uses a `Button("Soundings")` with `.buttonStyle(.glass)` and `.controlSize(.large)`. A GPUI window draws the same label over the same backdrop. Both received the same down, move, up and keyboard events on macOS 27.2.1 (26B131), M2 Max at 2×, with standard contrast, motion and transparency. An independent accessibility client queried and operated the button in each app. [SwiftUI fixture](../reference/interaction/ButtonReference.swift) · [Shared input replay](../reference/interaction/ButtonReplay.swift) · [Apple’s glass button style](https://developer.apple.com/documentation/swiftui/glassbuttonstyle)
