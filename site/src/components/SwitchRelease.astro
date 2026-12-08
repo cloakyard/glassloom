@@ -1,13 +1,15 @@
 ---
 import report from "../../../evidence/interaction/switch/lifecycle/results.json";
+import handoff from "../../../evidence/interaction/switch/handoff/results.json";
 import timings from "../../../evidence/interaction/switch/lift/results.json";
 
-const captures = import.meta.glob<string>("../../../evidence/interaction/switch/{lifecycle,lift}/*.{mp4,png}",
+const captures = import.meta.glob<string>("../../../evidence/interaction/switch/{lifecycle,lift,handoff}/*.{mp4,png}",
   { eager: true, query: "?url", import: "default" });
 const gestures = [
   { id: "late-left", label: "Release left", caption: "The last drag points right, but the pointer lifts on the left. The old switch turned on. SwiftUI and Glassloom both return to off." },
   { id: "restored", label: "Restore", caption: "The app disables the switch mid-drag, then enables it again. Watch the thumb turn white on the right, lift again and switch on when released. The old thumb drops back to the left." },
   { id: "lift", label: "First press", caption: "Watch the white thumb fade into glass. Without preparation, the Linux switch stays white and then jumps to its final shape." },
+  { id: "startup", label: "At launch", caption: "Press as the app opens. The previous Linux thumb jumped from white to glass. The new thumb grows and fades while the shader loads." },
 ] as const;
 ---
 <section id="switch-release" class="measurement-study" tabindex="-1">
@@ -25,11 +27,14 @@ const gestures = [
   {gestures.map(({ id, caption }) => <div data-gesture={id}>
     {(["light", "dark"] as const).map(theme => {
       const firstPress = id === "lift";
-      const path = "../../../evidence/interaction/switch/" + (firstPress ? "lift/" + theme : "lifecycle/" + theme + "-" + id);
+      const startup = id === "startup";
+      const path = "../../../evidence/interaction/switch/" +
+        (startup ? "handoff/" + theme : firstPress ? "lift/" + theme : "lifecycle/" + theme + "-" + id);
       const labels = firstPress ? ["SwiftUI", "Unprepared", "Prepared"] : ["SwiftUI", "Before", "Glassloom"];
       const sample = timings[theme];
       const cold = Math.round(sample.cold["x11-2"].first.core_gone_ms[1]);
       const prepared = Math.round(sample.prepared["x11-2"].first.core_gone_ms[1]);
+      const early = handoff[theme].immediate["x11-2"].first;
       const poster = captures[path + ".png"];
       const clip = captures[path + ".mp4"];
       if (!poster || !clip) throw new Error("Missing switch capture " + path);
@@ -42,9 +47,13 @@ const gestures = [
         </video>
         <figcaption>
           {caption}
-          {firstPress ? <>
+          {startup ? <>
+            <p>In this 2× X11 recording, the white center disappeared by {Math.round(early.core_gone_ms[1])} ms. The switch used a translucent fill until the real glass took over. The full image matched the held reference by {Math.round(early.exact_held_ms[1])} ms.</p>
+            <p>These clips play at quarter speed. Linux times mark completed screenshots on software Vulkan. SwiftUI uses Mac frame timestamps.</p>
+            <p class="study-links"><a href="/source/switch-handoff.txt">Compare launch timings</a><a href="/guide/#add-a-glass-switch">Use the switch</a></p>
+          </> : firstPress ? <>
             <p>At quarter speed, compare SwiftUI with two Linux runs on X11 at 2×. The first screenshot without a white core finished at {cold} ms without preparation and {prepared} ms with it.</p>
-            <p>These presses followed a one-second pause. On software Vulkan, a press right after launch can still beat the background work.</p>
+            <p>These presses followed a one-second pause. Choose At launch to see what happens when input arrives during preparation.</p>
             <p class="study-links"><a href="/source/switch-lift.txt">See all 32 Linux windows</a><a href="/guide/#add-a-glass-switch">Use the switch</a></p>
           </> : <>
             <p>The clips play at half speed. Glassloom matched SwiftUI on {gpui.matched} of {cases} releases in {theme} mode, up from {before.matched} of {cases}. These runs allow a drag to finish while disabled. By default, disabling cancels it.</p>
@@ -58,7 +67,11 @@ const gestures = [
 <style>
   #switch-release:has([value="late-left"]:checked) [data-gesture]:not([data-gesture="late-left"]),
   #switch-release:has([value="restored"]:checked) [data-gesture]:not([data-gesture="restored"]),
+  #switch-release:has([value="startup"]:checked) [data-gesture]:not([data-gesture="startup"]),
   #switch-release:has([value="lift"]:checked) [data-gesture]:not([data-gesture="lift"]) { display: none; }
+  @media (max-width: 28rem) {
+    #switch-release .air-segment { flex-basis: 45%; }
+  }
   figure { container-type: inline-size; }
   .columns {
     display: grid;

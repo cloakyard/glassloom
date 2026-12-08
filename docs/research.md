@@ -1513,7 +1513,7 @@ The [Linux replay](../ports/linux/switch-lift.py) launched 32 fresh windows with
 
 **What changed.** An earlier experiment prepared glass synchronously after presenting the window. It spent about 150 ms on the event thread and [one Wayland capture](../evidence/interaction/switch/lift/synchronous/lift.png) stayed white through the entire first hold. The [renderer patch](../patches/zed-linux-prepare-glass.patch) now starts a worker after presentation. It renders the existing shader on a [private 16 × 16 texture](../ports/linux/renderer/liquid_glass.rs) with five mip levels. The first real draw can reuse the pipelines for the same texture format. The renderer retains no window image and never waits for the worker to reply. Launching the worker took 32–86 µs. Submission from the worker took 378–403 ms from launch. This includes scheduling and setup and does not isolate shader compilation or GPU execution.
 
-**Pressing during startup.** Removing the pause issued the press 59–74 ms after the first observed resting screenshot. All four X11 presses beat the worker and fell back to ordinary drawing. They still jumped to glass at 341–368 ms. All four Wayland presses reused the pipelines and showed intermediate motion at this schedule. The Wayland input fixture takes longer to initialize, so this result cannot rank the two compositors. Hardware Vulkan and input during launch remain open.
+**Earlier startup behavior.** Removing the pause issued the press 59–74 ms after the first observed resting screenshot. All four X11 presses beat the worker and fell back to ordinary drawing. They still jumped to glass at 341–368 ms. All four Wayland presses reused the pipelines and showed intermediate motion at this schedule. The Wayland input fixture takes longer to initialize, so this result cannot rank the two compositors. Hardware Vulkan and input during launch remain open.
 
 To recreate a full study, use the [measurement environment](integration.md#add-a-glass-switch) and run the following from the checkout. Pass a fresh Mac comparison directory with `--native` to replace the archived Mac reference for a local run.
 
@@ -1529,6 +1529,26 @@ done
 "${PYTHON:-python3}" scripts/verify-switch-lift.py "$run" --video
 "${PYTHON:-python3}" scripts/verify-switch-lift.py evidence/interaction/switch/lift --check-recorded
 ```
+
+#### Keeping the first lift visible
+
+The [startup study](../evidence/interaction/switch/handoff/results.json) separates the thumb’s motion from the time when the entire crop first matches the fully rendered reference. The old renderer discarded a pending worker response when the first lens arrived. It could compile a second pipeline on the drawing thread. Reusing the worker alone still left a queue stall on software Vulkan. Connecting the pointer during launch exposed three skipped lifts in eight [intermediate-build recordings](../evidence/interaction/switch/handoff/contended). All three were on Wayland.
+
+The [window patch](../patches/zed-linux-glass-handoff.patch) now tracks the lifetime of the worker without holding the window open. During preparation the switch paints its ordinary animated geometry with a tinted fill and keyline. It continues requesting frames while held until it can paint the refracted backdrop. On CPU adapters only, the worker gives input up to 400 ms to arrive after encoding. It then checks for a quiet 50 ms interval, for at most 600 ms. A failed worker releases its token and allows the regular drawing path to run.
+
+Each row covers eight fresh llvmpipe windows across X11 and Wayland, 1× and 2×, light and dark. Times in milliseconds are the ends of screenshot intervals measured from issuing the press. Exact agreement includes the rim and requires every subsequent held sample to match the archived cold shader crop. The 95% column uses only the average center color.
+
+| Schedule | White center gone | 95% of held color | Exact held image |
+| --- | --- | --- | --- |
+| Pointer initialized during launch | 50–95 | 202–241 | 548–598 |
+| Pointer initialized after mapping | 65–88 | 204–230 | 525–589 |
+| One second after observing the switch | 64–86 | 197–235 | 226–271 |
+
+All 24 first holds showed at least three distinct intermediate color bands. Faster feedback costs some time to full refraction on early presses. A separate [eight-window turn](../evidence/interaction/switch/handoff/turn) moved the thumb right, reversed it, and released after 364–383 ms. Its center moved from 6.75–7.5 pt right of center back to 2.5–3.5 pt. Each late release image matched a second release with the same pointer position. No host value changed. A fourth schedule in the report preserves the eight earlier contention trials.
+
+The Mac reference uses frame timestamps. A fresh SwiftUI replay on macOS 27.2.1 lost the white center at 67 ms in light mode and 61 ms in dark mode. Those times cannot be compared as presentation latency with Linux screenshots. The startup clips use the archived SwiftUI press and the original and revised 2× X11 recordings without the pause. The first visible fill is an approximation. Hardware GPUs, other backdrops and input during the queue submission itself are still open.
+
+Use `./scripts/compare-linux --switch --first-press --startup` or `--startup-turn` in each appearance for live checks. Regrade all 40 windows with `python3 scripts/verify-switch-lift.py evidence/interaction/switch/handoff --handoff --check-recorded`. Add `--video` to regenerate the quarter-speed comparison.
 
 ### Desktop glass menu
 

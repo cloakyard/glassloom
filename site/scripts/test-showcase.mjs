@@ -1229,7 +1229,7 @@ async function checkCaptures(page) {
     assert((await toggle.innerText()).includes(switchMean.toFixed(2)));
     assert((await (await page.request.get(example)).text()).includes("GlassSwitch::new"));
     const releases = page.locator("#switch-release");
-    for (const gesture of ["late-left", "restored", "lift"]) {
+    for (const gesture of ["late-left", "restored", "lift", "startup"]) {
       await releases.locator(`input[value="${gesture}"]`).check();
       const panel = releases.locator("figure:visible");
       assert.equal(await panel.count(), 1);
@@ -1241,6 +1241,17 @@ async function checkCaptures(page) {
       }
       const [mac, linux] = await panel.locator("a").evaluateAll(links => links.map(a => a.href));
       const data = (await (await page.request.get(mac)).json())[appearance];
+      if (gesture === "startup") {
+        const sample = data.immediate["x11-2"].first;
+        const caption = await panel.innerText();
+        for (const ms of [sample.core_gone_ms[1], sample.exact_held_ms[1]]) {
+          assert(caption.includes(Math.round(ms) + " ms"));
+        }
+        for (const row of Object.values(data.startup)) {
+          assert(row.reused && row.first.intermediate_deciles >= 2);
+        }
+        continue;
+      }
       if (gesture === "lift") {
         const before = data.cold["x11-2"].first.core_gone_ms[1];
         const after = data.prepared["x11-2"].first.core_gone_ms[1];
