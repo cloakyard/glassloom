@@ -160,7 +160,7 @@ if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS
     fi
     if [[ ${GLASS_SHAPES:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
-        for state in wide tall border curves circular restored; do
+        for state in wide tall border curves circular shift-{0..5} control-{0..5} restored; do
             if [[ $state != wide ]]; then key c; sleep .45; fi
             capture "$state"
         done

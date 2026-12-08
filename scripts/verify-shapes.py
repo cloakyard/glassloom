@@ -114,7 +114,82 @@ def curve_errors(mask, reference, circular, continuous):
     mean = {mode: round(sum(v[mode]["rim"] for v in samples)/len(samples), 3)
             for mode in ("circular", "continuous")}
     assert mean["continuous"] < mean["circular"], mean
+    for row in ("panel_gray", "compact_gray"):
+        pair = results[row]
+        for band in ("rim", "interior"):
+            assert pair["continuous"][band] < pair["circular"][band], (row, band, pair)
     return dict(glass_rim_mean=mean, samples=results)
+
+
+OFFSETS = (-40, -20, 0, 20, 40, -40)
+SHIFTS = [f"{mode}-{i}" for mode in ("shift", "control") for i in range(len(OFFSETS))]
+
+
+def check_backdrop(image, dx):
+    """Register the exposed backdrop independently of the rendered lenses."""
+    for col, (a, b) in enumerate([((44,)*3, (178,)*3), ((146, 50, 116), (226, 157, 45)),
+                                  ((31, 92, 117), (233, 223, 207))]):
+        x = 2*(100+160*col)
+        strip = image[24, x-144:x+144]
+        split = 144 + 2*dx
+        assert abs(strip[:split]-a).max() <= 3 and abs(strip[split:]-b).max() <= 3, (col, dx)
+        assert abs(image[480, x] - (48, 153, 229)[col]).max() <= 3, col
+
+
+def shift_errors(reference, folder, mask, scale, metal):
+    # Reuse the independently captured SwiftUI mask. The lower row now contains
+    # live glass on three new stationary tones, each counted only once.
+    areas = {}
+    for row, y in zip(("panel", "compact", "stationary"), (64, 172, 288)):
+        for col, x in enumerate((100, 260, 420)):
+            tile = np.s_[2*y-96:2*y+96, 2*x-148:2*x+148]
+            face = mask[tile]
+            body = erode(face)
+            areas[(row, col)] = (tile, body, face & ~body)
+
+    def measure(delta, body, rim):
+        return {key: round(float(abs(delta[m]).mean()), 3)
+                for key, m in (("interior", body), ("rim", rim))}
+
+    result = {}
+    for mode, prefix in (("continuous", "shift"), ("circular", "control")):
+        stills, changes, stationary = [], [], {}
+        for i, dx in enumerate(OFFSETS):
+            native = read(reference/f"shift-{i}.png", 2)
+            image = read(folder/f"{prefix}-{i}.png", scale, metal)
+            check_backdrop(native, dx)
+            check_backdrop(image, dx)
+            if i == 0:
+                first, first_ref = image, native
+            else:
+                assert np.array_equal(image[476:672], first[476:672]), (folder, prefix, i)
+            if i == len(OFFSETS)-1:
+                assert np.array_equal(image[8:692], first[8:692]), (folder, prefix, "return")
+                drift = abs(native[8:692]-first_ref[8:692])
+                assert drift.max() <= 4 and drift.mean() < .01, reference
+            for (row, col), (tile, body, rim) in areas.items():
+                error = image[tile] - native[tile]
+                if row == "stationary":
+                    if i == 0:
+                        stationary[str((48, 153, 229)[col])] = measure(error, body, rim)
+                    continue
+                if i < len(OFFSETS)-1:
+                    stills.append(measure(error, body, rim))
+                if i:
+                    actual = image[tile] - prev[tile]
+                    expected = native[tile] - prev_ref[tile]
+                    # A moving witness strip alone cannot pass with a frozen lens.
+                    a, b = (change[body].mean(axis=0) for change in (actual, expected))
+                    assert a @ b > 0, ("lens response", folder, prefix, i, row, col, a, b)
+                    changes.append(measure(actual - expected, body, rim))
+            prev, prev_ref = image, native
+
+        def average(samples):
+            return {k: round(sum(s[k] for s in samples)/len(samples), 3) for k in ("interior", "rim")}
+        result[mode] = dict(positions=average(stills), changes=average(changes), stationary=stationary)
+    for metric, band in (("positions", "rim"), ("positions", "interior"), ("changes", "rim")):
+        assert result["continuous"][metric][band] < result["circular"][metric][band], (folder, metric, band, result)
+    return dict(offsets_pt=list(OFFSETS), restored=True, **result)
 
 
 def compare(reference, candidate, scale, state):
@@ -167,14 +242,16 @@ def grade(reference, folder, scale, theme, metal=False):
             assert current["overlap"] > control["overlap"], (folder, name, current, control)
             assert current["rim_mae"] < control["rim_mae"], (folder, name, current, control)
             scores[name]["circular_control"] = control
-    curves = curve_errors(read(reference/"mask.png", 2)[:, :, 0] > 127, read(reference/"curves.png", 2),
+    mask = read(reference/"mask.png", 2)[:, :, 0] > 127
+    shifts = shift_errors(reference, folder, mask, scale, metal)
+    curves = curve_errors(mask, read(reference/"curves.png", 2),
                           read(folder/"circular.png", scale, metal), read(folder/"curves.png", scale, metal))
 
     def minimum(names, states):
         return min(scores[s][n]["overlap"] for s in states for n in names)
     score = dict(hits=len(hits), restored=True, min_fill_overlap=minimum(SHAPES, ("wide", "tall")),
                  min_border_overlap=minimum(SHAPES, ("border",)), min_glass_overlap=minimum(GLASS, STATES))
-    return dict(score=score, states=scores, hits=hits, default_path=paths, curves=curves)
+    return dict(score=score, states=scores, hits=hits, default_path=paths, curves=curves, shifts=shifts)
 
 
 def mac(root, theme):
@@ -184,7 +261,7 @@ def mac(root, theme):
     assert conditions["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
     assert not any(conditions[k] for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
     windows = json.loads((folder/"gpui/conditions.json").read_text())
-    for state in (*STATES, "curves", "circular"):
+    for state in (*STATES, "curves", "circular", *SHIFTS):
         window = windows[state+".png"]
         assert window["applicationActive"] and window["mainWindow"]
         assert all(window[k] == v for k, v in conditions.items())

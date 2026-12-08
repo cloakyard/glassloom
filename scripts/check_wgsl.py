@@ -147,7 +147,27 @@ if not increased_contrast:
             error = abs(live-image)
             assert error.mean() < .4 and np.percentile(error, 99.9) <= 4, (
                 language, density, file, y, error.mean(), np.percentile(error, 99.9))
-    print(f"{language} continuous corners matched eight live Vulkan crops")
+        # Rebuild the moving and stationary backdrops from the exposed rows.
+        # Preserve the full window origin for mip alignment at each density.
+        for i in range(5):
+            with Image.open(directory_on_linux/f"shift-{i}.png") as capture:
+                live = np.asarray(capture.convert("RGB"))
+            source = Image.new("RGBA", (520*density, 352*density))
+            for y, top, bottom in ((12, 0, 224), (240, 224, 352)):
+                strip = Image.fromarray(live[y*density:y*density+1])
+                source.paste(strip.resize((source.width, (bottom-top)*density)), (0, top*density))
+            lenses = [(x, 64, 128, 64, 16) for x in (100, 260, 420)]
+            lenses.extend((x, 172, 76, 72, 36) for x in (100, 260, 420))
+            if i == 0:
+                lenses.extend((x, 288, 128, 64, r) for x, r in ((100, 16), (260, 24), (420, 32)))
+            for x, y, width, height, radius in lenses:
+                image = render(source, y*density, .5, cx=x*density, scale=density,
+                               continuous=(width, height, radius))
+                tile = np.s_[(y-44)*density:(y+44)*density, (x-72)*density:(x+72)*density]
+                error = abs(live[tile]-image[tile])
+                assert error.mean() < .4 and np.percentile(error, 99.9) <= 4, (
+                    language, density, i, x, y, error.mean(), np.percentile(error, 99.9))
+    print(f"{language} continuous corners matched 74 live Vulkan crops")
 
 
 # A lifted switch contracts the 24 pt track to about 18 pt inside its clear lens.

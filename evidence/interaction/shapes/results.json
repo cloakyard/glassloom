@@ -310,7 +310,7 @@
     "curves": {
       "glass_rim_mean": {
         "circular": 16.169,
-        "continuous": 9.932
+        "continuous": 8.438
       },
       "samples": {
         "panel_gray": {
@@ -320,9 +320,9 @@
             "outside": 7.892
           },
           "continuous": {
-            "interior": 4.94,
-            "rim": 7.494,
-            "outside": 2.049
+            "interior": 1.38,
+            "rim": 4.52,
+            "outside": 1.997
           }
         },
         "panel_plum": {
@@ -356,9 +356,9 @@
             "outside": 8.062
           },
           "continuous": {
-            "interior": 4.831,
-            "rim": 10.031,
-            "outside": 3.043
+            "interior": 1.405,
+            "rim": 4.045,
+            "outside": 2.929
           }
         },
         "compact_plum": {
@@ -419,6 +419,65 @@
             "interior": 0.0,
             "rim": 1.864,
             "outside": 1.538
+          }
+        }
+      }
+    },
+    "shifts": {
+      "offsets_pt": [
+        -40,
+        -20,
+        0,
+        20,
+        40,
+        -40
+      ],
+      "restored": true,
+      "continuous": {
+        "positions": {
+          "interior": 5.832,
+          "rim": 11.543
+        },
+        "changes": {
+          "interior": 5.664,
+          "rim": 9.937
+        },
+        "stationary": {
+          "48": {
+            "interior": 0.958,
+            "rim": 5.68
+          },
+          "153": {
+            "interior": 1.152,
+            "rim": 6.916
+          },
+          "229": {
+            "interior": 2.871,
+            "rim": 4.035
+          }
+        }
+      },
+      "circular": {
+        "positions": {
+          "interior": 6.323,
+          "rim": 15.64
+        },
+        "changes": {
+          "interior": 5.522,
+          "rim": 11.582
+        },
+        "stationary": {
+          "48": {
+            "interior": 5.367,
+            "rim": 18.833
+          },
+          "153": {
+            "interior": 5.119,
+            "rim": 8.45
+          },
+          "229": {
+            "interior": 7.483,
+            "rim": 5.142
           }
         }
       }
@@ -617,7 +676,7 @@
           "area_pt2": 7296.0,
           "native_area_pt2": 7286.0,
           "interior_mae": 2.854,
-          "rim_mae": 5.969
+          "rim_mae": 5.968
         },
         "glass_capsule": {
           "overlap": 0.998566,
@@ -625,7 +684,7 @@
           "area_pt2": 7321.5,
           "native_area_pt2": 7313.0,
           "interior_mae": 3.094,
-          "rim_mae": 12.052
+          "rim_mae": 12.053
         },
         "glass_circle": {
           "overlap": 0.996746,
@@ -633,7 +692,7 @@
           "area_pt2": 3225.5,
           "native_area_pt2": 3217.0,
           "interior_mae": 2.973,
-          "rim_mae": 8.222
+          "rim_mae": 8.224
         }
       },
       "restored": {
@@ -735,7 +794,7 @@
     "curves": {
       "glass_rim_mean": {
         "circular": 10.939,
-        "continuous": 5.592
+        "continuous": 5.035
       },
       "samples": {
         "panel_gray": {
@@ -745,9 +804,9 @@
             "outside": 4.195
           },
           "continuous": {
-            "interior": 3.679,
-            "rim": 3.687,
-            "outside": 1.579
+            "interior": 1.168,
+            "rim": 3.082,
+            "outside": 1.58
           }
         },
         "panel_plum": {
@@ -781,9 +840,9 @@
             "outside": 5.88
           },
           "continuous": {
-            "interior": 2.037,
-            "rim": 5.303,
-            "outside": 2.55
+            "interior": 0.663,
+            "rim": 2.564,
+            "outside": 2.348
           }
         },
         "compact_plum": {
@@ -844,6 +903,65 @@
             "interior": 0.0,
             "rim": 2.145,
             "outside": 1.669
+          }
+        }
+      }
+    },
+    "shifts": {
+      "offsets_pt": [
+        -40,
+        -20,
+        0,
+        20,
+        40,
+        -40
+      ],
+      "restored": true,
+      "continuous": {
+        "positions": {
+          "interior": 5.02,
+          "rim": 11.594
+        },
+        "changes": {
+          "interior": 5.72,
+          "rim": 10.512
+        },
+        "stationary": {
+          "48": {
+            "interior": 1.16,
+            "rim": 5.583
+          },
+          "153": {
+            "interior": 3.063,
+            "rim": 7.537
+          },
+          "229": {
+            "interior": 7.415,
+            "rim": 8.986
+          }
+        }
+      },
+      "circular": {
+        "positions": {
+          "interior": 5.161,
+          "rim": 14.423
+        },
+        "changes": {
+          "interior": 5.718,
+          "rim": 10.636
+        },
+        "stationary": {
+          "48": {
+            "interior": 1.513,
+            "rim": 6.393
+          },
+          "153": {
+            "interior": 5.359,
+            "rim": 10.642
+          },
+          "229": {
+            "interior": 9.988,
+            "rim": 18.697
           }
         }
       }

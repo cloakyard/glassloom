@@ -6,7 +6,10 @@ use glassloom::{
 };
 
 // Independent test colors for fixed radii, a near-square default and solid corners.
-fn curves(continuous: bool) -> Div {
+pub const SHIFTS: [i32; 6] = [-40, -20, 0, 20, 40, -40];
+pub const STATES: usize = 5 + 2 * SHIFTS.len();
+
+fn curves(continuous: bool, shift: Option<i32>) -> Div {
     let mut board = div().relative().size_full();
     for (i, (left, width, color)) in [
         (0., 180., 0x666666),
@@ -16,15 +19,37 @@ fn curves(continuous: bool) -> Div {
     .into_iter()
     .enumerate()
     {
-        board = board.child(
+        let block = |x, y, w, h, color| {
             div()
                 .absolute()
-                .left(px(left))
-                .top_0()
-                .w(px(width))
-                .h_full()
-                .bg(rgb(color)),
-        );
+                .left(px(x))
+                .top(px(y))
+                .w(px(w))
+                .h(px(h))
+                .bg(rgb(color))
+        };
+        if let Some(dx) = shift {
+            let split = 100. + 160. * i as f32 + dx as f32;
+            let (a, b) = [
+                (0x2c2c2c, 0xb2b2b2),
+                (0x923274, 0xe29d2d),
+                (0x1f5c75, 0xe9dfcf),
+            ][i];
+            board = board
+                .child(block(left, 0., split - left, 224., a))
+                .child(block(split, 0., left + width - split, 224., b))
+                .child(block(
+                    left,
+                    224.,
+                    width,
+                    128.,
+                    [0x303030, 0x999999, 0xe5e5e5][i],
+                ));
+        } else {
+            board = board.child(block(left, 0., width, 352., color));
+        }
+    }
+    for i in 0..3 {
         let lens = |r| GlassSurface::new(GlassMaterial::Regular, px(r)).continuous_corners(true);
         for (y, w, h, surface) in [
             (64., 128., 64., lens(16.)),
@@ -34,7 +59,12 @@ fn curves(continuous: bool) -> Div {
                 72.,
                 GlassSurface::default_shape(GlassMaterial::Regular),
             ),
-            (288., 128., 64., lens([16., 24., 32.][i]).opaque(true)),
+            (
+                288.,
+                128.,
+                64.,
+                lens([16., 24., 32.][i]).opaque(shift.is_none()),
+            ),
         ] {
             board = board.child(
                 div()
@@ -51,8 +81,12 @@ fn curves(continuous: bool) -> Div {
 }
 
 pub fn study(window: &Window, state: usize) -> Div {
+    if state >= 5 {
+        let step = state - 5;
+        return curves(step < SHIFTS.len(), Some(SHIFTS[step % SHIFTS.len()]));
+    }
     if state >= 3 {
-        return curves(state == 3);
+        return curves(state == 3, None);
     }
     let dark = matches!(
         window.appearance(),

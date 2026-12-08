@@ -1,6 +1,7 @@
 """Guard against plausible shape regressions with the same bounding boxes."""
 import runpy
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
@@ -50,6 +51,37 @@ class ShapeTest(unittest.TestCase):
         mask[:224, :348] = False
         with self.assertRaisesRegex(AssertionError, "empty reference mask"):
             study["curve_errors"](mask, reference, reference, reference)
+
+    def test_wrong_backdrop_position_fails_registration(self):
+        image = study["read"](ROOT/"shift-1.png", 2)
+        study["check_backdrop"](image, -20)
+        with self.assertRaises(AssertionError):
+            study["check_backdrop"](image, 0)
+
+    def test_moving_background_does_not_excuse_a_frozen_lens(self):
+        glass = ROOT.parent/"gpui"
+        mask = study["read"](ROOT/"mask.png", 2)[:, :, 0] > 127
+        first = study["read"](glass/"shift-0.png", 2, True)
+
+        def freeze(path, scale, metal=False):
+            image = study["read"](path, scale, metal)
+            if path == glass/"shift-1.png":
+                image[50:200, 50:350] = first[50:200, 50:350]
+            return image
+
+        measure = study["shift_errors"]
+        with patch.dict(measure.__globals__, read=freeze):
+            with self.assertRaisesRegex(AssertionError, "lens response"):
+                measure(ROOT, glass, mask, 2, True)
+
+    def test_gray_lens_regression_cannot_hide_in_colored_average(self):
+        mask = study["read"](ROOT/"mask.png", 2)[:, :, 0] > 127
+        reference = study["read"](ROOT/"curves.png", 2)
+        old = study["read"](ROOT.parent/"gpui/circular.png", 2, True)
+        trial = reference.copy()
+        trial[:, :350] = old[:, :350]
+        with self.assertRaisesRegex(AssertionError, "panel_gray"):
+            study["curve_errors"](mask, reference, old, trial)
 
     def test_grid_bound_for_split_pixels(self):
         # A full 2x block, one half-full block and two empty blocks.

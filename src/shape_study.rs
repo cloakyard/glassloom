@@ -32,14 +32,17 @@ pub fn run(dir: PathBuf, dark: bool) {
             .unwrap();
         cx.activate(true);
         cx.spawn(async move |cx| {
-            for (name, state) in [
-                ("wide", 0),
-                ("tall", 1),
-                ("border", 2),
-                ("curves", 3),
-                ("circular", 4),
-                ("restored", 0),
-            ] {
+            let mut frames = ["wide", "tall", "border", "curves", "circular"]
+                .into_iter()
+                .map(str::to_owned)
+                .collect::<Vec<_>>();
+            for mode in ["shift", "control"] {
+                frames.extend((0..scene::SHIFTS.len()).map(|i| format!("{mode}-{i}")));
+            }
+            assert_eq!(frames.len(), scene::STATES);
+            frames.push("restored".into());
+            for (index, name) in frames.into_iter().enumerate() {
+                let state = index % scene::STATES;
                 handle
                     .update(cx, |view, _, cx| {
                         view.0 = state;

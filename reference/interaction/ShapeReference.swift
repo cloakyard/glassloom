@@ -24,13 +24,18 @@ private struct Shapes: View {
         .position(x: x, y: y)
     }
 
+    private var shift: CGFloat? {
+        guard state.hasPrefix("shift-"), let index = Int(state.dropFirst(6)) else { return nil }
+        return [-40, -20, 0, 20, 40, -40][index]
+    }
+
     private func plate<S: Shape>(_ shape: S, _ col: Int, _ row: Int) -> some View {
         let solid = scheme == .dark ? Color(.sRGB, red: 48/255, green: 48/255, blue: 52/255)
                                     : Color(.sRGB, red: 229/255, green: 233/255, blue: 235/255)
         return Group {
             if state == "mask" {
                 shape.fill(.white)
-            } else if row == 2 {
+            } else if row == 2 && shift == nil {
                 shape.fill(solid)
             } else {
                 Color.clear.glassEffect(.regular, in: shape)
@@ -45,9 +50,25 @@ private struct Shapes: View {
                       Color(.sRGB, red: 146/255, green: 50/255, blue: 116/255),
                       Color(.sRGB, red: 226/255, green: 157/255, blue: 45/255)]
         return ZStack(alignment: .topLeading) {
-            HStack(spacing: 0) {
-                ForEach(0..<3) { col in
-                    (state == "mask" ? Color.black : colors[col]).frame(width: col == 1 ? 160 : 180)
+            if let dx = shift {
+                let left = [Color(.sRGB, white: 44/255), colors[1], Color(.sRGB, red: 31/255, green: 92/255, blue: 117/255)]
+                let right = [Color(.sRGB, white: 178/255), colors[2], Color(.sRGB, red: 233/255, green: 223/255, blue: 207/255)]
+                HStack(spacing: 0) {
+                    ForEach(0..<3) { col in
+                        VStack(spacing: 0) {
+                            HStack(spacing: 0) {
+                                left[col].frame(width: (col == 0 ? 100 : 80) + dx)
+                                right[col]
+                            }.frame(height: 224)
+                            Color(.sRGB, white: [48.0, 153.0, 229.0][col] / 255)
+                        }.frame(width: col == 1 ? 160 : 180)
+                    }
+                }
+            } else {
+                HStack(spacing: 0) {
+                    ForEach(0..<3) { col in
+                        (state == "mask" ? Color.black : colors[col]).frame(width: col == 1 ? 160 : 180)
+                    }
                 }
             }
             ForEach(0..<3) { col in
@@ -59,7 +80,7 @@ private struct Shapes: View {
     }
 
     var body: some View {
-        if state == "curves" || state == "mask" {
+        if state == "curves" || state == "mask" || shift != nil {
             curves
         } else {
             board
@@ -115,7 +136,8 @@ private final class StudyWindow: NSWindow {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])
                 try await Task.sleep(for: .milliseconds(400))
                 let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
-                for name in ["wide", "tall", "border", "curves", "mask", "restored"] {
+                let shifts = (0..<6).map { "shift-" + String($0) }
+                for name in ["wide", "tall", "border", "curves", "mask"] + shifts + ["restored"] {
                     view.rootView = Shapes(state: name, hit: hit)
                     try await Task.sleep(for: .milliseconds(700))
                     guard window.isKeyWindow && NSApp.isActive else { throw ReplayError(message: "Inactive shape reference") }
