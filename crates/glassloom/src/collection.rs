@@ -25,6 +25,10 @@ impl GlassScrollReader {
         Self::default()
     }
 
+    pub(crate) fn vertical_offset(&self) -> Pixels {
+        -self.handle.offset().y
+    }
+
     /// Request a jump on the next render. Notify the host after calling.
     /// The last request wins. Removed items clamp to the last available item.
     pub fn scroll_to(&self, index: usize, anchor: GlassScrollAnchor) {

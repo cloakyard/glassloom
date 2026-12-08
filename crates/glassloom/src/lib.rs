@@ -26,6 +26,8 @@ mod frame;
 pub use frame::{GlassBuffering, request_glass_frame};
 mod label;
 pub use label::{GlassLabel, GlassLabelStyle};
+mod list;
+pub use list::{GlassList, GlassListRow, GlassListSection, GlassListState};
 mod menu;
 pub use menu::GlassMenu;
 mod pair_motion;

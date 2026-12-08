@@ -284,3 +284,22 @@ fn collection_layout() {
         ),
     );
 }
+
+#[test]
+fn sidebar_outline() {
+    use glassloom::{GlassList, GlassListRow, GlassListSection, GlassListState};
+    let mut state = GlassListState::new(Some(2));
+    state.set_expanded(1, true);
+    assert!(state.is_expanded(1));
+    let row = GlassListRow::new(1, "Folders")
+        .children([GlassListRow::new(2, "Saved").marker(rgb(0xff4010)).badge(3)]);
+    let section = GlassListSection::new("Library").rows([row]);
+    element(
+        GlassList::new("sidebar", &state, |next, _, _| {
+            let _: Option<usize> = next.selection;
+        })
+        .size(px(248.), px(320.))
+        .section(section),
+    );
+    let _: fn(GlassList, &FocusHandle) -> GlassList = GlassList::track_focus;
+}
