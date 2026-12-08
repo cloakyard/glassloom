@@ -66,6 +66,21 @@ class SliderTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "right-0"):
             linux["motion"](path, 1)
 
+    def test_delayed_linux_frames_cannot_pass_on_final_value_alone(self):
+        late = scripts.parent/"evidence/installation/0.1/registry-shared/late"
+        wayland = late/"wayland-2"
+        with self.assertRaisesRegex(AssertionError, "escape"):
+            linux["pointer_steps"](wayland, "wayland", 2)
+        self.assertEqual(linux["measure"](wayland, "late-up", 2, 35)[1], 17)
+        for path, previous, first_correct in [(wayland, 30, 2), (late/"x11-2", 25, 1)]:
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(AssertionError, "left-0"):
+                    linux["motion"](path, 2)
+                for i in range(first_correct):
+                    linux["measure"](path, f"left-{i}", 2, previous)
+                linux["measure"](path, f"left-{first_correct}", 2, 20)
+                linux["measure"](path, "settled", 2, 60)
+
     def test_installed_slider_compares_stable_results_after_motion_grading(self):
         report = json.loads((evidence/"linux/light/results.json").read_text())
         contract = linux["stable_results"]

@@ -1,0 +1,9 @@
+event,percent,editing
+press,75,true
+reverse,30,true
+past-right,100,true
+past-left,0,true
+return,37,true
+escape,37,false
+late-move,37,false
+late-up,37,false
