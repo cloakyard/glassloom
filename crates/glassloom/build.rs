@@ -4,10 +4,12 @@ fn main() {
         println!("cargo:rerun-if-changed=src/button_access.m");
         println!("cargo:rerun-if-changed=src/picker_access.m");
         println!("cargo:rerun-if-changed=src/frame.m");
+        println!("cargo:rerun-if-changed=src/indicators.m");
         println!("cargo:rerun-if-changed=src/slider_access.m");
         cc::Build::new()
             .file("src/slider_access.m")
             .file("src/frame.m")
+            .file("src/indicators.m")
             .file("src/button_access.m")
             .file("src/picker_access.m")
             .flag("-fobjc-arc")

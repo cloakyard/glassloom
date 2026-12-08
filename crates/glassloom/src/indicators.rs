@@ -1,0 +1,382 @@
+//! Read-only progress and capacity indicators. Values are supplied by the host.
+use crate::slider_control::Scale;
+use gpui::{
+    App, Bounds, ElementId, Hsla, PathBuilder, Pixels, SharedString, Window, WindowAppearance,
+    canvas, div, fill, outline, point, prelude::*, px, rgb, size,
+};
+use std::{f32::consts::TAU, ops::RangeInclusive};
+
+/// A determinate progress bar, or a 32 pt ring with [`Self::circular`].
+/// The accessible name is independent of any visible label supplied by the host.
+#[derive(IntoElement)]
+pub struct GlassProgressView(Indicator);
+
+impl GlassProgressView {
+    /// Pass a fraction from zero to one. Values are clamped, with NaN treated as zero.
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>, fraction: f64) -> Self {
+        Self(Indicator::new(
+            id.into(),
+            label.into(),
+            0.0..=1.,
+            fraction,
+            false,
+        ))
+    }
+    pub fn circular(mut self) -> Self {
+        self.0.circular = true;
+        self
+    }
+    pub fn tint(mut self, color: impl Into<Hsla>) -> Self {
+        self.0.tint = color.into();
+        self
+    }
+}
+
+/// A read-only capacity bar, or a 58 pt capacity ring with [`Self::circular`].
+#[derive(IntoElement)]
+pub struct GlassGauge(Indicator);
+
+impl GlassGauge {
+    /// The range must be finite and increasing. The displayed value and accessibility
+    /// value are clamped to it, with NaN treated as the lower bound.
+    pub fn new(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        range: RangeInclusive<f64>,
+        value: f64,
+    ) -> Self {
+        Self(Indicator::new(id.into(), label.into(), range, value, true))
+    }
+    pub fn circular(mut self) -> Self {
+        self.0.circular = true;
+        self
+    }
+    pub fn tint(mut self, color: impl Into<Hsla>) -> Self {
+        self.0.tint = color.into();
+        self
+    }
+}
+
+impl RenderOnce for GlassProgressView {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        self.0.element()
+    }
+}
+impl RenderOnce for GlassGauge {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        self.0.element()
+    }
+}
+
+struct Indicator {
+    id: ElementId,
+    label: SharedString,
+    scale: Scale,
+    value: f64,
+    gauge: bool,
+    circular: bool,
+    tint: Hsla,
+}
+
+impl Indicator {
+    fn new(
+        id: ElementId,
+        label: SharedString,
+        range: RangeInclusive<f64>,
+        value: f64,
+        gauge: bool,
+    ) -> Self {
+        let scale = Scale::for_control(range, "gauge");
+        Self {
+            id,
+            label,
+            scale,
+            value: scale.snap(value),
+            gauge,
+            circular: false,
+            tint: rgb(0x0088ff).into(),
+        }
+    }
+
+    fn element(self) -> impl IntoElement {
+        let Self {
+            id,
+            label,
+            scale,
+            value,
+            gauge,
+            circular,
+            tint,
+        } = self;
+        let fraction = scale.fraction(value);
+        let control = div().id(id);
+        let control = if circular {
+            control.flex_none().size(px(if gauge { 58. } else { 32. }))
+        } else {
+            control.w_full().h(px(if gauge { 16. } else { 20. }))
+        };
+        #[cfg(gpui_accesskit)]
+        let control = control
+            .role(if gauge {
+                gpui::Role::Meter
+            } else {
+                gpui::Role::ProgressIndicator
+            })
+            .aria_label(label)
+            .aria_min_numeric_value(scale.min)
+            .aria_max_numeric_value(scale.max)
+            .aria_numeric_value(value);
+        #[cfg(all(not(gpui_accesskit), not(target_os = "macos")))]
+        let _ = label;
+        control.child(
+            canvas(
+                |_, _, _| (),
+                move |bounds, _, w, _cx| {
+                    let dark = matches!(
+                        w.appearance(),
+                        WindowAppearance::Dark | WindowAppearance::VibrantDark
+                    );
+                    let ink = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
+                    if circular {
+                        let thickness = if gauge { 5.5 } else { 4.8 };
+                        let track = if gauge {
+                            tint.opacity(0.35)
+                        } else {
+                            ink.opacity(if dark { 0.105 } else { 0.06 })
+                        };
+                        w.paint_quad(
+                            outline(bounds, track, Default::default())
+                                .border_widths(px(thickness))
+                                .corner_radii(bounds.size.width / 2.),
+                        );
+                        let mut color = tint;
+                        if !gauge {
+                            // The Mac progress ring uses a less saturated tint than
+                            // either the capacity ring or the horizontal bar.
+                            let rgb = tint.to_rgb();
+                            let brightness = 0.21 * rgb.r + 0.72 * rgb.g + 0.07 * rgb.b;
+                            // Apply the measured hue shift only near warm tints.
+                            let warmth = (rgb.r - rgb.b.min(rgb.g)).max(0.);
+                            color.h = (color.h + 0.021 * warmth).fract();
+                            color.s *= if dark { 0.68 } else { 0.76 };
+                            color.l *= (if dark {
+                                0.53 + 0.44 * brightness
+                            } else {
+                                0.46 + 0.63 * brightness
+                            })
+                            .min(1.);
+                        }
+                        ring(w, bounds, fraction, thickness, color);
+                    } else {
+                        bar(w, bounds, fraction, tint, ink, dark, gauge);
+                    }
+                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    {
+                        let peer =
+                            w.use_keyed_state("indicator-ax", _cx, |w, _| access::Peer::new(w));
+                        let visible = bounds.intersect(&w.content_mask().bounds);
+                        if let Some(peer) = peer.read(_cx) {
+                            peer.update(&label, visible, scale, value, gauge);
+                        }
+                    }
+                },
+            )
+            .size_full(),
+        )
+    }
+}
+
+// SwiftUI's linear progress style keeps a small leading cap even at zero.
+// A capacity gauge has an empty track at its minimum.
+fn filled_width(width: f32, fraction: f32, gauge: bool) -> f32 {
+    if gauge {
+        (width * fraction).round().min(width)
+    } else {
+        (width * fraction - 1.).max(4.).min(width)
+    }
+}
+
+fn bar(
+    w: &mut Window,
+    bounds: Bounds<Pixels>,
+    fraction: f32,
+    tint: Hsla,
+    ink: Hsla,
+    dark: bool,
+    gauge: bool,
+) {
+    let height = px(if gauge { 16. } else { 8. }).min(bounds.size.height);
+    let width = bounds.size.width;
+    if width <= px(0.) || height <= px(0.) {
+        return;
+    }
+    let track = Bounds::new(
+        point(bounds.origin.x, bounds.center().y - height / 2.),
+        size(width, height),
+    );
+    let radius = px(if gauge { 2. } else { 4. })
+        .min(width / 2.)
+        .min(height / 2.);
+    let tone = match (dark, gauge) {
+        (false, false) => 0.065,
+        (true, false) => 0.08,
+        (false, true) => 0.075,
+        (true, true) => 0.105,
+    };
+    w.paint_quad(fill(track, ink.opacity(tone)).corner_radii(radius));
+    let border = |w: &mut Window, color| {
+        w.paint_quad(
+            outline(track, color, Default::default())
+                .border_widths(px(0.5))
+                .corner_radii(radius),
+        )
+    };
+    if !gauge {
+        border(w, ink.opacity(0.06));
+    }
+    let filled = px(filled_width(width.into(), fraction, gauge));
+    if filled > px(0.) {
+        let visible = Bounds::new(track.origin, size(filled, height));
+        let face = Bounds::new(track.origin, size(filled.max(radius * 2.), height));
+        w.with_content_mask(Some(gpui::ContentMask { bounds: visible }), |w| {
+            w.paint_quad(fill(face, tint).corner_radii(radius));
+        });
+    }
+    if gauge {
+        border(w, Hsla::from(rgb(0)).opacity(0.13));
+    }
+}
+
+fn ring(w: &mut Window, bounds: Bounds<Pixels>, fraction: f32, thickness: f32, tint: Hsla) {
+    if fraction <= 0. {
+        return;
+    }
+    let center = bounds.center();
+    let radius = (bounds.size.width - px(thickness)) / 2.;
+    let point_at = |angle: f32| center + point(radius * angle.sin(), -radius * angle.cos());
+    let end = fraction * TAU;
+    let segments = (fraction * 96.).ceil() as usize;
+    let mut path = PathBuilder::stroke(px(thickness));
+    path.move_to(point_at(0.));
+    let full = fraction >= 1.;
+    for i in 1..=segments - usize::from(full) {
+        path.line_to(point_at(end * i as f32 / segments as f32));
+    }
+    if full {
+        path.close();
+    }
+    if let Ok(path) = path.build() {
+        w.paint_path(path, tint);
+    }
+    if full {
+        return;
+    }
+    let half = px(thickness / 2.);
+    for angle in [0., end] {
+        w.paint_quad(
+            fill(
+                Bounds::new(
+                    point_at(angle) - point(half, half),
+                    size(half * 2., half * 2.),
+                ),
+                tint,
+            )
+            .corner_radii(half),
+        );
+    }
+}
+
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+mod access {
+    use super::*;
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use std::{ffi::c_void, ptr::NonNull};
+
+    unsafe extern "C" {
+        fn glass_indicator_new(host: *mut c_void) -> *mut c_void;
+        fn glass_indicator_update(
+            peer: *mut c_void,
+            name: *const u8,
+            length: usize,
+            frame: *const f64,
+            min: f64,
+            max: f64,
+            value: f64,
+            gauge: bool,
+        );
+        fn glass_indicator_drop(peer: *mut c_void);
+    }
+
+    pub(super) struct Peer(NonNull<c_void>);
+    impl Peer {
+        pub fn new(window: &Window) -> Option<Self> {
+            let RawWindowHandle::AppKit(host) =
+                HasWindowHandle::window_handle(window).ok()?.as_raw()
+            else {
+                return None;
+            };
+            NonNull::new(unsafe { glass_indicator_new(host.ns_view.as_ptr()) }).map(Self)
+        }
+        pub fn update(
+            &self,
+            name: &str,
+            bounds: Bounds<Pixels>,
+            scale: Scale,
+            value: f64,
+            gauge: bool,
+        ) {
+            let frame = [
+                bounds.origin.x,
+                bounds.origin.y,
+                bounds.size.width,
+                bounds.size.height,
+            ]
+            .map(|v| f64::from(f32::from(v)));
+            unsafe {
+                glass_indicator_update(
+                    self.0.as_ptr(),
+                    name.as_ptr(),
+                    name.len(),
+                    frame.as_ptr(),
+                    scale.min,
+                    scale.max,
+                    value,
+                    gauge,
+                )
+            }
+        }
+    }
+    impl Drop for Peer {
+        fn drop(&mut self) {
+            unsafe { glass_indicator_drop(self.0.as_ptr()) }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn progress_clamps_and_keeps_the_leading_cap() {
+        for value in [f64::NAN, -1., 0.] {
+            assert_eq!(GlassProgressView::new("p", "Download", value).0.value, 0.);
+        }
+        assert_eq!(GlassProgressView::new("p", "Download", 1.3).0.value, 1.);
+        assert_eq!(filled_width(240., 0., false), 4.);
+        assert_eq!(filled_width(2., 0., false), 2.);
+        assert_eq!(filled_width(240., 1., false), 239.);
+    }
+    #[test]
+    fn capacity_preserves_units_and_can_return_to_empty() {
+        let gauge = GlassGauge::new("g", "Temperature", -40.0..=60., -15.).0;
+        assert_eq!(gauge.value, -15.);
+        assert_eq!(gauge.scale.fraction(gauge.value), 0.25);
+        assert_eq!(filled_width(240., 0., true), 0.);
+        assert_eq!(filled_width(240., 1., true), 240.);
+    }
+    #[test]
+    #[should_panic(expected = "gauge requires a finite increasing range")]
+    fn rejects_reversed_gauge_bounds() {
+        GlassGauge::new("g", "Capacity", 1.0..=0., 0.);
+    }
+}

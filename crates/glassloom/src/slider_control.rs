@@ -79,7 +79,7 @@ impl Scale {
         snapped.clamp(self.min, self.max)
     }
 
-    fn fraction(self, value: f64) -> f32 {
+    pub(crate) fn fraction(self, value: f64) -> f32 {
         ((self.snap(value) - self.min) / self.span()) as f32
     }
 

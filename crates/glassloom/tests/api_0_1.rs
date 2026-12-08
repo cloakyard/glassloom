@@ -1,9 +1,9 @@
 //! Frozen consumer of the 0.1 API. Keep these calls working throughout 0.1.x.
 //! Installed as an external integration test, with no access to crate internals.
 use glassloom::{
-    GlassBuffering, GlassButton, GlassButtonSize, GlassMaterial, GlassMenu, GlassPairMotion,
-    GlassSegmentedPicker, GlassSheet, GlassSlider, GlassSliderThumb, GlassStepper, GlassSurface,
-    GlassSwitch, GlassToolbarGroup, SheetAction,
+    GlassBuffering, GlassButton, GlassButtonSize, GlassGauge, GlassMaterial, GlassMenu,
+    GlassPairMotion, GlassProgressView, GlassSegmentedPicker, GlassSheet, GlassSlider,
+    GlassSliderThumb, GlassStepper, GlassSurface, GlassSwitch, GlassToolbarGroup, SheetAction,
     gpui::{
         App, Axis, Bounds, FocusHandle, IntoElement, KeyDownEvent, Pixels, Window, div, point, px,
         rgb, size,
@@ -46,6 +46,16 @@ fn materials_and_controls() {
     thumb.release();
     assert!(!thumb.is_pressed());
 
+    element(
+        GlassProgressView::new("download", "Download", 0.25)
+            .tint(rgb(0xffb333))
+            .circular(),
+    );
+    element(
+        GlassGauge::new("storage", "Storage", 0.0..=256., 128.)
+            .circular()
+            .tint(rgb(0xffb333)),
+    );
     let button = || GlassButton::new("save", "Save", |_, _| {});
     assert_eq!(GlassButtonSize::default(), GlassButtonSize::Large);
     for size in [

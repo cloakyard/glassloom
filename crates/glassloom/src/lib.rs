@@ -12,6 +12,8 @@ mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
 mod focus;
+mod indicators;
+pub use indicators::{GlassGauge, GlassProgressView};
 mod frame;
 pub use frame::{GlassBuffering, request_glass_frame};
 mod menu;
