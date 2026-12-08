@@ -97,6 +97,7 @@ pub struct GlassSurface {
     strength: f32,
     radius: Pixels,
     opaque: bool,
+    paired_tones: Option<[u8; 2]>,
     refracts: bool,
     button_rim: bool,
     axis: Axis,
@@ -133,6 +134,7 @@ impl GlassSurface {
             strength,
             radius,
             opaque: false,
+            paired_tones: None,
             refracts: true,
             button_rim: false,
             axis: Axis::Horizontal,
@@ -148,6 +150,44 @@ impl GlassSurface {
     pub fn opaque(mut self, enabled: bool) -> Self {
         self.opaque = enabled;
         self
+    }
+
+    /// Resolve a surface and its label together during each render, after setting
+    /// opacity. Apply the returned color to the foreground above this surface.
+    ///
+    /// With explicit opacity or macOS Reduce Transparency, this opts into a
+    /// solid tone calibrated per material. Clear uses white text even in Aqua.
+    /// Translucent surfaces retain the window's black or white foreground.
+    /// The host still needs to check contrast over its own live backdrop.
+    pub fn with_adaptive_foreground(self, window: &Window) -> (Self, gpui::Rgba) {
+        let dark = matches!(
+            window.appearance(),
+            gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+        );
+        self.resolve_foreground(dark, reduced_transparency(window))
+    }
+
+    fn resolve_foreground(mut self, dark: bool, reduced: bool) -> (Self, gpui::Rgba) {
+        self.paired_tones = (self.opaque || reduced).then(|| {
+            // Clear and Frosted are channel medians from the reduced SwiftUI
+            // chart. Keep the established neutral Regular midpoint.
+            let stops = if dark {
+                [[14., 52., 52.], [107., 115., 113.]]
+            } else {
+                [[79., 248., 243.], [209., 255., 255.]]
+            };
+            let t = self.strength * 2.;
+            stops.map(|[clear, regular, frosted]| {
+                if t <= 1. {
+                    (clear + (regular - clear) * t).round() as u8
+                } else {
+                    (regular + (frosted - regular) * (t - 1.)).round() as u8
+                }
+            })
+        });
+        // Black has the higher contrast from sRGB gray 118 upward.
+        let white = self.paired_tones.map_or(dark, |[tone, _]| tone < 118);
+        (self, rgb(if white { 0xffffff } else { 0 }))
     }
 
     /// Fill a horizontal pair of equal members inside the host bounds, sampling the backdrop once.
@@ -347,13 +387,14 @@ impl GlassSurface {
                 window.appearance(),
                 gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
             );
-            // Use the neutral steps reference for reduced Regular. Keep a
-            // stable text polarity across all strengths, including Clear.
-            let solid = match (reduced, dark) {
-                (true, true) => 0x343434,
-                (true, false) => 0xf8f8f8,
-                (false, true) => 0x303034,
-                (false, false) => 0xe5e9eb,
+            // Leave the appearance-based fallback intact for hosts that
+            // own their label colors and haven't requested the pair.
+            let solid = match (self.paired_tones, reduced, dark) {
+                (Some([tone, _]), _, _) => u32::from(tone) * 0x010101,
+                (None, true, true) => 0x343434,
+                (None, true, false) => 0xf8f8f8,
+                (None, false, true) => 0x303034,
+                (None, false, false) => 0xe5e9eb,
             };
             let mut color = rgb(solid);
             for channel in [&mut color.r, &mut color.g, &mut color.b] {
@@ -373,7 +414,27 @@ impl GlassSurface {
                     Axis::Vertical => (inset, start, breadth, len),
                 };
                 let member = Bounds::new(bounds.origin + gpui::point(x, y), gpui::size(w, h));
-                window.paint_quad(fill(member, color).corner_radii(radius));
+                let mut quad = fill(member, color).corner_radii(radius);
+                if let Some([_, edge]) = self.paired_tones {
+                    // Reduced SwiftUI glass keeps a bright horizontal rim.
+                    // Use the quad's own border, tapering around the caps.
+                    // In Aqua, Regular and Frosted stay bright through
+                    // the second row of pixels at 2×. Clear fades sooner.
+                    let extra = if dark {
+                        0.
+                    } else {
+                        0.6 * (self.strength * 2.).min(1.)
+                    };
+                    let width = px(0.8 + extra).min(h * 0.5);
+                    quad = quad
+                        .border_widths(gpui::Edges {
+                            top: width,
+                            bottom: width,
+                            ..Default::default()
+                        })
+                        .border_color(rgb(u32::from(edge) * 0x010101));
+                }
+                window.paint_quad(quad);
                 let gap = match (i, self.explicit_gaps) {
                     (1, Some([_, second])) => second,
                     _ => geometry.gap,
@@ -406,6 +467,33 @@ mod tests {
 
     fn host(w: f32, h: f32) -> Bounds<Pixels> {
         Bounds::new(Default::default(), gpui::size(px(w), px(h)))
+    }
+
+    #[test]
+    fn paired_opacity_keeps_clear_readable_and_regular_unchanged() {
+        for (dark, anchors) in [(false, [79, 248, 243]), (true, [14, 52, 52])] {
+            for i in 0..=1000 {
+                let surface = GlassSurface::at_strength(i as f32 / 1000., px(24.));
+                let (live, ink) = surface.resolve_foreground(dark, false);
+                assert_eq!(live.paired_tones, None);
+                assert_eq!(ink, rgb(if dark { 0xffffff } else { 0 }));
+                let (system, ink) = surface.resolve_foreground(dark, true);
+                let (local, local_ink) = surface.opaque(true).resolve_foreground(dark, false);
+                assert_eq!(system.paired_tones, local.paired_tones);
+                assert_eq!(ink, local_ink);
+                let [gray, edge] = system.paired_tones.unwrap();
+                assert!(edge > gray);
+                if i % 500 == 0 {
+                    assert_eq!(gray, anchors[i / 500]);
+                }
+                let v = f64::from(gray) / 255.;
+                let y = ((v + 0.055) / 1.055).powf(2.4);
+                let white = 1.05 / (y + 0.05);
+                let black = (y + 0.05) / 0.05;
+                assert_eq!(ink, rgb(if white > black { 0xffffff } else { 0 }));
+                assert!(white.max(black) > 4.5);
+            }
+        }
     }
 
     #[test]

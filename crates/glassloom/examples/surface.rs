@@ -2,8 +2,8 @@
 use glassloom::{
     GlassMaterial, GlassSurface,
     gpui::{
-        App, Application, Bounds, Context, Render, Window, WindowAppearance, WindowBounds,
-        WindowOptions, div, prelude::*, px, rgb, size,
+        App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, div,
+        prelude::*, px, rgb, size,
     },
 };
 
@@ -11,10 +11,8 @@ struct Example;
 
 impl Render for Example {
     fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let foreground = match window.appearance() {
-            WindowAppearance::Dark | WindowAppearance::VibrantDark => 0xffffff,
-            _ => 0x121820,
-        };
+        let (surface, foreground) =
+            GlassSurface::new(GlassMaterial::Clear, px(38.)).with_adaptive_foreground(window);
         div()
             .relative()
             .size_full()
@@ -37,8 +35,8 @@ impl Render for Example {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(GlassSurface::new(GlassMaterial::Clear, px(38.)))
-                    .child(div().text_color(rgb(foreground)).child("Soundings")),
+                    .child(surface)
+                    .child(div().text_color(foreground).child("Soundings")),
             )
     }
 }

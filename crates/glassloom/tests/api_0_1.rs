@@ -25,6 +25,8 @@ fn materials_and_controls() {
     let face = GlassSurface::at_strength(0.35, px(18.))
         .opaque(false)
         .refraction(true);
+    let _: fn(GlassSurface, &Window) -> (GlassSurface, glassloom::gpui::Rgba) =
+        GlassSurface::with_adaptive_foreground;
     let gap = px(8.);
     let spacing = px(32.);
     let diameters = [px(36.), px(48.), px(44.)];
