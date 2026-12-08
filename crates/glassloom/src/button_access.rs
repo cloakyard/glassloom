@@ -6,6 +6,7 @@ use std::{ffi::c_void, ptr::NonNull};
 pub(super) enum Checked {
     Switch(bool),
     Checkbox(crate::CheckState),
+    Toggle(crate::CheckState),
 }
 
 unsafe extern "C" {
@@ -117,8 +118,14 @@ impl Peer {
                 matches!(checked, Some(Checked::Checkbox(_))),
                 match checked {
                     Some(Checked::Switch(value)) => u8::from(value),
-                    Some(Checked::Checkbox(crate::CheckState::Mixed)) => 2,
-                    Some(Checked::Checkbox(crate::CheckState::On)) => 1,
+                    Some(
+                        Checked::Checkbox(crate::CheckState::Mixed)
+                        | Checked::Toggle(crate::CheckState::Mixed),
+                    ) => 2,
+                    Some(
+                        Checked::Checkbox(crate::CheckState::On)
+                        | Checked::Toggle(crate::CheckState::On),
+                    ) => 1,
                     _ => 0,
                 },
             )

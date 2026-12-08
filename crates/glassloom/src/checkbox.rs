@@ -22,6 +22,17 @@ impl From<bool> for CheckState {
     }
 }
 
+#[cfg(gpui_accesskit)]
+impl From<CheckState> for gpui::Toggled {
+    fn from(state: CheckState) -> Self {
+        match state {
+            CheckState::Mixed => Self::Mixed,
+            CheckState::On => true.into(),
+            CheckState::Off => false.into(),
+        }
+    }
+}
+
 impl CheckState {
     /// Summarize a set of values. Empty selections have no aggregate state.
     pub fn from_values(values: impl IntoIterator<Item = bool>) -> Option<Self> {
@@ -284,11 +295,7 @@ impl RenderOnce for GlassCheckbox {
         let control = control
             .role(gpui::Role::CheckBox)
             .aria_label(self.label)
-            .aria_toggled(match value {
-                CheckState::Mixed => gpui::Toggled::Mixed,
-                CheckState::On => true.into(),
-                CheckState::Off => false.into(),
-            })
+            .aria_toggled(value.into())
             .aria_disabled(disabled)
             .when(!disabled, |row| {
                 let press = self.press.clone();

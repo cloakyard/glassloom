@@ -1,6 +1,6 @@
 //! A desktop push button with a live glass face and one action shared by its input paths.
 use crate::{
-    GlassSurface,
+    CheckState, GlassSurface,
     focus::{fallback, focus, snapshot},
 };
 use gpui::{
@@ -193,6 +193,7 @@ pub struct GlassButton {
     id: ElementId,
     label: SharedString,
     press: PressAction,
+    toggle: Option<CheckState>,
     focus: Option<FocusHandle>,
     disabled: bool,
     presenting: Option<FocusHandle>,
@@ -294,6 +295,7 @@ impl GlassButton {
             id: id.into(),
             label: label.into(),
             press: Rc::new(press),
+            toggle: None,
             focus: None,
             disabled: false,
             presenting: None,
@@ -306,6 +308,21 @@ impl GlassButton {
             size: GlassButtonSize::default(),
             content: None,
         }
+    }
+
+    /// A host-controlled, regular-size glass toggle. SwiftUI shows a mixed
+    /// group with the unselected face but reports it as mixed to accessibility.
+    /// Apply the requested Boolean to every item and notify the view.
+    pub fn toggle(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        value: impl Into<CheckState>,
+        on_change: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        let value = value.into();
+        let mut button = Self::new(id, label, move |w, cx| on_change(value.next_value(), w, cx));
+        button.toggle = Some(value);
+        button.control_size(GlassButtonSize::Regular)
     }
 
     /// Size the face, label and focus ring together. Shared surfaces retain
@@ -395,6 +412,66 @@ fn opaque_face(surface: GlassSurface, dark: bool, pressed: bool) -> (GlassSurfac
     (surface, white)
 }
 
+// SwiftUI uses the same accent on both backdrops. Its press shifts the
+// channels by about 20 levels. Keep the narrow reflection on the top and
+// bottom edges, including when the accent obscures the underlying glass.
+fn toggle_accent(dark: bool, pressed: bool) -> gpui::Rgba {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    let accent = crate::picker_access::system_color(dark, false);
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    let accent = 0x007affff;
+    // The saturated system blue lifts farther in the red channel in Dark Aqua.
+    if pressed && dark && accent == 0x007affff {
+        return rgba(0x278effff);
+    }
+    let mut color = rgba(accent);
+    if pressed {
+        let shift = if dark { 20. / 255. } else { -20. / 255. };
+        for channel in [&mut color.r, &mut color.g, &mut color.b] {
+            *channel = (*channel + shift).clamp(0., 1.);
+        }
+    }
+    color
+}
+
+fn paint_selection(
+    bounds: gpui::Bounds<gpui::Pixels>,
+    radius: gpui::Pixels,
+    dark: bool,
+    pressed: bool,
+    disabled: bool,
+    window: &mut Window,
+) {
+    let highlight = if disabled {
+        // Mute the selected face without losing the specular edges.
+        window.paint_quad(gpui::fill(bounds, rgba(0x80808066)).corner_radii(radius));
+        rgba(if dark { 0xffffff3a } else { 0xaeeeff62 })
+    } else {
+        let color = toggle_accent(dark, pressed);
+        // Match the outer half-point shadow of the unselected glass face.
+        let edge = px(0.5);
+        window.paint_quad(
+            gpui::fill(bounds.dilate(edge), rgba(0x00000070)).corner_radii(radius + edge),
+        );
+        window.paint_quad(gpui::fill(bounds, color).corner_radii(radius));
+        let mut highlight = color;
+        highlight.r = (color.r + 0.065).min(1.);
+        highlight.g = (color.g + 0.17).min(1.);
+        highlight.b = (color.b + 0.12).min(1.);
+        highlight
+    };
+    window.paint_quad(
+        gpui::outline(bounds, highlight, Default::default())
+            .corner_radii(radius)
+            .border_widths(gpui::Edges {
+                top: px(1.),
+                bottom: px(1.),
+                left: px(0.),
+                right: px(0.),
+            }),
+    );
+}
+
 impl RenderOnce for GlassButton {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         self.opaque |= crate::reduced_transparency(window);
@@ -445,6 +522,8 @@ impl RenderOnce for GlassButton {
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
         let metrics = self.size.metrics();
+        let toggle = self.toggle;
+        let selected = toggle == Some(CheckState::On);
         let paired = self.opaque
             && self.shared_size.is_none()
             && self.content.is_none()
@@ -540,11 +619,18 @@ impl RenderOnce for GlassButton {
                                 face.size.width = px(width);
                             }
                         }
-                        face_material.paint_with_brightness(
-                            face,
-                            brightness + inactive_offset,
-                            window,
-                        );
+                        if !selected || disabled {
+                            face_material.paint_with_brightness(
+                                face,
+                                brightness + inactive_offset,
+                                window,
+                            );
+                        }
+                        if selected {
+                            paint_selection(face, radius, dark, pressed, disabled, window);
+                        }
+                    } else if selected {
+                        paint_selection(bounds, radius, dark, pressed, disabled, window);
                     } else if pressed {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
@@ -621,7 +707,7 @@ impl RenderOnce for GlassButton {
                                     visible,
                                     !disabled,
                                     focus.is_focused(window),
-                                    None,
+                                    toggle.map(crate::button_access::Checked::Toggle),
                                     action,
                                 );
                             }
@@ -636,6 +722,19 @@ impl RenderOnce for GlassButton {
         .inset_0()
         .size_full();
 
+        let white_ink = if selected && !disabled && self.opaque {
+            let color = toggle_accent(dark, pressed);
+            let linear = |c: f32| {
+                if c <= 0.04045 {
+                    c / 12.92
+                } else {
+                    ((c + 0.055) / 1.055).powf(2.4)
+                }
+            };
+            0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b) < 0.179
+        } else {
+            white_ink
+        };
         let color = match (white_ink, disabled && !handoff) {
             (false, false) => 0x000000ff,
             (true, false) => 0xffffffff,
@@ -675,7 +774,14 @@ impl RenderOnce for GlassButton {
 
         #[cfg(gpui_accesskit)]
         let button = button
-            .role(gpui::Role::Button)
+            // Both roles map to AT-SPI toggle buttons when toggled. The
+            // pinned adapter only honors disabled state for Switch.
+            .role(if toggle.is_some() {
+                gpui::Role::Switch
+            } else {
+                gpui::Role::Button
+            })
+            .when_some(toggle, |button, value| button.aria_toggled(value.into()))
             .aria_label(self.label)
             .aria_disabled(disabled)
             .when(!disabled, |button| {
@@ -754,7 +860,9 @@ impl RenderOnce for GlassButton {
                     if event.keystroke.key.as_str() == "space"
                         && event.keystroke.modifiers == Default::default()
                     {
-                        (self.press)(window, cx);
+                        if toggle.is_none() || !event.is_held {
+                            (self.press)(window, cx);
+                        }
                         cx.stop_propagation();
                     }
                 })

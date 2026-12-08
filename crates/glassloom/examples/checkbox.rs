@@ -1,4 +1,4 @@
-//! Toggle the group or either member. Tab and Space work with keyboard navigation enabled.
+//! Toggle the group or either member. Use --button for a glass group toggle. Tab and Space work with keyboard navigation enabled.
 use glassloom::{
     CheckState, GlassButton, GlassCheckbox,
     gpui::{
@@ -12,6 +12,7 @@ struct Example {
     root: FocusHandle,
     study: bool,
     hidden: bool,
+    button: bool,
     disabled: bool,
 }
 
@@ -19,7 +20,7 @@ impl Render for Example {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let group = cx.weak_entity();
         let state = CheckState::from_values(self.items).unwrap();
-        let all = GlassCheckbox::new("all", "Soundings", state, move |checked, _, cx| {
+        let change = move |checked: bool, _: &mut Window, cx: &mut App| {
             let _ = group.update(cx, |view, cx| {
                 view.items.fill(checked);
                 if view.study {
@@ -27,9 +28,17 @@ impl Render for Example {
                 }
                 cx.notify();
             });
-        })
-        .labels_hidden(self.hidden)
-        .disabled(self.disabled);
+        };
+        let all = if self.button {
+            GlassButton::toggle("all", "Soundings", state, change)
+                .disabled(self.disabled)
+                .into_any_element()
+        } else {
+            GlassCheckbox::new("all", "Soundings", state, change)
+                .labels_hidden(self.hidden)
+                .disabled(self.disabled)
+                .into_any_element()
+        };
 
         let mut stack = div().flex().flex_col().gap(px(10.)).child(all);
         if !self.study {
@@ -85,6 +94,7 @@ fn main() {
                     root,
                     study,
                     hidden: study,
+                    button: std::env::args().any(|arg| arg == "--button"),
                     disabled: false,
                 });
                 if study {
@@ -92,6 +102,8 @@ fn main() {
                     cx.observe_keystrokes(move |event, _, cx| {
                         let _ = view.update(cx, |view, cx| {
                             match event.keystroke.key.as_str() {
+                                "a" => view.items.fill(true),
+                                "n" => view.items.fill(false),
                                 "m" => view.items = [true, false],
                                 "r" => view.items = [false, true],
                                 "d" => view.disabled = true,

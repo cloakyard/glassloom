@@ -103,6 +103,8 @@ fn materials_and_controls() {
     );
     let mixed = CheckState::from_values([true, false]).unwrap();
     assert!(mixed.next_value());
+    element(GlassButton::toggle("group", "Soundings", mixed, |_: bool, _, _| {}).disabled(true));
+    element(GlassButton::toggle("pin", "Pin", false, |_, _, _| {}).strength(0.5));
     element(
         GlassCheckbox::new("all", "Select all", mixed, |_: bool, _, _| {})
             .labels_hidden(true)
