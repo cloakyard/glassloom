@@ -123,6 +123,11 @@ async function checkComponents(page) {
   assert(total > 130);
   assert.equal(await count.innerText(), `${total} entries`);
   assert.equal(await page.locator("#component-clear").isVisible(), false);
+  for (const name of ["Gauge", "ProgressView"]) {
+    await query.fill("Glass" + name);
+    assert.equal(await rows.locator("dt a").innerText(), name);
+    assert.equal(await rows.locator(".component-evidence a").count(), 2);
+  }
   await query.fill("glassstepper");
   assert.equal(await rows.locator("dt a").innerText(), "Stepper");
   assert.equal(await rows.locator(".component-evidence a").count(), 2);
@@ -708,6 +713,30 @@ async function checkCaptures(page) {
         await image.evaluate(img => img.decode());
         assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
       }
+    }
+    const indicators = page.locator("#glass-indicators");
+    const indicatorReport = await (await page.request.get(new URL("/source/indicators.txt", origin).href)).json();
+    for (const i of [0, 3, 6, 9]) {
+      await indicators.locator(`input[value="${i}"]`).check();
+      const figure = indicators.locator("figure:visible");
+      assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
+      await figure.scrollIntoViewIfNeeded();
+      assert.equal(await figure.locator("img").count(), 2);
+      for (const img of await figure.locator("img").all()) {
+        await img.evaluate(el => el.decode());
+        assert((await img.getAttribute("alt")).includes(indicatorReport.levels[i] + "%"));
+        assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+      }
+      assert(await figure.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return [...el.querySelectorAll(".crop")].every(crop => {
+          const bounds = crop.getBoundingClientRect();
+          return bounds.height > 40 && bounds.top >= box.top && bounds.bottom <= box.bottom;
+        });
+      }));
+      const text = await figure.locator("figcaption").innerText();
+      for (const style of Object.values(indicatorReport[appearance].comparisons))
+        assert(text.includes(style.rgbMAE[i].toFixed(2)));
     }
     const stepper = page.locator("#glass-stepper figure:visible");
     const timings = (await (await page.request.get(new URL("/source/stepper.txt", origin).href)).json())[appearance];

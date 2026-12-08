@@ -3,7 +3,7 @@
 <!-- progress:start -->
 **80% complete · 20% pending** · [24 of 30 release milestones verified, 6 remaining](#release-milestones).
 
-[SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 9 partial and 125 planned.
+[SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 11 partial and 123 planned.
 <!-- progress:end -->
 
 Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. The Windows D3D11 pass is opt-in and awaits its first native run. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
@@ -119,6 +119,10 @@ Rows, columns and mixed-size circle trios share one backdrop on Metal and Linux 
 ### Toolbar optics
 
 On solid colors, [toolbar rim error](research.md#toolbar-rim-and-highlights) fell from 8.05 to 2.92 out of 255. On [moving stripes](research.md#refraction-under-moving-content), displacement error fell from 8.58 to 0.27 pt. GPUI missed one dark scroll position on the first run and showed all positions on the repeat. With [moving text and a photo](research.md#scrolling-text-photographs-and-separate-groups), face error fell in all four Mac comparisons. Separate pairs follow the SwiftUI stacking order. On [two held-out photographs](research.md#live-type-and-layered-glass), dark overlap error fell from 8.32 to 7.97 out of 255. The light SwiftUI return change appeared only in streamed captures. For [fine lines through two layers](research.md#fine-lines-through-two-layers), error fell from 10.75 to 5.71 in light and 10.28 to 6.01 in dark.
+
+### Progress and capacity
+
+[ProgressView and Gauge](research.md#progress-and-capacity) have linear and circular implementations. Both passed settled value and appearance checks in light and dark on Mac, X11 and Wayland. Timed and indeterminate progress, labeled gauge styles, spoken announcements, hardware Vulkan and native Windows checks remain open.
 
 ### Steppers
 

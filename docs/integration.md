@@ -772,6 +772,33 @@ python3 scripts/verify-sheet-interrupts.py evidence/interaction/sheet/interrupti
 
 Use `--pack DEST` on a fresh capture directory to save lossless frames. Add `--video` to generate the half-speed clips.
 
+## Show progress and capacity
+
+Use `GlassProgressView` for a task with a known fraction and `GlassGauge` for a reading in its own units. Keep the values in the host view. Give each indicator a stable ID and an accessible name. Add visible labels and units to your layout as needed.
+
+```rust
+use glassloom::{GlassGauge, GlassProgressView, gpui::{div, prelude::*, px, rgb}};
+
+let tint = rgb(0xffb333);
+let download = GlassProgressView::new("download", "Download", 0.51).tint(tint);
+let storage = GlassGauge::new("storage", "Storage used", 0.0..=200., 102.)
+    .circular()
+    .tint(tint);
+let indicators = div().w(px(240.)).flex().flex_col().child(download).child(storage);
+```
+
+Bars take the available width. Use `.circular()` for a 32 pt progress ring or a 58 pt capacity ring. The gauge requires a finite increasing range. Both controls clamp out-of-range values and treat NaN as the minimum. They expose the current reading without adding an extra Tab stop. Call `cx.notify()` after a host value changes.
+
+Run the [example](../crates/glassloom/examples/indicators.rs) and adjust the percentage with the Stepper or Left and Right. Click the material name to cycle through Clear, Regular and Frosted. The bar and ring are foreground content on one shared glass panel.
+
+```sh
+cargo run --locked -p glassloom --example indicators
+# Linux, after ./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example indicators
+```
+
+Append `-- --study` to show the [four comparison styles](../crates/glassloom/examples/indicators/scene.rs) on a plain background. Home and End select the endpoints. Keys 1 through 6 select amber samples and 7 and 8 select rose. For a [SwiftUI comparison](research.md#progress-and-capacity) run `./scripts/compare-indicators` on a 2× Mac with Screen Recording and Accessibility access. For the Linux replays, run `./scripts/compare-linux --indicators` and repeat with `GLASS_APPEARANCE=dark`.
+
 ## Add a stepper
 
 Use `GlassStepper` for a quantity with a lower and upper limit. Keep the current value in your view and display it beside the arrows. Supply a stable ID and an accessible label even when the visible label lives elsewhere.

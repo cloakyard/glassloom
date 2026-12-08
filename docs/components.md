@@ -2,7 +2,7 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified across all three platforms (0% complete, 100% pending). 9 partial and 125 planned.**
+**0 of 134 verified across all three platforms (0% complete, 100% pending). 11 partial and 123 planned.**
 
 The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the desktop equivalents we want to support, including some interactions with iOS references. Platform-specific references, legacy APIs and companion frameworks appear separately at the end.
 
@@ -60,8 +60,8 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Protect input and accessibility output while matching editing and autofill behavior. |
 | [`TextInputBorderShape`](https://developer.apple.com/documentation/swiftui/shapes) | — | Planned | Planned | Planned | Compare native text input outlines, corner adaptation and focus indication. |
 | [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | — | Planned | Planned | Planned | Check multiline selection, rich text, undo, find, scrolling and composition. |
-| [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare linear, circular, timed and indeterminate states with reduced motion. |
-| [`Gauge`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match linear, capacity, circular and accessory styles with range labels. |
+| [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassProgressView` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Compare indeterminate and timed updates, reduced motion, spoken announcements and Windows rendering. |
+| [`Gauge`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassGauge` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Compare labeled and accessory styles, spoken range changes and Windows rendering. |
 | [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Compare icon, title, description, actions and empty search states. |
 
 ## Menus and commands

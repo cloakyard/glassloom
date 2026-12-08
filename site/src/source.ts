@@ -1,4 +1,9 @@
 export const sources = [
+  { path: "evidence/interaction/indicators/results.json", file: "indicators", label: "Progress and capacity against SwiftUI in both appearances" },
+  { path: "evidence/interaction/indicators/linux/light/results.json", file: "indicators-linux-light", label: "Light progress and capacity on X11 and Wayland" },
+  { path: "evidence/interaction/indicators/linux/dark/results.json", file: "indicators-linux-dark", label: "Dark progress and capacity on X11 and Wayland" },
+  { path: "crates/glassloom/examples/indicators.rs", file: "indicators.rs", label: "Download and storage example" },
+  { path: "crates/glassloom/examples/indicators/scene.rs", file: "indicator-scene.rs", label: "Four indicator styles in the comparison" },
   { path: "evidence/interaction/stepper/results.json", file: "stepper", label: "Stepper repeat timing, arrow appearance and Mac accessibility" },
   { path: "evidence/interaction/stepper/linux/light/results.json", file: "stepper-linux-light", label: "Stepper on X11 and Wayland in light mode" },
   { path: "evidence/interaction/stepper/linux/dark/results.json", file: "stepper-linux-dark", label: "Stepper on X11 and Wayland in dark mode" },

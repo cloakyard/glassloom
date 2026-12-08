@@ -1291,6 +1291,23 @@ The selected face measured 53 pt across the pointer drag in both window appearan
 
 On Linux ARM64, the same Rust example exposed the Range group and all three radio choices in X11/Openbox and Wayland/Sway. An external AT-SPI client selected Far and read back Far as the only checked choice. These runs exercised accessibility on Mesa software Vulkan. The optical comparison above used macOS Metal. [Linux action receipts](../evidence/interaction/picker/linux-atspi.json)
 
+### Progress and capacity
+
+The [SwiftUI fixture](../reference/interaction/IndicatorsReference.swift) places [ProgressView](https://developer.apple.com/documentation/swiftui/progressview) and [Gauge](https://developer.apple.com/documentation/swiftui/gauge) over a plain teal background. The [same replay](../reference/interaction/IndicatorsReplay.swift) updates four labeled values, waits 450 ms and takes a window capture and an external accessibility reading. It checks zero, 1%, 25%, 50%, 73%, 99%, completion, reversal to 37%, reset, two rose samples and another reset. The visible controls have no text. The named dashboard in the example is a separate composition.
+
+The [Mac results](../evidence/interaction/indicators/results.json) average absolute RGB channel differences on a 0–255 scale over 12 equally weighted captures on macOS 27.2.1 at 2×. Each crop uses the visible track bounds including the empty middle of each ring.
+
+| SwiftUI style | Crop in points | Light | Dark |
+| --- | --- | --- | --- |
+| Linear progress | 240 × 8 | 0.256 | 0.471 |
+| Circular progress | 32 × 32 | 1.855 | 1.525 |
+| Linear capacity | 240 × 16 | 0.243 | 0.425 |
+| Accessory circular capacity | 58 × 58 | 0.959 | 0.959 |
+
+SwiftUI keeps a small colored cap on the progress bar at zero. The gauge empties. The ring tint adjustment is approximate and was fitted to amber and rose on this backdrop. The [verifier](../scripts/verify-indicators.py) measures the filled region independently so reversed fills, stale frames and incorrect colors can fail even if the value is right.
+
+All four Mac readings were read-only, with the same names, limits and values. SwiftUI reported AXUnknown for both gauges on this build. Glassloom uses AXLevelIndicator. Both apps reported AXProgressIndicator for progress. Linux reported AT-SPI level bars and progress bars. The [light](../evidence/interaction/indicators/linux/light/results.json) and [dark](../evidence/interaction/indicators/linux/dark/results.json) runs used llvmpipe on X11 and Wayland at 1× and 2×. They compare the filled regions with SwiftUI at the same scale, averaging the native 2× reference down to 1× where needed. These checks cover settled frames and external value queries. Motion, spoken feedback, other tints and backdrops, hardware Vulkan and Windows need separate measurements.
+
 ### Desktop stepper
 
 The [SwiftUI Stepper](https://developer.apple.com/documentation/swiftui/stepper) in the [native fixture](../reference/interaction/StepperReference.swift) uses a hidden label, a range of 0 through 20 and a step of two. Both windows ran the [same pointer replay](../reference/interaction/StepperReplay.swift) on macOS 27.2.1 at 2×. The verifier centers the 40 × 48 pixel crop in each window, accounting for GPUI’s one additional point of window height. The measurements cover the default compact face on one teal background.
