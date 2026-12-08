@@ -1,0 +1,72 @@
+---
+const states = [
+  ["rest", "Rest", "The blue face picks up a little of the background. Look for the narrow reflection along its top and bottom edges."],
+  ["held", "Held", "A press darkens the face in light mode and brightens it in dark mode. The desktop button keeps its shape."],
+  ["drag-out", "Outside", "Moving outside restores the resting shade. Releasing here cancels the action."],
+  ["reentered", "Back inside", "Move back over the button and the pressed shade returns. Releasing here fires the action once."],
+  ["disabled", "Disabled", "Disabling the action removes the accent and lets the teal backdrop show through."],
+] as const;
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/button/prominent/{light,dark}/{swiftui,gpui}/{rest,held,drag-out,reentered}.png",
+  "../../../evidence/interaction/button/prominent/tones/{light,dark}/{swiftui,gpui}/teal-disabled.png",
+  "../../../evidence/interaction/button/prominent/linux/{light,dark}/x11-2/{teal-enabled,held,drag-out,reentered,teal-disabled}.png",
+], { eager: true, query: "?url", import: "default" });
+---
+<section id="prominent-glass-button" class="measurement-study" tabindex="-1">
+  <h2>How a prominent button responds</h2>
+  <p>Follow a press across the edge of Soundings. These 2× captures show SwiftUI beside Glassloom on macOS and Linux. Switch the study appearance to see the direction of the color change reverse.</p>
+  <fieldset class="picker">
+    <legend>Action state</legend>
+    <div class="air-segments">
+      {states.map(([id, label]) => <label class="air-segment">
+        <input type="radio" name="prominent" value={id} checked={id === "held"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {states.map(([id, label, caption]) => <div data-phase={id}>
+    {(["light", "dark"] as const).map(theme => (
+      <figure class={"capture-" + theme} data-state={id}>
+        <div class="comparison">
+          {["SwiftUI", "Mac", "Linux"].map(name => {
+            const linux = name === "Linux";
+            const grid = linux || id === "disabled";
+            const directory = linux ? `linux/${theme}/x11-2`
+              : (grid ? "tones/" : "") + theme + (name === "SwiftUI" ? "/swiftui" : "/gpui");
+            const phase = id === "disabled" ? "teal-disabled" : linux && id === "rest" ? "teal-enabled" : id;
+            const src = images[`../../../evidence/interaction/button/prominent/${directory}/${phase}.png`];
+            if (!src) throw new Error("Missing prominent button " + directory + "/" + phase);
+            return <div class="sample">
+              <span>{name}</span>
+              <div class="crop">
+                <img src={src} width="720" height={name === "Mac" ? 682 : 680} loading="lazy"
+                  class:list={{ grid }} alt={`${name === "SwiftUI" ? name : "Glassloom on " + name} prominent button in ${theme} mode, ${label.toLowerCase()}`} />
+              </div>
+            </div>;
+          })}
+        </div>
+        <figcaption>{caption}</figcaption>
+        <p class="study-links"><a href="/source/prominent.txt">Mac replay</a><a href={`/source/prominent-linux-${theme}.txt`}>Linux replay</a><a href="/source/prominent-sizes.txt">Five sizes</a><a href="/source/prominent-tones.txt">Four backdrops</a><a href="/guide/#emphasize-an-action">Use this style</a></p>
+      </figure>
+    ))}
+  </div>)}
+  <p>With Keyboard Navigation on, SwiftUI accepted one Space press after the focused button became disabled. Glassloom ignored it. <a href="/source/prominent-navigation.txt">Inspect the keyboard comparison</a></p>
+</section>
+<style>
+  #prominent-glass-button:has([value="rest"]:checked) [data-phase]:not([data-phase="rest"]),
+  #prominent-glass-button:has([value="held"]:checked) [data-phase]:not([data-phase="held"]),
+  #prominent-glass-button:has([value="drag-out"]:checked) [data-phase]:not([data-phase="drag-out"]),
+  #prominent-glass-button:has([value="reentered"]:checked) [data-phase]:not([data-phase="reentered"]),
+  #prominent-glass-button:has([value="disabled"]:checked) [data-phase]:not([data-phase="disabled"]) { display: none; }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); }
+  .sample { text-align: center; font-size: var(--air-text-label); }
+  .crop { margin-block-start: var(--air-space-8); aspect-ratio: 144 / 76; position: relative; overflow: hidden; }
+  /* Center the large button at (180, 90) in the replay and (270, 232) in the grid. */
+  .crop img { position: absolute; inline-size: 250%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -26.47%); }
+  .crop img.grid { transform: translate(-75%, -68.24%); }
+  @media (max-width: 36rem) {
+    .comparison { grid-template-columns: 1fr; }
+    .sample { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; text-align: start; }
+    .crop { margin: 0; aspect-ratio: 144 / 48; }
+  }
+</style>

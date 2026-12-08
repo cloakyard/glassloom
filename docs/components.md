@@ -29,7 +29,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 
 | Apple API | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- |
-| [`Button`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassButton` | [Partial](../evidence/interaction/button/results.json) | [Partial](../evidence/interaction/button/linux-atspi.json) | Planned | Extend the glass style to prominent, bordered, plain, destructive and default actions. Resolve moving rims and focus gaps. |
+| [`Button`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | `GlassButton` | [Partial](../evidence/interaction/button/results.json) | [Partial](../evidence/interaction/button/linux-atspi.json) | Planned | Refine prominent rims and custom accents. Compare bordered, plain, destructive and default actions. Resolve moving rims and focus gaps. |
 | [`Link`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match URL activation, keyboard navigation, hover and disabled behavior. |
 | [`SharePreview`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Match preview title, image, icon and fallback for shared items. |
 | [`ShareLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | — | Planned | Planned | Planned | Provide a share preview, native destination choice and cancellation. |

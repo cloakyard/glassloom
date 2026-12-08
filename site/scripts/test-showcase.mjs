@@ -772,16 +772,21 @@ async function checkCaptures(page) {
       for (const style of Object.values(indicatorReport[appearance].comparisons))
         assert(text.includes(style.rgbMAE[i].toFixed(2)));
     }
-    const toggleButton = page.locator("#glass-toggle-button");
-    for (const phase of ["off", "mixed", "on", "on-down", "disabled-on"]) {
-      await toggleButton.locator(`input[value="${phase}"]`).check();
-      const figure = toggleButton.locator("figure:visible");
-      assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
-      assert.equal(await figure.getAttribute("data-state"), phase);
-      assert.equal(await figure.locator("img").count(), 3);
-      for (const img of await figure.locator("img").all()) {
-        await img.evaluate(el => el.decode());
-        assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+    for (const [selector, phases] of [
+      ["#glass-toggle-button", ["off", "mixed", "on", "on-down", "disabled-on"]],
+      ["#prominent-glass-button", ["rest", "held", "drag-out", "reentered", "disabled"]],
+    ]) {
+      const study = page.locator(selector);
+      for (const phase of phases) {
+        await study.locator(`input[value="${phase}"]`).check();
+        const figure = study.locator("figure:visible");
+        assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
+        assert.equal(await figure.getAttribute("data-state"), phase);
+        assert.equal(await figure.locator("img").count(), 3);
+        for (const img of await figure.locator("img").all()) {
+          await img.evaluate(el => el.decode());
+          assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+        }
       }
     }
     const checkbox = page.locator("#glass-checkbox figure:visible");

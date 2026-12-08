@@ -298,6 +298,32 @@ cargo build --locked --manifest-path ports/linux/Cargo.toml --example button
 python3 ports/linux/verify-button.py "$!"
 ```
 
+## Emphasize an action
+
+Use `.prominent(true)` on the primary action in a group. The modifier leaves the button’s size, accessibility role and action handler intact. The host still decides what Return does.
+
+```rust
+use glassloom::GlassButton;
+
+let save = GlassButton::new("save", "Save", move |_, cx| {
+    let _ = view.update(cx, |view, cx| view.save(cx));
+})
+.prominent(true)
+.disabled(!can_save);
+```
+
+Here `view` is a weak handle to your view, `save` is your handler and `can_save` comes from your model. Disabled actions lose the accent. For persistent selection use `GlassButton::toggle`, which owns its own selected appearance and ignores this modifier.
+
+```sh
+cargo run --locked -p glassloom --example button_sizes -- --prominent
+# Linux after ./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example button_sizes -- --prominent
+```
+
+The [SwiftUI comparison](research.md#prominent-glass-button) covers the standard blue accent. macOS reads the system accent. Other platforms use blue. Expect differences on light backdrops and with custom accents.
+
+On a 2× Mac with Keyboard Navigation off, use `./scripts/compare-button --prominent` for input and `./scripts/compare-button --prominent --tones` for the four backdrops. For focused replays, append `--keyboard-navigation` to the single-button command or run `./scripts/compare-button --prominent --sizes --keyboard-navigation`. This option temporarily changes the desktop setting and restores it on exit. On Linux, run `./scripts/compare-linux --button-prominent` and repeat with `GLASS_APPEARANCE=dark`.
+
 ## Group two toolbar buttons
 
 For equal circular buttons, [`GlassToolbarGroup`](../crates/glassloom/src/toolbar_group.rs) lays out the controls and paints one shared surface behind them. Give the group a stable ID and each button its own ID and accessible name. The group computes its size from the diameter, button count and gaps.

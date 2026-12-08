@@ -142,6 +142,8 @@ The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value
 
 ### Button interaction and focus
 
+[Prominent buttons](research.md#prominent-glass-button) now cover five sizes, four backdrops and two appearances. The desktop action keeps its outline during drag. The light rim and ivory backdrop still diverge from SwiftUI. Custom accents, disabled keyboard behavior and live Windows comparisons remain open.
+
 [Interrupted presses](research.md#interrupted-button-presses) match SwiftUI’s ten release decisions in both Mac appearances. A temporarily disabled button can finish a press, while a replacement cannot inherit one. Keep the broader interruption milestone open for other controls, touch paths and platform checks.
 
 [Solid button presses](research.md#opaque-button-presses) now keep the label readable at five sampled strengths on macOS and Linux. macOS matches the native press change within 2.5 levels per channel on average across each measured Clear and Regular pair. SwiftUI retains more backdrop color. Windows and touch behavior still need separate runs.
