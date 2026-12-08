@@ -133,6 +133,7 @@ export const sources = [
   { path: "evidence/interaction/toolbar-group/pair/results.json", file: "toolbar-groups", label: "Toolbar gap and silhouette measurements" },
   { path: "crates/glassloom/examples/toolbar.rs", file: "toolbar.rs", label: "Toolbar example application" },
   { path: "crates/glassloom/examples/toolbar/pair.rs", file: "toolbar-pair.rs", label: "Two- and three-button toolbar layout" },
+  { path: "evidence/interaction/switch/lens/results.json", file: "switch-lens", label: "Switch lens preparation, early presses and reversals on software Vulkan" },
   { path: "evidence/interaction/switch/handoff/results.json", file: "switch-handoff", label: "Switch motion and final glass during Linux startup" },
   { path: "evidence/interaction/switch/lift/results.json", file: "switch-lift", label: "First and repeat switch presses on Linux, SwiftUI and Metal" },
   { path: "evidence/interaction/switch/lifecycle/results.json", file: "switch-lifecycle", label: "Switch releases before and after calibration against SwiftUI" },

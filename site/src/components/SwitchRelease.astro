@@ -1,15 +1,15 @@
 ---
 import report from "../../../evidence/interaction/switch/lifecycle/results.json";
-import handoff from "../../../evidence/interaction/switch/handoff/results.json";
+import lenses from "../../../evidence/interaction/switch/lens/results.json";
 import timings from "../../../evidence/interaction/switch/lift/results.json";
 
-const captures = import.meta.glob<string>("../../../evidence/interaction/switch/{lifecycle,lift,handoff}/*.{mp4,png}",
+const captures = import.meta.glob<string>("../../../evidence/interaction/switch/{lifecycle,lift,lens}/*.{mp4,png}",
   { eager: true, query: "?url", import: "default" });
 const gestures = [
   { id: "late-left", label: "Release left", caption: "The last drag points right, but the pointer lifts on the left. The old switch turned on. SwiftUI and Glassloom both return to off." },
   { id: "restored", label: "Restore", caption: "The app disables the switch mid-drag, then enables it again. Watch the thumb turn white on the right, lift again and switch on when released. The old thumb drops back to the left." },
   { id: "lift", label: "First press", caption: "Watch the white thumb fade into glass. Without preparation, the Linux switch stays white and then jumps to its final shape." },
-  { id: "startup", label: "At launch", caption: "Press as the app opens. The previous Linux thumb jumped from white to glass. The new thumb grows and fades while the shader loads." },
+  { id: "startup", label: "At launch", caption: "Press as the app opens. Watch the edge of the thumb as the translucent fill gives way to refracted glass." },
 ] as const;
 ---
 <section id="switch-release" class="measurement-study" tabindex="-1">
@@ -29,12 +29,12 @@ const gestures = [
       const firstPress = id === "lift";
       const startup = id === "startup";
       const path = "../../../evidence/interaction/switch/" +
-        (startup ? "handoff/" + theme : firstPress ? "lift/" + theme : "lifecycle/" + theme + "-" + id);
+        (startup ? "lens/" + theme : firstPress ? "lift/" + theme : "lifecycle/" + theme + "-" + id);
       const labels = firstPress ? ["SwiftUI", "Unprepared", "Prepared"] : ["SwiftUI", "Before", "Glassloom"];
       const sample = timings[theme];
       const cold = Math.round(sample.cold["x11-2"].first.core_gone_ms[1]);
       const prepared = Math.round(sample.prepared["x11-2"].first.core_gone_ms[1]);
-      const early = handoff[theme].immediate["x11-2"].first;
+      const early = lenses[theme].immediate["x11-2"];
       const poster = captures[path + ".png"];
       const clip = captures[path + ".mp4"];
       if (!poster || !clip) throw new Error("Missing switch capture " + path);
@@ -48,9 +48,9 @@ const gestures = [
         <figcaption>
           {caption}
           {startup ? <>
-            <p>In this 2× X11 recording, the white center disappeared by {Math.round(early.core_gone_ms[1])} ms. The switch used a translucent fill until the real glass took over. The full image matched the held reference by {Math.round(early.exact_held_ms[1])} ms.</p>
+            <p>On X11 at 2×, the whole thumb matched the held image by {Math.round(early.first.exact_held_ms[1])} ms with the smaller shader, down from {Math.round(early.previous_exact_held_ms[1])} ms. The white center faded a little later, at {Math.round(early.first.core_gone_ms[1])} ms compared with {Math.round(early.previous_core_gone_ms[1])} ms before.</p>
             <p>These clips play at quarter speed. Linux times mark completed screenshots on software Vulkan. SwiftUI uses Mac frame timestamps.</p>
-            <p class="study-links"><a href="/source/switch-handoff.txt">Compare launch timings</a><a href="/guide/#add-a-glass-switch">Use the switch</a></p>
+            <p class="study-links"><a href="/source/switch-lens.txt">Compare launch timings</a><a href="/guide/#add-a-glass-switch">Use the switch</a></p>
           </> : firstPress ? <>
             <p>At quarter speed, compare SwiftUI with two Linux runs on X11 at 2×. The first screenshot without a white core finished at {cold} ms without preparation and {prepared} ms with it.</p>
             <p>These presses followed a one-second pause. Choose At launch to see what happens when input arrives during preparation.</p>

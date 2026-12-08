@@ -1534,7 +1534,7 @@ done
 
 The [startup study](../evidence/interaction/switch/handoff/results.json) separates the thumb’s motion from the time when the entire crop first matches the fully rendered reference. The old renderer discarded a pending worker response when the first lens arrived. It could compile a second pipeline on the drawing thread. Reusing the worker alone still left a queue stall on software Vulkan. Connecting the pointer during launch exposed three skipped lifts in eight [intermediate-build recordings](../evidence/interaction/switch/handoff/contended). All three were on Wayland.
 
-The [window patch](../patches/zed-linux-glass-handoff.patch) now tracks the lifetime of the worker without holding the window open. During preparation the switch paints its ordinary animated geometry with a tinted fill and keyline. It continues requesting frames while held until it can paint the refracted backdrop. On CPU adapters only, the worker gives input up to 400 ms to arrive after encoding. It then checks for a quiet 50 ms interval, for at most 600 ms. A failed worker releases its token and allows the regular drawing path to run.
+The [window patch](../patches/zed-linux-glass-handoff.patch) now tracks the lifetime of the worker without holding the window open. During preparation the switch paints its ordinary animated geometry with a tinted fill and keyline. It continues requesting frames while held until it can paint the refracted backdrop. In the first version, CPU adapters waited up to 400 ms for input after encoding. The worker then checked for a quiet 50 ms interval, for at most 600 ms. The [smaller lens shader](#faster-switch-refraction-on-software-vulkan) removes both waits. A failed worker releases its token and allows the regular drawing path to run.
 
 Each row covers eight fresh llvmpipe windows across X11 and Wayland, 1× and 2×, light and dark. Times in milliseconds are the ends of screenshot intervals measured from issuing the press. Exact agreement includes the rim and requires every subsequent held sample to match the archived cold shader crop. The 95% column uses only the average center color.
 
@@ -1546,9 +1546,31 @@ Each row covers eight fresh llvmpipe windows across X11 and Wayland, 1× and 2×
 
 All 24 first holds showed at least three distinct intermediate color bands. Faster feedback costs some time to full refraction on early presses. A separate [eight-window turn](../evidence/interaction/switch/handoff/turn) moved the thumb right, reversed it, and released after 364–383 ms. Its center moved from 6.75–7.5 pt right of center back to 2.5–3.5 pt. Each late release image matched a second release with the same pointer position. No host value changed. A fourth schedule in the report preserves the eight earlier contention trials.
 
-The Mac reference uses frame timestamps. A fresh SwiftUI replay on macOS 27.2.1 lost the white center at 67 ms in light mode and 61 ms in dark mode. Those times cannot be compared as presentation latency with Linux screenshots. The startup clips use the archived SwiftUI press and the original and revised 2× X11 recordings without the pause. The first visible fill is an approximation. Hardware GPUs, other backdrops and input during the queue submission itself are still open.
+The Mac reference uses frame timestamps. A fresh SwiftUI replay on macOS 27.2.1 lost the white center at 67 ms in light mode and 61 ms in dark mode. Those times cannot be compared as presentation latency with Linux screenshots. The startup clips use the archived SwiftUI press and the original and revised 2× X11 recordings without the pause. The first visible fill is an approximation. This first study left hardware GPUs, other backdrops and input during queue submission open.
 
 Use `./scripts/compare-linux --switch --first-press --startup` or `--startup-turn` in each appearance for live checks. Regrade all 40 windows with `python3 scripts/verify-switch-lift.py evidence/interaction/switch/handoff --handoff --check-recorded`. Add `--video` to regenerate the quarter-speed comparison.
+
+#### Faster switch refraction on software Vulkan
+
+The [new study](../evidence/interaction/switch/lens/results.json) pairs 16 early presses with the previous build by appearance, scale, compositor and input schedule. On llvmpipe, the median time from pressing to an exact held image fell from **571 to 246 ms**. The white center disappeared later, moving from 78 to 92 ms at the median. The table uses the end of each screenshot interval. Every new exact match finished before its paired earlier interval started.
+
+| First press in eight windows | White center gone | Exact held image | Previous exact image |
+| --- | --- | --- | --- |
+| Pointer connected during startup | 70–124 ms | 231–292 ms | 548–598 ms |
+| Pointer connected after mapping | 63–106 ms | 232–262 ms | 525–589 ms |
+| No pause after moving onto the switch | 92–148 ms | 234–314 ms | Separate stress test |
+
+A [smaller fragment shader](../ports/linux/renderer/lifted.wgsl) prepares only a single active minifying lens on CPU adapters. It uses the shared vertex, material and shape definitions. The renderer keeps the full pipeline available on demand for buttons, groups, inactive windows and other surfaces. [Two offscreen runs](../evidence/performance/lens) compare the prepared and general paths on changing texture data at 1×, 1.5× and 2×. Each checks 192 images against the full shader after individual lenses and overlapping panels, including Clear, Regular, Frosted and an intermediate strength. The direct, intermediate and final copied images must match every channel.
+
+The [first stress run](../evidence/interaction/switch/lens/uncapped/light/x11-2) exposed one skipped lift. A 2× X11 press landed 5 ms into a 115 ms submission. The center jumped to the second half of its fade, leaving one intermediate color band. When a frame spans preparation, the switch now advances the rising fade by at most 50 ms per step. The horizontal spring and release still use input time. The [same case](../evidence/interaction/switch/lens/submit/light/x11-2) then showed five intermediate bands. The two builds still took about 140–170 ms to lose the white center in this case.
+
+Five of the eight final stress presses fell entirely inside the CPU call to `queue.submit`, including both compositors. The others landed before or after it. The debug probe compares system-clock timestamps from the worker and the pointer process. Monotonic clocks measure the animation. These intervals cannot establish GPU completion or display latency. Eight further windows reversed direction and released without changing the binding. Each final resting image matched a warm release at the same pointer position.
+
+An initial 2× X11 dark run showed a light resting track in its first screenshot. The next capture was dark. The fixture now counts early frames in the other appearance and waits for the requested one. A brief light frame at startup remains possible. Hardware Vulkan, physical touch and other backdrops still need live coverage.
+
+On macOS 27.2.1, [two dark drag recordings](../evidence/interaction/switch/drag-repeat/results.json) show why the Mac timing gate stays open. On the first replay SwiftUI crossed the midpoint at 141.0 ms and GPUI at 184.7 ms. Mean position error was 2.299 pt, over the 2 pt limit. The repeat measured 136.4 and 144.7 ms with 0.292 pt mean error. Rim span error was under 0.6 pt in both. The excerpts retain the original timestamps and frames bracketing the 350 ms measurement.
+
+Run `./scripts/compare-linux --switch --first-press` in both appearances with `--startup`, `--immediate`, `--submit`, `--startup-turn` and no extra flag. Regrade the 40 windows and eight earlier stress cases with `python3 scripts/verify-switch-lift.py evidence/interaction/switch/lens --specialized --check-recorded`. Add `--video` for the [light](../evidence/interaction/switch/lens/light.mp4) and [dark](../evidence/interaction/switch/lens/dark.mp4) quarter-speed clips. These pair the archived SwiftUI press with the earlier and current 2× X11 runs after mapping.
 
 ### Desktop glass menu
 

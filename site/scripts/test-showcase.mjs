@@ -1242,9 +1242,10 @@ async function checkCaptures(page) {
       const [mac, linux] = await panel.locator("a").evaluateAll(links => links.map(a => a.href));
       const data = (await (await page.request.get(mac)).json())[appearance];
       if (gesture === "startup") {
-        const sample = data.immediate["x11-2"].first;
+        const { first, previous_exact_held_ms: previous, previous_core_gone_ms: fade } = data.immediate["x11-2"];
+        assert(first.exact_held_ms[1] < previous[0]);
         const caption = await panel.innerText();
-        for (const ms of [sample.core_gone_ms[1], sample.exact_held_ms[1]]) {
+        for (const ms of [first.core_gone_ms[1], first.exact_held_ms[1], previous[1], fade[1]]) {
           assert(caption.includes(Math.round(ms) + " ms"));
         }
         for (const row of Object.values(data.startup)) {
