@@ -1,0 +1,922 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "query_scope_results_and_focus": 19,
+      "max_row_center_error_pt": 0.0,
+      "max_highlight_error_pt": 0.0,
+      "max_empty_vertical_error_pt": 1.0,
+      "different_scope_highlights": [
+        "water",
+        "filtered",
+        "narrow",
+        "miss",
+        "delete",
+        "submit",
+        "clear"
+      ],
+      "native_submits": 3,
+      "glassloom_submits": 2
+    },
+    "frames": {
+      "initial": {
+        "row_centers_pt": [
+          102.0,
+          154.0,
+          206.0,
+          258.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      },
+      "focus": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0,
+          294.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "first": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "prefix": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "next": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 64.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "second": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 88.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "previous": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 64.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "again": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 88.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "complete": {
+        "row_centers_pt": [
+          138.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "cancel": {
+        "row_centers_pt": [
+          102.0,
+          154.0,
+          206.0,
+          258.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      },
+      "refocus": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0,
+          294.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "water": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "filtered": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "narrow": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "miss": {
+        "row_centers_pt": [],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": [
+          208.0,
+          242.0,
+          273.0,
+          284.0,
+          298.0,
+          312.0
+        ]
+      },
+      "delete": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "submit": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "clear": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "dismiss": {
+        "row_centers_pt": [
+          102.0,
+          154.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      }
+    },
+    "submit_callbacks": 2
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "query_scope_results_and_focus": 19,
+      "max_row_center_error_pt": 0.0,
+      "max_highlight_error_pt": 0.0,
+      "max_empty_vertical_error_pt": 1.5,
+      "different_scope_highlights": [
+        "water",
+        "filtered",
+        "narrow",
+        "miss",
+        "delete",
+        "submit",
+        "clear"
+      ],
+      "native_submits": 3,
+      "glassloom_submits": 2
+    },
+    "frames": {
+      "initial": {
+        "row_centers_pt": [
+          102.0,
+          154.0,
+          206.0,
+          258.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      },
+      "focus": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0,
+          294.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "first": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "prefix": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "next": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 64.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "second": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 88.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "previous": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 64.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "again": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 88.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "complete": {
+        "row_centers_pt": [
+          138.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "cancel": {
+        "row_centers_pt": [
+          102.0,
+          154.0,
+          206.0,
+          258.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      },
+      "refocus": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0,
+          294.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "water": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "filtered": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "narrow": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "miss": {
+        "row_centers_pt": [],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": [
+          208.5,
+          242.0,
+          272.0,
+          283.5,
+          297.0,
+          311.5
+        ]
+      },
+      "delete": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "submit": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "clear": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "dismiss": {
+        "row_centers_pt": [
+          102.0,
+          154.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      }
+    },
+    "submit_callbacks": 2
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "query_scope_results_and_focus": 19,
+      "max_row_center_error_pt": 0.0,
+      "max_highlight_error_pt": 0.0,
+      "max_empty_vertical_error_pt": 1.0,
+      "different_scope_highlights": [
+        "water",
+        "filtered",
+        "narrow",
+        "miss",
+        "delete",
+        "submit",
+        "clear"
+      ],
+      "native_submits": 3,
+      "glassloom_submits": 2
+    },
+    "frames": {
+      "initial": {
+        "row_centers_pt": [
+          102.0,
+          154.0,
+          206.0,
+          258.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      },
+      "focus": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0,
+          294.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "first": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "prefix": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "next": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 64.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "second": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 88.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "previous": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 64.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "again": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 88.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "complete": {
+        "row_centers_pt": [
+          138.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "cancel": {
+        "row_centers_pt": [
+          102.0,
+          154.0,
+          206.0,
+          258.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      },
+      "refocus": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0,
+          294.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "water": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "filtered": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "narrow": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "miss": {
+        "row_centers_pt": [],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": [
+          208.0,
+          242.0,
+          273.0,
+          284.0,
+          298.0,
+          312.0
+        ]
+      },
+      "delete": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "submit": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "clear": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "dismiss": {
+        "row_centers_pt": [
+          102.0,
+          154.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      }
+    },
+    "submit_callbacks": 2
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "query_scope_results_and_focus": 19,
+      "max_row_center_error_pt": 0.0,
+      "max_highlight_error_pt": 0.0,
+      "max_empty_vertical_error_pt": 1.5,
+      "different_scope_highlights": [
+        "water",
+        "filtered",
+        "narrow",
+        "miss",
+        "delete",
+        "submit",
+        "clear"
+      ],
+      "native_submits": 3,
+      "glassloom_submits": 2
+    },
+    "frames": {
+      "initial": {
+        "row_centers_pt": [
+          102.0,
+          154.0,
+          206.0,
+          258.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      },
+      "focus": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0,
+          294.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "first": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "prefix": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "next": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 64.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "second": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 88.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "previous": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 64.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "again": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0
+        ],
+        "highlight_pt": 88.0,
+        "visible_suggestions": 3,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "complete": {
+        "row_centers_pt": [
+          138.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "cancel": {
+        "row_centers_pt": [
+          102.0,
+          154.0,
+          206.0,
+          258.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      },
+      "refocus": {
+        "row_centers_pt": [
+          138.0,
+          190.0,
+          242.0,
+          294.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 0,
+        "empty_edges_pt": []
+      },
+      "water": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "filtered": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "narrow": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "miss": {
+        "row_centers_pt": [],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": [
+          208.5,
+          242.0,
+          272.0,
+          283.5,
+          297.0,
+          311.5
+        ]
+      },
+      "delete": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 2,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "submit": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "clear": {
+        "row_centers_pt": [
+          138.0,
+          190.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": 1,
+        "empty_edges_pt": []
+      },
+      "dismiss": {
+        "row_centers_pt": [
+          102.0,
+          154.0
+        ],
+        "highlight_pt": null,
+        "visible_suggestions": 0,
+        "painted_scope": null,
+        "empty_edges_pt": []
+      }
+    },
+    "submit_callbacks": 2
+  }
+}

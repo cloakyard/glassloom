@@ -1,0 +1,19 @@
+initial
+focus 480 26
+first l
+prefix a
+next down
+second down
+previous up
+again down
+complete enter
+cancel escape
+refocus 480 26
+water 69 70
+filtered l
+narrow a
+miss z
+delete backspace
+submit enter
+clear 574 26
+dismiss escape
