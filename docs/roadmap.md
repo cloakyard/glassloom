@@ -154,7 +154,7 @@ The [shape study](research.md#shape-outlines-and-glass) compares six filled shap
 
 ### Single-line fields
 
-The [field comparison](research.md#single-line-fields) covers editing, focus, masked rendering and clipboard behavior on Mac and software Linux. Check mouse selection across a scrolling edge, undo, word navigation, validation, input methods, native clipboard commands, secure keyboard entry, autofill, accessibility and Windows before treating these fields as verified.
+The [field comparison](research.md#single-line-fields) covers word editing, focus, masking and clipboard behavior on Mac and software Linux. Linux AT-SPI can read the name, select a word and move the caret. Check the 5.5 pt Linux text width difference, drag selection across a scrolling edge, undo, validation, input methods, native clipboard commands, secure keyboard entry, autofill, assistive text replacement and Windows before treating these fields as verified.
 
 ### Search and completion
 

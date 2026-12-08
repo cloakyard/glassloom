@@ -204,7 +204,11 @@ fn fields<T: 'static>(window: &mut Window, cx: &mut Context<T>)
 
 The [example view](../crates/glassloom/examples/fields/scene.rs) subscribes to `GlassFieldSubmit` on each field. The event carries no value. Read the name with `self.name.read(cx).text()`. Both controls support `set_text`, `select_all` and `selection_utf16`. Keyboard movement and deletion work in grapheme clusters. Platform selections use UTF-16 offsets. Tabs and line breaks in inserted text become spaces.
 
-**Masked input is experimental.** Use synthetic values while evaluating it. The secure field paints one dot per grapheme, blocks Copy and Cut and declines platform text-range reads. It accepts Paste. The host can read the original with `expose_secret()`. Values live in ordinary memory without guaranteed erasure. Linux AT-SPI reports both roles and focus but lacks the Text interface for reading and editing. OS secure keyboard entry, password manager support, input methods and screen reader disclosure still need work and testing.
+To move by word in Name or search, use Option–Left or Option–Right on Mac and Ctrl–Left or Ctrl–Right on Linux. Hold Shift to extend the selection. Use the same modifier with Backspace or Delete to delete toward the previous word start or the next word end. In a masked field, these shortcuts treat the entire value as one unit to avoid disclosing word boundaries.
+
+On Linux, `GlassTextField` exposes plain text, caret and selection over AT-SPI. A client can change the caret or select a range. AT-SPI counts Unicode code points, while `selection_utf16()` counts UTF-16 units. The password field exposes its role and label without a readable text value.
+
+**Masked input is experimental.** Use synthetic values while evaluating it. The secure field paints one dot per grapheme, blocks Copy and Cut and declines platform text-range reads. It accepts Paste. The host can read the original with `expose_secret()`. Values live in ordinary memory without guaranteed erasure. OS secure keyboard entry, password manager support, input methods and screen reader disclosure still need work and testing.
 
 The default clipboard belongs to the system. Pass `.private_clipboard(board.clone())` to each constructor's result with a shared `GlassFieldClipboard::default()` to keep transfers inside your app. The [comparison](research.md#single-line-fields) uses this option on Mac.
 

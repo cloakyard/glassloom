@@ -3,7 +3,7 @@ import mac from "../../../evidence/interaction/fields/results.json";
 import light from "../../../evidence/interaction/fields/linux/light/results.json";
 import dark from "../../../evidence/interaction/fields/linux/dark/results.json";
 
-const images = import.meta.glob<string>("../../../evidence/interaction/fields/**/{pair,paste,three,select,previous}.png",
+const images = import.meta.glob<string>("../../../evidence/interaction/fields/**/{pair,paste,three,select,previous,extend-word,select-word}.png",
   { eager: true, query: "?url", import: "default" });
 const systems = [
   ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
@@ -15,10 +15,12 @@ const frames = [
   ["three", "Type", "Three dots in the password field."],
   ["select", "Select all", "All three dots are highlighted."],
   ["previous", "Shift–Tab", "Focus has returned to the name, with lakek selected."],
+  ["extend-word", "Forward", "The space and the second lake are selected."],
+  ["select-word", "Backward", "Only the second lake is selected."],
 ] as const;
 ---
 <section id="single-line-fields" tabindex="-1" class="measurement-study">
-  <h2>What the password field reveals</h2>
+  <h2>How text selection behaves</h2>
   <p>Copy the last two letters of “lake” and paste them at the end. Now select the dots in Password and try Copy or Cut. The dots stay selected and the clipboard keeps its previous contents.</p>
   <fieldset class="picker">
     <legend>Editing step</legend>
@@ -52,7 +54,9 @@ const frames = [
         <span data-step="paste">Right moves the caret to the end. Paste adds just the selected letters. The next steps cut, restore and delete the last letter.</span>
         <span data-step="three">SwiftUI spaces the dots 8 pt apart. Their edges differed by at most {score.max_mask_edge_error_pt} pt on Mac and {Math.max(...Object.values(linux).map(row => row.score.max_mask_edge_error_pt))} pt on Linux.</span>
         <span data-step="select">SwiftUI disables Copy and Cut. Glassloom blocks both shortcuts. Glassloom still lacks OS secure keyboard entry.</span>
-        <span data-step="previous">After replacing the selection and submitting once, Shift–Tab selects the entire name. On Linux, assistive technology tracked focus through all {Math.min(...Object.values(linux).map(row => row.accessibility.matched_roles_labels_and_focus))} steps. Neither field exposed the AT-SPI Text interface.</span>
+        <span data-step="previous">After replacing the selection and submitting once, Shift–Tab selects the entire name. On Linux, assistive technology tracked focus through all {Math.min(...Object.values(linux).map(row => row.accessibility.matched_roles_labels_and_focus))} steps. An AT-SPI client could read and select the name. Password had no readable Text interface.</span>
+        <span data-step="extend-word">Start just after the first “lake”. Extend forward by one word. The highlight includes the space. Compare the left edge with Backward.</span>
+        <span data-step="select-word">Start at the end and extend backward. The space stays outside the selection. On Linux, the longer text moved the highlight edge by up to {Math.max(...Object.values(linux).map(row => row.score.max_selection_edge_error_pt))} pt compared with SwiftUI.</span>
         <p>Focus, selection, clipboard state and submission count matched across {score.states} steps. The Mac replay used private clipboards. Linux ran in isolated desktops.</p>
         <span class="study-links"><a href="/source/fields-mac.txt">Mac measurements</a><a href={"/source/fields-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#edit-single-line-fields">Build the example</a></span>
       </figcaption>
@@ -60,6 +64,8 @@ const frames = [
   })}
 </section>
 <style>
+  #single-line-fields:not(:has([value="extend-word"]:checked)) [data-step="extend-word"],
+  #single-line-fields:not(:has([value="select-word"]:checked)) [data-step="select-word"],
   #single-line-fields:not(:has([value="pair"]:checked)) [data-step="pair"],
   #single-line-fields:not(:has([value="paste"]:checked)) [data-step="paste"],
   #single-line-fields:not(:has([value="three"]:checked)) [data-step="three"],
@@ -68,5 +74,14 @@ const frames = [
   .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
   .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 416 / 206; }
+  .metal { --chrome: 32; }
   .metal img { margin-block-start: calc(-100% * 32 / 416); }
+  /* Magnify the same field coordinates in every renderer, including Mac title bar compensation. */
+  #single-line-fields:has([value$="-word"]:checked) .crop { aspect-ratio: 140 / 70; }
+  .crop img[data-step$="-word"] {
+    max-inline-size: none;
+    inline-size: calc(100% * 416 / 140);
+    margin-inline-start: calc(-100% * 39 / 140);
+    margin-block-start: calc(-100% * (39 + var(--chrome, 0)) / 140);
+  }
 </style>

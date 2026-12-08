@@ -765,7 +765,7 @@ async function checkCaptures(page) {
     const fieldMac = (await (await page.request.get(fieldLinks[0])).json())[appearance].score;
     const fieldLinux = await (await page.request.get(fieldLinks[1])).json();
     assert.equal(new URL(fieldLinks[2]).hash, "#edit-single-line-fields");
-    for (const state of ["pair", "paste", "three", "select", "previous"]) {
+    for (const state of ["pair", "paste", "three", "select", "previous", "extend-word", "select-word"]) {
       await fields.locator('input[value="' + state + '"]').check();
       const images = fieldsFigure.locator("img:visible");
       assert.equal(await images.count(), 4);
@@ -782,9 +782,20 @@ async function checkCaptures(page) {
       if (state === "previous") {
         for (const {accessibility} of Object.values(fieldLinux)) {
           assert.equal(accessibility.matched_roles_labels_and_focus, fieldMac.states);
-          assert.deepEqual(accessibility.text_interface_states, {name: 0, password: 0});
+          assert.deepEqual(accessibility.text_interface_states, {name: fieldMac.states, password: 0});
+          assert.equal(accessibility.matched_plain_text_and_selection, fieldMac.states + 2);
         }
-        assert(caption.includes("AT-SPI Text interface"));
+        assert(caption.includes("AT-SPI client"));
+      }
+      if (state.endsWith("-word")) {
+        assert(caption.includes("space"));
+        for (const img of await images.all()) {
+          assert(await img.evaluate(el => {
+            const crop = el.parentElement.getBoundingClientRect();
+            const box = el.getBoundingClientRect();
+            return box.width > 2.9 * crop.width && box.left < crop.left && box.top < crop.top;
+          }));
+        }
       }
       if (state === "three") {
         assert(caption.includes(fieldMac.max_mask_edge_error_pt + " pt on Mac"));

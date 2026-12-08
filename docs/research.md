@@ -527,22 +527,26 @@ On the Mac, each view received precise local wheel events on its horizontal and 
 
 ### Single-line fields
 
-The [SwiftUI fixture](../reference/interaction/FieldsReference.swift) places a regular rounded TextField and SecureField in a 416 × 206 pt window on macOS 27.2.1. Each control is 304 × 24 pt. The [same 27 steps](../reference/interaction/fields.steps) ran in Glassloom on Metal at 2× and in software Vulkan windows under X11 and Wayland at 1× and 2×, in light and dark appearances.
+The [SwiftUI fixture](../reference/interaction/FieldsReference.swift) places a regular rounded TextField and SecureField in a 416 × 206 pt window on macOS 27.2.1. Each control is 304 × 24 pt. The [same 46 steps](../reference/interaction/fields.steps) ran in Glassloom on Metal at 2× and in software Vulkan windows under X11 and Wayland at 1× and 2×, in light and dark appearances.
 
 Two Shift–Left presses select `ke` in `lake`. Copy, Right and Paste produce `lakeke`. Cut clears the selected line, Paste restores it and Backspace leaves `lakek`. Tab moves to Password. After three synthetic keystrokes, selecting all and attempting Copy and Cut leaves the clipboard and password unchanged. Replacement and Backspace leave one dot. Return submits once and selects it. Shift–Tab selects the entire name.
 
+The last 19 steps compare word movement and deletion. In `lake lake`, Option–Left stops at offsets 5 and 0. Option–Right then lands at 4. Extending forward from there includes the space (4–9). Extending backward from the end selects only the second word (5–9). Option–Backspace leaves the trailing space on the first press and removes it with the previous word on the second. Option–Delete clears the pasted word from its start. Glassloom maps these gestures to Ctrl on Linux.
+
 | Maximum edge difference from SwiftUI | [Mac](../evidence/interaction/fields/results.json) | [Linux light](../evidence/interaction/fields/linux/light/results.json) | [Linux dark](../evidence/interaction/fields/linux/dark/results.json) |
 | --- | ---: | ---: | ---: |
-| Focus ring, top and bottom | 1.5 pt | 1 pt | 1 pt |
+| Focus ring, top and bottom | 1.5 pt | 1 pt | 0 pt |
 | Password dots | 0.5 pt | 1 pt | 1.5 pt |
-| Selection, left and right | 1 pt | 3.5 pt | 3.5 pt |
-| Plain text bounds | 0.5 pt | 3.5 pt | 3.5 pt |
+| Selection, left and right | 1 pt | 5.5 pt | 5.5 pt |
+| Plain text bounds | 0.5 pt | 5.5 pt | 5.5 pt |
 
 The [grader](../scripts/verify-fields.py) checks the trace independently of the pixels. All ten Glassloom runs matched the expected selection ranges, values or masked lengths, clipboard classes, focus and submission counts. The first Metal implementation still showed a caret after reverse traversal. Selecting before the first focused paint fixed the stale frame. A font-dependent circle was about 10 pt wide on Mac. Glassloom now paints 5.5 pt dots on 8 pt centers, using the same advance for clicks and range bounds.
 
 The SwiftUI replay checks the field editor’s validation of Copy and Cut and transfers allowed selections through a private pasteboard. It uses editor insertion and deletion for Paste and Cut. GPUI dispatches shortcuts to a private board on Mac and uses the desktop clipboard inside isolated Linux compositors. Saved traces include the synthetic plain value, password length and clipboard classification. They omit password contents. This exercise does not establish system menu routing, OS secure input, screen reader privacy, autofill, live composition or Windows behavior.
 
-Linux AT-SPI reported an entry and a password text node. The labels and focused state tracked the two fields. Neither node advertised the Text interface, even when the name was selected. The replay therefore cannot confirm accessible reading or editing of the plain value. It also cannot establish privacy across every assistive technology. The saved accessibility reports contain only role names, label matches, focus flags and interface availability.
+The two-word sample increased the maximum Linux selection and text edge differences from 3.5 to 5.5 pt. At 2×, the second word ends at 119.5 pt on Linux and 114 pt in SwiftUI. The selected characters match. The difference in text width remains visible.
+
+The original Linux fields exposed roles and focus without a Text interface. The plain entry now uses AccessKit text runs. The [Linux replay](../ports/linux/fields.py) checks the name, caret and selection through AT-SPI at every step, even while Password has focus. After typing `lake lake`, an external client selects the first word and returns the caret to the end. The [grader](../scripts/verify-fields.py) checks both screenshots against the keyboard highlights and verifies both AT-SPI responses. The password node retains its label and role without a readable Text interface. This covers range reading and selection requests. Assistive text replacement, announcements, mixed direction text and actual screen reader sessions remain open.
 
 Run `./scripts/compare-fields` on a 2× Mac. For Linux run `./scripts/compare-linux --fields` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --fields` against the archived SwiftUI samples.
 
