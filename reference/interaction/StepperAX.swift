@@ -48,6 +48,35 @@ for (action, expected) in [(kAXIncrementAction, 12), (kAXDecrementAction, 10)] {
     check(waitFor { value() == Double(expected) }, "Unexpected stepper value")
     values.append(expected)
 }
-let report: [String: Any] = ["role": kAXIncrementorRole, "label": "Quantity", "values": values, "min": 0, "max": 20]
+func frame(_ element: AXUIElement) -> CGRect {
+    var origin = CGPoint.zero
+    var size = CGSize.zero
+    guard let position = read(element, kAXPositionAttribute), let extent = read(element, kAXSizeAttribute),
+          CFGetTypeID(position) == AXValueGetTypeID(), CFGetTypeID(extent) == AXValueGetTypeID(),
+          AXValueGetValue(position as! AXValue, .cgPoint, &origin),
+          AXValueGetValue(extent as! AXValue, .cgSize, &size) else { return .null }
+    return CGRect(origin: origin, size: size)
+}
+let bounds = frame(node)
+check(bounds.size == CGSize(width: 20, height: 24), "Unexpected AXIncrementor size")
+let children = read(node, kAXChildrenAttribute) as? [AXUIElement] ?? []
+check(children.count == 2, "Expected two arrow children")
+var arrows = [[String: Any]]()
+for (index, child) in children.enumerated() {
+    let up = index == 0
+    let subrole = up ? kAXIncrementArrowSubrole : kAXDecrementArrowSubrole
+    check(read(child, kAXRoleAttribute) as? String == kAXButtonRole, "Missing button")
+    check(read(child, kAXSubroleAttribute) as? String == subrole, "Missing " + subrole)
+    let link = read(node, up ? kAXIncrementButtonAttribute : kAXDecrementButtonAttribute)
+    check(link != nil && CFEqual(link!, child), "Incorrect arrow link")
+    let area = frame(child).offsetBy(dx: -bounds.minX, dy: -bounds.minY)
+    check(area == CGRect(x: 0, y: 12 * index, width: 20, height: 12), "Incorrect arrow frame: \(area)")
+    check(AXUIElementPerformAction(child, kAXPressAction as CFString) == .success, "Failed arrow press")
+    let expected = up ? 12 : 10
+    check(waitFor { value() == Double(expected) }, "Unexpected arrow result")
+    arrows.append(["subrole": subrole, "frame": [area.minX, area.minY, area.width, area.height], "value": expected])
+}
+let report: [String: Any] = ["role": kAXIncrementorRole, "label": "Quantity", "values": values,
+                             "min": 0, "max": 20, "buttons": arrows]
 try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
     .write(to: URL(fileURLWithPath: CommandLine.arguments[2]))

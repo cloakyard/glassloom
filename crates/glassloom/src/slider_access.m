@@ -2,6 +2,7 @@
 
 // This view participates only in accessibility. GPUI owns drawing and input.
 typedef void (*SliderAction)(void *, int, double);
+@class GPGStepperArrow;
 @interface GPGGlassSliderPeer : NSView <NSAccessibilitySlider>
 @property(nonatomic) void *context;
 @property(nonatomic) SliderAction bridge;
@@ -9,12 +10,47 @@ typedef void (*SliderAction)(void *, int, double);
 @property(nonatomic) BOOL keyboardFocused;
 @property(nonatomic) double minimum, maximum, current;
 @property(nonatomic, copy) NSString *name;
+@property(nonatomic, strong) GPGStepperArrow *up, *down;
+- (BOOL)send:(int)operation value:(double)value;
+@end
+
+// Use virtual children so the underlying GPUI view keeps all pointer input.
+@interface GPGStepperArrow : NSAccessibilityElement
+@property(nonatomic, weak) GPGGlassSliderPeer *peer;
+@property(nonatomic) BOOL increment;
+@end
+
+@implementation GPGStepperArrow
+- (id)accessibilityParent { return self.peer; }
+- (NSString *)accessibilityRole { return NSAccessibilityButtonRole; }
+- (NSString *)accessibilitySubrole {
+    return self.increment ? NSAccessibilityIncrementArrowSubrole : NSAccessibilityDecrementArrowSubrole;
+}
+- (NSRect)accessibilityFrame {
+    NSRect frame = self.peer.accessibilityFrame;
+    frame.size.height /= 2;
+    if (self.increment) frame.origin.y += frame.size.height;
+    return frame;
+}
+- (BOOL)isAccessibilityEnabled {
+    GPGGlassSliderPeer *peer = self.peer;
+    return peer.available && !peer.hidden &&
+        (self.increment ? peer.current < peer.maximum : peer.current > peer.minimum);
+}
+- (BOOL)accessibilityPerformPress {
+    return self.isAccessibilityEnabled && [self.peer send:self.increment ? 1 : 2 value:0];
+}
 @end
 
 @implementation GPGGlassSliderPeer
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 - (BOOL)isAccessibilityElement { return !self.hidden; }
 - (NSString *)accessibilityRole { return self.incrementor ? NSAccessibilityIncrementorRole : NSAccessibilitySliderRole; }
+- (NSArray *)accessibilityChildren {
+    return self.incrementor ? @[self.up, self.down] : [super accessibilityChildren];
+}
+- (id)accessibilityIncrementButton { return self.up; }
+- (id)accessibilityDecrementButton { return self.down; }
 - (NSString *)accessibilityLabel { return self.name; }
 - (BOOL)isAccessibilityFocused { return self.keyboardFocused; }
 - (BOOL)isAccessibilityEnabled { return self.available; }
@@ -38,7 +74,14 @@ typedef void (*SliderAction)(void *, int, double);
 
 void *gpg_slider_new(void *host, bool incrementor, void *context, SliderAction action) {
     GPGGlassSliderPeer *peer = [[GPGGlassSliderPeer alloc] initWithFrame:NSZeroRect];
-    peer.incrementor = incrementor;
+    if (incrementor) {
+        peer.up = [GPGStepperArrow new];
+        peer.down = [GPGStepperArrow new];
+        peer.up.peer = peer;
+        peer.down.peer = peer;
+        peer.up.increment = YES;
+        peer.incrementor = YES;
+    }
     peer.context = context;
     peer.bridge = action;
     [(__bridge NSView *)host addSubview:peer];

@@ -9,26 +9,26 @@
       "value" : 12
     },
     {
-      "ms" : 513,
+      "ms" : 514,
       "value" : 14
     },
     {
-      "ms" : 613,
+      "ms" : 601,
       "value" : 16
     },
     {
-      "ms" : 714,
+      "ms" : 704,
       "value" : 18
     },
     {
-      "ms" : 821,
+      "ms" : 808,
       "value" : 20
     }
   ],
   "scale" : 2,
   "states" : {
     "accessible" : {
-      "actions" : 10,
+      "actions" : 12,
       "value" : 10
     },
     "blocked-disabled" : {

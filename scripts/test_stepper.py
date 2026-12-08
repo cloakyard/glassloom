@@ -44,7 +44,7 @@ class StepperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)/"gpui"
             shutil.copytree(DATA/"light/gpui", folder)
-            for key, value in [("role", "AXSlider"), ("values", [10, 10, 10])]:
+            for key, value in [("role", "AXSlider"), ("values", [10, 10, 10]), ("buttons", [])]:
                 data = json.loads((DATA/"light/gpui/accessibility.json").read_text())
                 data[key] = value
                 (folder/"accessibility.json").write_text(json.dumps(data))

@@ -5,30 +5,30 @@
   "reduceTransparency" : false,
   "repeat" : [
     {
-      "ms" : 9,
+      "ms" : 8,
       "value" : 12
     },
     {
-      "ms" : 504,
+      "ms" : 509,
       "value" : 14
     },
     {
-      "ms" : 610,
+      "ms" : 606,
       "value" : 16
     },
     {
-      "ms" : 705,
+      "ms" : 712,
       "value" : 18
     },
     {
-      "ms" : 803,
+      "ms" : 809,
       "value" : 20
     }
   ],
   "scale" : 2,
   "states" : {
     "accessible" : {
-      "actions" : 10,
+      "actions" : 12,
       "value" : 10
     },
     "blocked-disabled" : {

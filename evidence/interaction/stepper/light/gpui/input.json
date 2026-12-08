@@ -5,7 +5,7 @@
   "reduceTransparency" : false,
   "repeat" : [
     {
-      "ms" : 11,
+      "ms" : 12,
       "value" : 12
     },
     {
@@ -17,18 +17,18 @@
       "value" : 16
     },
     {
-      "ms" : 720,
+      "ms" : 728,
       "value" : 18
     },
     {
-      "ms" : 820,
+      "ms" : 829,
       "value" : 20
     }
   ],
   "scale" : 2,
   "states" : {
     "accessible" : {
-      "actions" : 10,
+      "actions" : 12,
       "value" : 10
     },
     "blocked-disabled" : {

@@ -11,7 +11,7 @@ STATES = {
     "rest": (10, 0), "pressed": (12, 1), "released": (12, 1), "down": (10, 2),
     "minimum": (0, 2), "blocked-low": (0, 2), "blocked-high": (20, 2),
     "disabled": (10, 2), "blocked-disabled": (10, 2), "repeat-end": (20, 7),
-    "outside": (8, 8), "cancelled": (8, 8), "restored": (10, 8), "accessible": (10, 10),
+    "outside": (8, 8), "cancelled": (8, 8), "restored": (10, 8), "accessible": (10, 12),
 }
 LINUX = {
     "rest": 10, "pressed": 12, "released": 12, "down": 10, "repeat-end": 20,
@@ -38,7 +38,12 @@ def mac_run(folder, theme):
     assert data["scale"] == 2 and not any(data[k] for k in
         ["increaseContrast", "reduceTransparency", "reduceMotion"]), folder
     ax = json.loads((folder/"accessibility.json").read_text())
-    assert ax == dict(role="AXIncrementor", label="Quantity", min=0, max=20, values=[10, 12, 10]), ax
+    arrows = [
+        dict(subrole="AXIncrementArrow", frame=[0, 0, 20, 12], value=12),
+        dict(subrole="AXDecrementArrow", frame=[0, 12, 20, 12], value=10),
+    ]
+    assert ax == dict(role="AXIncrementor", label="Quantity", min=0, max=20,
+                      values=[10, 12, 10], buttons=arrows), ax
     frames = {}
     for phase in STATES:
         image = read_rgb(folder, phase)
