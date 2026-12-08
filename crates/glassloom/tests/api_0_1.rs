@@ -439,3 +439,17 @@ fn split_views_accept_arbitrary_panes() {
     );
     element(GlassSplitView::vertical("preview", "Preview", div()));
 }
+
+#[test]
+fn adaptive_layout() {
+    use glassloom::{GlassGeometry, GlassGeometryReader, GlassViewThatFits, gpui::prelude::*};
+    element(GlassViewThatFits::horizontal().child("Library").child("…"));
+    element(GlassViewThatFits::vertical().child(div()));
+    element(GlassViewThatFits::both());
+    element(GlassGeometryReader::new(|stage: GlassGeometry| {
+        GlassGeometryReader::new(move |child| {
+            let _ = (child.frame, child.local(), child.scale_factor);
+            div().w(child.relative_to(stage).size.width)
+        })
+    }));
+}

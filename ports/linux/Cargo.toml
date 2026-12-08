@@ -97,6 +97,10 @@ name = "splits"
 path = "../../crates/glassloom/examples/splits.rs"
 
 [[example]]
+name = "adaptive"
+path = "../../crates/glassloom/examples/adaptive.rs"
+
+[[example]]
 name = "stacks"
 path = "../../crates/glassloom/examples/stacks.rs"
 

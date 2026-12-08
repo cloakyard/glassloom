@@ -9,6 +9,8 @@
 //! renderer for each platform. Pixel calibration and timing can change.
 
 mod activity;
+mod adaptive;
+pub use adaptive::{GlassGeometry, GlassGeometryReader, GlassViewThatFits};
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
