@@ -128,6 +128,10 @@ async function checkComponents(page) {
     assert.equal(await rows.locator("dt a").innerText(), name);
     assert.equal(await rows.locator(".component-evidence a").count(), 2);
   }
+  for (const style of ["GlassCheckbox", "GlassSwitch"]) {
+    await query.fill(style);
+    assert.equal(await rows.locator("dt a").innerText(), "Toggle");
+  }
   await query.fill("glassstepper");
   assert.equal(await rows.locator("dt a").innerText(), "Stepper");
   assert.equal(await rows.locator(".component-evidence a").count(), 2);
@@ -767,6 +771,14 @@ async function checkCaptures(page) {
       const text = await figure.locator("figcaption").innerText();
       for (const style of Object.values(indicatorReport[appearance].comparisons))
         assert(text.includes(style.rgbMAE[i].toFixed(2)));
+    }
+    const checkbox = page.locator("#glass-checkbox figure:visible");
+    assert.equal(await checkbox.getAttribute("class"), "capture-" + appearance);
+    await checkbox.scrollIntoViewIfNeeded();
+    assert.equal(await checkbox.locator("img").count(), 12);
+    for (const img of await checkbox.locator("img").all()) {
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 720);
     }
     const stepper = page.locator("#glass-stepper figure:visible");
     const timings = (await (await page.request.get(new URL("/source/stepper.txt", origin).href)).json())[appearance];

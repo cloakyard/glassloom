@@ -28,7 +28,10 @@ def load_catalog():
             if name in names or not item["check"] or set(item) - {"name", "check", "rust", "topic", *PLATFORMS}:
                 raise ValueError(f"Duplicate or malformed component {name}")
             names.add(name)
-            if "rust" in item and not re.search(r'\b'+re.escape(item["rust"])+r'\b', api):
+            if "rust" in item and not all(
+                symbol.isidentifier() and re.search(r'\b'+re.escape(symbol)+r'\b', api)
+                for symbol in item["rust"].split(", ")
+            ):
                 raise ValueError(f"Unknown Rust component for {name}")
             for os in PLATFORMS:
                 if os not in item:

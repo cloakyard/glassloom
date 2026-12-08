@@ -540,6 +540,37 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example picker
 
 Run `./scripts/compare-picker` in the same graphical macOS environment as the button replay. Use the blue system accent for the image checks. The fixture makes SwiftUI’s mounted segmented control the first responder for the keyboard sequence. On a Linux desktop with AT-SPI active, run `python3 ports/linux/verify-picker.py PID` against a freshly launched picker example to verify the radio roles, selected state and click action.
 
+## Add a checkbox
+
+For one item, pass a Boolean to `GlassCheckbox::new`. For a group, derive the checkmark from the items each time the view renders. A dash means the values disagree. Clicking the dash asks the host to select every item. Clicking again clears them all.
+
+```rust
+use glassloom::{CheckState, GlassCheckbox};
+
+// Inside Render, with self.items: Vec<bool>.
+let view = cx.weak_entity();
+let state = CheckState::from_values(self.items.iter().copied());
+GlassCheckbox::new("all", "Soundings", state.unwrap_or_default(), move |checked, _, cx| {
+    let _ = view.update(cx, |view, cx| {
+        view.items.fill(checked);
+        cx.notify();
+    });
+})
+.disabled(state.is_none())
+```
+
+An empty group has no aggregate value. This example displays it unchecked and disabled. The label is clickable. Use `.labels_hidden(true)` to show just the box while keeping its accessible name. Use `.accent(color)` to override the selected fill. For keyboard navigation, pass a stable handle to `.track_focus(&handle)` and use your window’s Tab bindings or `GlassButton::handle_tab` at the root. A window with one checkbox can call `GlassButton::focus_for_navigation` for initial focus.
+
+```sh
+cargo run --locked -p glassloom --example checkbox
+# Linux preview after ./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example checkbox
+```
+
+Try the [group example](../crates/glassloom/examples/checkbox.rs) and [compare it with SwiftUI](research.md#desktop-checkbox). The checkbox keeps its 16-point shape during a press. Moving outside cancels the highlight and moving back restores it.
+
+Run `./scripts/compare-checkbox` on a 2× Mac with the button replay permissions, blue accent and standard display accessibility settings. The optional `--keyboard-navigation` flag temporarily enables Keyboard Navigation for the replay and restores the prior preference on exit. On Linux, run `./scripts/compare-linux --checkbox` and repeat with `GLASS_APPEARANCE=dark` for both compositors and scales.
+
 ## Add a glass switch
 
 Use `GlassSwitch` for one Boolean setting. Keep the value in your view, supply a stable element ID and give the switch a name that makes sense to a screen reader. Place the visible label alongside it. In the view’s render method, return the control or add it as a child.

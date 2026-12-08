@@ -130,6 +130,8 @@ The [desktop stepper](research.md#desktop-stepper) matched SwiftUI’s value and
 
 ### Switches and menus
 
+The [desktop checkbox](research.md#desktop-checkbox) covers single values and mixed selections. Its face stays fixed while pressed. SwiftUI and Glassloom agreed on selecting all items from either mixed order. Linux checks include label clicks, Tab, Space and AT-SPI activation. Keep disabled focus, spoken output, hardware Vulkan and Windows open.
+
 The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value changes through press, reversal, release, Space and accessibility actions. Its lifted lens stretches and settles on Mac. The [release study](research.md#switch-release-and-interruption) covers six Mac interruptions and Linux pointer travel across X11 and Wayland. Preparing the shader restored [first-press motion](research.md#first-switch-press-on-linux) in eight software Vulkan windows after a one-second pause. Immediate X11 presses still skipped the lift. Check input during launch, hardware Vulkan, physical touch and Windows before closing the drag milestone. [Rapid reversals and Reduce Motion](research.md#switch-reversals-and-reduce-motion) now have paired Mac recordings and a separate SwiftUI touch reference on the iPhone simulator. The latest reversal still varies between runs. [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. Linux exposes the disabled row without a click action but still reports it as enabled.
 
 ### Sheets

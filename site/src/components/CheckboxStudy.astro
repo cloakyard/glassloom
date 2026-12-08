@@ -1,0 +1,50 @@
+---
+const phases = [["off", "Off"], ["mixed", "Mixed"], ["mixed-down", "Held"], ["mixed-release", "On"]] as const;
+const captures = [
+  ["SwiftUI", "{theme}/swiftui", 680],
+  ["Mac", "{theme}/gpui", 682],
+  ["Linux", "linux/{theme}/x11-2", 400],
+] as const;
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/checkbox/{light,dark}/{swiftui,gpui}/{off,mixed,mixed-down,mixed-release}.png",
+  "../../../evidence/interaction/checkbox/linux/{light,dark}/x11-2/{off,mixed,mixed-down,mixed-release}.png",
+], { eager: true, query: "?url", import: "default" });
+---
+<section id="glass-checkbox" class="measurement-study" tabindex="-1">
+  <h2>When only some items are checked</h2>
+  <p>One of two items is selected. Press the dash and the box changes shade without stretching. Release inside and both items are selected, whichever one was checked first.</p>
+  {(["light", "dark"] as const).map(theme => (
+    <figure class={"capture-" + theme}>
+      <div class="samples">
+        <span></span>{phases.map(([, label]) => <span>{label}</span>)}
+        {captures.map(([name, folder, height]) => <>
+          <span class="renderer">{name}</span>
+          {phases.map(([phase, label]) => {
+            const path = folder.replace("{theme}", theme);
+            const src = images[`../../../evidence/interaction/checkbox/${path}/${phase}.png`];
+            if (!src) throw new Error("Missing checkbox capture " + path + "/" + phase);
+            return <div class="crop">
+              <img src={src} width="720" height={height} loading="lazy"
+                   alt={`${name === "SwiftUI" ? name : "Glassloom on " + name} checkbox in ${theme} mode, ${label.toLowerCase()}`} />
+            </div>;
+          })}
+        </>)}
+      </div>
+      <figcaption>Each row shows the same 16-point control at 2×. The Glassloom rows come from macOS and Linux on X11. Dragging out removed the highlight. Returning before release restored it.</figcaption>
+    </figure>
+  ))}
+  <p>With Keyboard Navigation on, SwiftUI kept the focus ring after the Mac checkbox was disabled. Space still selected both items. Glassloom cleared focus and kept the selection unchanged.</p>
+  <p class="study-links"><a href="/source/checkbox.txt">Mac comparison</a><a href="/source/checkbox-navigation.txt">Keyboard replay</a><a href="/source/checkbox-linux-light.txt">Linux input</a><a href="/guide/#add-a-checkbox">Use GlassCheckbox</a></p>
+</section>
+<style>
+  .samples { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: var(--air-space-8); align-items: center; }
+  .samples span { text-align: center; font-size: .875rem; font-weight: 500; }
+  .samples .renderer { text-align: start; padding-inline-end: var(--air-space-8); }
+  .crop { aspect-ratio: 120 / 84; position: relative; overflow: hidden; }
+  .crop img { position: absolute; inline-size: 600%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  @media (max-width: 42rem) {
+    .samples { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .samples > :first-child { display: none; }
+    .samples .renderer { grid-column: 1 / -1; }
+  }
+</style>

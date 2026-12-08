@@ -1,4 +1,9 @@
 export const sources = [
+  { path: "crates/glassloom/examples/checkbox.rs", file: "checkbox-example.rs", label: "Group checkbox example" },
+  { path: "evidence/interaction/checkbox/results.json", file: "checkbox", label: "Mixed checkboxes in SwiftUI and Glassloom" },
+  { path: "evidence/interaction/checkbox/navigation/results.json", file: "checkbox-navigation", label: "Keyboard Navigation and disabled checkbox behavior" },
+  { path: "evidence/interaction/checkbox/linux/light/results.json", file: "checkbox-linux-light", label: "Light checkboxes on X11 and Wayland" },
+  { path: "evidence/interaction/checkbox/linux/dark/results.json", file: "checkbox-linux-dark", label: "Dark checkboxes on X11 and Wayland" },
   { path: "evidence/interaction/timed/active/results.json", file: "timed-active", label: "Timers in active Mac windows" },
   { path: "evidence/interaction/timed/results.json", file: "timed-inactive", label: "Timers in inactive Mac windows" },
   { path: "evidence/interaction/timed/linux/light/results.json", file: "timed-linux-light", label: "Light timers and stepped progress on X11 and Wayland" },
