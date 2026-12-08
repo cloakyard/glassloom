@@ -138,8 +138,8 @@ impl Probe {
     fn compare(&self, dims: Extent, scale: f32) -> serde_json::Value {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Bgra8Unorm;
-        let fallback = GlassTarget::new(&self.device, dims, format, false);
-        let direct = GlassTarget::new(&self.device, dims, format, true);
+        let fallback = GlassTarget::new(&self.device, dims, format, false, None);
+        let direct = GlassTarget::new(&self.device, dims, format, true, None);
         assert!(fallback.matches(dims, format, false));
         assert!(direct.matches(dims, format, true));
         assert!(!direct.matches(dims, format, false));
@@ -223,9 +223,10 @@ impl Probe {
     fn check(&self, dims: Extent) -> serde_json::Value {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Rgba8Unorm;
-        let reference = GlassTarget::new(&self.device, dims, format, false);
-        let bounded = GlassTarget::new(&self.device, dims, format, false);
-        let direct = GlassTarget::new(&self.device, dims, format, true);
+        let reference = GlassTarget::new(&self.device, dims, format, false, None);
+        let warm = GlassTarget::prepare(&self.device, &self.queue, format);
+        let bounded = GlassTarget::new(&self.device, dims, format, false, Some(&warm));
+        let direct = GlassTarget::new(&self.device, dims, format, true, Some(&bounded));
         let frame = self.frame(dims, format);
         let blit = self.frame(dims, format);
         let a = reference.target(&blit);

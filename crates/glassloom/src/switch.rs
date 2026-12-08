@@ -329,6 +329,10 @@ impl RenderOnce for GlassSwitch {
         let face = canvas(
             |_, _, _| (),
             move |bounds: Bounds<Pixels>, _, w, _cx| {
+                #[cfg(all(target_os = "linux", gpui_accesskit))]
+                if motion == Motion::Glass && !self.opaque && lift == 0. {
+                    w.prepare_interactive_glass(bounds);
+                }
                 let center = bounds.center();
                 if focused {
                     w.paint_quad(

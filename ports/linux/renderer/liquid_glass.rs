@@ -190,6 +190,7 @@ impl GlassTarget {
         (width, height): (u32, u32),
         format: gpu::TextureFormat,
         direct: bool,
+        previous: Option<&Self>,
     ) -> Self {
         let levels = (width.max(height).ilog2() + 1).min(MAX_LEVELS as u32);
         let texture = |label, mip_level_count, extra| {
@@ -218,28 +219,34 @@ impl GlassTarget {
             mipmap_filter: gpu::MipmapFilterMode::Linear,
             ..Default::default()
         });
-        let copy = pipeline(
-            device,
-            "glass mip and present",
-            include_str!("copy.wgsl"),
-            format,
-            None,
-        );
-        let alpha = gpu::BlendComponent {
-            src_factor: gpu::BlendFactor::Constant,
-            dst_factor: gpu::BlendFactor::OneMinusConstant,
-            operation: gpu::BlendOperation::Add,
+        // The render pipelines depend on format, not resolution or copy strategy.
+        let (copy, lens) = if let Some(old) = previous.filter(|g| g.snapshot.format() == format) {
+            (old.copy.clone(), old.lens.clone())
+        } else {
+            let copy = pipeline(
+                device,
+                "glass mip and present",
+                include_str!("copy.wgsl"),
+                format,
+                None,
+            );
+            let alpha = gpu::BlendComponent {
+                src_factor: gpu::BlendFactor::Constant,
+                dst_factor: gpu::BlendFactor::OneMinusConstant,
+                operation: gpu::BlendOperation::Add,
+            };
+            let lens = pipeline(
+                device,
+                "liquid glass",
+                include_str!("glass.wgsl"),
+                format,
+                Some(gpu::BlendState {
+                    color: alpha,
+                    alpha,
+                }),
+            );
+            (copy, lens)
         };
-        let lens = pipeline(
-            device,
-            "liquid glass",
-            include_str!("glass.wgsl"),
-            format,
-            Some(gpu::BlendState {
-                color: alpha,
-                alpha,
-            }),
-        );
         let intermediate = (!direct).then(|| {
             let color = texture("glass scene", 1, gpu::TextureUsages::COPY_SRC);
             let view = color.create_view(&Default::default());
@@ -270,6 +277,56 @@ impl GlassTarget {
             copy,
             lens,
         }
+    }
+
+    // Some Vulkan drivers compile at the first actual draw. Submit both
+    // passes on a private 16 px scene (all five mip levels), never a surface
+    // view. No readback, poll, extra presentation or animation frame.
+    pub(crate) fn prepare(
+        device: &gpu::Device,
+        queue: &gpu::Queue,
+        format: gpu::TextureFormat,
+    ) -> Self {
+        let target = Self::new(device, (16, 16), format, false, None);
+        let scene = &target.intermediate.as_ref().unwrap().0;
+        let mut encoder = device.create_command_encoder(&Default::default());
+        drop(pass(
+            &mut encoder,
+            scene,
+            gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
+        ));
+        let bounds = gpui::Bounds::new(
+            Default::default(),
+            gpui::size(gpui::ScaledPixels(16.), gpui::ScaledPixels(16.)),
+        );
+        target.draw(
+            device,
+            &mut encoder,
+            scene,
+            &GlassBackdrop {
+                order: 0,
+                bounds,
+                content_mask: gpui::ContentMask { bounds },
+                viewport: bounds,
+                radius: 8.,
+                scale: 1.,
+                bend: -3.,
+                frost: 0.45,
+                strength: 0.,
+                brightness: 0.,
+                center_offset: 0.,
+                spacing: 0.,
+                members: 1,
+                vertical: false,
+                diameters: [0.; 3],
+                button: false,
+                dark: false,
+                inactive: false,
+                opacity: 1.,
+            },
+        );
+        let _ = queue.submit([encoder.finish()]);
+        target
     }
 
     pub(crate) fn target<'a>(&'a self, frame: &'a gpu::TextureView) -> &'a gpu::TextureView {
