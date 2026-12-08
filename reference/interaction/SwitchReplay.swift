@@ -49,7 +49,49 @@ private func recordSwitch(windowID: Int, scale: CGFloat, directory: URL, command
         events.append(["name":name, "ms":time, "end":elapsed(), "value":value, "changes":changes])
     }
 
-    if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "braking" {
+    if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "settle" {
+        // Measure a stable endpoint against independent clicks in each direction.
+        // No main-thread query separates the short drag, turn and release.
+        try await phase("off", wait: 340)
+        for kind in ["click", "early", "turn", "late", "repeat"] {
+            for right in [true, false] {
+                let home: CGFloat = right ? 170 : 190
+                let away: CGFloat = right ? 190 : 170
+                let click = kind == "click" || kind == "repeat"
+                let time = elapsed()
+                recording.mouse(.leftMouseDown, home, 170)
+                try await Task.sleep(for: .milliseconds(click ? 70 : 320))
+                let drag = elapsed()
+                if !click {
+                    recording.mouse(.leftMouseDragged, away, 170)
+                    try await Task.sleep(for: .milliseconds(kind == "early" ? 95 : 230), tolerance: .microseconds(100))
+                }
+                let turn = elapsed()
+                if kind == "turn" {
+                    recording.mouse(.leftMouseDragged, home, 170)
+                    try await Task.sleep(for: .milliseconds(65), tolerance: .microseconds(100))
+                }
+                let release = elapsed()
+                recording.mouse(.leftMouseUp, click || kind == "turn" ? home : away, 170)
+                let renders = await command(14)
+                try await Task.sleep(for: .milliseconds(810))
+                let settled = elapsed()
+                let finalRenders = await command(14)
+                try await Task.sleep(for: .milliseconds(210))
+                let idleRenders = await command(14)
+                let value = await command(0), changes = await command(5)
+                events.append(["name":kind + (right ? "-right" : "-left"), "ms":time, "drag":drag,
+                               "turn":turn, "release":release, "settled":settled, "end":elapsed(),
+                               "renders":renders, "finalRenders":finalRenders, "idleRenders":idleRenders,
+                               "value":value, "changes":changes])
+                // Cancellation keeps the starting side. Cross with a click for the mirror case.
+                if kind == "turn" {
+                    try await phase(right ? "reset-right" : "reset-left", .leftMouseDown, home, wait: 65)
+                    try await phase(right ? "on" : "off-again", .leftMouseUp, home, wait: 790)
+                }
+            }
+        }
+    } else if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "braking" {
         // Keep main-actor state reads out of the interval between pointer posts.
         // A busy renderer can otherwise lengthen a requested 90 ms excursion.
         try await phase("off", wait: 300)

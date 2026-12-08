@@ -52,6 +52,9 @@ interruptions=evidence/interaction/button/interruptions
 "$python" scripts/verify-switch-lift.py evidence/interaction/switch/lens --specialized --check-recorded
 "$python" scripts/verify-switch.py evidence/interaction/switch/drag-repeat --drag-repeat --check-recorded
 "$python" scripts/verify-switch-travel.py evidence/interaction/switch/travel --series --check-recorded
+settle=evidence/interaction/switch/settle
+"$python" scripts/verify-switch-settle.py "$settle" --check-recorded
+"$python" scripts/verify-switch-braking.py "$settle/turns" --check-recorded
 braking=evidence/interaction/switch/braking
 "$python" scripts/verify-switch-travel.py "$braking" --turns --check-recorded
 "$python" scripts/verify-switch-braking.py "$braking/paired" --check-recorded
@@ -65,6 +68,7 @@ for theme in light dark; do
     "$python" scripts/verify-button-variants.py "$variants/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-prominent.py "$prominent/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-switch-drag.py "evidence/interaction/switch/travel/linux/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-switch-settle.py "$settle/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-switch-drag.py "$braking/linux/$theme" "$theme" --check-recorded
     "$python" scripts/verify-switch-lift.py "$braking/startup/$theme" "$theme" --startup --held-reference "$braking/linux" --check-recorded
     "$python" scripts/verify-switch-drag.py "$switch/linux/$theme" "$theme" --check-recorded

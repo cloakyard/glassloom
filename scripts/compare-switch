@@ -7,10 +7,11 @@ mode=
 previous=
 reverse=0
 case "${1:-}" in
-    --travel|--braking)
+    --travel|--braking|--settle)
         export GLASS_SWITCH_INTERRUPTS=${1#--}
         verifier=scripts/verify-switch-travel.py
         if [ "$1" = --braking ]; then verifier=scripts/verify-switch-braking.py; fi
+        if [ "$1" = --settle ]; then verifier=scripts/verify-switch-settle.py; fi
         shift
         if [ "${1:-}" = --reverse ]; then reverse=1; shift; fi
         if [ "${1:-}" = --previous ]; then
@@ -28,7 +29,7 @@ case "${1:-}" in
         shift ;;
     *) unset GLASS_SWITCH_INTERRUPTS ;;
 esac
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-switch [--interrupts|--system-reduced|--lifecycle|--travel|--braking [--reverse] [--previous PROBE]] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-switch [--interrupts|--system-reduced|--lifecycle|--travel|--braking|--settle [--reverse] [--previous PROBE]] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p glassloom-probe

@@ -35,6 +35,7 @@ enum Control {
 struct Specimen {
     focus: FocusHandle,
     actions: i32,
+    switch_renders: i32,
     sheet: Option<GlassSheet>,
     sheet_interrupts: bool,
     nested: Option<gpui::Entity<nested::NestedSheet>>,
@@ -318,6 +319,7 @@ impl Render for Specimen {
                 .child(toggle);
         }
         if self.control == Control::Switch {
+            self.switch_renders += 1;
             return div()
                 .size_full()
                 .flex()
@@ -644,6 +646,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     v.alternate = true;
                 }
                 4 => v.removed = true,
+                14 if v.control == Control::Switch => return v.switch_renders,
                 7 if v.control == Control::Switch => {
                     v.disabled = false;
                     v.removed = false;
@@ -728,6 +731,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     cx.new(|cx| Specimen {
                         focus: cx.focus_handle(),
                         actions: 0,
+                        switch_renders: 0,
                         sheet: None,
                         button_tone: None,
                         opaque_percent: std::env::var("GLASS_BUTTON_OPAQUE_PERCENT")

@@ -55,6 +55,7 @@ private final class FixtureWindow: NSWindow {
             case 7: model.disabled = false; model.removed = false
             case 8: model.selection = false
             case 5: return Int32(model.changes)
+            case 14: return -1 // Only GPUI counts root view evaluations.
             default: break
             }
             return model.selection ? 1 : 0

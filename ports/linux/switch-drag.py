@@ -1,5 +1,6 @@
 """Exercise switch gestures through the compositor and observe the host's AT-SPI value."""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -54,51 +55,73 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
         pointer("release")
         record(name, delay=.78)
 
-    # Travel in both directions while the binding remains off.
-    press(172)
-    record("lift", delay=.95)
-    for name, x in [("right", 190), ("left", 170)]:
-        start = drag(x)
-        for i, offset in enumerate((.085, .158, .31, .76)):
-            record(f"{name}-{i}", start, offset)
-    release("returned")
-    press(172)
-    time.sleep(.32)
-    record("early", drag(190), .115)
-    record("reverse", drag(170), .75)
-    release("canceled")
-    press(172)
-    record("vertical", drag(172, 50))
-    release("outside")
-    press(172)
-    record("beyond", drag(225))
-    release("drag-on")
-    press(188)
-    time.sleep(.31)
-    record("early-off", drag(170), .10)
-    release("off-again")
-    for name, shortcut in [("strict", "d"), ("replaced", "r"), ("restore", "f"), ("finish", "f")]:
+    if os.getenv("GLASS_SWITCH_SETTLE") == "1":
+        # End over the destination thumb, including on clicks. Sway captures
+        # the pointer, so comparisons must share the same final coordinate.
+        for kind in ("click", "early", "turn", "late", "repeat"):
+            for side, home, away in (("right", 170, 190), ("left", 190, 170)):
+                click = kind in ("click", "repeat")
+                press(away if click else home)
+                time.sleep(.02 if click else .27)
+                if not click:
+                    drag(away)
+                    time.sleep(.095 if kind == "early" else .23)
+                if kind == "turn":
+                    drag(home)
+                    time.sleep(.065)
+                start = time.monotonic()
+                pointer("release", delay=0)
+                for ms in (120, 600, 1000):
+                    record(f"{kind}-{side}-{ms}", start, ms/1000)
+                if kind == "turn":
+                    press(away)
+                    release("reset-"+side)
+    else:
+        # Travel in both directions while the binding remains off.
         press(172)
-        record(name+"-drag", drag(190), .38)
-        key(shortcut)
-        record("remove" if shortcut == "r" else name+"-disabled")
-        if name in ("restore", "replaced"):
-            key("e")
-            record(name+"-back")
-        release(name+"-release")
-        if name in ("strict", "finish"):
-            key("e")
-            record(name+"-back")
-        if name in ("restore", "finish"):
-            press(188)
-            release(name+"-reset")
-    key("s")
-    press(172)
-    record("still-held")
-    record("still-on", drag(190))
-    release("still-release")
-    key("s")
-    press(188)
-    release("fresh")
-    record("idle", delay=.5)
+        record("lift", delay=.95)
+        for name, x in [("right", 190), ("left", 170)]:
+            start = drag(x)
+            for i, offset in enumerate((.085, .158, .31, .76)):
+                record(f"{name}-{i}", start, offset)
+        release("returned")
+        press(172)
+        time.sleep(.32)
+        record("early", drag(190), .115)
+        record("reverse", drag(170), .75)
+        release("canceled")
+        press(172)
+        record("vertical", drag(172, 50))
+        release("outside")
+        press(172)
+        record("beyond", drag(225))
+        release("drag-on")
+        press(188)
+        time.sleep(.31)
+        record("early-off", drag(170), .10)
+        release("off-again")
+        for name, shortcut in [("strict", "d"), ("replaced", "r"), ("restore", "f"), ("finish", "f")]:
+            press(172)
+            record(name+"-drag", drag(190), .38)
+            key(shortcut)
+            record("remove" if shortcut == "r" else name+"-disabled")
+            if name in ("restore", "replaced"):
+                key("e")
+                record(name+"-back")
+            release(name+"-release")
+            if name in ("strict", "finish"):
+                key("e")
+                record(name+"-back")
+            if name in ("restore", "finish"):
+                press(188)
+                release(name+"-reset")
+        key("s")
+        press(172)
+        record("still-held")
+        record("still-on", drag(190))
+        release("still-release")
+        key("s")
+        press(188)
+        release("fresh")
+        record("idle", delay=.5)
 print(json.dumps(dict(backend=backend, scale=int(scale), events=rows), indent=2))
