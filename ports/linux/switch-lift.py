@@ -17,6 +17,7 @@ launch = float(os.environ["GLASS_LAUNCH"])
 immediate = os.environ["GLASS_IMMEDIATE"] == "1"
 startup = geometry == "-"
 turn = None
+submit = "GLASS_SWITCH_SUBMIT" in os.environ
 
 
 def capture(start):
@@ -40,15 +41,21 @@ with fixture_pointer(backend, scale, lambda: geometry) as pointer:
             assert time.monotonic()-launch < 10, "Window never mapped"
             time.sleep(.002)
         geometry = mapped.read_text().strip()
-    # Wait for the first observed resting thumb, not merely a mapped window.
+    # The settings portal can deliver Dark after a light first frame.
+    # Record that discrepancy and only compare presses in the requested theme.
+    dark = os.environ.get("GLASS_APPEARANCE") == "dark"
+    other_appearance = 0
     while True:
         visible = capture(launch)
-        if (np.asarray(frames[-1])[26*scale].min(axis=1) > 235).sum() == 32*scale:
-            break
+        row = np.asarray(frames[-1])[26*scale]
+        if (row.min(axis=1) > 235).sum() == 32*scale:
+            if (row[58*scale, 0] > 56) == dark:
+                break
+            other_appearance += 1
         frames.pop()
-        assert time.monotonic()-launch < 5, "No resting white switch"
+        assert time.monotonic()-launch < 5, "No resting switch in the requested appearance"
     if os.environ.get("GLASS_SWITCH_TURN") == "1":
-        # Reverse and release while the worker is live, then check that its
+        # Reverse during launch, then check that a worker
         # reply cannot repaint a released thumb or publish a stale value.
         assert startup and not immediate
         pointer("move", 172, 100)
@@ -67,10 +74,13 @@ with fixture_pointer(backend, scale, lambda: geometry) as pointer:
     elif not immediate:
         time.sleep(1)
     for name in ("first", "repeat"):
-        pointer("move", 172, 100)
+        early = submit and name == "first"
+        pointer("move", 172, 100, delay=0 if early else .05)
         capture(time.monotonic())
         start = time.monotonic()
+        before = time.time_ns() // 1000
         pointer("press", delay=0)
+        after = time.time_ns() // 1000
         sent = time.monotonic()
         samples = []
         while time.monotonic() - start < .80:
@@ -83,9 +93,12 @@ with fixture_pointer(backend, scale, lambda: geometry) as pointer:
         capture(time.monotonic())
         events.append(dict(name=name, press_ms=round(1000*(start-launch), 3),
                            sent_ms=round(1000*(sent-start), 3), samples_ms=samples))
+        if early:
+            events[-1]["dispatch_us"] = [before, after]
 
 atlas = Image.new("RGB", (size[0], size[1]*len(frames)))
 for i, frame in enumerate(frames):
     atlas.paste(frame, (0, i*size[1]))
 atlas.save(out/"lift.png")
-print(json.dumps(dict(backend=backend, scale=scale, startup=startup, turn=turn, immediate=immediate, visible_ms=visible, events=events), indent=2))
+print(json.dumps(dict(backend=backend, scale=scale, startup=startup, turn=turn, immediate=immediate,
+                      other_appearance=other_appearance, visible_ms=visible, events=events), indent=2))

@@ -50,6 +50,27 @@ class SwitchLiftTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             verify["check_motion"](row)
 
+    def test_faster_shader_requires_disjoint_intervals_on_the_same_adapter(self):
+        before = dict(adapter="cpu", first=dict(exact_held_ms=[520, 545]))
+        after = dict(adapter="cpu", first=dict(exact_held_ms=[224, 248]))
+        self.assertEqual(verify["check_improvement"](after, before), [520, 545])
+        with self.assertRaises(AssertionError):
+            verify["check_improvement"](dict(after, adapter="gpu"), before)
+        after["first"]["exact_held_ms"][1] = 523
+        with self.assertRaises(AssertionError):
+            verify["check_improvement"](after, before)
+
+    def test_dispatch_must_fit_wholly_inside_submit(self):
+        def during(a, b):
+            event = dict(dispatch_us=[a, b], sent_ms=1)
+            return verify["submission"](["switch submit_us=100..1000"], event, 2000)["during"]
+
+        self.assertTrue(during(200, 600))
+        self.assertFalse(during(99, 300))
+        self.assertFalse(during(990, 1001))
+        with self.assertRaises(AssertionError):
+            during(600, 200)
+
     def test_exact_handoff_includes_the_outer_rim(self):
         self.frames[-2] = self.frames[-1]
         held = self.frames[-1].copy()

@@ -49,6 +49,8 @@ interruptions=evidence/interaction/button/interruptions
 "$python" scripts/verify-button-interruptions.py "$interruptions" --check-recorded
 "$python" scripts/verify-switch-lift.py evidence/interaction/switch/lift --check-recorded
 "$python" scripts/verify-switch-lift.py evidence/interaction/switch/handoff --handoff --check-recorded
+"$python" scripts/verify-switch-lift.py evidence/interaction/switch/lens --specialized --check-recorded
+"$python" scripts/verify-switch.py evidence/interaction/switch/drag-repeat --drag-repeat --check-recorded
 switch=evidence/interaction/switch/lifecycle
 "$python" scripts/verify-switch-lifecycle.py "$switch" --check-recorded
 opaque=evidence/interaction/button/opaque
@@ -80,6 +82,7 @@ regions=evidence/performance/regions
 for run in first repeat; do
     "$python" scripts/verify-regions.py "$regions/$run" --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/direct/$run" --direct --check-recorded
+    "$python" scripts/verify-regions.py "evidence/performance/lens/$run" --direct --check-recorded
 done
 "$python" - "$regions/slider" <<'END'
 from pathlib import Path

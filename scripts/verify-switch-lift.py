@@ -99,13 +99,17 @@ def window(folder, theme, backend, scale, cold, immediate, mode=None):
     report = dict(adapter=adapter, worker_launch_us=launch, prepare_submit_us=submit,
                   reused=ready, visible_ms=visible,
                   press_after_observation_ms=round(delay, 2))
+    if "other_appearance" in data:
+        report["other_appearance"] = data["other_appearance"]
     if mode:
-        assert data["startup"] is (mode in ("contended", "startup", "turn")), folder
+        assert data["startup"] is (mode in ("contended", "startup", "turn", "submit", "uncapped")), folder
         assert bool(data.get("turn")) == (mode == "turn"), folder
         if not cold:
             with Image.open(REFERENCE/"lift"/"cold"/theme/f"{backend}-{scale}"/"lift.png") as image:
                 original = np.asarray(image)[-104*scale:-52*scale]
             assert ready or mode == "contended", folder
+    if mode in ("submit", "uncapped"):
+        report["submission"] = submission(lines, data["events"][0], submit)
     last = visible[1]
     if mode == "turn":
         turn = data["turn"]
@@ -125,7 +129,7 @@ def window(folder, theme, backend, scale, cold, immediate, mode=None):
         report[key] = lift(samples, times, scale)
         if mode and not cold:
             report[key].update(handoff_metrics(samples, times, scale, original))
-            if mode != "contended" or key == "repeat":
+            if mode not in ("contended", "uncapped") or key == "repeat":
                 check_motion(report[key])
         if key == "repeat" or (not cold and not immediate):
             assert report[key]["intermediate_samples"] >= 2, (folder, key, report[key])
@@ -211,25 +215,66 @@ def check_motion(row):
     assert row["core_gone_ms"][1] < row["near_held_ms"][0], row
 
 
-def handoff(root, reference):
+def submission(lines, event, preparation_us):
+    # Both processes read the same system clock. Keep those times separate
+    # from the monotonic input and screenshot intervals used for motion.
+    spans = [m.groups() for line in lines if (m := re.fullmatch(r"switch submit_us=(\d+)\.\.(\d+)", line))]
+    assert len(spans) == 1
+    start, end = map(int, spans[0])
+    before, after = event["dispatch_us"]
+    assert 0 < end-start <= preparation_us
+    assert 0 < after-before <= event["sent_ms"]*1000+2
+    return dict(duration_us=end-start, dispatch_from_start_us=[before-start, after-start],
+                during=start <= before < after <= end)
+
+
+def check_improvement(row, baseline):
+    assert row["adapter"] == baseline["adapter"]
+    # Compare disjoint capture intervals. A faster center fade alone
+    # cannot pass if the rim still differs from the original held image.
+    earlier = baseline["first"]["exact_held_ms"]
+    assert row["first"]["exact_held_ms"][1] < earlier[0], (row, earlier)
+    return earlier
+
+
+def handoff(root, reference, specialized=False):
+    modes = ("startup", "immediate", "paused", "turn")
+    if specialized:
+        previous = json.loads((REFERENCE/"handoff"/"results.json").read_text())
+        modes += ("uncapped", "submit")
+    else:
+        modes = ("contended",) + modes
     result = {}
     for theme in ("light", "dark"):
         result[theme] = {"mac": {app: mac(reference, theme, app) for app in ("swiftui", "gpui")}}
-        for mode in ("contended", "startup", "immediate", "paused", "turn"):
+        for mode in modes:
             rows = {}
             for backend in ("x11", "wayland"):
                 for scale in (1, 2):
                     name = f"{backend}-{scale}"
                     folder = root/mode/theme/name
                     rows[name] = window(folder, theme, backend, scale, False, mode not in ("paused", "turn"), mode)
+                    if specialized and mode in ("startup", "immediate"):
+                        baseline = previous[theme][mode][name]
+                        rows[name]["previous_exact_held_ms"] = check_improvement(rows[name], baseline)
+                        rows[name]["previous_core_gone_ms"] = baseline["first"]["core_gone_ms"]
             result[theme][mode] = rows
+    if specialized:
+        for backend in ("x11", "wayland"):
+            assert any(row["submission"]["during"] for theme in result.values()
+                       for name, row in theme["submit"].items() if name.startswith(backend+"-")), (
+                           backend, "no input dispatched during queue submission")
+        # Keep a measured miss as the negative control for the fade limiter.
+        assert any(row["submission"]["during"] and row["first"]["intermediate_deciles"] < 2
+                   for theme in result.values() for row in theme["uncapped"].values())
     return result
 
 
-def movie(root, theme, reference, startup=False):
+def movie(root, theme, reference, startup=False, specialized=False):
     native = recording(reference, theme, "swiftui")
     panels = []
-    folders = ([REFERENCE/"lift"/"early", root/"immediate"] if startup
+    before = REFERENCE/"handoff"/"immediate" if specialized else REFERENCE/"lift"/"early"
+    folders = ([before, root/"immediate"] if startup
                else [root/"cold", root/"prepared"])
     for mode in folders:
         folder = mode/theme/"x11-2"
@@ -260,24 +305,33 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("theme", nargs="?", choices=("light", "dark"))
-    parser.add_argument("--handoff", action="store_true")
-    parser.add_argument("--startup", action="store_true")
-    parser.add_argument("--startup-turn", action="store_true")
+    study = parser.add_mutually_exclusive_group()
+    study.add_argument("--handoff", action="store_true")
+    study.add_argument("--specialized", action="store_true")
+    schedule = parser.add_mutually_exclusive_group()
+    schedule.add_argument("--submit", action="store_true", help="dispatch without the usual pointer pause and measure queue overlap")
+    schedule.add_argument("--startup", action="store_true")
+    schedule.add_argument("--startup-turn", action="store_true")
+    schedule.add_argument("--immediate", action="store_true")
     parser.add_argument("--cold", action="store_true")
-    parser.add_argument("--immediate", action="store_true")
     parser.add_argument("--native", type=Path, default=REFERENCE)
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
-    if args.handoff:
-        result = handoff(args.root, args.native)
+    if args.submit and (args.cold or not args.theme):
+        parser.error("--submit needs a prepared window and an appearance")
+    if args.handoff or args.specialized:
+        result = handoff(args.root, args.native, args.specialized)
         if args.video:
             for theme in result:
-                movie(args.root, theme, args.native, startup=True)
-        print("Verified startup and steady switch motion in 40 Linux windows")
+                movie(args.root, theme, args.native, startup=True, specialized=args.specialized)
+        if args.specialized:
+            print("Verified 40 Linux windows and regraded 8 pre-fix submission probes")
+        else:
+            print("Verified startup and steady switch motion in 40 Linux windows")
     elif args.theme:
-        result = compare(args.root, args.theme, args.cold, args.immediate or args.startup, args.native,
-                         "turn" if args.startup_turn else "startup" if args.startup else None)
+        result = compare(args.root, args.theme, args.cold, args.immediate or args.startup or args.submit, args.native,
+                         "submit" if args.submit else "turn" if args.startup_turn else "startup" if args.startup else None)
         for name, row in {**result["mac"], **result["windows"]}.items():
             print(name, "first and repeat white core loss (ms)", row["first"]["core_gone_ms"], row["repeat"]["core_gone_ms"])
     else:

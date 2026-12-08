@@ -15,6 +15,7 @@ switch_cold=0
 switch_immediate=0
 switch_startup=0
 switch_turn=0
+switch_submit=0
 slider=0
 load=0
 installed=0
@@ -111,6 +112,9 @@ elif [ "${1:-}" = --switch ]; then
             if [ "${1:-}" = --cold ]; then switch_cold=1; shift; fi
             case "${1:-}" in
                 --immediate) switch_immediate=1; shift ;;
+                --submit)
+                    if [ "$switch_cold" = 1 ]; then echo "--submit needs a preparation worker" >&2; exit 2; fi
+                    switch_submit=1; switch_immediate=1; switch_startup=1; shift ;;
                 --startup-turn) switch_turn=1; switch_startup=1; shift ;;
                 --startup) switch_immediate=1; switch_startup=1; shift ;;
             esac
@@ -190,6 +194,7 @@ for backend in x11 wayland; do
         case "$example" in
             switch)
                 set -- -e GLASS_SWITCH_LIFT="$switch_lift" -e GLASS_SWITCH_DRAG="$switch_drag" -e GLASS_IMMEDIATE="$switch_immediate" -e GLASS_STARTUP="$switch_startup" -e GLASS_SWITCH_TURN="$switch_turn"
+                if [ "$switch_submit" = 1 ]; then set -- "$@" -e GLASS_SWITCH_SUBMIT=1; fi
                 if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 run_window "$@" ;;
             indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
@@ -267,7 +272,8 @@ fi
 if [ "$switch_lift" = 1 ]; then
     set -- "$out" "$appearance"
     if [ "$switch_cold" = 1 ]; then set -- "$@" --cold; fi
-    if [ "$switch_turn" = 1 ]; then set -- "$@" --startup-turn
+    if [ "$switch_submit" = 1 ]; then set -- "$@" --submit
+    elif [ "$switch_turn" = 1 ]; then set -- "$@" --startup-turn
     elif [ "$switch_startup" = 1 ]; then set -- "$@" --startup
     elif [ "$switch_immediate" = 1 ]; then set -- "$@" --immediate; fi
     "${PYTHON:-python3}" scripts/verify-switch-lift.py "$@"

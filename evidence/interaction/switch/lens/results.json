@@ -1,0 +1,3101 @@
+{
+  "light": {
+    "mac": {
+      "swiftui": {
+        "os": "Version 27.2.1 (Build 26B131)",
+        "first": {
+          "core_gone_ms": [
+            68.97,
+            68.97
+          ],
+          "halfway_ms": [
+            113.24,
+            113.24
+          ],
+          "near_held_ms": [
+            191.74,
+            191.74
+          ],
+          "intermediate_samples": 12,
+          "rim_span_pt": 50.5
+        },
+        "repeat": {
+          "core_gone_ms": [
+            82.3,
+            82.3
+          ],
+          "halfway_ms": [
+            129.22,
+            129.22
+          ],
+          "near_held_ms": [
+            203.93,
+            203.93
+          ],
+          "intermediate_samples": 11,
+          "rim_span_pt": 50.5
+        }
+      },
+      "gpui": {
+        "os": "Version 27.2.1 (Build 26B131)",
+        "first": {
+          "core_gone_ms": [
+            52.6,
+            52.6
+          ],
+          "halfway_ms": [
+            116.26,
+            116.26
+          ],
+          "near_held_ms": [
+            194.66,
+            194.66
+          ],
+          "intermediate_samples": 14,
+          "rim_span_pt": 51.5
+        },
+        "repeat": {
+          "core_gone_ms": [
+            89.34,
+            89.34
+          ],
+          "halfway_ms": [
+            143.89,
+            143.89
+          ],
+          "near_held_ms": [
+            220.01,
+            220.01
+          ],
+          "intermediate_samples": 13,
+          "rim_span_pt": 51.5
+        }
+      }
+    },
+    "startup": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 29,
+        "prepare_submit_us": 142363,
+        "reused": true,
+        "visible_ms": [
+          505.108,
+          516.569
+        ],
+        "press_after_observation_ms": 67.58,
+        "first": {
+          "core_gone_ms": [
+            95.78,
+            107.71
+          ],
+          "halfway_ms": [
+            152.1,
+            162.56
+          ],
+          "near_held_ms": [
+            225.21,
+            237.61
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            244.017,
+            256.475
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            61.78,
+            74.34
+          ],
+          "halfway_ms": [
+            115.91,
+            127.49
+          ],
+          "near_held_ms": [
+            192.15,
+            202.84
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            226.361,
+            237.551
+          ]
+        },
+        "previous_exact_held_ms": [
+          538.336,
+          550.008
+        ],
+        "previous_core_gone_ms": [
+          38.57,
+          50.09
+        ]
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 47,
+        "prepare_submit_us": 139501,
+        "reused": true,
+        "visible_ms": [
+          514.803,
+          531.864
+        ],
+        "press_after_observation_ms": 72.08,
+        "first": {
+          "core_gone_ms": [
+            75.3,
+            92.87
+          ],
+          "halfway_ms": [
+            129.65,
+            148.76
+          ],
+          "near_held_ms": [
+            186.04,
+            205.6
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            213.94,
+            233.227
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            61.66,
+            80.28
+          ],
+          "halfway_ms": [
+            146.71,
+            167.76
+          ],
+          "near_held_ms": [
+            177.64,
+            199.03
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            208.337,
+            229.494
+          ]
+        },
+        "previous_exact_held_ms": [
+          537.764,
+          557.528
+        ],
+        "previous_core_gone_ms": [
+          51.45,
+          68.31
+        ]
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 35,
+        "prepare_submit_us": 29391,
+        "reused": true,
+        "visible_ms": [
+          667.581,
+          679.483
+        ],
+        "press_after_observation_ms": 57.39,
+        "first": {
+          "core_gone_ms": [
+            112.58,
+            123.8
+          ],
+          "halfway_ms": [
+            168.42,
+            180.94
+          ],
+          "near_held_ms": [
+            255.65,
+            265.11
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            274.716,
+            281.065
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            59.32,
+            68.28
+          ],
+          "halfway_ms": [
+            124.02,
+            133.74
+          ],
+          "near_held_ms": [
+            194.78,
+            202.26
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            229.559,
+            251.977
+          ]
+        },
+        "previous_exact_held_ms": [
+          588.056,
+          597.529
+        ],
+        "previous_core_gone_ms": [
+          61.69,
+          93.01
+        ]
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 42,
+        "prepare_submit_us": 137654,
+        "reused": true,
+        "visible_ms": [
+          665.868,
+          690.552
+        ],
+        "press_after_observation_ms": 69.25,
+        "first": {
+          "core_gone_ms": [
+            80.33,
+            106.92
+          ],
+          "halfway_ms": [
+            154.41,
+            181.29
+          ],
+          "near_held_ms": [
+            226.44,
+            253.77
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            263.081,
+            291.572
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            57.66,
+            85.09
+          ],
+          "halfway_ms": [
+            127.14,
+            153.77
+          ],
+          "near_held_ms": [
+            196.69,
+            223.81
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            233.184,
+            263.119
+          ]
+        },
+        "previous_exact_held_ms": [
+          519.012,
+          547.515
+        ],
+        "previous_core_gone_ms": [
+          63.63,
+          95.25
+        ]
+      }
+    },
+    "immediate": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 44,
+        "prepare_submit_us": 146242,
+        "reused": true,
+        "visible_ms": [
+          500.575,
+          511.596
+        ],
+        "press_after_observation_ms": 66.58,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            77.73,
+            90.36
+          ],
+          "halfway_ms": [
+            117.7,
+            131.73
+          ],
+          "near_held_ms": [
+            212.79,
+            224.21
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            230.927,
+            243.869
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            59.5,
+            73.03
+          ],
+          "halfway_ms": [
+            119.72,
+            131.77
+          ],
+          "near_held_ms": [
+            178.29,
+            190.98
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            216.027,
+            227.329
+          ]
+        },
+        "previous_exact_held_ms": [
+          529.597,
+          542.679
+        ],
+        "previous_core_gone_ms": [
+          62.16,
+          75.4
+        ]
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 34,
+        "prepare_submit_us": 140096,
+        "reused": true,
+        "visible_ms": [
+          512.846,
+          528.638
+        ],
+        "press_after_observation_ms": 68.98,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            74.23,
+            93.56
+          ],
+          "halfway_ms": [
+            125.8,
+            146.15
+          ],
+          "near_held_ms": [
+            182.95,
+            203.65
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            213.302,
+            235.852
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            58.83,
+            78.4
+          ],
+          "halfway_ms": [
+            111.59,
+            131.44
+          ],
+          "near_held_ms": [
+            200.02,
+            219.64
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            229.172,
+            249.225
+          ]
+        },
+        "previous_exact_held_ms": [
+          564.731,
+          587.173
+        ],
+        "previous_core_gone_ms": [
+          68.41,
+          88.19
+        ]
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 50,
+        "prepare_submit_us": 137862,
+        "reused": true,
+        "visible_ms": [
+          917.114,
+          923.795
+        ],
+        "press_after_observation_ms": 74.82,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            55.96,
+            62.88
+          ],
+          "halfway_ms": [
+            120.73,
+            131.17
+          ],
+          "near_held_ms": [
+            190.5,
+            197.38
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 8,
+          "exact_held_ms": [
+            225.809,
+            233.301
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            56.57,
+            65.52
+          ],
+          "halfway_ms": [
+            125.47,
+            132.2
+          ],
+          "near_held_ms": [
+            188.91,
+            197.38
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            221.013,
+            230.345
+          ]
+        },
+        "previous_exact_held_ms": [
+          567.062,
+          575.514
+        ],
+        "previous_core_gone_ms": [
+          55.69,
+          65.31
+        ]
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 45,
+        "prepare_submit_us": 138683,
+        "reused": true,
+        "visible_ms": [
+          916.242,
+          933.033
+        ],
+        "press_after_observation_ms": 85.31,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            58.05,
+            87.29
+          ],
+          "halfway_ms": [
+            131.47,
+            163.84
+          ],
+          "near_held_ms": [
+            211.54,
+            239.35
+          ],
+          "intermediate_samples": 3,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 3,
+          "exact_held_ms": [
+            211.544,
+            239.346
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            55.65,
+            79.58
+          ],
+          "halfway_ms": [
+            126.11,
+            151.42
+          ],
+          "near_held_ms": [
+            196.63,
+            223.39
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            231.916,
+            257.369
+          ]
+        },
+        "previous_exact_held_ms": [
+          547.997,
+          573.832
+        ],
+        "previous_core_gone_ms": [
+          57.1,
+          80.39
+        ]
+      }
+    },
+    "paused": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 37,
+        "prepare_submit_us": 134609,
+        "reused": true,
+        "visible_ms": [
+          502.192,
+          514.026
+        ],
+        "press_after_observation_ms": 1097.45,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            45.99,
+            59.81
+          ],
+          "halfway_ms": [
+            126.75,
+            139.25
+          ],
+          "near_held_ms": [
+            200.91,
+            211.57
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            218.875,
+            229.643
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            45.73,
+            60.02
+          ],
+          "halfway_ms": [
+            126.05,
+            138.38
+          ],
+          "near_held_ms": [
+            202.88,
+            214.78
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            222.189,
+            233.783
+          ]
+        }
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 37,
+        "prepare_submit_us": 136276,
+        "reused": true,
+        "visible_ms": [
+          504.775,
+          521.739
+        ],
+        "press_after_observation_ms": 1095.67,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            58.5,
+            78.27
+          ],
+          "halfway_ms": [
+            113.81,
+            133.02
+          ],
+          "near_held_ms": [
+            201.0,
+            221.09
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            230.231,
+            249.007
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            60.45,
+            80.85
+          ],
+          "halfway_ms": [
+            112.71,
+            133.17
+          ],
+          "near_held_ms": [
+            202.69,
+            222.64
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            232.628,
+            251.722
+          ]
+        }
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 43,
+        "prepare_submit_us": 135203,
+        "reused": true,
+        "visible_ms": [
+          913.048,
+          919.333
+        ],
+        "press_after_observation_ms": 1072.87,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            57.27,
+            66.66
+          ],
+          "halfway_ms": [
+            125.83,
+            132.51
+          ],
+          "near_held_ms": [
+            190.36,
+            197.4
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            220.536,
+            230.734
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            54.84,
+            62.11
+          ],
+          "halfway_ms": [
+            118.52,
+            129.83
+          ],
+          "near_held_ms": [
+            208.55,
+            218.6
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 8,
+          "exact_held_ms": [
+            228.073,
+            235.212
+          ]
+        }
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 46,
+        "prepare_submit_us": 135046,
+        "reused": true,
+        "visible_ms": [
+          924.497,
+          942.654
+        ],
+        "press_after_observation_ms": 1099.82,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            58.28,
+            83.23
+          ],
+          "halfway_ms": [
+            126.54,
+            157.05
+          ],
+          "near_held_ms": [
+            199.08,
+            225.58
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            236.783,
+            262.729
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            58.22,
+            85.3
+          ],
+          "halfway_ms": [
+            132.36,
+            159.91
+          ],
+          "near_held_ms": [
+            207.46,
+            239.13
+          ],
+          "intermediate_samples": 3,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 3,
+          "exact_held_ms": [
+            207.455,
+            239.132
+          ]
+        }
+      }
+    },
+    "turn": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 43,
+        "prepare_submit_us": 139381,
+        "reused": true,
+        "visible_ms": [
+          558.348,
+          569.868
+        ],
+        "press_after_observation_ms": 1513.46,
+        "other_appearance": 0,
+        "turn": {
+          "press_after_observation_ms": 53.31,
+          "center_pt": [
+            4.5,
+            1.5
+          ],
+          "release_ms": 374.711,
+          "exact_rest_ms": [
+            977.003,
+            1004.201
+          ]
+        },
+        "first": {
+          "core_gone_ms": [
+            44.63,
+            59.48
+          ],
+          "halfway_ms": [
+            104.59,
+            117.76
+          ],
+          "near_held_ms": [
+            193.25,
+            205.43
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            229.847,
+            240.552
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            67.46,
+            80.84
+          ],
+          "halfway_ms": [
+            126.25,
+            137.33
+          ],
+          "near_held_ms": [
+            182.38,
+            194.74
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            220.146,
+            231.094
+          ]
+        }
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 36,
+        "prepare_submit_us": 140911,
+        "reused": true,
+        "visible_ms": [
+          511.163,
+          528.329
+        ],
+        "press_after_observation_ms": 1550.95,
+        "other_appearance": 0,
+        "turn": {
+          "press_after_observation_ms": 53.34,
+          "center_pt": [
+            5.75,
+            2.0
+          ],
+          "release_ms": 393.285,
+          "exact_rest_ms": [
+            992.63,
+            1024.998
+          ]
+        },
+        "first": {
+          "core_gone_ms": [
+            56.58,
+            72.82
+          ],
+          "halfway_ms": [
+            108.08,
+            128.97
+          ],
+          "near_held_ms": [
+            195.4,
+            215.15
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            224.069,
+            243.096
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            56.67,
+            75.56
+          ],
+          "halfway_ms": [
+            114.62,
+            133.57
+          ],
+          "near_held_ms": [
+            198.56,
+            219.76
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            229.328,
+            249.024
+          ]
+        }
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 31,
+        "prepare_submit_us": 29592,
+        "reused": true,
+        "visible_ms": [
+          663.685,
+          677.862
+        ],
+        "press_after_observation_ms": 1501.09,
+        "other_appearance": 0,
+        "turn": {
+          "press_after_observation_ms": 50.98,
+          "center_pt": [
+            6.5,
+            3.5
+          ],
+          "release_ms": 366.737,
+          "exact_rest_ms": [
+            994.765,
+            1006.792
+          ]
+        },
+        "first": {
+          "core_gone_ms": [
+            53.02,
+            59.94
+          ],
+          "halfway_ms": [
+            129.16,
+            140.99
+          ],
+          "near_held_ms": [
+            201.85,
+            212.22
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            221.71,
+            228.319
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            52.93,
+            62.13
+          ],
+          "halfway_ms": [
+            124.92,
+            131.51
+          ],
+          "near_held_ms": [
+            194.53,
+            207.77
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            231.511,
+            242.238
+          ]
+        }
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 68,
+        "prepare_submit_us": 141448,
+        "reused": true,
+        "visible_ms": [
+          679.01,
+          706.013
+        ],
+        "press_after_observation_ms": 1526.44,
+        "other_appearance": 0,
+        "turn": {
+          "press_after_observation_ms": 55.95,
+          "center_pt": [
+            6.75,
+            2.5
+          ],
+          "release_ms": 380.822,
+          "exact_rest_ms": [
+            998.131,
+            1012.824
+          ]
+        },
+        "first": {
+          "core_gone_ms": [
+            57.77,
+            84.43
+          ],
+          "halfway_ms": [
+            129.12,
+            155.97
+          ],
+          "near_held_ms": [
+            203.32,
+            231.69
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            240.3,
+            269.294
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            59.09,
+            84.4
+          ],
+          "halfway_ms": [
+            127.63,
+            158.61
+          ],
+          "near_held_ms": [
+            199.64,
+            226.79
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            236.872,
+            261.011
+          ]
+        }
+      }
+    },
+    "uncapped": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 32,
+        "prepare_submit_us": 144047,
+        "reused": true,
+        "visible_ms": [
+          504.989,
+          517.011
+        ],
+        "press_after_observation_ms": 13.55,
+        "submission": {
+          "duration_us": 113254,
+          "dispatch_from_start_us": [
+            -7082,
+            -5536
+          ],
+          "during": false
+        },
+        "first": {
+          "core_gone_ms": [
+            135.11,
+            148.59
+          ],
+          "halfway_ms": [
+            135.11,
+            148.59
+          ],
+          "near_held_ms": [
+            192.78,
+            203.76
+          ],
+          "intermediate_samples": 2,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 2,
+          "exact_held_ms": [
+            228.127,
+            239.511
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            44.82,
+            58.14
+          ],
+          "halfway_ms": [
+            104.98,
+            117.78
+          ],
+          "near_held_ms": [
+            202.45,
+            214.81
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            221.952,
+            233.355
+          ]
+        }
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 32,
+        "prepare_submit_us": 144999,
+        "reused": true,
+        "visible_ms": [
+          506.392,
+          522.892
+        ],
+        "press_after_observation_ms": 20.0,
+        "submission": {
+          "duration_us": 114654,
+          "dispatch_from_start_us": [
+            5104,
+            7096
+          ],
+          "during": true
+        },
+        "first": {
+          "core_gone_ms": [
+            149.76,
+            168.86
+          ],
+          "halfway_ms": [
+            149.76,
+            168.86
+          ],
+          "near_held_ms": [
+            205.84,
+            226.5
+          ],
+          "intermediate_samples": 1,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 1,
+          "exact_held_ms": [
+            236.817,
+            256.26
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            53.94,
+            71.11
+          ],
+          "halfway_ms": [
+            103.04,
+            123.75
+          ],
+          "near_held_ms": [
+            189.57,
+            209.4
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            219.278,
+            239.525
+          ]
+        }
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 55,
+        "prepare_submit_us": 142112,
+        "reused": true,
+        "visible_ms": [
+          664.281,
+          677.834
+        ],
+        "press_after_observation_ms": 17.26,
+        "submission": {
+          "duration_us": 111690,
+          "dispatch_from_start_us": [
+            19386,
+            19659
+          ],
+          "during": true
+        },
+        "first": {
+          "core_gone_ms": [
+            148.85,
+            160.31
+          ],
+          "halfway_ms": [
+            205.84,
+            215.77
+          ],
+          "near_held_ms": [
+            292.38,
+            301.56
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            311.533,
+            318.725
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            55.33,
+            65.21
+          ],
+          "halfway_ms": [
+            123.98,
+            131.73
+          ],
+          "near_held_ms": [
+            194.92,
+            202.82
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            228.899,
+            237.578
+          ]
+        }
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 43,
+        "prepare_submit_us": 134283,
+        "reused": true,
+        "visible_ms": [
+          745.036,
+          755.973
+        ],
+        "press_after_observation_ms": 33.43,
+        "submission": {
+          "duration_us": 106609,
+          "dispatch_from_start_us": [
+            120520,
+            120776
+          ],
+          "during": false
+        },
+        "first": {
+          "core_gone_ms": [
+            57.56,
+            84.53
+          ],
+          "halfway_ms": [
+            126.31,
+            151.43
+          ],
+          "near_held_ms": [
+            197.22,
+            224.49
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            233.757,
+            259.542
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            57.53,
+            84.54
+          ],
+          "halfway_ms": [
+            127.43,
+            155.1
+          ],
+          "near_held_ms": [
+            196.2,
+            222.23
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            233.507,
+            259.322
+          ]
+        }
+      }
+    },
+    "submit": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 35,
+        "prepare_submit_us": 146840,
+        "reused": true,
+        "visible_ms": [
+          524.96,
+          536.411
+        ],
+        "press_after_observation_ms": 13.18,
+        "submission": {
+          "duration_us": 114853,
+          "dispatch_from_start_us": [
+            -3527,
+            -1698
+          ],
+          "during": false
+        },
+        "first": {
+          "core_gone_ms": [
+            131.96,
+            142.49
+          ],
+          "halfway_ms": [
+            187.82,
+            200.91
+          ],
+          "near_held_ms": [
+            265.62,
+            277.07
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            285.638,
+            298.929
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            46.16,
+            62.05
+          ],
+          "halfway_ms": [
+            110.17,
+            123.72
+          ],
+          "near_held_ms": [
+            204.6,
+            217.94
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            224.327,
+            236.505
+          ]
+        }
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 49,
+        "prepare_submit_us": 146224,
+        "reused": true,
+        "visible_ms": [
+          519.219,
+          536.483
+        ],
+        "press_after_observation_ms": 19.35,
+        "submission": {
+          "duration_us": 115180,
+          "dispatch_from_start_us": [
+            10253,
+            12012
+          ],
+          "during": true
+        },
+        "first": {
+          "core_gone_ms": [
+            123.02,
+            140.78
+          ],
+          "halfway_ms": [
+            177.98,
+            198.88
+          ],
+          "near_held_ms": [
+            267.16,
+            286.42
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            295.302,
+            314.173
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            55.83,
+            73.39
+          ],
+          "halfway_ms": [
+            107.72,
+            128.98
+          ],
+          "near_held_ms": [
+            196.51,
+            215.85
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            224.055,
+            244.042
+          ]
+        }
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 36,
+        "prepare_submit_us": 141445,
+        "reused": true,
+        "visible_ms": [
+          756.746,
+          760.46
+        ],
+        "press_after_observation_ms": 19.62,
+        "submission": {
+          "duration_us": 111434,
+          "dispatch_from_start_us": [
+            82451,
+            82708
+          ],
+          "during": true
+        },
+        "first": {
+          "core_gone_ms": [
+            93.85,
+            101.79
+          ],
+          "halfway_ms": [
+            144.76,
+            155.04
+          ],
+          "near_held_ms": [
+            235.59,
+            242.81
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            249.899,
+            259.23
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            58.82,
+            65.18
+          ],
+          "halfway_ms": [
+            125.08,
+            134.94
+          ],
+          "near_held_ms": [
+            192.39,
+            201.83
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            225.849,
+            234.797
+          ]
+        }
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 35,
+        "prepare_submit_us": 141938,
+        "reused": true,
+        "visible_ms": [
+          774.715,
+          784.693
+        ],
+        "press_after_observation_ms": 35.87,
+        "submission": {
+          "duration_us": 111175,
+          "dispatch_from_start_us": [
+            132546,
+            132820
+          ],
+          "during": false
+        },
+        "first": {
+          "core_gone_ms": [
+            62.73,
+            91.58
+          ],
+          "halfway_ms": [
+            134.59,
+            161.76
+          ],
+          "near_held_ms": [
+            206.74,
+            233.88
+          ],
+          "intermediate_samples": 3,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 3,
+          "exact_held_ms": [
+            206.736,
+            233.875
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            58.56,
+            85.93
+          ],
+          "halfway_ms": [
+            132.56,
+            158.28
+          ],
+          "near_held_ms": [
+            204.28,
+            234.19
+          ],
+          "intermediate_samples": 3,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 3,
+          "exact_held_ms": [
+            243.567,
+            273.947
+          ]
+        }
+      }
+    }
+  },
+  "dark": {
+    "mac": {
+      "swiftui": {
+        "os": "Version 27.2.1 (Build 26B131)",
+        "first": {
+          "core_gone_ms": [
+            67.7,
+            67.7
+          ],
+          "halfway_ms": [
+            119.49,
+            119.49
+          ],
+          "near_held_ms": [
+            183.04,
+            183.04
+          ],
+          "intermediate_samples": 12,
+          "rim_span_pt": 50.5
+        },
+        "repeat": {
+          "core_gone_ms": [
+            78.6,
+            78.6
+          ],
+          "halfway_ms": [
+            133.21,
+            133.21
+          ],
+          "near_held_ms": [
+            197.93,
+            197.93
+          ],
+          "intermediate_samples": 12,
+          "rim_span_pt": 50.5
+        }
+      },
+      "gpui": {
+        "os": "Version 27.2.1 (Build 26B131)",
+        "first": {
+          "core_gone_ms": [
+            62.06,
+            62.06
+          ],
+          "halfway_ms": [
+            117.86,
+            117.86
+          ],
+          "near_held_ms": [
+            186.85,
+            186.85
+          ],
+          "intermediate_samples": 14,
+          "rim_span_pt": 51.5
+        },
+        "repeat": {
+          "core_gone_ms": [
+            91.72,
+            91.72
+          ],
+          "halfway_ms": [
+            137.2,
+            137.2
+          ],
+          "near_held_ms": [
+            218.38,
+            218.38
+          ],
+          "intermediate_samples": 14,
+          "rim_span_pt": 51.5
+        }
+      }
+    },
+    "startup": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 30,
+        "prepare_submit_us": 140392,
+        "reused": true,
+        "visible_ms": [
+          506.46,
+          518.173
+        ],
+        "press_after_observation_ms": 65.44,
+        "first": {
+          "core_gone_ms": [
+            75.45,
+            86.48
+          ],
+          "halfway_ms": [
+            129.15,
+            139.73
+          ],
+          "near_held_ms": [
+            203.17,
+            214.12
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            238.173,
+            248.974
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            49.55,
+            64.02
+          ],
+          "halfway_ms": [
+            112.42,
+            123.79
+          ],
+          "near_held_ms": [
+            186.22,
+            198.75
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            225.034,
+            236.05
+          ]
+        },
+        "previous_exact_held_ms": [
+          560.548,
+          572.605
+        ],
+        "previous_core_gone_ms": [
+          58.39,
+          72.76
+        ]
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 38,
+        "prepare_submit_us": 147533,
+        "reused": true,
+        "visible_ms": [
+          520.577,
+          536.973
+        ],
+        "press_after_observation_ms": 68.48,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            91.06,
+            110.41
+          ],
+          "halfway_ms": [
+            142.56,
+            161.06
+          ],
+          "near_held_ms": [
+            200.88,
+            223.06
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            232.094,
+            254.419
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            52.92,
+            71.8
+          ],
+          "halfway_ms": [
+            132.97,
+            150.69
+          ],
+          "near_held_ms": [
+            186.64,
+            207.36
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            216.039,
+            236.847
+          ]
+        },
+        "previous_exact_held_ms": [
+          557.791,
+          578.889
+        ],
+        "previous_core_gone_ms": [
+          75.27,
+          94.01
+        ]
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 35,
+        "prepare_submit_us": 140269,
+        "reused": true,
+        "visible_ms": [
+          761.309,
+          764.741
+        ],
+        "press_after_observation_ms": 65.05,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            59.51,
+            70.24
+          ],
+          "halfway_ms": [
+            111.66,
+            121.84
+          ],
+          "near_held_ms": [
+            186.71,
+            196.73
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            222.918,
+            231.222
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            56.23,
+            65.96
+          ],
+          "halfway_ms": [
+            123.67,
+            131.78
+          ],
+          "near_held_ms": [
+            193.23,
+            201.81
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            224.748,
+            233.984
+          ]
+        },
+        "previous_exact_held_ms": [
+          562.217,
+          573.733
+        ],
+        "previous_core_gone_ms": [
+          72.63,
+          80.8
+        ]
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 36,
+        "prepare_submit_us": 139823,
+        "reused": true,
+        "visible_ms": [
+          761.193,
+          787.38
+        ],
+        "press_after_observation_ms": 71.07,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            92.13,
+            117.89
+          ],
+          "halfway_ms": [
+            126.35,
+            150.14
+          ],
+          "near_held_ms": [
+            225.55,
+            252.94
+          ],
+          "intermediate_samples": 3,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 3,
+          "exact_held_ms": [
+            261.173,
+            283.852
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            57.13,
+            82.08
+          ],
+          "halfway_ms": [
+            128.73,
+            153.51
+          ],
+          "near_held_ms": [
+            195.84,
+            221.4
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            229.943,
+            253.946
+          ]
+        },
+        "previous_exact_held_ms": [
+          529.464,
+          558.893
+        ],
+        "previous_core_gone_ms": [
+          59.33,
+          87.4
+        ]
+      }
+    },
+    "immediate": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 39,
+        "prepare_submit_us": 141935,
+        "reused": true,
+        "visible_ms": [
+          514.024,
+          525.533
+        ],
+        "press_after_observation_ms": 64.33,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            94.89,
+            106.37
+          ],
+          "halfway_ms": [
+            131.41,
+            142.26
+          ],
+          "near_held_ms": [
+            206.28,
+            219.16
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            225.566,
+            237.029
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            60.8,
+            72.17
+          ],
+          "halfway_ms": [
+            118.0,
+            130.35
+          ],
+          "near_held_ms": [
+            192.06,
+            203.94
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            212.345,
+            224.891
+          ]
+        },
+        "previous_exact_held_ms": [
+          536.291,
+          547.919
+        ],
+        "previous_core_gone_ms": [
+          58.19,
+          70.42
+        ]
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 33,
+        "prepare_submit_us": 140877,
+        "reused": true,
+        "visible_ms": [
+          501.074,
+          518.55
+        ],
+        "press_after_observation_ms": 70.43,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            74.0,
+            91.1
+          ],
+          "halfway_ms": [
+            150.86,
+            168.93
+          ],
+          "near_held_ms": [
+            208.09,
+            229.55
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            239.169,
+            258.048
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            57.1,
+            74.99
+          ],
+          "halfway_ms": [
+            107.99,
+            126.58
+          ],
+          "near_held_ms": [
+            188.03,
+            208.09
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            218.976,
+            239.398
+          ]
+        },
+        "previous_exact_held_ms": [
+          552.108,
+          569.984
+        ],
+        "previous_core_gone_ms": [
+          53.22,
+          70.56
+        ]
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 30,
+        "prepare_submit_us": 135806,
+        "reused": true,
+        "visible_ms": [
+          1034.235,
+          1046.494
+        ],
+        "press_after_observation_ms": 76.88,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            69.88,
+            77.67
+          ],
+          "halfway_ms": [
+            121.27,
+            128.23
+          ],
+          "near_held_ms": [
+            192.91,
+            200.75
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            223.541,
+            232.476
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            66.12,
+            75.97
+          ],
+          "halfway_ms": [
+            117.94,
+            124.73
+          ],
+          "near_held_ms": [
+            197.52,
+            208.47
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            217.992,
+            225.218
+          ]
+        },
+        "previous_exact_held_ms": [
+          580.283,
+          589.27
+        ],
+        "previous_core_gone_ms": [
+          56.91,
+          66.79
+        ]
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 33,
+        "prepare_submit_us": 137830,
+        "reused": true,
+        "visible_ms": [
+          898.595,
+          914.857
+        ],
+        "press_after_observation_ms": 85.75,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            53.9,
+            78.96
+          ],
+          "halfway_ms": [
+            128.69,
+            155.99
+          ],
+          "near_held_ms": [
+            200.41,
+            225.09
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            234.72,
+            262.064
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            56.63,
+            82.64
+          ],
+          "halfway_ms": [
+            128.4,
+            153.46
+          ],
+          "near_held_ms": [
+            195.68,
+            226.54
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            235.794,
+            262.334
+          ]
+        },
+        "previous_exact_held_ms": [
+          498.504,
+          525.47
+        ],
+        "previous_core_gone_ms": [
+          56.88,
+          84.64
+        ]
+      }
+    },
+    "paused": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 36,
+        "prepare_submit_us": 135215,
+        "reused": true,
+        "visible_ms": [
+          500.2,
+          512.029
+        ],
+        "press_after_observation_ms": 1092.68,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            72.19,
+            85.58
+          ],
+          "halfway_ms": [
+            110.94,
+            121.95
+          ],
+          "near_held_ms": [
+            187.56,
+            198.9
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            222.675,
+            233.09
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            43.98,
+            57.65
+          ],
+          "halfway_ms": [
+            122.72,
+            133.93
+          ],
+          "near_held_ms": [
+            198.93,
+            210.4
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            217.085,
+            228.253
+          ]
+        }
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 30,
+        "prepare_submit_us": 139285,
+        "reused": true,
+        "visible_ms": [
+          502.125,
+          519.189
+        ],
+        "press_after_observation_ms": 1095.84,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            58.18,
+            77.29
+          ],
+          "halfway_ms": [
+            110.54,
+            128.76
+          ],
+          "near_held_ms": [
+            188.81,
+            208.97
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            218.891,
+            239.113
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            54.59,
+            70.73
+          ],
+          "halfway_ms": [
+            131.03,
+            149.36
+          ],
+          "near_held_ms": [
+            216.17,
+            235.49
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            216.173,
+            235.49
+          ]
+        }
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 42,
+        "prepare_submit_us": 137271,
+        "reused": true,
+        "visible_ms": [
+          910.014,
+          916.191
+        ],
+        "press_after_observation_ms": 1079.41,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            70.02,
+            79.41
+          ],
+          "halfway_ms": [
+            120.77,
+            128.1
+          ],
+          "near_held_ms": [
+            201.99,
+            216.12
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 8,
+          "exact_held_ms": [
+            225.539,
+            233.364
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            69.58,
+            77.58
+          ],
+          "halfway_ms": [
+            120.46,
+            130.58
+          ],
+          "near_held_ms": [
+            190.66,
+            200.89
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            227.298,
+            234.793
+          ]
+        }
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 78,
+        "prepare_submit_us": 140513,
+        "reused": true,
+        "visible_ms": [
+          910.682,
+          927.867
+        ],
+        "press_after_observation_ms": 1110.07,
+        "other_appearance": 0,
+        "first": {
+          "core_gone_ms": [
+            58.65,
+            84.24
+          ],
+          "halfway_ms": [
+            131.74,
+            157.97
+          ],
+          "near_held_ms": [
+            202.75,
+            229.21
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            239.398,
+            266.477
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            54.59,
+            82.8
+          ],
+          "halfway_ms": [
+            130.35,
+            161.15
+          ],
+          "near_held_ms": [
+            209.24,
+            236.8
+          ],
+          "intermediate_samples": 3,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 3,
+          "exact_held_ms": [
+            209.243,
+            236.804
+          ]
+        }
+      }
+    },
+    "turn": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 36,
+        "prepare_submit_us": 133727,
+        "reused": true,
+        "visible_ms": [
+          508.696,
+          519.23
+        ],
+        "press_after_observation_ms": 1509.94,
+        "other_appearance": 0,
+        "turn": {
+          "press_after_observation_ms": 53.77,
+          "center_pt": [
+            5.5,
+            1.5
+          ],
+          "release_ms": 370.769,
+          "exact_rest_ms": [
+            983.458,
+            1011.465
+          ]
+        },
+        "first": {
+          "core_gone_ms": [
+            48.58,
+            62.82
+          ],
+          "halfway_ms": [
+            126.29,
+            137.76
+          ],
+          "near_held_ms": [
+            182.55,
+            193.43
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            218.976,
+            227.534
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            68.94,
+            82.65
+          ],
+          "halfway_ms": [
+            109.76,
+            121.75
+          ],
+          "near_held_ms": [
+            185.43,
+            198.15
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            223.698,
+            235.443
+          ]
+        }
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 48,
+        "prepare_submit_us": 136103,
+        "reused": true,
+        "visible_ms": [
+          523.652,
+          541.593
+        ],
+        "press_after_observation_ms": 1555.47,
+        "other_appearance": 0,
+        "turn": {
+          "press_after_observation_ms": 54.74,
+          "center_pt": [
+            6.0,
+            3.0
+          ],
+          "release_ms": 390.883,
+          "exact_rest_ms": [
+            986.379,
+            1019.278
+          ]
+        },
+        "first": {
+          "core_gone_ms": [
+            60.28,
+            77.14
+          ],
+          "halfway_ms": [
+            137.72,
+            156.22
+          ],
+          "near_held_ms": [
+            192.19,
+            211.97
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            221.08,
+            240.151
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            58.29,
+            77.18
+          ],
+          "halfway_ms": [
+            108.71,
+            126.46
+          ],
+          "near_held_ms": [
+            208.96,
+            228.39
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            208.961,
+            228.388
+          ]
+        }
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 41,
+        "prepare_submit_us": 29345,
+        "reused": true,
+        "visible_ms": [
+          666.157,
+          679.609
+        ],
+        "press_after_observation_ms": 1502.15,
+        "other_appearance": 0,
+        "turn": {
+          "press_after_observation_ms": 51.17,
+          "center_pt": [
+            6.5,
+            2.0
+          ],
+          "release_ms": 381.286,
+          "exact_rest_ms": [
+            994.104,
+            1004.389
+          ]
+        },
+        "first": {
+          "core_gone_ms": [
+            70.87,
+            79.68
+          ],
+          "halfway_ms": [
+            121.07,
+            128.29
+          ],
+          "near_held_ms": [
+            202.62,
+            213.14
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 8,
+          "exact_held_ms": [
+            220.239,
+            230.494
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            68.76,
+            76.93
+          ],
+          "halfway_ms": [
+            116.12,
+            126.74
+          ],
+          "near_held_ms": [
+            202.16,
+            212.56
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            220.26,
+            230.628
+          ]
+        }
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 37,
+        "prepare_submit_us": 135585,
+        "reused": true,
+        "visible_ms": [
+          761.64,
+          771.742
+        ],
+        "press_after_observation_ms": 1590.11,
+        "other_appearance": 0,
+        "turn": {
+          "press_after_observation_ms": 66.23,
+          "center_pt": [
+            7.5,
+            2.75
+          ],
+          "release_ms": 412.8,
+          "exact_rest_ms": [
+            1001.079,
+            1024.037
+          ]
+        },
+        "first": {
+          "core_gone_ms": [
+            55.55,
+            79.61
+          ],
+          "halfway_ms": [
+            120.87,
+            157.86
+          ],
+          "near_held_ms": [
+            195.6,
+            218.5
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            227.899,
+            252.245
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            60.1,
+            85.69
+          ],
+          "halfway_ms": [
+            127.81,
+            152.87
+          ],
+          "near_held_ms": [
+            194.05,
+            219.08
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            230.389,
+            257.994
+          ]
+        }
+      }
+    },
+    "uncapped": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 34,
+        "prepare_submit_us": 143430,
+        "reused": true,
+        "visible_ms": [
+          505.329,
+          515.993
+        ],
+        "press_after_observation_ms": 13.43,
+        "submission": {
+          "duration_us": 112582,
+          "dispatch_from_start_us": [
+            -4829,
+            -3224
+          ],
+          "during": false
+        },
+        "first": {
+          "core_gone_ms": [
+            134.88,
+            147.61
+          ],
+          "halfway_ms": [
+            134.88,
+            147.61
+          ],
+          "near_held_ms": [
+            190.08,
+            200.82
+          ],
+          "intermediate_samples": 2,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 2,
+          "exact_held_ms": [
+            224.327,
+            234.545
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            65.65,
+            78.67
+          ],
+          "halfway_ms": [
+            122.78,
+            133.59
+          ],
+          "near_held_ms": [
+            196.43,
+            209.12
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            215.526,
+            226.273
+          ]
+        }
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 41,
+        "prepare_submit_us": 147033,
+        "reused": true,
+        "visible_ms": [
+          517.136,
+          534.041
+        ],
+        "press_after_observation_ms": 21.01,
+        "submission": {
+          "duration_us": 116925,
+          "dispatch_from_start_us": [
+            16851,
+            19089
+          ],
+          "during": true
+        },
+        "first": {
+          "core_gone_ms": [
+            124.55,
+            144.16
+          ],
+          "halfway_ms": [
+            124.55,
+            144.16
+          ],
+          "near_held_ms": [
+            209.26,
+            229.65
+          ],
+          "intermediate_samples": 2,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 2,
+          "exact_held_ms": [
+            209.26,
+            229.653
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            57.56,
+            76.29
+          ],
+          "halfway_ms": [
+            109.97,
+            128.13
+          ],
+          "near_held_ms": [
+            217.46,
+            236.24
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            217.457,
+            236.24
+          ]
+        }
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 40,
+        "prepare_submit_us": 30188,
+        "reused": true,
+        "visible_ms": [
+          655.036,
+          669.381
+        ],
+        "press_after_observation_ms": 17.35,
+        "submission": {
+          "duration_us": 831,
+          "dispatch_from_start_us": [
+            16159,
+            16592
+          ],
+          "during": false
+        },
+        "first": {
+          "core_gone_ms": [
+            167.65,
+            175.79
+          ],
+          "halfway_ms": [
+            219.28,
+            229.92
+          ],
+          "near_held_ms": [
+            289.75,
+            299.14
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            324.146,
+            332.64
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            71.07,
+            80.43
+          ],
+          "halfway_ms": [
+            121.7,
+            129.3
+          ],
+          "near_held_ms": [
+            194.64,
+            200.86
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 8,
+          "exact_held_ms": [
+            226.833,
+            235.553
+          ]
+        }
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 37,
+        "prepare_submit_us": 135286,
+        "reused": true,
+        "visible_ms": [
+          752.348,
+          762.494
+        ],
+        "press_after_observation_ms": 33.99,
+        "submission": {
+          "duration_us": 107081,
+          "dispatch_from_start_us": [
+            125689,
+            125930
+          ],
+          "during": false
+        },
+        "first": {
+          "core_gone_ms": [
+            57.84,
+            86.1
+          ],
+          "halfway_ms": [
+            130.6,
+            156.19
+          ],
+          "near_held_ms": [
+            199.07,
+            224.26
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            232.927,
+            264.067
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            55.83,
+            80.82
+          ],
+          "halfway_ms": [
+            122.61,
+            148.44
+          ],
+          "near_held_ms": [
+            191.24,
+            216.72
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            225.335,
+            249.468
+          ]
+        }
+      }
+    },
+    "submit": {
+      "x11-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 34,
+        "prepare_submit_us": 145131,
+        "reused": true,
+        "visible_ms": [
+          530.317,
+          541.341
+        ],
+        "press_after_observation_ms": 13.53,
+        "other_appearance": 0,
+        "submission": {
+          "duration_us": 114311,
+          "dispatch_from_start_us": [
+            -6047,
+            -4375
+          ],
+          "during": false
+        },
+        "first": {
+          "core_gone_ms": [
+            128.03,
+            141.55
+          ],
+          "halfway_ms": [
+            184.61,
+            196.69
+          ],
+          "near_held_ms": [
+            264.07,
+            276.14
+          ],
+          "intermediate_samples": 6,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            283.999,
+            296.007
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            53.12,
+            62.52
+          ],
+          "halfway_ms": [
+            126.32,
+            141.82
+          ],
+          "near_held_ms": [
+            189.7,
+            203.2
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            209.735,
+            220.577
+          ]
+        }
+      },
+      "x11-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 40,
+        "prepare_submit_us": 148470,
+        "reused": true,
+        "visible_ms": [
+          594.617,
+          610.679
+        ],
+        "press_after_observation_ms": 18.38,
+        "other_appearance": 0,
+        "submission": {
+          "duration_us": 115905,
+          "dispatch_from_start_us": [
+            2543,
+            3880
+          ],
+          "during": true
+        },
+        "first": {
+          "core_gone_ms": [
+            115.14,
+            135.75
+          ],
+          "halfway_ms": [
+            167.97,
+            186.98
+          ],
+          "near_held_ms": [
+            250.04,
+            268.89
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            278.6,
+            299.977
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            53.39,
+            74.01
+          ],
+          "halfway_ms": [
+            106.45,
+            125.17
+          ],
+          "near_held_ms": [
+            186.87,
+            207.31
+          ],
+          "intermediate_samples": 5,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 5,
+          "exact_held_ms": [
+            218.31,
+            238.264
+          ]
+        }
+      },
+      "wayland-1": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 42,
+        "prepare_submit_us": 144671,
+        "reused": true,
+        "visible_ms": [
+          736.579,
+          739.955
+        ],
+        "press_after_observation_ms": 16.9,
+        "other_appearance": 0,
+        "submission": {
+          "duration_us": 114567,
+          "dispatch_from_start_us": [
+            41522,
+            41783
+          ],
+          "during": true
+        },
+        "first": {
+          "core_gone_ms": [
+            138.62,
+            147.85
+          ],
+          "halfway_ms": [
+            187.73,
+            197.16
+          ],
+          "near_held_ms": [
+            268.61,
+            279.6
+          ],
+          "intermediate_samples": 8,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 7,
+          "exact_held_ms": [
+            303.541,
+            313.051
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            68.94,
+            78.17
+          ],
+          "halfway_ms": [
+            123.85,
+            133.27
+          ],
+          "near_held_ms": [
+            190.44,
+            199.83
+          ],
+          "intermediate_samples": 7,
+          "rim_span_pt": 51.0,
+          "intermediate_deciles": 6,
+          "exact_held_ms": [
+            225.246,
+            236.721
+          ]
+        }
+      },
+      "wayland-2": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+        "worker_launch_us": 31,
+        "prepare_submit_us": 141631,
+        "reused": true,
+        "visible_ms": [
+          729.154,
+          739.023
+        ],
+        "press_after_observation_ms": 18.45,
+        "other_appearance": 0,
+        "submission": {
+          "duration_us": 111564,
+          "dispatch_from_start_us": [
+            50785,
+            51027
+          ],
+          "during": true
+        },
+        "first": {
+          "core_gone_ms": [
+            114.85,
+            139.34
+          ],
+          "halfway_ms": [
+            182.25,
+            206.4
+          ],
+          "near_held_ms": [
+            248.51,
+            274.12
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            282.257,
+            307.442
+          ]
+        },
+        "repeat": {
+          "core_gone_ms": [
+            53.89,
+            78.97
+          ],
+          "halfway_ms": [
+            121.32,
+            149.03
+          ],
+          "near_held_ms": [
+            194.19,
+            220.82
+          ],
+          "intermediate_samples": 4,
+          "rim_span_pt": 51.5,
+          "intermediate_deciles": 4,
+          "exact_held_ms": [
+            229.26,
+            253.818
+          ]
+        }
+      }
+    }
+  }
+}
