@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 13 partial and 121 planned.**
+**0 of 134 verified on all three platforms. 18 partial and 116 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 26 have evidence (6.5%), including 0 verified. 376 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 36 have evidence (9.0%), including 0 verified. 366 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 13 | 121 | 134 |
-| Linux | 0 | 13 | 121 | 134 |
+| macOS | 0 | 18 | 116 | 134 |
+| Linux | 0 | 18 | 116 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -33,7 +33,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`GroupBox`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Match labeled surfaces, content insets and nested backgrounds. |
 | [`Form`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Compare grouped and column layouts, section spacing and label alignment. |
 | [`LabeledContent`](https://developer.apple.com/documentation/swiftui/view-groupings) | — | Planned | Planned | Planned | Match title, subtitle, value and control alignment at narrow widths. |
-| [`Divider`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check horizontal and vertical rules on different materials. |
+| [`Divider`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassStack::divider` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check Clear, Frosted, high contrast, fractional scaling and system color changes. |
 
 ## Buttons and links
 
@@ -157,9 +157,9 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | --- | --- | --- | --- | --- | --- |
 | [`ScrollView`](https://developer.apple.com/documentation/swiftui/scroll-views) | — | Planned | Planned | Planned | Match both axes, momentum, bounce, content margins, scroll indicators and snapping. |
 | [`ScrollViewReader`](https://developer.apple.com/documentation/swiftui/scroll-views) | — | Planned | Planned | Planned | Check programmatic anchors and scrolling after content updates. |
-| [`HStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare spacing, baselines, layout priority and right-to-left order. |
-| [`VStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match vertical spacing, alignment guides and compression. |
-| [`ZStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Verify stacking, hit testing and clipping across glass and foreground layers. |
+| [`HStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassStack::horizontal` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check text baselines, mixed priorities, contextual gaps and automatic direction changes. |
+| [`VStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassStack::vertical` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check custom alignment guides, dynamic text, compression and nested controls. |
+| [`ZStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassLayers` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check intrinsic sizing, noncenter alignment, focus and hit testing during animated changes. |
 | [`LazyHStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check horizontal virtualization, retained state and pinned sections. |
 | [`LazyVStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Check estimated heights, prefetching and scroll position through edits. |
 | [`Grid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Verify row and column alignment, spans and unsized axes. |
@@ -171,7 +171,7 @@ Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentat
 | [`ArrangementView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare primary and secondary content under adaptive constraints. |
 | [`ViewThatFits`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match first fitting proposal and fallback without losing focus. |
 | [`GeometryReader`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Compare local, named and global coordinates, scale and safe area. |
-| [`Spacer`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | — | Planned | Planned | Planned | Match minimum lengths, axis inference and space distribution. |
+| [`Spacer`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | `GlassStack::spacer` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check intrinsic minimums, nested stacks, fractional scale and underflow. |
 
 ## Images, drawing and motion
 

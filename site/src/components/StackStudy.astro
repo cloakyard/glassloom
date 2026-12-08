@@ -1,0 +1,60 @@
+---
+import mac from "../../../evidence/interaction/stacks/results.json";
+import light from "../../../evidence/interaction/stacks/linux/light/results.json";
+import dark from "../../../evidence/interaction/stacks/linux/dark/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/stacks/**/{wide,compact}.png",
+  {eager: true, query: "?url", import: "default"});
+const systems = [
+  ["swiftui", "SwiftUI · 2×", "swiftui"],
+  ["gpui", "Glassloom on Mac · 2×", "gpui"],
+  ["wayland", "Wayland · 2×", "wayland-2"],
+  ["x11", "X11 · 1×", "x11-1"],
+] as const;
+---
+<section id="stack-layout" tabindex="-1" class="measurement-study">
+  <h2>Spacing and layers</h2>
+  <p>Switch to the narrow layout. The top row reads right to left, the second row lines up along its top edge and the column moves to the left of its frame.</p>
+  <fieldset class="picker">
+    <legend>Layout</legend>
+    <div class="air-segments">
+      <label class="air-segment"><input type="radio" name="stack-size" value="wide" checked /><span>Wide</span></label>
+      <label class="air-segment"><input type="radio" name="stack-size" value="compact" /><span>Narrow</span></label>
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const { wide, compact } = mac[theme].swiftui.states;
+    const rounding = Math.max(linux["x11-1"].score.max_edge_error_pt, linux["wayland-1"].score.max_edge_error_pt);
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([key, label, folder]) => <div>
+          <span>{label}</span>
+          <div class="crop">
+            {(["wide", "compact"] as const).map(state => {
+              const path = "../../../evidence/interaction/stacks/" + (key === "wayland" || key === "x11" ? "linux/" : "") + theme + "/" + folder + "/" + state + ".png";
+              if (!captures[path]) throw new Error("Missing stack capture " + path);
+              return <img class={state} src={captures[path]} width={key === "x11" ? 520 : 1040} height={key === "x11" ? 352 : key === "gpui" ? 706 : 704}
+                alt={label + " in " + theme + " mode, " + state + " stacks above three overlapping tiles on glass"} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        <span class="wide">Each flexible spacer takes {wide.spacers_pt[0]} pt in the wide row.</span>
+        <span class="compact">The spacers reach their minimums of {compact.spacers_pt[0]} and {compact.spacers_pt[1]} pt from left to right.</span>
+        {" "}At 2×, all measured tile edges and divider centers matched SwiftUI. At 1×, rounding moved some edges by {rounding} pt on Linux.
+        <p>On the glass panel, a click on the green square reached only the front layer. Clicking just beyond the clipped red tile reached none of the three.</p>
+        <span class="study-links"><a href="/source/stacks-mac.txt">Mac measurements</a><a href={"/source/stacks-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#lay-out-a-glass-panel">Build a panel</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #stack-layout:has([value="wide"]:checked) .compact,
+  #stack-layout:has([value="compact"]:checked) .wide { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; aspect-ratio: 520 / 316; border-radius: var(--air-radius-control); }
+  .crop img { display: block; margin-block-start: -5.385%; }
+</style>

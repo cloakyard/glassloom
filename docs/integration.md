@@ -184,6 +184,36 @@ On translucent glass the helper returns the window’s usual black or white text
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Other platforms need the host to supply the preference through `.opaque(true)`. A renderer without the backdrop operation defaults to an appearance-based solid fill. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
+## Lay out a glass panel
+
+Use `GlassStack::horizontal()` for a row and `GlassStack::vertical()` for a column. Both center their children and use an 8 pt gap by default. Set a width on the row so flexible space can push values to the far edge. Each `.spacer(minimum)` shares the remaining space along the stack’s axis. A `.divider()` draws a one-point rule across the stack and follows the window appearance.
+
+```rust
+use glassloom::{GlassLayers, GlassMaterial, GlassStack, GlassSurface};
+use glassloom::gpui::{Window, prelude::*, px};
+
+fn panel(window: &Window) -> impl IntoElement {
+    let (surface, ink) = GlassSurface::new(GlassMaterial::Regular, px(24.))
+        .with_adaptive_foreground(window);
+    let row = |label: &'static str, value: &'static str| {
+        GlassStack::horizontal().w_full()
+            .child(label).spacer(px(12.)).child(value)
+    };
+    GlassLayers::new().w(px(336.)).h(px(136.))
+        .child(surface)
+        .child(GlassStack::vertical().w(px(288.)).gap(px(16.)).text_color(ink)
+            .child(row("Previews", "On"))
+            .divider()
+            .child(row("Sounds", "Off")))
+}
+```
+
+`GlassLayers` centers its children in the same grid cell and paints them in insertion order. Give the surface a sized host. Put the content after it and add `.overflow_hidden()` to the host when the content must stay inside its bounds. Use `.items_start()` or `.items_end()` for cross-axis alignment. A horizontal stack can use `.flex_row_reverse()` to mirror the order explicitly. The host still owns text direction, tab order and focus.
+
+The [preferences example](../crates/glassloom/examples/stacks.rs) uses two working switches. Run `cargo run --locked -p glassloom --example stacks` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example stacks` on Linux. Append `-- --study` and press C to compare the wide and narrow [test layouts](../crates/glassloom/examples/stacks/scene.rs).
+
+Reproduce the [stack comparison](research.md#stack-spacing-and-layer-order) with `./scripts/compare-stacks` on a 2× Mac using standard contrast and transparency. Run `./scripts/compare-linux --stacks` on Linux or in Docker and repeat with `GLASS_APPEARANCE=dark`. The Linux grader reads the archived SwiftUI reference. Check the saved Mac and Linux results together with `./scripts/check-preview`.
+
 ## Add a glass button
 
 Use `GlassButton` for an ordinary desktop action. Give it a stable ID unique among its siblings and a label that describes the action. In a GPUI view's `render` method, capture a weak reference to the view so the same callback can handle pointer, keyboard and accessibility activation.

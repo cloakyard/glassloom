@@ -436,6 +436,22 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Stack spacing and layer order
+
+The [SwiftUI reference](../reference/interaction/StackReference.swift) and [Rust scene](../crates/glassloom/examples/stacks/scene.rs) display the same 520 × 352 pt layout. We recorded a wide row, a narrow mirrored row and the restored wide layout in each appearance. The second row changes from bottom to top alignment and the column from trailing to leading. The [grader](../scripts/verify-stacks.py) measures 14 colored tile bounds and visible areas, three one-point dividers and two flexible spaces in every frame. It excludes the window controls and the Mac window’s extra bottom border.
+
+| Window | Maximum tile edge error | Maximum divider center error |
+| --- | ---: | ---: |
+| [macOS Metal at 2×](../evidence/interaction/stacks/results.json) | 0 pt | 0 pt |
+| [X11 and Wayland at 2×](../evidence/interaction/stacks/linux/light/results.json) | 0 pt | 0 pt |
+| [X11 and Wayland at 1×](../evidence/interaction/stacks/linux/dark/results.json) | 0.5 pt | 0.5 pt |
+
+The two spaces measured 92 pt each in a 320 pt row. At 172 pt they shrank to their 12 and 24 pt minimums and reversed order. Centering a one-point divider can place an edge between pixels at 1×. Across both appearances and all ten GPUI windows the maximum difference in divider contrast relative to its local background was 1.33 levels on a 0–255 scale. Every GPUI window restored the measured region exactly.
+
+The lower stack places a rule over Regular glass and clips a cross to 80 × 72 pt. Five pointer presses at the same coordinates selected green, blue, red, no tile and green again. Each GPUI host recorded mouse-down callbacks and SwiftUI recorded completed taps. The hit sequence verifies the targets, with no inference about cancellation or action timing. The explicit SwiftUI content shape matches the clip.
+
+Linux used llvmpipe. These samples leave automatic direction changes, baseline layout, conflicting priorities, unbounded sizing, assistive navigation, other materials, hardware Vulkan and Windows open.
+
 ### Desktop glass button
 
 The SwiftUI reference uses a `Button("Soundings")` with `.buttonStyle(.glass)` and `.controlSize(.large)`. A GPUI window draws the same label over the same backdrop. Both received the same down, move, up and keyboard events on macOS 27.2.1 (26B131), M2 Max at 2×, with standard contrast, motion and transparency. An independent accessibility client queried and operated the button in each app. [SwiftUI fixture](../reference/interaction/ButtonReference.swift) · [Shared input replay](../reference/interaction/ButtonReplay.swift) · [Apple’s glass button style](https://developer.apple.com/documentation/swiftui/glassbuttonstyle)

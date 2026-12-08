@@ -10,7 +10,7 @@
       {"name": "GroupBox", "topic": "view-groupings", "check": "Match labeled surfaces, content insets and nested backgrounds."},
       {"name": "Form", "topic": "view-groupings", "check": "Compare grouped and column layouts, section spacing and label alignment."},
       {"name": "LabeledContent", "topic": "view-groupings", "check": "Match title, subtitle, value and control alignment at narrow widths."},
-      {"name": "Divider", "topic": "layout-fundamentals", "check": "Check horizontal and vertical rules on different materials."}
+      {"name": "Divider", "topic": "layout-fundamentals", "check": "Check Clear, Frosted, high contrast, fractional scaling and system color changes.", "rust": "GlassStack::divider", "macOS": {"status": "Partial", "evidence": "evidence/interaction/stacks/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/stacks/linux/light/results.json"}}
     ]
   },
   {
@@ -143,9 +143,9 @@
     "items": [
       {"name": "ScrollView", "check": "Match both axes, momentum, bounce, content margins, scroll indicators and snapping.", "topic": "scroll-views"},
       {"name": "ScrollViewReader", "check": "Check programmatic anchors and scrolling after content updates.", "topic": "scroll-views"},
-      {"name": "HStack", "check": "Compare spacing, baselines, layout priority and right-to-left order."},
-      {"name": "VStack", "check": "Match vertical spacing, alignment guides and compression."},
-      {"name": "ZStack", "check": "Verify stacking, hit testing and clipping across glass and foreground layers."},
+      {"name": "HStack", "check": "Check text baselines, mixed priorities, contextual gaps and automatic direction changes.", "rust": "GlassStack::horizontal", "macOS": {"status": "Partial", "evidence": "evidence/interaction/stacks/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/stacks/linux/light/results.json"}},
+      {"name": "VStack", "check": "Check custom alignment guides, dynamic text, compression and nested controls.", "rust": "GlassStack::vertical", "macOS": {"status": "Partial", "evidence": "evidence/interaction/stacks/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/stacks/linux/light/results.json"}},
+      {"name": "ZStack", "check": "Check intrinsic sizing, noncenter alignment, focus and hit testing during animated changes.", "rust": "GlassLayers", "macOS": {"status": "Partial", "evidence": "evidence/interaction/stacks/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/stacks/linux/light/results.json"}},
       {"name": "LazyHStack", "check": "Check horizontal virtualization, retained state and pinned sections."},
       {"name": "LazyVStack", "check": "Check estimated heights, prefetching and scroll position through edits."},
       {"name": "Grid", "check": "Verify row and column alignment, spans and unsized axes."},
@@ -157,7 +157,7 @@
       {"name": "ArrangementView", "check": "Compare primary and secondary content under adaptive constraints."},
       {"name": "ViewThatFits", "check": "Match first fitting proposal and fallback without losing focus."},
       {"name": "GeometryReader", "check": "Compare local, named and global coordinates, scale and safe area."},
-      {"name": "Spacer", "check": "Match minimum lengths, axis inference and space distribution."}
+      {"name": "Spacer", "check": "Check intrinsic minimums, nested stacks, fractional scale and underflow.", "rust": "GlassStack::spacer", "macOS": {"status": "Partial", "evidence": "evidence/interaction/stacks/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/stacks/linux/light/results.json"}}
     ]
   },
   {

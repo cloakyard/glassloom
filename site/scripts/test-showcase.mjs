@@ -674,6 +674,20 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const stacks = page.locator("#stack-layout");
+    const figure = stacks.locator("figure:visible");
+    const reports = await figure.locator("a").evaluateAll(links => links.map(a => a.href));
+    const native = (await (await page.request.get(reports[0])).json())[appearance];
+    const linux = await (await page.request.get(reports[1])).json();
+    for (const size of ["compact", "wide"]) {
+      await stacks.locator('input[value="' + size + '"]').check();
+      assert.equal(await figure.locator("img:visible").count(), 4);
+      assert.equal(await figure.locator("img." + size + ":visible").count(), 4);
+      for (const image of await figure.locator("img:visible").all()) await image.evaluate(el => el.decode());
+      const text = await figure.innerText();
+      assert(text.includes(native.swiftui.states[size].spacers_pt[0].toString()));
+      assert(text.includes(linux["wayland-1"].score.max_edge_error_pt + " pt"));
+    }
     const travel = await checkClip(page, page.locator("#slider-travel"), appearance);
     assert(await travel.locator("video").evaluate(el => el.clientHeight - el.clientWidth * 684 / 848 >= 50));
     const travelURL = await travel.locator("a").first().evaluate(link => link.href);
