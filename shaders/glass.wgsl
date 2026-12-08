@@ -426,9 +426,25 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
         var halo = select(0.11, 0.16, material.dark > 0.5) * facing * facing * exp(-inset / 3.0);
         var tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5 && !button);
         if continuous {
+            // Short shoulders spread the neutral crest over the first point.
+            // At 1x the first pixel integrates the full width of the crest.
+            let chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+            let gray = 1.0 - smoothstep(0.015, 0.105, chroma);
+            let roundness = 1.0 - smoothstep(1.0, 1.55, max(member_half.x, member_half.y) / radius);
+            let coarse = saturate(2.0 - material.scale);
+            let level = select(-0.020, 0.009, material.dark > 0.5);
+            let compact = select(0.0, gray * roundness, material.dark > 0.5);
+            // Keep a partially covered shoulder visible beside the dark keyline.
+            coverage += 0.42 * coarse * compact * coverage * (1.0 - coverage);
+            let n2 = normal.y * normal.y;
+            color += vec3f(gray * level - compact * 0.008 * saturate(2.5 - inset));
+            tint = mix(tint, color, gray);
             peak = select(0.35, 0.58, material.dark > 0.5);
-            reflection = peak * normal.y * normal.y * saturate(2.0 * (1.05 - inset));
-            halo = select(0.095, 0.21, material.dark > 0.5) * facing * facing * exp(-inset / 2.1);
+            let neutral_peak = select(0.37 - 0.13 * roundness, 0.54 - 0.13 * roundness, material.dark > 0.5);
+            peak = mix(peak, neutral_peak * (1.0 - 0.17 * coarse * (1.0 - roundness)), gray);
+            reflection = peak * normal.y * normal.y * saturate(2.0 * (1.05 + 0.11 * gray * roundness - inset));
+            reflection *= mix(1.0, n2, compact);
+            halo = select(0.095, 0.21, material.dark > 0.5) * facing * facing * exp(-inset / 2.1) * mix(1.0, n2, compact);
         }
         if button && material.dark > 0.5 {
             // A neutral reflection stays visible on charcoal. Colored faces carry

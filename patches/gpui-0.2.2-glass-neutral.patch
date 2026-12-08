@@ -1,0 +1,28 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1662,7 +1662,23 @@
+     float3 tint = q.glass_dark && !button ? mix(color, float3(0.42), 0.28) : color;
+     if (continuous) {
++      // Short shoulders spread the neutral crest over the first point.
++      // At 1x the first pixel integrates the full width of the crest.
++      float chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
++      float gray = 1.0 - smoothstep(0.015, 0.105, chroma);
++      float roundness = 1.0 - smoothstep(1.0, 1.55, max(memberHalf.x, memberHalf.y) / radius);
++      float coarse = saturate(2.0 - q.glass_scale);
++      float level = q.glass_dark ? 0.009 : -0.020;
++      float compact = q.glass_dark ? gray * roundness : 0.0;
++      // Keep a partially covered shoulder visible beside the dark keyline.
++      coverage += 0.42 * coarse * compact * coverage * (1.0 - coverage);
++      float n2 = normal.y * normal.y;
++      color += float3(gray * level - compact * 0.008 * saturate(2.5 - inset));
++      tint = mix(tint, color, gray);
+       peak = q.glass_dark ? 0.58 : 0.35;
+-      reflection = peak * vertical * vertical * saturate(2.0 * (1.05 - inset));
+-      halo = (q.glass_dark ? 0.21 : 0.095) * facing * facing * exp(-inset / 2.1);
++      float neutral_peak = (q.glass_dark ? 0.54 : 0.37) - 0.13 * roundness;
++      peak = mix(peak, neutral_peak * (1.0 - 0.17 * coarse * (1.0 - roundness)), gray);
++      reflection = peak * normal.y * normal.y * saturate(2.0 * (1.05 + 0.11 * gray * roundness - inset));
++      reflection *= mix(1.0, n2, compact);
++      halo = (q.glass_dark ? 0.21 : 0.095) * facing * facing * exp(-inset / 2.1) * mix(1.0, n2, compact);
+     }
+     if (button && q.glass_dark) {
