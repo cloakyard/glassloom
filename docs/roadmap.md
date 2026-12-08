@@ -142,7 +142,7 @@ A [follow-up on release](research.md#switch-release-and-final-pixels) brought me
 
 ### Shape geometry
 
-The [shape study](research.md#shape-outlines-and-glass) compares six filled shapes, inside strokes, three live glass silhouettes and 21 pointer positions per window. Single glass surfaces now support continuous corners. Improve the gray rim and opaque inner edge against the circular controls, then test moving backdrops. Ellipses and uneven corners need live material support. Clipping, motion, assistive interaction and Windows remain open.
+The [shape study](research.md#shape-outlines-and-glass) compares six filled shapes, inside strokes, three live glass silhouettes and 21 pointer positions per window. Single glass surfaces now support continuous corners. Stepped backdrops now test rim and interior changes separately. Improve the 1× gray rims, the opaque inner edge and the interior response, then check frame-by-frame scrolling. Ellipses and uneven corners need live material support. Clipping, motion, assistive interaction and Windows remain open.
 
 ### Sidebar lists
 

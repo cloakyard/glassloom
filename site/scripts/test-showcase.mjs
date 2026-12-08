@@ -681,7 +681,7 @@ async function checkCaptures(page) {
     const shapeLinux = await (await page.request.get(shapeLinks[1])).json();
     assert.equal(new URL(shapeLinks[2]).hash, "#draw-shapes");
     assert.deepEqual(shapeLinux["wayland-2"].hits, shapeMac.hits);
-    for (const state of ["tall", "curves", "border", "wide"]) {
+    for (const state of ["tall", "curves", "shift", "border", "wide"]) {
       await shapes.locator('input[value="' + state + '"]').check();
       const shots = shapeFigure.locator("img:visible");
       assert.equal(await shots.count(), 4);
@@ -695,7 +695,22 @@ async function checkCaptures(page) {
         assert(Math.abs(position - (state === "wide" ? 228 : 8)) < 1);
       }
       const caption = await shapeFigure.locator("figcaption").innerText();
-      if (state === "curves") {
+      if (state === "shift") {
+        const positions = shapes.locator('input[name="shape-offset"]');
+        assert.equal(await positions.count(), 5);
+        for (const i of [0, 1, 2, 3, 4, 0]) {
+          await positions.nth(i).check();
+          assert.equal(await shots.count(), 4);
+          for (const img of await shots.all()) {
+            assert.equal(await img.getAttribute("data-frame"), "shift-" + i);
+            await img.scrollIntoViewIfNeeded();
+            await img.evaluate(el => el.decode());
+          }
+        }
+        for (const mode of ["continuous", "circular"]) {
+          assert(caption.includes(shapeMac.shifts[mode].changes.rim.toFixed(2)));
+        }
+      } else if (state === "curves") {
         for (const value of Object.values(shapeMac.curves.glass_rim_mean)) {
           assert(caption.includes(value.toFixed(2)));
         }

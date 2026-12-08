@@ -457,17 +457,36 @@ The [Mac captures](../evidence/interaction/shapes/results.json) and [light](../e
 | Band and sample count | Circular | Continuous | Samples closer |
 | --- | ---: | ---: | ---: |
 | Default glass on teal, inner rim | 13.328 | 8.263 | 20 of 20 |
-| Glass on gray, plum and amber, inner rim | 13.742 | 8.725 | 51 of 60 |
+| Glass on gray, plum and amber, inner rim | 13.742 | 7.787 | 60 of 60 |
 | Opaque fill, inner edge | 2.215 | 2.287 | 12 of 30 |
 | Opaque fill, outer edge | 3.230 | 1.641 | 30 of 30 |
 
-On teal, each wide and tall default lens improved both silhouette overlap and rim error. Across all three teal silhouettes, the largest interior error was 5.69 and the largest rim error was 19.54. The color study uses an independent white SwiftUI mask for a 128 × 64 pt panel with a 16 pt radius and a 76 × 72 pt default lens. The largest interior error there was 9.20. All nine rim regressions were on gray. The largest regression was the compact dark Mac sample, from 3.598 to 5.303. The bottom row compares explicit opaque fills at radii of 16, 24 and 32 pt with matching SwiftUI colors. Reduce Transparency was off. Finer subdivision helped the Linux opaque path, while the standard Mac path retained the smaller inner error.
+On teal, each wide and tall default lens improved both silhouette overlap and rim error. Across all three teal silhouettes, the largest interior error was 5.69 and the largest rim error was 19.54. The color study uses an independent white SwiftUI mask for a 128 × 64 pt panel with a 16 pt radius and a 76 × 72 pt default lens. The largest interior error there was 9.20. In the [first continuous capture](https://github.com/cloakyard/glassloom/tree/0a56b472/evidence/interaction/shapes), nine gray rims were worse than circular controls. The new shader adjusts the brightness of low-chroma faces, narrows the side reflection on compact dark lenses and accounts for how much of the crest fits in a pixel. Across 20 gray samples the mean rim error fell from 7.787 to 4.973 and interior error from 3.867 to 1.163. All 20 were closer in both regions. The compact dark Mac rim went from 5.303 to 2.564. The other 40 plum and amber rim scores were unchanged.
 
-Linux used Mesa software Vulkan on X11 and Wayland. Both WGSL and translated HLSL passed comparisons against eight X11 crops per appearance on a Metal host. Windows execution, hardware Vulkan, moving highlights and clipping remain open.
+The bottom row compares explicit opaque fills at radii of 16, 24 and 32 pt with matching SwiftUI colors. Reduce Transparency was off. Finer subdivision helped the Linux opaque path, while the standard Mac path retained the smaller inner error.
+
+Linux used Mesa software Vulkan on X11 and Wayland. Both WGSL and translated HLSL passed comparisons against 74 X11 crops per appearance on a Metal host, including all six lenses at five boundary positions and three additional gray levels at both scales. Windows execution, hardware Vulkan, frame-by-frame tracking and clipping remain open.
 
 All ten GPUI windows restored the measured content exactly. The [21 pointer positions](../reference/interaction/shapes.points) produced the same shape names and background misses in every window. SwiftUI used a content shape and a tap gesture. The GPUI host tested the filled contour on pointer down. This checks targeting only. Drag cancellation, focus and assistive actions need separate tests.
 
 Reproduce the [Mac report](../evidence/interaction/shapes/results.json) with `./scripts/compare-shapes` on a 2× Mac. For the [light](../evidence/interaction/shapes/linux/light/results.json) and [dark](../evidence/interaction/shapes/linux/dark/results.json) X11 and Wayland captures, run `./scripts/compare-linux --shapes` in Docker and repeat with `GLASS_APPEARANCE=dark`. These runs used software Vulkan. Regrade all archives with `./scripts/check-preview`.
+
+#### Glass over a shifting boundary
+
+In the [Backdrop comparison](../site/src/components/ShapeStudy.astro), the panel and compact lens stay fixed. A hard boundary between two grays, plum and amber, or teal and cream shifts from −40 to +40 pt in 20 pt steps and returns to −40 pt. SwiftUI uses continuous corners. GPUI repeats the same sequence with continuous and circular corners. Each image is a settled capture. This measures the color response at known positions. It cannot establish how quickly a frame appeared or whether an animation skipped frames.
+
+The grader checks the exposed strip against the expected colors and location. For each of the six lenses it verifies that the average interior RGB change points in the same direction as SwiftUI’s. It measures each of the five distinct positions once, then compares the signed RGB changes across all five moves including the return. The table averages 300 lens comparisons per metric across ten windows. The 2 pt rim comes from the same independent SwiftUI mask as the color study.
+
+| Mean absolute error out of 255 | Circular | Continuous |
+| --- | ---: | ---: |
+| Rim at each position | 15.049 | 12.196 |
+| Interior at each position | 5.748 | 5.436 |
+| Rim change between positions | 11.180 | 10.228 |
+| Interior change between positions | 5.611 | 5.687 |
+
+The improved rim response and the small regression in interior change were consistent across all ten windows. Both GPUI sequences restored the initial pixels exactly. SwiftUI’s return differed by up to four levels in one light pixel. The grader also limits mean return error to less than 0.01.
+
+The bottom row stays on three gray levels held out from this adjustment, with sRGB values of 48, 153 and 229 at radii of 16, 24 and 32 pt respectively. Across 30 samples, mean rim error fell from 11.326 to 6.901 against circular controls. All interiors improved. Four rims were worse, at levels 153 and 229 in light mode on both 1× Linux backends. Tone and radius vary together here, so the study cannot isolate which caused those misses.
 
 ### Sidebar selection and disclosure
 
