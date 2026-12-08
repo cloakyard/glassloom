@@ -55,6 +55,9 @@ interruptions=evidence/interaction/button/interruptions
 settle=evidence/interaction/switch/settle
 "$python" scripts/verify-switch-settle.py "$settle" --check-recorded
 "$python" scripts/verify-switch-braking.py "$settle/turns" --check-recorded
+stretch=evidence/interaction/switch/stretch
+"$python" scripts/verify-switch-braking.py "$stretch/matched" --check-recorded
+"$python" scripts/verify-switch-braking.py "$stretch/holdout" --holdout --check-recorded
 braking=evidence/interaction/switch/braking
 "$python" scripts/verify-switch-travel.py "$braking" --turns --check-recorded
 "$python" scripts/verify-switch-braking.py "$braking/paired" --check-recorded

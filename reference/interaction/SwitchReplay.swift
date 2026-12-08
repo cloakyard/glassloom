@@ -100,7 +100,9 @@ private func recordSwitch(windowID: Int, scale: CGFloat, directory: URL, command
             let away: CGFloat = side == "left" ? 190 : 170
             let home: CGFloat = side == "left" ? 170 : 190
             if side == "right" { try await phase("across", .leftMouseDragged, home, wait: 760) }
-            for (i, delay) in [90, 150, 230, 230, 150, 90].enumerated() {
+            let holdout = ProcessInfo.processInfo.environment["GLASS_SWITCH_HOLDOUT"] == "1"
+            let delays = holdout ? [120, 190, 280, 280, 190, 120] : [90, 150, 230, 230, 150, 90]
+            for (i, delay) in delays.enumerated() {
                 let time = elapsed()
                 recording.mouse(.leftMouseDragged, away, 170)
                 try await Task.sleep(for: .milliseconds(delay), tolerance: .microseconds(100))
