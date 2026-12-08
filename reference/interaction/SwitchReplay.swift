@@ -36,6 +36,10 @@ private func recordSwitch(windowID: Int, scale: CGFloat, directory: URL, command
         if let event { recording.mouse(event, x, y) }
         if let op, await command(op) < 0 { throw ReplayError(message: "Switch command failed") }
         if name.hasPrefix("switch-") { try inspect(name, in: directory) }
+        if name == "escape" {
+            recording.key(true, "\u{1b}", 53)
+            recording.key(false, "\u{1b}", 53)
+        }
         if name == "space" || name == "disabled-space" {
             recording.key(true, " ", 49)
             recording.key(false, " ", 49)
@@ -45,7 +49,27 @@ private func recordSwitch(windowID: Int, scale: CGFloat, directory: URL, command
         events.append(["name":name, "ms":time, "end":elapsed(), "value":value, "changes":changes])
     }
 
-    if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "1" {
+    if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "lifecycle" {
+        for test in ["escape", "disabled", "restored", "replaced", "late-left", "late-right"] {
+            try await phase(test + "-off", wait: 730, op: 8)
+            try await phase(test + "-press", .leftMouseDown, 172, wait: 330)
+            try await phase(test + "-drag", .leftMouseDragged, test == "late-right" ? 176 : 190, wait: 370)
+            switch test {
+            case "escape": try await phase("escape", wait: 390)
+            case "disabled", "restored":
+                try await phase(test + "-disable", wait: 350, op: 2)
+                if test == "restored" { try await phase("enable-held", wait: 360, op: 7) }
+            case "replaced":
+                try await phase("remove", wait: 350, op: 4)
+                try await phase("remount", wait: 360, op: 7)
+            default: break
+            }
+            try await phase(test + "-release", .leftMouseUp, test == "late-left" ? 170 : 190, wait: 780)
+            if test == "disabled" { try await phase("enable-idle", wait: 360, op: 7) }
+        }
+        try await phase("fresh-press", .leftMouseDown, 180, wait: 270)
+        try await phase("fresh-release", .leftMouseUp, 180, wait: 780)
+    } else if ProcessInfo.processInfo.environment["GLASS_SWITCH_INTERRUPTS"] == "1" {
         // Reverse before, near and after the first midpoint crossing, without releasing.
         try await phase("off", wait: 300)
         try await phase("lift", .leftMouseDown, 172, wait: 420)

@@ -292,22 +292,25 @@ impl Render for Specimen {
                 .items_center()
                 .justify_center()
                 .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
-                .child(
-                    GlassSwitch::new(
-                        "specimen",
-                        "Soundings",
-                        self.selection != 0,
-                        move |on, _, cx| {
-                            let _ = view.update(cx, |view, cx| {
-                                view.selection = usize::from(on);
-                                view.actions += 1;
-                                cx.notify();
-                            });
-                        },
+                .when(!self.removed, |root| {
+                    root.child(
+                        GlassSwitch::new(
+                            "specimen",
+                            "Soundings",
+                            self.selection != 0,
+                            move |on, _, cx| {
+                                let _ = view.update(cx, |view, cx| {
+                                    view.selection = usize::from(on);
+                                    view.actions += 1;
+                                    cx.notify();
+                                });
+                            },
+                        )
+                        .track_focus(&self.focus)
+                        .finish_drag_when_disabled(true)
+                        .disabled(self.disabled),
                     )
-                    .track_focus(&self.focus)
-                    .disabled(self.disabled),
-                );
+                });
         }
         if self.control == Control::Picker {
             return div()
@@ -599,6 +602,15 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     v.alternate = true;
                 }
                 4 => v.removed = true,
+                7 if v.control == Control::Switch => {
+                    v.disabled = false;
+                    v.removed = false;
+                }
+                8 if v.control == Control::Switch => {
+                    // Account for the same host reset as the SwiftUI binding.
+                    v.actions += i32::from(v.selection != 0);
+                    v.selection = 0;
+                }
                 80..=86 if v.control == Control::Button => {
                     let tones = [
                         0x388fa3, 0x252830, 0xeee7d6, 0xa3617a, 0x858585, 0xd59f36, 0x4261c7,

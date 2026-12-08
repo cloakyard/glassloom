@@ -104,6 +104,7 @@ fn materials_and_controls() {
         GlassSwitch::new("wifi", "Wi-Fi", false, |_: bool, _, _| {})
             .accent(rgb(0x00aaff))
             .disabled(false)
+            .finish_drag_when_disabled(true)
             .reduce_motion(false)
             .strength(0.)
             .opaque(false),

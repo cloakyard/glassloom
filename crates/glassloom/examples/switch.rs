@@ -1,4 +1,6 @@
 //! A host-owned switch shared by pointer, keyboard and assistive input.
+//! With --study, D disables during a drag, F allows that drag to finish,
+//! R removes the switch, E restores it and S toggles the motion override.
 use glassloom::{
     GlassSwitch,
     gpui::{
@@ -9,6 +11,11 @@ use glassloom::{
 
 struct Example {
     selected: bool,
+    disabled: bool,
+    removed: bool,
+    finish_drag: bool,
+    reduced: bool,
+    study: bool,
 }
 
 impl Render for Example {
@@ -20,17 +27,27 @@ impl Render for Example {
             .items_center()
             .justify_center()
             .bg(rgb(0x388fa3))
-            .child(GlassSwitch::new(
-                "soundings",
-                "Soundings",
-                self.selected,
-                move |checked, _, cx| {
-                    let _ = view.update(cx, |view, cx| {
-                        view.selected = checked;
-                        cx.notify();
-                    });
-                },
-            ))
+            .when(!self.removed, |el| {
+                el.child(
+                    GlassSwitch::new(
+                        "soundings",
+                        "Soundings",
+                        self.selected,
+                        move |checked, _, cx| {
+                            let _ = view.update(cx, |view, cx| {
+                                if view.study {
+                                    println!("switch change {checked}");
+                                }
+                                view.selected = checked;
+                                cx.notify();
+                            });
+                        },
+                    )
+                    .disabled(self.disabled)
+                    .finish_drag_when_disabled(self.finish_drag)
+                    .reduce_motion(self.reduced),
+                )
+            })
     }
 }
 
@@ -48,7 +65,39 @@ fn main() {
             },
             |window, cx| {
                 window.set_window_title("Glass switch");
-                cx.new(|_| Example { selected: false })
+                let study = std::env::args().any(|arg| arg == "--study");
+                let example = cx.new(|_| Example {
+                    selected: false,
+                    disabled: false,
+                    removed: false,
+                    finish_drag: false,
+                    reduced: false,
+                    study,
+                });
+                if study {
+                    // Retain the host shortcuts even when the control loses focus or unmounts.
+                    let view = example.downgrade();
+                    cx.observe_keystrokes(move |event, _, cx| {
+                        let _ = view.update(cx, |view, cx| {
+                            match event.keystroke.key.as_str() {
+                                "d" | "f" => {
+                                    view.finish_drag = event.keystroke.key == "f";
+                                    view.disabled = true;
+                                }
+                                "r" => view.removed = true,
+                                "e" => {
+                                    view.removed = false;
+                                    view.disabled = false;
+                                }
+                                "s" => view.reduced = !view.reduced,
+                                _ => return,
+                            }
+                            cx.notify();
+                        });
+                    })
+                    .detach();
+                }
+                example
             },
         );
         #[cfg(gpui_accesskit)]

@@ -5,6 +5,10 @@ cd "$(dirname "$0")/.."
 verifier=scripts/verify-switch.py
 mode=
 case "${1:-}" in
+    --lifecycle)
+        export GLASS_SWITCH_INTERRUPTS=lifecycle
+        verifier=scripts/verify-switch-lifecycle.py
+        shift ;;
     --interrupts|--system-reduced)
         export GLASS_SWITCH_INTERRUPTS=1
         verifier=scripts/verify-switch-motion.py
@@ -12,7 +16,7 @@ case "${1:-}" in
         shift ;;
     *) unset GLASS_SWITCH_INTERRUPTS ;;
 esac
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-switch [--interrupts|--system-reduced] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-switch [--interrupts|--system-reduced|--lifecycle] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p glassloom-probe

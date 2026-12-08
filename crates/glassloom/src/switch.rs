@@ -1,9 +1,9 @@
 //! A controlled desktop switch. The host owns the value, the thumb owns only its preview.
 use crate::{GlassSurface, pair_motion::reduced_motion};
 use gpui::{
-    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
-    MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill, point,
-    prelude::*, px, rgb, rgba, size,
+    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div,
+    fill, point, prelude::*, px, rgb, rgba, size,
 };
 use std::{rc::Rc, time::Instant};
 
@@ -84,11 +84,17 @@ enum Gesture {
 }
 
 impl Gesture {
-    fn release(self, checked: bool) -> Option<bool> {
+    fn survives_disable(self, finish_drag: bool) -> bool {
+        finish_drag && matches!(self, Self::Drag(_))
+    }
+
+    fn release(self, checked: bool, right: bool) -> Option<bool> {
         match self {
             Self::Idle => None,
             Self::Press => Some(!checked),
-            Self::Drag(next) => (next != checked).then_some(next),
+            // A final move may be coalesced with mouse-up. Only a real drag
+            // uses the release coordinate. An ordinary click always toggles.
+            Self::Drag(_) => (right != checked).then_some(right),
         }
     }
 }
@@ -121,6 +127,7 @@ struct State {
     focus: FocusHandle,
     checked: bool,
     gesture: Gesture,
+    finishing_disabled_drag: bool,
     changed_at: Option<Instant>,
     lift: Transition,
     position: Transition,
@@ -142,7 +149,7 @@ impl State {
         motion: Motion,
         now: Instant,
     ) -> (f32, f32, f32, bool) {
-        if self.checked != checked || disabled {
+        if self.checked != checked || (disabled && !self.finishing_disabled_drag) {
             self.gesture = Gesture::Idle;
             self.checked = checked;
         }
@@ -186,6 +193,7 @@ pub struct GlassSwitch {
     change: Rc<dyn Fn(bool, &mut Window, &mut App)>,
     focus: Option<FocusHandle>,
     disabled: bool,
+    finish_drag_when_disabled: bool,
     opaque: bool,
     strength: f32,
     accent: Option<Hsla>,
@@ -206,6 +214,7 @@ impl GlassSwitch {
             change: Rc::new(on_change),
             focus: None,
             disabled: false,
+            finish_drag_when_disabled: false,
             opaque: false,
             strength: 0.,
             accent: None,
@@ -218,6 +227,14 @@ impl GlassSwitch {
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+    /// Opt in to SwiftUI's handling of a drag that began while enabled.
+    /// Disabling normally cancels it. With this option the existing drag can
+    /// still invoke the callback on release, even while disabled. New presses,
+    /// keyboard input and accessibility actions stay blocked.
+    pub fn finish_drag_when_disabled(mut self, finish: bool) -> Self {
+        self.finish_drag_when_disabled = finish;
         self
     }
     pub fn opaque(mut self, opaque: bool) -> Self {
@@ -249,8 +266,13 @@ impl RenderOnce for GlassSwitch {
         let now = Instant::now();
         let state = window.use_keyed_state(self.id.clone(), cx, |w, cx| {
             let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
-            cx.on_blur(&focus, w, |s: &mut State, _, cx| s.track(Gesture::Idle, cx))
-                .detach();
+            cx.on_blur(&focus, w, |s: &mut State, _, cx| {
+                // Disabling removes keyboard focus even during pointer capture.
+                if !s.finishing_disabled_drag {
+                    s.track(Gesture::Idle, cx);
+                }
+            })
+            .detach();
             cx.observe_window_activation(w, |s: &mut State, w, cx| {
                 if !w.is_window_active() {
                     s.track(Gesture::Idle, cx);
@@ -261,12 +283,17 @@ impl RenderOnce for GlassSwitch {
                 focus,
                 checked,
                 gesture: Gesture::Idle,
+                finishing_disabled_drag: false,
                 changed_at: None,
                 lift: Transition::at(0., now),
                 position: Transition::at(checked as u8 as f32, now),
             }
         });
         let focus = state.read(cx).focus.clone();
+        state.update(cx, |s, _| {
+            s.finishing_disabled_drag =
+                disabled && s.gesture.survives_disable(self.finish_drag_when_disabled);
+        });
         if disabled && focus.is_focused(window) {
             #[cfg(gpui_accesskit)]
             window.blur(cx);
@@ -296,6 +323,7 @@ impl RenderOnce for GlassSwitch {
         });
         let action = self.change;
         let tracking = state.clone();
+        let release = action.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), action.clone());
         let face = canvas(
@@ -350,18 +378,44 @@ impl RenderOnce for GlassSwitch {
                             .corner_radii(radius),
                     );
                 }
-                if !disabled {
-                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                        if phase.capture() && tracking.read(cx).gesture != Gesture::Idle {
-                            let next = if e.pressed_button == Some(MouseButton::Left) {
-                                Gesture::Drag(e.position.x >= center.x)
-                            } else {
-                                Gesture::Idle
-                            };
-                            tracking.update(cx, |s, cx| s.track(next, cx));
-                        }
+                let up = tracking.clone();
+                w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
+                    if !phase.capture()
+                        || e.button != MouseButton::Left
+                        || up.read(cx).gesture == Gesture::Idle
+                    {
+                        return;
+                    }
+                    let value = up.update(cx, |s, cx| {
+                        let value = s.gesture.release(checked, e.position.x >= center.x);
+                        s.track(Gesture::Idle, cx);
+                        value
                     });
-                }
+                    if w.is_window_active()
+                        && let Some(value) = value
+                    {
+                        release(value, w, cx);
+                    }
+                });
+                let previous = tracking.clone();
+                w.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
+                    if phase.capture()
+                        && e.button == MouseButton::Left
+                        && previous.read(cx).gesture != Gesture::Idle
+                    {
+                        previous.update(cx, |s, cx| s.track(Gesture::Idle, cx));
+                    }
+                });
+                w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
+                    if phase.capture() && tracking.read(cx).gesture != Gesture::Idle {
+                        let next = if e.pressed_button == Some(MouseButton::Left) {
+                            Gesture::Drag(e.position.x >= center.x)
+                        } else {
+                            Gesture::Idle
+                        };
+                        tracking.update(cx, |s, cx| s.track(next, cx));
+                    }
+                });
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
                     let (label, focus, change) = peer_spec;
@@ -408,15 +462,6 @@ impl RenderOnce for GlassSwitch {
                 })
             });
         control.when(!disabled, |el| {
-            let up = state.clone();
-            let change = action.clone();
-            let release = move |_: &MouseUpEvent, w: &mut Window, cx: &mut App| {
-                let value = up.read(cx).gesture.release(checked);
-                up.update(cx, |s, cx| s.track(Gesture::Idle, cx));
-                if let Some(value) = value {
-                    change(value, w, cx);
-                }
-            };
             el.track_focus(&focus)
                 .tab_stop(true)
                 .on_mouse_down(MouseButton::Left, move |_, _w, cx| {
@@ -427,8 +472,6 @@ impl RenderOnce for GlassSwitch {
                     state.update(cx, |s, cx| s.track(Gesture::Press, cx));
                     cx.stop_propagation();
                 })
-                .on_mouse_up(MouseButton::Left, release.clone())
-                .on_mouse_up_out(MouseButton::Left, release)
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
                     if event.keystroke.key.as_str() == "space"
                         && event.keystroke.modifiers == Default::default()
@@ -451,11 +494,29 @@ mod tests {
     #[test]
     fn click_toggles_and_drag_commits_only_a_changed_preview() {
         for initial in [false, true] {
-            assert_eq!(Gesture::Idle.release(initial), None);
-            assert_eq!(Gesture::Press.release(initial), Some(!initial));
-            assert_eq!(Gesture::Drag(initial).release(initial), None);
-            assert_eq!(Gesture::Drag(!initial).release(initial), Some(!initial));
+            assert_eq!(Gesture::Idle.release(initial, !initial), None);
+            assert_eq!(Gesture::Press.release(initial, initial), Some(!initial));
+            assert_eq!(Gesture::Drag(initial).release(initial, initial), None);
+            assert_eq!(
+                Gesture::Drag(!initial).release(initial, !initial),
+                Some(!initial)
+            );
         }
+    }
+
+    #[test]
+    fn last_pointer_position_wins_even_without_a_final_move() {
+        for checked in [false, true] {
+            assert_eq!(Gesture::Drag(!checked).release(checked, checked), None);
+            assert_eq!(
+                Gesture::Drag(checked).release(checked, !checked),
+                Some(!checked)
+            );
+            assert!(!Gesture::Drag(checked).survives_disable(false));
+            assert!(Gesture::Drag(checked).survives_disable(true));
+        }
+        assert!(!Gesture::Idle.survives_disable(true));
+        assert!(!Gesture::Press.survives_disable(true));
     }
 
     #[test]
