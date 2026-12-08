@@ -155,8 +155,8 @@
       {"name": "HSplitView", "check": "Compare resizing the parent, multiple panes, saved positions, native keyboard focus and screen readers.", "rust": "GlassSplitView::horizontal", "macOS": {"status": "Partial", "evidence": "evidence/interaction/splits/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/splits/linux/light/results.json"}},
       {"name": "VSplitView", "check": "Compare resizing the parent, multiple panes, saved positions, native keyboard focus and screen readers.", "rust": "GlassSplitView::vertical", "macOS": {"status": "Partial", "evidence": "evidence/interaction/splits/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/splits/linux/light/results.json"}},
       {"name": "ArrangementView", "check": "Compare primary and secondary content under adaptive constraints."},
-      {"name": "ViewThatFits", "check": "Match first fitting proposal and fallback without losing focus."},
-      {"name": "GeometryReader", "check": "Compare local, named and global coordinates, scale and safe area."},
+      {"name": "ViewThatFits", "check": "Compare flexible and localized content, keyboard focus and accessibility when the selected child changes.", "rust": "GlassViewThatFits", "macOS": {"status": "Partial", "evidence": "evidence/interaction/adaptive/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/adaptive/linux/light/results.json"}},
+      {"name": "GeometryReader", "check": "Compare safe areas, transforms, nested scrolling and layout changes during animation.", "rust": "GlassGeometryReader", "macOS": {"status": "Partial", "evidence": "evidence/interaction/adaptive/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/adaptive/linux/light/results.json"}},
       {"name": "Spacer", "check": "Check intrinsic minimums, nested stacks, fractional scale and underflow.", "rust": "GlassStack::spacer", "macOS": {"status": "Partial", "evidence": "evidence/interaction/stacks/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/stacks/linux/light/results.json"}}
     ]
   },

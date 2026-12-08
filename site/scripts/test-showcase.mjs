@@ -125,7 +125,7 @@ async function checkComponents(page) {
   assert(total > 130);
   assert.equal(await count.innerText(), `${total} entries`);
   assert.equal(await page.locator("#component-clear").isVisible(), false);
-  for (const name of ["Gauge", "ProgressView"]) {
+  for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader"]) {
     await query.fill("Glass" + name);
     assert.equal(await rows.locator("dt a").innerText(), name);
     assert.equal(await rows.locator(".component-evidence a").count(), 2);
@@ -911,6 +911,29 @@ async function checkCaptures(page) {
         assert(text.includes(formLinux["x11-1"].score.switch_offset_pt + " pt"));
       } else {
         assert(text.includes(formData.swiftui.states[state].tiles.first[state === "mirrored" ? 2 : 0] + " pt"));
+      }
+    }
+    {
+      const adaptive = page.locator("#adaptive-layout");
+      const frame = adaptive.locator("figure:visible");
+      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const scores = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#adapt-to-available-space");
+      for (const run of Object.values(linux)) assert.deepEqual(run.hits, scores.swiftui.hits);
+      for (const step of ["exact", "narrow", "short", "compact", "fallback"]) {
+        await adaptive.locator('input[value="' + step + '"]').check();
+        const images = frame.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-adaptive"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const caption = await frame.locator("figcaption").innerText();
+        const { ancestor, window } = scores.swiftui.states[step].bars;
+        assert(caption.includes(ancestor[2] + " pt from its parent") && caption.includes(window[2] + " pt from the window"));
+        assert(caption.includes(scores.score.hits + " hits per run"));
       }
     }
     {

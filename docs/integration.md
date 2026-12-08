@@ -377,6 +377,31 @@ A stable ID keeps the leading size while the split stays mounted. Without an ini
 
 Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and End go to the limits. Attach `GlassButton::handle_tab` to the enclosing focus scope for Tab traversal, as in the [nested example](../crates/glassloom/examples/splits.rs). Run `cargo run --locked -p glassloom --example splits`. The [comparison](research.md#resizable-split-views) covers pointer input on Mac and Linux and extra keyboard and accessibility checks on Linux.
 
+## Adapt to available space
+
+Give `GlassViewThatFits` a bounded parent and put the most informative alternative first. Use `.horizontal()` to test width, `.vertical()` to test height, or `.both()` to check both. The last child appears even if it overflows. Set `.overflow_hidden()` on the parent if you need clipping.
+
+```rust
+use glassloom::{GlassGeometryReader, GlassViewThatFits, gpui::{IntoElement, div, prelude::*, px, rgb}};
+
+pub fn sync_status() -> impl IntoElement {
+    let label = GlassViewThatFits::horizontal()
+        .child("Syncing your photo library · 12 of 16 albums")
+        .child("12 of 16 albums")
+        .child("75%");
+    let progress = GlassGeometryReader::new(|g| {
+        div().w(g.frame.size.width * 0.75).h_full().bg(rgb(0x2673ff))
+    });
+    div().w_full().h(px(44.))
+        .child(div().w_full().h(px(40.)).child(label))
+        .child(div().w_full().h(px(4.)).child(progress))
+}
+```
+
+Give each alternative an intrinsic or explicit size on the tested axes. The reader builds its child at the top left after layout. Use `g.local()` for a zero origin, `g.frame` for window coordinates and `g.relative_to(outer)` for the offset from an enclosing reader in the same frame. A one-pixel line has height `px(1.0 / g.scale_factor)`. Keep shared state outside the alternatives and manage keyboard focus in the host when the selected view changes.
+
+Resize the [sync example](../crates/glassloom/examples/adaptive.rs) with `cargo run --locked -p glassloom --example adaptive` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example adaptive` on Linux. Append `-- --study` and press C to cycle through the [SwiftUI comparison](research.md#adaptive-layout-and-coordinates).
+
 ## Draw shapes
 
 Use `GlassShape` for a rectangle, rounded rectangle, uneven rounded rectangle, circle, ellipse or capsule. A circle stays centered and fits the shorter side. An ellipse stretches to both edges. The fill and inside stroke take the size of their parent.

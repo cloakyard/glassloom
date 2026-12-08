@@ -648,6 +648,28 @@ The lower stack places a rule over Regular glass and clips a cross to 80 × 72 p
 
 Linux used llvmpipe. These samples leave automatic direction changes, baseline layout, conflicting priorities, unbounded sizing, assistive navigation, other materials, hardware Vulkan and Windows open.
 
+### Adaptive layout and coordinates
+
+The [SwiftUI reference](../reference/interaction/AdaptiveReference.swift) and the [GPUI scene](../crates/glassloom/examples/adaptive/scene.rs) use the same [eight proposals](../reference/interaction/adaptive.steps) in a 584 × 364 pt window. The first tile measures 240 × 52 pt, the second 144 × 32 pt and the last 72 × 20 pt. For the width test, the slot is always 40 pt tall. For the height test, it is always 96 pt wide. Each accepts overflow on the untested axis.
+
+| Proposed size | Width only | Height only | Both axes |
+| --- | --- | --- | --- |
+| 264 × 64, start and return | Large | Large | Large |
+| 240 × 52 | Large | Large | Large |
+| 239 × 52 | Medium | Large | Medium |
+| 240 × 51 | Large | Medium | Medium |
+| 144 × 32 | Medium | Medium | Medium |
+| 143 × 31 | Small | Small | Small |
+| 60 × 16 | Small | Small | Small |
+
+Three probes hit the tile centers. A fourth sits 104 pt to the right of the first center, inside only the widest choice. SwiftUI recorded 28 taps from 32 attempts. GPUI delivered the same ordered targets on mouse down. The four misses check that rejected children leave no stale target at that location. Release cancellation and focus transfer need their own tests.
+
+A second panel moves inside a stage at (32, 208). The green bar takes half the local width. The red and blue widths encode horizontal distance from the stage and window origins. Vertical offsets also affect where those bars start. A line near the bottom uses the reciprocal display scale. The [grader](../scripts/verify-adaptive.py) checks solid areas, coordinates, a one-device-pixel line and restoration after the last resize.
+
+On Linux at 1×, rounding both the parent and a centered offset toward zero initially moved odd proposals one pixel left or up. Snapping the final absolute origin fixed the shift. All measured positions matched SwiftUI in the [Mac captures](../evidence/interaction/adaptive/results.json) and on X11 and Wayland at 1× and 2× in [light](../evidence/interaction/adaptive/linux/light/results.json) and [dark](../evidence/interaction/adaptive/linux/dark/results.json) appearances. The Linux runs use software Vulkan. These results cover fixed alternatives and translated rectangles. Flexible content, safe areas, transforms, accessibility, motion, hardware Linux and Windows remain open.
+
+Run `./scripts/compare-adaptive` on a 2× Mac and `./scripts/compare-linux --adaptive` with `GLASS_APPEARANCE=light` and `dark`. Use `./scripts/check-preview` to regrade the saved captures.
+
 ### Resizable split views
 
 The [SwiftUI reference](../reference/interaction/SplitReference.swift) uses an HSplitView measuring 400 × 88 pt and a VSplitView measuring 400 × 208 pt. The [same pane layout](../crates/glassloom/examples/splits/scene.rs) runs through the public GlassSplitView. Both axes start with equal panes around a 1 pt divider. That leaves 199.5 pt for each column and 103.5 pt for each row.
