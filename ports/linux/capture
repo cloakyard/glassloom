@@ -123,7 +123,7 @@ else
     set_appearance light
 fi
 options=()
-if [[ ${GLASS_INDICATORS:-0} == 1 ]]; then options+=(--study); fi
+if [[ ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 ]]; then options+=(--study); fi
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
 GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" "${options[@]}" >"$out/window.log" 2>&1 &
 app_pid=$!
@@ -292,6 +292,11 @@ if [[ ${GLASS_SWITCH:-0} == 1 ]]; then
     python3 /study/ports/linux/verify-switch.py "$app_pid" on >"$out/disable.json"
     sleep .8
     capture restored
+    if [[ ${GLASS_SWITCH_DRAG:-0} == 1 ]]; then
+        if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+        python3 /study/ports/linux/switch-drag.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/drag.json"
+        grep '^switch change ' "$out/window.log" >"$out/changes.txt"
+    fi
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi

@@ -1,0 +1,761 @@
+{
+  "appearance": "light",
+  "windows": {
+    "x11-1": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "checkpoints": 42,
+      "pointer_changes": 8,
+      "travel": {
+        "right": {
+          "sampled_peak_pt": 53.0,
+          "stretch_pt": 2.0,
+          "overshoot_pt": 1.0
+        },
+        "left": {
+          "sampled_peak_pt": 53.0,
+          "stretch_pt": 2.0,
+          "overshoot_pt": 1.0
+        }
+      },
+      "stops": {
+        "lift": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.0
+        },
+        "right-0": {
+          "center_pt": -3.0,
+          "rim_span_pt": 53.0
+        },
+        "right-1": {
+          "center_pt": 3.5,
+          "rim_span_pt": 52.0
+        },
+        "right-2": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "right-3": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.0
+        },
+        "left-0": {
+          "center_pt": 2.5,
+          "rim_span_pt": 52.0
+        },
+        "left-1": {
+          "center_pt": -4.0,
+          "rim_span_pt": 53.0
+        },
+        "left-2": {
+          "center_pt": -10.0,
+          "rim_span_pt": 51.0
+        },
+        "left-3": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.0
+        },
+        "returned": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "early": {
+          "center_pt": -1.0,
+          "rim_span_pt": 53.0
+        },
+        "reverse": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.0
+        },
+        "canceled": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "vertical": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.0
+        },
+        "outside": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "beyond": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "drag-on": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "early-off": {
+          "center_pt": 1.0,
+          "rim_span_pt": 53.0
+        },
+        "off-again": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "strict-disabled": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-back": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "replaced-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "remove": null,
+        "replaced-back": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "restore-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "restore-disabled": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "restore-back": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.0
+        },
+        "restore-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "restore-reset": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "finish-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "finish-disabled": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-back": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-reset": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "still-held": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "still-on": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "still-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "fresh": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "idle": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        }
+      },
+      "earlier_hold": {
+        "begin_ms": 323.19,
+        "end_ms": 334.55,
+        "white_width_pt": 32.0
+      }
+    },
+    "x11-2": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "checkpoints": 42,
+      "pointer_changes": 8,
+      "travel": {
+        "right": {
+          "sampled_peak_pt": 53.0,
+          "stretch_pt": 1.5,
+          "overshoot_pt": 1.0
+        },
+        "left": {
+          "sampled_peak_pt": 53.0,
+          "stretch_pt": 1.5,
+          "overshoot_pt": 1.0
+        }
+      },
+      "stops": {
+        "lift": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "right-0": {
+          "center_pt": -2.75,
+          "rim_span_pt": 53.0
+        },
+        "right-1": {
+          "center_pt": 3.75,
+          "rim_span_pt": 53.0
+        },
+        "right-2": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "right-3": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "left-0": {
+          "center_pt": 3.0,
+          "rim_span_pt": 52.5
+        },
+        "left-1": {
+          "center_pt": -3.75,
+          "rim_span_pt": 53.0
+        },
+        "left-2": {
+          "center_pt": -10.0,
+          "rim_span_pt": 51.5
+        },
+        "left-3": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "returned": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "early": {
+          "center_pt": -0.25,
+          "rim_span_pt": 53.0
+        },
+        "reverse": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "canceled": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "vertical": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "outside": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "beyond": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "drag-on": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "early-off": {
+          "center_pt": 2.5,
+          "rim_span_pt": 52.5
+        },
+        "off-again": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "strict-disabled": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-back": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "replaced-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "remove": null,
+        "replaced-back": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "restore-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "restore-disabled": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "restore-back": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "restore-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "restore-reset": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "finish-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "finish-disabled": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-back": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-reset": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "still-held": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "still-on": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "still-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "fresh": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "idle": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        }
+      },
+      "earlier_hold": {
+        "begin_ms": 320.36,
+        "end_ms": 339.05,
+        "white_width_pt": 32.0
+      }
+    },
+    "wayland-1": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "checkpoints": 42,
+      "pointer_changes": 8,
+      "travel": {
+        "right": {
+          "sampled_peak_pt": 53.0,
+          "stretch_pt": 2.0,
+          "overshoot_pt": 1.0
+        },
+        "left": {
+          "sampled_peak_pt": 53.0,
+          "stretch_pt": 2.0,
+          "overshoot_pt": 1.0
+        }
+      },
+      "stops": {
+        "lift": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.0
+        },
+        "right-0": {
+          "center_pt": -3.0,
+          "rim_span_pt": 53.0
+        },
+        "right-1": {
+          "center_pt": 4.0,
+          "rim_span_pt": 53.0
+        },
+        "right-2": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "right-3": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.0
+        },
+        "left-0": {
+          "center_pt": 4.5,
+          "rim_span_pt": 52.0
+        },
+        "left-1": {
+          "center_pt": -4.0,
+          "rim_span_pt": 53.0
+        },
+        "left-2": {
+          "center_pt": -10.0,
+          "rim_span_pt": 51.0
+        },
+        "left-3": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.0
+        },
+        "returned": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "early": {
+          "center_pt": -1.0,
+          "rim_span_pt": 53.0
+        },
+        "reverse": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.0
+        },
+        "canceled": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "vertical": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.0
+        },
+        "outside": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "beyond": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "drag-on": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "early-off": {
+          "center_pt": 2.5,
+          "rim_span_pt": 52.0
+        },
+        "off-again": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "strict-disabled": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-back": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "replaced-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "remove": null,
+        "replaced-back": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "restore-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "restore-disabled": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "restore-back": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.0
+        },
+        "restore-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "restore-reset": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "finish-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.0
+        },
+        "finish-disabled": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-back": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-reset": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "still-held": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "still-on": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "still-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "fresh": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "idle": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        }
+      },
+      "earlier_hold": {
+        "begin_ms": 320.85,
+        "end_ms": 324.78,
+        "white_width_pt": 32.0
+      }
+    },
+    "wayland-2": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "checkpoints": 42,
+      "pointer_changes": 8,
+      "travel": {
+        "right": {
+          "sampled_peak_pt": 53.0,
+          "stretch_pt": 1.5,
+          "overshoot_pt": 1.0
+        },
+        "left": {
+          "sampled_peak_pt": 53.0,
+          "stretch_pt": 1.5,
+          "overshoot_pt": 1.0
+        }
+      },
+      "stops": {
+        "lift": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "right-0": {
+          "center_pt": -3.5,
+          "rim_span_pt": 52.5
+        },
+        "right-1": {
+          "center_pt": 3.25,
+          "rim_span_pt": 53.0
+        },
+        "right-2": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "right-3": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "left-0": {
+          "center_pt": 4.0,
+          "rim_span_pt": 52.5
+        },
+        "left-1": {
+          "center_pt": -3.25,
+          "rim_span_pt": 53.0
+        },
+        "left-2": {
+          "center_pt": -10.0,
+          "rim_span_pt": 51.5
+        },
+        "left-3": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "returned": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "early": {
+          "center_pt": -0.25,
+          "rim_span_pt": 53.0
+        },
+        "reverse": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "canceled": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "vertical": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "outside": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "beyond": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "drag-on": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "early-off": {
+          "center_pt": 2.25,
+          "rim_span_pt": 53.0
+        },
+        "off-again": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "strict-disabled": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "strict-back": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "replaced-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "remove": null,
+        "replaced-back": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "restore-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "restore-disabled": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "restore-back": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "restore-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "restore-reset": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "finish-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "finish-disabled": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-back": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "finish-reset": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "still-held": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "still-on": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "still-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32
+        },
+        "fresh": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        },
+        "idle": {
+          "center_pt": -9.0,
+          "white_width_pt": 32
+        }
+      },
+      "earlier_hold": {
+        "begin_ms": 324.14,
+        "end_ms": 339.2,
+        "white_width_pt": 32.0
+      }
+    }
+  }
+}

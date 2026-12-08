@@ -29,9 +29,12 @@ stepper=evidence/interaction/stepper
 "$python" scripts/verify-stepper.py "$stepper" --check-recorded
 interruptions=evidence/interaction/button/interruptions
 "$python" scripts/verify-button-interruptions.py "$interruptions" --check-recorded
+switch=evidence/interaction/switch/lifecycle
+"$python" scripts/verify-switch-lifecycle.py "$switch" --check-recorded
 opaque=evidence/interaction/button/opaque
 "$python" scripts/verify-opaque-button.py "$opaque" --check-recorded
 for theme in light dark; do
+    "$python" scripts/verify-switch-drag.py "$switch/linux/$theme" "$theme" --check-recorded
     "$python" scripts/verify-timed.py "$timed/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-activity.py "$activity/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-indicators.py "$indicators/linux/$theme" --linux "$theme" --check-recorded

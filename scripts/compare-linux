@@ -8,6 +8,7 @@ indicator_test=indicators
 surface_loss=0
 toolbar=0
 switch=0
+switch_drag=0
 slider=0
 load=0
 installed=0
@@ -86,6 +87,7 @@ elif [ "${1:-}" = --switch ]; then
     example=switch
     switch=1
     shift
+    if [ "${1:-}" = --drag ]; then switch_drag=1; shift; fi
 elif [ "${1:-}" = --toolbar ]; then
     example=toolbar
     toolbar=1
@@ -112,7 +114,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -158,6 +160,7 @@ for backend in x11 wayland; do
     for scale in 1 2; do
         dir="$out/$backend-$scale"
         case "$example" in
+            switch) run_window -e GLASS_SWITCH_DRAG="$switch_drag" ;;
             indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
             stepper) run_window -e GLASS_STEPPER=1 ;;
             opaque_button) run_window -e GLASS_OPAQUE_BUTTON=1 ;;
@@ -218,6 +221,10 @@ fi
 if [ "$switch" = 1 ]; then
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
         python3 /study/scripts/verify-switch.py /out --linux "$appearance"
+    if [ "$switch_drag" = 1 ]; then
+        docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
+            python3 /study/scripts/verify-switch-drag.py /out "$appearance"
+    fi
     echo "Linux switch comparisons: $out"
     exit 0
 fi
