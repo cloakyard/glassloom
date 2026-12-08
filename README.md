@@ -53,7 +53,7 @@ The Rust material samples its own window on the GPU. The native comparison tool 
 
 ## Getting started
 
-**Planned crates.io release** · Once published, add the library to an existing Rust app with `cargo add glassloom`. Cargo will fetch the matching renderer automatically. The [release plan](docs/integration.md#install-from-cratesio) covers the remaining checks. The developer preview still uses the checkout below.
+**Planned crates.io release** · Once published, add the library to an existing Rust app with `cargo add glassloom`. Cargo will fetch the matching renderer automatically. Separate [temporary registry tests](docs/integration.md#install-from-cratesio) passed on macOS and Linux. A shared release package and Windows verification are pending. The developer preview still uses the checkout below.
 
 Create a standalone Rust app with an interactive Clear–Regular–Frosted slider. Start with Rust, Python 3 and either Xcode on macOS or the [Linux development libraries](docs/integration.md#use-the-linux-wgpu-port).
 

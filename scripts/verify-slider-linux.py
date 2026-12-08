@@ -101,6 +101,19 @@ def verify(root, appearance):
     return dict(appearance=appearance, role="slider", limits=[0, 100], step=5, requested=73, runs=result)
 
 
+def compare_pixels(root, control):
+    """Compare resting states only. Motion is graded on each run's own clock."""
+    for backend in ("x11", "wayland"):
+        for scale in (1, 2):
+            for name in ("initial", "snapped", "minimum", "step", "maximum", "back", "settled"):
+                path = Path(f"{backend}-{scale}") / f"{name}.png"
+                with Image.open(root / path) as actual, Image.open(control / path) as expected:
+                    if actual.size != (360 * scale, 200 * scale) or not np.array_equal(
+                            np.asarray(actual.convert("RGB")), np.asarray(expected.convert("RGB"))):
+                        raise ValueError(f"Packaged slider differs from the preview at {root / path}")
+    print("Matched all 28 resting slider images against the pinned preview")
+
+
 def stable_results(report):
     """Compare two independently graded runs without equating their clocks."""
     stable = deepcopy(report)
@@ -121,8 +134,11 @@ if __name__ == "__main__":
     parser.add_argument("appearance", choices=["light", "dark"])
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--compare-installed", type=Path, help="Reference report for a fresh installation")
+    parser.add_argument("--compare-pixels", type=Path, help="Same-appearance preview window captures")
     args = parser.parse_args()
     report = verify(args.root, args.appearance)
+    if args.compare_pixels:
+        compare_pixels(args.root, args.compare_pixels)
     if args.compare_installed:
         expected = json.loads(args.compare_installed.read_text())
         assert stable_results(report) == stable_results(expected), "Installed slider behavior changed"

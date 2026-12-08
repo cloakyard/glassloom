@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rehearse a macOS Cargo install from two packaged archives. Never publish."""
+"""Rehearse a Cargo install from packaged archives. Never publish."""
 import hashlib
 import json
 import os
@@ -7,6 +7,7 @@ from pathlib import Path
 import platform
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,10 +66,10 @@ def stage(work):
     return version
 
 
-def make_index(work, version):
+def make_index(work, version, names):
     registry = work / "target/package/tmp-registry"
     index = registry / "index"
-    for name in ("glassloom", RENDERER):
+    for name in names:
         entry = index / "gl/as" / name
         record = json.loads(entry.read_text())
         archive = registry / f"{name}-{version}.crate"
@@ -77,13 +78,17 @@ def make_index(work, version):
             raise ValueError(f"Unexpected package for {name}")
         print(name, version, archive.stat().st_size, "bytes", digest, flush=True)
         if name == "glassloom":
-            # Relocate only our own dependency to this temporary index.
-            # Keep third-party dependencies on crates.io.
             renderer, = [d for d in record["deps"] if d["package"] == RENDERER]
             if renderer["req"] != "=" + version or renderer["name"] != "gpui":
                 raise ValueError("Expected an exact renderer dependency aliased as gpui")
-            renderer["registry"] = None
-            entry.write_text(json.dumps(record) + "\n")
+        # Relocate the packaged dependencies together, leaving third-party
+        # dependencies on crates.io. Never mask an unversioned checkout.
+        for dep in record["deps"]:
+            if (dep["package"] or dep["name"]) in names:
+                if dep["req"] != "=" + version:
+                    raise ValueError(f"Expected an exact packaged dependency in {name}")
+                dep["registry"] = None
+        entry.write_text(json.dumps(record) + "\n")
     (index / "config.json").write_text(json.dumps({"dl": registry.as_uri() + "/{crate}-{version}.crate"}))
     run(index, "git", "init", "-q")
     run(index, "git", "add", "gl", "config.json")
@@ -92,43 +97,87 @@ def make_index(work, version):
     return index.as_uri()
 
 
-def consumer(work, index, version):
+def consumer(work, index, version, names, linux):
     app = work / "consumer"
-    run(work, "cargo", "new", "--vcs", "none", app)
+    app_name = "glassloom-registry-app"
+    run(work, "cargo", "new", "--name", app_name, "--vcs", "none", app)
     (app / ".cargo").mkdir()
     (app / ".cargo/config.toml").write_text(f'[registries.rehearsal]\nindex = "{index}"\n')
-    shutil.copy(LIB / "examples/surface.rs", app / "src/main.rs")
+    if linux:
+        example = (LIB / "examples/slider.rs").read_text().replace("gpui_accesskit", 'target_os = "linux"')
+        (app / "src/main.rs").write_text(example.replace("gpui_linux::", "glassloom::gpui_linux::"))
+    else:
+        shutil.copy(LIB / "examples/surface.rs", app / "src/main.rs")
     (app / "tests").mkdir()
     shutil.copy(LIB / "tests/api_0_1.rs", app / "tests")
     run(app, "cargo", "add", "glassloom", "--registry", "rehearsal")
     host = subprocess.check_output(["rustc", "-vV"], text=True).split("host: ")[1].splitlines()[0]
     packages = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", host], cwd=app))["packages"]
-    for name in ("glassloom", RENDERER):
+    for name in names:
         package, = [p for p in packages if p["name"] == name]
         if package["source"] != "registry+" + index or package["version"] != version:
             raise ValueError(f"Wrong version or source for {name}")
-    if any(p["name"] == "gpui" or (p["name"] != "consumer" and
+    root, = [p for p in packages if p["name"] == app_name]
+    if [d["name"] for d in root["dependencies"]] != ["glassloom"]:
+        raise ValueError("Consumer must depend on Glassloom alone")
+    if any(p["name"] == "gpui" or (p is not root and
            not (p["source"] or "").startswith("registry+")) for p in packages):
         raise ValueError("Duplicate GPUI or non-registry dependency")
-    env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "target/registry-consumer-build"),
+    print(f"Verified {len(names)} packaged crates and a single direct dependency on {host}", flush=True)
+    env = dict(os.environ, CARGO_TARGET_DIR="/build" if linux else str(ROOT / "target/registry-consumer-build"),
                CARGO_PROFILE_DEV_DEBUG="0")
     run(app, "cargo", "build", "--locked", env=env)
     run(app, "cargo", "test", "--locked", "--test", "api_0_1", env=env)
-    print("Verified the macOS app and 0.1 API from the temporary registry. Nothing was published.")
+    print(f"Verified the {'Linux' if linux else 'macOS'} app and 0.1 API from the temporary registry. Nothing was published.")
+
+
+def linux_container():
+    cache = os.environ.get("GLASSLOOM_LINUX_CACHE", "glassloom-linux")
+    image = "glassloom-linux-window"
+    with tempfile.TemporaryDirectory(prefix="glassloom-input-") as folder:
+        source = Path(folder).resolve() / "glassloom"
+        run(ROOT, ROOT / "scripts/install", "--platform", "linux", "--library-only", source)
+        run(ROOT, "docker", "build", "-t", image, "ports/linux")
+        run(ROOT, "docker", "run", "--rm", "-v", f"{ROOT}:/study:ro", "-v", f"{source}:/input:ro",
+            "-v", f"{cache}-cargo:/usr/local/cargo/registry", "-v", f"{cache}-target:/build",
+            "-e", "CARGO_BUILD_JOBS=4", image, "python3", "/study/scripts/check-registry", "--linux-container")
+    (ROOT / "target").mkdir(exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix="registry-linux-", dir=ROOT / "target"))
+    for appearance in ("light", "dark"):
+        control = output / "control" / appearance
+        run(ROOT, ROOT / "scripts/compare-linux", "--slider", control,
+            env=dict(os.environ, GLASS_APPEARANCE=appearance))
+        run(ROOT, ROOT / "scripts/compare-linux", "--slider", "--registry", output / appearance,
+            env=dict(os.environ, GLASS_APPEARANCE=appearance))
+        run(ROOT, "docker", "run", "--rm", "-v", f"{ROOT}:/study:ro", "-v", f"{output}:/out:ro",
+            image, "python3", "/study/scripts/verify-slider-linux.py", f"/out/{appearance}", appearance,
+            "--check-recorded", "--compare-pixels", f"/out/control/{appearance}")
+    print(f"Verified packaged Linux slider in both appearances. Results in {output}")
 
 
 if __name__ == "__main__":
-    if platform.system() != "Darwin":
-        raise SystemExit("This rehearsal targets the macOS Metal preview.")
+    if sys.argv[1:] == ["linux"]:
+        linux_container()
+        sys.exit(0)
+    linux = sys.argv[1:] == ["--linux-container"] and platform.system() == "Linux"
+    if not linux and (platform.system() != "Darwin" or sys.argv[1:] not in ([], ["macos"])):
+        raise SystemExit("Usage: scripts/check-registry macos | linux")
     os.environ.pop("CARGO_TARGET_DIR", None)
     with tempfile.TemporaryDirectory(prefix="glassloom-registry-") as folder:
         work = Path(folder).resolve()
         packages = work / "packages"
         packages.mkdir()
-        version = stage(packages)
-        index = make_index(packages, version)
+        if linux:
+            from registry_linux import stage_linux
+            version, names = stage_linux(Path("/input"), packages)
+            run(packages, "cargo", "generate-lockfile")
+            run(packages, "cargo", "package", "--offline", "--workspace", "--no-verify")
+        else:
+            version = stage(packages)
+            names = ["glassloom", RENDERER]
+        index = make_index(packages, version, names)
         # Remove the workspace sources before Cargo resolves the consumer.
-        for name in ("glassloom", RENDERER):
+        for name in (["crates"] if linux else names):
             shutil.rmtree(packages / name)
-        consumer(work, index, version)
+        consumer(work, index, version, names, linux)

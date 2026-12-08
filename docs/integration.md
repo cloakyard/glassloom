@@ -8,11 +8,14 @@ cargo add glassloom
 
 Import the controls and GPUI together with `use glassloom::{GlassButton, GlassSlider, gpui};`. Cargo will resolve the compatible renderer. Applications will need no Glassloom checkout, installer, vendored source, path dependency or Cargo patch. Platform build tools and system libraries still apply. The developer preview below uses local sources until the crates.io release is verified.
 
-### Rehearse a registry install on macOS
+### Rehearse a registry install
 
-From the repository, run `./scripts/check-registry` with stable Rust, Xcode, Git and the preview prerequisites below. This [maintainer check](../scripts/check-registry) packages the MIT library and its modified Apache-2.0 GPUI renderer separately. It removes the staging sources, creates an app outside the workspace and adds only Glassloom from a temporary registry. It checks Cargo’s dependency graph, builds the surface example and runs the 0.1 consumer tests. It never uploads a crate or needs a publishing token.
+Run the [maintainer check](../scripts/check-registry) from the checkout. Each run packages Glassloom and its renderer dependencies, removes the staged sources and creates an external app with Glassloom as its only direct dependency. Cargo must resolve the entire graph from registries with a single GPUI implementation. Both runs build the app and test the 0.1 API without a publishing token or upload.
 
-The [macOS rehearsal](../evidence/installation/0.1/registry-macos.txt) passed with Cargo 1.100.1 and the Metal preview. Linux still uses a separate GPUI revision, and Windows rendering needs native verification. The [release checklist](roadmap.md#cratesio-release) covers the remaining work before the public command replaces the preview instructions.
+- On a Mac with Xcode, Git and stable Rust, run `./scripts/check-registry macos`. The [Metal app](../evidence/installation/0.1/registry-macos.txt) built from two packages.
+- With Docker and the Linux preview prerequisites below, run `./scripts/check-registry linux`. The [Linux app](../evidence/installation/0.1/registry-linux/build.txt) built from 12 packages using wgpu 31.0.1. The check exercises slider input, accessibility, stretch and recoil on X11 and Wayland at 1× and 2× in light and dark appearances. All 56 resting images matched a fresh build of the pinned preview on arm64 Mesa llvmpipe. Hardware rendering remains unverified.
+
+The two temporary registries currently assign the same package names and versions to different GPUI revisions and platform-specific Glassloom archives. The [release checklist](roadmap.md#cratesio-release) requires one shared Glassloom archive, distinct identities for incompatible dependencies and Windows verification before publication.
 
 ## Start a standalone app
 

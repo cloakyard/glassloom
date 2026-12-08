@@ -1,0 +1,35 @@
+Glassloom 0.1.0 · temporary Cargo registry on Linux arm64 (Docker)
+Rust 1.100.1 · ./scripts/check-registry linux
+Selected output from the packaged consumer and the X11 and Wayland slider replays. No crates.io upload.
+
+glassloom 0.1.0 95114 bytes 8584aa6dcf652e78d9d45467a3aa9baec6b7d9b1e2087388a49d0f1d443dd8a2
+glassloom-derive-refineable 0.1.0 8000 bytes 085ecf32692eacb3d453861aac1746b0cfa8d0a26696b31db02290c5d508b211
+glassloom-gpui 0.1.0 785047 bytes 7292bfc4495489e9dd4298b65de98a0a49a8995462d87733c94a2ce443c42eb3
+glassloom-gpui-linux 0.1.0 181850 bytes 22da57ad7c9db1109dd04af6d55174c09718124830817251d9dc29d34d32d530
+glassloom-gpui-macros 0.1.0 27870 bytes 82a3fc483d58c28de96b1a9cf815f161addb6ab93616f4cfe292f3f7a5972118
+glassloom-gpui-shared-string 0.1.0 7407 bytes d51a45ac481d2322f0d8754b2b35f5550863e746666b5dc0cc6860f669d61f85
+glassloom-gpui-util 0.1.0 12632 bytes ac09f48c2ff27e38650b036d2eecada8aa92367c1eaa5af05186530c5e796833
+glassloom-gpui-wgpu 0.1.0 119265 bytes 808260b5ef166bcb46f25936f56ab5e93bd6a30ac8ac6dafffacb7eb91534f1d
+glassloom-http-client 0.1.0 14149 bytes 62ae3cef089e9eead9b1bbcdae134955067f75bcbc69ee426abff8a0b16a7b57
+glassloom-refineable 0.1.0 7029 bytes 9a7d45d7aad22df44884cceba04b15d4efe0fe26452d6f0abcc1e1bbfa5a81e0
+glassloom-scheduler 0.1.0 32838 bytes daafb98fb4ab9fe245d02e1717a930a6d530f4bc683f157b2686448dbde70854
+glassloom-sum-tree 0.1.0 28680 bytes 728ab62f8f8df9d29091e62b9680340e6da2b9ea20198dd1878c3868f1a79980
+Adding glassloom v0.1.0 to dependencies
+Downloaded glassloom v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-derive-refineable v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-gpui v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-gpui-linux v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-gpui-macros v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-gpui-shared-string v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-gpui-util v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-gpui-wgpu v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-http-client v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-refineable v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-scheduler v0.1.0 (registry `rehearsal`)
+Downloaded glassloom-sum-tree v0.1.0 (registry `rehearsal`)
+Verified 12 packaged crates and a single direct dependency on aarch64-unknown-linux-gnu
+test materials_and_controls ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Verified the Linux app and 0.1 API from the temporary registry. Nothing was published.
+Verified slider range, AT-SPI set, keyboard focus, drag interruption, stretch, recoil and outside release in four Linux windows
+Verified slider range, AT-SPI set, keyboard focus, drag interruption, stretch, recoil and outside release in four Linux windows

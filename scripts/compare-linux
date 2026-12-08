@@ -60,7 +60,10 @@ elif [ "${1:-}" = --slider ]; then
     example=slider
     slider=1
     shift
-    if [ "${1:-}" = --installed ]; then installed=1; shift; fi
+    case "${1:-}" in
+        --installed) installed=1; shift ;;
+        --registry) installed=2; shift ;;
+    esac
 elif [ "${1:-}" = --switch ]; then
     example=switch
     switch=1
@@ -85,9 +88,10 @@ image=glassloom-linux-window
 docker build -t "$image" ports/linux
 binary="/build/debug/examples/$example"
 set -- --example "$example"
-if [ "$installed" = 1 ]; then
+if [ "$installed" != 0 ]; then
     # The consumer check built this binary in the Linux target volume.
     binary=/build/debug/glassloom-app
+    if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
 if [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
@@ -146,7 +150,7 @@ if [ "$menu" = 1 ]; then
 fi
 if [ "$slider" = 1 ]; then
     set --
-    if [ "$installed" = 1 ]; then
+    if [ "$installed" != 0 ]; then
         set -- --compare-installed "/study/evidence/interaction/slider/linux/$appearance/results.json"
     fi
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \

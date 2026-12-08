@@ -62,6 +62,9 @@ print("Verified eight toolbar actions and 56 accessible gaps")
 PY
 for theme in light dark; do
     "$python" scripts/verify-slider-linux.py "$slider/linux/$theme" "$theme" --check-recorded
+    registry=evidence/installation/0.1/registry-linux
+    "$python" scripts/verify-slider-linux.py "$registry/$theme" "$theme" --check-recorded \
+        --compare-installed "$slider/linux/$theme/results.json" --compare-pixels "$registry/control/$theme"
 done
 "$python" scripts/buffering.py evidence/performance/buffering --check-recorded
 "$python" scripts/frame_study.py evidence/performance/metal --check-recorded

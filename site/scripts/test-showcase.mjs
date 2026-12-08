@@ -34,7 +34,10 @@ async function checkShell(page, route, width, textSize) {
     assert.match(await registry.innerText(), /Planned for the public release/);
     assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom");
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
-    assert.equal(await registry.locator('a[href="/source/registry-macos.txt"]').count(), 1);
+    for (const platform of ["macos", "linux"]) {
+      assert.equal(await registry.locator(`a[href="/source/registry-${platform}.txt"]`).count(), 1);
+    }
+    assert.match(await registry.innerText(), /56 resting images matched/);
     assert((await page.locator('section[aria-labelledby="start-a-standalone-app"]').innerText()).includes("./scripts/install ../my-glassloom-app"));
     assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);
