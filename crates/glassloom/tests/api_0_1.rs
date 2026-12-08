@@ -399,3 +399,30 @@ fn search_contract() {
     };
     element(GlassContentUnavailableView::search(&event.query).description("Try another query."));
 }
+
+#[test]
+fn field_contract() {
+    use glassloom::{
+        GlassFieldClipboard, GlassFieldSubmit, GlassSecureField, GlassTextField, gpui::Context,
+    };
+    fn create(w: &mut Window, cx: &mut Context<GlassTextField>) -> GlassTextField {
+        GlassTextField::new("Name", w, cx).private_clipboard(GlassFieldClipboard::default())
+    }
+    let _: fn(&mut Window, &mut Context<GlassTextField>) -> GlassTextField = create;
+    let _: fn(&'static str, &mut Window, &mut Context<GlassSecureField>) -> GlassSecureField =
+        GlassSecureField::new;
+    let _: fn(&GlassTextField) -> &str = GlassTextField::text;
+    let _: fn(&GlassSecureField) -> &str = GlassSecureField::expose_secret;
+    let _: fn(&GlassSecureField) -> usize = GlassSecureField::len_utf16;
+    let _: fn(&GlassSecureField) -> bool = GlassSecureField::is_empty;
+    let _: fn(&GlassTextField) -> std::ops::Range<usize> = GlassTextField::selection_utf16;
+    let _: fn(&mut GlassTextField, &str, &mut Context<GlassTextField>) = GlassTextField::set_text;
+    let _: fn(&mut GlassSecureField, &mut Context<GlassSecureField>) = GlassSecureField::select_all;
+    let board = GlassFieldClipboard::default();
+    let other = board.clone();
+    board.set_text(Some("example".into()));
+    assert_eq!(other.text().as_deref(), Some("example"));
+    other.set_text(None);
+    assert!(board.text().is_none());
+    assert_eq!(std::mem::size_of::<GlassFieldSubmit>(), 0);
+}

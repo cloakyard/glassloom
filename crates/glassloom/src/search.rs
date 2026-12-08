@@ -1,12 +1,11 @@
 //! A single-line platform input handler and a keyboard-driven search toolbar.
+use crate::editor::{Editor, Layout, impl_input};
 use crate::{GlassMaterial, GlassSurface, focus::focus};
 use gpui::{
-    App, Bounds, Context, ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle,
-    Focusable, FontWeight, KeyDownEvent, MouseButton, MouseDownEvent, PathBuilder, Pixels, Point,
-    Render, ShapedLine, SharedString, UTF16Selection, Window, WindowAppearance, canvas, div, fill,
-    point, prelude::*, px, rgb, rgba, size,
+    App, Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, MouseButton,
+    MouseDownEvent, PathBuilder, Render, SharedString, Window, WindowAppearance, canvas, div,
+    point, prelude::*, px, rgb, rgba,
 };
-use std::{cell::RefCell, ops::Range, rc::Rc};
 
 /// One intentional submission, after any highlighted completion has replaced the query.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -15,86 +14,7 @@ pub struct GlassSearchSubmit {
     pub scope: usize,
 }
 
-#[derive(Default)]
-struct Editor {
-    text: String,
-    anchor: usize,
-    head: usize,
-    marked: Option<Range<usize>>,
-}
-
-fn byte(text: &str, units: usize) -> usize {
-    let mut offset = 0;
-    for (i, c) in text.char_indices() {
-        if offset >= units {
-            return i;
-        }
-        offset += c.len_utf16();
-    }
-    text.len()
-}
-
-impl Editor {
-    fn selection(&self) -> Range<usize> {
-        self.head.min(self.anchor)..self.head.max(self.anchor)
-    }
-    fn bytes(&self, range: Range<usize>) -> Range<usize> {
-        byte(&self.text, range.start)..byte(&self.text, range.end.max(range.start))
-    }
-    fn units(&self, range: Range<usize>) -> Range<usize> {
-        let start = self.text[..range.start].encode_utf16().count();
-        start..start + self.text[range].encode_utf16().count()
-    }
-    fn select(&mut self, range: Range<usize>) {
-        self.anchor = range.start;
-        self.head = range.end;
-    }
-    fn replace(
-        &mut self,
-        range: Option<Range<usize>>,
-        value: &str,
-        marking: bool,
-        relative: Option<Range<usize>>,
-    ) {
-        let target = range
-            .map(|r| self.bytes(r))
-            .or_else(|| self.marked.take())
-            .unwrap_or_else(|| self.selection());
-        let value = value.replace(['\r', '\n', '\t'], " ");
-        let start = target.start;
-        let end = start + value.len();
-        self.text.replace_range(target, &value);
-        self.marked = (marking && !value.is_empty()).then_some(start..end);
-        self.select(match relative {
-            Some(r) => start + byte(&value, r.start)..start + byte(&value, r.end.max(r.start)),
-            None => end..end,
-        });
-    }
-    fn step(&mut self, right: bool, extend: bool) {
-        let range = self.selection();
-        self.head = if !range.is_empty() && !extend {
-            if right { range.end } else { range.start }
-        } else if right {
-            self.head
-                + self.text[self.head..]
-                    .chars()
-                    .next()
-                    .map_or(0, char::len_utf8)
-        } else {
-            self.text[..self.head]
-                .char_indices()
-                .next_back()
-                .map_or(0, |(i, _)| i)
-        };
-        if !extend {
-            self.anchor = self.head;
-        }
-    }
-}
-
 type Suggestions = Box<dyn Fn(&str, usize) -> Vec<SharedString>>;
-type Layout = Rc<RefCell<Option<(Bounds<Pixels>, ShapedLine)>>>;
-
 /// Keep this entity alive between renders. Observe it for query and scope changes,
 /// and subscribe to [GlassSearchSubmit] for explicit submissions.
 pub struct GlassSearch {
@@ -260,98 +180,9 @@ impl GlassSearch {
         cx.stop_propagation();
         cx.notify();
     }
-    fn index(&self, point: Point<Pixels>) -> Option<usize> {
-        let layout = self.layout.borrow();
-        let (bounds, line) = layout.as_ref()?;
-        // The last painted line may still describe the preceding edit.
-        let i = line.closest_index_for_x(point.x - bounds.left());
-        Some(
-            self.editor
-                .text
-                .floor_char_boundary(i.min(self.editor.text.len())),
-        )
-    }
 }
 
-impl EntityInputHandler for GlassSearch {
-    fn text_for_range(
-        &mut self,
-        range: Range<usize>,
-        actual: &mut Option<Range<usize>>,
-        _: &mut Window,
-        _: &mut Context<Self>,
-    ) -> Option<String> {
-        let r = self.editor.bytes(range);
-        *actual = Some(self.editor.units(r.clone()));
-        Some(self.editor.text[r].to_string())
-    }
-    fn selected_text_range(
-        &mut self,
-        _: bool,
-        _: &mut Window,
-        _: &mut Context<Self>,
-    ) -> Option<UTF16Selection> {
-        Some(UTF16Selection {
-            range: self.editor.units(self.editor.selection()),
-            reversed: self.editor.head < self.editor.anchor,
-        })
-    }
-    fn marked_text_range(&self, _: &mut Window, _: &mut Context<Self>) -> Option<Range<usize>> {
-        self.editor.marked.clone().map(|r| self.editor.units(r))
-    }
-    fn unmark_text(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-        self.editor.marked = None;
-        self.refresh(cx);
-    }
-    fn replace_text_in_range(
-        &mut self,
-        range: Option<Range<usize>>,
-        text: &str,
-        _: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.editor.replace(range, text, false, None);
-        self.refresh(cx);
-    }
-    fn replace_and_mark_text_in_range(
-        &mut self,
-        range: Option<Range<usize>>,
-        text: &str,
-        selection: Option<Range<usize>>,
-        _: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.editor.replace(range, text, true, selection);
-        self.refresh(cx);
-    }
-    fn bounds_for_range(
-        &mut self,
-        range: Range<usize>,
-        _: Bounds<Pixels>,
-        _: &mut Window,
-        _: &mut Context<Self>,
-    ) -> Option<Bounds<Pixels>> {
-        let r = self.editor.bytes(range);
-        let layout = self.layout.borrow();
-        let (bounds, line) = layout.as_ref()?;
-        let start = line.x_for_index(r.start);
-        Some(Bounds::new(
-            bounds.origin + point(start, px(0.)),
-            size(
-                (line.x_for_index(r.end) - start).max(px(1.)),
-                bounds.size.height,
-            ),
-        ))
-    }
-    fn character_index_for_point(
-        &mut self,
-        p: Point<Pixels>,
-        _: &mut Window,
-        _: &mut Context<Self>,
-    ) -> Option<usize> {
-        self.index(p).map(|i| self.editor.units(i..i).start)
-    }
-}
+impl_input!(GlassSearch, false);
 
 fn magnifier(diameter: f32, color: gpui::Hsla) -> impl IntoElement {
     canvas(
@@ -437,53 +268,15 @@ impl Render for GlassSearch {
         let active = self.focus.is_focused(w);
         let text = rgba(if night { 0xffffffee } else { 0x000000dd });
         let hint = rgba(if night { 0xffffff90 } else { 0x00000080 });
-        let owner = cx.entity();
-        let layout = self.layout.clone();
-        let focus_handle = self.focus.clone();
         let empty = self.query().is_empty();
-        let display: SharedString = if empty {
-            self.prompt.clone()
-        } else {
-            self.query().to_owned().into()
-        };
-        let selection = self.editor.selection();
-        let head = self.editor.head;
-        let marked = self.editor.marked.clone();
-        let label = canvas(
-            |_, _, _| (),
-            move |bounds, _, w, cx| {
-                let mut run = w.text_style().to_run(display.len());
-                run.color = if empty { hint } else { text }.into();
-                let line = w.text_system().shape_line(display, px(13.), &[run], None);
-                let caret = line.x_for_index(head);
-                let scroll = (caret - bounds.size.width + px(2.)).max(px(0.));
-                let origin = bounds.origin - point(scroll, px(0.));
-                let adjusted = Bounds::new(origin, bounds.size);
-                w.handle_input(&focus_handle, ElementInputHandler::new(adjusted, owner), cx);
-                let quad = |range: Range<usize>, y, h| {
-                    let start = line.x_for_index(range.start);
-                    Bounds::new(
-                        origin + point(start, px(y)),
-                        size((line.x_for_index(range.end) - start).max(px(1.5)), px(h)),
-                    )
-                };
-                if active && !selection.is_empty() {
-                    w.paint_quad(fill(quad(selection.clone(), 0., 19.), rgba(0x168aff58)));
-                }
-                #[cfg(gpui_accesskit)]
-                let _ = line.paint(origin, px(19.), gpui::TextAlign::Left, None, w, cx);
-                #[cfg(not(gpui_accesskit))]
-                let _ = line.paint(origin, px(19.), w, cx);
-                if active && selection.is_empty() {
-                    w.paint_quad(fill(quad(selection, 2., 15.), rgb(0x007aff)));
-                }
-                if let Some(marked) = marked {
-                    w.paint_quad(fill(quad(marked, 18., 1.), text));
-                }
-                *layout.borrow_mut() = Some((adjusted, line));
-            },
-        )
-        .size_full();
+        let label = self.editor.line(
+            &self.layout,
+            &self.focus,
+            &self.prompt,
+            false,
+            active,
+            cx.entity(),
+        );
         let field = div()
             .id("query")
             .relative()
@@ -502,7 +295,7 @@ impl Render for GlassSearch {
                 cx.listener(|s, e: &MouseDownEvent, w, cx| {
                     focus(&s.focus, w, cx);
                     s.presented = true;
-                    if let Some(i) = s.index(e.position) {
+                    if let Some(i) = s.editor.index(&s.layout, e.position, false) {
                         if e.click_count >= 2 {
                             s.editor.select(0..s.editor.text.len());
                         } else {
@@ -653,48 +446,5 @@ impl Render for GlassSearch {
             view = view.child(menu);
         }
         view
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn utf16_offsets_round_trip_and_never_split_surrogates() {
-        let mut e = Editor::default();
-        e.replace(None, "a🌏水", false, None);
-        assert_eq!(e.bytes(1..3), 1..5);
-        assert_eq!(e.units(1..5), 1..3);
-        assert_eq!(e.bytes(2..usize::MAX), 5..8);
-        e.replace(Some(1..3), "b", false, None);
-        assert_eq!(e.text, "ab水");
-        assert_eq!(e.selection(), 2..2);
-    }
-
-    #[test]
-    fn composition_replaces_only_marked_text_and_tracks_relative_selection() {
-        let mut e = Editor::default();
-        e.replace(None, "xy", false, None);
-        e.replace(Some(1..1), "え", true, Some(1..1));
-        assert_eq!(e.marked, Some(1..4));
-        e.replace(None, "🌏い", true, Some(2..3));
-        assert_eq!(&e.text[e.selection()], "い");
-        e.replace(None, "駅", false, None);
-        assert_eq!(e.text, "x駅y");
-        assert!(e.marked.is_none());
-    }
-
-    #[test]
-    fn reverse_selection_and_single_line_replacement() {
-        let mut e = Editor::default();
-        e.replace(None, "low🌿", false, None);
-        e.step(false, true);
-        assert_eq!(&e.text[e.selection()], "🌿");
-        e.replace(None, "\nland", false, None);
-        assert_eq!(e.text, "low land");
-        e.select(0..3);
-        e.step(true, false);
-        assert_eq!(e.selection(), 3..3);
     }
 }

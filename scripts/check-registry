@@ -38,11 +38,14 @@ def stage(work, inputs):
         raise ValueError("The two installations must have the same version")
     if source.count('path = "gpui"') != 1:
         raise ValueError("Expected one desktop renderer")
-    source = source.replace('[dependencies]', f"""[target.'{LINUX_TARGET}'.dependencies]
+    # Keep shared editing dependencies available on both renderer targets.
+    source = source.replace('\ngpui = ', f"""
+[target.'{LINUX_TARGET}'.dependencies]
 gpui_modern = {{ package = "{LINUX_CORE}", version = "={version}", path = "../gpui" }}
 gpui_linux = {{ workspace = true, default-features = true }}
 
-[target.'{DESKTOP_TARGET}'.dependencies]""")
+[target.'{DESKTOP_TARGET}'.dependencies]
+gpui = """, 1)
     source = source.replace('path = "gpui"',
         f'package = "{RENDERER}", version = "={version}", path = "../{RENDERER}"')
     manifest.write_text(source.replace("publish = false", 'publish = ["crates-io"]'))
