@@ -537,14 +537,14 @@ The last 19 steps compare word movement and deletion. In `lake lake`, Option–L
 | --- | ---: | ---: | ---: |
 | Focus ring, top and bottom | 1.5 pt | 1 pt | 0 pt |
 | Password dots | 0.5 pt | 1 pt | 1.5 pt |
-| Selection, left and right | 1 pt | 5.5 pt | 5.5 pt |
-| Plain text bounds | 0.5 pt | 5.5 pt | 5.5 pt |
+| Selection, left and right | 1 pt | 1 pt | 1 pt |
+| Plain text bounds | 0.5 pt | 1.5 pt | 1.5 pt |
 
 The [grader](../scripts/verify-fields.py) checks the trace independently of the pixels. All ten Glassloom runs matched the expected selection ranges, values or masked lengths, clipboard classes, focus and submission counts. The first Metal implementation still showed a caret after reverse traversal. Selecting before the first focused paint fixed the stale frame. A font-dependent circle was about 10 pt wide on Mac. Glassloom now paints 5.5 pt dots on 8 pt centers, using the same advance for clicks and range bounds.
 
 The SwiftUI replay checks the field editor’s validation of Copy and Cut and transfers allowed selections through a private pasteboard. It uses editor insertion and deletion for Paste and Cut. GPUI dispatches shortcuts to a private board on Mac and uses the desktop clipboard inside isolated Linux compositors. Saved traces include the synthetic plain value, password length and clipboard classification. They omit password contents. This exercise does not establish system menu routing, OS secure input, screen reader privacy, autofill, live composition or Windows behavior.
 
-The two-word sample increased the maximum Linux selection and text edge differences from 3.5 to 5.5 pt. At 2×, the second word ends at 119.5 pt on Linux and 114 pt in SwiftUI. The selected characters match. The difference in text width remains visible.
+At 2×, the second word in `lake lake` originally ended at 119.5 pt on Linux and 114 pt in SwiftUI. After [calibrating the fallback font](#linux-field-typography) it ends at 115 pt. Both selection directions and the externally requested caret still match the expected character positions.
 
 The original Linux fields exposed roles and focus without a Text interface. The plain entry now uses AccessKit text runs. The [Linux replay](../ports/linux/fields.py) checks the name, caret and selection through AT-SPI at every step, even while Password has focus. After typing `lake lake`, an external client selects the first word and returns the caret to the end. The [grader](../scripts/verify-fields.py) checks both screenshots against the keyboard highlights and verifies both AT-SPI responses. The password node retains its label and role without a readable Text interface. This covers range reading and selection requests. Assistive text replacement, announcements, mixed direction text and actual screen reader sessions remain open.
 
@@ -556,7 +556,22 @@ Type “lake lake” into a SwiftUI text field. One Undo clears all nine charact
 
 The [37 steps](../reference/interaction/editing.steps) include drags in both directions inside the field, double and triple clicks, replacement, Cut and Paste. The SwiftUI fixture calls the field editor’s undo manager and uses a private pasteboard. The Mac GPUI fixture dispatches shortcuts. Linux sends pointer and keyboard input to isolated desktops and reads the text, selection and active caret through AT-SPI. These runs do not test the Mac menu command path.
 
-All 12 runs agreed on text, selection ranges and clipboard tags across 444 frames. On [Mac](../evidence/interaction/fields/editing/results.json), painted selection edges matched at 2× in both appearances. Text and focus edges differed by at most 0.5 pt. On software X11 and Wayland at 1× and 2×, the largest highlight difference was 5.5 pt in [light](../evidence/interaction/fields/editing/linux/light/results.json) and [dark](../evidence/interaction/fields/editing/linux/dark/results.json) mode. The replay measures a plain field. Search shares the editor. Drag scrolling, live composition, undo across focus changes and Windows still need native comparisons.
+All 12 runs agreed on text, selection ranges and clipboard tags across 444 frames. On [Mac](../evidence/interaction/fields/editing/results.json), painted selection edges matched at 2× in both appearances. Text and focus edges differed by at most 0.5 pt. On software X11 and Wayland at 1× and 2×, the largest highlight difference was 1 pt in [light](../evidence/interaction/fields/editing/linux/light/results.json) and [dark](../evidence/interaction/fields/editing/linux/dark/results.json) mode. The replay measures a plain field. Search shares the editor. Drag scrolling, live composition, undo across focus changes and Windows still need native comparisons.
+
+### Linux field typography
+
+The Linux fixture resolved GPUI’s default regular font to DejaVu Sans. In `lake lake` the highlight started at 62 pt in both systems. The original Linux advance was 57.5 pt against 52 pt in SwiftUI. The nearest whole-point size is 12 pt (`13 × 52 / 57.5`). Fields and search now shape that fallback at 12 pt. The same shaped line drives drawing, clicks, scrolling, caret and input-method geometry. Custom fonts retain the 13 pt size. Masked values use fixed dot spacing.
+
+The [separate replay](../reference/interaction/typography.steps) selects ten ASCII strings in a regular field. SwiftUI inserts through its field editor, Metal uses the public Rust setters, and Linux types into disposable X11 and Wayland sessions. The [Mac captures](../evidence/interaction/fields/typography/results.json) matched SwiftUI’s selection edges at 2× in both appearances. The table gives the mean absolute distance between right edges for each software Linux run. Both compositors produced the same distances at a given scale.
+
+| Scale | Before, [light](../evidence/interaction/fields/typography/before/light/results.json) and [dark](../evidence/interaction/fields/typography/before/dark/results.json) | Now, [light](../evidence/interaction/fields/typography/linux/light/results.json) and [dark](../evidence/interaction/fields/typography/linux/dark/results.json) |
+| --- | ---: | ---: |
+| 1× | 4.9 pt | 1.5 pt |
+| 2× | 4.7 pt | 1.45 pt |
+
+Eight strings improved in every run. The largest absolute difference fell from 10.5 pt to 3 pt. At 2×, the email address went from 10.5 pt too wide to 1 pt too wide. Two samples regressed. `WWWM` went from 1 pt too wide to 3 pt too narrow. `AVATAR` went from 1.5 pt too wide to 2.5 pt too narrow. The maximum ink edge difference was 3.5 pt. These results cover a single fallback family and Latin samples. Other scripts, other fonts and native Windows remain unmeasured.
+
+Run `./scripts/compare-fields --typography` on Mac, then `./scripts/compare-linux --typography` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --typography`. The [grader](../scripts/verify-fields.py) checks painted highlights and text against the expected string and selection trace. It verifies AT-SPI ranges, requires matching adapters and font names, and compares each scale with the 13 pt baseline. The [preview check](../scripts/check-preview) regrades both sets of screenshots.
 
 ### Search and completion
 

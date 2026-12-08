@@ -824,6 +824,31 @@ async function checkCaptures(page) {
         assert(caption.includes(Math.max(...Object.values(historyLinux).map(r => r.score.max_selection_edge_error_pt)) + " pt"));
       }
     }
+    {
+      const widths = page.locator("#field-typography");
+      const widthFigure = widths.locator("figure:visible");
+      const widthLinks = await widthFigure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const [widthMac, originalWidths, currentWidths] = await Promise.all(widthLinks.map(async url => (await page.request.get(url)).json()));
+      const original = originalWidths["wayland-2"].score;
+      const current = currentWidths["wayland-2"].score;
+      assert.equal(widthMac[appearance].score.max_selection_edge_error_pt, 0);
+      assert(current.mean_absolute_delta_pt < original.mean_absolute_delta_pt);
+      for (const key of ["email", "numbers", "narrow", "wide", "pairing"]) {
+        await widths.locator('input[value="' + key + '"]').check();
+        const rows = widthFigure.locator("[data-sample]:visible");
+        assert.equal(await rows.count(), 4);
+        for (const row of await rows.all()) {
+          assert.equal(await row.getAttribute("data-sample"), key);
+          const img = row.locator("img");
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(node => node.decode());
+        }
+        for (const [index, score] of [[2, original], [3, current]]) {
+          const delta = score.right_edge_delta_pt[key];
+          assert((await rows.nth(index).innerText()).includes(Math.abs(delta) + " pt " + (delta > 0 ? "longer" : "shorter")));
+        }
+      }
+    }
     const searchStudy = page.locator("#search-completion");
     const searchFigure = searchStudy.locator("figure:visible");
     const searchLinks = await searchFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
