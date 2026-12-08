@@ -681,7 +681,7 @@ async function checkCaptures(page) {
     const shapeLinux = await (await page.request.get(shapeLinks[1])).json();
     assert.equal(new URL(shapeLinks[2]).hash, "#draw-shapes");
     assert.deepEqual(shapeLinux["wayland-2"].hits, shapeMac.hits);
-    for (const state of ["tall", "border", "wide"]) {
+    for (const state of ["tall", "curves", "border", "wide"]) {
       await shapes.locator('input[value="' + state + '"]').check();
       const shots = shapeFigure.locator("img:visible");
       assert.equal(await shots.count(), 4);
@@ -694,9 +694,15 @@ async function checkCaptures(page) {
         });
         assert(Math.abs(position - (state === "wide" ? 228 : 8)) < 1);
       }
-      const fraction = state === "border" ? shapeLinux["x11-1"].states.border.ellipse.grid_max : shapeMac.states[state].default.overlap;
       const caption = await shapeFigure.locator("figcaption").innerText();
-      assert(caption.includes((fraction * 100).toFixed(2) + "%"));
+      if (state === "curves") {
+        for (const value of Object.values(shapeMac.curves.glass_rim_mean)) {
+          assert(caption.includes(value.toFixed(2)));
+        }
+      } else {
+        const fraction = state === "border" ? shapeLinux["x11-1"].states.border.ellipse.grid_max : shapeMac.states[state].default.overlap;
+        assert(caption.includes((fraction * 100).toFixed(2) + "%"));
+      }
       assert(caption.includes(shapeMac.score.hits + " clicks"));
     }
     const sidebar = page.locator("#sidebar-selection");

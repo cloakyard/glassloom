@@ -233,11 +233,15 @@ fn shapes() -> impl IntoElement {
 }
 ```
 
-Paint a backdrop first. The glass circle above has a diameter of 64 pt. The last surface approximates SwiftUI’s implicit continuous shape with a circular capsule. The live glass shader accepts a single corner radius. `Ellipse.glass(...)` and `UnevenRoundedRectangle { ... }.glass(...)` return `None`. Choose a fill or stroke for these two shapes.
+Paint a backdrop first. The glass circle above has a diameter of 64 pt. The last surface fits a continuous capsule to its frame, following SwiftUI’s implicit glass shape. Use `GlassShape::Capsule.glass(GlassMaterial::Regular)` for circular ends.
+
+For a fixed radius, use `GlassSurface::new(GlassMaterial::Regular, px(16.)).continuous_corners(true)`. Add `.opaque(true)` to draw the curve with a solid fill. Plain `new` surfaces and joined groups keep circular corners. Call `.continuous_corners(false)` on the default shape to restore the previous contour. When upgrading a patched Mac checkout, rerun `./scripts/prepare` and rebuild so the Metal shader understands the new option.
+
+The live glass shader accepts a single corner radius. `Ellipse.glass(...)` and `UnevenRoundedRectangle { ... }.glass(...)` return `None`. Choose a fill or stroke for these two shapes.
 
 Use `.fill(rgb(0x2981fa))` for a solid face. Rounded shapes clamp each radius to half the shorter side. Uneven corners use physical positions. Call `.mirrored()` to swap left and right for a right-to-left layout. Call `shape.contains(frame, event.position)` with both arguments in the same coordinates to test the filled contour, including the interior of a stroked shape. The host handles gestures, focus, clipping and accessibility.
 
-Run the [example](../crates/glassloom/examples/shapes.rs) with `cargo run --locked -p glassloom --example shapes` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example shapes` on Linux. Press C to cycle through wide fills, tall mirrored corners and inside borders. Click the upper six shapes and check the terminal for the target. The [scene](../crates/glassloom/examples/shapes/scene.rs) shares its geometry with the [SwiftUI comparison](research.md#shape-outlines-and-glass).
+Run the [example](../crates/glassloom/examples/shapes.rs) with `cargo run --locked -p glassloom --example shapes` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example shapes` on Linux. Press C to cycle through wide fills, tall mirrored corners, inside borders, continuous corners on three colors and the matching circular controls. Click the upper six shapes and check the terminal for the target. The [scene](../crates/glassloom/examples/shapes/scene.rs) shares its geometry with the [SwiftUI comparison](research.md#shape-outlines-and-glass).
 
 ## Build a sidebar
 

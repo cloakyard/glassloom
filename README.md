@@ -36,7 +36,7 @@ The macOS preview uses Metal. An experimental Linux port runs the same surface A
 - Open a `GlassMenu` with a click or Space. Arrow keys skip disabled commands. Drag between rows to choose a command on release. [Menu guide](docs/integration.md#add-a-glass-menu) · [SwiftUI comparison](evidence/interaction/menu/light.png)
 - Use [`GlassButton::toggle`](docs/integration.md#add-a-toggle-button) to keep a selected setting highlighted. A mixed group turns on with one click.
 - Use [`GlassCheckbox`](docs/integration.md#add-a-checkbox) for one option or a group. A dash means only some items are checked. Click it to select the entire group.
-- [Draw shapes](docs/integration.md#draw-shapes) with fills, inside borders and pointer tests. Fit circular glass inside a rectangular frame. [Rust example](crates/glassloom/examples/shapes.rs)
+- [Draw shapes](docs/integration.md#draw-shapes) with fills, inside borders and pointer tests. Choose continuous glass corners or circular ends. [Rust example](crates/glassloom/examples/shapes.rs)
 - [Build a sidebar](docs/integration.md#build-a-sidebar) with sections, nested folders and unread counts. Selection follows the folder when favorites move. [Rust example](crates/glassloom/examples/sidebar.rs)
 - [Browse 1,250 swatches](crates/glassloom/examples/collections.rs) with a virtualized grid. Jump to the selected color or move with the arrow keys. [Collection guide](docs/integration.md#scroll-through-a-collection)
 - [Lay out a glass panel](docs/integration.md#lay-out-a-glass-panel) with `GlassStack` rows, columns, spacers and dividers. Use `GlassLayers` to place controls above a surface. [Preferences example](crates/glassloom/examples/stacks.rs) · [SwiftUI comparison](docs/research.md#stack-spacing-and-layer-order)

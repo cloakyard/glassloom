@@ -440,17 +440,30 @@ The Mac button darkened during an inside press. An 18 pt drag released inside an
 
 The [SwiftUI fixture](../reference/interaction/ShapeReference.swift) and [GPUI scene](../crates/glassloom/examples/shapes/scene.rs) draw a rectangle, two types of rounded rectangle, a circle, an ellipse and a capsule. The frames change from 128 × 64 pt to 64 × 88 pt with right-to-left layout, then show a 4 pt inside stroke at the original size. The final frame restores the fills. The lower row compares implicit Regular glass, a circular capsule and a circle on a uniform teal backdrop.
 
-The native `DefaultGlassEffectShape` path equaled the continuous capsule and differed from the circular capsule at both sizes. Glassloom currently uses circular caps for both glass capsules. The difference is easiest to see near the ends of the straight edges. The default shape’s worst measured overlap on Mac was 98.98% in the tall dark frame. The explicit circular capsule reached 99.78% there.
+On macOS 27.2.1 the native `DefaultGlassEffectShape` path equaled the continuous capsule and differed from the circular capsule at both sizes. To recover the curve, we inspected `path(in:)` for 18 widths from 64 to 285 pt at a height of 64 pt and eight continuous rounded rectangle radii from 1 to 32 pt. The [vector check](../reference/interaction/ContinuousCorners.swift) found a maximum deviation of 0.00042 pt between the fitted and native first-quadrant control points. This measures the fitted coordinates before rasterization. Each quadrant has three cubic Bézier segments. The shoulder between the straight edge and the broader arc occupies up to 0.529 radii and shortens as the frame approaches a square.
+
+Glassloom fits those segments to single surfaces. The shader folds the quadrant along its diagonal, projects onto the selected cubic twice from an initial chord estimate, then uses the tangent to compute the surface normal and signed distance. The Regular rim keeps more of the backdrop hue. The opaque path uses the same control points. Single lenses encode the curve choice in unused negative spacing. Joined groups keep their existing geometry. The explicit circular capsule stays beside the default shape as a control. Crops of that capsule and the circle were pixel-identical to the prior renderer in all 40 original frames.
 
 | Lowest mask overlap | Mac 2× | Linux 2× | Linux 1× |
 | --- | ---: | ---: | ---: |
 | Six solid shapes | 99.46% | 99.71% | 98.74% |
 | Inside borders | 95.39% | 96.95% | 89.18% |
-| Three glass silhouettes | 98.98% | 98.98% | 98.51% |
+| Three glass silhouettes | 99.37% | 99.37% | 98.55% |
 
 The [grader](../scripts/verify-shapes.py) converts tagged captures to sRGB and divides the intersection of each pair of masks by their union. For solid colors it assigns each pixel to the closer of foreground and background. For glass it thresholds the green channel halfway between the backdrop and center. All masks are compared on the 2× reference grid. Each 1× pixel covers four samples. On the light ellipse border, even the best aligned binary 1× raster can reach only 89.58%. The measured overlap was 89.18%. The grader computes that ceiling from the native mask and requires each 1× border to land within one percentage point. This bound concerns binary coverage only. It does not describe antialiasing quality.
 
-The largest mean absolute RGB error across individual glass samples was 5.69 out of 255 in the interior and 19.84 along the inner 2 pt rim. The reference mask defines both regions. These are measurements on a flat backdrop. Moving highlights, continuous curvature and clipping remain open.
+The [Mac captures](../evidence/interaction/shapes/results.json) and [light](../evidence/interaction/shapes/linux/light/results.json) and [dark](../evidence/interaction/shapes/linux/dark/results.json) Linux runs compare both renderings against the same SwiftUI target. Each sample contributes equally. The numbers below measure mean absolute RGB error out of 255 in a 2 pt band. Smaller values are closer. The comparison includes both the curve and the rim shading change.
+
+| Band and sample count | Circular | Continuous | Samples closer |
+| --- | ---: | ---: | ---: |
+| Default glass on teal, inner rim | 13.328 | 8.263 | 20 of 20 |
+| Glass on gray, plum and amber, inner rim | 13.742 | 8.725 | 51 of 60 |
+| Opaque fill, inner edge | 2.215 | 2.287 | 12 of 30 |
+| Opaque fill, outer edge | 3.230 | 1.641 | 30 of 30 |
+
+On teal, each wide and tall default lens improved both silhouette overlap and rim error. Across all three teal silhouettes, the largest interior error was 5.69 and the largest rim error was 19.54. The color study uses an independent white SwiftUI mask for a 128 × 64 pt panel with a 16 pt radius and a 76 × 72 pt default lens. The largest interior error there was 9.20. All nine rim regressions were on gray. The largest regression was the compact dark Mac sample, from 3.598 to 5.303. The bottom row compares explicit opaque fills at radii of 16, 24 and 32 pt with matching SwiftUI colors. Reduce Transparency was off. Finer subdivision helped the Linux opaque path, while the standard Mac path retained the smaller inner error.
+
+Linux used Mesa software Vulkan on X11 and Wayland. Both WGSL and translated HLSL passed comparisons against eight X11 crops per appearance on a Metal host. Windows execution, hardware Vulkan, moving highlights and clipping remain open.
 
 All ten GPUI windows restored the measured content exactly. The [21 pointer positions](../reference/interaction/shapes.points) produced the same shape names and background misses in every window. SwiftUI used a content shape and a tap gesture. The GPUI host tested the filled contour on pointer down. This checks targeting only. Drag cancellation, focus and assistive actions need separate tests.
 
