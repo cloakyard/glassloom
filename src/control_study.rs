@@ -391,6 +391,9 @@ impl Render for Specimen {
                             GlassButton::new("specimen", "Soundings", move |_, cx| {
                                 let _ = view.update(cx, |view, _| view.actions += 1);
                             })
+                            .prominent(
+                                std::env::var("GLASS_BUTTON_PROMINENT").as_deref() == Ok("1"),
+                            )
                             .track_focus(&self.focus)
                             .when_some(self.opaque_percent, |button, percent| {
                                 button.opaque(true).strength(f32::from(percent) / 100.)

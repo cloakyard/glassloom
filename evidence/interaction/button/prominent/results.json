@@ -1,0 +1,408 @@
+{
+  "light": {
+    "swiftui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "navigation": false,
+      "actions": {
+        "alternate-held": 2,
+        "alternate-released": 3,
+        "alternate-rest": 2,
+        "ax-press": 2,
+        "cancelled": 1,
+        "disabled": 2,
+        "disabled-ax": 2,
+        "disabled-input": 2,
+        "disabled-pointer": 2,
+        "drag-inside": 0,
+        "drag-out": 0,
+        "focused": 1,
+        "held": 0,
+        "reentered": 0,
+        "released": 1,
+        "removed": 3,
+        "rest": 0,
+        "return": 1,
+        "space-down": 1,
+        "space-repeat": 1,
+        "space-up": 1
+      },
+      "disabledSpace": 0,
+      "boundsPt": [
+        93.0,
+        29.0
+      ],
+      "pressDeltaRGB": [
+        0.0,
+        -20.0,
+        -20.0
+      ],
+      "faceRGB": {
+        "alternate-held": [
+          0.0,
+          84.0,
+          209.0
+        ],
+        "alternate-released": [
+          0.0,
+          104.0,
+          229.0
+        ],
+        "alternate-rest": [
+          0.0,
+          104.0,
+          229.0
+        ],
+        "cancelled": [
+          0.0,
+          106.0,
+          232.0
+        ],
+        "disabled": [
+          96.0,
+          193.0,
+          217.5
+        ],
+        "drag-inside": [
+          0.0,
+          86.0,
+          212.0
+        ],
+        "drag-out": [
+          0.0,
+          106.0,
+          232.0
+        ],
+        "held": [
+          0.0,
+          86.0,
+          212.0
+        ],
+        "reentered": [
+          0.0,
+          86.0,
+          212.0
+        ],
+        "released": [
+          0.0,
+          106.0,
+          232.0
+        ],
+        "rest": [
+          0.0,
+          106.0,
+          232.0
+        ]
+      }
+    },
+    "gpui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "navigation": false,
+      "actions": {
+        "alternate-held": 4,
+        "alternate-released": 5,
+        "alternate-rest": 4,
+        "ax-press": 4,
+        "cancelled": 1,
+        "disabled": 4,
+        "disabled-ax": 4,
+        "disabled-input": 4,
+        "disabled-pointer": 4,
+        "drag-inside": 0,
+        "drag-out": 0,
+        "focused": 1,
+        "held": 0,
+        "reentered": 0,
+        "released": 1,
+        "removed": 5,
+        "rest": 0,
+        "return": 3,
+        "space-down": 2,
+        "space-repeat": 3,
+        "space-up": 3
+      },
+      "disabledSpace": 0,
+      "boundsPt": [
+        93.0,
+        29.0
+      ],
+      "pressDeltaRGB": [
+        -4.0,
+        -20.0,
+        -20.0
+      ],
+      "faceRGB": {
+        "alternate-held": [
+          7.0,
+          84.0,
+          210.0
+        ],
+        "alternate-released": [
+          12.0,
+          104.0,
+          230.0
+        ],
+        "alternate-rest": [
+          12.0,
+          104.0,
+          230.0
+        ],
+        "cancelled": [
+          8.0,
+          106.0,
+          232.0
+        ],
+        "disabled": [
+          101.0,
+          192.0,
+          212.0
+        ],
+        "drag-inside": [
+          4.0,
+          86.0,
+          212.0
+        ],
+        "drag-out": [
+          8.0,
+          106.0,
+          232.0
+        ],
+        "held": [
+          4.0,
+          86.0,
+          212.0
+        ],
+        "reentered": [
+          4.0,
+          86.0,
+          212.0
+        ],
+        "released": [
+          8.0,
+          106.0,
+          232.0
+        ],
+        "rest": [
+          8.0,
+          106.0,
+          232.0
+        ]
+      }
+    },
+    "faceMAE": {
+      "alternate-held": 2.67,
+      "alternate-released": 4.33,
+      "alternate-rest": 4.33,
+      "cancelled": 2.67,
+      "disabled": 3.83,
+      "drag-inside": 1.33,
+      "drag-out": 2.67,
+      "held": 1.33,
+      "reentered": 1.33,
+      "released": 2.67,
+      "rest": 2.67
+    }
+  },
+  "dark": {
+    "swiftui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "navigation": false,
+      "actions": {
+        "alternate-held": 2,
+        "alternate-released": 3,
+        "alternate-rest": 2,
+        "ax-press": 2,
+        "cancelled": 1,
+        "disabled": 2,
+        "disabled-ax": 2,
+        "disabled-input": 2,
+        "disabled-pointer": 2,
+        "drag-inside": 0,
+        "drag-out": 0,
+        "focused": 1,
+        "held": 0,
+        "reentered": 0,
+        "released": 1,
+        "removed": 3,
+        "rest": 0,
+        "return": 1,
+        "space-down": 1,
+        "space-repeat": 1,
+        "space-up": 1
+      },
+      "disabledSpace": 0,
+      "boundsPt": [
+        93.0,
+        28.0
+      ],
+      "pressDeltaRGB": [
+        0.0,
+        21.0,
+        0.0
+      ],
+      "faceRGB": {
+        "alternate-held": [
+          0.0,
+          152.0,
+          255.0
+        ],
+        "alternate-released": [
+          0.0,
+          131.0,
+          255.0
+        ],
+        "alternate-rest": [
+          0.0,
+          131.0,
+          255.0
+        ],
+        "cancelled": [
+          0.0,
+          132.0,
+          255.0
+        ],
+        "disabled": [
+          50.0,
+          147.0,
+          170.0
+        ],
+        "drag-inside": [
+          0.0,
+          153.0,
+          255.0
+        ],
+        "drag-out": [
+          0.0,
+          132.0,
+          255.0
+        ],
+        "held": [
+          0.0,
+          153.0,
+          255.0
+        ],
+        "reentered": [
+          0.0,
+          153.0,
+          255.0
+        ],
+        "released": [
+          0.0,
+          132.0,
+          255.0
+        ],
+        "rest": [
+          0.0,
+          132.0,
+          255.0
+        ]
+      }
+    },
+    "gpui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "navigation": false,
+      "actions": {
+        "alternate-held": 4,
+        "alternate-released": 5,
+        "alternate-rest": 4,
+        "ax-press": 4,
+        "cancelled": 1,
+        "disabled": 4,
+        "disabled-ax": 4,
+        "disabled-input": 4,
+        "disabled-pointer": 4,
+        "drag-inside": 0,
+        "drag-out": 0,
+        "focused": 1,
+        "held": 0,
+        "reentered": 0,
+        "released": 1,
+        "removed": 5,
+        "rest": 0,
+        "return": 3,
+        "space-down": 2,
+        "space-repeat": 3,
+        "space-up": 3
+      },
+      "disabledSpace": 0,
+      "boundsPt": [
+        93.0,
+        28.0
+      ],
+      "pressDeltaRGB": [
+        -1.0,
+        21.0,
+        1.0
+      ],
+      "faceRGB": {
+        "alternate-held": [
+          4.0,
+          151.0,
+          253.0
+        ],
+        "alternate-released": [
+          5.0,
+          130.0,
+          253.0
+        ],
+        "alternate-rest": [
+          5.0,
+          130.0,
+          253.0
+        ],
+        "cancelled": [
+          2.0,
+          131.0,
+          253.0
+        ],
+        "disabled": [
+          51.0,
+          146.0,
+          168.0
+        ],
+        "drag-inside": [
+          1.0,
+          152.0,
+          254.0
+        ],
+        "drag-out": [
+          2.0,
+          131.0,
+          253.0
+        ],
+        "held": [
+          1.0,
+          152.0,
+          254.0
+        ],
+        "reentered": [
+          1.0,
+          152.0,
+          254.0
+        ],
+        "released": [
+          2.0,
+          131.0,
+          253.0
+        ],
+        "rest": [
+          2.0,
+          131.0,
+          253.0
+        ]
+      }
+    },
+    "faceMAE": {
+      "alternate-held": 2.33,
+      "alternate-released": 2.67,
+      "alternate-rest": 2.67,
+      "cancelled": 1.67,
+      "disabled": 1.33,
+      "drag-inside": 1.0,
+      "drag-out": 1.67,
+      "held": 1.0,
+      "reentered": 1.0,
+      "released": 1.67,
+      "rest": 1.67
+    }
+  }
+}

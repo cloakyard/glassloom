@@ -25,6 +25,12 @@ activity=evidence/interaction/activity
 "$python" scripts/verify-activity.py "$activity" --check-recorded
 indicators=evidence/interaction/indicators
 "$python" scripts/verify-indicators.py "$indicators" --check-recorded
+prominent=evidence/interaction/button/prominent
+"$python" scripts/verify-prominent.py "$prominent" --check-recorded
+"$python" scripts/verify-prominent.py "$prominent/navigation" --require-navigation --check-recorded
+"$python" scripts/verify-prominent.py "$prominent/sizes" --sizes --check-recorded
+"$python" scripts/verify-prominent.py "$prominent/tones" --tones --check-recorded
+
 toggle_button=evidence/interaction/toggle-button
 "$python" scripts/verify-checkbox.py "$toggle_button" --button --check-recorded
 "$python" scripts/verify-checkbox.py "$toggle_button/navigation" --button --require-navigation --check-recorded
@@ -41,6 +47,7 @@ switch=evidence/interaction/switch/lifecycle
 opaque=evidence/interaction/button/opaque
 "$python" scripts/verify-opaque-button.py "$opaque" --check-recorded
 for theme in light dark; do
+    "$python" scripts/verify-prominent.py "$prominent/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-switch-drag.py "$switch/linux/$theme" "$theme" --check-recorded
     "$python" scripts/verify-timed.py "$timed/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-activity.py "$activity/linux/$theme" --linux "$theme" --check-recorded

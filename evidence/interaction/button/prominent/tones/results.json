@@ -1,0 +1,74 @@
+{
+  "light": {
+    "faceMAE": {
+      "teal-enabled": {
+        "mean": 2.8,
+        "worst": 3.0
+      },
+      "teal-disabled": {
+        "mean": 3.73,
+        "worst": 4.33
+      },
+      "graphite-enabled": {
+        "mean": 10.67,
+        "worst": 10.67
+      },
+      "graphite-disabled": {
+        "mean": 0.73,
+        "worst": 1.0
+      },
+      "ivory-enabled": {
+        "mean": 15.67,
+        "worst": 15.67
+      },
+      "ivory-disabled": {
+        "mean": 1.08,
+        "worst": 1.33
+      },
+      "plum-enabled": {
+        "mean": 4.53,
+        "worst": 4.67
+      },
+      "plum-disabled": {
+        "mean": 5.47,
+        "worst": 6.0
+      }
+    }
+  },
+  "dark": {
+    "faceMAE": {
+      "teal-enabled": {
+        "mean": 1.67,
+        "worst": 1.67
+      },
+      "teal-disabled": {
+        "mean": 1.0,
+        "worst": 1.0
+      },
+      "graphite-enabled": {
+        "mean": 2.0,
+        "worst": 2.0
+      },
+      "graphite-disabled": {
+        "mean": 1.0,
+        "worst": 1.0
+      },
+      "ivory-enabled": {
+        "mean": 3.67,
+        "worst": 3.67
+      },
+      "ivory-disabled": {
+        "mean": 1.8,
+        "worst": 2.0
+      },
+      "plum-enabled": {
+        "mean": 2.75,
+        "worst": 3.0
+      },
+      "plum-disabled": {
+        "mean": 2.48,
+        "worst": 3.33
+      }
+    }
+  }
+}

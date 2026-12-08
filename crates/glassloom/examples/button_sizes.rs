@@ -1,3 +1,4 @@
+//! Pass --prominent for the accented action style.
 //! Tab through two labels at each of the five desktop button sizes.
 #[path = "button/grid.rs"]
 mod grid;

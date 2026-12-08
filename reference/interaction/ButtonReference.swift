@@ -51,6 +51,16 @@ private struct InputStrip: NSViewRepresentable {
     func updateNSView(_ view: Sink, context: Context) { view.model = model }
 }
 
+private extension View {
+    @ViewBuilder func specimenStyle(_ style: GlassButtonStyle) -> some View {
+        if ProcessInfo.processInfo.environment["GLASS_BUTTON_PROMINENT"] == "1" {
+            self.buttonStyle(.glassProminent)
+        } else {
+            self.buttonStyle(style)
+        }
+    }
+}
+
 private struct Specimen: View {
     @ObservedObject var model: StateModel
     @Environment(\.accessibilityReduceTransparency) private var reduced
@@ -89,7 +99,7 @@ private struct Specimen: View {
                 ForEach(0..<10, id: \.self) { i in
                     if !model.hiddenStops.contains(i) && (i != 4 || !model.removed) {
                         Button(i % 2 == 0 ? "Route" : "Soundings") { model.actions += 1 << i }
-                            .buttonStyle(.glass)
+                            .specimenStyle(.glass)
                             .controlSize(sizes[i / 2])
                             .disabled(model.disableAll || (i == 4 && model.disabled))
                             .focused($selected, equals: i)
@@ -98,7 +108,7 @@ private struct Specimen: View {
                 }
             } else if !model.removed {
                 Button("Soundings") { model.actions += 1 }
-                    .buttonStyle(style).controlSize(.large).focused($focused)
+                    .specimenStyle(style).controlSize(.large).focused($focused)
                     .disabled(model.disabled).offset(y: -80)
             }
         }

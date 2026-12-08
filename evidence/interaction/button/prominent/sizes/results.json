@@ -1,0 +1,300 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "activations": 10,
+    "ring_iou": 0.948,
+    "ring_rgb_mae": 3.539,
+    "rim_rgb_mae": 14.015,
+    "plum_rim_rgb_mae": 14.138,
+    "rows": {
+      "Mini Route": {
+        "swiftui_pt": [
+          48.5,
+          20.0
+        ],
+        "gpui_pt": [
+          49.0,
+          20.0
+        ],
+        "ring_iou": 0.942,
+        "ring_rgb_mae": 3.573,
+        "rim_rgb_mae": 13.883,
+        "plum_rim_rgb_mae": 14.151
+      },
+      "Mini Soundings": {
+        "swiftui_pt": [
+          69.5,
+          20.0
+        ],
+        "gpui_pt": [
+          70.0,
+          20.0
+        ],
+        "ring_iou": 0.957,
+        "ring_rgb_mae": 3.326,
+        "rim_rgb_mae": 14.001,
+        "plum_rim_rgb_mae": 14.214
+      },
+      "Small Route": {
+        "swiftui_pt": [
+          57.5,
+          27.0
+        ],
+        "gpui_pt": [
+          58.0,
+          27.0
+        ],
+        "ring_iou": 0.942,
+        "ring_rgb_mae": 3.657,
+        "rim_rgb_mae": 13.796,
+        "plum_rim_rgb_mae": 13.936
+      },
+      "Small Soundings": {
+        "swiftui_pt": [
+          82.5,
+          27.0
+        ],
+        "gpui_pt": [
+          83.0,
+          27.0
+        ],
+        "ring_iou": 0.956,
+        "ring_rgb_mae": 3.4,
+        "rim_rgb_mae": 13.926,
+        "plum_rim_rgb_mae": 14.012
+      },
+      "Regular Route": {
+        "swiftui_pt": [
+          66.5,
+          31.0
+        ],
+        "gpui_pt": [
+          67.0,
+          31.0
+        ],
+        "ring_iou": 0.935,
+        "ring_rgb_mae": 3.674,
+        "rim_rgb_mae": 13.81,
+        "plum_rim_rgb_mae": 13.946
+      },
+      "Regular Soundings": {
+        "swiftui_pt": [
+          95.0,
+          31.0
+        ],
+        "gpui_pt": [
+          95.0,
+          31.0
+        ],
+        "ring_iou": 0.984,
+        "ring_rgb_mae": 2.817,
+        "rim_rgb_mae": 14.158,
+        "plum_rim_rgb_mae": 14.24
+      },
+      "Large Route": {
+        "swiftui_pt": [
+          70.5,
+          35.0
+        ],
+        "gpui_pt": [
+          71.0,
+          35.0
+        ],
+        "ring_iou": 0.911,
+        "ring_rgb_mae": 4.119,
+        "rim_rgb_mae": 14.079,
+        "plum_rim_rgb_mae": 14.091
+      },
+      "Large Soundings": {
+        "swiftui_pt": [
+          99.0,
+          35.0
+        ],
+        "gpui_pt": [
+          99.0,
+          35.0
+        ],
+        "ring_iou": 0.965,
+        "ring_rgb_mae": 3.092,
+        "rim_rgb_mae": 14.155,
+        "plum_rim_rgb_mae": 14.162
+      },
+      "Extra Large Route": {
+        "swiftui_pt": [
+          78.5,
+          43.0
+        ],
+        "gpui_pt": [
+          79.0,
+          43.0
+        ],
+        "ring_iou": 0.909,
+        "ring_rgb_mae": 4.413,
+        "rim_rgb_mae": 14.334,
+        "plum_rim_rgb_mae": 14.492
+      },
+      "Extra Large Soundings": {
+        "swiftui_pt": [
+          107.0,
+          43.0
+        ],
+        "gpui_pt": [
+          107.0,
+          43.0
+        ],
+        "ring_iou": 0.976,
+        "ring_rgb_mae": 3.315,
+        "rim_rgb_mae": 14.005
+      }
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "activations": 10,
+    "ring_iou": 0.948,
+    "ring_rgb_mae": 2.494,
+    "rim_rgb_mae": 9.926,
+    "plum_rim_rgb_mae": 10.321,
+    "rows": {
+      "Mini Route": {
+        "swiftui_pt": [
+          48.5,
+          20.0
+        ],
+        "gpui_pt": [
+          49.0,
+          20.0
+        ],
+        "ring_iou": 0.947,
+        "ring_rgb_mae": 2.473,
+        "rim_rgb_mae": 10.131,
+        "plum_rim_rgb_mae": 10.577
+      },
+      "Mini Soundings": {
+        "swiftui_pt": [
+          69.5,
+          20.0
+        ],
+        "gpui_pt": [
+          70.0,
+          20.0
+        ],
+        "ring_iou": 0.961,
+        "ring_rgb_mae": 2.056,
+        "rim_rgb_mae": 10.104,
+        "plum_rim_rgb_mae": 10.602
+      },
+      "Small Route": {
+        "swiftui_pt": [
+          57.5,
+          27.0
+        ],
+        "gpui_pt": [
+          58.0,
+          27.0
+        ],
+        "ring_iou": 0.943,
+        "ring_rgb_mae": 2.691,
+        "rim_rgb_mae": 10.017,
+        "plum_rim_rgb_mae": 10.498
+      },
+      "Small Soundings": {
+        "swiftui_pt": [
+          82.5,
+          27.0
+        ],
+        "gpui_pt": [
+          83.0,
+          27.0
+        ],
+        "ring_iou": 0.957,
+        "ring_rgb_mae": 2.239,
+        "rim_rgb_mae": 10.001,
+        "plum_rim_rgb_mae": 10.522
+      },
+      "Regular Route": {
+        "swiftui_pt": [
+          66.5,
+          31.0
+        ],
+        "gpui_pt": [
+          67.0,
+          31.0
+        ],
+        "ring_iou": 0.942,
+        "ring_rgb_mae": 2.759,
+        "rim_rgb_mae": 10.008,
+        "plum_rim_rgb_mae": 10.495
+      },
+      "Regular Soundings": {
+        "swiftui_pt": [
+          95.0,
+          31.0
+        ],
+        "gpui_pt": [
+          95.0,
+          31.0
+        ],
+        "ring_iou": 0.987,
+        "ring_rgb_mae": 1.5,
+        "rim_rgb_mae": 10.08,
+        "plum_rim_rgb_mae": 10.607
+      },
+      "Large Route": {
+        "swiftui_pt": [
+          70.5,
+          35.0
+        ],
+        "gpui_pt": [
+          71.0,
+          35.0
+        ],
+        "ring_iou": 0.913,
+        "ring_rgb_mae": 3.29,
+        "rim_rgb_mae": 9.811,
+        "plum_rim_rgb_mae": 9.855
+      },
+      "Large Soundings": {
+        "swiftui_pt": [
+          99.0,
+          35.0
+        ],
+        "gpui_pt": [
+          99.0,
+          35.0
+        ],
+        "ring_iou": 0.965,
+        "ring_rgb_mae": 1.951,
+        "rim_rgb_mae": 9.73,
+        "plum_rim_rgb_mae": 10.038
+      },
+      "Extra Large Route": {
+        "swiftui_pt": [
+          78.5,
+          43.0
+        ],
+        "gpui_pt": [
+          79.0,
+          43.0
+        ],
+        "ring_iou": 0.904,
+        "ring_rgb_mae": 3.711,
+        "rim_rgb_mae": 9.799,
+        "plum_rim_rgb_mae": 9.696
+      },
+      "Extra Large Soundings": {
+        "swiftui_pt": [
+          107.0,
+          43.0
+        ],
+        "gpui_pt": [
+          107.0,
+          43.0
+        ],
+        "ring_iou": 0.964,
+        "ring_rgb_mae": 2.272,
+        "rim_rgb_mae": 9.582
+      }
+    }
+  }
+}

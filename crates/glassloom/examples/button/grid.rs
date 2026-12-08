@@ -34,6 +34,7 @@ pub struct ButtonGrid {
     pub actions: i32,
     pub backdrop: u32,
     disable_all: bool,
+    prominent: bool,
     detail: Option<usize>,
     scroll_offset: Option<usize>,
     pub on_scroll_render: Option<fn(usize)>,
@@ -49,6 +50,8 @@ impl ButtonGrid {
             actions: 0,
             backdrop: 0x388fa3,
             disable_all: false,
+            prominent: std::env::var("GLASS_BUTTON_PROMINENT").as_deref() == Ok("1")
+                || std::env::args_os().any(|arg| arg == "--prominent"),
             detail: None,
             scroll_offset: None,
             on_scroll_render: None,
@@ -270,6 +273,7 @@ impl Render for ButtonGrid {
                     cx.notify();
                 });
             })
+            .prominent(self.prominent)
             .control_size(sizes[i / 2])
             .disabled(self.disable_all || (i == 4 && self.layout == Layout::Disabled))
             .track_focus(focus);

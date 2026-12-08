@@ -73,6 +73,7 @@ fn materials_and_controls() {
         .reduce_motion(true),
     );
     let button = || GlassButton::new("save", "Save", |_, _| {});
+    element(button().prominent(true).disabled(false));
     assert_eq!(GlassButtonSize::default(), GlassButtonSize::Large);
     for size in [
         GlassButtonSize::Mini,

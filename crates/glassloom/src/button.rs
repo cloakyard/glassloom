@@ -194,6 +194,7 @@ pub struct GlassButton {
     label: SharedString,
     press: PressAction,
     toggle: Option<CheckState>,
+    prominent: bool,
     focus: Option<FocusHandle>,
     disabled: bool,
     presenting: Option<FocusHandle>,
@@ -296,6 +297,7 @@ impl GlassButton {
             label: label.into(),
             press: Rc::new(press),
             toggle: None,
+            prominent: false,
             focus: None,
             disabled: false,
             presenting: None,
@@ -308,6 +310,14 @@ impl GlassButton {
             size: GlassButtonSize::default(),
             content: None,
         }
+    }
+
+    /// Emphasize an action with the system accent, like SwiftUI’s glassProminent.
+    /// Disabled actions return to ordinary glass. This only changes appearance.
+    /// Return-key routing stays with the host and toggles retain their own selection.
+    pub fn prominent(mut self, prominent: bool) -> Self {
+        self.prominent = prominent;
+        self
     }
 
     /// A host-controlled, regular-size glass toggle. SwiftUI shows a mixed
@@ -412,14 +422,25 @@ fn opaque_face(surface: GlassSurface, dark: bool, pressed: bool) -> (GlassSurfac
     (surface, white)
 }
 
-// SwiftUI uses the same accent on both backdrops. Its press shifts the
-// channels by about 20 levels. Keep the narrow reflection on the top and
-// bottom edges, including when the accent obscures the underlying glass.
-fn toggle_accent(dark: bool, pressed: bool) -> gpui::Rgba {
+fn system_accent(_dark: bool) -> u32 {
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-    let accent = crate::picker_access::system_color(dark, false);
+    let accent = crate::picker_access::system_color(_dark, false);
     #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
     let accent = 0x007affff;
+    accent
+}
+
+fn accent_color(accent: u32, dark: bool, pressed: bool, prominent: bool) -> gpui::Rgba {
+    // The prominent face admits some backdrop through the ordinary lens.
+    // Calibrate the default blue separately from the solid toggle selection.
+    if prominent && accent == 0x007affff {
+        return rgba(match (dark, pressed) {
+            (false, false) => 0x0066e9f3,
+            (false, true) => 0x0052d5f3,
+            (true, false) => 0x0083fffa,
+            (true, true) => 0x0098fffa,
+        });
+    }
     // The saturated system blue lifts farther in the red channel in Dark Aqua.
     if pressed && dark && accent == 0x007affff {
         return rgba(0x278effff);
@@ -434,42 +455,65 @@ fn toggle_accent(dark: bool, pressed: bool) -> gpui::Rgba {
     color
 }
 
-fn paint_selection(
+fn paint_accent(
     bounds: gpui::Bounds<gpui::Pixels>,
     radius: gpui::Pixels,
     dark: bool,
-    pressed: bool,
-    disabled: bool,
+    accent: Option<gpui::Rgba>,
     window: &mut Window,
 ) {
-    let highlight = if disabled {
-        // Mute the selected face without losing the specular edges.
-        window.paint_quad(gpui::fill(bounds, rgba(0x80808066)).corner_radii(radius));
-        rgba(if dark { 0xffffff3a } else { 0xaeeeff62 })
-    } else {
-        let color = toggle_accent(dark, pressed);
+    let reflection = |tint: gpui::Rgba, width| {
+        gpui::outline(bounds, tint, Default::default())
+            .corner_radii(radius)
+            .border_widths(gpui::Edges {
+                top: width,
+                bottom: width,
+                left: px(0.),
+                right: px(0.),
+            })
+    };
+    let highlight = if let Some(color) = accent {
         // Match the outer half-point shadow of the unselected glass face.
         let edge = px(0.5);
-        window.paint_quad(
-            gpui::fill(bounds.dilate(edge), rgba(0x00000070)).corner_radii(radius + edge),
-        );
+        if color.a == 1. {
+            window.paint_quad(
+                gpui::fill(bounds.dilate(edge), rgba(0x00000070)).corner_radii(radius + edge),
+            );
+        }
         window.paint_quad(gpui::fill(bounds, color).corner_radii(radius));
+        if color.a < 1. {
+            // Aqua has a blue keyline outside the face. Dark Aqua keeps
+            // the glass shadow. The outer half of each reflection is brighter.
+            if !dark {
+                window.paint_quad(
+                    gpui::outline(bounds.dilate(edge), rgba(0x005ac9f0), Default::default())
+                        .corner_radii(radius + edge)
+                        .border_widths(edge),
+                );
+            }
+            let blue = |lift: f32| gpui::Rgba {
+                r: 0.,
+                g: (color.g + lift / 255.).min(1.),
+                b: 1.,
+                a: 1.,
+            };
+            window.paint_quad(reflection(blue(42.), px(1.)));
+            if window.scale_factor() >= 2. {
+                window.paint_quad(reflection(blue(72.), edge));
+            }
+            return;
+        }
         let mut highlight = color;
         highlight.r = (color.r + 0.065).min(1.);
         highlight.g = (color.g + 0.17).min(1.);
         highlight.b = (color.b + 0.12).min(1.);
         highlight
+    } else {
+        // Mute a disabled selection without losing the specular edges.
+        window.paint_quad(gpui::fill(bounds, rgba(0x80808066)).corner_radii(radius));
+        rgba(if dark { 0xffffff3a } else { 0xaeeeff62 })
     };
-    window.paint_quad(
-        gpui::outline(bounds, highlight, Default::default())
-            .corner_radii(radius)
-            .border_widths(gpui::Edges {
-                top: px(1.),
-                bottom: px(1.),
-                left: px(0.),
-                right: px(0.),
-            }),
-    );
+    window.paint_quad(reflection(highlight, px(1.)));
 }
 
 impl RenderOnce for GlassButton {
@@ -524,6 +568,16 @@ impl RenderOnce for GlassButton {
         let metrics = self.size.metrics();
         let toggle = self.toggle;
         let selected = toggle == Some(CheckState::On);
+        let prominent =
+            self.prominent && toggle.is_none() && !disabled && window.is_window_active();
+        let accent = (prominent || (selected && !disabled)).then(|| {
+            let color = accent_color(system_accent(dark), dark, pressed, prominent);
+            if self.opaque {
+                gpui::Rgba { a: 1., ..color }
+            } else {
+                color
+            }
+        });
         let paired = self.opaque
             && self.shared_size.is_none()
             && self.content.is_none()
@@ -619,18 +673,18 @@ impl RenderOnce for GlassButton {
                                 face.size.width = px(width);
                             }
                         }
-                        if !selected || disabled {
+                        if accent.is_none_or(|color| color.a < 1.) {
                             face_material.paint_with_brightness(
                                 face,
                                 brightness + inactive_offset,
                                 window,
                             );
                         }
-                        if selected {
-                            paint_selection(face, radius, dark, pressed, disabled, window);
+                        if selected || prominent {
+                            paint_accent(face, radius, dark, accent, window);
                         }
-                    } else if selected {
-                        paint_selection(bounds, radius, dark, pressed, disabled, window);
+                    } else if selected || prominent {
+                        paint_accent(bounds, radius, dark, accent, window);
                     } else if pressed {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
@@ -722,8 +776,9 @@ impl RenderOnce for GlassButton {
         .inset_0()
         .size_full();
 
-        let white_ink = if selected && !disabled && self.opaque {
-            let color = toggle_accent(dark, pressed);
+        let white_ink = if let Some(color) =
+            accent.filter(|color| self.opaque || (prominent && color.a == 1.))
+        {
             let linear = |c: f32| {
                 if c <= 0.04045 {
                     c / 12.92
@@ -733,7 +788,7 @@ impl RenderOnce for GlassButton {
             };
             0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b) < 0.179
         } else {
-            white_ink
+            prominent || white_ink
         };
         let color = match (white_ink, disabled && !handoff) {
             (false, false) => 0x000000ff,
@@ -887,6 +942,21 @@ mod tests {
         assert_eq!(held.interrupt(false, true), Idle);
         assert_eq!(Idle.interrupt(true, false), Idle);
         assert_eq!(Idle.moved(true, true), Idle);
+    }
+
+    #[test]
+    fn prominent_press_reverses_with_appearance_and_preserves_custom_accents() {
+        for dark in [false, true] {
+            let face = |pressed| super::accent_color(0x007affff, dark, pressed, true);
+            assert_eq!(face(true).g > face(false).g, dark);
+            assert!((face(true).g - face(false).g).abs() >= 19. / 255.);
+            assert_eq!(face(true).a, face(false).a);
+            assert!(face(false).a < 1.);
+            assert_eq!(
+                super::accent_color(0xff3300ff, dark, false, true),
+                super::rgba(0xff3300ff)
+            );
+        }
     }
 
     #[test]

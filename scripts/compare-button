@@ -12,6 +12,15 @@ sustained=no
 isolated=no
 unset GLASS_BUTTON_SPACING GLASS_BUTTON_ADAPTIVE GLASS_BUTTON_DISPLAY GLASS_BUTTON_PULSES GLASS_BUTTON_RESTART GLASS_BUTTON_SINGLE_RATE GLASS_BUTTON_DEFER_REPEATS GLASS_BUTTON_PRESENTATION GLASS_BUTTON_SETTLE GLASS_REVERSE_RATES GLASS_BUTTON_LAYER GLASS_BUTTON_SIZES GLASS_BUTTON_EDGES GLASS_BUTTON_FOCUS GLASS_BUTTON_RECOVERY GLASS_BUTTON_TRAVERSAL GLASS_BUTTON_TONES GLASS_BUTTON_DETAIL GLASS_BUTTON_SCROLL
 verifier=verify-button.py
+unset GLASS_BUTTON_PROMINENT
+if [ "${1:-}" = --prominent ]; then
+    export GLASS_BUTTON_PROMINENT=1
+    shift
+    case "${1:-}" in
+        --sizes|--tones|--keyboard-navigation) ;;
+        --*) echo "Use --prominent with --sizes, --tones or the single button." >&2; exit 2 ;;
+    esac
+fi
 if [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = --isolated ]; then
     paired=yes
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=input GLASS_BUTTON_PRESENTATION=1
@@ -115,7 +124,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -129,6 +138,7 @@ if [ "$#" -eq 1 ]; then probe=$1; else
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/button-comparison.XXXXXX")
+echo "Button captures: $run"
 if [ "$verifier" = verify-button.py ]; then
     export GLASS_BUTTON_AX_CLIENT="$run/ax"
     xcrun swiftc reference/interaction/ButtonAX.swift -o "$GLASS_BUTTON_AX_CLIENT"
@@ -153,7 +163,7 @@ capture() (
     esac
     local command=("$probe" --capture-button)
     if [ "$app" = swiftui ]; then command=("$run/native"); fi
-    if [ "$isolated" != yes ] && [ "$queued" != yes ] && [ -z "${GLASS_BUTTON_INTERRUPTS:-}${GLASS_BUTTON_INACTIVE:-}" ]; then
+    if [ "$isolated" != yes ] && [ "$queued" != yes ] && [ -z "${GLASS_BUTTON_INTERRUPTS:-}${GLASS_BUTTON_INACTIVE:-}${GLASS_BUTTON_PROMINENT:-}" ]; then
         "${command[@]}" "$directory" "$theme"
         exit
     fi
@@ -214,5 +224,12 @@ if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
 fi
 if [ "${GLASS_BUTTON_SCROLL:-}" = validation ]; then set -- --validation; fi
 if [ "$verifier" = verify-button-tones.py ]; then set -- --disabled-strokes; fi
+if [ "${GLASS_BUTTON_PROMINENT:-}" = 1 ]; then
+    verifier=verify-prominent.py
+    set --
+    if [ "${GLASS_BUTTON_TONES:-}" = 1 ]; then set -- --tones
+    elif [ "${GLASS_BUTTON_SIZES:-}" = 1 ]; then set -- --sizes
+    elif [ "$toggle" = yes ]; then set -- --require-navigation; fi
+fi
 "${PYTHON:-python3}" "scripts/$verifier" "$run" "$@"
 echo "SwiftUI and Glassloom buttons: $run"
