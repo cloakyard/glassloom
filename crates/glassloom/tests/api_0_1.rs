@@ -225,3 +225,26 @@ fn in_window(focus: &FocusHandle, window: &mut Window, cx: &mut App) {
         let _: bool = mode.apply(window);
     }
 }
+
+#[test]
+fn stack_layout() {
+    use glassloom::{GlassLayers, GlassStack, gpui::prelude::*};
+    let column = GlassStack::spacer(GlassStack::vertical().h_full(), px(4.));
+    element(GlassStack::divider(column));
+    element(
+        GlassLayers::new()
+            .w(px(280.))
+            .h(px(80.))
+            .overflow_hidden()
+            .child(GlassSurface::new(GlassMaterial::Regular, px(16.)))
+            .child(
+                GlassStack::horizontal()
+                    .gap(px(6.))
+                    .w_full()
+                    .child("Start")
+                    .spacer(px(12.))
+                    .divider()
+                    .child(GlassStack::vertical().child("End")),
+            ),
+    );
+}

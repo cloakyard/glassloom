@@ -38,6 +38,8 @@ mod slider;
 mod slider_access;
 mod slider_control;
 pub use slider_control::GlassSlider;
+mod stack;
+pub use stack::{GlassLayers, GlassStack};
 mod stepper;
 pub use stepper::GlassStepper;
 mod switch;
