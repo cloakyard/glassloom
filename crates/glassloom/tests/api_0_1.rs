@@ -1,9 +1,10 @@
 //! Frozen consumer of the 0.1 API. Keep these calls working throughout 0.1.x.
 //! Installed as an external integration test, with no access to crate internals.
 use glassloom::{
-    GlassBuffering, GlassButton, GlassButtonSize, GlassGauge, GlassMaterial, GlassMenu,
-    GlassPairMotion, GlassProgressView, GlassSegmentedPicker, GlassSheet, GlassSlider,
-    GlassSliderThumb, GlassStepper, GlassSurface, GlassSwitch, GlassToolbarGroup, SheetAction,
+    CheckState, GlassBuffering, GlassButton, GlassButtonSize, GlassCheckbox, GlassGauge,
+    GlassMaterial, GlassMenu, GlassPairMotion, GlassProgressView, GlassSegmentedPicker, GlassSheet,
+    GlassSlider, GlassSliderThumb, GlassStepper, GlassSurface, GlassSwitch, GlassToolbarGroup,
+    SheetAction,
     gpui::{
         App, Axis, Bounds, FocusHandle, IntoElement, KeyDownEvent, Pixels, Window, div, point, px,
         rgb, size,
@@ -100,6 +101,14 @@ fn materials_and_controls() {
             .strength(0.6)
             .button(button()),
     );
+    let mixed = CheckState::from_values([true, false]).unwrap();
+    assert!(mixed.next_value());
+    element(
+        GlassCheckbox::new("all", "Select all", mixed, |_: bool, _, _| {})
+            .labels_hidden(true)
+            .accent(rgb(0x00aaff))
+            .disabled(false),
+    );
     element(
         GlassSwitch::new("wifi", "Wi-Fi", false, |_: bool, _, _| {})
             .accent(rgb(0x00aaff))
@@ -144,6 +153,7 @@ fn materials_and_controls() {
 // Type-check calls requiring a real window without synthesizing input or a display.
 #[allow(dead_code)]
 fn in_window(focus: &FocusHandle, window: &mut Window, cx: &mut App) {
+    element(GlassCheckbox::new("one", "One", true, |_, _, _| {}).track_focus(focus));
     let _: fn(&KeyDownEvent, &mut Window, &mut App) = GlassButton::handle_tab;
     GlassButton::focus_for_navigation(focus, window, cx);
     GlassButton::prepare_removal(focus, window);

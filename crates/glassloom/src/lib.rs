@@ -12,6 +12,8 @@ mod activity;
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
+mod checkbox;
+pub use checkbox::{CheckState, GlassCheckbox};
 mod focus;
 mod indicators;
 mod progress_timer;

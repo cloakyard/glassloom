@@ -29,7 +29,8 @@ typedef void (*GlassAXAction)(void *, bool);
 @property(nonatomic) BOOL menuButton;
 @property(nonatomic) BOOL menuItem;
 @property(nonatomic) BOOL expanded;
-@property(nonatomic) BOOL checked;
+@property(nonatomic) BOOL checkbox;
+@property(nonatomic) uint8_t checked;
 @property(nonatomic, copy) NSString *name;
 @end
 
@@ -42,7 +43,7 @@ typedef void (*GlassAXAction)(void *, bool);
     return self.toggle ? NSAccessibilityCheckBoxRole : NSAccessibilityButtonRole;
 }
 - (BOOL)isAccessibilityExpanded { return self.expanded; }
-- (NSString *)accessibilitySubrole { return self.toggle ? @"AXToggle" : nil; }
+- (NSString *)accessibilitySubrole { return self.toggle && !self.checkbox ? @"AXToggle" : nil; }
 - (id)accessibilityValue { return self.toggle ? @(self.checked) : nil; }
 - (NSString *)accessibilityLabel { return self.name; }
 - (BOOL)isAccessibilityFocused { return self.keyboardFocused; }
@@ -66,11 +67,12 @@ void *gpg_button_peer_new(void *host, void *context, GlassAXAction action) {
 }
 
 void gpg_button_peer_update(void *ptr, const uint8_t *label, size_t length,
-                            double x, double y, double w, double h, bool enabled, bool focused, bool toggle, bool checked) {
+                            double x, double y, double w, double h, bool enabled, bool focused, bool toggle, bool checkbox, uint8_t checked) {
     GPGGlassButtonPeer *peer = (__bridge GPGGlassButtonPeer *)ptr;
     NSString *name = [[NSString alloc] initWithBytes:label length:length encoding:NSUTF8StringEncoding];
     peer.name = name;
     peer.toggle = toggle;
+    peer.checkbox = checkbox;
     BOOL changed = peer.checked != checked;
     peer.checked = checked;
     peer.available = enabled;

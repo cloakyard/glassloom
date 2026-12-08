@@ -435,7 +435,7 @@ impl RenderOnce for GlassSwitch {
                                 bounds.intersect(&w.content_mask().bounds),
                                 !disabled,
                                 focused,
-                                Some(checked),
+                                Some(crate::button_access::Checked::Switch(checked)),
                                 press,
                             );
                         }

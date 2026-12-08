@@ -1,0 +1,352 @@
+//! The desktop checkbox style of a SwiftUI Toggle.
+use crate::button::PressAction;
+use gpui::{
+    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
+    MouseUpEvent, PathBuilder, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill,
+    point, prelude::*, px, rgb, rgba, size,
+};
+use std::rc::Rc;
+
+/// A mixed selection describes a collection, never a third value written to an item.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum CheckState {
+    #[default]
+    Off,
+    On,
+    Mixed,
+}
+
+impl From<bool> for CheckState {
+    fn from(value: bool) -> Self {
+        if value { Self::On } else { Self::Off }
+    }
+}
+
+impl CheckState {
+    /// Summarize a set of values. Empty selections have no aggregate state.
+    pub fn from_values(values: impl IntoIterator<Item = bool>) -> Option<Self> {
+        let mut values = values.into_iter();
+        let first = values.next()?;
+        Some(if values.any(|v| v != first) {
+            Self::Mixed
+        } else {
+            first.into()
+        })
+    }
+
+    /// SwiftUI checks every source when activating a mixed checkbox.
+    pub fn next_value(self) -> bool {
+        self != Self::On
+    }
+}
+
+struct State {
+    focus: FocusHandle,
+    // None means no press. Some(false) retains a press outside the row.
+    inside: Option<bool>,
+}
+
+impl State {
+    fn track(&mut self, inside: Option<bool>, cx: &mut Context<Self>) {
+        if self.inside != inside {
+            self.inside = inside;
+            cx.notify();
+        }
+    }
+}
+
+/// A host-controlled checkbox with a clickable label. The callback receives
+/// the requested Boolean for every selected item. Publish it and notify the view.
+#[derive(IntoElement)]
+pub struct GlassCheckbox {
+    id: ElementId,
+    label: SharedString,
+    value: CheckState,
+    press: PressAction,
+    focus: Option<FocusHandle>,
+    disabled: bool,
+    hidden_label: bool,
+    accent: Option<Hsla>,
+}
+
+impl GlassCheckbox {
+    pub fn new(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        value: impl Into<CheckState>,
+        on_change: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        let value = value.into();
+        Self {
+            id: id.into(),
+            label: label.into(),
+            value,
+            press: Rc::new(move |w, cx| on_change(value.next_value(), w, cx)),
+            focus: None,
+            disabled: false,
+            hidden_label: false,
+            accent: None,
+        }
+    }
+    /// Keep the accessible name even when only the box is visible.
+    pub fn labels_hidden(mut self, hidden: bool) -> Self {
+        self.hidden_label = hidden;
+        self
+    }
+    pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
+        self
+    }
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+    pub fn accent(mut self, color: impl Into<Hsla>) -> Self {
+        self.accent = Some(color.into());
+        self
+    }
+}
+
+fn accent(dark: bool) -> Hsla {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    {
+        let system = crate::picker_access::system_color(dark, false);
+        if system != 0x007affff {
+            return rgba(system).into();
+        }
+    }
+    rgb(if dark { 0x107dff } else { 0x0077f8 }).into()
+}
+
+fn mark(bounds: Bounds<Pixels>, value: CheckState, ink: Hsla, w: &mut Window) {
+    let center = bounds.center();
+    match value {
+        CheckState::Off => (),
+        CheckState::Mixed => w.paint_quad(
+            fill(
+                Bounds::new(center - point(px(3.25), px(1.)), size(px(6.5), px(2.))),
+                ink,
+            )
+            .corner_radii(px(1.)),
+        ),
+        CheckState::On => {
+            let p = |x: f32, y: f32| center + point(px(x), px(y));
+            let mut path = PathBuilder::fill();
+            path.move_to(p(-4.56, 1.75));
+            path.curve_to(p(-3.08, 0.34), p(-5.25, -0.15));
+            path.line_to(p(-1.15, 2.44));
+            path.line_to(p(3.23, -3.96));
+            path.curve_to(p(4.82, -2.83), p(4.95, -5.15));
+            path.line_to(p(-0.31, 4.43));
+            path.curve_to(p(-1.92, 4.57), p(-1.02, 5.35));
+            path.close();
+            if let Ok(path) = path.build() {
+                w.paint_path(path, ink);
+            }
+        }
+    }
+}
+
+impl RenderOnce for GlassCheckbox {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let state = window.use_keyed_state(self.id.clone(), cx, |w, cx| {
+            let focus = self
+                .focus
+                .unwrap_or_else(|| cx.focus_handle())
+                .tab_stop(true);
+            cx.observe_window_activation(w, |s: &mut State, w, cx| {
+                if !w.is_window_active() {
+                    s.track(None, cx);
+                }
+            })
+            .detach();
+            State {
+                focus,
+                inside: None,
+            }
+        });
+        let focus = state.read(cx).focus.clone();
+        let disabled = self.disabled;
+        if disabled {
+            state.update(cx, |s, cx| s.track(None, cx));
+            if focus.is_focused(window) {
+                #[cfg(gpui_accesskit)]
+                window.blur(cx);
+                #[cfg(not(gpui_accesskit))]
+                window.blur();
+            }
+        }
+        let focused = !disabled && focus.is_focused(window) && window.is_window_active();
+        let pressed = state.read(cx).inside == Some(true);
+        let dark = matches!(
+            window.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
+        let ink = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
+        let value = self.value;
+        let selected = value != CheckState::Off;
+        let color = self.accent.unwrap_or_else(|| accent(dark));
+        let tracking = state.clone();
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let peer_spec = (self.label.clone(), focus.clone(), self.press.clone());
+        let face = canvas(
+            |_, _, _| (),
+            move |row: Bounds<Pixels>, _, w, _cx| {
+                let bounds = Bounds::new(
+                    point(row.left(), row.center().y - px(8.)),
+                    size(px(16.), px(16.)),
+                );
+                if focused {
+                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    let ring = crate::picker_access::system_color(dark, true);
+                    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+                    let ring = if dark { 0x1aa9ff7f } else { 0x0067f47f };
+                    w.paint_quad(
+                        gpui::outline(bounds.dilate(px(3.)), rgba(ring), Default::default())
+                            .corner_radii(px(8.))
+                            .border_widths(px(3.)),
+                    );
+                }
+                let face = if disabled {
+                    ink.opacity(if selected { 0.075 } else { 0.05 })
+                } else if selected {
+                    color
+                } else {
+                    ink.opacity(0.1)
+                };
+                w.paint_quad(fill(bounds, face).corner_radii(px(5.)));
+                if pressed {
+                    w.paint_quad(fill(bounds, ink.opacity(0.1)).corner_radii(px(5.)));
+                }
+                mark(
+                    bounds,
+                    value,
+                    if disabled {
+                        ink.opacity(0.26)
+                    } else {
+                        rgb(0xffffff).into()
+                    },
+                    w,
+                );
+                let visible = row.intersect(&w.content_mask().bounds);
+                if !disabled {
+                    let tracking = tracking.clone();
+                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
+                        if phase.capture() && tracking.read(cx).inside.is_some() {
+                            let next = (e.pressed_button == Some(MouseButton::Left))
+                                .then(|| visible.contains(&e.position));
+                            tracking.update(cx, |s, cx| s.track(next, cx));
+                        }
+                    });
+                }
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                {
+                    use crate::button_access::{Checked, Peer};
+                    let (label, focus, press) = peer_spec;
+                    let peer = w.use_keyed_state("checkbox-ax", _cx, |w, cx| {
+                        Peer::new(w, cx, focus, press.clone())
+                    });
+                    peer.update(_cx, |peer, _| {
+                        if let Some(peer) = peer {
+                            peer.update(
+                                &label,
+                                visible,
+                                !disabled,
+                                focused,
+                                Some(Checked::Checkbox(value)),
+                                press,
+                            );
+                        }
+                    });
+                }
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full();
+        let control = div()
+            .id(self.id)
+            .relative()
+            .flex_none()
+            .flex()
+            .items_center()
+            .child(div().size(px(16.)).flex_none())
+            .when(!self.hidden_label, |row| {
+                row.gap(px(6.)).child(
+                    div()
+                        .text_size(px(13.))
+                        .text_color(ink.opacity(if disabled { 0.35 } else { 0.85 }))
+                        .child(self.label.clone()),
+                )
+            })
+            .child(face);
+        #[cfg(gpui_accesskit)]
+        let control = control
+            .role(gpui::Role::CheckBox)
+            .aria_label(self.label)
+            .aria_toggled(match value {
+                CheckState::Mixed => gpui::Toggled::Mixed,
+                CheckState::On => true.into(),
+                CheckState::Off => false.into(),
+            })
+            .aria_disabled(disabled)
+            .when(!disabled, |row| {
+                let press = self.press.clone();
+                row.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| press(w, cx))
+            });
+        control.when(!disabled, |row| {
+            let up = state.clone();
+            let out = state.clone();
+            let press = self.press.clone();
+            row.track_focus(&focus)
+                .tab_stop(true)
+                .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                    w.prevent_default();
+                    state.update(cx, |s, cx| s.track(Some(true), cx));
+                    cx.stop_propagation();
+                })
+                .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
+                    out.update(cx, |s, cx| s.track(None, cx));
+                })
+                .on_mouse_up(MouseButton::Left, move |_: &MouseUpEvent, w, cx| {
+                    let armed = up.read(cx).inside.is_some();
+                    up.update(cx, |s, cx| s.track(None, cx));
+                    if armed && w.is_window_active() {
+                        press(w, cx);
+                    }
+                })
+                .on_key_down(move |e: &KeyDownEvent, w, cx| {
+                    if e.keystroke.key == "space" && e.keystroke.modifiers == Default::default() {
+                        if !e.is_held {
+                            (self.press)(w, cx);
+                        }
+                        w.prevent_default();
+                        cx.stop_propagation();
+                    }
+                })
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::CheckState::*;
+
+    #[test]
+    fn selection_summary_is_independent_of_order() {
+        for (items, expected) in [
+            ([true, false], Mixed),
+            ([false, true], Mixed),
+            ([true, true], On),
+            ([false, false], Off),
+        ] {
+            assert_eq!(super::CheckState::from_values(items), Some(expected));
+        }
+        assert_eq!(super::CheckState::from_values([]), None);
+    }
+
+    #[test]
+    fn mixed_resolves_to_checked() {
+        assert!(Mixed.next_value() && Off.next_value() && !On.next_value());
+    }
+}
