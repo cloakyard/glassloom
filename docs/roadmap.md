@@ -122,7 +122,7 @@ On solid colors, [toolbar rim error](research.md#toolbar-rim-and-highlights) fel
 
 ### Progress and capacity
 
-[ProgressView and Gauge](research.md#progress-and-capacity) have linear and circular implementations. Both passed settled value and appearance checks in light and dark on Mac, X11 and Wayland. [Waiting and restart](research.md#waiting-for-progress) passed for linear bars and spinners across the same platforms. The Mac replay measures cycle lengths and pixel differences. Linux checks sampled motion and both fresh and persistent accessibility clients. Timed progress, system Reduce Motion, labeled gauge styles, spoken announcements, hardware Vulkan and native Windows checks remain open.
+[ProgressView and Gauge](research.md#progress-and-capacity) have linear and circular implementations. Both passed settled value and appearance checks in light and dark on Mac, X11 and Wayland. [Waiting and restart](research.md#waiting-for-progress) passed for linear bars and spinners across the same platforms. The Mac replay measures cycle lengths and pixel differences. Linux checks sampled motion and both fresh and persistent accessibility clients. [Timers](research.md#timed-progress) passed fill, countdown and interruption checks in active and inactive Mac windows and on Linux. System Reduce Motion, labeled gauge styles, spoken announcements, hardware Vulkan and native Windows checks remain open.
 
 ### Steppers
 

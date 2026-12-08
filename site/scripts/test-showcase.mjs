@@ -727,6 +727,23 @@ async function checkCaptures(page) {
     for (const value of [activityTiming.gpui.barMs + " ms", activityTiming.swiftui.spinnerMs + " ms", activityTiming.rgbMAE.spinner.toFixed(2)]) {
       assert((await waiting.innerText()).includes(value));
     }
+    const timerStudy = page.locator("#timed-progress");
+    for (const state of ["active", "inactive"]) {
+      await timerStudy.locator(`input[value="${state}"]`).check();
+      const panel = timerStudy.locator("figure:visible");
+      assert.equal(await panel.count(), 1);
+      const timerFilm = panel.locator("video");
+      assert((await timerFilm.getAttribute("aria-label")).includes(`in ${state} windows in ${appearance} mode`));
+      assert(await timerFilm.evaluate(el => el.controls && el.paused && !el.autoplay));
+      for (const asset of [await timerFilm.getAttribute("poster"), await timerFilm.locator("source").getAttribute("src")]) {
+        assert((await page.request.head(new URL(asset, origin).href)).ok());
+      }
+      const scores = await (await page.request.get(new URL(`/source/timed-${state}.txt`, origin).href)).json();
+      assert.equal(scores[appearance].key, state === "active");
+      for (const score of Object.values(scores[appearance].meanErrorPt)) {
+        assert((await panel.innerText()).includes(score.toFixed(2) + " pt"));
+      }
+    }
     const indicators = page.locator("#glass-indicators");
     const indicatorReport = await (await page.request.get(new URL("/source/indicators.txt", origin).href)).json();
     for (const i of [0, 3, 6, 9]) {

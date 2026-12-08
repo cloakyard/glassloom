@@ -11,7 +11,7 @@
   function pauseHidden() {
     for (const clip of clips) if (!clip.getClientRects().length) clip.pause();
   }
-  for (const input of document.querySelectorAll('input[name="appearance"]')) {
+  for (const input of document.querySelectorAll('input[name="appearance"], input[name="timer-window"]')) {
     input.addEventListener("change", pauseHidden);
   }
   matchMedia("(max-width: 540px)").addEventListener("change", pauseHidden);

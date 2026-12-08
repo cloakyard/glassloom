@@ -1,0 +1,54 @@
+---
+import active from "../../../evidence/interaction/timed/active/results.json";
+import inactive from "../../../evidence/interaction/timed/results.json";
+
+const assets = import.meta.glob<string>("../../../evidence/interaction/timed/{active/,}{light,dark}.{mp4,png}",
+  { eager: true, query: "?url", import: "default" });
+const modes = [
+  { title: "Active", state: "active", path: "active/", report: active },
+  { title: "Inactive", state: "inactive", path: "", report: inactive },
+] as const;
+---
+<section id="timed-progress" class="measurement-study" tabindex="-1">
+  <h2>Two seconds on the clock</h2>
+  <p>Watch the bar fill, then count down. Each timer runs for two seconds, and the bar eases into its final position after the deadline. SwiftUI is above Glassloom.</p>
+  <fieldset class="picker">
+    <legend>Window state</legend>
+    <div class="air-segments">
+      {modes.map(({ title, state }) => <label class="air-segment">
+        <input type="radio" name="timer-window" value={state} checked={state === "active"} />
+        <span>{title}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {modes.map(({ state, path, report }) => <div data-window={state}>
+    {(["light", "dark"] as const).map(theme => {
+      const prefix = "../../../evidence/interaction/timed/" + path + theme;
+      const poster = assets[prefix + ".png"];
+      const film = assets[prefix + ".mp4"];
+      if (!poster || !film) throw new Error("Missing timer capture " + prefix);
+      const { meanErrorPt } = report[theme];
+      return <figure class={"capture-" + theme}>
+        <video controls playsinline preload="none" width="512" height="256" poster={poster}
+               aria-label={`SwiftUI above Glassloom, filling and emptying a progress bar in ${state} windows in ${theme} mode`}>
+          <source src={film} type="video/mp4" />
+        </video>
+        <figcaption>On a 240 pt track, the average gap between the two bars was {meanErrorPt.up.toFixed(2)} pt while filling and {meanErrorPt.down.toFixed(2)} pt during countdown.</figcaption>
+      </figure>;
+    })}
+  </div>)}
+  <p>Switch to an inactive window to see the amber bar turn gray and the spinner dim. The spinner keeps turning after the timer ends in both apps.</p>
+  <p class="study-links"><a href="/source/timed-active.txt">Active results</a><a href="/source/timed-inactive.txt">Inactive results</a><a href="/guide/#show-a-timer">Use a timer</a></p>
+</section>
+<style>
+  #timed-progress:has([value="active"]:checked) [data-window="inactive"],
+  #timed-progress:has([value="inactive"]:checked) [data-window="active"] { display: none; }
+  figure { container-type: inline-size; }
+  .measurement-study video {
+    inline-size: 100%;
+    block-size: calc(50cqi + var(--air-space-64));
+    object-fit: contain;
+    object-position: center top;
+    background: var(--air-surface-soft);
+  }
+</style>

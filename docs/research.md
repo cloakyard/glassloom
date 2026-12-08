@@ -1325,6 +1325,25 @@ Both Mac apps changed from AXProgressIndicator to read-only AXBusyIndicator with
 
 The Linux [light](../evidence/interaction/activity/linux/light/results.json) and [dark](../evidence/interaction/activity/linux/dark/results.json) runs used llvmpipe on X11 and Wayland at 1× and 2×. Each run checked three pictures per state. Waiting, resume and restart changed both controls. The reduced and numeric pictures stayed identical within each state. A persistent AT-SPI client originally retained the Value interface after the application removed it. Giving the waiting node a distinct identity made the persistent client and a fresh connection agree on the indeterminate state, absence of Value and restored fractions. The Linux samples establish changes and pauses, with no estimate of cycle length or hardware pacing.
 
+### Timed progress
+
+The [SwiftUI timer](https://developer.apple.com/documentation/swiftui/progressview/init%28timerinterval%3Acountsdown%3A%29) defaults to counting down. The [reference](../reference/interaction/IndicatorsReference.swift) hides the text labels so the test isolates the track and circular style. The [replay](../reference/interaction/ActivityReplay.swift) starts at 25%, fills over two seconds, counts down over a fresh two seconds and interrupts a third interval with a fixed 50% reading. It checks that value again after the old deadline. The Mac capture runs with the window either active or inactive and checks that state at each external accessibility read. A focus change fails the run.
+
+On macOS 27.2.1 at 2×, the native bar eased between roughly half-second readings. Both apps kept the spinner turning beyond the end of the interval. The bar changed from amber in the [active windows](../evidence/interaction/timed/active/results.json) to neutral gray in the [inactive windows](../evidence/interaction/timed/results.json). The spinner also dimmed. Both gauges held the original numeric value until interruption.
+
+| Window | Fill error | Countdown error | Fill settled, SwiftUI / GPUI | Countdown settled, SwiftUI / GPUI |
+| --- | ---: | ---: | ---: | ---: |
+| Active light | 1.376 pt | 1.747 pt | 2500 / 2483 ms | 2483 / 2417 ms |
+| Active dark | 2.224 pt | 1.158 pt | 2517 / 2467 ms | 2467 / 2417 ms |
+| Inactive light | 1.563 pt | 1.144 pt | 2500 / 2467 ms | 2467 / 2433 ms |
+| Inactive dark | 1.908 pt | 1.365 pt | 2500 / 2467 ms | 2483 / 2417 ms |
+
+The [verifier](../scripts/verify-timed.py) samples the last presented frame at 60 samples per second from 100 ms to 3 seconds after each command. Error is the mean absolute difference between filled lengths on a 240 pt track. Settling is the first sample within 2 pt of the final cap or full width. The largest early finish was 66 ms on this grid. Replay clips join the first three seconds of each direction at real speed. The study covers one duration, width, tint and backdrop. It does not establish equivalent behavior for long intervals or a physical display.
+
+Glassloom uses monotonic endpoints, sleeps before the first tick and steps without interpolation when reduced motion is requested. The linear indicator exposes the displayed fraction and the spinner reports busy. The native timer views with empty labels returned AXUnknown without a numeric range or value. Glassloom deliberately keeps its read-only roles. Both apps returned to AXProgressIndicator at 50%.
+
+On Linux, the [light](../evidence/interaction/timed/linux/light/results.json) and [dark](../evidence/interaction/timed/linux/dark/results.json) runs sampled 22 window images and matching AT-SPI readings per configuration on X11 and Wayland at 1× and 2× with llvmpipe. The stepped bar reached each quarter while the companion spinner remained pixel-identical. This exercised timer wakeups independently of continuous animation. These samples check direction, endpoints, interruption and the app override. Desktop Reduce Motion, spoken announcements, native Windows and hardware Vulkan remain open.
+
 ### Desktop stepper
 
 The [SwiftUI Stepper](https://developer.apple.com/documentation/swiftui/stepper) in the [native fixture](../reference/interaction/StepperReference.swift) uses a hidden label, a range of 0 through 20 and a step of two. Both windows ran the [same pointer replay](../reference/interaction/StepperReplay.swift) on macOS 27.2.1 at 2×. The verifier centers the 40 × 48 pixel crop in each window, accounting for GPUI’s one additional point of window height. The measurements cover the default compact face on one teal background.

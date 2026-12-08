@@ -817,6 +817,27 @@ Append `-- --study` to show the [four comparison styles](../crates/glassloom/exa
 
 To reproduce the [waiting and restart comparison](research.md#waiting-for-progress), run `./scripts/compare-indicators --activity` on the same Mac setup. Keep the fixture in front until the replay ends. Run `./scripts/compare-linux --indicators --activity` in both appearances for X11 and Wayland. The reduced state in this replay uses the app override.
 
+### Show a timer
+
+Store the start and end once when work begins. Reuse them in every render. The default bar counts down. Call `.counts_down(false)` to fill it instead.
+
+```rust
+use glassloom::GlassProgressView;
+use std::time::{Duration, Instant};
+
+fn upload_timer(start: Instant) -> GlassProgressView {
+    let end = start + Duration::from_secs(2);
+    GlassProgressView::timer_interval("upload", "Upload", start..=end)
+        .counts_down(false)
+}
+```
+
+The host owns completion and cancellation. Use the deadline for business logic. The bar can take up to another half second to ease into its final position. With `.reduce_motion(true)`, it steps directly between readings. A future start keeps the initial value until the interval begins. Equal endpoints finish immediately at that instant. Passing an end before the start panics.
+
+Like the [Mac timer comparison](research.md#timed-progress), `.circular()` displays a spinner that stays busy until you replace or remove it. For a ring that fills, supply a fraction to `GlassProgressView::new` and update it from the host. To interrupt either timer, render a fixed fraction using the same ID and call `cx.notify()`. Supply any visible time label in your layout.
+
+In the indicators example, press T to fill, D to count down, S to step without easing and 3 to interrupt at 50%. Add `-- --study` to see the bar and spinner together. Run `./scripts/compare-indicators --timed` in front on Mac and repeat with `GLASS_TIMER_BACKGROUND=1` for inactive windows. Use `./scripts/compare-linux --indicators --timed` for Linux and repeat with `GLASS_APPEARANCE=dark`.
+
 ## Add a stepper
 
 Use `GlassStepper` for a quantity with a lower and upper limit. Keep the current value in your view and display it beside the arrows. Supply a stable ID and an accessible label even when the visible label lives elsewhere.

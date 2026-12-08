@@ -6,6 +6,7 @@ import ButtonInterruptions from "../../components/ButtonInterruptions.astro";
 import OpaqueButton from "../../components/OpaqueButton.astro";
 import PreferenceStudy from "../../components/PreferenceStudy.astro";
 import SliderTracking from "../../components/SliderTracking.astro";
+import TimedStudy from "../../components/TimedStudy.astro";
 import ActivityStudy from "../../components/ActivityStudy.astro";
 import IndicatorStudy from "../../components/IndicatorStudy.astro";
 import StepperStudy from "../../components/StepperStudy.astro";
@@ -260,6 +261,7 @@ const measurements = [{
             <a href="#slider-tracking">Slider release</a>
             <a href="#glass-indicators">Progress and capacity</a>
             <a href="#waiting-progress">Waiting for a total</a>
+            <a href="#timed-progress">Two seconds on the clock</a>
             <a href="#glass-stepper">Stepper repeat</a>
             <a href="#glass-menu">Menus and sheets</a>
             <a href="#toolbar-groups">Grouped controls</a>
@@ -605,6 +607,7 @@ const measurements = [{
         <SliderTracking />
         <IndicatorStudy />
         <ActivityStudy />
+        <TimedStudy />
         <StepperStudy />
         <section id="glass-switch" tabindex="-1" class="measurement-study">
           <h2>Switch lift and stretch</h2>

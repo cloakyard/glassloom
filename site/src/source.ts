@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/timed/active/results.json", file: "timed-active", label: "Timers in active Mac windows" },
+  { path: "evidence/interaction/timed/results.json", file: "timed-inactive", label: "Timers in inactive Mac windows" },
+  { path: "evidence/interaction/timed/linux/light/results.json", file: "timed-linux-light", label: "Light timers and stepped progress on X11 and Wayland" },
+  { path: "evidence/interaction/timed/linux/dark/results.json", file: "timed-linux-dark", label: "Dark timers and stepped progress on X11 and Wayland" },
   { path: "evidence/interaction/activity/results.json", file: "activity", label: "Bar and spinner motion against SwiftUI" },
   { path: "evidence/interaction/activity/linux/light/results.json", file: "activity-linux-light", label: "Waiting and reduced motion on Linux in light mode" },
   { path: "evidence/interaction/activity/linux/dark/results.json", file: "activity-linux-dark", label: "Waiting and reduced motion on Linux in dark mode" },
