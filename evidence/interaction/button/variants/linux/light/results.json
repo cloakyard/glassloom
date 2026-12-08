@@ -1,0 +1,1180 @@
+{
+  "x11-1": {
+    "checkpoints": 47,
+    "keyboardNavigation": true,
+    "focusBoundsPt": {
+      "Browse": [
+        82.0,
+        34.0
+      ],
+      "Details": [
+        52.0,
+        22.0
+      ],
+      "Remove": [
+        88.0,
+        35.0
+      ],
+      "Save": [
+        67.0,
+        35.0
+      ]
+    },
+    "actions": {
+      "rest": 0,
+      "return": 8,
+      "shift-return": 16,
+      "Browse-held": 16,
+      "Browse-outside": 16,
+      "Browse-cancel": 16,
+      "Browse-back": 16,
+      "Browse-release": 17,
+      "Browse-ax": 18,
+      "Details-held": 18,
+      "Details-outside": 18,
+      "Details-cancel": 18,
+      "Details-back": 18,
+      "Details-release": 20,
+      "Details-ax": 22,
+      "Remove-held": 22,
+      "Remove-outside": 22,
+      "Remove-cancel": 22,
+      "Remove-back": 22,
+      "Remove-release": 26,
+      "Remove-ax": 30,
+      "Save-held": 30,
+      "Save-outside": 30,
+      "Save-cancel": 30,
+      "Save-back": 30,
+      "Save-release": 38,
+      "Save-ax": 46,
+      "Browse-focus": 46,
+      "Browse-space": 47,
+      "Browse-return": 55,
+      "Details-focus": 55,
+      "Details-space": 57,
+      "Details-return": 65,
+      "Remove-focus": 65,
+      "Remove-space": 69,
+      "Remove-return": 77,
+      "Save-focus": 77,
+      "Save-space": 85,
+      "Save-return": 93,
+      "disabled": 93,
+      "Browse-blocked": 93,
+      "Details-blocked": 93,
+      "Remove-blocked": 93,
+      "Save-blocked": 93,
+      "disabled-return": 93,
+      "plum": 93,
+      "restored-return": 101
+    },
+    "os": "Linux",
+    "faceAndInkRGB": {
+      "Browse": {
+        "rest": [
+          [
+            52.0,
+            132.0,
+            151.0
+          ],
+          [
+            14.0,
+            27.0,
+            25.0
+          ]
+        ],
+        "held": [
+          [
+            47.0,
+            119.0,
+            136.0
+          ],
+          [
+            12.0,
+            25.0,
+            23.0
+          ]
+        ],
+        "disabled": [
+          [
+            54.0,
+            138.0,
+            157.0
+          ],
+          [
+            42.0,
+            106.0,
+            118.0
+          ]
+        ],
+        "plum": [
+          [
+            151.0,
+            90.0,
+            113.0
+          ],
+          [
+            40.0,
+            19.0,
+            19.0
+          ]
+        ]
+      },
+      "Details": {
+        "rest": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            8.0,
+            21.0,
+            24.0
+          ]
+        ],
+        "held": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            20.0,
+            52.0,
+            59.0
+          ]
+        ],
+        "disabled": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            31.0,
+            80.0,
+            91.0
+          ]
+        ],
+        "plum": [
+          [
+            163.0,
+            97.0,
+            122.0
+          ],
+          [
+            24.0,
+            14.0,
+            18.0
+          ]
+        ]
+      },
+      "Remove": {
+        "rest": [
+          [
+            104.5,
+            197.0,
+            218.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "held": [
+          [
+            84.5,
+            177.0,
+            198.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "disabled": [
+          [
+            104.5,
+            197.0,
+            218.0
+          ],
+          [
+            26.0,
+            116.0,
+            136.0
+          ]
+        ],
+        "plum": [
+          [
+            223.0,
+            153.0,
+            179.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "Save": {
+        "rest": [
+          [
+            104.5,
+            197.0,
+            218.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "held": [
+          [
+            84.5,
+            177.0,
+            198.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "disabled": [
+          [
+            104.5,
+            197.0,
+            218.0
+          ],
+          [
+            26.0,
+            116.0,
+            136.0
+          ]
+        ],
+        "plum": [
+          [
+            223.0,
+            153.0,
+            179.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    "errors": {
+      "Browse": {
+        "worstFillMAE": 0.67,
+        "worstInkMAE": 7.67
+      },
+      "Details": {
+        "worstFillMAE": 0.67,
+        "worstInkMAE": 2.0
+      },
+      "Remove": {
+        "worstFillMAE": 5.17,
+        "worstInkMAE": 9.67
+      },
+      "Save": {
+        "worstFillMAE": 5.17,
+        "worstInkMAE": 9.67
+      }
+    },
+    "earlyToSettledPeak": {}
+  },
+  "x11-2": {
+    "checkpoints": 47,
+    "keyboardNavigation": true,
+    "focusBoundsPt": {
+      "Browse": [
+        82.0,
+        34.0
+      ],
+      "Details": [
+        52.0,
+        22.0
+      ],
+      "Remove": [
+        88.0,
+        35.0
+      ],
+      "Save": [
+        67.0,
+        35.0
+      ]
+    },
+    "actions": {
+      "rest": 0,
+      "return": 8,
+      "shift-return": 16,
+      "Browse-held": 16,
+      "Browse-outside": 16,
+      "Browse-cancel": 16,
+      "Browse-back": 16,
+      "Browse-release": 17,
+      "Browse-ax": 18,
+      "Details-held": 18,
+      "Details-outside": 18,
+      "Details-cancel": 18,
+      "Details-back": 18,
+      "Details-release": 20,
+      "Details-ax": 22,
+      "Remove-held": 22,
+      "Remove-outside": 22,
+      "Remove-cancel": 22,
+      "Remove-back": 22,
+      "Remove-release": 26,
+      "Remove-ax": 30,
+      "Save-held": 30,
+      "Save-outside": 30,
+      "Save-cancel": 30,
+      "Save-back": 30,
+      "Save-release": 38,
+      "Save-ax": 46,
+      "Browse-focus": 46,
+      "Browse-space": 47,
+      "Browse-return": 55,
+      "Details-focus": 55,
+      "Details-space": 57,
+      "Details-return": 65,
+      "Remove-focus": 65,
+      "Remove-space": 69,
+      "Remove-return": 77,
+      "Save-focus": 77,
+      "Save-space": 85,
+      "Save-return": 93,
+      "disabled": 93,
+      "Browse-blocked": 93,
+      "Details-blocked": 93,
+      "Remove-blocked": 93,
+      "Save-blocked": 93,
+      "disabled-return": 93,
+      "plum": 93,
+      "restored-return": 101
+    },
+    "os": "Linux",
+    "faceAndInkRGB": {
+      "Browse": {
+        "rest": [
+          [
+            52.0,
+            132.0,
+            151.0
+          ],
+          [
+            8.0,
+            20.0,
+            23.0
+          ]
+        ],
+        "held": [
+          [
+            47.0,
+            119.0,
+            136.0
+          ],
+          [
+            7.0,
+            18.0,
+            20.0
+          ]
+        ],
+        "disabled": [
+          [
+            54.0,
+            138.0,
+            157.0
+          ],
+          [
+            40.0,
+            103.0,
+            118.0
+          ]
+        ],
+        "plum": [
+          [
+            151.0,
+            90.0,
+            113.0
+          ],
+          [
+            23.0,
+            13.0,
+            17.0
+          ]
+        ]
+      },
+      "Details": {
+        "rest": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            8.0,
+            21.0,
+            24.0
+          ]
+        ],
+        "held": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            20.0,
+            52.0,
+            59.0
+          ]
+        ],
+        "disabled": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            31.0,
+            80.0,
+            91.0
+          ]
+        ],
+        "plum": [
+          [
+            163.0,
+            97.0,
+            122.0
+          ],
+          [
+            24.0,
+            14.0,
+            18.0
+          ]
+        ]
+      },
+      "Remove": {
+        "rest": [
+          [
+            104.5,
+            197.5,
+            218.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "held": [
+          [
+            84.5,
+            177.5,
+            198.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "disabled": [
+          [
+            104.5,
+            197.5,
+            218.5
+          ],
+          [
+            26.0,
+            116.0,
+            136.0
+          ]
+        ],
+        "plum": [
+          [
+            223.5,
+            153.0,
+            179.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "Save": {
+        "rest": [
+          [
+            104.5,
+            197.5,
+            218.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "held": [
+          [
+            84.5,
+            177.5,
+            198.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "disabled": [
+          [
+            104.5,
+            197.5,
+            218.5
+          ],
+          [
+            26.0,
+            116.0,
+            136.0
+          ]
+        ],
+        "plum": [
+          [
+            223.5,
+            153.0,
+            179.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    "errors": {
+      "Browse": {
+        "worstFillMAE": 0.67,
+        "worstInkMAE": 1.0
+      },
+      "Details": {
+        "worstFillMAE": 0.67,
+        "worstInkMAE": 2.0
+      },
+      "Remove": {
+        "worstFillMAE": 4.83,
+        "worstInkMAE": 9.67
+      },
+      "Save": {
+        "worstFillMAE": 4.83,
+        "worstInkMAE": 9.67
+      }
+    },
+    "earlyToSettledPeak": {}
+  },
+  "wayland-1": {
+    "checkpoints": 47,
+    "keyboardNavigation": true,
+    "focusBoundsPt": {
+      "Browse": [
+        82.0,
+        34.0
+      ],
+      "Details": [
+        52.0,
+        22.0
+      ],
+      "Remove": [
+        88.0,
+        35.0
+      ],
+      "Save": [
+        67.0,
+        35.0
+      ]
+    },
+    "actions": {
+      "rest": 0,
+      "return": 8,
+      "shift-return": 16,
+      "Browse-held": 16,
+      "Browse-outside": 16,
+      "Browse-cancel": 16,
+      "Browse-back": 16,
+      "Browse-release": 17,
+      "Browse-ax": 18,
+      "Details-held": 18,
+      "Details-outside": 18,
+      "Details-cancel": 18,
+      "Details-back": 18,
+      "Details-release": 20,
+      "Details-ax": 22,
+      "Remove-held": 22,
+      "Remove-outside": 22,
+      "Remove-cancel": 22,
+      "Remove-back": 22,
+      "Remove-release": 26,
+      "Remove-ax": 30,
+      "Save-held": 30,
+      "Save-outside": 30,
+      "Save-cancel": 30,
+      "Save-back": 30,
+      "Save-release": 38,
+      "Save-ax": 46,
+      "Browse-focus": 46,
+      "Browse-space": 47,
+      "Browse-return": 55,
+      "Details-focus": 55,
+      "Details-space": 57,
+      "Details-return": 65,
+      "Remove-focus": 65,
+      "Remove-space": 69,
+      "Remove-return": 77,
+      "Save-focus": 77,
+      "Save-space": 85,
+      "Save-return": 93,
+      "disabled": 93,
+      "Browse-blocked": 93,
+      "Details-blocked": 93,
+      "Remove-blocked": 93,
+      "Save-blocked": 93,
+      "disabled-return": 93,
+      "plum": 93,
+      "restored-return": 101
+    },
+    "os": "Linux",
+    "faceAndInkRGB": {
+      "Browse": {
+        "rest": [
+          [
+            52.0,
+            132.0,
+            151.0
+          ],
+          [
+            14.0,
+            27.0,
+            25.0
+          ]
+        ],
+        "held": [
+          [
+            47.0,
+            119.0,
+            136.0
+          ],
+          [
+            12.0,
+            25.0,
+            23.0
+          ]
+        ],
+        "disabled": [
+          [
+            54.0,
+            138.0,
+            157.0
+          ],
+          [
+            42.0,
+            106.0,
+            118.0
+          ]
+        ],
+        "plum": [
+          [
+            151.0,
+            90.0,
+            113.0
+          ],
+          [
+            40.0,
+            19.0,
+            19.0
+          ]
+        ]
+      },
+      "Details": {
+        "rest": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            8.0,
+            21.0,
+            24.0
+          ]
+        ],
+        "held": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            20.0,
+            52.0,
+            59.0
+          ]
+        ],
+        "disabled": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            31.0,
+            80.0,
+            91.0
+          ]
+        ],
+        "plum": [
+          [
+            163.0,
+            97.0,
+            122.0
+          ],
+          [
+            24.0,
+            14.0,
+            18.0
+          ]
+        ]
+      },
+      "Remove": {
+        "rest": [
+          [
+            104.5,
+            197.0,
+            218.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "held": [
+          [
+            84.5,
+            177.0,
+            198.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "disabled": [
+          [
+            104.5,
+            197.0,
+            218.0
+          ],
+          [
+            26.0,
+            116.0,
+            136.0
+          ]
+        ],
+        "plum": [
+          [
+            223.0,
+            153.0,
+            179.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "Save": {
+        "rest": [
+          [
+            104.5,
+            197.0,
+            218.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "held": [
+          [
+            84.5,
+            177.0,
+            198.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "disabled": [
+          [
+            104.5,
+            197.0,
+            218.0
+          ],
+          [
+            26.0,
+            116.0,
+            136.0
+          ]
+        ],
+        "plum": [
+          [
+            223.0,
+            153.0,
+            179.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    "errors": {
+      "Browse": {
+        "worstFillMAE": 0.67,
+        "worstInkMAE": 7.67
+      },
+      "Details": {
+        "worstFillMAE": 0.67,
+        "worstInkMAE": 2.0
+      },
+      "Remove": {
+        "worstFillMAE": 5.17,
+        "worstInkMAE": 9.67
+      },
+      "Save": {
+        "worstFillMAE": 5.17,
+        "worstInkMAE": 9.67
+      }
+    },
+    "earlyToSettledPeak": {
+      "Browse-held": 0.0,
+      "disabled": 0.0
+    }
+  },
+  "wayland-2": {
+    "checkpoints": 47,
+    "keyboardNavigation": true,
+    "focusBoundsPt": {
+      "Browse": [
+        82.0,
+        34.0
+      ],
+      "Details": [
+        52.0,
+        22.0
+      ],
+      "Remove": [
+        88.0,
+        35.0
+      ],
+      "Save": [
+        67.0,
+        35.0
+      ]
+    },
+    "actions": {
+      "rest": 0,
+      "return": 8,
+      "shift-return": 16,
+      "Browse-held": 16,
+      "Browse-outside": 16,
+      "Browse-cancel": 16,
+      "Browse-back": 16,
+      "Browse-release": 17,
+      "Browse-ax": 18,
+      "Details-held": 18,
+      "Details-outside": 18,
+      "Details-cancel": 18,
+      "Details-back": 18,
+      "Details-release": 20,
+      "Details-ax": 22,
+      "Remove-held": 22,
+      "Remove-outside": 22,
+      "Remove-cancel": 22,
+      "Remove-back": 22,
+      "Remove-release": 26,
+      "Remove-ax": 30,
+      "Save-held": 30,
+      "Save-outside": 30,
+      "Save-cancel": 30,
+      "Save-back": 30,
+      "Save-release": 38,
+      "Save-ax": 46,
+      "Browse-focus": 46,
+      "Browse-space": 47,
+      "Browse-return": 55,
+      "Details-focus": 55,
+      "Details-space": 57,
+      "Details-return": 65,
+      "Remove-focus": 65,
+      "Remove-space": 69,
+      "Remove-return": 77,
+      "Save-focus": 77,
+      "Save-space": 85,
+      "Save-return": 93,
+      "disabled": 93,
+      "Browse-blocked": 93,
+      "Details-blocked": 93,
+      "Remove-blocked": 93,
+      "Save-blocked": 93,
+      "disabled-return": 93,
+      "plum": 93,
+      "restored-return": 101
+    },
+    "os": "Linux",
+    "faceAndInkRGB": {
+      "Browse": {
+        "rest": [
+          [
+            52.0,
+            132.0,
+            151.0
+          ],
+          [
+            8.0,
+            20.0,
+            23.0
+          ]
+        ],
+        "held": [
+          [
+            47.0,
+            119.0,
+            136.0
+          ],
+          [
+            7.0,
+            18.0,
+            20.0
+          ]
+        ],
+        "disabled": [
+          [
+            54.0,
+            138.0,
+            157.0
+          ],
+          [
+            40.0,
+            103.0,
+            118.0
+          ]
+        ],
+        "plum": [
+          [
+            151.0,
+            90.0,
+            113.0
+          ],
+          [
+            23.0,
+            13.0,
+            17.0
+          ]
+        ]
+      },
+      "Details": {
+        "rest": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            8.0,
+            21.0,
+            24.0
+          ]
+        ],
+        "held": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            20.0,
+            52.0,
+            59.0
+          ]
+        ],
+        "disabled": [
+          [
+            56.0,
+            143.0,
+            163.0
+          ],
+          [
+            31.0,
+            80.0,
+            91.0
+          ]
+        ],
+        "plum": [
+          [
+            163.0,
+            97.0,
+            122.0
+          ],
+          [
+            24.0,
+            14.0,
+            18.0
+          ]
+        ]
+      },
+      "Remove": {
+        "rest": [
+          [
+            104.5,
+            197.5,
+            218.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "held": [
+          [
+            84.5,
+            177.5,
+            198.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "disabled": [
+          [
+            104.5,
+            197.5,
+            218.5
+          ],
+          [
+            26.0,
+            116.0,
+            136.0
+          ]
+        ],
+        "plum": [
+          [
+            223.5,
+            153.0,
+            179.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "Save": {
+        "rest": [
+          [
+            104.5,
+            197.5,
+            218.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "held": [
+          [
+            84.5,
+            177.5,
+            198.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "disabled": [
+          [
+            104.5,
+            197.5,
+            218.5
+          ],
+          [
+            26.0,
+            116.0,
+            136.0
+          ]
+        ],
+        "plum": [
+          [
+            223.5,
+            153.0,
+            179.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    "errors": {
+      "Browse": {
+        "worstFillMAE": 0.67,
+        "worstInkMAE": 1.0
+      },
+      "Details": {
+        "worstFillMAE": 0.67,
+        "worstInkMAE": 2.0
+      },
+      "Remove": {
+        "worstFillMAE": 4.83,
+        "worstInkMAE": 9.67
+      },
+      "Save": {
+        "worstFillMAE": 4.83,
+        "worstInkMAE": 9.67
+      }
+    },
+    "earlyToSettledPeak": {
+      "Browse-held": 0.0,
+      "disabled": 0.0
+    }
+  }
+}

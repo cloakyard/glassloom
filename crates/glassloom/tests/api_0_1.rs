@@ -1,10 +1,10 @@
 //! Frozen consumer of the 0.1 API. Keep these calls working throughout 0.1.x.
 //! Installed as an external integration test, with no access to crate internals.
 use glassloom::{
-    CheckState, GlassBuffering, GlassButton, GlassButtonSize, GlassCheckbox, GlassGauge,
-    GlassMaterial, GlassMenu, GlassPairMotion, GlassProgressView, GlassSegmentedPicker, GlassSheet,
-    GlassSlider, GlassSliderThumb, GlassStepper, GlassSurface, GlassSwitch, GlassToolbarGroup,
-    SheetAction,
+    CheckState, GlassBuffering, GlassButton, GlassButtonSize, GlassButtonStyle, GlassCheckbox,
+    GlassGauge, GlassMaterial, GlassMenu, GlassPairMotion, GlassProgressView, GlassSegmentedPicker,
+    GlassSheet, GlassSlider, GlassSliderThumb, GlassStepper, GlassSurface, GlassSwitch,
+    GlassToolbarGroup, SheetAction,
     gpui::{
         App, Axis, Bounds, FocusHandle, IntoElement, KeyDownEvent, Pixels, Window, div, point, px,
         rgb, size,
@@ -74,6 +74,17 @@ fn materials_and_controls() {
     );
     let button = || GlassButton::new("save", "Save", |_, _| {});
     element(button().prominent(true).disabled(false));
+    assert_eq!(GlassButtonStyle::default(), GlassButtonStyle::Glass);
+    for style in [
+        GlassButtonStyle::Bordered,
+        GlassButtonStyle::Plain,
+        GlassButtonStyle::GlassProminent,
+    ] {
+        element(button().style(style));
+    }
+    let (save, on_return) = button().disabled(true).into_default_action();
+    element(save);
+    let _: &dyn Fn(&KeyDownEvent, &mut Window, &mut App) = &on_return;
     assert_eq!(GlassButtonSize::default(), GlassButtonSize::Large);
     for size in [
         GlassButtonSize::Mini,

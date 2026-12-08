@@ -5,6 +5,7 @@ private final class StateModel: ObservableObject {
     var actions: Int32 = 0
     var reduced: Int32 = -1
     let material = ProcessInfo.processInfo.environment["GLASS_BUTTON_MATERIAL"]
+    let variants = ProcessInfo.processInfo.environment["GLASS_BUTTON_VARIANTS"] == "1"
     let sizes = ProcessInfo.processInfo.environment["GLASS_BUTTON_SIZES"] == "1"
     @Published var target: Int?
     var current: Int?
@@ -95,7 +96,21 @@ private struct Specimen: View {
                     }
                 }.frame(width: 360, height: 340, alignment: .topLeading).clipped()
             }
-            if model.sizes {
+            if model.variants {
+                Group {
+                    Button("Browse") { model.actions += 1 }
+                        .buttonStyle(.bordered).focused($selected, equals: 0).offset(y: -120)
+                    Button("Details") { model.actions += 2 }
+                        .buttonStyle(.plain).focused($selected, equals: 1).offset(y: -40)
+                    Button("Remove", role: .destructive) { model.actions += 4 }
+                        .buttonStyle(.glass).focused($selected, equals: 2).offset(y: 40)
+                    Button("Save") { model.actions += 8 }
+                        .buttonStyle(.glass).keyboardShortcut(.defaultAction)
+                        .focused($selected, equals: 3).offset(y: 120)
+                }
+                .controlSize(.large)
+                .disabled(model.disableAll)
+            } else if model.sizes {
                 ForEach(0..<10, id: \.self) { i in
                     if !model.hiddenStops.contains(i) && (i != 4 || !model.removed) {
                         Button(i % 2 == 0 ? "Route" : "Soundings") { model.actions += 1 << i }

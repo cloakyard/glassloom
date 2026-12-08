@@ -2,14 +2,14 @@ import Cocoa
 import ApplicationServices
 
 // Traverse the same public AX tree that an external accessibility client reads.
-private func buttonNode(pid: pid_t) -> AXUIElement? {
+private func buttonNode(pid: pid_t, title: String) -> AXUIElement? {
     func attribute(_ node: AXUIElement, _ name: String) -> CFTypeRef? {
         var value: CFTypeRef?
         return AXUIElementCopyAttributeValue(node, name as CFString, &value) == .success ? value : nil
     }
     func visit(_ node: AXUIElement, _ depth: Int) -> AXUIElement? {
         if attribute(node, kAXRoleAttribute) as? String == kAXButtonRole,
-           [kAXTitleAttribute, kAXDescriptionAttribute].contains(where: { attribute(node, $0) as? String == "Soundings" }) {
+           [kAXTitleAttribute, kAXDescriptionAttribute].contains(where: { attribute(node, $0) as? String == title }) {
             return node
         }
         guard depth < 12 else { return nil }
@@ -26,11 +26,12 @@ private func buttonNode(pid: pid_t) -> AXUIElement? {
 }
 
 let arguments = CommandLine.arguments
-guard arguments.count == 3, let pid = pid_t(arguments[1]) else { exit(2) }
-let node = buttonNode(pid: pid)
+guard (3...4).contains(arguments.count), let pid = pid_t(arguments[1]) else { exit(2) }
+let title = arguments.count == 4 ? arguments[3] : "Soundings"
+let node = buttonNode(pid: pid, title: title)
 if arguments[2] == "absent" { exit(node == nil ? 0 : 1) }
 guard let node else {
-    FileHandle.standardError.write(Data("AXButton Soundings missing from the window\n".utf8))
+    FileHandle.standardError.write(Data("AXButton \(title) missing from the window\n".utf8))
     exit(1)
 }
 if arguments[2] == "focus" {

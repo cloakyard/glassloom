@@ -40,7 +40,7 @@ mod stepper;
 pub use stepper::GlassStepper;
 mod switch;
 mod toolbar_group;
-pub use button::{GlassButton, GlassButtonSize};
+pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle};
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 pub use slider::GlassSliderThumb;

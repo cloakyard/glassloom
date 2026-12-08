@@ -4,13 +4,13 @@ import ScreenCaptureKit
 import Metal
 
 // A separate AX client makes the OS deliver its action to the target's normal event loop.
-@discardableResult private func inspectButton(_ mode: String) throws -> Bool {
+@discardableResult private func inspectButton(_ mode: String, title: String? = nil) throws -> Bool {
     guard let path = ProcessInfo.processInfo.environment["GLASS_BUTTON_AX_CLIENT"] else {
         throw ReplayError(message: "Set GLASS_BUTTON_AX_CLIENT to the built accessibility client")
     }
     let client = Process()
     client.executableURL = URL(fileURLWithPath: path)
-    client.arguments = [String(getpid()), mode]
+    client.arguments = [String(getpid()), mode] + (title.map { [$0] } ?? [])
     try client.run()
     client.waitUntilExit()
     if mode == "focus" && client.terminationStatus == 3 { return false }
@@ -984,8 +984,99 @@ private func replayInterruptions(_ recording: ControlRecording, scale: CGFloat, 
 }
 
 @available(macOS 26, *)
+private func replayVariants(_ recording: ControlRecording, scale: CGFloat, directory: URL,
+                            command: @escaping ButtonCommand) async throws {
+    let names = ["Browse", "Details", "Remove", "Save"]
+    let navigation = await MainActor.run { NSApp.isFullKeyboardAccessEnabled }
+    var steps = [[String: Any]]()
+    func snap(_ name: String) async throws {
+        try await Task.sleep(for: .milliseconds(195))
+        try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
+        steps.append(["name": name, "actions": await command(0), "focus": await command(6)])
+    }
+    func enter() {
+        recording.key(true, "\r", 36)
+        recording.key(false, "\r", 36)
+    }
+    try await snap("rest")
+    enter()
+    try await snap("return")
+    recording.key(true, "\r", 36, modifiers: .shift)
+    recording.key(false, "\r", 36, modifiers: .shift)
+    try await snap("shift-return")
+    recording.key(true, "\r", 36)
+    recording.key(true, "\r", 36, repeatEvent: true)
+    recording.key(false, "\r", 36)
+    try await snap("repeat-return")
+    for (i, title) in names.enumerated() {
+        let y = CGFloat(50 + 80*i)
+        recording.mouse(.leftMouseDown, 180, y)
+        try await snap(title+"-held")
+        recording.mouse(.leftMouseDragged, 270, y)
+        try await snap(title+"-outside")
+        recording.mouse(.leftMouseUp, 270, y)
+        try await snap(title+"-cancel")
+        recording.mouse(.leftMouseDown, 180, y)
+        recording.mouse(.leftMouseDragged, 270, y)
+        recording.mouse(.leftMouseDragged, 180, y)
+        try await snap(title+"-back")
+        recording.mouse(.leftMouseUp, 180, y)
+        try await snap(title+"-release")
+        try inspectButton("enabled", title: title)
+        try await snap(title+"-ax")
+    }
+    // Probe the unpainted area around the plain label and bordered corners.
+    for (name, x, y): (String, CGFloat, CGFloat) in [
+        ("plain-side", 206, 130), ("plain-top", 180, 119), ("plain-inside", 198, 130),
+        ("border-corner", 146, 38), ("border-inside", 151, 42)
+    ] {
+        recording.mouse(.leftMouseDown, x, y)
+        recording.mouse(.leftMouseUp, x, y)
+        try await snap(name)
+    }
+    if navigation {
+        for (i, title) in names.enumerated() {
+            _ = await command(Int32(10+i))
+            try await snap(title+"-focus")
+            recording.key(true, " ", 49)
+            recording.key(false, " ", 49)
+            try await snap(title+"-space")
+            enter()
+            try await snap(title+"-return")
+        }
+    }
+    _ = await command(31)
+    try await snap("disabled")
+    for (i, title) in names.enumerated() {
+        try inspectButton("disabled", title: title)
+        let y = CGFloat(50 + 80*i)
+        recording.mouse(.leftMouseDown, 180, y)
+        recording.mouse(.leftMouseUp, 180, y)
+        try await snap(title+"-blocked")
+    }
+    enter()
+    try await snap("disabled-return")
+    _ = await command(36)
+    try await snap("plum")
+    enter()
+    try await snap("restored-return")
+    let ws = NSWorkspace.shared
+    let data: [String: Any] = ["phases": steps, "scale": scale,
+        "os": ProcessInfo.processInfo.operatingSystemVersionString, "keyboardNavigation": navigation,
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+    try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+        .write(to: directory.appendingPathComponent("variants.json"))
+}
+
+@available(macOS 26, *)
 private func replay(windowID: Int, scale: CGFloat, directory: URL, command: @escaping ButtonCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
+    if ProcessInfo.processInfo.environment["GLASS_BUTTON_VARIANTS"] == "1" {
+        try await replayVariants(recording, scale: scale, directory: directory, command: command)
+        return
+    }
     if ProcessInfo.processInfo.environment["GLASS_BUTTON_INACTIVE"] == "1" {
         try await replayInactiveFaces(recording, scale: scale, directory: directory, command: command)
         return

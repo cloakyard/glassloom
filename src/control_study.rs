@@ -777,7 +777,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     assert!(glassloom::GlassBuffering::Double.apply(window));
                 }
                 if let Some(grid) = &view.grid {
-                    GlassButton::focus_for_navigation(&grid.read(cx).stops[0].clone(), window, cx);
+                    grid.update(cx, |grid, cx| grid.initial_focus(window, cx));
                 } else if matches!(view.control, Control::Button | Control::Checkbox) {
                     GlassButton::focus_for_navigation(&view.focus, window, cx);
                 }

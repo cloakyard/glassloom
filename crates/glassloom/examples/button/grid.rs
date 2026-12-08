@@ -1,6 +1,6 @@
 //! Two labels at each control size, in row-major tab order.
 use glassloom::{
-    GlassButton, GlassButtonSize,
+    GlassButton, GlassButtonSize, GlassButtonStyle,
     gpui::{
         Context, FocusHandle, KeyDownEvent, MouseButton, Render, Window, div, prelude::*, px, rgb,
     },
@@ -35,6 +35,7 @@ pub struct ButtonGrid {
     pub backdrop: u32,
     disable_all: bool,
     prominent: bool,
+    variants: bool,
     detail: Option<usize>,
     scroll_offset: Option<usize>,
     pub on_scroll_render: Option<fn(usize)>,
@@ -50,6 +51,8 @@ impl ButtonGrid {
             actions: 0,
             backdrop: 0x388fa3,
             disable_all: false,
+            variants: std::env::var("GLASS_BUTTON_VARIANTS").as_deref() == Ok("1")
+                || std::env::args_os().any(|arg| arg == "--variants"),
             prominent: std::env::var("GLASS_BUTTON_PROMINENT").as_deref() == Ok("1")
                 || std::env::args_os().any(|arg| arg == "--prominent"),
             detail: None,
@@ -58,6 +61,20 @@ impl ButtonGrid {
             photos: Vec::new(),
             container: cx.focus_handle().tab_stop(false),
             layout: Layout::All,
+        }
+    }
+
+    pub fn initial_focus(&self, window: &mut Window, cx: &mut glassloom::gpui::App) {
+        if self.variants {
+            #[cfg(gpui_accesskit)]
+            window.focus(&self.container, cx);
+            #[cfg(not(gpui_accesskit))]
+            {
+                window.focus(&self.container);
+                GlassButton::focus_for_navigation(&self.stops[0], window, cx);
+            }
+        } else {
+            GlassButton::focus_for_navigation(&self.stops[0], window, cx);
         }
     }
 
@@ -258,6 +275,44 @@ impl Render for ButtonGrid {
                     .text_size(px(10.))
                     .child(status),
             );
+        }
+        if self.variants {
+            use GlassButtonStyle::*;
+            // A destructive action keeps the ordinary glass treatment in the
+            // SwiftUI fixture. The example only counts activations.
+            let entries = [
+                ("Browse", Bordered),
+                ("Details", Plain),
+                ("Remove", Glass),
+                ("Save", Glass),
+            ];
+            for (i, (label, style)) in entries.into_iter().enumerate() {
+                let view = cx.weak_entity();
+                let button = GlassButton::new(label, label, move |_, cx| {
+                    let _ = view.update(cx, |v, cx| {
+                        v.actions += 1 << i;
+                        cx.notify();
+                    });
+                })
+                .style(style)
+                .track_focus(&self.stops[i])
+                .disabled(self.disable_all);
+                let row = div()
+                    .absolute()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .top(px(10. + 80. * i as f32))
+                    .w_full()
+                    .h(px(80.));
+                if i == 3 {
+                    let (save, on_return) = button.into_default_action();
+                    root = root.on_key_down(on_return).child(row.child(save));
+                } else {
+                    root = root.child(row.child(button));
+                }
+            }
+            return root;
         }
         use GlassButtonSize::*;
         let sizes = [Mini, Small, Regular, Large, ExtraLarge];

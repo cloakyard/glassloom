@@ -187,6 +187,42 @@ impl GlassButtonSize {
     }
 }
 
+/// Visual treatment of a standalone desktop action. Keyboard shortcuts are independent.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum GlassButtonStyle {
+    #[default]
+    Glass,
+    GlassProminent,
+    Bordered,
+    Plain,
+}
+
+impl GlassButtonStyle {
+    fn is_glass(self) -> bool {
+        matches!(self, Self::Glass | Self::GlassProminent)
+    }
+
+    // Both native flat styles use translucent ink. Plain changes only its
+    // label on press. Bordered instead changes the opacity of its capsule.
+    fn ink(self, dark: bool, pressed: bool, disabled: bool) -> u32 {
+        let alpha = match (self, disabled, pressed) {
+            (Self::Plain, true, _) => 0x70,
+            (Self::Plain, false, true) => 0xa3,
+            (_, true, _) => 0x40,
+            _ => 0xd9,
+        };
+        (if dark { 0xffffff00 } else { 0 }) | alpha
+    }
+}
+
+fn default_key(key: &str, modifiers: gpui::Modifiers) -> bool {
+    key == "enter"
+        && gpui::Modifiers {
+            shift: false,
+            ..modifiers
+        } == Default::default()
+}
+
 /// An ordinary desktop action button. Provide a stable ID unique among its siblings.
 #[derive(IntoElement)]
 pub struct GlassButton {
@@ -194,7 +230,7 @@ pub struct GlassButton {
     label: SharedString,
     press: PressAction,
     toggle: Option<CheckState>,
-    prominent: bool,
+    style: GlassButtonStyle,
     focus: Option<FocusHandle>,
     disabled: bool,
     presenting: Option<FocusHandle>,
@@ -297,7 +333,7 @@ impl GlassButton {
             label: label.into(),
             press: Rc::new(press),
             toggle: None,
-            prominent: false,
+            style: GlassButtonStyle::Glass,
             focus: None,
             disabled: false,
             presenting: None,
@@ -315,9 +351,43 @@ impl GlassButton {
     /// Emphasize an action with the system accent, like SwiftUI’s glassProminent.
     /// Disabled actions return to ordinary glass. This only changes appearance.
     /// Return-key routing stays with the host and toggles retain their own selection.
-    pub fn prominent(mut self, prominent: bool) -> Self {
-        self.prominent = prominent;
+    pub fn prominent(self, prominent: bool) -> Self {
+        self.style(if prominent {
+            GlassButtonStyle::GlassProminent
+        } else {
+            GlassButtonStyle::Glass
+        })
+    }
+
+    /// Set a standalone action’s appearance. Toggles and shared toolbar
+    /// items keep their own material and hit geometry.
+    pub fn style(mut self, style: GlassButtonStyle) -> Self {
+        self.style = style;
         self
+    }
+
+    /// Pair this button with a bubbling key handler for its containing focus scope.
+    /// Attach the handler with `on_key_down` on a common ancestor. Rebuild both
+    /// together on each render so disabling or removing the action also retires
+    /// its shortcut. A child can consume Return before it reaches this handler.
+    pub fn into_default_action(
+        self,
+    ) -> (
+        impl IntoElement,
+        impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
+    ) {
+        let available = !self.disabled && self.presenting.is_none() && self.toggle.is_none();
+        let press = self.press.clone();
+        (
+            self,
+            move |event: &KeyDownEvent, window: &mut Window, cx: &mut App| {
+                if available && default_key(&event.keystroke.key, event.keystroke.modifiers) {
+                    window.prevent_default();
+                    cx.stop_propagation();
+                    press(window, cx);
+                }
+            },
+        )
     }
 
     /// A host-controlled, regular-size glass toggle. SwiftUI shows a mixed
@@ -565,11 +635,21 @@ impl RenderOnce for GlassButton {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let metrics = self.size.metrics();
         let toggle = self.toggle;
+        let style = if toggle.is_some() || (self.shared_size.is_some() && !self.style.is_glass()) {
+            GlassButtonStyle::Glass
+        } else {
+            self.style
+        };
+        let mut metrics = self.size.metrics();
+        if style == GlassButtonStyle::Plain {
+            metrics.padding = 0.;
+            metrics.height = metrics.font + 3.;
+            metrics.radius = 0.;
+        }
         let selected = toggle == Some(CheckState::On);
         let prominent =
-            self.prominent && toggle.is_none() && !disabled && window.is_window_active();
+            style == GlassButtonStyle::GlassProminent && !disabled && window.is_window_active();
         let accent = (prominent || (selected && !disabled)).then(|| {
             let color = accent_color(system_accent(dark), dark, pressed, prominent);
             if self.opaque {
@@ -578,7 +658,8 @@ impl RenderOnce for GlassButton {
                 color
             }
         });
-        let paired = self.opaque
+        let paired = style.is_glass()
+            && self.opaque
             && self.shared_size.is_none()
             && self.content.is_none()
             && !self.sheet_opener;
@@ -633,7 +714,14 @@ impl RenderOnce for GlassButton {
                     } else if shared_size.is_some() {
                         HitTarget::Shared
                     } else {
-                        HitTarget::Face(bounds, px(self.size.hit_radius()))
+                        HitTarget::Face(
+                            bounds,
+                            px(if style == GlassButtonStyle::Plain {
+                                0.
+                            } else {
+                                self.size.hit_radius()
+                            }),
+                        )
                     };
                     if state.read(cx).target != target {
                         state.update(cx, |s, _| s.target = target);
@@ -673,7 +761,20 @@ impl RenderOnce for GlassButton {
                                 face.size.width = px(width);
                             }
                         }
-                        if accent.is_none_or(|color| color.a < 1.) {
+                        if style == GlassButtonStyle::Bordered {
+                            let alpha = match (dark, disabled, pressed) {
+                                (false, true, _) => 0x09,
+                                (false, false, true) => 0x2b,
+                                (false, false, false) => 0x13,
+                                (true, true, _) => 0x0c,
+                                (true, false, true) => 0x30,
+                                (true, false, false) => 0x16,
+                            };
+                            let tint = if dark { 0xffffff00 } else { 0 };
+                            window.paint_quad(
+                                gpui::fill(face, rgba(tint | alpha)).corner_radii(radius),
+                            );
+                        } else if style.is_glass() && accent.is_none_or(|color| color.a < 1.) {
                             face_material.paint_with_brightness(
                                 face,
                                 brightness + inactive_offset,
@@ -693,7 +794,10 @@ impl RenderOnce for GlassButton {
                         let (width, tint) = if shared_size.is_some() {
                             (px(3.), 0x2484ff82)
                         } else {
-                            (px(3.5), if dark { 0x29aaff80 } else { 0x0067fb7e })
+                            (
+                                px(if style.is_glass() { 3.5 } else { 3. }),
+                                if dark { 0x29aaff80 } else { 0x0067fb7e },
+                            )
                         };
                         window.paint_quad(
                             gpui::outline(bounds.dilate(width), rgba(tint), Default::default())
@@ -798,7 +902,13 @@ impl RenderOnce for GlassButton {
         };
         // SwiftUI offsets the face beneath disabled text by a nearly fixed
         // amount. Keep ordinary alpha for custom content and solid fallbacks.
-        let glass_label = self.disabled
+        let color = if style.is_glass() {
+            color
+        } else {
+            style.ink(dark, pressed, disabled)
+        };
+        let glass_label = style.is_glass()
+            && self.disabled
             && self.presenting.is_none()
             && shared_size.is_none()
             && self.content.is_none()
@@ -942,6 +1052,38 @@ mod tests {
         assert_eq!(held.interrupt(false, true), Idle);
         assert_eq!(Idle.interrupt(true, false), Idle);
         assert_eq!(Idle.moved(true, true), Idle);
+    }
+
+    #[test]
+    fn default_shortcut_leaves_other_keys_and_command_modifiers_to_the_host() {
+        use gpui::Modifiers;
+        assert!(super::default_key("enter", Modifiers::default()));
+        assert!(super::default_key(
+            "enter",
+            Modifiers {
+                shift: true,
+                ..Default::default()
+            }
+        ));
+        for key in ["space", "escape", "tab"] {
+            assert!(!super::default_key(key, Modifiers::default()));
+        }
+        for modifier in [
+            Modifiers {
+                control: true,
+                ..Default::default()
+            },
+            Modifiers {
+                platform: true,
+                ..Default::default()
+            },
+            Modifiers {
+                alt: true,
+                ..Default::default()
+            },
+        ] {
+            assert!(!super::default_key("enter", modifier));
+        }
     }
 
     #[test]
