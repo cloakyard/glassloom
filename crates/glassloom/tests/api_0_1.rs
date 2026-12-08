@@ -61,6 +61,16 @@ fn materials_and_controls() {
             .circular()
             .reduce_motion(true),
     );
+    let start = std::time::Instant::now();
+    element(
+        GlassProgressView::timer_interval(
+            "transfer",
+            "Transfer",
+            start..=start + std::time::Duration::from_secs(3),
+        )
+        .counts_down(false)
+        .reduce_motion(true),
+    );
     let button = || GlassButton::new("save", "Save", |_, _| {});
     assert_eq!(GlassButtonSize::default(), GlassButtonSize::Large);
     for size in [

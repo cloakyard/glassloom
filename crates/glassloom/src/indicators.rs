@@ -1,13 +1,14 @@
 //! Read-only progress and capacity indicators. Values are supplied by the host.
 use crate::{
     activity::{self, Activity},
+    progress_timer::{Timer, Wake},
     slider_control::Scale,
 };
 use gpui::{
     App, Bounds, ElementId, Hsla, PathBuilder, Pixels, SharedString, Window, WindowAppearance,
     canvas, div, fill, outline, point, prelude::*, px, rgb, size,
 };
-use std::{f32::consts::TAU, ops::RangeInclusive};
+use std::{f32::consts::TAU, ops::RangeInclusive, time::Instant};
 
 /// A progress bar, or a 32 pt circular indicator with [`Self::circular`].
 /// The accessible name is independent of any visible label supplied by the host.
@@ -33,10 +34,43 @@ impl GlassProgressView {
         control.0.activity = Activity::Waiting { reduced: false };
         control
     }
-    /// Show a still waiting symbol. System Reduce Motion takes precedence.
-    pub fn reduce_motion(mut self, reduced: bool) -> Self {
-        if self.0.activity.busy() {
-            self.0.activity = Activity::Waiting { reduced };
+    /// Count down over a monotonic interval. Store the endpoints in the host
+    /// so a render never restarts the timer. Equal endpoints finish instantly.
+    /// Like SwiftUI on Mac, the circular style shows a spinner until replaced.
+    /// The linear style eases to each tick, settling up to 500 ms after the end.
+    pub fn timer_interval(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        interval: RangeInclusive<Instant>,
+    ) -> Self {
+        let (start, end) = interval.into_inner();
+        assert!(
+            end >= start,
+            "progress timer must end at or after its start"
+        );
+        let mut control = Self::new(id, label, 0.);
+        control.0.activity = Activity::Timed(Timer {
+            start,
+            end,
+            down: true,
+            reduced: false,
+        });
+        control
+    }
+    /// A timer fills as time passes when set to false. Defaults to true.
+    pub fn counts_down(mut self, enabled: bool) -> Self {
+        if let Activity::Timed(timer) = &mut self.0.activity {
+            timer.down = enabled;
+        }
+        self
+    }
+    /// Hold a waiting symbol still or step a timer without interpolation.
+    /// System Reduce Motion takes precedence.
+    pub fn reduce_motion(mut self, enabled: bool) -> Self {
+        match &mut self.0.activity {
+            Activity::Waiting { reduced } => *reduced = enabled,
+            Activity::Timed(timer) => timer.reduced = enabled,
+            Activity::Known => {}
         }
         self
     }
@@ -76,13 +110,13 @@ impl GlassGauge {
 }
 
 impl RenderOnce for GlassProgressView {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.0.element()
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.0.element(cx)
     }
 }
 impl RenderOnce for GlassGauge {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.0.element()
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.0.element(cx)
     }
 }
 
@@ -118,7 +152,18 @@ impl Indicator {
         }
     }
 
-    fn element(self) -> impl IntoElement {
+    fn element(mut self, cx: &App) -> impl IntoElement {
+        let mut wake = Wake::Done;
+        if let Activity::Timed(timer) = self.activity {
+            if self.circular {
+                self.activity = Activity::Waiting {
+                    reduced: timer.reduced,
+                };
+            } else {
+                (self.value, wake) =
+                    timer.sample(Instant::now(), crate::pair_motion::reduced_motion(cx));
+            }
+        }
         let Self {
             id,
             label,
@@ -168,7 +213,21 @@ impl Indicator {
                         WindowAppearance::Dark | WindowAppearance::VibrantDark
                     );
                     let ink = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
+                    if !bounds.intersect(&w.content_mask().bounds).is_empty() {
+                        wake.schedule(w, _cx);
+                    }
+                    let inactive = !gauge && !w.is_window_active();
+                    let tint = if inactive && !circular {
+                        Hsla::from(rgb(0xaaaaaa))
+                    } else {
+                        tint
+                    };
                     if let Activity::Waiting { reduced } = activity {
+                        let ink = if inactive && circular {
+                            ink.opacity(0.5)
+                        } else {
+                            ink
+                        };
                         activity::paint(w, _cx, bounds, circular, tint, ink, dark, reduced);
                     } else if circular {
                         let thickness = if gauge { 5.5 } else { 4.8 };
@@ -198,6 +257,13 @@ impl Indicator {
                                 0.46 + 0.63 * brightness
                             })
                             .min(1.);
+                        }
+                        if inactive {
+                            color = if dark {
+                                ink.opacity(0.32)
+                            } else {
+                                rgb(0xb9b9b9).into()
+                            };
                         }
                         ring(w, bounds, fraction, thickness, color);
                     } else {

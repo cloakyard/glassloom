@@ -13,6 +13,7 @@ use std::{
 pub(crate) enum Activity {
     #[default]
     Known,
+    Timed(crate::progress_timer::Timer),
     Waiting {
         reduced: bool,
     },

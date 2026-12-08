@@ -1,4 +1,5 @@
 //! Use Left and Right to adjust the value, Home to reset and End to finish.
+//! T fills over two seconds, D counts down, and S steps without easing.
 //! W starts waiting, R shows reduced motion, and a new value resumes progress.
 #[path = "indicators/scene.rs"]
 mod scene;
@@ -7,10 +8,11 @@ use glassloom::gpui::{
     WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
 };
 use glassloom::{GlassButton, GlassButtonSize, GlassGauge, GlassStepper, GlassSurface};
+use scene::Mode;
 
 struct Example {
     study: bool,
-    waiting: Option<bool>,
+    mode: Mode,
     material: usize,
     value: usize,
     alternate: bool,
@@ -27,7 +29,7 @@ impl Example {
             self.value as f64,
             move |next, _, cx| {
                 let _ = view.update(cx, |view, cx| {
-                    view.waiting = None;
+                    view.mode = Mode::Known;
                     view.value = next as usize;
                     cx.notify();
                 });
@@ -94,15 +96,16 @@ impl Example {
                                     .items_center()
                                     .justify_between()
                                     .child("Download")
-                                    .child(if self.waiting.is_some() {
-                                        "Waiting".to_owned()
-                                    } else {
-                                        format!("{}%", self.value)
+                                    .child(match self.mode {
+                                        Mode::Known => format!("{}%", self.value),
+                                        Mode::Waiting(_) => "Waiting".to_owned(),
+                                        Mode::Timer { down: true, .. } => "Countdown".to_owned(),
+                                        Mode::Timer { .. } => "Elapsed".to_owned(),
                                     })
                                     .child(stepper),
                             )
                             .child(
-                                scene::progress("download", "Download", fraction, self.waiting)
+                                scene::progress("download", "Download", fraction, self.mode)
                                     .tint(tint),
                             )
                             .child(
@@ -138,7 +141,7 @@ impl Example {
 impl Render for Example {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let content = if self.study {
-            scene::scene(self.value, self.alternate, self.waiting)
+            scene::scene(self.value, self.alternate, self.mode)
         } else {
             self.dashboard(window, cx)
         };
@@ -148,7 +151,12 @@ impl Render for Example {
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
                 let key = event.keystroke.key.as_str();
                 if matches!(key, "w" | "r") {
-                    this.waiting = Some(key == "r");
+                    this.mode = Mode::Waiting(key == "r");
+                    cx.notify();
+                    return;
+                }
+                if matches!(key, "t" | "d" | "s") {
+                    this.mode = Mode::timer(key == "d", key == "s");
                     cx.notify();
                     return;
                 }
@@ -167,7 +175,7 @@ impl Render for Example {
                     "8" => 25,
                     _ => return,
                 };
-                this.waiting = None;
+                this.mode = Mode::Known;
                 if !matches!(key, "left" | "right") {
                     this.alternate = matches!(key, "7" | "8");
                 }
@@ -195,7 +203,7 @@ fn main() {
                 #[cfg(not(gpui_accesskit))]
                 window.focus(&root);
                 cx.new(|_| Example {
-                    waiting: None,
+                    mode: Mode::Known,
                     study: std::env::args().any(|arg| arg == "--study"),
                     material: 1,
                     value: 50,

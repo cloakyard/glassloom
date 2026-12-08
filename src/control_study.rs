@@ -47,7 +47,7 @@ struct Specimen {
     selection: usize,
     disabled: bool,
     alternate: bool,
-    waiting: Option<bool>,
+    progress: indicators::Mode,
     removed: bool,
     input: Option<BackdropInput>,
 }
@@ -228,7 +228,7 @@ impl Render for Specimen {
             );
         }
         if self.control == Control::Indicators {
-            return indicators::scene(self.selection, self.alternate, self.waiting);
+            return indicators::scene(self.selection, self.alternate, self.progress);
         }
         if self.control == Control::Stepper {
             let view = cx.weak_entity();
@@ -524,18 +524,28 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
             }
             if v.control == Control::Indicators {
                 if op == 1 || op == 2 {
-                    v.waiting = Some(op == 2);
+                    v.progress = indicators::Mode::Waiting(op == 2);
+                    cx.notify();
+                } else if op == 3 || op == 4 {
+                    v.progress = indicators::Mode::timer(op == 4, false);
                     cx.notify();
                 } else if (100..=200).contains(&op) || (300..=400).contains(&op) {
-                    v.waiting = None;
+                    v.progress = indicators::Mode::Known;
                     v.alternate = op >= 300;
                     v.selection = ((op - 100) % 200) as usize;
                     cx.notify();
                 }
-                return match v.waiting {
-                    Some(false) => -1,
-                    Some(true) => -2,
-                    None => v.selection as i32,
+                return match v.progress {
+                    indicators::Mode::Waiting(false) => -1,
+                    indicators::Mode::Waiting(true) => -2,
+                    indicators::Mode::Timer { down, .. } => {
+                        if down {
+                            -4
+                        } else {
+                            -3
+                        }
+                    }
+                    indicators::Mode::Known => v.selection as i32,
                 };
             }
             if v.control == Control::Stepper {
@@ -687,7 +697,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         },
                         disabled: false,
                         alternate: false,
-                        waiting: None,
+                        progress: indicators::Mode::Known,
                         removed: false,
                         input: matches!(
                             std::env::var("GLASS_BUTTON_SCROLL").as_deref(),
