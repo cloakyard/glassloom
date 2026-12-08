@@ -5,6 +5,8 @@ mod chart;
 mod collection_study;
 #[cfg(target_os = "macos")]
 mod control_study;
+#[cfg(target_os = "macos")]
+mod form_study;
 #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
 mod frame_study;
 #[cfg(target_os = "macos")]
@@ -310,6 +312,14 @@ fn main() {
         && matches!(appearance.as_str(), "light" | "dark")
     {
         collection_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-forms"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        form_study::run(path.into(), appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]
