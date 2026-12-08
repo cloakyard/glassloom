@@ -1,0 +1,402 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "keyboardNavigation": false,
+    "swiftui": {
+      "ax": {
+        "changedItems": 6,
+        "mask": 1
+      },
+      "ax-release": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "blocked": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "cancel": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "disabled": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "disabled-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "focus": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed": {
+        "changedItems": 4,
+        "mask": 1
+      },
+      "mixed-again": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed-release": {
+        "changedItems": 5,
+        "mask": 3
+      },
+      "off": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "off-again": {
+        "changedItems": 4,
+        "mask": 0
+      },
+      "on": {
+        "changedItems": 2,
+        "mask": 3
+      },
+      "plum-mixed": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "plum-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "plum-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "reverse": {
+        "changedItems": 5,
+        "mask": 2
+      },
+      "reverse-release": {
+        "changedItems": 6,
+        "mask": 3
+      },
+      "space": {
+        "changedItems": 7,
+        "mask": 2
+      }
+    },
+    "gpui": {
+      "ax": {
+        "changedItems": 6,
+        "mask": 1
+      },
+      "ax-release": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "blocked": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "cancel": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "disabled": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "disabled-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "focus": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed": {
+        "changedItems": 4,
+        "mask": 1
+      },
+      "mixed-again": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed-release": {
+        "changedItems": 5,
+        "mask": 3
+      },
+      "off": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "off-again": {
+        "changedItems": 4,
+        "mask": 0
+      },
+      "on": {
+        "changedItems": 2,
+        "mask": 3
+      },
+      "plum-mixed": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "plum-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "plum-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "reverse": {
+        "changedItems": 5,
+        "mask": 2
+      },
+      "reverse-release": {
+        "changedItems": 6,
+        "mask": 3
+      },
+      "space": {
+        "changedItems": 7,
+        "mask": 2
+      }
+    },
+    "selectionDifferences": [],
+    "axChecks": 6,
+    "faceMeanAbsoluteError": {
+      "off": 0.228,
+      "cancel": 0.228,
+      "on": 2.373,
+      "off-again": 0.228,
+      "mixed": 0.67,
+      "mixed-release": 2.373,
+      "reverse": 0.67,
+      "reverse-release": 2.373,
+      "ax": 0.67,
+      "ax-release": 2.373,
+      "mixed-again": 0.67,
+      "focus": 0.67,
+      "space": 0.67,
+      "disabled": 0.534,
+      "blocked": 0.534,
+      "disabled-off": 0.148,
+      "disabled-on": 0.857,
+      "plum-off": 0.54,
+      "plum-on": 2.911,
+      "plum-mixed": 1.208,
+      "pressed": 1.21,
+      "outside": 0.228,
+      "mixed-down": 2.031,
+      "mixed-out": 0.67,
+      "mixed-back": 2.031
+    },
+    "ringPresenceDifferences": [],
+    "differentRingError": {},
+    "focusCropError": 0.668
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "keyboardNavigation": false,
+    "swiftui": {
+      "ax": {
+        "changedItems": 6,
+        "mask": 1
+      },
+      "ax-release": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "blocked": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "cancel": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "disabled": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "disabled-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "focus": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed": {
+        "changedItems": 4,
+        "mask": 1
+      },
+      "mixed-again": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed-release": {
+        "changedItems": 5,
+        "mask": 3
+      },
+      "off": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "off-again": {
+        "changedItems": 4,
+        "mask": 0
+      },
+      "on": {
+        "changedItems": 2,
+        "mask": 3
+      },
+      "plum-mixed": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "plum-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "plum-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "reverse": {
+        "changedItems": 5,
+        "mask": 2
+      },
+      "reverse-release": {
+        "changedItems": 6,
+        "mask": 3
+      },
+      "space": {
+        "changedItems": 7,
+        "mask": 2
+      }
+    },
+    "gpui": {
+      "ax": {
+        "changedItems": 6,
+        "mask": 1
+      },
+      "ax-release": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "blocked": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "cancel": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "disabled": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "disabled-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "focus": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed": {
+        "changedItems": 4,
+        "mask": 1
+      },
+      "mixed-again": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed-release": {
+        "changedItems": 5,
+        "mask": 3
+      },
+      "off": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "off-again": {
+        "changedItems": 4,
+        "mask": 0
+      },
+      "on": {
+        "changedItems": 2,
+        "mask": 3
+      },
+      "plum-mixed": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "plum-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "plum-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "reverse": {
+        "changedItems": 5,
+        "mask": 2
+      },
+      "reverse-release": {
+        "changedItems": 6,
+        "mask": 3
+      },
+      "space": {
+        "changedItems": 7,
+        "mask": 2
+      }
+    },
+    "selectionDifferences": [],
+    "axChecks": 6,
+    "faceMeanAbsoluteError": {
+      "off": 0.751,
+      "cancel": 0.751,
+      "on": 2.31,
+      "off-again": 0.751,
+      "mixed": 0.736,
+      "mixed-release": 2.31,
+      "reverse": 0.736,
+      "reverse-release": 2.31,
+      "ax": 0.736,
+      "ax-release": 2.31,
+      "mixed-again": 0.736,
+      "focus": 0.736,
+      "space": 0.736,
+      "disabled": 0.79,
+      "blocked": 0.79,
+      "disabled-off": 0.432,
+      "disabled-on": 1.169,
+      "plum-off": 1.297,
+      "plum-on": 2.668,
+      "plum-mixed": 1.094,
+      "pressed": 0.581,
+      "outside": 0.751,
+      "mixed-down": 3.271,
+      "mixed-out": 0.736,
+      "mixed-back": 3.271
+    },
+    "ringPresenceDifferences": [],
+    "differentRingError": {},
+    "focusCropError": 0.689
+  }
+}

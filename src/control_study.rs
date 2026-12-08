@@ -6,8 +6,8 @@ mod indicators;
 #[path = "../crates/glassloom/examples/sheet/nested.rs"]
 mod nested;
 use glassloom::{
-    GlassButton, GlassButtonSize, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSlider,
-    GlassStepper, GlassSwitch, SheetAction,
+    CheckState, GlassButton, GlassButtonSize, GlassCheckbox, GlassMenu, GlassSegmentedPicker,
+    GlassSheet, GlassSlider, GlassStepper, GlassSwitch, SheetAction,
 };
 use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
@@ -26,6 +26,7 @@ enum Control {
     Slider,
     Stepper,
     Indicators,
+    Checkbox,
     Switch,
     Menu,
     Sheet,
@@ -285,6 +286,33 @@ impl Render for Specimen {
                 .bg(rgb(0x388fa3))
                 .child(div().w(px(252.)).child(slider));
         }
+        if self.control == Control::Checkbox {
+            let items = [self.selection & 1 != 0, self.selection & 2 != 0];
+            return div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+                .child(
+                    GlassCheckbox::new(
+                        "specimen",
+                        "Soundings",
+                        CheckState::from_values(items).unwrap(),
+                        move |on, _, cx| {
+                            let _ = view.update(cx, |v, cx| {
+                                let next = if on { 3 } else { 0 };
+                                v.actions += (v.selection ^ next).count_ones() as i32;
+                                v.selection = next;
+                                cx.notify();
+                            });
+                        },
+                    )
+                    .track_focus(&self.focus)
+                    .labels_hidden(true)
+                    .disabled(self.disabled),
+                );
+        }
         if self.control == Control::Switch {
             return div()
                 .size_full()
@@ -405,6 +433,12 @@ unsafe extern "C" {
         command: extern "C" fn(*mut c_void, i32) -> i32,
     );
     fn probe_start_slider_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
+    fn probe_start_checkbox_replay(
         view: *mut c_void,
         path: *const c_char,
         context: *mut c_void,
@@ -592,7 +626,8 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 };
             }
             match op {
-                1 if v.control == Control::Button => {
+                10..=13 if v.control == Control::Checkbox => v.selection = (op - 10) as usize,
+                1 if matches!(v.control, Control::Button | Control::Checkbox) => {
                     GlassButton::focus_for_navigation(&v.focus, w, cx)
                 }
                 1 => w.focus(&v.focus),
@@ -665,6 +700,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
         "--capture-indicators" => Control::Indicators,
         "--capture-stepper" => Control::Stepper,
         "--capture-slider-motion" => Control::Slider,
+        "--capture-checkbox" => Control::Checkbox,
         "--capture-switch" => Control::Switch,
         "--capture-menu" => Control::Menu,
         "--capture-sheet" => Control::Sheet,
@@ -735,7 +771,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 }
                 if let Some(grid) = &view.grid {
                     GlassButton::focus_for_navigation(&grid.read(cx).stops[0].clone(), window, cx);
-                } else if view.control == Control::Button {
+                } else if matches!(view.control, Control::Button | Control::Checkbox) {
                     GlassButton::focus_for_navigation(&view.focus, window, cx);
                 }
                 let RawWindowHandle::AppKit(host) =
@@ -751,6 +787,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         Control::Slider => probe_start_slider_replay,
                         Control::Stepper => probe_start_stepper_replay,
                         Control::Indicators => probe_start_indicators_replay,
+                        Control::Checkbox => probe_start_checkbox_replay,
                         Control::Switch => probe_start_switch_replay,
                         Control::Menu => probe_start_menu_replay,
                         Control::Sheet => probe_start_sheet_replay,

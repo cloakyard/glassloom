@@ -1,0 +1,25 @@
+#!/bin/bash
+# Only --keyboard-navigation temporarily changes the system keyboard setting.
+set -eu
+cd "$(dirname "$0")/.."
+toggle=no
+if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-checkbox [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+run=$(mktemp -d "$PWD/target/checkbox.XXXXXX")
+echo "Checkbox captures: $run"
+xcrun swiftc reference/interaction/ControlAX.swift -o "$run/ax"
+xcrun swiftc reference/interaction/{ControlRecording,CheckboxReplay,CheckboxReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+export GLASS_CHECKBOX_AX_CLIENT="$run/ax"
+(
+    . ./scripts/keyboard-navigation.sh
+    for theme in light dark; do
+        mkdir -p "$run/$theme"/{swiftui,gpui}
+        "$run/native" "$run/$theme/swiftui" "$theme"
+        "$probe" --capture-checkbox "$run/$theme/gpui" "$theme"
+    done
+)
+set --
+if [ "$toggle" = yes ]; then set -- --require-navigation; fi
+"${PYTHON:-python3}" scripts/verify-checkbox.py "$run" "$@"

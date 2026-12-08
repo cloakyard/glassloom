@@ -40,6 +40,9 @@ elif [ "${1:-}" = --indicators ]; then
         --activity) indicator_test=activity; shift ;;
         --timed) indicator_test=timed; shift ;;
     esac
+elif [ "${1:-}" = --checkbox ]; then
+    example=checkbox
+    shift
 elif [ "${1:-}" = --stepper ]; then
     example=stepper
     shift
@@ -125,7 +128,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -176,6 +179,7 @@ for backend in x11 wayland; do
                 if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 run_window "$@" ;;
             indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
+            checkbox) run_window -e GLASS_CHECKBOX=1 ;;
             stepper) run_window -e GLASS_STEPPER=1 ;;
             opaque_button) run_window -e GLASS_OPAQUE_BUTTON=1 ;;
             *) run_window ;;
@@ -186,8 +190,8 @@ if [ "$example" = indicators ]; then
     "${PYTHON:-python3}" scripts/verify-"$indicator_test".py "$out" --linux "$appearance"
     exit 0
 fi
-if [ "$example" = stepper ]; then
-    "${PYTHON:-python3}" scripts/verify-stepper.py "$out" --linux "$appearance"
+if [ "$example" = stepper ] || [ "$example" = checkbox ]; then
+    "${PYTHON:-python3}" scripts/verify-"$example".py "$out" --linux "$appearance"
     exit 0
 fi
 if [ "$example" = opaque_button ]; then

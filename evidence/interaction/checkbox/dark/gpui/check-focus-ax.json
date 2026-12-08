@@ -1,0 +1,53 @@
+[
+  {
+    "focused" : true,
+    "name" : "",
+    "parentRole" : "AXApplication",
+    "role" : "AXWindow",
+    "subrole" : "AXStandardWindow"
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "Soundings",
+    "parentRole" : "AXWindow",
+    "role" : "AXCheckBox",
+    "value" : 2
+  },
+  {
+    "enabled" : false,
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXWindow",
+    "role" : "AXButton",
+    "subrole" : "AXCloseButton"
+  },
+  {
+    "enabled" : true,
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXWindow",
+    "role" : "AXButton",
+    "subrole" : "AXFullScreenButton"
+  },
+  {
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXButton",
+    "role" : "AXGroup"
+  },
+  {
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXGroup",
+    "role" : "AXGroup"
+  },
+  {
+    "enabled" : false,
+    "focused" : false,
+    "name" : "",
+    "parentRole" : "AXWindow",
+    "role" : "AXButton",
+    "subrole" : "AXMinimizeButton"
+  }
+]

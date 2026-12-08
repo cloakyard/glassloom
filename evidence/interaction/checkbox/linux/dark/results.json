@@ -1,0 +1,702 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "heldCursorMasked": false,
+    "states": {
+      "off": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "pressed": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "outside": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "cancel": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "on": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "off-again": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-down": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-out": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-back": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "reverse": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "reverse-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "ax": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "ax-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "focus": {
+        "checked": false,
+        "mixed": true,
+        "focused": true,
+        "enabled": true,
+        "click": true
+      },
+      "space": {
+        "checked": true,
+        "mixed": false,
+        "focused": true,
+        "enabled": true,
+        "click": true
+      },
+      "disabled": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": false,
+        "click": false
+      },
+      "blocked": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": false,
+        "click": false
+      },
+      "label": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "label-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      }
+    },
+    "callbacks": 7,
+    "faceMeanAbsoluteError": {
+      "off": 0.71,
+      "pressed": 0.861,
+      "outside": 0.71,
+      "cancel": 0.71,
+      "on": 2.523,
+      "off-again": 0.71,
+      "mixed": 1.19,
+      "mixed-down": 3.783,
+      "mixed-out": 1.19,
+      "mixed-back": 3.783,
+      "mixed-release": 2.523,
+      "reverse": 1.19,
+      "reverse-release": 2.523,
+      "ax": 1.19,
+      "ax-release": 2.523,
+      "focus": 2.685,
+      "space": 4.018,
+      "disabled": 0.797,
+      "blocked": 0.797
+    }
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "heldCursorMasked": false,
+    "states": {
+      "off": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "pressed": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "outside": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "cancel": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "on": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "off-again": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-down": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-out": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-back": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "reverse": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "reverse-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "ax": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "ax-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "focus": {
+        "checked": false,
+        "mixed": true,
+        "focused": true,
+        "enabled": true,
+        "click": true
+      },
+      "space": {
+        "checked": true,
+        "mixed": false,
+        "focused": true,
+        "enabled": true,
+        "click": true
+      },
+      "disabled": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": false,
+        "click": false
+      },
+      "blocked": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": false,
+        "click": false
+      },
+      "label": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "label-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      }
+    },
+    "callbacks": 7,
+    "faceMeanAbsoluteError": {
+      "off": 0.762,
+      "pressed": 0.866,
+      "outside": 0.762,
+      "cancel": 0.762,
+      "on": 2.405,
+      "off-again": 0.762,
+      "mixed": 1.223,
+      "mixed-down": 3.77,
+      "mixed-out": 1.223,
+      "mixed-back": 3.77,
+      "mixed-release": 2.405,
+      "reverse": 1.223,
+      "reverse-release": 2.405,
+      "ax": 1.223,
+      "ax-release": 2.405,
+      "focus": 2.915,
+      "space": 4.098,
+      "disabled": 0.85,
+      "blocked": 0.85
+    }
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "heldCursorMasked": true,
+    "states": {
+      "off": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "pressed": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "outside": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "cancel": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "on": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "off-again": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-down": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-out": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-back": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "reverse": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "reverse-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "ax": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "ax-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "focus": {
+        "checked": false,
+        "mixed": true,
+        "focused": true,
+        "enabled": true,
+        "click": true
+      },
+      "space": {
+        "checked": true,
+        "mixed": false,
+        "focused": true,
+        "enabled": true,
+        "click": true
+      },
+      "disabled": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": false,
+        "click": false
+      },
+      "blocked": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": false,
+        "click": false
+      },
+      "label": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "label-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      }
+    },
+    "callbacks": 7,
+    "faceMeanAbsoluteError": {
+      "off": 0.71,
+      "pressed": 0.923,
+      "outside": 0.71,
+      "cancel": 0.71,
+      "on": 2.523,
+      "off-again": 0.71,
+      "mixed": 1.19,
+      "mixed-down": 3.861,
+      "mixed-out": 1.19,
+      "mixed-back": 3.861,
+      "mixed-release": 2.523,
+      "reverse": 1.19,
+      "reverse-release": 2.523,
+      "ax": 1.19,
+      "ax-release": 2.523,
+      "focus": 2.685,
+      "space": 4.018,
+      "disabled": 0.797,
+      "blocked": 0.797
+    }
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "heldCursorMasked": true,
+    "states": {
+      "off": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "pressed": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "outside": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "cancel": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "on": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "off-again": {
+        "checked": false,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-down": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-out": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-back": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "mixed-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "reverse": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "reverse-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "ax": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "ax-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "focus": {
+        "checked": false,
+        "mixed": true,
+        "focused": true,
+        "enabled": true,
+        "click": true
+      },
+      "space": {
+        "checked": true,
+        "mixed": false,
+        "focused": true,
+        "enabled": true,
+        "click": true
+      },
+      "disabled": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": false,
+        "click": false
+      },
+      "blocked": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": false,
+        "click": false
+      },
+      "label": {
+        "checked": false,
+        "mixed": true,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      },
+      "label-release": {
+        "checked": true,
+        "mixed": false,
+        "focused": false,
+        "enabled": true,
+        "click": true
+      }
+    },
+    "callbacks": 7,
+    "faceMeanAbsoluteError": {
+      "off": 0.762,
+      "pressed": 0.96,
+      "outside": 0.762,
+      "cancel": 0.762,
+      "on": 2.405,
+      "off-again": 0.762,
+      "mixed": 1.223,
+      "mixed-down": 3.872,
+      "mixed-out": 1.223,
+      "mixed-back": 3.872,
+      "mixed-release": 2.405,
+      "reverse": 1.223,
+      "reverse-release": 2.405,
+      "ax": 1.223,
+      "ax-release": 2.405,
+      "focus": 2.915,
+      "space": 4.098,
+      "disabled": 0.85,
+      "blocked": 0.85
+    }
+  }
+}
