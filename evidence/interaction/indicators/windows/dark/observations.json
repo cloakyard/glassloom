@@ -1,0 +1,2280 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-0",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-1",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.01,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.01,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.01,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.01,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-2",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-3",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-4",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.73,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.73,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.73,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.73,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-5",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.99,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.99,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.99,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.99,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-6",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 1,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 1,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 1,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 1,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-7",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.37,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.37,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.37,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.37,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-8",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-9",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.73,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.73,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.73,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.73,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-10",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frame-11",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "known",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "waiting",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ]
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reduced",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ]
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "resume",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ]
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.25,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "half",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restart",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ]
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "finished",
+      "window": 721392,
+      "title": "Glass indicators",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass indicators",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "ProgressBar",
+            "name": "Download",
+            "enabled": true,
+            "rect": [
+              60,
+              60,
+              240,
+              20
+            ],
+            "range": {
+              "value": 1,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Sync",
+            "enabled": true,
+            "rect": [
+              164,
+              114,
+              32,
+              32
+            ],
+            "range": {
+              "value": 1,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Capacity",
+            "enabled": true,
+            "rect": [
+              60,
+              182,
+              240,
+              16
+            ],
+            "range": {
+              "value": 1,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          },
+          {
+            "role": "ProgressBar",
+            "name": "Reserve",
+            "enabled": true,
+            "rect": [
+              151,
+              241,
+              58,
+              58
+            ],
+            "range": {
+              "value": 1,
+              "step": 0,
+              "readOnly": true,
+              "min": 0,
+              "max": 1,
+              "page": 0
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
