@@ -34,13 +34,15 @@ def count(markdown):
     return phases
 
 
-def remaining(groups, platform="all"):
+def remaining(groups, platform="all", priority=None):
     """List each unfinished component once, even when multiple OS checks remain."""
     platforms = components.PLATFORMS if platform == "all" else (platform,)
     for group in groups:
         if group.get("reference"):
             continue
         for item in group["items"]:
+            if priority is not None and item["priority"] != priority:
+                continue
             states = [(os, item.get(os, {}).get("status", "Planned")) for os in platforms]
             pending = [f"{os} {state}" for os, state in states if state != "Verified"]
             if pending:
@@ -51,6 +53,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="update the two published summaries")
     parser.add_argument("--sdk", action="store_true", help="check component names against installed Apple SDKs")
+    parser.add_argument("--tier", choices=components.PRIORITIES, help="show component work in one release priority")
     parser.add_argument("--remaining", nargs="?", const="all", choices=("all", *components.PLATFORMS),
                         help="list open release checks and unfinished components, optionally for one OS")
     args = parser.parse_args()
@@ -67,6 +70,9 @@ def main():
     _, platforms, _ = components.workload(groups)
     for os, row in platforms.items():
         print(f"{os}   {row['Verified']} verified · {row['Partial']} partial · {row['Planned']} planned")
+    priorities = [components.PRIORITIES[args.tier]] if args.tier else components.PRIORITIES.values()
+    for priority in priorities:
+        print(f"{priority} · {components.priority_summary(groups, priority)}")
     print(f"{label} · {done} done. Release checks have different scopes and can overlap component work.")
     for phase, items in phases.items():
         print(f"{phase}   {sum(items)}/{len(items)}")
@@ -75,9 +81,10 @@ def main():
         for line in milestones(roadmap).splitlines():
             if line.startswith("- **Pending** "):
                 print("-", line.removeprefix("- **Pending** "))
-        print("\nComponent comparisons still open")
-        for line in remaining(groups, args.remaining):
-            print("-", line)
+        for priority in priorities:
+            print(f"\n{priority} component comparisons still open")
+            for line in remaining(groups, args.remaining, priority):
+                print("-", line)
     inventory = ROOT / "docs/components.md"
     expected = components.render(groups)
     stale = []
@@ -91,6 +98,7 @@ def main():
         target = "docs/components.md" if file == README else "components.md"
         line = f"**[SwiftUI component parity]({target})** · {components.coverage(groups)}"
         line += f"\n\n{components.pair_summary(groups)}"
+        line += f"\n\n**1.0 must-haves** · {components.priority_summary(groups, 'Must have')}"
         line += (f"\n\n[{label}]({prefix}#release-milestones). These checks cover different amounts "
                  "of work and overlap with component testing.")
         updated, n = re.subn(r"<!-- progress:start -->.*?<!-- progress:end -->",

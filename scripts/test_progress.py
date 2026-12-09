@@ -1,5 +1,7 @@
 """Coverage should distinguish starting an OS comparison from finishing parity."""
 import unittest
+import json
+from unittest.mock import patch
 
 import components
 import progress
@@ -45,3 +47,24 @@ class WorkloadTest(unittest.TestCase):
         self.assertEqual(progress.count(roadmap), {"0 · Probe": [True, False]})
         with self.assertRaises(ValueError):
             progress.count(roadmap.replace("Pending", "Mostly done"))
+
+    def test_priority_filters_keep_partial_checks_open_on_the_selected_platform(self):
+        groups = [{"items": [
+            {"name": "Button", "priority": "Must have", "check": "focus", "macOS": {"status": "Verified"}, "Linux": {"status": "Partial"}},
+            {"name": "Menu", "priority": "Must have", "check": "dismiss", **{os: {"status": "Verified"} for os in components.PLATFORMS}},
+            {"name": "Table", "priority": "Good to have", "check": "sort"}]},
+            {"reference": True, "items": [{"name": "Map"}]}]
+        self.assertEqual(components.priority_counts(groups, "Must have"),
+                         dict(components=2, verified=1, pairs=6, evidence=5, pending=2))
+        self.assertEqual(components.priority_counts(groups, "Good to have")["pending"], 3)
+        self.assertEqual(components.priority_counts(groups, "Post-1.0")["pairs"], 0)
+        self.assertEqual(list(progress.remaining(groups, "Windows", "Must have")), ["Button · Windows Planned · focus"])
+        self.assertEqual(list(progress.remaining(groups, "macOS", "Must have")), [])
+
+    def test_catalog_requires_priorities_only_for_desktop_targets(self):
+        for reference, extra in ((False, {}), (False, {"priority": "Later"}), (True, {"priority": "Must have"})):
+            groups = [{"title": "Test", "reference": reference, "items": [{"name": "Example", "check": "Compare", **extra}]}]
+            with self.subTest(reference=reference, extra=extra), patch.object(components, "CATALOG") as catalog:
+                catalog.read_text.return_value = json.dumps(groups)
+                with self.assertRaisesRegex(ValueError, "priority"):
+                    components.load_catalog()

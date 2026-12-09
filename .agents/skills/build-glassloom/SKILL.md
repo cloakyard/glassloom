@@ -7,6 +7,8 @@ Start in the repository root. Read [integration](../../../docs/integration.md) f
 
 ## Report progress
 
+Choose component work from the [1.0 workflow order](../../../docs/roadmap.md#component-priorities-for-10). Run `python3 scripts/progress.py --remaining --tier must` or `--remaining Windows --tier must` to find open comparisons. Keep every desktop target's priority in `docs/swiftui-components.json`. Report must-have coverage alongside the full backlog and open release checks. A priority change alone adds no evidence.
+
 Run `python3 scripts/progress.py`. Use `--remaining` to list the backlog or `--remaining Linux` to filter component work by OS. Lead with outstanding component–platform verifications, the share with evidence and the fully verified count. Partial evidence keeps a pair open. Report remaining release checks separately because the work overlaps and differs in size. Avoid presenting checklist completion as overall progress. Change a milestone in the roadmap only when its evidence changes, then run `python3 scripts/progress.py --write` and verify the result. Explain changes in scope or denominator. Use the percentages as coverage measures only.
 
 Report [SwiftUI component coverage](../../../docs/components.md) separately from release milestones. Keep the evidence for each OS in `docs/swiftui-components.json`. Count a component as verified only when all three platforms pass appearance, motion, input, focus and accessibility comparisons. Styles belong to the parent control. Keep references separate from the denominator. After changes run `python3 scripts/progress.py --write`, verify with `python3 scripts/progress.py` and check `/components/`. Use `--sdk` with the macOS, watchOS and visionOS SDKs to check SwiftUI names.
