@@ -1,4 +1,6 @@
 """Repeat the native SwiftUI library navigation and row-action scenarios at 96 DPI."""
+import time
+
 from desktop import desktop
 
 
@@ -50,7 +52,11 @@ def actions(executable, output):
 
         def choose(index, y=202):
             context_menu(y)
+            # Wait through the opening presentation before selecting a row,
+            # just as the native replay waits for its menu item to appear.
+            time.sleep(.45)
             click(window, 120, y + 17 + index * 24)
+            time.sleep(.45)
 
         click(window, 60, 202)
         snap("selected")
@@ -68,6 +74,7 @@ def actions(executable, output):
         key(window, 0x0D)
         snap("keyboard-result", modal=True)
         key(window, 0x1B)
+        time.sleep(.45)
         choose(0)
         snap("alert", modal=True)
         key(window, 0x1B)
@@ -85,6 +92,7 @@ def actions(executable, output):
         key(window, 0x0D)
         snap("confirmation-return", modal=True)
         key(window, 0x1B)
+        time.sleep(.45)
         choose(1)
         click(window, 399, 240)
         snap("removed")

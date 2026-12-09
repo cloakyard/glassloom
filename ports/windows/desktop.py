@@ -114,6 +114,7 @@ def desktop(executable, output, *, inspect_controls=False):
                 }[title]
                 if modal:
                     allowed = [*allowed, (201, 199, 200)]
+                time.sleep(.35)
                 for attempt in range(20):
                     time.sleep(.25)
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
