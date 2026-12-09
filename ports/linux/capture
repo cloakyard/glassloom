@@ -137,6 +137,7 @@ else
     set_appearance light
 fi
 options=()
+if [[ ${GLASS_NESTED_SCROLL:-0} == 1 ]]; then options+=(--nested); fi
 if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then options+=(--study); fi
 if [[ ${GLASS_SHAPE_MOTION:-0} == 1 ]]; then options+=(--motion); fi
 if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi
@@ -171,7 +172,9 @@ if [[ ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBA
     fi
     if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; fi
-        python3 /study/ports/linux/scroll_glass.py "$backend" "$scale" "$geometry" "$out"
+        script=scroll_glass
+        if [[ ${GLASS_NESTED_SCROLL:-0} == 1 ]]; then script=nested_scroll; fi
+        python3 "/study/ports/linux/$script.py" "$backend" "$scale" "$geometry" "$out"
         vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
         exit 0
     elif [[ ${GLASS_SHAPES:-0} == 1 ]]; then

@@ -44,6 +44,43 @@ private struct ScrollGlass: View {
     }
 }
 
+private struct NestedScroll: View {
+    private func bands(_ lengths: [CGFloat], vertical: Bool, cross: CGFloat) -> some View {
+        let layout = vertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        return layout {
+            ForEach(lengths.indices, id: \.self) { i in
+                color(i).frame(width: vertical ? cross : lengths[i], height: vertical ? lengths[i] : cross)
+            }
+        }
+    }
+
+    var body: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            bands([51,33,68,45,52,73,39,51], vertical: true, cross: 520)
+                .overlay(alignment: .topLeading) {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        bands([31,44,24,49,37,39], vertical: true, cross: 180)
+                    }.frame(width: 180, height: 144).offset(x: 24, y: 104)
+                }
+                .overlay(alignment: .topLeading) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        bands([47,78,52,42,41], vertical: false, cross: 144)
+                    }.frame(width: 180, height: 144).offset(x: 252, y: 104)
+                }
+        }
+        .frame(width: 520, height: 352)
+        .overlay {
+            ZStack {
+                ForEach([100, 330], id: \.self) { x in
+                    Color.clear.frame(width: 112, height: 40)
+                        .glassEffect(.regular, in: Capsule(style: .circular))
+                        .position(x: CGFloat(x), y: 163)
+                }
+            }.allowsHitTesting(false)
+        }
+    }
+}
+
 private final class StudyWindow: NSWindow { override var canBecomeKey: Bool { true } }
 @main private enum Study {
     @MainActor static func main() {
@@ -52,7 +89,11 @@ private final class StudyWindow: NSWindow { override var canBecomeKey: Bool { tr
         let window = StudyWindow(contentRect: CGRect(x: 0, y: 0, width: 520, height: 352),
                                  styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: CommandLine.arguments[2] == "dark" ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: ScrollGlass())
+        if ProcessInfo.processInfo.environment["GLASSLOOM_NESTED_SCROLL"] == "1" {
+            window.contentView = NSHostingView(rootView: NestedScroll())
+        } else {
+            window.contentView = NSHostingView(rootView: ScrollGlass())
+        }
         window.center()
         startScrollGlass(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1]))
         app.run()

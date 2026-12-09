@@ -2,17 +2,24 @@
 # Send precise pixel wheel events over both native scroll views and both GPUI viewports.
 set -eu
 cd "$(dirname "$0")/.."
-unset GLASSLOOM_WHEEL_AXES
+unset GLASSLOOM_WHEEL_AXES GLASSLOOM_NESTED_SCROLL GLASSLOOM_NESTED_SYSTEM GLASSLOOM_NESTED_NOTCHES
+if [ "${1:-}" = --nested ]; then
+    export GLASSLOOM_NESTED_SCROLL=1; shift
+    case "${1:-}" in
+        --system) export GLASSLOOM_NESTED_SYSTEM=1; shift ;;
+        --notches) export GLASSLOOM_NESTED_NOTCHES=1; shift ;;
+    esac
+fi
 if [ "${1:-}" = --axes ]; then export GLASSLOOM_WHEEL_AXES=1; shift; fi
 if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
 probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
 run=$(mktemp -d "$PWD/target/scroll-glass.XXXXXX")
 echo "Wheel captures: $run"
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/ScrollGlassReplay.swift \
-    reference/interaction/ScrollGlassReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+    reference/interaction/NestedScrollReplay.swift reference/interaction/ScrollGlassReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 for theme in light dark; do
     orders="forward reverse"
-    if [ "${GLASSLOOM_WHEEL_AXES:-}" = 1 ]; then orders=forward; fi
+    if [ "${GLASSLOOM_WHEEL_AXES:-}${GLASSLOOM_NESTED_SCROLL:-}" = 1 ]; then orders=forward; fi
     for order in $orders; do
         apps="swiftui gpui"
         if [ "$order" = reverse ]; then apps="gpui swiftui"; fi
@@ -23,7 +30,11 @@ for theme in light dark; do
         done
     done
 done
-if [ "${GLASSLOOM_WHEEL_AXES:-}" = 1 ]; then
+if [ "${GLASSLOOM_NESTED_SCROLL:-}" = 1 ]; then
+    set -- "$run"
+    if [ "${GLASSLOOM_NESTED_NOTCHES:-}" = 1 ]; then set -- "$@" --notches; fi
+    "${PYTHON:-python3}" scripts/verify-nested-scroll.py "$@"
+elif [ "${GLASSLOOM_WHEEL_AXES:-}" = 1 ]; then
     "${PYTHON:-python3}" scripts/verify-scroll-glass.py "$run" --axes --pack
 else
     "${PYTHON:-python3}" scripts/verify-scroll-glass.py "$run" --pack

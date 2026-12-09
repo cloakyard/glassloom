@@ -4,6 +4,7 @@ set -eu
 cache=${GLASSLOOM_LINUX_CACHE:-glassloom-linux}
 cd "$(dirname "$0")/.."
 shape_motion=0
+nested_scroll=0
 field_study=fields
 example=linux_glass
 indicator_test=indicators
@@ -46,6 +47,7 @@ if [ "${1:-}" = --regions ]; then
 elif [ "${1:-}" = --scroll-glass ]; then
     example=scroll_glass
     shift
+    if [ "${1:-}" = --nested ]; then nested_scroll=1; shift; fi
 elif [ "${1:-}" = --shape-motion ] || [ "${1:-}" = --shapes ]; then
     if [ "$1" = --shape-motion ]; then shape_motion=1; fi
     example=shapes
@@ -245,7 +247,7 @@ for backend in x11 wayland; do
                 if [ "$switch_submit" = 1 ]; then set -- "$@" -e GLASS_SWITCH_SUBMIT=1; fi
                 if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 run_window "$@" ;;
-            scroll_glass) run_window -e GLASS_SCROLL_GLASS=1 ;;
+            scroll_glass) run_window -e GLASS_SCROLL_GLASS=1 -e GLASS_NESTED_SCROLL="$nested_scroll" ;;
             shapes) run_window -e GLASS_SHAPES=1 -e GLASS_SHAPE_MOTION="$shape_motion" ;;
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
@@ -267,6 +269,10 @@ for backend in x11 wayland; do
     done
 done
 if [ "$example" = scroll_glass ]; then
+    if [ "$nested_scroll" = 1 ]; then
+        "${PYTHON:-python3}" scripts/verify-nested-scroll.py "$out" --linux "$appearance"
+        exit 0
+    fi
     "${PYTHON:-python3}" scripts/verify-scroll-glass.py "$out" --linux "$appearance"
     exit 0
 fi

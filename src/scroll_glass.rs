@@ -12,9 +12,18 @@ unsafe extern "C" {
     fn probe_scroll_glass(host: *mut c_void, path: *const c_char);
 }
 
-impl Render for ScrollScene {
+struct Probe {
+    scene: ScrollScene,
+    nested: bool,
+}
+
+impl Render for Probe {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        self.draw()
+        if self.nested {
+            self.scene.nested()
+        } else {
+            self.scene.draw()
+        }
     }
 }
 
@@ -30,7 +39,10 @@ pub fn run(directory: &str, dark: bool) {
                 },
                 |window, cx| {
                     crate::mac::set_capture_appearance(window, dark);
-                    cx.new(|_| ScrollScene::default())
+                    cx.new(|_| Probe {
+                        scene: ScrollScene::default(),
+                        nested: std::env::var("GLASSLOOM_NESTED_SCROLL").as_deref() == Ok("1"),
+                    })
                 },
             )
             .unwrap();

@@ -42,6 +42,13 @@ done
 for theme in light dark; do
     "$python" scripts/verify-scroll-glass.py "$wheel/linux/$theme" --linux "$theme" --check-recorded
 done
+nested="$wheel/nested"
+"$python" scripts/verify-nested-scroll.py "$nested/before" --before --check-recorded
+"$python" scripts/verify-nested-scroll.py "$nested/mac" --check-recorded
+"$python" scripts/verify-nested-scroll.py "$nested/notches" --notches --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-nested-scroll.py "$nested/linux/$theme" --linux "$theme" --check-recorded
+done
 editing=evidence/interaction/fields/editing
 "$python" scripts/verify-fields.py "$editing" --editing --check-recorded
 for theme in light dark; do

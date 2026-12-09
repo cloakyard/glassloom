@@ -19,7 +19,7 @@ private final class ScrollFrames: NSObject, SCStreamOutput {
     }
 }
 
-@MainActor private func wheelTarget(_ window: NSWindow, x: CGFloat, y: CGFloat, dx: Int32, dy: Int32) throws -> (NSView, NSEvent) {
+@MainActor func wheelTarget(_ window: NSWindow, x: CGFloat, y: CGFloat, dx: Int32, dy: Int32) throws -> (NSView, NSEvent) {
     let pt = NSPoint(x: x, y: 352 - y)
     let view = window.contentView!
     // NSView.hitTest expects a point in its superview’s coordinates.
@@ -147,7 +147,9 @@ private final class ScrollFrames: NSObject, SCStreamOutput {
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             try await Task.sleep(for: .milliseconds(800))
-            if ProcessInfo.processInfo.environment["GLASSLOOM_WHEEL_AXES"] == "1" {
+            if ProcessInfo.processInfo.environment["GLASSLOOM_NESTED_SCROLL"] == "1" {
+                try await recordNestedScroll(window: window, directory: directory)
+            } else if ProcessInfo.processInfo.environment["GLASSLOOM_WHEEL_AXES"] == "1" {
                 try await recordAxes(window: window, directory: directory)
             } else {
                 try await recordScrollGlass(window: window, directory: directory)
