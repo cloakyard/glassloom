@@ -64,6 +64,7 @@ pub struct GlassSheet {
     reduced: bool,
     strength: Option<f32>,
     cancel_label: SharedString,
+    kind: PanelKind,
 }
 
 impl GlassSheet {
@@ -85,6 +86,24 @@ impl GlassSheet {
             reduced: false,
             strength: None,
             cancel_label: "Cancel".into(),
+            kind: PanelKind::Sheet,
+        }
+    }
+
+    /// A two-button alert. Return chooses the primary action and Escape cancels.
+    pub fn alert(opener: &FocusHandle, w: &mut Window, cx: &mut App) -> Self {
+        Self {
+            kind: PanelKind::Alert,
+            ..Self::present(opener, w, cx)
+        }
+    }
+
+    /// A destructive confirmation. Return alone leaves the panel open.
+    /// The destructive button requires explicit activation.
+    pub fn destructive_confirmation(opener: &FocusHandle, w: &mut Window, cx: &mut App) -> Self {
+        Self {
+            kind: PanelKind::Destructive,
+            ..Self::present(opener, w, cx)
         }
     }
 
@@ -158,7 +177,15 @@ impl GlassSheet {
 }
 
 // Only display data survives in the underlay. No parent handlers or AX peers.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PanelKind {
+    Sheet,
+    Alert,
+    Destructive,
+}
+
 struct PanelCopy {
+    kind: PanelKind,
     title: SharedString,
     message: SharedString,
     cancel: SharedString,
@@ -217,7 +244,7 @@ impl RenderOnce for Confirmation {
                 });
             });
         } else if entering && motion == Motion::Ready {
-            if sheet.scope.is_focused(window) {
+            if sheet.kind == PanelKind::Sheet && sheet.scope.is_focused(window) {
                 focus(&sheet.cancel, window, cx);
             }
             if pending.take() == Some(Pending::Cancel) {
@@ -239,6 +266,7 @@ impl RenderOnce for Confirmation {
         let reserved = pending.clone();
         let primary = sheet.confirm.clone();
         let copy = Rc::new(PanelCopy {
+            kind: sheet.kind,
             title: self.title,
             message: self.message,
             cancel: sheet.cancel_label,
@@ -274,9 +302,20 @@ impl RenderOnce for Confirmation {
         let leaving = matches!(motion, Motion::Closing(..) | Motion::Done);
         let text = window.text_style();
         let viewport = window.viewport_size();
-        let width = px(288.).min((viewport.width - px(16.)).max(px(1.)));
-        let height = px(156.).min((viewport.height - px(16.)).max(px(1.)));
+        let width = px(if sheet.kind == PanelKind::Sheet {
+            288.
+        } else {
+            260.
+        })
+        .min((viewport.width - px(16.)).max(px(1.)));
+        let height = px(if sheet.kind == PanelKind::Destructive {
+            138.
+        } else {
+            156.
+        })
+        .min((viewport.height - px(16.)).max(px(1.)));
         let make_panel = |data: &PanelCopy, active: bool| {
+            let dialog = data.kind != PanelKind::Sheet;
             let action = |label: SharedString, handle: &FocusHandle, choice: SheetAction| {
                 let line = window.text_system().shape_line(
                     label.clone(),
@@ -284,17 +323,28 @@ impl RenderOnce for Confirmation {
                     &[text.to_run(label.len())],
                     None,
                 );
-                let width = (line.width + px(24.))
+                let action_width = (line.width + px(24.))
                     .min((window.viewport_size().width - px(70.)) * 0.5)
                     .max(px(1.));
+                let action_width = match data.kind {
+                    PanelKind::Alert => width - px(32.),
+                    PanelKind::Destructive => (width - px(40.)) * 0.5,
+                    PanelKind::Sheet => action_width,
+                };
+                let action_width = action_width.max(px(1.));
+                let action_height = px(if dialog { 28. } else { 24. });
                 let primary = choice == SheetAction::Confirm;
+                let destructive = primary && data.kind == PanelKind::Destructive;
                 let blue = primary
+                    && !destructive
                     && (if active {
                         !leaving
                     } else {
                         leaving || frame.face == 0.
                     });
-                let color = if blue {
+                let color = if destructive {
+                    if dark { 0x6c3c3aff } else { 0xefbebcff }
+                } else if blue {
                     0x007affff
                 } else if dark {
                     if data.strength.is_some() {
@@ -307,16 +357,24 @@ impl RenderOnce for Confirmation {
                 };
                 let label_view = div()
                     .truncate()
-                    .text_color(rgba(if dark || blue { 0xffffffff } else { 0x252525ff }))
+                    .text_color(rgba(if destructive {
+                        if dark { 0xff706aff } else { 0xc4221cff }
+                    } else if dark || blue {
+                        0xffffffff
+                    } else {
+                        0x252525ff
+                    }))
                     .child(label.clone());
-                let background = div().rounded(px(6.)).bg(rgba(color));
+                let background = div()
+                    .rounded(px(if dialog { 14. } else { 6. }))
+                    .bg(rgba(color));
                 if !active {
                     let ring =
                         !leaving && primary == data.primary_focused && window.is_window_active();
                     return background
                         .relative()
-                        .w(width)
-                        .h(px(24.))
+                        .w(action_width)
+                        .h(action_height)
                         .flex()
                         .justify_center()
                         .items_center()
@@ -346,11 +404,76 @@ impl RenderOnce for Confirmation {
                     )
                     .track_focus(handle)
                     .when(primary && reviewing, |button| button.presenting_sheet(None))
-                    .on_shared_surface(size(width, px(24.)))
+                    .on_shared_surface(size(action_width, action_height))
                     .compact()
                     .content(label_view),
                 )
             };
+            if dialog {
+                let stacked = data.kind == PanelKind::Alert;
+                let cancel = action(data.cancel.clone(), &sheet.cancel, SheetAction::Cancel);
+                let primary = action(data.confirm.clone(), &sheet.confirm, SheetAction::Confirm);
+                let buttons = div()
+                    .flex()
+                    .flex_none()
+                    .gap(px(if stacked { 6. } else { 8. }));
+                let buttons = if stacked {
+                    buttons.flex_col().child(primary).child(cancel)
+                } else {
+                    buttons.child(cancel).child(primary)
+                };
+                return div()
+                    .relative()
+                    .flex()
+                    .flex_col()
+                    .w(width)
+                    .h(height)
+                    .p(px(16.))
+                    .pt(px(19.))
+                    .rounded(px(24.))
+                    .shadow(vec![gpui::BoxShadow {
+                        color: rgba(0x00000038).into(),
+                        offset: gpui::point(px(0.), px(9.)),
+                        blur_radius: px(24.),
+                        spread_radius: px(0.),
+                        #[cfg(gpui_accesskit)]
+                        inset: false,
+                    }])
+                    .bg(rgba(match (dark, data.strength.is_some()) {
+                        (true, false) => 0x383838ff,
+                        (false, false) => 0xe6e6e6ff,
+                        (true, true) => 0x383838eb,
+                        (false, true) => 0xe6e6e6eb,
+                    }))
+                    .when_some(data.strength, |el, strength| {
+                        el.child(GlassSurface::at_strength(strength, px(24.)))
+                    })
+                    .text_color(rgba(if dark { 0xffffffff } else { 0x202020ff }))
+                    .when(active, |el| el.opacity(frame.face))
+                    .child(
+                        div()
+                            .id("dialog-copy")
+                            .min_h_0()
+                            .flex_1()
+                            .overflow_y_scroll()
+                            .px(px(6.))
+                            .text_size(px(13.))
+                            .line_height(px(16.))
+                            .when(stacked, |el| el.text_center())
+                            .child(
+                                div()
+                                    .font_weight(FontWeight::BOLD)
+                                    .child(crate::GlassText::new("title", data.title.clone())),
+                            )
+                            .child(
+                                div()
+                                    .mt(px(8.))
+                                    .when(!stacked, |el| el.max_w(px(192.)))
+                                    .child(crate::GlassText::new("message", data.message.clone())),
+                            ),
+                    )
+                    .child(buttons);
+            }
             let actions = div()
                 .flex()
                 .flex_none()
@@ -451,7 +574,14 @@ impl RenderOnce for Confirmation {
         #[cfg(gpui_accesskit)]
         let panel = panel
             .id("sheet-dialog")
-            .role(gpui::Role::Dialog)
+            .role(if sheet.kind == PanelKind::Alert {
+                gpui::Role::AlertDialog
+            } else {
+                gpui::Role::Dialog
+            })
+            .when(sheet.kind != PanelKind::Sheet, |el| {
+                el.track_focus(&sheet.scope)
+            })
             .aria_label(copy.title.clone())
             .aria_description(copy.message.clone());
         let overlay = div()
@@ -463,7 +593,10 @@ impl RenderOnce for Confirmation {
             .items_center()
             .justify_center()
             .occlude()
-            .track_focus(&sheet.scope)
+            .when(
+                !cfg!(gpui_accesskit) || sheet.kind == PanelKind::Sheet,
+                |el| el.track_focus(&sheet.scope),
+            )
             .bg(
                 gpui::Hsla::from(rgba(if dark { 0x1b19199e } else { 0xaca9a99c }))
                     .opacity(frame.backdrop),
@@ -509,6 +642,8 @@ impl RenderOnce for Confirmation {
                         };
                         focus(next, w, cx);
                     }
+                    "enter" if sheet.kind == PanelKind::Destructive => {}
+                    "space" if sheet.kind != PanelKind::Sheet && sheet.scope.is_focused(w) => {}
                     "escape" | "enter" | "space" => {
                         if !event.is_held {
                             let cancel =

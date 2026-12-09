@@ -15,6 +15,28 @@ use glassloom::{
 fn element(_: impl IntoElement) {}
 
 #[test]
+fn row_actions_and_dialogs() {
+    use glassloom::{GlassList, GlassListState};
+    element(
+        GlassList::new("places", &GlassListState::default(), |_, _, _| {})
+            .on_context_menu(|_, _, _, _| {}),
+    );
+    let _show = |opener: &FocusHandle, w: &mut Window, cx: &mut App| {
+        element(
+            GlassMenu::new("places", "Places")
+                .item("Review", |_, _| {})
+                .open_at(glassloom::gpui::point(px(20.), px(30.)), w, cx),
+        );
+        for panel in [
+            GlassSheet::alert(opener, w, cx),
+            GlassSheet::destructive_confirmation(opener, w, cx),
+        ] {
+            element(panel.confirmation("Confirm?", "Details", "Apply", |_, _, _| {}));
+        }
+    };
+}
+
+#[test]
 fn window_and_toolbar() {
     use glassloom::gpui::{AppContext, EmptyView, Task, WindowHandle, WindowOptions};
     use glassloom::{GlassText, GlassToolbar, GlassWindowGroup};

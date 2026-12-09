@@ -1,19 +1,30 @@
 //! Open independent library windows, filter the list and navigate the results.
 use glassloom::{
-    GlassButton, GlassList, GlassListRow, GlassListSection, GlassListState, GlassText,
-    GlassTextField, GlassToolbar, GlassToolbarGroup, GlassWindowGroup,
+    GlassButton, GlassList, GlassListRow, GlassListSection, GlassListState, GlassMenu, GlassSheet,
+    GlassText, GlassTextField, GlassToolbar, GlassToolbarGroup, GlassWindowGroup, SheetAction,
     gpui::{
-        App, Bounds, Context, Entity, Focusable, KeyDownEvent, Render, Window, WindowAppearance,
-        WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
+        App, Bounds, Context, Entity, FocusHandle, Focusable, KeyDownEvent, Render, Window,
+        WindowAppearance, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
 
 const PLACES: [&str; 4] = ["Lake", "Lagoon", "Larch", "Pine"];
 
+#[derive(Clone, Copy)]
+enum PlaceAction {
+    Review,
+    Remove,
+}
+
 struct Library {
     configure: fn(&Window),
     search: Entity<GlassTextField>,
     list: GlassListState,
+    list_focus: FocusHandle,
+    menu: Option<GlassMenu>,
+    dialog: Option<(GlassSheet, PlaceAction, usize)>,
+    removed: std::collections::BTreeSet<usize>,
+    reviews: usize,
 }
 
 pub fn open_library(cx: &mut App, configure: fn(&Window)) {
@@ -48,6 +59,11 @@ pub fn open_library(cx: &mut App, configure: fn(&Window)) {
                     configure,
                     search,
                     list: GlassListState::new(Some(0)),
+                    list_focus: cx.focus_handle().tab_stop(true),
+                    menu: None,
+                    dialog: None,
+                    removed: Default::default(),
+                    reviews: 0,
                 }
             })
         },
@@ -56,9 +72,44 @@ pub fn open_library(cx: &mut App, configure: fn(&Window)) {
 }
 
 impl Library {
+    fn open_actions(
+        &mut self,
+        id: usize,
+        at: glassloom::gpui::Point<glassloom::gpui::Pixels>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.dialog.is_some() || self.removed.contains(&id) {
+            return;
+        }
+        let mut menu = GlassMenu::new("place-actions", PLACES[id]);
+        for (label, action) in [
+            ("Mark for review…", PlaceAction::Review),
+            ("Remove place…", PlaceAction::Remove),
+        ] {
+            let owner = cx.weak_entity();
+            menu = menu.item(label, move |w, cx| {
+                let _ = owner.update(cx, |view, cx| {
+                    let sheet = match action {
+                        PlaceAction::Review => GlassSheet::alert(&view.list_focus, w, cx),
+                        PlaceAction::Remove => {
+                            GlassSheet::destructive_confirmation(&view.list_focus, w, cx)
+                        }
+                    };
+                    view.menu = None;
+                    view.dialog = Some((sheet, action, id));
+                    cx.notify();
+                });
+            });
+        }
+        self.menu = Some(menu.open_at(at, w, cx));
+        cx.notify();
+    }
+
     fn matches(&self, cx: &App) -> Vec<usize> {
         let query = self.search.read(cx).text().to_lowercase();
         (0..PLACES.len())
+            .filter(|i| !self.removed.contains(i))
             .filter(|&i| PLACES[i].to_lowercase().contains(&query))
             .collect()
     }
@@ -99,7 +150,7 @@ impl Render for Library {
                         }
                     });
                 })
-                .disabled(self.neighbor(forward, cx).is_none())
+                .disabled(self.dialog.is_some() || self.neighbor(forward, cx).is_none())
                 .content(symbol),
             );
         }
@@ -111,24 +162,68 @@ impl Render for Library {
                 .child(GlassText::new("library-title", "Place Library")),
         )
         .item(group)
-        .item(GlassButton::new(
-            "new-window",
-            "New Window",
-            move |_, cx| open_library(cx, configure),
-        ));
+        .item(
+            GlassButton::new("new-window", "New Window", move |_, cx| {
+                open_library(cx, configure)
+            })
+            .disabled(self.dialog.is_some()),
+        );
         let owner = cx.weak_entity();
+        let menu_owner = cx.weak_entity();
         let rows = GlassList::new("places", &self.list, move |list, _, cx| {
             let _ = owner.update(cx, |view, cx| {
+                if view.dialog.is_some() {
+                    return;
+                }
                 view.list = list;
                 cx.notify();
             });
+        })
+        .track_focus(&self.list_focus)
+        .on_context_menu(move |id, at, w, cx| {
+            let _ = menu_owner.update(cx, |view, cx| view.open_actions(id, at, w, cx));
         })
         .size(px(190.), (w.viewport_size().height - px(100.)).max(px(32.)))
         .section(
             GlassListSection::new("Places")
                 .rows(hits.iter().map(|&i| GlassListRow::new(i, PLACES[i]))),
         );
+        let dialog = self.dialog.as_ref().map(|(sheet, action, id)| {
+            let id = *id;
+            let action = *action;
+            let (title, message, primary) = match action {
+                PlaceAction::Review => (
+                    format!("Review {}?", PLACES[id]),
+                    "Mark this place for review.",
+                    "Mark reviewed",
+                ),
+                PlaceAction::Remove => (
+                    format!("Remove {}?", PLACES[id]),
+                    "Remove this place from this window.",
+                    "Remove",
+                ),
+            };
+            let owner = cx.weak_entity();
+            sheet.confirmation(title, message, primary, move |result, _, cx| {
+                let _ = owner.update(cx, |view, cx| {
+                    view.dialog = None;
+                    if result == SheetAction::Confirm {
+                        match action {
+                            PlaceAction::Review => view.reviews += 1,
+                            PlaceAction::Remove => {
+                                view.removed.insert(id);
+                                if view.list.selection == Some(id) {
+                                    view.list.selection = None;
+                                }
+                            }
+                        }
+                    }
+                    cx.notify();
+                });
+            })
+        });
         div()
+            .relative()
             .size_full()
             .flex()
             .flex_col()
@@ -136,7 +231,8 @@ impl Render for Library {
             .text_color(rgb(if dark { 0xf7f7f8 } else { 0x202124 }))
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|view, ev: &KeyDownEvent, w, cx| {
-                if (ev.keystroke.modifiers.platform || ev.keystroke.modifiers.control)
+                if view.dialog.is_none()
+                    && (ev.keystroke.modifiers.platform || ev.keystroke.modifiers.control)
                     && ev.keystroke.key == "f"
                 {
                     let focus = view.search.read(cx).focus_handle(cx);
@@ -177,8 +273,20 @@ impl Render for Library {
                                         if hits.len() == 1 { "place" } else { "places" }
                                     ),
                                 ),
+                            ))
+                            .child(div().text_size(px(13.)).line_height(px(16.)).child(
+                                GlassText::new(
+                                    "receipts",
+                                    format!(
+                                        "Reviews: {} · Removed: {}",
+                                        self.reviews,
+                                        self.removed.len()
+                                    ),
+                                ),
                             )),
                     ),
             )
+            .children(self.menu.clone())
+            .children(dialog)
     }
 }

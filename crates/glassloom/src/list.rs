@@ -179,6 +179,7 @@ fn outline(sections: Vec<GlassListSection>, state: &GlassListState) -> Vec<Line>
     lines
 }
 
+type RowMenu = Rc<dyn Fn(usize, gpui::Point<Pixels>, &mut Window, &mut App)>;
 type Change = Rc<dyn Fn(GlassListState, &mut Window, &mut App)>;
 
 /// A sidebar-style list. Keep the returned state in the host and notify it on change.
@@ -192,6 +193,7 @@ pub struct GlassList {
     height: Pixels,
     focus: Option<FocusHandle>,
     change: Change,
+    row_menu: Option<RowMenu>,
 }
 
 impl GlassList {
@@ -208,7 +210,17 @@ impl GlassList {
             height: px(352.),
             focus: None,
             change: Rc::new(change),
+            row_menu: None,
         }
+    }
+    /// Open commands for the row under a secondary click or for the selected row
+    /// with Shift-F10. The callback receives a stable row ID and a window-relative anchor.
+    pub fn on_context_menu(
+        mut self,
+        open: impl Fn(usize, gpui::Point<Pixels>, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.row_menu = Some(Rc::new(open));
+        self
     }
     pub fn section(mut self, section: GlassListSection) -> Self {
         self.sections.push(section);
@@ -277,6 +289,9 @@ impl RenderOnce for GlassList {
         let change = self.change;
         let key_change = change.clone();
         let row_focus = focus.clone();
+        let keyboard_menu = self.row_menu.clone();
+        let selected_bounds = Rc::new(std::cell::Cell::new(None));
+        let keyboard_bounds = selected_bounds.clone();
         let height = self.height;
         let items = GlassScrollView::vertical("rows", &reader, height).items(
             lines.len(),
@@ -409,7 +424,7 @@ impl RenderOnce for GlassList {
                     change(next, w, cx);
                 };
                 #[cfg(gpui_accesskit)]
-                let line = line
+                let mut line = line
                     .role(gpui::Role::TreeItem)
                     .aria_label(row.label.clone())
                     .aria_selected(selected)
@@ -422,6 +437,29 @@ impl RenderOnce for GlassList {
                         let select = select.clone();
                         move |_, w, cx| select(w, cx)
                     });
+                if let Some(open_menu) = self.row_menu.clone() {
+                    let list_focus = row_focus.clone();
+                    line = line.on_mouse_down(MouseButton::Right, move |event, w, cx| {
+                        w.prevent_default();
+                        cx.stop_propagation();
+                        crate::focus::focus(&list_focus, w, cx);
+                        open_menu(id, event.position, w, cx);
+                    });
+                    if selected {
+                        let anchor = selected_bounds.clone();
+                        line = line.child(
+                            canvas(
+                                |_, _, _| (),
+                                move |bounds, _, _, _| {
+                                    anchor.set(Some((id, bounds.center())));
+                                },
+                            )
+                            .absolute()
+                            .inset_0()
+                            .size_full(),
+                        );
+                    }
+                }
                 line.on_mouse_down(MouseButton::Left, move |_, w, cx| {
                     w.prevent_default();
                     cx.stop_propagation();
@@ -442,6 +480,19 @@ impl RenderOnce for GlassList {
         #[cfg(gpui_accesskit)]
         let list = list.role(gpui::Role::Tree);
         list.on_key_down(move |event: &KeyDownEvent, w, cx| {
+            if event.keystroke.key == "f10"
+                && event.keystroke.modifiers == gpui::Modifiers::shift()
+                && let Some(open) = &keyboard_menu
+                && let Some((id, at)) = keyboard_bounds.get()
+                && Some(id) == keys.selection
+            {
+                if !event.is_held {
+                    open(id, at, w, cx);
+                }
+                w.prevent_default();
+                cx.stop_propagation();
+                return;
+            }
             if event.keystroke.modifiers != Default::default() {
                 return;
             }
