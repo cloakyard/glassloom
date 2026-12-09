@@ -1,0 +1,13 @@
+root
+focused-open focus Open album
+opened-space key space
+focused-back focus Back
+back-space key space
+reopen click 310 242
+focused-photo focus View photo
+photo-space key space
+folders select Folders
+favorites click 91 232
+library select Library
+retained select Folders
+reselect select Folders

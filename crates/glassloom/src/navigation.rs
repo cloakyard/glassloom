@@ -207,7 +207,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
 }
 
 impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
-    fn render(self, w: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, w: &mut Window, _cx: &mut App) -> impl IntoElement {
         let night = dark(w);
         let mut body = div()
             .absolute()
@@ -227,6 +227,19 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             .bg(rgb(if night { 0x393939 } else { 0xdedede }));
         #[cfg(gpui_accesskit)]
         let bar = bar.id("tab-list").role(gpui::Role::TabList);
+        #[cfg(target_os = "windows")]
+        let group_id = crate::windows_access::node_id(self.id.clone(), w, _cx);
+        #[cfg(target_os = "windows")]
+        let bar = {
+            use crate::windows_access::{Node, Role, control};
+            bar.relative().child(control(
+                Some(group_id),
+                None,
+                Node::new(Role::TabList),
+                None,
+                |_, _, _| {},
+            ))
+        };
         let mut bar = bar;
         for tab in self.tabs {
             let selected = tab.key == self.selected;
@@ -234,8 +247,10 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 body = body.child((tab.build)());
             }
             let select = self.select.clone();
+            let key = tab.key;
+            let pointer_key = key.clone();
             let item = div()
-                .id(tab.key.clone())
+                .id(key.clone())
                 .flex()
                 .items_center()
                 .justify_center()
@@ -261,13 +276,33 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 })
                 .when(!selected, |d| {
                     d.hover(|h| h.bg(rgba(0x80808018)))
-                        .on_click(move |_, w, cx| select(tab.key.clone(), w, cx))
+                        .on_click(move |_, w, cx| select(pointer_key.clone(), w, cx))
                 });
             #[cfg(gpui_accesskit)]
             let item = item
                 .role(gpui::Role::Tab)
                 .aria_selected(selected)
                 .aria_label(tab.title.clone());
+            #[cfg(target_os = "windows")]
+            let item = {
+                use crate::windows_access::{Action, Node, Role, control};
+                let mut node = Node::new(Role::Tab);
+                node.set_label(tab.title.to_string());
+                node.set_selected(selected);
+                node.add_action(Action::Click);
+                let select = self.select.clone();
+                item.relative().child(control(
+                    None,
+                    Some(group_id),
+                    node,
+                    None,
+                    move |request, w, cx| {
+                        if request.action == Action::Click && !selected {
+                            select(key.clone(), w, cx);
+                        }
+                    },
+                ))
+            };
             bar = bar.child(item.child(tab.title));
         }
         div()
