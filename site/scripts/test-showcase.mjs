@@ -1018,6 +1018,7 @@ async function checkCaptures(page) {
         const example = fills.locator(".backdrop img:visible");
         assert.equal(await example.getAttribute("data-fill"), shape);
         await example.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await example.elementHandle());
         await example.evaluate(el => el.decode());
       }
       const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
@@ -1031,6 +1032,7 @@ async function checkCaptures(page) {
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-fill"), step);
           await img.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
           await img.evaluate(el => el.decode());
         }
         const text = await frame.locator("figcaption").innerText();
