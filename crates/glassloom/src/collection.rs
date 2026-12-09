@@ -1,6 +1,6 @@
-//! Fixed-cell collections. Item state that outlives a visible cell belongs to the host view.
+//! Single-axis scrolling and fixed-cell collections. Persistent item state belongs to the host view.
 use gpui::{
-    AnyElement, App, AvailableSpace, Axis, Div, ElementId, Pixels, ScrollHandle, Size,
+    AnyElement, App, AvailableSpace, Axis, Div, ElementId, Pixels, ScrollHandle, Size, Stateful,
     StyleRefinement, Window, canvas, div, point, prelude::*, px, size,
 };
 use std::{cell::Cell, ops::Range, rc::Rc};
@@ -81,8 +81,8 @@ fn dimension(p: Pixels, min: f32) -> f32 {
     if v.is_finite() { v.max(min) } else { min }
 }
 
-/// Virtualized, single-axis scroll view with equal-sized cells.
-/// The viewport length is in logical pixels. Its cross size follows the lane count.
+/// Single-axis scroll view for a content subtree or virtualized equal-sized cells.
+/// The viewport length is in logical pixels. Content specifies its cross size. Fixed cells use the lane count.
 pub struct GlassScrollView {
     id: ElementId,
     reader: GlassScrollReader,
@@ -121,6 +121,57 @@ impl GlassScrollView {
     pub fn gap(mut self, gap: Pixels) -> Self {
         self.gap = dimension(gap, 0.);
         self
+    }
+
+    fn viewport(&self, width: Pixels, height: Pixels) -> Stateful<Div> {
+        div()
+            .id(self.id.clone())
+            .flex_none()
+            .w(width)
+            .h(height)
+            .overflow_hidden()
+            .track_scroll(&self.reader.handle)
+    }
+
+    /// Scroll an ordinary GPUI subtree. Children can have different sizes.
+    /// The cross-axis extent is fixed and the content determines the scroll range.
+    /// Grid lanes, cell gaps and index jumps apply only to `items`.
+    pub fn content(self, cross_extent: Pixels, content: impl IntoElement) -> impl IntoElement {
+        let cross = px(dimension(cross_extent, 0.));
+        let length = px(self.length);
+        self.reader.pending.take();
+        // GPUI compares both wheel deltas when both axes accept input.
+        // The inner wrapper clips the cross axis to the viewport, leaving travel
+        // only on the content axis. This also gives exact diagonal ties to Y.
+        if self.axis == Axis::Horizontal {
+            self.viewport(length, cross)
+                .overflow_scroll()
+                .flex()
+                .flex_row()
+                .child(
+                    div()
+                        .flex_none()
+                        .h(cross)
+                        .overflow_hidden()
+                        .flex()
+                        .flex_row()
+                        .child(content),
+                )
+        } else {
+            self.viewport(cross, length)
+                .overflow_scroll()
+                .flex()
+                .flex_col()
+                .child(
+                    div()
+                        .flex_none()
+                        .w(cross)
+                        .overflow_hidden()
+                        .flex()
+                        .flex_col()
+                        .child(content),
+                )
+        }
     }
 
     /// Build only visible cells, including partially visible edges. The callback
@@ -165,13 +216,7 @@ impl GlassScrollView {
         let (x, y) = xy(-offset, 0.);
         handle.set_offset(point(x, y));
 
-        let viewport = div()
-            .id(self.id)
-            .flex_none()
-            .w(w)
-            .h(h)
-            .overflow_hidden()
-            .track_scroll(handle);
+        let viewport = self.viewport(w, h);
         let viewport = if horizontal {
             viewport.overflow_x_scroll()
         } else {

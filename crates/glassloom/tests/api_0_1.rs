@@ -276,6 +276,7 @@ fn collection_layout() {
                 .items(100, size(px(24.), px(12.)), |i, _, _| i.to_string()),
         );
     }
+    element(GlassScrollView::vertical("content", &reader, px(176.)).content(px(520.), div()));
     element(
         GlassScrollView::horizontal("rail", &reader, px(320.)).items(
             0,
