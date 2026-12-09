@@ -53,15 +53,22 @@ def form(folder, reference):
             center, blue = FORM["settings"](images[state], 1)
             assert (blue > 50) == on, (state, blue)
             centers[state] = center
-    assert all(v == centers["settings"] - (18 if s in ("silent", "key-off", "released-left") else 0)
+    native_travel = native["thumb_centers_pt"][0] - native["thumb_centers_pt"][1]
+    off_states = {"silent", "key-off", "released-left"}
+    # At 1× the midpoint of a thresholded white span has half-pixel resolution.
+    # Keep each actual travel in the report so a one-edge difference remains visible.
+    assert all(abs(v - (centers["settings"] - (native_travel if s in off_states else 0))) <= .5
                for s, v in centers.items()), centers
+    travel = {"keyboard": centers["tab"] - centers["key-off"],
+              "click": centers["key-on"] - centers["silent"],
+              "drag": centers["enabled"] - centers["released-left"]}
     text = FORM["typography"](images["settings"], 1, "light", centers["settings"] - 36)
     drift = int(abs(images["wide"][8:336] - images["restored"][8:336]).max())
     assert drift == 0, drift
     trial = dict(states=geometry, hits=native["hits"], text=text, restoration_max_rgb=drift,
                  thumb_centers_pt=[centers[s] for s in ("settings", "silent", "enabled")])
     return dict(score=FORM["compare"](native, trial), states=geometry, thumb_centers=centers,
-                text_bounds=text, callbacks=hits)
+                travel_pt=travel, text_bounds=text, callbacks=hits)
 
 
 def tree_state(automation, ids, selected, *, focused):
