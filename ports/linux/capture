@@ -136,6 +136,7 @@ else
     set_appearance light
 fi
 options=()
+if [[ ${GLASS_SHAPE_MOTION:-0} == 1 ]]; then options+=(--motion); fi
 if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi
 if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
@@ -168,6 +169,14 @@ if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS
     fi
     if [[ ${GLASS_SHAPES:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        if [[ ${GLASS_SHAPE_MOTION:-0} == 1 ]]; then
+            for step in 0 1 2 3 4 5; do
+                if [[ $step != 0 ]]; then key c; sleep .4; fi
+                capture "step-$step"
+            done
+            vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+            exit 0
+        fi
         for state in wide tall border curves circular shift-{0..5} control-{0..5} restored; do
             if [[ $state != wide ]]; then key c; sleep .45; fi
             capture "$state"

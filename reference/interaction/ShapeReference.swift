@@ -3,6 +3,7 @@ import SwiftUI
 
 private struct Shapes: View {
     let state: String
+    var motion = false
     let hit: (String) -> Void
     @Environment(\.colorScheme) var scheme
     var tall: Bool { state == "tall" }
@@ -32,7 +33,7 @@ private struct Shapes: View {
     private func plate<S: Shape>(_ shape: S, _ col: Int, _ row: Int) -> some View {
         let solid = scheme == .dark ? Color(.sRGB, red: 48/255, green: 48/255, blue: 52/255)
                                     : Color(.sRGB, red: 229/255, green: 233/255, blue: 235/255)
-        return Group {
+        let lens = Group {
             if state == "mask" {
                 shape.fill(.white)
             } else if row == 2 && shift == nil {
@@ -42,7 +43,15 @@ private struct Shapes: View {
             }
         }
         .frame(width: row == 1 ? 76 : 128, height: row == 1 ? 72 : 64)
-        .position(x: CGFloat(100+160*col), y: [64, 172, 288][row])
+        let center = CGFloat(100 + 160 * col)
+        return Group {
+            if motion && row == 0 {
+                lens.frame(width: 104, alignment: .leading).clipped()
+                    .position(x: center - 12, y: 64)
+            } else {
+                lens.position(x: center, y: [64, 172, 288][row])
+            }
+        }
     }
 
     private var curves: some View {
@@ -75,6 +84,12 @@ private struct Shapes: View {
                 plate(RoundedRectangle(cornerRadius: 16, style: .continuous), col, 0)
                 plate(DefaultGlassEffectShape(), col, 1)
                 plate(RoundedRectangle(cornerRadius: [16, 24, 32][col], style: .continuous), col, 2)
+            }
+            if motion {
+                ForEach(0..<3) { col in
+                    Color(.sRGB, red: 49/255, green: 145/255, blue: 93/255)
+                        .frame(width: 112, height: 4).position(x: CGFloat(108 + 160 * col), y: 74)
+                }
             }
         }.frame(width: 520, height: 352)
     }
@@ -131,6 +146,20 @@ private final class StudyWindow: NSWindow {
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
+        if CommandLine.arguments[3] == "--motion" {
+            view.rootView = Shapes(state: "shift-0", motion: true, hit: hit)
+            let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                guard let text = event.charactersIgnoringModifiers, let step = Int(text),
+                      (0...4).contains(step) else { return event }
+                view.rootView = Shapes(state: "shift-" + text, motion: true, hit: hit)
+                return nil
+            }
+            withExtendedLifetime(monitor) {
+                startShapeMotion(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1]))
+                app.run()
+            }
+            return
+        }
         Task { @MainActor in
             do {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])

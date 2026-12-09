@@ -3,6 +3,7 @@
 set -eu
 cache=${GLASSLOOM_LINUX_CACHE:-glassloom-linux}
 cd "$(dirname "$0")/.."
+shape_motion=0
 field_study=fields
 example=linux_glass
 indicator_test=indicators
@@ -42,7 +43,8 @@ extra=
 if [ "${1:-}" = --regions ]; then
     example=backdrop_regions
     shift
-elif [ "${1:-}" = --shapes ]; then
+elif [ "${1:-}" = --shape-motion ] || [ "${1:-}" = --shapes ]; then
+    if [ "$1" = --shape-motion ]; then shape_motion=1; fi
     example=shapes
     shift
 elif [ "${1:-}" = --sidebar ]; then
@@ -240,7 +242,7 @@ for backend in x11 wayland; do
                 if [ "$switch_submit" = 1 ]; then set -- "$@" -e GLASS_SWITCH_SUBMIT=1; fi
                 if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 run_window "$@" ;;
-            shapes) run_window -e GLASS_SHAPES=1 ;;
+            shapes) run_window -e GLASS_SHAPES=1 -e GLASS_SHAPE_MOTION="$shape_motion" ;;
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
             fields) run_window -e GLASS_FIELDS=1 -e GLASS_FIELD_STUDY="$field_study" ;;
@@ -260,6 +262,10 @@ for backend in x11 wayland; do
         esac
     done
 done
+if [ "$shape_motion" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-shape-motion.py "$out" --linux "$appearance"
+    exit 0
+fi
 if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = gradients ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = collections ]; then
     set -- "$out" --linux "$appearance"
     if [ "$field_study" != fields ]; then set -- "$@" "--$field_study"; fi

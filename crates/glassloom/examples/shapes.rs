@@ -10,17 +10,24 @@ use glassloom::gpui::{
 struct Example {
     root: FocusHandle,
     state: usize,
+    motion: bool,
 }
 impl Render for Example {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        scene::study(w, self.state)
-            .track_focus(&self.root)
-            .on_key_down(cx.listener(|view, event: &KeyDownEvent, _, cx| {
+        let board = if self.motion {
+            scene::motion(self.state)
+        } else {
+            scene::study(w, self.state)
+        };
+        board.track_focus(&self.root).on_key_down(cx.listener(
+            |view, event: &KeyDownEvent, _, cx| {
                 if event.keystroke.key == "c" && !event.is_held {
-                    view.state = (view.state + 1) % scene::STATES;
+                    let count = if view.motion { 5 } else { scene::STATES };
+                    view.state = (view.state + 1) % count;
                     cx.notify();
                 }
-            }))
+            },
+        ))
     }
 }
 
@@ -43,7 +50,11 @@ fn main() {
                 window.focus(&root, cx);
                 #[cfg(not(gpui_accesskit))]
                 window.focus(&root);
-                cx.new(|_| Example { state: 0, root })
+                cx.new(|_| Example {
+                    state: 0,
+                    root,
+                    motion: std::env::args().any(|arg| arg == "--motion"),
+                })
             },
         );
         #[cfg(gpui_accesskit)]

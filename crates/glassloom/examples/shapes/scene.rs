@@ -9,7 +9,11 @@ use glassloom::{
 pub const SHIFTS: [i32; 6] = [-40, -20, 0, 20, 40, -40];
 pub const STATES: usize = 5 + 2 * SHIFTS.len();
 
-fn curves(continuous: bool, shift: Option<i32>) -> Div {
+pub fn motion(step: usize) -> Div {
+    curves(true, Some(SHIFTS[step]), true)
+}
+
+fn curves(continuous: bool, shift: Option<i32>, clipped: bool) -> Div {
     let mut board = div().relative().size_full();
     for (i, (left, width, color)) in [
         (0., 180., 0x666666),
@@ -66,6 +70,21 @@ fn curves(continuous: bool, shift: Option<i32>) -> Div {
                 lens([16., 24., 32.][i]).opaque(shift.is_none()),
             ),
         ] {
+            let surface = surface.continuous_corners(continuous);
+            if clipped && y == 64. {
+                // Clip the trailing 24 points while preserving the full lens geometry.
+                board = board.child(
+                    div()
+                        .absolute()
+                        .left(px(100. + 160. * i as f32 - w / 2.))
+                        .top(px(y - h / 2.))
+                        .w(px(w - 24.))
+                        .h(px(h))
+                        .overflow_hidden()
+                        .child(div().w(px(w)).h(px(h)).flex_none().child(surface)),
+                );
+                continue;
+            }
             board = board.child(
                 div()
                     .absolute()
@@ -73,7 +92,21 @@ fn curves(continuous: bool, shift: Option<i32>) -> Div {
                     .top(px(y - h / 2.))
                     .w(px(w))
                     .h(px(h))
-                    .child(surface.continuous_corners(continuous)),
+                    .child(surface),
+            );
+        }
+    }
+    if clipped {
+        // A later opaque sibling crosses both the lens and its clipped edge.
+        for x in [100., 260., 420.] {
+            board = board.child(
+                div()
+                    .absolute()
+                    .left(px(x - 48.))
+                    .top(px(72.))
+                    .w(px(112.))
+                    .h(px(4.))
+                    .bg(rgb(0x31915d)),
             );
         }
     }
@@ -83,10 +116,14 @@ fn curves(continuous: bool, shift: Option<i32>) -> Div {
 pub fn study(window: &Window, state: usize) -> Div {
     if state >= 5 {
         let step = state - 5;
-        return curves(step < SHIFTS.len(), Some(SHIFTS[step % SHIFTS.len()]));
+        return curves(
+            step < SHIFTS.len(),
+            Some(SHIFTS[step % SHIFTS.len()]),
+            false,
+        );
     }
     if state >= 3 {
-        return curves(state == 3, None);
+        return curves(state == 3, None, false);
     }
     let dark = matches!(
         window.appearance(),

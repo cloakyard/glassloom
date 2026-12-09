@@ -19,6 +19,7 @@ fn main() {
         println!("cargo:rerun-if-changed=reference/groups/GroupMotion.swift");
         for file in [
             "ControlRecording",
+            "ShapeMotion",
             "ButtonReplay",
             "PickerReplay",
             "SliderReplay",
@@ -55,6 +56,7 @@ fn main() {
                 "-static",
                 "reference/SwiftUIGlass.swift",
                 "reference/interaction/ControlRecording.swift",
+                "reference/interaction/ShapeMotion.swift",
                 "reference/interaction/ButtonReplay.swift",
                 "reference/interaction/PickerReplay.swift",
                 "reference/interaction/SliderReplay.swift",
