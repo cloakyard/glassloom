@@ -424,7 +424,9 @@ impl RenderOnce for GlassMenu {
             use crate::windows_access::*;
             let mut node = Node::new(Role::Button);
             node.set_label(self.label.to_string());
-            node.set_expanded(tracking.open);
+            // The pinned UIA adapter has Invoke for popup buttons, but no
+            // ExpandCollapse provider. The open popup exposes its own Menu tree.
+            node.set_has_popup(gpui::windows_accesskit::HasPopup::Menu);
             if disabled {
                 node.set_disabled()
             } else {
@@ -647,20 +649,38 @@ impl RenderOnce for GlassMenu {
                     let mut node = Node::new(Role::MenuItem);
                     node.set_label(item.label.to_string());
                     if enabled {
+                        node.add_action(Action::Focus);
                         node.add_action(Action::Click);
                     } else {
                         node.set_disabled();
                     }
                     let accessible_action = action.clone();
+                    let menu = state.clone();
                     row = row.child(control(
                         None,
                         Some(menu_id),
                         node,
                         selected.then(|| focus.clone()),
-                        move |_, w, cx| {
-                            if let Some(choose) = &accessible_action {
-                                choose(w, cx);
+                        move |request, w, cx| match request.action {
+                            Action::Focus if enabled && menu.read(cx).tracking.open => {
+                                crate::focus::focus(&menu.read(cx).focus.clone(), w, cx);
+                                menu.update(cx, |s, cx| {
+                                    s.scroll.scroll_to_item(i);
+                                    s.set(
+                                        Tracking {
+                                            active: Some(i),
+                                            ..s.tracking
+                                        },
+                                        cx,
+                                    );
+                                });
                             }
+                            Action::Click => {
+                                if let Some(choose) = &accessible_action {
+                                    choose(w, cx);
+                                }
+                            }
+                            _ => {}
                         },
                     ));
                 }

@@ -69,13 +69,16 @@ def menu(executable, folder):
             snap(last)
         key(hwnd, 0x1B)
         snap("finish")
-        controls = json.loads((folder / "observations.json").read_text())["states"][-1]["automation"]["controls"]
-        trigger, = [c for c in controls if c["name"] == "Layers"]
-        if trigger["invoke"]:
-            operate(hwnd, "invoke", "Button", "Layers")
-            snap("client-open")
-            operate(hwnd, "invoke", "MenuItem", "Soundings")
-            snap("client-choose")
+        operate(hwnd, "invoke", "Button", "Layers")
+        snap("client-open")
+        operate(hwnd, "focus", "MenuItem", "Soundings")
+        snap("client-focus")
+        key(hwnd, 0x0D)
+        snap("client-return")
+        operate(hwnd, "invoke", "Button", "Layers")
+        snap("client-reopen")
+        operate(hwnd, "invoke", "MenuItem", "Depth contours")
+        snap("client-choose")
 
 
 def sheet(executable, folder):
