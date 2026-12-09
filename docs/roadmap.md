@@ -1,11 +1,11 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 67 partial and 67 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 72 partial and 62 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 134 have evidence (33.3%), including 0 verified. 268 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 144 have evidence (35.8%), including 0 verified. 258 have no recorded comparison.
 
-**1.0 must-haves** · 0 of 45 components verified on all three platforms. 72/135 pairs have evidence (53.3%). 135 pairs still need verification.
+**1.0 must-haves** · 0 of 45 components verified on all three platforms. 82/135 pairs have evidence (60.7%). 135 pairs still need verification.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -26,11 +26,11 @@ Build first for people navigating a window, acting on a selection and editing se
 
 Work through the must-haves in this order. Carry the same fixture to Windows as soon as the D3D11 window is running so every workflow gains a third platform comparison.
 
-1. **Open and navigate a window.** Start with `WindowGroup`, `Text`, `toolbar`, `ToolbarItem` and `ToolbarItemGroup`. Pair a SwiftUI window containing a searchable list and detail view with the Rust app. Check readable text, toolbar placement after resize, selection, keyboard traversal and accessible names. Existing grouped-glass measurements provide the optical baseline.
+1. **Open and navigate a window.** The [searchable library comparison](research.md#searchable-library-windows) gives `WindowGroup`, `Text`, `toolbar`, `ToolbarItem` and `ToolbarItemGroup` their first Mac and Linux evidence. Selection survived resize and closing a second window. Follow up on Mac focus reporting, Linux disabled state, wider text and toolbar overflow. Existing grouped-glass measurements provide the optical baseline.
 2. **Act on a selection.** Add `contextMenu`, `alert` and `confirmationDialog` to the same flow. Compare secondary click, keyboard opening, default and destructive actions, cancellation, and where focus returns after dismissal.
 3. **Edit settings and return.** Open `Settings` from the app, edit a field, toggle a preference, select a value and move the strength slider. Compare the appearance at rest, drag stretch and recoil, screen-reader announcements and focus restoration.
 
-When the tiers were set, the nine named APIs in these three steps had no recorded comparison. Each fixture also exercises controls with partial evidence. Use the per-component checks to close each remaining platform gap. The 1.0 target is verification of every must-have on macOS, Linux and Windows, alongside the outstanding renderer, accessibility, performance and distribution checks.
+When the tiers were set, the nine named APIs in these three steps had no recorded comparison. Four still need a first comparison. Next, add context menus, alerts and confirmation dialogs to the library selection, then open a Settings scene. Each fixture also exercises controls with partial evidence. The 1.0 target is verification of every must-have on macOS, Linux and Windows, alongside the outstanding renderer, accessibility, performance and distribution checks.
 
 ## The parity test
 

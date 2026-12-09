@@ -232,6 +232,22 @@ On Linux, `GlassTextField` exposes plain text, caret and selection over AT-SPI. 
 
 The default clipboard belongs to the system. Pass `.private_clipboard(board.clone())` to each constructor's result with a shared `GlassFieldClipboard::default()` to keep transfers inside your app. The [comparison](research.md#single-line-fields) uses this option on Mac.
 
+## Open a searchable library window
+
+Run `cargo run --locked -p glassloom --example library` in a prepared macOS checkout. Select a place, resize the window, then press Command-F and type “p”. Choose Next to select Pine. New Window opens a fresh list with Lake selected. Close it to return to Pine. The Linux example uses Ctrl-F.
+
+Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `group.open(cx)` returns a task with the new window handle or an opening error. The example calls `.detach_and_log_err(cx)` as it opens the window. Create the search field and list selection inside the view factory so each window owns its state.
+
+```rust
+let toolbar = GlassToolbar::new("places-tools", GlassText::new("title", "Places"))
+    .item(GlassToolbarGroup::new("navigation", px(32.))
+        .button(previous)
+        .button(next))
+    .item(new_window);
+```
+
+Here `previous`, `next` and `new_window` are `GlassButton` values with their own accessible names and actions. `GlassText` inherits the surrounding text style. On macOS, the example sets a transparent titlebar and leaves space for the system window buttons. Glassloom lays out these toolbar items in the content view. System toolbar customization and overflow remain open. [Runnable scene](../crates/glassloom/examples/library/scene.rs) · [SwiftUI comparison](research.md#searchable-library-windows)
+
 ## Search a collection
 
 Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.

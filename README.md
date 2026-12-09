@@ -17,11 +17,11 @@
 ## Overview
 
 <!-- progress:start -->
-**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 67 partial and 67 planned.
+**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 72 partial and 62 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 134 have evidence (33.3%), including 0 verified. 268 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 144 have evidence (35.8%), including 0 verified. 258 have no recorded comparison.
 
-**1.0 must-haves** · 0 of 45 components verified on all three platforms. 72/135 pairs have evidence (53.3%). 135 pairs still need verification.
+**1.0 must-haves** · 0 of 45 components verified on all three platforms. 82/135 pairs have evidence (60.7%). 135 pairs still need verification.
 
 [7 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -32,6 +32,7 @@ The macOS preview uses Metal. An experimental Linux port runs the same surface A
 
 ## Features
 
+- Open a searchable list and detail view in independent windows with `GlassWindowGroup`. Group Previous and Next on glass and give New Window a separate action. [Integration example](docs/integration.md#open-a-searchable-library-window) · [SwiftUI and Linux comparisons](docs/research.md#searchable-library-windows)
 - Use [`GlassToolbarGroup`](docs/integration.md#group-two-toolbar-buttons) for a row or column of circular buttons with one shared backdrop. Each button keeps its own action and focus. [SwiftUI comparison](docs/research.md#shared-toolbar-buttons) · [Eight-button accessibility check](evidence/interaction/toolbar-group/ax.json)
 - Use the lower-level surface for three circles with different diameters and independent gaps. [Overlapping buttons](docs/integration.md#set-each-gap-independently) keep their own actions. All 15 click and drag paths matched SwiftUI on macOS. [Toolbar example](crates/glassloom/examples/toolbar.rs) · [Quarter-speed comparison](evidence/interaction/group-motion/retarget/light.mp4) · [Rim comparison](evidence/interaction/rim/light.png) · [Scrolling comparison](evidence/interaction/refraction/scroll/dark.mp4) · [Refraction study](docs/research.md#refraction-under-moving-content)
 - Present a `GlassSheet` for confirmation. Tab stays between the two actions. Use `GlassSheet::review` to open a second sheet. If controls disappear, [focus skips to the next surviving button](docs/research.md#focus-after-multiple-removals). [Sheet guide](docs/integration.md#present-a-confirmation-sheet) · [Standard and glass comparison](evidence/interaction/sheet/light.png) · [Half-speed focus replay](evidence/interaction/sheet/motion/light.mp4) · [Interrupted dismissal](docs/research.md#interrupted-sheet-presentation) · [Nested sheets](docs/integration.md#nest-a-confirmation-inside-a-review-sheet) · [Nested motion](evidence/interaction/sheet/nested/motion/light.mp4) · [Early Escape and reopening](docs/research.md#interrupted-nested-sheets)

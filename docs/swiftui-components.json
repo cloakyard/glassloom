@@ -44,7 +44,7 @@
     "title": "Text and indicators",
     "topic": "text-input-and-output",
     "items": [
-      {"name": "Text", "priority": "Must have", "check": "Check attributed text, selection, wrapping, truncation, dynamic sizing and material contrast."},
+      {"name": "Text", "priority": "Must have", "check": "Compare wrapping, truncation, attributed text, selection, dynamic sizing and contrast. Recheck the measured Linux text widths.", "rust": "GlassText", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library/linux/light/results.json"}},
       {"name": "Label", "priority": "Must have", "check": "Compare title and icon arrangements, baseline, hidden labels and accessible name.", "rust": "GlassLabel", "macOS": {"status": "Partial", "evidence": "evidence/interaction/links/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/links/linux/light/results.json"}},
       {"name": "TextField", "priority": "Must have", "check": "Check drag scrolling beyond the field, validation, undo across focus changes, live composition, assistive editing and native clipboard commands.", "rust": "GlassTextField", "macOS": {"status": "Partial", "evidence": "evidence/interaction/fields/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/fields/linux/light/results.json"}},
       {"name": "SecureField", "priority": "Must have", "check": "Verify secure keyboard entry, disclosure through accessibility, autofill and composition.", "rust": "GlassSecureField", "macOS": {"status": "Partial", "evidence": "evidence/interaction/fields/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/fields/linux/light/results.json"}},
@@ -92,10 +92,10 @@
     "title": "Toolbars and chrome",
     "topic": "toolbars",
     "items": [
-      {"name": "ToolbarItem", "priority": "Must have", "check": "Compare placement, overflow priority, customization and keyboard activation."},
-      {"name": "ToolbarItemGroup", "priority": "Must have", "check": "Match adaptive collapse and semantics in addition to glass grouping geometry."},
+      {"name": "ToolbarItem", "priority": "Must have", "check": "Compare additional placements, overflow priority, customization and keyboard activation.", "rust": "GlassToolbar", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library/linux/light/results.json"}},
+      {"name": "ToolbarItemGroup", "priority": "Must have", "check": "Compare semantic grouping, adaptive collapse, native hit areas and access to overflowed actions.", "rust": "GlassToolbarGroup", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library/linux/light/results.json"}},
       {"name": "ToolbarSpacer", "priority": "Good to have", "check": "Check fixed and flexible space and separation of glass groups."},
-      {"name": "toolbar", "priority": "Must have", "check": "Compare window and navigation bar placement, background visibility and item customization."},
+      {"name": "toolbar", "priority": "Must have", "check": "Compare native toolbar structure, dragging, background visibility, customization and overflow.", "rust": "GlassToolbar", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library/linux/light/results.json"}},
       {"name": "ToolbarTitleMenu", "priority": "Post-1.0", "check": "Compare title activation, menu alignment and dismissal."},
       {"name": "ToolbarOverflowMenu", "priority": "Good to have", "check": "Match overflow ordering, sizing and action delivery."},
       {"name": "DefaultToolbarItem", "priority": "Post-1.0", "check": "Check placement, removal and replacement of system-provided items."},
@@ -197,7 +197,7 @@
     "title": "Scenes and windows",
     "topic": "windows",
     "items": [
-      {"name": "WindowGroup", "priority": "Must have", "check": "Compare multiple instances, scene identity, restoration and keyboard focus."},
+      {"name": "WindowGroup", "priority": "Must have", "check": "Verify restoration after relaunch, document identity, window commands and focus across platforms.", "rust": "GlassWindowGroup", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library/linux/light/results.json"}},
       {"name": "Window", "priority": "Good to have", "check": "Match single-instance opening, sizing, title bar, focus and dismissal."},
       {"name": "UtilityWindow", "priority": "Post-1.0", "check": "Verify auxiliary window activation, floating behavior and lifetime."},
       {"name": "WindowVisibilityToggle", "priority": "Post-1.0", "check": "Match menu state and visibility across reopen and close."},

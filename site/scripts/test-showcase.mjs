@@ -1036,6 +1036,28 @@ async function checkCaptures(page) {
       }
     }
     {
+      const library = page.locator("#library-windows");
+      const figure = library.locator("figure:visible");
+      const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const mac = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#open-a-searchable-library-window");
+      for (const state of ["narrow", "second", "restored"]) {
+        await library.locator('input[value="' + state + '"]').check();
+        const images = figure.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.locator("..").getAttribute("data-step"), state);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert.equal(await figure.locator("figcaption [data-step]:visible").getAttribute("data-step"), state);
+        const caption = await figure.locator("figcaption").innerText();
+        assert(caption.includes(mac.gpui.comparison.max_toolbar_center_difference_pt[0] + " pt on Mac"));
+        assert(caption.includes(linux["x11-1"].comparison.max_toolbar_center_difference_pt[0] + " pt on Linux"));
+      }
+    }
+    {
       const timing = page.locator("#first-clear-draw figure:visible");
       const evidence = await (await page.request.get(new URL("/source/clear-timing.txt", origin).href)).json();
       const scores = evidence[appearance];

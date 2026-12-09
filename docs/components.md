@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 67 partial and 67 planned.**
+**0 of 134 verified on all three platforms. 72 partial and 62 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 134 have evidence (33.3%), including 0 verified. 268 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 144 have evidence (35.8%), including 0 verified. 258 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 67 | 67 | 134 |
-| Linux | 0 | 67 | 67 | 134 |
+| macOS | 0 | 72 | 62 | 134 |
+| Linux | 0 | 72 | 62 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -28,7 +28,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 72/135 | 135 |
+| Must have | 45 | 0 | 82/135 | 135 |
 | Good to have | 53 | 0 | 52/159 | 159 |
 | Post-1.0 | 36 | 0 | 10/108 | 108 |
 
@@ -74,7 +74,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | — | Planned | Planned | Planned | Check attributed text, selection, wrapping, truncation, dynamic sizing and material contrast. |
+| [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassText` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare wrapping, truncation, attributed text, selection, dynamic sizing and contrast. Recheck the measured Linux text widths. |
 | [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassLabel` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
 | [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassTextField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | Planned | Check drag scrolling beyond the field, validation, undo across focus changes, live composition, assistive editing and native clipboard commands. |
 | [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassSecureField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | Planned | Verify secure keyboard entry, disclosure through accessibility, autofill and composition. |
@@ -119,10 +119,10 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`ToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | — | Planned | Planned | Planned | Compare placement, overflow priority, customization and keyboard activation. |
-| [`ToolbarItemGroup`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | — | Planned | Planned | Planned | Match adaptive collapse and semantics in addition to glass grouping geometry. |
+| [`ToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbar` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare additional placements, overflow priority, customization and keyboard activation. |
+| [`ToolbarItemGroup`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbarGroup` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare semantic grouping, adaptive collapse, native hit areas and access to overflowed actions. |
 | [`ToolbarSpacer`](https://developer.apple.com/documentation/swiftui/toolbars) | Good to have | — | Planned | Planned | Planned | Check fixed and flexible space and separation of glass groups. |
-| [`toolbar`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | — | Planned | Planned | Planned | Compare window and navigation bar placement, background visibility and item customization. |
+| [`toolbar`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbar` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare native toolbar structure, dragging, background visibility, customization and overflow. |
 | [`ToolbarTitleMenu`](https://developer.apple.com/documentation/swiftui/toolbars) | Post-1.0 | — | Planned | Planned | Planned | Compare title activation, menu alignment and dismissal. |
 | [`ToolbarOverflowMenu`](https://developer.apple.com/documentation/swiftui/toolbars) | Good to have | — | Planned | Planned | Planned | Match overflow ordering, sizing and action delivery. |
 | [`DefaultToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) | Post-1.0 | — | Planned | Planned | Planned | Check placement, removal and replacement of system-provided items. |
@@ -218,7 +218,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`WindowGroup`](https://developer.apple.com/documentation/swiftui/windows) | Must have | — | Planned | Planned | Planned | Compare multiple instances, scene identity, restoration and keyboard focus. |
+| [`WindowGroup`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassWindowGroup` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Verify restoration after relaunch, document identity, window commands and focus across platforms. |
 | [`Window`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | — | Planned | Planned | Planned | Match single-instance opening, sizing, title bar, focus and dismissal. |
 | [`UtilityWindow`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | — | Planned | Planned | Planned | Verify auxiliary window activation, floating behavior and lifetime. |
 | [`WindowVisibilityToggle`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | — | Planned | Planned | Planned | Match menu state and visibility across reopen and close. |

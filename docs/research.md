@@ -774,6 +774,24 @@ The [grader](../scripts/verify-search.py) checks logs separately from the painte
 
 Run `./scripts/compare-search` on a 2× Mac and `./scripts/compare-linux --search` in each appearance. The saved window heights are post-input samples. Timing, token editing, pointer completion, live IME composition, accessibility and Windows remain open. This search fixture does not establish standalone TextField parity.
 
+### Searchable library windows
+
+The [SwiftUI reference](../reference/interaction/LibraryReference.swift) opens a real `WindowGroup` containing a selectable list, a search field and two detail lines of `Text`. Its window toolbar uses a `ToolbarItemGroup` for Previous and Next, and a separate `ToolbarItem` for New Window. The [Rust scene](../crates/glassloom/examples/library/scene.rs) opens the same four places on Metal, X11 and Wayland.
+
+| Action | Observed result |
+| --- | --- |
+| Choose Next, click Larch, press Down, choose Previous | The detail changed from Lake to Lagoon, Larch, Pine and back to Larch. |
+| Narrow the window from 680 to 500 pt | Larch stayed selected. All three actions kept their distance from the right edge. |
+| Focus Find, type “p”, press Tab, choose Next | The detail first read “Selected: No selection” and “1 place”, then showed Pine. |
+| Open a second window and advance twice | The second window started at Lake with four places and moved to Larch. |
+| Close the second window and widen the first | The original window still showed Pine and one place at both widths. |
+
+The [first Metal capture](../evidence/interaction/library/before/gpui/wide.png) placed the toolbar buttons 32 pt below SwiftUI, and the search shortcut missed the field. Giving focus a target on open and drawing into the transparent titlebar corrected both outcomes. The three button centers are now 26 pt from the top in all 12 configurations. The largest horizontal difference from SwiftUI was 9.5 pt on Mac and 14.5 pt on Linux. On Mac, the visible selection text matched SwiftUI’s horizontal origin and height. Its vertical origin and width differed by at most 0.5 pt. The Linux text ran up to 26.5 pt wider. [SwiftUI and Metal measurements](../evidence/interaction/library/results.json) · [Light Linux measurements](../evidence/interaction/library/linux/light/results.json) · [Dark Linux measurements](../evidence/interaction/library/linux/dark/results.json)
+
+The 13-step replay in both appearances produced 156 settled window captures across SwiftUI, Metal, and X11 and Wayland at 1× and 2× on llvmpipe. Vision read the expected selection and count from all 312 screenshot lines independently of the accessibility tree. A fresh replay reproduced all three measurement reports. X11 returned a black first capture in each of its four runs. The archive retains those frames. SwiftUI reported focus moving from the text field to the outline after Tab. Linux reported entry then tree. Mac Glassloom reported the window for both, even though the field accepted typing. On Linux the disabled buttons lost their click action but AT-SPI still exposed the enabled flag. Screen-reader navigation, toolbar overflow and customization, hardware Vulkan and Windows runtime behavior remain open.
+
+Run `./scripts/compare-library` on Mac, then `./scripts/compare-linux --library` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --library` with Docker. The Mac host also runs Vision on the Linux captures. Use the measurement Python environment to run `python3 scripts/verify-library.py --check-recorded` or regrade all three reports with `./scripts/check-preview`.
+
 ### Navigation and restoration
 
 The [SwiftUI window](../reference/interaction/NavigationReference.swift) and [Rust scene](../crates/glassloom/examples/navigation/scene.rs) share a 620 × 400 pt content area and [17 steps](../reference/interaction/navigation.steps). Each window starts at Library. A drag ending outside the link cancels activation. Opening the album and its photo adds two values to the path. Back removes one. Home saves the reopened path in memory and clears it. Restore returns to the photo. These three buttons are host actions in both implementations.
