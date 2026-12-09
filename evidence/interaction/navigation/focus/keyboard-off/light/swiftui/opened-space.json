@@ -1,0 +1,44 @@
+{
+  "controls" : [
+    {
+      "name" : "",
+      "role" : "AXTabGroup"
+    },
+    {
+      "enabled" : true,
+      "name" : "Library",
+      "role" : "AXRadioButton",
+      "selected" : true
+    },
+    {
+      "enabled" : true,
+      "name" : "Folders",
+      "role" : "AXRadioButton",
+      "selected" : false
+    },
+    {
+      "enabled" : true,
+      "name" : "Open album",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : false,
+      "name" : "Back",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : false,
+      "name" : "Home",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : false,
+      "name" : "Restore",
+      "role" : "AXButton"
+    }
+  ],
+  "focused" : {
+    "name" : "",
+    "role" : "AXWindow"
+  }
+}

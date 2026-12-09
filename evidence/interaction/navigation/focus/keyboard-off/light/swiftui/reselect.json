@@ -1,0 +1,39 @@
+{
+  "controls" : [
+    {
+      "name" : "",
+      "role" : "AXTabGroup"
+    },
+    {
+      "enabled" : true,
+      "name" : "Library",
+      "role" : "AXRadioButton",
+      "selected" : false
+    },
+    {
+      "enabled" : true,
+      "name" : "Folders",
+      "role" : "AXRadioButton",
+      "selected" : true
+    },
+    {
+      "enabled" : true,
+      "name" : "Landscapes",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : false,
+      "name" : "Favorites",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : true,
+      "name" : "Hide sidebar",
+      "role" : "AXButton"
+    }
+  ],
+  "focused" : {
+    "name" : "",
+    "role" : "AXWindow"
+  }
+}

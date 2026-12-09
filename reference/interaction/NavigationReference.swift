@@ -88,6 +88,19 @@ private final class StudyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
 
+private func inspectNavigation(_ tool: String, _ action: String, _ name: String, _ file: URL) async throws {
+    let pid = ProcessInfo.processInfo.processIdentifier
+    let status = try await Task.detached {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: tool)
+        process.arguments = [String(pid), action, name, file.path]
+        try process.run()
+        process.waitUntilExit()
+        return process.terminationStatus
+    }.value
+    guard status == 0 else { throw ReplayError(message: "Navigation AX helper exited with code \(status)") }
+}
+
 @main private enum NavigationReference {
     @MainActor static func main() {
         let app = NSApplication.shared
@@ -106,13 +119,23 @@ private final class StudyWindow: NSWindow {
                 try await Task.sleep(for: .milliseconds(500))
                 let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
                 let steps = try String(contentsOfFile: CommandLine.arguments[3], encoding: .utf8)
+                let focusHelper = CommandLine.arguments.count == 5 ? CommandLine.arguments[4] : nil
                 var states = [String]()
                 let sampling = ProcessInfo.processInfo.environment["GLASS_NAVIGATION_MOTION"] == "1"
                 var samples = [String]()
                 for line in steps.split(separator: "\n") {
                     let args = line.split(separator: " ")
-                    if args.count > 1 {
-                        let x = CGFloat(Int(args[1])!), y = CGFloat(Int(args[2])!)
+                    let observation = out.appendingPathComponent(String(args[0]) + ".json")
+                    if let focusHelper, args.count > 1, ["focus", "select"].contains(args[1]) {
+                        try await inspectNavigation(focusHelper, String(args[1]), args.dropFirst(2).joined(separator: " "), observation)
+                    } else if args.count > 1 && args[1] == "key" {
+                        guard args.dropFirst(2) == ["space"] else { throw ReplayError(message: "Unknown key") }
+                        recorder.key(true, " ", 49)
+                        try await Task.sleep(for: .milliseconds(80))
+                        recorder.key(false, " ", 49)
+                    } else if args.count > 1 {
+                        let start = args[1] == "click" ? 2 : 1
+                        let x = CGFloat(Int(args[start])!), y = CGFloat(Int(args[start+1])!)
                         recorder.mouse(.leftMouseDown, x, y)
                         try await Task.sleep(for: .milliseconds(80))
                         if args.count == 5 {
@@ -138,6 +161,7 @@ private final class StudyWindow: NSWindow {
                     try await Task.sleep(for: .milliseconds(600))
                     guard window.isKeyWindow && NSApp.isActive else { throw ReplayError(message: "Inactive navigation reference") }
                     try await recorder.capture(to: out.appendingPathComponent(String(args[0]) + ".png"))
+                    if let focusHelper { try await inspectNavigation(focusHelper, "read", "", observation) }
                     states.append(String(args[0]) + " " + model.status)
                     print(states.last!)
                 }
@@ -155,7 +179,11 @@ private final class StudyWindow: NSWindow {
                     "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
                     "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
                     "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion, "keyWindow": window.isKeyWindow]
-                try JSONSerialization.data(withJSONObject: details, options: [.prettyPrinted, .sortedKeys])
+                var conditions = details
+                if focusHelper != nil {
+                    conditions["keyboardNavigation"] = UserDefaults.standard.integer(forKey: "AppleKeyboardUIMode") & 2 != 0
+                }
+                try JSONSerialization.data(withJSONObject: conditions, options: [.prettyPrinted, .sortedKeys])
                     .write(to: out.appendingPathComponent("conditions.json"))
                 exit(0)
             } catch { print(error); exit(1) }
