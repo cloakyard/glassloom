@@ -58,6 +58,7 @@ for theme in light dark; do
     "$python" scripts/verify-library-toolbar-motion.py "$motion/linux/$theme" --linux "$theme" --check-recorded
 done
 "$python" scripts/verify-library-toolbar-drag.py evidence/interaction/library-toolbar-drag/calibrated --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py evidence/interaction/library-toolbar-drag/calibrated/windows/light --windows --check-recorded
 "$python" scripts/verify-library-toolbar-drag.py --check-recorded
 "$python" scripts/verify-library-toolbar-drag.py evidence/interaction/library-toolbar-drag/windows/light --windows --check-recorded
 "$python" scripts/verify-library-settings.py --check-recorded

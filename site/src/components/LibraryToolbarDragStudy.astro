@@ -1,21 +1,21 @@
 ---
-import mac from "../../../evidence/interaction/library-toolbar-drag/results.json";
-import windows from "../../../evidence/interaction/library-toolbar-drag/windows/light/results.json";
+import mac from "../../../evidence/interaction/library-toolbar-drag/calibrated/results.json";
+import windows from "../../../evidence/interaction/library-toolbar-drag/calibrated/windows/light/results.json";
 
 const images = import.meta.glob<string>([
-  "../../../evidence/interaction/library-toolbar-drag/{dark,light}/{swiftui,gpui}/{rest,pressed,cancelled,committed}.png",
-  "../../../evidence/interaction/library-toolbar-drag/windows/light/{rest,pressed,cancelled,committed}.png",
+  "../../../evidence/interaction/library-toolbar-drag/calibrated/{dark,light}/{swiftui,gpui}/{rest,pressed,cancelled,committed}.png",
+  "../../../evidence/interaction/library-toolbar-drag/calibrated/windows/light/{rest,pressed,cancelled,committed}.png",
 ], { eager: true, query: "?url", import: "default" });
 const steps = [
   ["rest", "Rest", "Lake is selected before the pointer goes down."],
   ["pressed", "Press", "The face changes as the pointer holds Next. Lake stays selected."],
-  ["cancelled", "Release outside", "Releasing 60 pt below Next leaves Lake selected."],
+  ["cancelled", "Release outside", "Releasing 60 pt below Next leaves Lake selected, even after the pointer moves back over the button."],
   ["committed", "Release inside", "Dragging back inside before releasing advances the selection once to Lagoon."],
 ] as const;
 ---
 <section id="toolbar-drag" tabindex="-1" class="measurement-study">
   <h2>Dragging a toolbar button</h2>
-  <p>These earlier captures follow selection during cancellation and re-entry. Press Next, drag away, then choose where to release.</p>
+  <p>Press Next, drag away, then choose where to release. Follow the visible selection as the calibrated face returns to rest.</p>
   <fieldset class="picker"><legend>Pointer gesture</legend>
     <div class="air-segments">{steps.map(([state, label]) => <label class="air-segment">
       <input type="radio" name="toolbar-gesture" value={state} checked={state === "pressed"} /><span>{label}</span>
@@ -32,7 +32,7 @@ const steps = [
         <span>{system.title}</span>
         {steps.map(([state]) => {
           const frame = system.result.states[state];
-          const src = images["../../../evidence/interaction/library-toolbar-drag/" + system.path + "/" + state + ".png"];
+          const src = images["../../../evidence/interaction/library-toolbar-drag/calibrated/" + system.path + "/" + state + ".png"];
           if (!src) throw new Error("Missing toolbar capture " + system.path + "/" + state);
           return <div data-gesture={state}>
             <div class="clip" style={'--left:' + (system.center - 67)}>
@@ -44,7 +44,7 @@ const steps = [
       </div>)}</div>
       <figcaption>{steps.map(([state, , caption]) => <span data-gesture={state}>{caption}</span>)}
         <p>Dragging the button kept the window stationary. Dragging blank titlebar space moved both Mac windows by 23 × 17 pt.</p>
-        <span class="study-links"><a href="/source/library-toolbar-drag.txt">Mac measurements</a>{theme === "light" && <a href="/source/library-toolbar-drag-windows.txt">Windows measurements</a>}</span>
+        <span class="study-links"><a href="/source/library-toolbar-drag-calibrated.txt">Mac measurements</a>{theme === "light" && <a href="/source/library-toolbar-drag-calibrated-windows.txt">Windows measurements</a>}</span>
       </figcaption>
     </figure>;
   })}
