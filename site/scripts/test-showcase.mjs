@@ -1011,6 +1011,30 @@ async function checkCaptures(page) {
       }
     }
     {
+      const bitmaps = page.locator("#bitmap-images");
+      const figure = bitmaps.locator("figure:visible");
+      const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const mac = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = (await (await page.request.get(links[1])).json())["wayland-2"];
+      for (const treatment of ["crop", "overflow", "tint", "glass"]) {
+        await bitmaps.locator('input[value="' + treatment + '"]').check();
+        const crops = figure.locator(".bitmap-crop:visible");
+        assert.equal(await crops.count(), 3);
+        for (const crop of await crops.all()) {
+          assert.equal(await crop.getAttribute("data-bitmap"), treatment);
+          const image = crop.locator("img");
+          await crop.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth === 1120, await image.elementHandle());
+          assert(await crop.evaluate(el => el.firstElementChild.getBoundingClientRect().width > el.clientWidth));
+        }
+        const caption = await figure.locator("figcaption").innerText();
+        const metric = treatment === "glass"
+          ? [mac.glass_rim_mae.toFixed(1), linux.glass_rim_mae.toFixed(1)]
+          : [mac.max_edge_error_pt + " pt", linux.max_edge_error_pt + " pt"];
+        assert(caption.includes(metric[0] + " on Mac and " + metric[1] + " on Wayland"));
+      }
+    }
+    {
       const fills = page.locator("#gradient-fills");
       const frame = fills.locator("figure:visible");
       for (const shape of ["angular", "radial", "linear"]) {
@@ -2003,6 +2027,9 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('main a[href="/showcase/studies/"]').click();
     await fallback.waitForURL("**/showcase/studies/");
     await fallback.locator('input[name=appearance][value="dark"]').check();
+    const bitmap = fallback.locator("#bitmap-images");
+    await bitmap.locator('input[value="overflow"]').check();
+    assert.equal(await bitmap.locator('figure.capture-dark .bitmap-crop[data-bitmap="overflow"]:visible').count(), 3);
     await fallback.locator('input[name=display-app][value=updates-direct]').check();
     await fallback.locator('input[name=display-frame][value=Before]').check();
     assert.equal(await fallback.locator("#display-step figure:visible").count(), 1);

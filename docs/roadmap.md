@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 66 partial and 68 planned.
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 67 partial and 67 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 132 have evidence (32.8%), including 0 verified. 270 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 134 have evidence (33.3%), including 0 verified. 268 have no recorded comparison.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -143,6 +143,10 @@ A [follow-up on release](research.md#switch-release-and-final-pixels) brought me
 ### Background colors and gradients
 
 [Adaptive color and gradients](research.md#adaptive-color-and-gradients) covers sRGB swatches and six linear, radial and angular fills in both appearances. Compare gamut, half-opacity blends, angular seams at 1× and animated backgrounds on hardware. Measure the effect of a changing backdrop on the glass pass.
+
+### Bitmap images
+
+Decorative bitmaps now have SwiftUI comparisons for asset density, sizing, crop alignment, template tint and alpha on Mac and Linux. The largest measured edge difference was 0.5 pt. Use the same artwork to check Regular rim changes, then compare interpolation, tiled and cap-inset assets, symbols and named accessibility images. Native Windows rendering remains open. [Recorded bitmap study](research.md#bitmap-layout-and-template-tint)
 
 ### Vector drawing and nested corners
 

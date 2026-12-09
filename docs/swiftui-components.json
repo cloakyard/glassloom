@@ -164,7 +164,7 @@
     "title": "Images, drawing and motion",
     "topic": "images",
     "items": [
-      {"name": "Image", "check": "Check asset scale, template and symbol rendering, resizing, tint and accessible labels."},
+      {"name": "Image", "check": "Check symbols, cap insets, tiling, interpolation, named assets and accessible labels. Verify Windows rendering.", "rust": "GlassImage", "macOS": {"status": "Partial", "evidence": "evidence/interaction/images/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/images/linux/light/results.json"}},
       {"name": "AsyncImage", "check": "Match loading, failure, cancellation, replacement and transition behavior."},
       {"name": "Canvas", "check": "Compare symbols, blend modes, nonrectangular clips, transforms and accessibility.", "topic": "drawing-and-graphics", "rust": "GlassCanvas", "macOS": {"status": "Partial", "evidence": "evidence/interaction/paths/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/paths/linux/light/results.json"}},
       {"name": "TimelineView", "check": "Match update schedules, pauses and reduced cadence.", "topic": "drawing-and-graphics"},

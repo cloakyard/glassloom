@@ -91,6 +91,8 @@ For navigation changes run `./scripts/compare-navigation` and `./scripts/compare
 
 For `GlassForm`, `GlassLabeledContent`, `GlassGroupBox` and `GlassGroup`, run `./scripts/compare-forms` and `./scripts/compare-linux --forms` in both appearances. Check the compact column and mirrored edges, nested fills and individual group padding. Compare text ink separately from marker edges. Require the switch to change twice and return visually, then check marker hits and both misses.
 
+For `GlassImage`, run `./scripts/compare-images` and `./scripts/compare-linux --images` in light and dark. Check both asset scales, anchor-dependent source colors, overhang, alpha and restoration. Grade glass rim pixels separately from the bare artwork. The [bitmap study](../../../docs/research.md#bitmap-layout-and-template-tint) links the reference inputs and measurements.
+
 For `GlassPath`, `GlassCanvas` and `GlassContainerShape`, run `./scripts/compare-paths` on a 2× Mac and `./scripts/compare-linux --paths` in both appearances. Check the 32 point classifications, winding reversal, nearest container, scoped clip and restored image. Report [stroke overlap](../../../docs/research.md#nested-corners-and-vector-paths) alongside the 1× grid limit. Run the paths example without `--study` to adjust the waves under live glass.
 
 For `GlassColor` and `GlassGradient`, run `./scripts/compare-gradients` and `./scripts/compare-linux --gradients` in both appearances. Normalize the embedded profiles and inspect each tile, including the single-pixel seam errors at 1×. Report the [swatch, opaque and varying-opacity errors](../../../docs/research.md#adaptive-color-and-gradients) separately. Press C in the gradients example to inspect the backdrops under glass.

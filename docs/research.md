@@ -436,6 +436,22 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Bitmap layout and template tint
+
+A 64 × 40 RGBA coastline provides opaque, partly transparent and transparent landmarks. SwiftUI and Glassloom used the same bytes for intrinsic 1× and 2× assets, stretch, fit, two aspect-fill crops, two template opacities and a backdrop. Each window showed six states across center, top-left and bottom-right alignment, unclipped fill, a Regular capsule and restoration. Native captures used a 2× Mac on macOS 27.2.1. Linux used X11 and Wayland with software Vulkan at 1× and 2×. [SwiftUI fixture](../reference/interaction/BitmapReference.swift) · [Apple’s image sizing guide](https://developer.apple.com/documentation/swiftui/fitting-images-into-available-space) · [Apple’s template rendering mode](https://developer.apple.com/documentation/swiftui/image/templaterenderingmode/template)
+
+| Runtime | Largest measured edge difference | Worst mean RGB difference per bitmap tile, light / dark | Regular capsule rim difference, light / dark |
+| --- | ---: | ---: | ---: |
+| Metal, 2× | 0.5 pt | 1.50 / 1.37 | 13.73 / 11.65 |
+| Linux, 2× | 0 pt | 1.06 / 1.37 | 13.77 / 11.68 |
+| Linux, 1× | 0.5 pt | 2.93 / 2.32 | 16.55 / 13.63 |
+
+Color differences are mean absolute sRGB channel differences on a 0–255 scale. The measured bounds cover both intrinsic sizes, fit and each fill’s edges. We also checked flat source pixels inside both crops to distinguish an incorrect anchor from an incorrect frame. The template swatches check alpha values 0, 88, 160 and 255 against the expected background and tint. Removing the capsule restored the measured artwork exactly. The rim shows a larger remaining optical difference than the underlying artwork. These measurements cover a single bitmap. [Mac measurements](../evidence/interaction/images/results.json) · [Linux light](../evidence/interaction/images/linux/light/results.json) · [Linux dark](../evidence/interaction/images/linux/dark/results.json)
+
+Repeat with `./scripts/compare-images` on a 2× Mac and `./scripts/compare-linux --images` in both appearances. To compare another Linux run with a particular Mac capture, use `python3 scripts/verify-images.py LINUX_RUN --linux light --reference MAC_RUN`.
+
+The bitmap example and external API also passed `cargo check --locked -p glassloom --target x86_64-pc-windows-gnu --example images --test api_0_1` on the Mac, both with default features and with `--features windows-glass`. A native Windows window capture is still pending.
+
 ### Adaptive color and gradients
 
 The [native SwiftUI scene](../reference/interaction/GradientReference.swift) and [GPUI scene](../crates/glassloom/examples/gradients/scene.rs) draw six 160 × 112 pt fills and three swatches. The second frame reverses the horizontal axis, moves the intermediate stop from 36% to 68%, moves the centers and rotates the full sweep. A third frame varies stop opacity independently. The fourth returns to the first. All ten GPUI windows restored the measured region exactly.
