@@ -217,7 +217,7 @@ The table compares 2× tonal steps with SwiftUI. Each entry is the mean absolute
 | Treatment | Light interior | Light rim | Dark interior | Dark rim |
 | --- | ---: | ---: | ---: | ---: |
 | Clear | 0.93 | 8.00 | 0.93 | 8.00 |
-| Regular | 4.07 | 16.56 | 3.80 | 13.65 |
+| Regular | 4.10 | 11.56 | 3.78 | 11.79 |
 | Frosted | 3.86 | 11.23 | 3.25 | 8.33 |
 
 [Light results](../evidence/windows/offscreen/light/results.txt) · [Dark results](../evidence/windows/offscreen/dark/results.txt) · [Crops and scores](../evidence/windows/offscreen)
@@ -267,10 +267,10 @@ On the labeled tonal steps at matched 2× scale, the live Linux windows scored a
 | Appearance | Material | Outer 2 pt rim |
 | --- | ---: | ---: |
 | Clear | 2.09 | 8.55 |
-| Regular | 4.44 | 16.86 |
+| Regular | 4.45 | 11.57 |
 | Frosted composition | 4.21 | 11.43 |
 
-Regular now has the highest rim error on this fixture. On the two contour chart positions, Regular's material error rises to 10.46 and 9.58. The native control uses platform typography. Additional controls need independent comparisons.
+On the two contour chart positions, Regular's material error is 10.05 and 9.34. The [capsule comparison](#regular-capsule-calibration) records the before and after at two sizes. The native control uses platform typography. Additional controls need independent comparisons.
 
 ### Linux backdrop copies
 
@@ -348,13 +348,13 @@ The initial held-out tonal-step capture showed how much the fixed light formula 
 
 The ramp showed a curved brightness response. At one sample row, native Regular mapped input levels 8, 122 and 247 to approximately 42, 127 and 172. Frosted mapped the same inputs to 47, 81 and 103. The two shaders now combine blurred and sharp color with a quadratic term in blurred luminance. Each dark preset also has its own directional rim intensity. Clear keeps its measured optical response, and strength interpolates through all three anchors. The optional SciPy fitting script reproduces the coefficients with `python3 scripts/fit-dark.py evidence/macos/dark`. [Fit and sampling geometry](../scripts/fit-dark.py)
 
-| Dark 2× tonal steps, MAE / 255 | Metal material before | Metal material now | Metal outer rim now | Linux material now | Linux outer rim now |
+| Dark 2× tonal steps, MAE / 255 | Metal material before | Metal material at initial fit | Metal rim at initial fit | Current Linux material | Current Linux rim |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Clear | 4.65 | 1.05 | 7.99 | 2.09 | 8.55 |
-| Regular | 66.99 | 3.59 | 13.89 | 4.26 | 14.19 |
+| Regular | 66.99 | 3.59 | 13.89 | 4.24 | 12.32 |
 | Frosted composition | 133.03 | 3.08 | 8.42 | 3.54 | 8.68 |
 
-Regular's material error on the shifted chart was 5.81 on Metal and 11.22 on software Vulkan at 2×. Regular's rim has the largest remaining error on the tonal steps. The macOS sweep exercised all 21 recorded strengths in both appearances. GPUI owns the glass background. The host control chooses the foreground color, as shown by the white specimen label in Dark Aqua. [Native verification](../evidence/macos/dark/native-results.txt) · [Linux comparison](../evidence/linux/windows/dark/native-comparison.png)
+The original dark Metal fit measured 5.81 on the shifted chart. The latest software Vulkan run measured 11.08 there at 2×. Regular's rim has the largest remaining error on the tonal steps. The macOS sweep exercised all 21 recorded strengths in both appearances. GPUI owns the glass background. The host control chooses the foreground color, as shown by the white specimen label in Dark Aqua. [Native verification](../evidence/macos/dark/native-results.txt) · [Linux comparison](../evidence/linux/windows/dark/native-comparison.png)
 
 Each Linux dark run starts with a light window, switches the real settings portal to dark, renders all 18 cases and restores light. The suite compares the round-trip pixels and requires identical Wayland and X11 frames at each scale. The 80 dark-suite captures include those transition frames. All 72 light-suite captures reproduced their previous client-area hashes on the measured Mesa software Vulkan adapter. Physical GPU timing and increased contrast remain separate gates. [Linux dark measurements](../evidence/linux/windows/dark/results.json)
 
@@ -616,11 +616,29 @@ The earlier vertical-page build matched 31 of 36 precise inputs in each appearan
 
 On macOS 27.2.1, both apps now agree on all 54 precise positions in each layout and appearance. With the child scrolled to 30 pt, a diagonal with 7 pt along the page moved the parent from 32 to 46 pt. Reversing the input returned it to 32 pt. A 7 pt step passed by a same-axis child at its edge moved the page 7 pt. Equal 4 pt components selected the vertical axis. On a vertical page this moved the parent 8 pt over the row. On a horizontal page it moved the column 4 pt while the parent held still. AppKit delivered one wheel event per step, with both components and no gesture or momentum phase. [Mac positions and restored lenses](../evidence/interaction/scroll-glass/nested/diagonals/mac/results.json)
 
-The four positions shown in the showcase also expose a material difference at identical offsets. Across both layouts and appearances, the mean absolute sRGB channel difference ranges from 6.58 to 13.76 levels inside the two Regular capsules and from 12.72 to 32.88 levels in their outermost 2 pt, on a 0–255 scale. Each reading uses the same two circular capsules from the paired, color-converted 2× window captures. The largest rim difference occurred in dark appearance on the vertical page, after the first 20 pt column step. [Per-position color measurements](../evidence/interaction/scroll-glass/nested/diagonals/mac/results.json)
+Four matching scroll positions exposed a material difference. In the earlier renderer the two Regular rims differed from SwiftUI by up to 32.88 sRGB levels in the outermost 2 pt. The largest error occurred after the first 20 pt column step on the dark vertical page. [Original color measurements](../evidence/interaction/scroll-glass/nested/diagonals/mac/results.json) · [Regular capsule calibration](#regular-capsule-calibration)
 
 On Linux software Vulkan, Wayland matched all 432 precise positions across two page directions, two appearances and 1×/2× scales. A virtual pointer delivered both components in one frame. The fixture recorded the event received by GPUI and the verifier checked its position and both deltas before reading the pixels. X11 matched all 136 discrete positions against the equivalent 78 pt Mac inputs. The exposed backdrop and measured lens regions restored exactly in every Glassloom run. Physical trackpad gestures, momentum, deeper nesting and Windows runtime behavior remain open. [Vertical light](../evidence/interaction/scroll-glass/nested/diagonals/linux/vertical/light/results.json) · [Vertical dark](../evidence/interaction/scroll-glass/nested/diagonals/linux/vertical/dark/results.json) · [Horizontal light](../evidence/interaction/scroll-glass/nested/diagonals/linux/horizontal/light/results.json) · [Horizontal dark](../evidence/interaction/scroll-glass/nested/diagonals/linux/horizontal/dark/results.json)
 
 Run `./scripts/compare-scroll-glass --nested --diagonals` on a 2× Mac with event posting and screen recording access. It targets the frontmost study window and restores the pointer. Run `./scripts/compare-linux --scroll-glass --nested --vertical-page` and repeat with `--horizontal-page`, in light and with `GLASS_APPEARANCE=dark`. Each archive retains the input log, start and return windows, and lossless pixel strips from every step. Regrade them with `./scripts/check-preview`.
+
+### Regular capsule calibration
+
+In the earlier renderer a 112 × 40 pt Regular capsule could sample up to 45 pt away at the edge, more than twice its 20 pt end radius. Limiting the distance from which Glassloom samples the backdrop improved the dark rim in an offscreen replay. Changing the highlight alone made that case worse. The renderer now caps the displacement at one end radius at Regular strength and preserves the face color in the directional reflection over the outer 2 pt. The correction fades toward Clear and Frosted. It applies to active, standard-contrast surfaces with circular ends. [Metal patch](../patches/gpui-0.2.2-glass-capsule.patch) · [Portable shader](../shaders/glass.wgsl)
+
+We tested the first two vertical-page positions in each appearance, then checked the other twelve positions, including the horizontal page. In the live 2× Mac windows the rim error at the original dark step fell from 32.88 to 12.50. Across all 16 positions, average rim error fell from 21.53 to 13.02 and average interior error from 9.80 to 8.61. The largest remaining rim error is 19.02 on the light horizontal page after scrolling across the child, close to its earlier 19.07. The light horizontal page's first interior reading rose from 6.58 to 7.08. Measurements are absolute sRGB channel differences on a 0–255 scale at matching page, row and column offsets. [Every position and native repeat](../evidence/interaction/scroll-glass/regular-rim/results.json) · [Mac input and restoration](../evidence/interaction/scroll-glass/regular-rim/mac/results.json)
+
+The 248 × 76 pt labeled capsule supplies a second size. Each before and after sweep recorded 59 frames per appearance on macOS 27.2.1. The table excludes foreground text and compares the same outer 2 pt. The two native repeats differed by at most 0.024 levels averaged over a rim. The Clear and composed Frosted control crops matched exactly across renderer versions. [Light controls](../evidence/interaction/scroll-glass/regular-rim/charts/light/conditions.json) · [Dark controls](../evidence/interaction/scroll-glass/regular-rim/charts/dark/conditions.json)
+
+| Larger capsule rim | Aqua before → after | Dark Aqua before → after |
+| --- | ---: | ---: |
+| Contour chart | 20.60 → 16.02 | 15.08 → 13.15 |
+| Shifted chart | 21.67 → 16.10 | 16.83 → 13.73 |
+| Tonal steps | 16.89 → 11.52 | 14.13 → 11.97 |
+
+The Linux replay uses the same Mac references. Wayland supplies precise pixel events, X11 supplies discrete steps, and each runs at 1× and 2× in both appearances and page directions. At 1× each reference pixel averages four 2× native sRGB samples. Across the 16 Linux resting comparisons, average rim error fell from 16.95 to 11.92. All 16 improved. Across 56 selected post-input comparisons, the new rim scores ranged from 8.86 to 19.25. The Windows comparison runs translated HLSL on the Mac adapter. Windows hardware and WARP measurements remain open. [Linux and Mac results](../evidence/interaction/scroll-glass/regular-rim/results.json) · [HLSL tonal steps](../evidence/windows/offscreen/summary.json)
+
+The separate installed-slider replay missed the first leftward position once on dark 2× Wayland. The requested value was 20% (105 pt). The first capture, taken 33–74 ms after the last pointer move, still showed 117.5 pt. The next capture showed 105 pt. A second complete consumer run passed both drags. In its first leftward frame the thumb reached 105 pt, stretched to 27 pt wide, recoiled to 23 pt and settled at 25 pt before release. The missed first frame keeps redraw timing open. [First capture](../evidence/interaction/scroll-glass/regular-rim/slider-dark-wayland-2/left-0.png) · [Next capture](../evidence/interaction/scroll-glass/regular-rim/slider-dark-wayland-2/left-1.png) · [Input and capture times](../evidence/interaction/scroll-glass/regular-rim/slider-dark-wayland-2/motion.json) · [Repeat](../evidence/interaction/scroll-glass/regular-rim/slider-dark-wayland-2/repeat/motion.json)
 
 ### Single-line fields
 

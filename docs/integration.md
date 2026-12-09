@@ -129,6 +129,18 @@ python3 scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
 
 To compare two renderer revisions, run the first command on each with the same probe fixtures. Supply their two output directories to `python3 scripts/verify-clear-rim.py target/rim-study --record BEFORE AFTER`. The grader checks focus, backdrops and the Regular-to-Frosted controls before comparing the images.
 
+## Check Regular capsules
+
+Use `GlassSurface::new(GlassMaterial::Regular, radius)` with a radius of half the shorter side for a circular-ended capsule. The renderer uses the actual radius when bending the backdrop. The scroll [example](../crates/glassloom/examples/scroll_glass.rs) shows two 112 × 40 pt capsules over independently moving children. Append `-- --nested` or `-- --horizontal-page` to try either page direction.
+
+Run `./scripts/compare-scroll-glass --nested --diagonals` for fresh Mac captures in both appearances. On Linux run `./scripts/compare-linux --scroll-glass --nested --vertical-page` and repeat with `--horizontal-page` and both values of `GLASS_APPEARANCE` (`light`, `dark`). Regrade the saved results in the measurement environment.
+
+```sh
+python3 scripts/verify-capsule-rim.py evidence/interaction/scroll-glass/regular-rim --check-recorded
+```
+
+The [calibration study](research.md#regular-capsule-calibration) includes the larger labeled capsule, areas measured, the position that improved least and the interior regression.
+
 ## Try Windows D3D11
 
 Use the checkout for the experimental Windows renderer. The standalone installer supports macOS and Linux. Windows keeps the opaque fill unless you enable the `windows-glass` feature. The [shader comparison](research.md#windows-d3d11) ran offscreen on a Mac. The Windows compiler, WARP software device and GPU still need native runs.

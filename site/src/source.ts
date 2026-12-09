@@ -201,6 +201,12 @@ export const sources = [
   { path: "evidence/interaction/sidebar/linux/dark/results.json", file: "sidebar-linux-dark", label: "Dark Linux sidebar and AT-SPI measurements" },
   { path: "crates/glassloom/examples/scroll_glass.rs", file: "scroll-glass.rs", label: "Scroll view example" },
   { path: "crates/glassloom/examples/scroll_glass/scene.rs", file: "scroll-glass-scene.rs", label: "Variable bands behind three materials" },
+  { path: "evidence/interaction/scroll-glass/regular-rim/results.json", file: "regular-capsule-rims", label: "Regular capsule color differences across sizes and scroll positions" },
+  { path: "evidence/interaction/scroll-glass/regular-rim/mac/results.json", file: "capsule-wheel-mac", label: "Mac wheel positions after the Regular capsule correction" },
+  ...["vertical", "horizontal"].flatMap(page => ["light", "dark"].map(theme => ({
+    path: `evidence/interaction/scroll-glass/regular-rim/linux/${page}/${theme}/results.json`,
+    file: `capsule-wheel-${page}-${theme}`, label: `Calibrated capsules on Linux · ${page} page · ${theme}`,
+  }))),
   { path: "evidence/interaction/scroll-glass/nested/diagonals/mac/results.json", file: "nested-wheel-diagonals", label: "Nested wheel positions on vertical and horizontal Mac pages" },
   ...["vertical", "horizontal"].flatMap(page => ["light", "dark"].map(theme => ({
     path: `evidence/interaction/scroll-glass/nested/diagonals/linux/${page}/${theme}/results.json`,

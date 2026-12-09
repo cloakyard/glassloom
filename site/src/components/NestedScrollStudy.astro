@@ -1,7 +1,9 @@
 ---
-import mac from "../../../evidence/interaction/scroll-glass/nested/diagonals/mac/results.json";
+import mac from "../../../evidence/interaction/scroll-glass/regular-rim/mac/results.json";
 
-const shots = import.meta.glob<string>("../../../evidence/interaction/scroll-glass/nested/diagonals/mac/**/{inner-first,inner-edge,cross-mid-forward,cross-mid-tie}.png",
+import optics from "../../../evidence/interaction/scroll-glass/regular-rim/results.json";
+
+const shots = import.meta.glob<string>("../../../evidence/interaction/scroll-glass/regular-rim/mac/{horizontal,vertical}/**/{inner-first,inner-edge,cross-mid-forward,cross-mid-tie}.png",
   { eager: true, query: "?url", import: "default" });
 const pages = ["vertical", "horizontal"] as const;
 const states = [
@@ -43,7 +45,7 @@ function captions(page: typeof pages[number]) {
           <span>{app === "swiftui" ? "SwiftUI" : "Glassloom on Mac"} · 2×</span>
           <div class="viewport">
             {states.map(([stage]) => {
-              const url = shots[`../../../evidence/interaction/scroll-glass/nested/diagonals/mac/${page}/${theme}/forward/${app}/${stage}.png`];
+              const url = shots[`../../../evidence/interaction/scroll-glass/regular-rim/mac/${page}/${theme}/forward/${app}/${stage}.png`];
               if (!url) throw new Error("Missing nested wheel capture " + stage);
               return <img class={stage} src={url} width={1040} height={app === "gpui" ? 770 : 704}
                 style={{ marginBlockStart: (-100 * (app === "gpui" ? 64 : 32) / 520) + "%" }}
@@ -58,11 +60,11 @@ function captions(page: typeof pages[number]) {
       </div>
       <figcaption>
         {states.map(([stage]) => {
-          const error = report.regular_lens_error_srgb[stage];
-          return <span class={stage}>{caption[stage]} Across both capsules, the average color difference is {error.interior.toFixed(1)}/255 inside and {error.rim.toFixed(1)}/255 at the rim.</span>;
+          const { before, after } = optics.nested[page][theme].metal[stage];
+          return <span class={stage}>{caption[stage]} Across both capsules, the rim color difference went from {before.rim.toFixed(1)} to {after.rim.toFixed(1)} out of 255. The interior difference is {after.interior.toFixed(1)}/255.</span>;
         })}
         <p>Glassloom matches {report.compared - report.mismatches.length} of {report.compared} SwiftUI wheel positions for this page and appearance.</p>
-        <span class="study-links"><a href="/source/nested-wheel-diagonals.txt">Mac wheel positions</a><a href={`/source/nested-wheel-${page}-${theme}.txt`}>Linux wheel comparisons</a><a href="/guide/#scroll-variable-sized-content">Nest scroll views</a></span>
+        <span class="study-links"><a href="/source/capsule-wheel-mac.txt">Mac wheel positions</a><a href={`/source/capsule-wheel-${page}-${theme}.txt`}>Linux wheel comparisons</a><a href="/source/regular-capsule-rims.txt">Rim measurements</a><a href="/guide/#scroll-variable-sized-content">Nest scroll views</a></span>
       </figcaption>
     </figure>;
   }))}

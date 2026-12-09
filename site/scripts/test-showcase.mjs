@@ -682,6 +682,7 @@ async function checkCaptures(page) {
       const nestedLinks = await nestedFigure.locator("a").evaluateAll(links => links.map(a => a.href));
       const nestedData = (await (await page.request.get(nestedLinks[0])).json())[direction][appearance].precise;
       const nestedLinux = await (await page.request.get(nestedLinks[1])).json();
+      const optics = (await (await page.request.get(nestedLinks[2])).json()).nested[direction][appearance];
       for (const scale of [1, 2]) {
         assert.equal(nestedLinux["wayland-" + scale].compared, 54);
         assert.equal(nestedLinux["x11-" + scale].compared, 17);
@@ -689,7 +690,10 @@ async function checkCaptures(page) {
       for (const stage of ["inner-first", "inner-edge", "cross-mid-forward", "cross-mid-tie"]) {
         await nestedScroll.locator('input[value="' + stage + '"]').check();
         const error = nestedData.regular_lens_error_srgb[stage];
-        assert((await nestedFigure.locator("figcaption").innerText()).includes(`${error.interior.toFixed(1)}/255 inside and ${error.rim.toFixed(1)}/255 at the rim`));
+        assert.deepEqual(optics.metal[stage].after, error);
+        const caption = await nestedFigure.locator("figcaption").innerText();
+        assert(caption.includes(`from ${optics.metal[stage].before.rim.toFixed(1)} to ${error.rim.toFixed(1)} out of 255`));
+        assert(caption.includes(`interior difference is ${error.interior.toFixed(1)}/255`));
         const panels = nestedFigure.locator(".windows > div");
         for (const [i, kind] of ["swiftui", "gpui"].entries()) {
           const panel = panels.nth(i);
