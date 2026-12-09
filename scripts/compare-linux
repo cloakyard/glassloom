@@ -8,6 +8,7 @@ nested_scroll=0
 nested_page=
 library_actions=0
 library_settings=0
+library_toolbar_motion=0
 library_settling=0
 field_study=fields
 example=linux_glass
@@ -80,6 +81,7 @@ elif [ "${1:-}" = --library ]; then
     shift
     if [ "${1:-}" = --actions ]; then library_actions=1; shift;
         if [ "${1:-}" = --settling ]; then library_settling=1; shift; fi
+    elif [ "${1:-}" = --toolbar-motion ]; then library_toolbar_motion=1; shift
     elif [ "${1:-}" = --settings ]; then library_settings=1; shift; fi
 elif [ "${1:-}" = --search ]; then
     example=search
@@ -311,7 +313,7 @@ for backend in x11 wayland; do
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
             fields) run_window -e GLASS_FIELDS=1 -e GLASS_FIELD_STUDY="$field_study" ;;
-            library) run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_ACTIONS="$library_actions" -e GLASS_LIBRARY_SETTINGS="$library_settings" ;;
+            library) run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_TOOLBAR_MOTION="$library_toolbar_motion" -e GLASS_LIBRARY_ACTIONS="$library_actions" -e GLASS_LIBRARY_SETTINGS="$library_settings" ;;
             search) run_window -e GLASS_SEARCH=1 ;;
             navigation) run_window -e GLASS_NAVIGATION=1 ;;
             forms) run_window -e GLASS_FORMS=1 ;;
@@ -334,8 +336,9 @@ for backend in x11 wayland; do
     done
 done
 if [ "$example" = library ]; then
-    if [ "$library_actions" = 1 ] || [ "$library_settings" = 1 ]; then
+    if [ "$library_actions" = 1 ] || [ "$library_settings" = 1 ] || [ "$library_toolbar_motion" = 1 ]; then
         study=actions
+        if [ "$library_toolbar_motion" = 1 ]; then study=toolbar-motion; fi
         if [ "$library_settings" = 1 ]; then study=settings; fi
         if [ "$(uname -s)" = Darwin ]; then
             xcrun swiftc reference/interaction/LibraryActionReadback.swift -o "$out/read-actions"

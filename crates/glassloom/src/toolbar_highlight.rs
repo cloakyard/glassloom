@@ -53,7 +53,8 @@ impl Transition {
                 (Pose::Outside, Pose::Held) => 0.16,
                 (_, Pose::Held) => 0.09,
                 (_, Pose::Outside) => 0.15,
-                (Pose::Held | Pose::Outside, _) => 0.42,
+                (Pose::Held | Pose::Outside, _) if dark => 0.32,
+                (Pose::Held | Pose::Outside, _) => 0.265,
                 _ => 0.,
             }
         };
@@ -158,7 +159,7 @@ impl Lift {
 
     fn sample(&self, now: Instant) -> (f32, bool) {
         let target = if self.held { 1. } else { 0. };
-        let duration = if self.held { 0.09 } else { 0.42 };
+        let duration = if self.held { 0.09 } else { 0.125 };
         let t = (now.duration_since(self.start).as_secs_f32() / duration).min(1.);
         (
             target + (self.from - target) * (1. - t).powi(3),

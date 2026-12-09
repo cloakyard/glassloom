@@ -212,6 +212,11 @@ def replay_settings(original, root):
 original, = windows()
 root, = eventually(ax_windows, "No accessible library window")
 resize(original, 680)
+if os.environ.get("GLASS_LIBRARY_TOOLBAR_MOTION") == "1":
+    from toolbar_motion import record
+    record(backend, scale, lambda: windows()[original], rect(button(root, "Next")), out, os.environ["GLASS_APPEARANCE"])
+    sys.exit(0)
+
 if os.environ.get("GLASS_LIBRARY_SETTINGS") == "1":
     replay_settings(original, root)
     sys.exit(0)

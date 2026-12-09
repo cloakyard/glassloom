@@ -349,6 +349,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/verify-library*.py
+            /reference/interaction/toolbar-motion.json
+            /evidence/interaction/library-toolbar-motion/mac/*/swiftui/
             /scripts/verify-windows-library.py
             /scripts/verify-windows-fields.py
             /scripts/verify-windows-layouts.py
@@ -442,6 +444,10 @@ jobs:
           target/grading/bin/python scripts/verify-windows-fields.py target/windows-study/field-ranges
           target/read-text target/windows-study/library
           target/grading/bin/python scripts/verify-library-settings.py target/windows-study/library --windows
+          for theme in light dark; do
+            target/read-text "target/windows-study/toolbar-motion/$theme"
+          done
+          target/grading/bin/python scripts/verify-library-toolbar-motion.py target/windows-study/toolbar-motion --windows
           target/read-text target/windows-study/toolbar-drag
           target/grading/bin/python scripts/verify-library-toolbar-drag.py target/windows-study/toolbar-drag --windows
           for study in navigation actions; do
