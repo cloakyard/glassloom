@@ -47,6 +47,7 @@ struct Specimen {
     cancelled: i32,
     control: Control,
     selection: usize,
+    slider_steps: Option<Vec<i32>>,
     disabled: bool,
     alternate: bool,
     progress: indicators::Mode,
@@ -261,7 +262,11 @@ impl Render for Specimen {
         if self.control == Control::Slider {
             let schedule = std::env::var("GLASS_SLIDER_SCHEDULE");
             let hint = matches!(schedule.as_deref(), Ok("layer" | "both"));
-            let smooth = matches!(schedule.as_deref(), Ok("smooth" | "smooth-double"));
+            let smooth = matches!(
+                schedule.as_deref(),
+                Ok("smooth" | "smooth-double" | "smooth-reduced")
+            );
+            let stepped = self.slider_steps.is_some();
             let slider = GlassSlider::new(
                 "specimen",
                 "Distance",
@@ -270,6 +275,10 @@ impl Render for Specimen {
                 move |value, w, cx| {
                     let _ = view.update(cx, |view, cx| {
                         view.selection = value.round() as usize;
+                        if let Some(edits) = view.slider_steps.as_mut() {
+                            assert_eq!(value % 500., 0., "slider published an off-grid step");
+                            edits.push(view.selection as i32);
+                        }
                         cx.notify();
                         view.actions += 1;
                         if hint && !glassloom::request_glass_frame(w) {
@@ -278,14 +287,16 @@ impl Render for Specimen {
                     });
                 },
             )
-            .smooth_tracking(smooth);
+            .smooth_tracking(smooth)
+            .reduce_motion(schedule.as_deref() == Ok("smooth-reduced"));
+            let slider = if stepped { slider.step(500.) } else { slider };
             return div()
                 .size_full()
                 .flex()
                 .items_center()
                 .justify_center()
                 .bg(rgb(0x388fa3))
-                .child(div().w(px(252.)).child(slider));
+                .child(div().w(px(if stepped { 280. } else { 252. })).child(slider));
         }
         if self.control == Control::Checkbox {
             let items = [self.selection & 1 != 0, self.selection & 2 != 0];
@@ -611,6 +622,12 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 return match op {
                     5 => v.actions,
                     6 => v.cancelled,
+                    100.. => v
+                        .slider_steps
+                        .as_ref()
+                        .and_then(|steps| steps.get((op - 100) as usize))
+                        .copied()
+                        .unwrap_or(-1),
                     _ => v.selection as i32,
                 };
             }
@@ -706,6 +723,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             .set(probe_button_drawable)
             .expect("install the presentation observer once");
     }
+    let stepped = std::env::var("GLASS_SLIDER_STEPPED").as_deref() == Ok("1");
     let control = match flag {
         "--capture-indicators" => Control::Indicators,
         "--capture-stepper" => Control::Stepper,
@@ -749,7 +767,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         fallback_actions: 0,
                         cancelled: 0,
                         control,
+                        slider_steps: stepped.then(Vec::new),
                         selection: match control {
+                            Control::Slider if stepped => 6000,
                             Control::Slider => 5000,
                             Control::Stepper => 10,
                             _ => 0,

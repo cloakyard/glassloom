@@ -290,9 +290,9 @@ impl GlassSlider {
         self.reduce_motion = reduce;
         self
     }
-    /// Ask for an earlier frame and ease the thumb and track together on continuous
-    /// drags. Opt-in on macOS with three drawables. Stepped sliders, Reduce Motion
-    /// and windows without an early frame request keep direct tracking.
+    /// Ease the thumb and track together during a pointer drag. A stepped slider
+    /// still publishes each snapped value immediately. This opt-in uses early frames
+    /// in active three-buffer Mac windows. Reduce Motion uses direct tracking.
     pub fn smooth_tracking(mut self, enabled: bool) -> Self {
         self.smooth_tracking = enabled;
         self
@@ -343,7 +343,7 @@ impl RenderOnce for GlassSlider {
             window.blur();
         }
         let reduced = self.reduce_motion || reduced_motion(cx);
-        let smooth = self.smooth_tracking && scale.step.is_none() && !reduced && !disabled;
+        let smooth = self.smooth_tracking && !reduced && !disabled;
         let (thumb, follow) = state.update(cx, |s, cx| {
             if !smooth {
                 s.follow = None;

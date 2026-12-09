@@ -1509,9 +1509,9 @@ Add `slider` as a child of a container with room for a 26 pt row. Here the thumb
 
 If you round a continuous value before storing it, holding the pointer still will not keep sending the same fractional edit. A new press can request that value again.
 
-For [smoother continuous dragging](research.md#continuous-slider-travel), omit `.step(5.)` and `.ticks(true)` above and add `.smooth_tracking(true)`. The thumb and filled track move together between edits. Your callback still receives each new value immediately. Keep `cx.notify()` in the callback. The slider asks for its own early redraw, so omit a manual frame request.
+Add `.smooth_tracking(true)` to ease the thumb and filled track during a pointer drag. Keep `.step(5.)` for a discrete control. Its callback receives each snapped value immediately and the thumb can move between those positions on screen. Omit the step for continuous input. Keep `cx.notify()` in the callback. See the [stepped](research.md#stepped-slider-travel) and [continuous](research.md#continuous-slider-travel) comparisons.
 
-This option works in an active three-buffer Mac window. Stepped sliders, Reduce Motion, two-buffer windows and other backends keep direct tracking. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off, name the callback’s second parameter `window` and call `glassloom::request_glass_frame(window);` immediately after `cx.notify();`.
+Smooth tracking requires an active three-buffer Mac window. Reduce Motion, two-buffer windows and other backends use direct tracking. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off and call `glassloom::request_glass_frame(window)` immediately after `cx.notify()` in the callback.
 
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. For pointer gestures, `.on_editing_change(...)` reports the start and end of tracking. Escape ends tracking and keeps the last published value. Dragging past either end clamps the value.
 
