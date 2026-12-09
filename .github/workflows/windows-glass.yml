@@ -1,0 +1,75 @@
+name: Windows glass comparison
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/windows-glass.yml'
+      - 'ports/windows/**'
+      - 'crates/glassloom/tests/d3d11.rs'
+      - 'patches/gpui-0.2.2-glass-d3d11.patch'
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 55
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+            crates/glassloom
+            patches
+            ports/windows
+            scripts
+            src
+      - name: Prepare pinned GPUI
+        shell: bash
+        run: ./scripts/prepare
+      - name: Record native environment
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/windows-study | Out-Null
+          $os = Get-CimInstance Win32_OperatingSystem
+          @{
+            os = $os.Caption
+            build = $os.BuildNumber
+            architecture = $os.OSArchitecture
+            display_adapters = @(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion)
+            rust = (rustc -V)
+            revision = $env:GITHUB_SHA
+            run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          } | ConvertTo-Json -Depth 3 | Set-Content target/windows-study/environment.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
+      - name: Run native D3D11 WARP readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked -p glassloom --features windows-glass --test d3d11 -- --nocapture | tee target/windows-study/warp.txt
+          grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
+      - name: Build and replay the library
+        shell: bash
+        run: |
+          cargo build --locked -p glassloom --features windows-glass --example library
+          python -m pip install Pillow
+          python ports/windows/library.py target/debug/examples/library.exe target/windows-study
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-glass
+          path: target/windows-study/
+          if-no-files-found: warn
