@@ -35,7 +35,13 @@ def record(executable, output, theme):
                     held = event == "down"
                 at = now()
                 commands.append(dict(phase=step["phase"], ms=at))
-                while now() - at < step["hold"]:
+                # DWM may return incomplete client bands under load. Keep this pose
+                # until it has a complete late sample, and record any extra dwell.
+                deadline = at + step["hold"]
+                first_frame = len(times)
+                while now() < deadline or len(times) == first_frame or times[-1] < deadline - 65:
+                    if now() > deadline + 2000:
+                        raise RuntimeError("No settled Windows readback for " + step["phase"])
                     if ctypes.windll.user32.GetForegroundWindow() != hwnd:
                         raise RuntimeError("Toolbar window lost foreground")
                     start = now()
@@ -48,9 +54,10 @@ def record(executable, output, theme):
         finally:
             if held:
                 pointer(hwnd, cx, cy+60, 4)
+        finished = now()
         assert capture("returned", "Place Library", 1) == hwnd
         np.savez_compressed(output / "frames.npz", rgb=frames)
-        (output / "timeline.json").write_text(json.dumps(dict(commands=commands, frames_ms=times, scale=1,
+        (output / "timeline.json").write_text(json.dumps(dict(commands=commands, end_ms=finished, frames_ms=times, scale=1,
             appearance=theme, width=width, height=height, crop=[left, top], size=first["size"]), indent=2) + "\n")
 
 

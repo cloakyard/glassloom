@@ -79,7 +79,7 @@ def measure(directory, theme, pack=False):
     report, trace, crops = {}, {}, []
     for index, step in enumerate(commands):
         start = step["ms"]
-        end = commands[index+1]["ms"] if index+1 < len(commands) else start + RECIPE[index]["hold"]
+        end = commands[index+1]["ms"] if index+1 < len(commands) else meta.get("end_ms", start + RECIPE[index]["hold"])
         assert end - start >= RECIPE[index]["hold"] - 5, (directory, step)
         within = np.flatnonzero((t >= start) & (t < end))
         assert len(within) and t[within[-1]] >= start + 100, (directory, step)
