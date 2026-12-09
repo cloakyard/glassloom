@@ -745,6 +745,18 @@ The original Linux fields exposed roles and focus without a Text interface. The 
 
 Run `./scripts/compare-fields` on a 2× Mac. For Linux run `./scripts/compare-linux --fields` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --fields` against the archived SwiftUI samples.
 
+### Windows text ranges
+
+The public fields example runs at 96 DPI on Windows Server 2022. The SwiftUI reference runs on macOS 27.2.1 at 2× in light appearance. The Windows client reads and selects text through `IUIAutomationTextPattern`. The native Mac replay uses the SwiftUI field editor, mouse and keyboard. The grader compares UTF-16 positions and rendered highlights in the captured windows.
+
+After selecting and replacing the second word in “lake lake”, Undo restores the word and its selection. The Unicode sample combines a wave emoji with a decomposed accented e. The two visible characters occupy four UTF-16 units, starting at offset one. Across six nonempty selections, Windows reported both highlight edges within 1 pt of its own painted pixels. The right edge of the Unicode selection lay 3.5 pt left of SwiftUI’s, measured from the field’s left edge. The Windows provider builds character ranges from grapheme boundaries and places them using the shaped glyphs. A client that sets a new value should wait until its text pattern reports that value before acquiring a range into it. A range from the previous value can expire.
+
+The Windows password control exposes its name and protected state with no text pattern, value pattern or descendant text nodes in the sample. Three dots remained on screen after Cut and Copy. Both commands preserved the previous plain text in the disposable Windows clipboard and the Mac fixture’s private pasteboard. Autofill, IME input, mixed-direction range geometry and higher Windows display scales remain open. [Range measurements](../evidence/interaction/fields/ranges/windows/light/results.json) · [SwiftUI states](../evidence/interaction/fields/ranges/light/swiftui/states.txt)
+
+The original .NET Framework UI Automation client exited while reading a range from the empty field on this runner. The native COM client exercises that same empty field and the nonempty selections. Compatibility with the managed reader remains open. [Managed-client test run](https://github.com/cloakyard/glassloom/actions/runs/48286737395)
+
+A separate replay starts Narrator and requests its last spoken phrase after focusing the library field and list. The hosted runner had zero wave output devices even with its audio service running. Neither control produced a confirmed phrase. A Windows desktop with working audio is still needed to verify announcements. [Narrator readback](../evidence/interaction/fields/ranges/windows/light/narrator.json) · [Microsoft’s Narrator commands](https://support.microsoft.com/en-us/accessibility/windows/narrator/chapter-2-narrator-basics)
+
 ### Pointer selection and undo
 
 Type “lake lake” into a SwiftUI text field. One Undo clears all nine characters. Redo, double-click the second word and type “la”. Undo restores “lake” and selects that word. Type “k” now and Redo leaves “lake k” alone. Two consecutive Backspaces also undo together, with both restored letters selected.
@@ -849,7 +861,7 @@ On Windows Server 2022 at 96 DPI, an external UI Automation client read field va
 | Open Larch’s menu while Pine is selected | Windows exposed the menu and its two commands. Invoking Remove opened a confirmation naming Larch. Cancel preserved Pine and returned focus to Places. |
 | Invoke Mark reviewed, then explicitly remove Larch | The rendered receipts advanced to one review and one deletion. Three rows remained. Down selected Lake with focus on the list. |
 
-The Windows review alert reports a text control and the confirmation reports a pane. Both expose their title and action buttons. SwiftUI reports a sheet. The direct invocation of Next left Windows focus on that button when it became disabled at the last place. In the pointer replay focus stayed on the list. Narrator speech, text-range selection, offscreen rows and higher display scales remain open. [Assistive actions and native comparison](../evidence/interaction/library-accessibility/windows/light/results.json) · [Windows screenshots](../evidence/interaction/library-accessibility/windows/light)
+The Windows review alert reports a text control and the confirmation reports a pane. Both expose their title and action buttons. SwiftUI reports a sheet. The direct invocation of Next left Windows focus on that button when it became disabled at the last place. In the pointer replay focus stayed on the list. The [Windows field comparison](#windows-text-ranges) covers text selection separately. Offscreen rows and higher display scales remain open. [Assistive actions and native comparison](../evidence/interaction/library-accessibility/windows/light/results.json) · [Windows screenshots](../evidence/interaction/library-accessibility/windows/light)
 
 ### Navigation and restoration
 

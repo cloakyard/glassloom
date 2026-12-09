@@ -1,0 +1,910 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "name",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": ""
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "two-words",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "lake lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "lake lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "lake lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "lake lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "replace",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "lake l"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "lake l"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undo-edit",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "lake lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "lake lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "lake lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "lake lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "whole",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "lake lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "lake lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unicode-pair",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "a\ud83c\udf0ae\u0301 lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "a\ud83c\udf0ae\u0301 lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unicode-replaced",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "ap lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "ap lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unicode-undo",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter name",
+          "enabled": true,
+          "rect": [
+            57,
+            72,
+            302,
+            22
+          ],
+          "value": "a\ud83c\udf0ae\u0301 lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "a\ud83c\udf0ae\u0301 lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "masked-three",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter password",
+          "enabled": true,
+          "rect": [
+            57,
+            134,
+            302,
+            22
+          ]
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "a\ud83c\udf0ae\u0301 lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "masked-cut",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter password",
+          "enabled": true,
+          "rect": [
+            57,
+            134,
+            302,
+            22
+          ]
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "a\ud83c\udf0ae\u0301 lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "masked-copy",
+      "window": 196826,
+      "title": "Glass fields",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        416,
+        206
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass fields",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            432,
+            245
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Enter password",
+          "enabled": true,
+          "rect": [
+            57,
+            134,
+            302,
+            22
+          ]
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Enter name",
+            "enabled": true,
+            "rect": [
+              57,
+              72,
+              302,
+              22
+            ],
+            "value": "a\ud83c\udf0ae\u0301 lake"
+          },
+          {
+            "role": "Edit",
+            "name": "Enter password",
+            "enabled": true,
+            "rect": [
+              57,
+              134,
+              302,
+              22
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

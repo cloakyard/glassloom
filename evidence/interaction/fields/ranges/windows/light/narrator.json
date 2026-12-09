@@ -1,0 +1,12 @@
+{
+  "installed": true,
+  "started": true,
+  "phrases": {
+    "Find places": null,
+    "Places": null
+  },
+  "audio_service": "Running",
+  "wave_output_devices": 0,
+  "library_window": "Place Library",
+  "status": "No complete field and list speech readback"
+}

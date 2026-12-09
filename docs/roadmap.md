@@ -3,9 +3,9 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 77 partial and 57 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 171 have evidence (42.5%), including 0 verified. 231 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 172 have evidence (42.8%), including 0 verified. 230 have no recorded comparison.
 
-**1.0 must-haves** · 0 of 45 components verified on all three platforms. 106/135 pairs have evidence (78.5%). 135 pairs still need verification.
+**1.0 must-haves** · 0 of 45 components verified on all three platforms. 107/135 pairs have evidence (79.3%). 135 pairs still need verification.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -30,7 +30,7 @@ Work through the must-haves in this order. Use the native Windows runner to carr
 2. **Act on a selection.** The [row-action comparison](research.md#actions-on-a-library-row) covers `contextMenu`, `alert` and `confirmationDialog` across the three desktop platforms. Secondary clicks target the clicked row, Return accepts the review alert and leaves the destructive choice pending, and cancellation preserves selection. At 2× on one-CPU Wayland, the review count could remain stale in the first capture after dismissal. Measure loaded redraw latency alongside assistive announcements, long labels and motion.
 3. **Edit settings and return.** The [Settings comparison](research.md#the-settings-window) covers an app shortcut, a settings link, four edits and the return to each of two library windows. The shortcut reuses the open window. Both libraries see the same preferences, and typing after close leaves search alone until Find is invoked again. The [Windows replay](research.md#the-settings-window) now covers all 13 states at 100% scaling.
 
-All 45 must-have components now have a first comparison on Mac and Linux. Every must-have still needs full verification. Windows now covers navigation and row actions at 96 DPI. The [Windows assistive replay](research.md#windows-assistive-controls) follows field edits, row selection, dialog actions and restored list focus. Next, check Narrator speech and text-range navigation, then extend assistive editing to Settings controls. Match the [toolbar press highlight](research.md#dragging-a-toolbar-button) and measure drag stretch and recoil against SwiftUI. On Mac and Linux, finish keyboard traversal and assistive focus reporting for the form controls, then compare the moving thumb and recoil against SwiftUI. Keep pane navigation and durable preference storage as separate Settings checks.
+All 45 must-have components now have a first comparison on Mac and Linux. Every must-have still needs full verification. Windows now covers navigation and row actions at 96 DPI. The [Windows assistive replay](research.md#windows-assistive-controls) follows field edits, row selection, dialog actions and restored list focus. The [field study](research.md#windows-text-ranges) compares Windows text selection, undo and password protection with SwiftUI. Extend Windows assistive editing to the Settings form and check field and list announcements with Narrator. Match the [toolbar press highlight](research.md#dragging-a-toolbar-button) and measure drag stretch and recoil against SwiftUI. On Mac and Linux, finish keyboard traversal and assistive focus reporting for the form controls, then compare the moving thumb and recoil against SwiftUI. Keep pane navigation and durable preference storage as separate Settings checks.
 
 ## The parity test
 
@@ -180,7 +180,7 @@ The [shape study](research.md#shape-outlines-and-glass) compares six filled shap
 
 ### Single-line fields
 
-The [field comparison](research.md#single-line-fields) covers word editing, focus, masking and clipboard behavior on Mac and software Linux. Linux AT-SPI can read the name, select a word and move the caret. The [pointer and undo study](research.md#pointer-selection-and-undo) covers dragging within the field and grouped edits. The [Linux typography comparison](research.md#linux-field-typography) reduced the two-word selection gap to 1 pt. Check the two uppercase regressions, additional scripts and fonts, drag selection across a scrolling edge, undo across focus changes, validation, input methods, native clipboard commands, secure keyboard entry, autofill, assistive text replacement and Windows before treating these fields as verified.
+The [field comparison](research.md#single-line-fields) covers word editing, focus, masking and clipboard behavior on Mac and software Linux. Linux AT-SPI can read the name, select a word and move the caret. The [pointer and undo study](research.md#pointer-selection-and-undo) covers dragging within the field and grouped edits. The [Linux typography comparison](research.md#linux-field-typography) reduced the two-word selection gap to 1 pt. Check the two uppercase regressions, additional scripts and fonts, drag selection across a scrolling edge, undo across focus changes, validation, input methods, native clipboard commands, secure keyboard entry, autofill, assistive edits in mixed-direction text and higher Windows display scales before treating these fields as verified.
 
 ### Search and completion
 

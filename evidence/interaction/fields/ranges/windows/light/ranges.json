@@ -1,0 +1,278 @@
+{
+  "name": {
+    "value": "",
+    "selected": "",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "bbd6e7f99e3531ef3fedfdb8feb81b57ffa0a26671145eba31ebee694d739e4a"
+  },
+  "two-words": {
+    "value": "lake lake",
+    "selected": "",
+    "start_utf16": 9,
+    "rectangles": [
+      {
+        "x": 54.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "10664f0765d5a872fd69cce8ab8e72a5253edf8edcd169e025d3c35b546e9094"
+  },
+  "second": {
+    "value": "lake lake",
+    "selected": "lake",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 31.0,
+        "y": 2.0,
+        "w": 23.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "e5698b39a427658f3dcbf46b6c75275b2ad28404fa53bdd6d2789d4a21b02f96"
+  },
+  "replace": {
+    "value": "lake l",
+    "selected": "",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "5f6a33ffd881b1bb7f77e7570ac5b462fe8c35dd09e18c8ab04ee0be73797000"
+  },
+  "undo-edit": {
+    "value": "lake lake",
+    "selected": "lake",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 31.0,
+        "y": 2.0,
+        "w": 23.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "e5698b39a427658f3dcbf46b6c75275b2ad28404fa53bdd6d2789d4a21b02f96"
+  },
+  "first": {
+    "value": "lake lake",
+    "selected": "lake",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 23.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "95ee4c016373caf30501a221bf8f456969033bc7e71c7b1f946a8e9e88275d97"
+  },
+  "whole": {
+    "value": "lake lake",
+    "selected": "lake lake",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 49.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "8b5cd974c57d2a33b2ea2b7b302eed4dace75dcd6dfaa98735d1c4be38fedfd9"
+  },
+  "unicode-pair": {
+    "value": "a\ud83c\udf0ae\u0301 lake",
+    "selected": "\ud83c\udf0ae\u0301",
+    "start_utf16": 1,
+    "rectangles": [
+      {
+        "x": 11.0,
+        "y": 2.0,
+        "w": 24.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "47eb0adbfe4b5392dcfdac8fdbf495e23f16e7d473d5dcdc2fa5e6abcb430319"
+  },
+  "unicode-replaced": {
+    "value": "ap lake",
+    "selected": "",
+    "start_utf16": 2,
+    "rectangles": [
+      {
+        "x": 19.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "9d4399f523ea2c754d37017e929a792b566ee95a90afd0ac567c41665635704a"
+  },
+  "unicode-undo": {
+    "value": "a\ud83c\udf0ae\u0301 lake",
+    "selected": "\ud83c\udf0ae\u0301",
+    "start_utf16": 1,
+    "rectangles": [
+      {
+        "x": 11.0,
+        "y": 2.0,
+        "w": 24.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "sha256": "47eb0adbfe4b5392dcfdac8fdbf495e23f16e7d473d5dcdc2fa5e6abcb430319"
+  },
+  "masked-three": {
+    "value": "a\ud83c\udf0ae\u0301 lake",
+    "selected": "a\ud83c\udf0ae\u0301 lake",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 57.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter password",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "clipboard_preserved": true,
+    "sha256": "4665e2541a3e3cd8ece53a8cf090323483d4b9a1d887f5bde86ebccc49f48c29"
+  },
+  "masked-cut": {
+    "value": "a\ud83c\udf0ae\u0301 lake",
+    "selected": "a\ud83c\udf0ae\u0301 lake",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 57.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter password",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "clipboard_preserved": true,
+    "sha256": "1585fe228d47aa8a7d551ec4113c8ed389b040e6d551e8c4bbe9bebf7d81deca"
+  },
+  "masked-copy": {
+    "value": "a\ud83c\udf0ae\u0301 lake",
+    "selected": "a\ud83c\udf0ae\u0301 lake",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 57.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Enter password",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    },
+    "clipboard_preserved": true,
+    "sha256": "1585fe228d47aa8a7d551ec4113c8ed389b040e6d551e8c4bbe9bebf7d81deca"
+  }
+}
