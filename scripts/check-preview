@@ -154,6 +154,7 @@ for theme in light dark; do
 done
 "$python" scripts/verify-direct-windows.py
 "$python" scripts/verify-slider-load.py evidence/performance/direct/slider --check-recorded
+"$python" scripts/verify-slider-load.py evidence/performance/direct/slider-dark --check-recorded
 regions=evidence/performance/regions
 for run in first repeat; do
     "$python" scripts/verify-regions.py "$regions/$run" --check-recorded

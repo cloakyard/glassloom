@@ -322,6 +322,8 @@ The [two-CPU slider replay](../evidence/performance/direct/slider/summary.json) 
 
 All 64 drags reached the target within 1 pt in all five samples, with 36 identical pairs of held and released images. At the measured horizontal cut the direct thumb stretched to 27 pt, recoiled to 23 pt and settled at 25 pt while held. The intermediate path reached 26–27 pt before the same recoil. Both paths retained keyboard focus and the correct accessible value. Restricting CPU affinity did not reproduce the delays seen during concurrent builds. A screenshot interval cannot establish the exact presentation time.
 
+A dark-mode repeat measured stretch and recoil in all 64 drags. Two leftward reversals on X11 were 12.5 pt short at the first sample, one on each rendering path. Both reached the target by the second sample, and all 36 held and released endpoint pairs matched. The 64 drags used a mouse pointer on software Vulkan. The native touch reference is the separate iPhone simulator recording. [Dark replay and per-drag widths](../evidence/performance/direct/slider-dark/summary.json) · [SwiftUI touch comparison](#liquid-glass-behavior-coverage)
+
 Run `./scripts/compare-linux --slider --load` for a fresh replay and `./scripts/check-preview` to regrade the recordings. The [grader](../scripts/verify-slider-load.py) counts early misses independently of late endpoint checks. The ordinary slider test still rejects any missed sample.
 
 ### Drawing surface recovery
