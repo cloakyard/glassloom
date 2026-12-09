@@ -77,6 +77,7 @@ mod settings_window;
 mod switch;
 mod toolbar;
 mod toolbar_group;
+mod toolbar_highlight;
 mod window_group;
 #[cfg(target_os = "windows")]
 mod windows_access;

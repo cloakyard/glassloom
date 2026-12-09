@@ -122,6 +122,9 @@ def toolbar_drag(executable, output):
             snap("outside")
         finally:
             pointer(window, *outside, 4)
+        # Compare both released faces with the initial hovered face.
+        pointer(window, *center, 0)
+        time.sleep(.5)
         snap("cancelled")
         pointer(window, *center, 2)
         try:
@@ -131,6 +134,7 @@ def toolbar_drag(executable, output):
             snap("reentered")
         finally:
             pointer(window, *inside, 4)
+        time.sleep(.5)
         snap("committed")
 
 

@@ -93,6 +93,7 @@ impl Tracking {
 }
 
 struct ButtonState {
+    lift: Option<crate::toolbar_highlight::Lift>,
     focus: FocusHandle,
     tracking: Tracking,
     target: HitTarget,
@@ -303,6 +304,8 @@ pub struct GlassButton {
     opaque: bool,
     strength: Option<f32>,
     circular: bool,
+    pub(crate) toolbar_highlight: bool,
+    pub(crate) toolbar_lift: Option<(crate::toolbar_highlight::PairLift, usize)>,
     compact: bool,
     size: GlassButtonSize,
     shared_size: Option<gpui::Size<gpui::Pixels>>,
@@ -411,6 +414,8 @@ impl GlassButton {
             strength: None,
             shared_size: None,
             circular: false,
+            toolbar_highlight: false,
+            toolbar_lift: None,
             compact: false,
             size: GlassButtonSize::default(),
             content: None,
@@ -688,6 +693,7 @@ impl RenderOnce for GlassButton {
             })
             .detach();
             ButtonState {
+                lift: None,
                 focus,
                 tracking: Tracking::Idle,
                 target: HitTarget::Shared,
@@ -719,6 +725,16 @@ impl RenderOnce for GlassButton {
         }
         let tracking = state.read(cx).tracking;
         let pressed = matches!(tracking, Tracking::Pointer { inside: true });
+        if let Some((pair, index)) = self.toolbar_lift.take() {
+            let reduced = crate::pair_motion::reduced_motion(cx);
+            let held = !disabled && matches!(tracking, Tracking::Pointer { .. });
+            state.update(cx, |state, _| {
+                let lift = state
+                    .lift
+                    .get_or_insert_with(crate::toolbar_highlight::Lift::new);
+                pair.set(index, lift.update(held, reduced, window));
+            });
+        }
         if self.recover_after_activation {
             let opener = focus.clone();
             let activate = self.press;
@@ -886,6 +902,16 @@ impl RenderOnce for GlassButton {
                         }
                     } else if selected || prominent {
                         paint_accent(bounds, radius, dark, accent, window);
+                    } else if self.toolbar_highlight && !disabled && window.is_window_active() {
+                        crate::toolbar_highlight::paint(
+                            bounds,
+                            matches!(tracking, Tracking::Pointer { .. }),
+                            pressed,
+                            hitbox.is_hovered(window) && target.tracks(window.mouse_position()),
+                            dark,
+                            window,
+                            cx,
+                        );
                     } else if pressed {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
@@ -1102,6 +1128,10 @@ impl RenderOnce for GlassButton {
                 let press = self.press.clone();
                 button.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| press(w, cx))
             });
+
+        let button = button.when(self.toolbar_highlight, |button| {
+            button.on_hover(|_, window, _| window.refresh())
+        });
 
         // SwiftUI keeps the ring on a newly disabled button. Keep dispatch
         // attached for traversal, but never activate a disabled action.

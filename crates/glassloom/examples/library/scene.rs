@@ -5,8 +5,9 @@ use glassloom::{
     GlassButton, GlassList, GlassListRow, GlassListSection, GlassListState, GlassMenu, GlassSheet,
     GlassText, GlassTextField, GlassToolbar, GlassToolbarGroup, GlassWindowGroup, SheetAction,
     gpui::{
-        App, Bounds, Context, Entity, FocusHandle, Focusable, KeyDownEvent, Render, Window,
-        WindowAppearance, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
+        App, Bounds, Context, Entity, FocusHandle, Focusable, KeyDownEvent, PathBuilder, Render,
+        Window, WindowAppearance, WindowBounds, WindowOptions, canvas, div, point, prelude::*, px,
+        rgb, size,
     },
 };
 use settings::Settings;
@@ -157,6 +158,24 @@ impl Library {
     }
 }
 
+fn navigation_chevron(forward: bool) -> impl IntoElement {
+    canvas(
+        |_, _, _| (),
+        move |bounds, _, window, _| {
+            let sign = if forward { 1. } else { -1. };
+            let vertex = |x: f32, y: f32| bounds.center() + point(px(sign * x), px(y));
+            let mut path = PathBuilder::stroke(px(2.));
+            path.move_to(vertex(-4.5, -6.5));
+            path.line_to(vertex(2., 0.));
+            path.line_to(vertex(-4.5, 6.5));
+            if let Ok(path) = path.build() {
+                window.paint_path(path, window.text_style().color);
+            }
+        },
+    )
+    .size(px(17.))
+}
+
 impl Render for Library {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let dark = matches!(
@@ -168,9 +187,10 @@ impl Render for Library {
         let detail = selected.map_or("No selection", |i| PLACES[i]);
         let prefs = self.settings.prefs.read(cx);
         let mut group = GlassToolbarGroup::new("navigation", px(32.))
+            .toolbar_highlight(true)
             .gap(px(4.))
             .strength(prefs.strength as f32);
-        for (label, symbol, forward) in [("Previous", "‹", false), ("Next", "›", true)] {
+        for (label, forward) in [("Previous", false), ("Next", true)] {
             let owner = cx.weak_entity();
             group = group.button(
                 GlassButton::new(label, label, move |_, cx| {
@@ -182,7 +202,7 @@ impl Render for Library {
                     });
                 })
                 .disabled(self.dialog.is_some() || self.neighbor(forward, cx).is_none())
-                .content(symbol),
+                .content(navigation_chevron(forward)),
             );
         }
         let configure = self.configure;

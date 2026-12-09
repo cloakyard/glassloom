@@ -95,6 +95,8 @@ func replayToolbarDrag(window: AXUIElement, running: NSRunningApplication, direc
     try await send(.leftMouseDragged, outside)
     try await snap("outside")
     try await send(.leftMouseUp, outside)
+    // Compare the released face at the same hover position as rest.
+    try await send(.mouseMoved, center)
     try await snap("cancelled")
     try await send(.mouseMoved, center)
     try await pause(120)

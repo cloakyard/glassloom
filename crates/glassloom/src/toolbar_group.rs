@@ -16,6 +16,7 @@ pub struct GlassToolbarGroup {
     axis: Axis,
     strength: f32,
     opaque: bool,
+    toolbar_highlight: bool,
     buttons: Vec<GlassButton>,
 }
 
@@ -34,6 +35,7 @@ impl GlassToolbarGroup {
             axis: Axis::Horizontal,
             strength: GlassMaterial::Regular.strength(),
             opaque: false,
+            toolbar_highlight: false,
             buttons: Vec::new(),
         }
     }
@@ -69,6 +71,14 @@ impl GlassToolbarGroup {
         self
     }
 
+    /// Use the hover, held and release highlight of a macOS window toolbar item.
+    /// A pair also expands slightly along its pressed edge, keeping its hit areas fixed.
+    /// A press released outside its button still cancels the action.
+    pub fn toolbar_highlight(mut self, enabled: bool) -> Self {
+        self.toolbar_highlight = enabled;
+        self
+    }
+
     /// Add one independent action. A single surface supports up to 255 members.
     pub fn button(mut self, button: GlassButton) -> Self {
         assert!(
@@ -100,20 +110,35 @@ impl RenderOnce for GlassToolbarGroup {
         if count == 0 {
             return row.size(px(0.));
         }
+        let axis = self.axis;
+        let lift = (self.toolbar_highlight && count == 2)
+            .then(crate::toolbar_highlight::PairLift::default);
         let surface =
             GlassSurface::at_strength(self.strength, self.diameter * 0.5).opaque(self.opaque);
-        row = match self.axis {
-            Axis::Horizontal => row
-                .w(length)
-                .h(self.diameter)
-                .child(surface.horizontal_group(count, self.gap, self.spacing)),
-            Axis::Vertical => row
-                .flex_col()
-                .w(self.diameter)
-                .h(length)
-                .child(surface.vertical_group(count, self.gap, self.spacing)),
+        let surface = match axis {
+            Axis::Horizontal => surface.horizontal_group(count, self.gap, self.spacing),
+            Axis::Vertical => surface.vertical_group(count, self.gap, self.spacing),
         };
-        for (index, button) in self.buttons.into_iter().enumerate() {
+        row = match axis {
+            Axis::Horizontal => row.w(length).h(self.diameter),
+            Axis::Vertical => row.flex_col().w(self.diameter).h(length),
+        };
+        if let Some(lift) = lift.clone() {
+            row = row.child(
+                gpui::canvas(
+                    |_, _, _| (),
+                    move |bounds, _, window, _| surface.paint(lift.bounds(bounds, axis), window),
+                )
+                .absolute()
+                .inset_0()
+                .size_full(),
+            );
+        } else {
+            row = row.child(surface);
+        }
+        for (index, mut button) in self.buttons.into_iter().enumerate() {
+            button.toolbar_highlight = self.toolbar_highlight;
+            button.toolbar_lift = lift.clone().map(|lift| (lift, index));
             let before = if index == 0 { px(0.) } else { self.gap };
             let slot = match self.axis {
                 Axis::Horizontal => div().ml(before),
