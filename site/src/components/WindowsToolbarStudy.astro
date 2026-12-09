@@ -29,13 +29,13 @@ const stages = [
       const result = reports[theme][layout].states[state];
       const pair = layout === "pair";
       const frames = [
-        [`/${pair ? "groups" : "gaps/horizontal"}/${theme}/swiftui/${native}`, "SwiftUI · 2×", pair ? 320 : 448, pair ? 200 : 120],
-        [`/groups/windows/${theme}/${layout}/${state}`, "Windows · 96 DPI", 320, 100],
+        [`/${pair ? "groups" : "gaps/horizontal"}/${theme}/swiftui/${native}`, "SwiftUI · 2×", pair ? 320 : 448, pair ? 200 : 120, 2, 640],
+        [`/groups/windows/${theme}/${layout}/${state}`, "Windows · 96 DPI", 320, 100, 1, 200],
       ] as const;
       return <figure class={"capture-" + theme}><div class="toolbar-samples">
-        {frames.map(([file, label, width, cy]) => <div>
+        {frames.map(([file, label, width, cy, scale, height]) => <div>
           <span>{label}</span><div class="crop">
-            <img src={pictures["../../../evidence/interaction" + file + ".png"]} loading="lazy"
+            <img src={pictures["../../../evidence/interaction" + file + ".png"]} loading="lazy" width={width * scale} height={height}
                  style={`width:${100*width/192}%;left:${50-50*width/192}%;top:${50-100*cy/68}%`}
                  alt={`${label}, ${stages[i][0].toLowerCase()} in ${theme} appearance`} />
           </div>
