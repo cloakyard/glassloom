@@ -419,6 +419,32 @@ impl RenderOnce for GlassMenu {
                     });
             }
         }
+        #[cfg(target_os = "windows")]
+        if position.is_none() {
+            use crate::windows_access::*;
+            let mut node = Node::new(Role::Button);
+            node.set_label(self.label.to_string());
+            node.set_expanded(tracking.open);
+            if disabled {
+                node.set_disabled()
+            } else {
+                node.add_action(Action::Click);
+                node.add_action(Action::Focus);
+            }
+            let handle = focus.clone();
+            let toggle = toggle.clone();
+            trigger = trigger.child(control(
+                None,
+                None,
+                node,
+                Some(handle.clone()),
+                move |req, w, cx| match req.action {
+                    Action::Focus => crate::focus::focus(&handle, w, cx),
+                    Action::Click => toggle(w, cx),
+                    _ => {}
+                },
+            ));
+        }
         if disabled {
             return trigger;
         }
@@ -494,6 +520,17 @@ impl RenderOnce for GlassMenu {
                     w.prevent_default();
                     cx.stop_propagation();
                 });
+            #[cfg(target_os = "windows")]
+            let menu_id = crate::windows_access::node_id(&focus, window, cx);
+            #[cfg(target_os = "windows")]
+            let panel = {
+                use crate::windows_access::*;
+                let mut node = Node::new(Role::Menu);
+                node.set_label(self.label.to_string());
+                node.set_modal();
+                let menu_focus = tracking.active.is_none().then(|| focus.clone());
+                panel.child(control(Some(menu_id), None, node, menu_focus, |_, _, _| {}))
+            };
             #[cfg(gpui_accesskit)]
             let panel = panel
                 .role(gpui::Role::Menu)
@@ -604,6 +641,29 @@ impl RenderOnce for GlassMenu {
                         }
                         cx.stop_propagation();
                     });
+                #[cfg(target_os = "windows")]
+                {
+                    use crate::windows_access::*;
+                    let mut node = Node::new(Role::MenuItem);
+                    node.set_label(item.label.to_string());
+                    if enabled {
+                        node.add_action(Action::Click);
+                    } else {
+                        node.set_disabled();
+                    }
+                    let accessible_action = action.clone();
+                    row = row.child(control(
+                        None,
+                        Some(menu_id),
+                        node,
+                        selected.then(|| focus.clone()),
+                        move |_, w, cx| {
+                            if let Some(choose) = &accessible_action {
+                                choose(w, cx);
+                            }
+                        },
+                    ));
+                }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
                     row = row.child(peer(

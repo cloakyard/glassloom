@@ -130,3 +130,42 @@ def toolbar_drag(executable, output):
         finally:
             pointer(window, *inside, 4)
         snap("committed")
+
+
+def accessibility(executable, output):
+    """Operate through public UIA patterns; sample the resulting GPUI pixels separately."""
+    from pathlib import Path
+    import subprocess
+
+    with desktop(executable, output, inspect_controls=True) as (capture, key, _, pointer, _):
+        window = capture("opened", "Place Library", 1)
+
+        def snap(step, modal=False):
+            assert capture(step, "Place Library", 1, modal=modal) == window
+
+        def act(operation, role, name, *value):
+            probe = Path(__file__).with_name("read-controls.ps1")
+            subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(probe),
+                            str(window), operation, role, name, *value], check=True, timeout=20)
+
+        act("focus", "Edit", "Find places")
+        act("value", "Edit", "Find places", "p")
+        snap("filtered")
+        act("focus", "Tree", "Places")
+        snap("list-focus")
+        act("select", "TreeItem", "Pine")
+        snap("selected")
+        act("clear", "Edit", "Find places")
+        act("select", "TreeItem", "Larch")
+        snap("unfiltered")
+        act("invoke", "Button", "Next")
+        snap("advanced")
+        pointer(window, 60, 202, 8)
+        pointer(window, 60, 202, 16)
+        snap("menu")
+        act("invoke", "MenuItem", "Remove place…")
+        snap("confirmation", modal=True)
+        act("invoke", "Button", "Cancel")
+        snap("cancelled")
+        key(window, 0x26)
+        snap("after-up")

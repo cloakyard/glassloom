@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from desktop import desktop
-from library_workflows import actions, navigation, toolbar_drag
+from library_workflows import accessibility, actions, navigation, toolbar_drag
 
 
 def replay(executable, output):
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     parser.add_argument("executable", type=Path)
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
-    for flag, func in (("surface", surface), ("navigation", navigation), ("actions", actions), ("toolbar-drag", toolbar_drag)):
+    for flag, func in (("accessibility", accessibility), ("surface", surface), ("navigation", navigation), ("actions", actions), ("toolbar-drag", toolbar_drag)):
         mode.add_argument("--" + flag, dest="replay", action="store_const", const=func)
     parser.set_defaults(replay=replay)
     args = parser.parse_args()

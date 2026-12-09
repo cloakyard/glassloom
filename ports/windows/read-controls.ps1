@@ -1,23 +1,47 @@
-# Observe UI Automation without moving focus or invoking actions.
-param([long]$Window)
+# Inspect or operate only a control belonging to the supplied library window.
+param([long]$Window, [ValidateSet("read","focus","select","invoke","value","clear")][string]$Operation = "read",
+      [string]$Role, [string]$Name, [string]$Value)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 $element = [Windows.Automation.AutomationElement]
 $root = $element::FromHandle([IntPtr]$Window)
-$focus = $element::FocusedElement
 function Describe($node) {
     $p = $node.Current
-    [ordered]@{ role = $p.ControlType.ProgrammaticName.Replace('ControlType.', '')
-                name = $p.Name
-                enabled = $p.IsEnabled }
+    $item = [ordered]@{ role = $p.ControlType.ProgrammaticName.Replace('ControlType.', '')
+                        name = $p.Name; enabled = $p.IsEnabled }
+    $pattern = $null
+    if ($node.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) {
+        $item["selected"] = $pattern.Current.IsSelected
+    }
+    if (!$p.IsPassword -and $node.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$pattern)) {
+        $item["value"] = $pattern.Current.Value
+    }
+    $item
 }
 $nodes = $root.FindAll([Windows.Automation.TreeScope]::Descendants,
                        [Windows.Automation.Automation]::ControlViewCondition)
+if ($Operation -ne "read") {
+    $targets = @($nodes | Where-Object {
+        $_.Current.Name -eq $Name -and $_.Current.ControlType.ProgrammaticName -eq ("ControlType." + $Role)
+    })
+    if ($targets.Count -ne 1) { throw "Expected one $Role '$Name', found $($targets.Count)" }
+    $node = $targets[0]
+    switch ($Operation) {
+        "focus" { $node.SetFocus() }
+        "select" { $node.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select() }
+        "invoke" { $node.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+        "value" { $node.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Value) }
+        "clear" { $node.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue("") }
+    }
+    return
+}
 $focusedNode = $null
-if ($null -ne $focus -and $focus.Current.ProcessId -eq $root.Current.ProcessId) {
-    $focusedNode = Describe $focus
+$focus = $element::FocusedElement
+$walker = [Windows.Automation.TreeWalker]::RawViewWalker
+for ($ancestor = $focus; $null -ne $ancestor; $ancestor = $walker.GetParent($ancestor)) {
+    if ([Windows.Automation.Automation]::Compare($ancestor, $root)) { $focusedNode = Describe $focus; break }
 }
 $report = [ordered]@{
     root = Describe $root
