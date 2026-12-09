@@ -24,7 +24,7 @@ struct Library {
     menu: Option<GlassMenu>,
     dialog: Option<(GlassSheet, PlaceAction, usize)>,
     removed: std::collections::BTreeSet<usize>,
-    reviews: usize,
+    reviewed: Vec<usize>,
 }
 
 pub fn open_library(cx: &mut App, configure: fn(&Window)) {
@@ -63,7 +63,7 @@ pub fn open_library(cx: &mut App, configure: fn(&Window)) {
                     menu: None,
                     dialog: None,
                     removed: Default::default(),
-                    reviews: 0,
+                    reviewed: Vec::new(),
                 }
             })
         },
@@ -209,7 +209,7 @@ impl Render for Library {
                     view.dialog = None;
                     if result == SheetAction::Confirm {
                         match action {
-                            PlaceAction::Review => view.reviews += 1,
+                            PlaceAction::Review => view.reviewed.push(id),
                             PlaceAction::Remove => {
                                 view.removed.insert(id);
                                 if view.list.selection == Some(id) {
@@ -279,7 +279,7 @@ impl Render for Library {
                                     "receipts",
                                     format!(
                                         "Reviews: {} · Removed: {}",
-                                        self.reviews,
+                                        self.reviewed.len(),
                                         self.removed.len()
                                     ),
                                 ),
