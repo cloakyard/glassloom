@@ -187,7 +187,7 @@ The probe uses a published release so its small patch can be reproduced. The arc
 | Target | Integration point on the inspected revision | Evidence and remaining test |
 | --- | --- | --- |
 | macOS | Metal in `gpui_apple`. Current `NativeView` composites an opaque native view underneath GPUI and opens a hole for it. A transparent glass view there cannot be assumed to see foreground Metal content. | Actual custom GPUI render and native SwiftUI/AppKit overlays tested on the published GPUI release. The reference overlay sits above its host. Port the material to the current Metal renderer and preserve ordering around its opaque-quad prepass. |
-| Windows | The pinned GPUI Direct3D 11 renderer now contains an [ordered glass pass](#windows-d3d11) behind a Cargo feature. | Execute the WARP comparison, then verify a live device, including resize and recovery. |
+| Windows | The pinned GPUI Direct3D 11 renderer now contains an [ordered glass pass](#windows-d3d11) behind a Cargo feature. | Verify physical GPU output, fractional scaling and device recovery. |
 | Linux | Wayland and X11 use `gpui_wgpu` on this revision. Sample a texture with the required render/copy/binding usages after closing the preceding pass. Use an intermediate if the presentation surface lacks the needed usages. | The WGSL kernel passed all six offscreen fixtures on Linux software Vulkan. Still run the integrated app on Linux Vulkan under Wayland and X11, including fractional scaling. Desktop blur availability depends on the compositor. |
 
 [Current Metal renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_apple/src/metal_renderer.rs) · [Native view composition](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui/src/window/native_view.rs) · [D3D11 renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/src/directx_renderer.rs) · [Windows shader targets](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_windows/build.rs) · [wgpu renderer](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_wgpu/src/wgpu_renderer.rs) · [Wayland blur negotiation](https://github.com/zed-industries/zed/blob/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui_linux/src/linux/wayland/window.rs)
@@ -208,11 +208,11 @@ The [generator](../scripts/windows-shader.py) uses Naga 25.0.0 to translate [the
 
 #### What ran on the Mac
 
-The GNU Windows target passed Cargo checks for the library, public API fixture, surface example and [WARP test](../crates/glassloom/tests/d3d11.rs), with glass both enabled and disabled. A clean preparation and an upgrade produced identical renderer sources. The Windows-only WARP test compiles in the enabled build. Its commands have yet to execute on Windows.
+The GNU Windows target passed Cargo checks for the library, public API fixture, surface example and [WARP test](../crates/glassloom/tests/d3d11.rs), with glass both enabled and disabled. A clean preparation and an upgrade produced identical renderer sources. On Windows Server 2022 build 20348, the Windows shader compiler built both shader-model-4.1 stages. The WARP test read the results of two stacked draws and checked scissored output, half opacity and three target allocations.
 
 For the optical comparison, glslang 16.7.0 compiled the HLSL stages to SPIR-V. WebGPU ran them on Apple M2 Max Metal. Both appearances passed 12 ordered frames at 1× and 1.5×, with worst mean errors of 0.03 and 0.06 out of 255 against the offscreen reference. HLSL and WGSL reported the same scores at the printed precision. A second HLSL run reproduced the exported crops byte for byte.
 
-The table compares 2× tonal steps with SwiftUI. Each entry is the mean absolute RGB channel difference out of 255. The interior excludes the foreground label and the outer two points. Frosted uses the thick-material composition over Regular. Regular now has the largest rim error on these steps.
+The table compares the Metal-hosted HLSL replay at 2× with SwiftUI. Each entry is the mean absolute RGB channel difference out of 255. The interior excludes the foreground label and the outer two points. Frosted uses the thick-material composition over Regular. Regular now has the largest rim error on these steps.
 
 | Treatment | Light interior | Light rim | Dark interior | Dark rim |
 | --- | ---: | ---: | ---: | ---: |
@@ -232,7 +232,17 @@ python3 scripts/verify-windows.py target/windows-study
 python3 scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 ```
 
-The offscreen run uses the host test's uploaded mips, scissor rectangles and render passes. It cannot verify Microsoft's shader compiler, Direct3D mip filtering, WARP output, swap chain behavior, live Windows input or hardware frame time. Native verification remains a separate milestone.
+#### Native Windows readback
+
+The [Windows runner](https://github.com/cloakyard/glassloom/actions/runs/48271945710) uploaded the original light and dark backdrops to a BGRA8 D3D11 target. WARP sampled the production pass’s mipmaps and returned the following differences from the original SwiftUI captures. The mask, geometry and scale match the Metal-hosted test above. The smallest interior error was Clear in both appearances. Regular had the largest dark rim difference. [Six crops, scores and runner environment](../evidence/windows/warp)
+
+| Treatment | Light interior | Light rim | Dark interior | Dark rim |
+| --- | ---: | ---: | ---: | ---: |
+| Clear | 0.93 | 8.00 | 0.93 | 8.00 |
+| Regular | 3.85 | 11.67 | 3.92 | 11.83 |
+| Frosted | 3.83 | 11.24 | 3.14 | 8.38 |
+
+These are static 2× software-rendered fixtures. Physical GPU timing, display scaling and device recovery require separate measurements.
 
 ### Linux software Vulkan
 

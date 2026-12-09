@@ -28,7 +28,7 @@
 
 Glassloom is an open-source UI library by Cloakyard. Its controls refract the content behind them as you scroll, drag and change selections. We compare them with native SwiftUI controls on the same backdrops.
 
-The macOS preview uses Metal. An experimental Linux port runs the same surface API in Wayland and X11 windows using wgpu. Windows defaults to an opaque fill. The [experimental D3D11 pass](docs/integration.md#try-windows-d3d11) is ready for native testing. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
+The macOS preview uses Metal. An experimental Linux port runs the same surface API in Wayland and X11 windows using wgpu. Windows defaults to an opaque fill. The [experimental D3D11 pass](docs/integration.md#try-windows-d3d11) has passed native Windows software-rendered comparisons against SwiftUI. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
 
 ## Features
 

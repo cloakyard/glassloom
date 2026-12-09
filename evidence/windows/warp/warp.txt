@@ -1,0 +1,7 @@
+
+running 2 tests
+test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok
+test warp_renders_the_six_swiftui_tonal_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.02s
+

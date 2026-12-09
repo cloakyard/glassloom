@@ -43,6 +43,7 @@ export const sources = [
   { path: "evidence/macos/preferences/paired/results.json", file: "paired-opaque", label: "Opaque surface colors, label contrast and SwiftUI rim comparisons" },
   { path: "evidence/macos/clear-rim/results.json", file: "clear-rim", label: "Clear reflection before and after calibration" },
   { path: "patches/gpui-0.2.2-glass-clear-rim.patch", file: "clear-rim.patch", label: "Metal Clear reflection" },
+  { path: "evidence/windows/warp/summary.json", file: "windows-warp", label: "Native Windows D3D11 WARP against SwiftUI in both appearances" },
   { path: "evidence/windows/offscreen/light/results.txt", file: "windows-light", label: "Offscreen Windows shader in light appearance" },
   { path: "evidence/windows/offscreen/dark/results.txt", file: "windows-dark", label: "Offscreen Windows shader in dark appearance" },
   { path: "ports/windows/renderer/glass.hlsl", file: "glass.hlsl", label: "Windows glass shader" },

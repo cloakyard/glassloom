@@ -603,7 +603,10 @@ async function checkCaptures(page) {
       assert.equal(files.length, 2);
       assert(files[0].includes(`${style}-swiftui`) && files[1].includes(`${style}-hlsl`));
       const href = await windows.locator("figure:visible a").first().getAttribute("href");
-      assert.equal(href, `/source/windows-${mode}.txt`);
+      assert.equal(href, "/source/windows-warp.txt");
+      const measured = (await (await page.request.get(new URL(href, origin).href)).json())[mode][style];
+      assert.deepEqual(await visible.locator(".scores strong").allTextContents(),
+        [measured.interior.toFixed(2), measured.rim.toFixed(2)]);
     }
   }
   const regions = page.locator("#linux-regions");

@@ -16,7 +16,7 @@ The [shared package results](../evidence/installation/0.1/registry-shared/build.
 
 - **macOS** · Run `./scripts/check-registry macos` for the Metal app alone. Packaging on the host requires Python 3.11 or later. Set `PYTHON` to that interpreter if needed. The test checks the slider’s accessible name, focus, range, increment, decrement, snapping and clamping.
 - **Linux** · Run `./scripts/check-registry linux` with Docker for the Linux app alone. The test exercises slider input, accessibility, stretch and recoil under X11 and Wayland at 1× and 2× in both appearances. All 56 resting images matched a fresh build of the pinned preview on arm64 Mesa llvmpipe. An earlier 2× Wayland run lagged after Escape and during a drag. Hardware rendering remains unverified.
-- **Windows** · The Mac check inspects Cargo’s MSVC dependency selection with and without `windows-glass`. With the `x86_64-pc-windows-gnu` Rust target and a compatible C/C++ cross-toolchain, run `GLASSLOOM_CHECK_WINDOWS=1 ./scripts/check-registry macos` to type-check the slider and API in both configurations. Native shader compilation, WARP and live hardware tests remain open.
+- **Windows** · The Mac check inspects Cargo’s MSVC dependency selection with and without `windows-glass`. With the `x86_64-pc-windows-gnu` Rust target and a compatible C/C++ cross-toolchain, run `GLASSLOOM_CHECK_WINDOWS=1 ./scripts/check-registry macos` to type-check the slider and API in both configurations. Native checkout tests also exercise the Windows compiler and WARP. The packaged consumer and physical GPU checks remain open.
 
 The earlier [Mac build](../evidence/installation/0.1/registry-macos.txt) and [Linux build](../evidence/installation/0.1/registry-linux/build.txt) used separate archives. Follow the [release checklist](roadmap.md#cratesio-release) before switching the public install instructions to crates.io.
 
@@ -143,7 +143,7 @@ The [calibration study](research.md#regular-capsule-calibration) includes the la
 
 ## Try Windows D3D11
 
-Use the checkout for the experimental Windows renderer. The standalone installer supports macOS and Linux. Windows keeps the opaque fill unless you enable the `windows-glass` feature. The [shader comparison](research.md#windows-d3d11) ran offscreen on a Mac. The Windows compiler, WARP software device and GPU still need native runs.
+Use the checkout for the experimental Windows renderer. The standalone installer supports macOS and Linux. Windows keeps the opaque fill unless you enable the `windows-glass` feature. Native Windows tests cover the Direct3D compiler, WARP and six light and dark [SwiftUI material comparisons](research.md#native-windows-readback).
 
 Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK. In Git Bash, make sure `python3`, `curl`, `tar`, `patch`, and `cargo` are available. Run these commands from the repository root.
 
@@ -153,7 +153,7 @@ cargo test --locked -p glassloom --features windows-glass --test d3d11
 cargo run --locked -p glassloom --features windows-glass --example surface
 ```
 
-The test calls the Windows shader compiler and reads back a striped image from Direct3D WARP at feature level 10.1. Check that one test ran. A non-Windows host skips it. It checks clipping, half opacity, overlapping lenses and three target allocations. It fails on shader errors even if an app could fall back to solid paint.
+The test calls the Windows shader compiler and reads back a striped image from Direct3D WARP at feature level 10.1. Check that both tests ran. The tonal test uses the six original references in the repository checkout. A non-Windows host skips it. It checks clipping, half opacity, overlapping lenses and three target allocations. It fails on shader errors even if an app could fall back to solid paint.
 
 In the example, look for the orange stripe bending through the capsule behind “Soundings”. Resize the window and move it between displays. Run again without `--features windows-glass` for the opaque control. Record the adapter, display scale and any shader errors with the captures. The WARP test alone cannot establish window behavior or hardware performance.
 
@@ -1971,7 +1971,7 @@ Use this matrix to choose a preview backend. The archived checks cover the confi
 | --- | --- | --- | --- |
 | macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
 | Linux wgpu | Separate port. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
-| Windows | Opaque by default. Opt-in D3D11 glass awaits Windows execution. | No verified Windows interaction or accessibility results. | Unmeasured. |
+| Windows | Opaque by default. Opt-in D3D11 glass passed six WARP readbacks against SwiftUI. | No verified Windows interaction or accessibility results. | Unmeasured. |
 
 To check the archived results on a clean checkout, use Python 3 with Pillow and NumPy. Run these commands from the repository root.
 
