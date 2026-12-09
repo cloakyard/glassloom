@@ -1,0 +1,2768 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "saved",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "moved",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inserted",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Shared",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              96,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              128,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "removed",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "original",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "local",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "expanded",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Recent",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Archive",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "repeat",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Recent",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Archive",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "recent",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Recent",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Archive",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "hidden",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "projects",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Design",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Notes",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "design",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Design",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Icons",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Notes",
+            "enabled": true,
+            "rect": [
+              10,
+              256,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "icons",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Design",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Icons",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Notes",
+            "enabled": true,
+            "rect": [
+              10,
+              256,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "parent",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Design",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Icons",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Notes",
+            "enabled": true,
+            "rect": [
+              10,
+              256,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "folded",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopened",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Design",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Icons",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Notes",
+            "enabled": true,
+            "rect": [
+              10,
+              256,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "collapsed",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Design",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Notes",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "sibling",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Design",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Notes",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": true
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "previous",
+      "window": 786598,
+      "title": "Glass sidebar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sidebar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "",
+          "enabled": true,
+          "rect": [
+            0,
+            0,
+            248,
+            352
+          ]
+        },
+        "controls": [
+          {
+            "role": "Tree",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              352
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              0,
+              0,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Inbox",
+            "enabled": true,
+            "rect": [
+              10,
+              32,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Saved",
+            "enabled": true,
+            "rect": [
+              10,
+              64,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              0,
+              96,
+              248,
+              32
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Local",
+            "enabled": true,
+            "rect": [
+              10,
+              128,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Projects",
+            "enabled": true,
+            "rect": [
+              10,
+              160,
+              228,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Design",
+            "enabled": true,
+            "rect": [
+              10,
+              192,
+              228,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Notes",
+            "enabled": true,
+            "rect": [
+              10,
+              224,
+              228,
+              32
+            ],
+            "selected": false
+          }
+        ]
+      }
+    }
+  ]
+}

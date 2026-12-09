@@ -1,0 +1,811 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wide",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "compact",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirrored",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "settings",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "key-off",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "key-on",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "silent",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "silent-late",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "enabled",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "enabled-late",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "held-left",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "released-left",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "held-right",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "released-right",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Play sounds",
+          "enabled": true,
+          "rect": [
+            173,
+            192,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Play sounds",
+            "enabled": true,
+            "rect": [
+              173,
+              192,
+              54,
+              24
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 196760,
+      "title": "Glass forms",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass forms",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ]
+        },
+        "controls": []
+      }
+    }
+  ]
+}

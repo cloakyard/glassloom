@@ -1,0 +1,202 @@
+{
+  "states": {
+    "initial": {
+      "swiftui": {
+        "selection": "Inbox",
+        "offset": 0.0,
+        "highlight_top": 32.0,
+        "highlight_bottom": 64.0
+      },
+      "windows": {
+        "selection": "Inbox",
+        "offset": 0.0,
+        "highlight_top": 32.0,
+        "highlight_bottom": 64.0
+      }
+    },
+    "saved": {
+      "swiftui": {
+        "selection": "Saved",
+        "offset": 0.0,
+        "highlight_top": 64.0,
+        "highlight_bottom": 96.0
+      },
+      "windows": {
+        "selection": "Saved",
+        "offset": 0.0,
+        "highlight_top": 64.0,
+        "highlight_bottom": 96.0
+      }
+    },
+    "local": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      }
+    },
+    "expanded": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      }
+    },
+    "recent": {
+      "swiftui": {
+        "selection": "Recent",
+        "offset": 0.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      },
+      "windows": {
+        "selection": "Recent",
+        "offset": 0.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      }
+    },
+    "archive": {
+      "swiftui": {
+        "selection": "Archive",
+        "offset": 9.0,
+        "highlight_top": 183.0,
+        "highlight_bottom": 215.0
+      },
+      "windows": {
+        "selection": "Archive",
+        "offset": 9.0,
+        "highlight_top": 183.0,
+        "highlight_bottom": 215.0
+      }
+    },
+    "projects": {
+      "swiftui": {
+        "selection": "Projects",
+        "offset": 51.0,
+        "highlight_top": 173.0,
+        "highlight_bottom": 205.0
+      },
+      "windows": {
+        "selection": "Projects",
+        "offset": 51.0,
+        "highlight_top": 173.0,
+        "highlight_bottom": 205.0
+      }
+    },
+    "previous": {
+      "swiftui": {
+        "selection": "Archive",
+        "offset": 51.0,
+        "highlight_top": 141.0,
+        "highlight_bottom": 173.0
+      },
+      "windows": {
+        "selection": "Archive",
+        "offset": 51.0,
+        "highlight_top": 141.0,
+        "highlight_bottom": 173.0
+      }
+    },
+    "recent-again": {
+      "swiftui": {
+        "selection": "Recent",
+        "offset": 51.0,
+        "highlight_top": 109.0,
+        "highlight_bottom": 141.0
+      },
+      "windows": {
+        "selection": "Recent",
+        "offset": 51.0,
+        "highlight_top": 109.0,
+        "highlight_bottom": 141.0
+      }
+    },
+    "local-again": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 51.0,
+        "highlight_top": 77.0,
+        "highlight_bottom": 109.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 51.0,
+        "highlight_top": 77.0,
+        "highlight_bottom": 109.0
+      }
+    },
+    "saved-again": {
+      "swiftui": {
+        "selection": "Saved",
+        "offset": 51.0,
+        "highlight_top": 13.0,
+        "highlight_bottom": 45.0
+      },
+      "windows": {
+        "selection": "Saved",
+        "offset": 51.0,
+        "highlight_top": 13.0,
+        "highlight_bottom": 45.0
+      }
+    },
+    "inbox": {
+      "swiftui": {
+        "selection": "Inbox",
+        "offset": 32.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      },
+      "windows": {
+        "selection": "Inbox",
+        "offset": 32.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      }
+    }
+  },
+  "max_offset_error": 0.0,
+  "viewport_height": 215,
+  "windows_frames": {
+    "archive": "4d30a55a0f956c676a28ad705b2ce337433bdce7fd30cc966c9c06928ae182f4",
+    "expanded": "8156e55d9bd1100d1ecf519e5519609713de74de77a53318d085a2cf2b8620b5",
+    "inbox": "3235ee1679f2615b5c81241ce6994905828059096a3ea8e40764b5611968e9b9",
+    "initial": "701f2b09199549a05e19df58517cc7f3df894e31897ee707f7a031364c9a2062",
+    "local-again": "1aeb856ed59fba0c21f0ff01223d888ec6b4490ec85087cbd00838e3fcd77bda",
+    "local": "fb5d494d7bc3683c1f0902052cc1fda8ef7d756a0cb79c3268d21ab78f149d73",
+    "previous": "e47083fde2376d398b0a788c286a77eca4b84a724d529ba9475bac33314b8256",
+    "projects": "d4fb983dc3bcfd5834c6fe3d9707d1c984d7eebba84b4a693566e89253c3bd1d",
+    "recent-again": "ec2054932ebeccbe2583e5b36e1155273de860c6ef477292b5aac98b77edc1b0",
+    "recent": "45e9c85eeacb72aa2b1a00a461b0990b7355f48d0493c5a7b5ceed7d954615eb",
+    "saved-again": "027b05e52218e3d7086e6baeb37e868d9935608a90bd70b24c2b4987330e2ad4",
+    "saved": "1e8bc480e836a4fa3034fb5ad3abdd841ecf08337a40943e256446ee9c08a78e"
+  },
+  "swiftui_frames": {
+    "archive": "882c73cc2bb5aec35adc72842e148edf76dfb26a17be024c340095a609cdce88",
+    "expanded": "cdba12b9fdb74559ffd2bfe40b1d6ac685e4438fa6becd949ef90200c5d270a2",
+    "inbox": "de9e03e6fda60a6ed02fef1db4c28eb21a77af1e4220931e74cc35c62ae96174",
+    "initial": "ef73f7f40089ce14233c289ffd43ebb78fd6433e60d7162834ea0debb14ae42c",
+    "local-again": "ced01b4680f5910f65e4209af7a8f154e1e91a7920dd372e1008eecc8bd3e2d4",
+    "local": "a4fa663075b7b4d330795d341d5e50d923d35c540d96ce107a10f97783595c41",
+    "previous": "88cf0a1533672ff92f745ef46d266c1a1f832de3290a12deb4f135b485b54cc4",
+    "projects": "0e5c7fb8bb1f217468dca7ae606434567601b52670c1c97033092b9279b1abf3",
+    "recent-again": "0358e27f27fce05a7ae0f663774e88994bd23784a58d06b85e4aa463a31a0469",
+    "recent": "6d56349473f5e1b7c9463cf3a7075bb581bad3a9c35e841bba580ace1c37038a",
+    "saved-again": "70a78bc84ccc544fdbf0e3dc9c5a9e4cd62b0a7f409b2a65afa728b3c25e347a",
+    "saved": "0013773414559cd0ee8344ea7fe12cb186af69d0a13bb87516082c742b4f5a29"
+  }
+}

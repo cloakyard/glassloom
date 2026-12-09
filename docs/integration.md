@@ -393,7 +393,7 @@ Use `.centered()` for tall controls. Other custom rows line up at the bottom. Ca
 
 A `GlassGroupBox` adds a heading and subtle fill that deepens when nested. To share modifiers without adding a layout container, pass `GlassGroup::new().child(a).child(b).each(|item| div().px(px(4.)).child(item))` to the parent’s `.children(...)`. The parent still controls spacing between those siblings.
 
-Run the [Notifications example](../crates/glassloom/examples/forms.rs) with `cargo run --locked -p glassloom --example forms` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example forms` on Linux. Click Play sounds to change the value. Press C to inspect the [layout probes](../crates/glassloom/examples/forms/scene.rs) and [SwiftUI measurements](research.md#settings-forms).
+Run the [Notifications example](../crates/glassloom/examples/forms.rs) with `cargo run --locked -p glassloom --example forms` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example forms` on Linux. On Windows run `cargo run --locked -p glassloom --features windows-glass --example forms`. Click Play sounds, or Tab to the switch and press Space. Press C to inspect the [layout probes](../crates/glassloom/examples/forms/scene.rs) and [SwiftUI measurements](research.md#settings-forms).
 
 ## Lay out a glass panel
 
@@ -644,6 +644,8 @@ Initialize with `GlassListState::new(Some(1))` to preselect Inbox. Call `set_exp
 Click a row to focus the list. Up and Down skip headings. Right opens a branch and Left closes it or moves to the parent. The chevron toggles a branch independently of selection. The list flattens open branches and renders fixed 32 pt rows through a virtualized viewport. It currently supports single selection. The Linux disclosure button announces its next action by name. The expanded flag and Mac assistive navigation remain open.
 
 Run the [sidebar example](../crates/glassloom/examples/sidebar.rs) with `cargo run --locked -p glassloom --example sidebar` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example sidebar` on Linux. Select Saved, reverse the favorites and add Shared. Saved stays selected as its row moves. The [scene](../crates/glassloom/examples/sidebar/scene.rs) also shows how to handle removal.
+
+On Windows run `cargo run --locked -p glassloom --features windows-glass --example sidebar`. Click Saved and press Down to cross into Library. Right opens a branch. For a short window add `-- --study --height=192`. Continue down to Projects, then back up to Inbox. The list keeps the selected row in view. Both visible section titles are available to Windows UI Automation. [Keyboard scrolling comparison](research.md#keyboard-scrolling-between-sections)
 
 For the [native sidebar comparison](research.md#sidebar-selection-and-disclosure), run `./scripts/compare-sidebar` on a 2× Mac. Run `./scripts/compare-linux --sidebar` on the Docker host and repeat with `GLASS_APPEARANCE=dark`. Regrade the saved evidence with `./scripts/check-preview`.
 

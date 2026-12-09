@@ -1,0 +1,30 @@
+{
+  "run": "https://github.com/cloakyard/glassloom/actions/runs/48295409392",
+  "revision": "e0efa42c9b224fbd12ca24acdc2240d33b34dc8c",
+  "states": [
+    {
+      "frame": "settings",
+      "toggle": "On"
+    },
+    {
+      "frame": "key-off",
+      "toggle": "Off"
+    },
+    {
+      "frame": "key-on",
+      "toggle": "On"
+    },
+    {
+      "frame": "silent",
+      "toggle": "On"
+    },
+    {
+      "frame": "enabled",
+      "toggle": "On"
+    }
+  ],
+  "callbacks": [
+    "form hit sounds-false",
+    "form hit sounds-true"
+  ]
+}

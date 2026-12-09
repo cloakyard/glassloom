@@ -4,6 +4,30 @@ set -eu
 cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
+for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
+    "$python" scripts/verify-windows-layouts.py "$study" --check-recorded
+done
+"$python" scripts/verify-windows-switch-gesture.py --check-recorded
+"$python" - <<'END'
+from pathlib import Path
+import json, runpy
+forms = runpy.run_path("scripts/verify-forms.py")
+first_click = forms["REFERENCE"] / "windows/first-click"
+for run in json.loads((first_click / "results.json").read_text()):
+    for name, center in run["centers_pt"].items():
+        measured, blue = forms["settings"](forms["read"](first_click / name, 1), 1)
+        assert measured == center and blue <= 50, (name, measured, blue)
+sidebar = runpy.run_path("scripts/verify-sidebar.py")
+repeat = sidebar["REFERENCE"] / "appearance-repeat"
+report = json.loads((repeat/"results.json").read_text())
+x, y = report["sample_pt"]
+for theme, colors in report["observations"].items():
+    for variant, rgb in colors.items():
+        path = (sidebar["REFERENCE"]/theme/"swiftui/initial.png" if variant == "archived_swiftui"
+                else repeat/theme/(variant + ".png"))
+        assert sidebar["read"](path, 2, metal=variant == "gpui")[2*y, 2*x].tolist() == rgb
+    print(theme, "sidebar background in SwiftUI and Glassloom:", colors["swiftui"], colors["gpui"])
+END
 "$python" scripts/verify-windows-fields.py --check-recorded
 "$python" scripts/verify-library-accessibility.py --check-recorded
 "$python" scripts/verify-library-settings-access.py --check-recorded

@@ -1,0 +1,202 @@
+{
+  "states": {
+    "initial": {
+      "swiftui": {
+        "selection": "Inbox",
+        "offset": 0.0,
+        "highlight_top": 32.0,
+        "highlight_bottom": 64.0
+      },
+      "windows": {
+        "selection": "Inbox",
+        "offset": 0.0,
+        "highlight_top": 32.0,
+        "highlight_bottom": 64.0
+      }
+    },
+    "saved": {
+      "swiftui": {
+        "selection": "Saved",
+        "offset": 0.0,
+        "highlight_top": 64.0,
+        "highlight_bottom": 96.0
+      },
+      "windows": {
+        "selection": "Saved",
+        "offset": 0.0,
+        "highlight_top": 64.0,
+        "highlight_bottom": 96.0
+      }
+    },
+    "local": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      }
+    },
+    "expanded": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      }
+    },
+    "recent": {
+      "swiftui": {
+        "selection": "Recent",
+        "offset": 0.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      },
+      "windows": {
+        "selection": "Recent",
+        "offset": 0.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      }
+    },
+    "archive": {
+      "swiftui": {
+        "selection": "Archive",
+        "offset": 32.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      },
+      "windows": {
+        "selection": "Archive",
+        "offset": 32.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      }
+    },
+    "projects": {
+      "swiftui": {
+        "selection": "Projects",
+        "offset": 74.0,
+        "highlight_top": 150.0,
+        "highlight_bottom": 182.0
+      },
+      "windows": {
+        "selection": "Projects",
+        "offset": 74.0,
+        "highlight_top": 150.0,
+        "highlight_bottom": 182.0
+      }
+    },
+    "previous": {
+      "swiftui": {
+        "selection": "Archive",
+        "offset": 74.0,
+        "highlight_top": 118.0,
+        "highlight_bottom": 150.0
+      },
+      "windows": {
+        "selection": "Archive",
+        "offset": 74.0,
+        "highlight_top": 118.0,
+        "highlight_bottom": 150.0
+      }
+    },
+    "recent-again": {
+      "swiftui": {
+        "selection": "Recent",
+        "offset": 74.0,
+        "highlight_top": 86.0,
+        "highlight_bottom": 118.0
+      },
+      "windows": {
+        "selection": "Recent",
+        "offset": 74.0,
+        "highlight_top": 86.0,
+        "highlight_bottom": 118.0
+      }
+    },
+    "local-again": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 74.0,
+        "highlight_top": 54.0,
+        "highlight_bottom": 86.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 74.0,
+        "highlight_top": 54.0,
+        "highlight_bottom": 86.0
+      }
+    },
+    "saved-again": {
+      "swiftui": {
+        "selection": "Saved",
+        "offset": 64.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      },
+      "windows": {
+        "selection": "Saved",
+        "offset": 64.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      }
+    },
+    "inbox": {
+      "swiftui": {
+        "selection": "Inbox",
+        "offset": 32.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      },
+      "windows": {
+        "selection": "Inbox",
+        "offset": 32.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      }
+    }
+  },
+  "max_offset_error": 0.0,
+  "viewport_height": 192,
+  "windows_frames": {
+    "archive": "cddef7f9613ce6aca42a7aeca6fb5edc541963c158c1c5238e78842c5dc0e984",
+    "expanded": "7c95a6e9cf7128c3a3ddc0352b03ad00002f556c37fa1273a07fcb3cc97892b2",
+    "inbox": "bcdb56511c8f2f0a167dfbb0e3587136b45ce2d8ee364dd81dc3c21254a4a787",
+    "initial": "0947d47c2b3c7dc2bf64eb339db93bfeacfccbc968abe170887a76f562fbf240",
+    "local-again": "d500186bc7c2b3ea8c606b799faadf03df82229b59e44d3bdf6a404b11ed1ae3",
+    "local": "c1fa98cd920db609c74cc22ff763dd67b1203dfa8b8ddc340fbb8fb2ebcbc0f7",
+    "previous": "bb799cba3fe4d2beaff11de05629bca3ae62b7d6d6b673d2adaaa8f9dcc21ef7",
+    "projects": "60b016d3dea72fdc68d8b5b77fdeae817c839ff98a17fa43218e85992fcce676",
+    "recent-again": "32092f74a5896aa9f247e3e170acbe3dbc37876ced6501ac566ecaffdebe033a",
+    "recent": "1d3b6eaec31232700b68557981b049be225b9df7fc964b6ce32c097da87473e4",
+    "saved-again": "b427e79dbe0686d2e4bac215cf06870353db9e32ea6377d28f7bb2c40f101314",
+    "saved": "8978de2b7442567a4b3975b4eefb7cbac99a9ca7605e6c4aca868825140ecb51"
+  },
+  "swiftui_frames": {
+    "archive": "a1fbf7d2cef840a3e04433ce587b745289cb6556da7fa326a541affd994a84cf",
+    "expanded": "18c74117573ff9aa0717169852d5f062bca01623e2f0b56fe478c957713b9091",
+    "inbox": "e621504922acef63b19c78b6001afcb776d6e7b5f95c6efd41f893c021bb546c",
+    "initial": "d29489df05bc832386087751c9ea0abb631b3517197ec4621b1ec92090e53ef3",
+    "local-again": "4f06945c20d0a0a0c85109fb09c9350f7eb83d55ec38901e29b548aa5e2bfbb3",
+    "local": "5a0c93c16120907d7029bee86a1609a3e428c04ef98f2681e701cdb76ab2978c",
+    "previous": "5b7ea838125066601f2992cfcc6f85443437a69a082a3d23ecbb8923e47f047f",
+    "projects": "4923fa3f203a269867d4a66f8e4e1c45774bc4959ea834e6c93a7558e1f1fa46",
+    "recent-again": "6ecc71f56c05a14fd5697fbb88cce1d2bed682d5c2ae5290df38feeff7589a58",
+    "recent": "260d6ca11a526a8042bd643b8b91da56e474d2c5a60d7191b25766f94faae4a7",
+    "saved-again": "bd0f0c40238d66511efbfa1ff2a20ac492a743b9638b28fa077cef4c31f3e161",
+    "saved": "bb182e4395c1fda18cc8d77bae9d942130570a20c403d6bcce035113bb8598ab"
+  }
+}

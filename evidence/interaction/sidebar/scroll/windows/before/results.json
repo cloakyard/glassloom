@@ -1,0 +1,176 @@
+{
+  "run": "https://github.com/cloakyard/glassloom/actions/runs/48295409392",
+  "revision": "e0efa42c9b224fbd12ca24acdc2240d33b34dc8c",
+  "max_offset_error": 10.0,
+  "states": {
+    "initial": {
+      "swiftui": {
+        "selection": "Inbox",
+        "offset": 0.0,
+        "highlight_top": 32.0,
+        "highlight_bottom": 64.0
+      },
+      "windows": {
+        "selection": "Inbox",
+        "offset": 0.0,
+        "highlight_top": 32.0,
+        "highlight_bottom": 64.0
+      }
+    },
+    "saved": {
+      "swiftui": {
+        "selection": "Saved",
+        "offset": 0.0,
+        "highlight_top": 64.0,
+        "highlight_bottom": 96.0
+      },
+      "windows": {
+        "selection": "Saved",
+        "offset": 0.0,
+        "highlight_top": 64.0,
+        "highlight_bottom": 96.0
+      }
+    },
+    "local": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      }
+    },
+    "expanded": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 0.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      }
+    },
+    "recent": {
+      "swiftui": {
+        "selection": "Recent",
+        "offset": 0.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      },
+      "windows": {
+        "selection": "Recent",
+        "offset": 0.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      }
+    },
+    "archive": {
+      "swiftui": {
+        "selection": "Archive",
+        "offset": 32.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      },
+      "windows": {
+        "selection": "Archive",
+        "offset": 32.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      }
+    },
+    "projects": {
+      "swiftui": {
+        "selection": "Projects",
+        "offset": 74.0,
+        "highlight_top": 150.0,
+        "highlight_bottom": 182.0
+      },
+      "windows": {
+        "selection": "Projects",
+        "offset": 64.0,
+        "highlight_top": 160.0,
+        "highlight_bottom": 192.0
+      }
+    },
+    "previous": {
+      "swiftui": {
+        "selection": "Archive",
+        "offset": 74.0,
+        "highlight_top": 118.0,
+        "highlight_bottom": 150.0
+      },
+      "windows": {
+        "selection": "Archive",
+        "offset": 64.0,
+        "highlight_top": 128.0,
+        "highlight_bottom": 160.0
+      }
+    },
+    "recent-again": {
+      "swiftui": {
+        "selection": "Recent",
+        "offset": 74.0,
+        "highlight_top": 86.0,
+        "highlight_bottom": 118.0
+      },
+      "windows": {
+        "selection": "Recent",
+        "offset": 64.0,
+        "highlight_top": 96.0,
+        "highlight_bottom": 128.0
+      }
+    },
+    "local-again": {
+      "swiftui": {
+        "selection": "Local",
+        "offset": 74.0,
+        "highlight_top": 54.0,
+        "highlight_bottom": 86.0
+      },
+      "windows": {
+        "selection": "Local",
+        "offset": 64.0,
+        "highlight_top": 64.0,
+        "highlight_bottom": 96.0
+      }
+    },
+    "saved-again": {
+      "swiftui": {
+        "selection": "Saved",
+        "offset": 64.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      },
+      "windows": {
+        "selection": "Saved",
+        "offset": 64.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      }
+    },
+    "inbox": {
+      "swiftui": {
+        "selection": "Inbox",
+        "offset": 32.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      },
+      "windows": {
+        "selection": "Inbox",
+        "offset": 32.0,
+        "highlight_top": 0.0,
+        "highlight_bottom": 32.0
+      }
+    }
+  },
+  "projects_sha256": "b42bb6730ebd6377f374094cca997e13b877f005a219df9348695da85f7f0f9b"
+}
