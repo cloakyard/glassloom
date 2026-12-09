@@ -82,6 +82,14 @@ def groups(binary, folder, layout):
         if uneven:
             for gap in (-4, 0, 4, 8):
                 press(48, f"gap-{gap}")
+            # Repeat SwiftUI's hit-last drag paths on the frontmost Increase face.
+            for stage, endpoint in (("cancel-drag", 4), ("reentered", 48)):
+                pointer(hwnd, *at(30), 2)
+                pointer(hwnd, *at(4), 0)
+                pointer(hwnd, *at(endpoint), 4)
+                pointer(hwnd, 8, 8, 0)
+                snap(stage)
+            press(-52, "back-to-overlap")
             # 190 pt falls inside both the middle and last circles. SwiftUI dispatches to Increase.
             press(30, "overlap-hit")
             press(0, "reset")

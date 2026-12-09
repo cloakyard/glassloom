@@ -1,10 +1,13 @@
 """Grade Windows indicators, waiting cycles and circular toolbars against native SwiftUI captures."""
 import argparse
+import csv
+from io import BytesIO
 import json
 from pathlib import Path
 import runpy
 
 import numpy as np
+from PIL import Image, ImageCms
 from indicator_motion import period
 from fixture import read_rgb
 from toolbar_metrics import bridge, face_mask, lane, specimen
@@ -42,6 +45,15 @@ def check_ranges(tree, percent, busy=False):
             v = node["range"]
             assert v["min"] == 0 and v["max"] == 1 and v["readOnly"], node
             assert abs(v["value"] - percent / 100) < 1e-6, node
+
+
+def swiftui_srgb(folder, name):
+    # Window screenshots carry the Mac display profile. DWM returns the fixture's
+    # sRGB buffer. Convert before averaging the four native pixels per logical point.
+    with Image.open(folder / (name + ".png")) as im:
+        profile = BytesIO(im.info["icc_profile"])
+        rgb = ImageCms.profileToProfile(im.convert("RGB"), profile, ImageCms.createProfile("sRGB"), outputMode="RGB")
+        return np.asarray(rgb, dtype=np.int16)
 
 
 def downsample(pixels):
@@ -100,7 +112,7 @@ def grade_indicators(folder, theme):
     phases = ("known", "waiting", "reduced", "resume", "half", "restart", "finished")
     names = [f"frame-{i}" for i in range(len(LEVELS))]
     rows = observations(folder, "Glass indicators", [360, 340], ["initial", *names, *phases])
-    native, _ = INDICATORS["frames"](EVIDENCE / "indicators" / theme / "swiftui", theme, 2, "swiftui")
+    native, _ = INDICATORS["frames"](EVIDENCE / "indicators" / theme / "swiftui", theme, 2, "swiftui", swiftui_srgb)
     windows = {name: [] for name in BOXES}
     check_ranges(rows["initial"], 50)
     for state, level in zip(names, LEVELS, strict=True):
@@ -114,6 +126,7 @@ def grade_indicators(folder, theme):
         assert all(np.array_equal(crops[0], crops[i]) for i in (8, 11)), name
         errors = [round(float(np.abs(downsample(a) - b).mean()), 3)
                   for a, b in zip(native[name], crops, strict=True)]
+        assert max(errors) < {"Download": 2, "Sync": 6, "Capacity": 2, "Reserve": 3}[name], (name, errors)
         comparisons[name]["rgbMAE"] = errors
     motion = {}
     native_motion = read_json(EVIDENCE / "activity/results.json")[theme]["swiftui"]
@@ -137,7 +150,7 @@ def grade_indicators(folder, theme):
                             np.rint(16+11*np.sin(angle)).astype(int), 0].astype(float)
             cycles = ACTIVITY["motion"](times, bars[:, 4, ::3, 0].astype(float), spokes, theme == "dark")
             motion[phase].update(cycles, swiftuiBarMs=native_motion["barMs"], swiftuiSpinnerMs=native_motion["spinnerMs"])
-    return dict(dpi=96, levels=LEVELS, comparisons=comparisons, motion=motion, timers=grade_timers(folder / "timed", theme),
+    return dict(dpi=96, colorSpace="sRGB", levels=LEVELS, comparisons=comparisons, motion=motion, timers=grade_timers(folder / "timed", theme),
                 automation="Four named read-only ranges; waiting progress omits RangeValue.")
 
 
@@ -146,7 +159,7 @@ def group_states(pair):
         return {"joined": 8, "empty-bridge": 8, "closing-4": 4, "closing-0": 0,
                 **{f"opening-{v}": v for v in range(4, 33, 4)},
                 **{f"return-{v}": v for v in range(28, 7, -4)}}
-    return {"joined": -8, **{f"gap-{v}": v for v in (-4, 0, 4, 8)}, "overlap-hit": 12, "reset": -8}
+    return {"joined": -8, **{f"gap-{v}": v for v in (-4, 0, 4, 8)}, "cancel-drag": 8, "reentered": 12, "back-to-overlap": 8, "overlap-hit": 12, "reset": -8}
 
 
 def inspect_group(frame, sizes, gaps, cy, scale):
@@ -169,6 +182,15 @@ def grade_layout(folder, theme, layout):
     assert not any(conditions[k] for k in ("reduceMotion", "increaseContrast", "reduceTransparency"))
     sizes = (44, 44) if pair else (36, 60, 44)
     names = ["Decrease", "Increase"] if pair else ["Decrease", "Reset", "Increase"]
+    # Native click counters distinguish an outside release, re-entry and overlap ownership.
+    with (SCRIPTS.parent / "reference/groups/pointers.csv").open() as handle:
+        probes = [r for r in csv.DictReader(handle) if r["layout"] == ("pair" if pair else "uneven")]
+    counts = [0] * len(names)
+    assert len(probes) == len(conditions["actions"])
+    for probe, native_counts in zip(probes, conditions["actions"], strict=True):
+        if probe["action"] != "-":
+            counts[names.index(probe["action"])] += 1
+        assert counts == native_counts, (native, probe)
     states = group_states(pair)
     trees = observations(folder, "Glass toolbar", [320, 320 if vertical else 200], states)
     results = {}
@@ -184,6 +206,8 @@ def grade_layout(folder, theme, layout):
         results[name] = dict(gapsPt=gaps, bridgePt=heights)
         if name == "joined":
             first = mask
+        if name == "cancel-drag":
+            assert results["gap-8"]["bridgePt"] == heights
         if name in ("reset", "empty-bridge", "return-8"):
             assert np.array_equal(first, mask), (folder, name)
         if pair:

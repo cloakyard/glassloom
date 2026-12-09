@@ -28,7 +28,7 @@ def check_values(nodes, source, level):
         assert abs(node["value"]-level/100) < 1e-6, (source, name, node, level)
 
 
-def frames(folder, theme, scale, source):
+def frames(folder, theme, scale, source, read_frame=read_rgb):
     data = json.loads((folder/"input.json").read_text())
     assert data["scale"] == scale, folder
     if source == "linux":
@@ -40,7 +40,7 @@ def frames(folder, theme, scale, source):
     for i, level in enumerate(LEVELS):
         nodes = data["frames"][i] if source == "linux" else json.loads((folder/f"ax-{i}.json").read_text())
         check_values(nodes, source, level)
-        frame = read_rgb(folder, f"frame-{i}")
+        frame = read_frame(folder, f"frame-{i}")
         assert frame.shape == ((341 if source == "gpui" else 340)*scale, 360*scale, 3), folder
         for name, (x, y, width, height) in BOXES.items():
             crop = frame[y*scale:(y+height)*scale, x*scale:(x+width)*scale]

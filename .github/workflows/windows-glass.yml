@@ -63,6 +63,8 @@ on:
       - 'scripts/verify-indicators.py'
       - 'scripts/verify-activity.py'
       - 'scripts/verify-timed.py'
+      - 'reference/groups/pointers.csv'
+      - 'scripts/fixture.py'
       - 'scripts/indicator_motion.py'
       - 'scripts/toolbar_metrics.py'
       - 'evidence/interaction/indicators/*/swiftui/**'
@@ -345,6 +347,7 @@ jobs:
             /evidence/interaction/images/windows/before-alignment/
             /evidence/interaction/images/windows/alignment-only/
             /scripts/verify-bitmap-alignment.py
+            /reference/groups/pointers.csv
             /scripts/verify-windows-progress-groups.py
             /scripts/verify-indicators.py
             /scripts/verify-activity.py
