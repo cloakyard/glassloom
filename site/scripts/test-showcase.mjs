@@ -1077,13 +1077,28 @@ async function checkCaptures(page) {
       for (const state of ["menu", "other-alert", "confirmation"]) {
         await actions.locator('input[value="' + state + '"]').check();
         const images = figure.locator("img:visible");
-        assert.equal(await images.count(), 4);
+        assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.locator("..").getAttribute("data-action"), state);
           await img.scrollIntoViewIfNeeded();
           await img.evaluate(el => el.decode());
         }
         assert.equal(await figure.locator("figcaption [data-action]:visible").getAttribute("data-action"), state);
+      }
+    }
+    {
+      const study = page.locator("#toolbar-drag");
+      const figure = study.locator("figure:visible");
+      for (const state of ["rest", "pressed", "cancelled", "committed"]) {
+        await study.locator('input[value="' + state + '"]').check();
+        const images = figure.locator("img:visible");
+        assert.equal(await images.count(), appearance === "light" ? 3 : 2);
+        for (const img of await images.all()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const expected = state === "committed" ? "Lagoon" : "Lake";
+        assert((await figure.locator("small:visible").allTextContents()).every(line => line.includes(expected + " selected")));
       }
     }
     {
@@ -1096,7 +1111,7 @@ async function checkCaptures(page) {
       for (const state of ["narrow", "second", "restored"]) {
         await library.locator('input[value="' + state + '"]').check();
         const images = figure.locator("img:visible");
-        assert.equal(await images.count(), 4);
+        assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.locator("..").getAttribute("data-step"), state);
           await img.scrollIntoViewIfNeeded();

@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/library/windows/light/results.json", file: "library-windows", label: "Windows selection, text and UI Automation focus" },
+  { path: "evidence/interaction/library-actions/windows/light/results.json", file: "library-actions-windows", label: "Windows row commands and dismissal" },
+  { path: "evidence/interaction/library-toolbar-drag/results.json", file: "library-toolbar-drag", label: "SwiftUI and Metal toolbar press, cancellation and re-entry" },
+  { path: "evidence/interaction/library-toolbar-drag/windows/light/results.json", file: "library-toolbar-drag-windows", label: "Windows toolbar drag and pressed face" },
   { path: "evidence/interaction/links/results.json", file: "links", label: "Mac link routing and label bounds" },
   { path: "evidence/interaction/links/navigation/results.json", file: "links-focus", label: "Focused links and names on Mac" },
   { path: "evidence/interaction/links/linux/light/results.json", file: "links-light", label: "Light link and label captures on X11 and Wayland" },

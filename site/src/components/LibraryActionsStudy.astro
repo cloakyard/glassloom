@@ -5,6 +5,7 @@ import linuxDark from "../../../evidence/interaction/library-actions/linux/dark/
 
 const images = import.meta.glob<string>([
   "../../../evidence/interaction/library-actions/{light,dark}/{swiftui,gpui}/{menu,other-alert,confirmation}.png",
+  "../../../evidence/interaction/library-actions/windows/light/{menu,other-alert,confirmation}.png",
   "../../../evidence/interaction/library-actions/linux/{light,dark}/{wayland-2,x11-1}/{menu,other-alert,confirmation}.png",
 ], {eager: true, query: "?url", import: "default"});
 const systems = [["swiftui","SwiftUI · 2×"], ["gpui","Glassloom on Mac · 2×"],
@@ -27,18 +28,19 @@ const steps = [
     const report = mac[theme];
     const linux = (theme === "light" ? linuxLight : linuxDark)["wayland-2"];
     return <figure class={"capture-" + theme}>
-      <div class="comparisons">{systems.map(([engine,label]) => <div><span>{label}</span>
+      <div class="comparisons">{(theme === "light" ? [...systems, ["windows", "Windows · 1×"]] : systems).map(([engine,label]) => <div><span>{label}</span>
         {steps.map(([step, , caption]) => {
           const linux = engine === "x11-1" || engine === "wayland-2";
-          const path = "../../../evidence/interaction/library-actions/" + (linux ? "linux/" : "") + theme + "/" + engine + "/" + step + ".png";
+          const folder = engine === "windows" ? "windows/light" : (linux ? "linux/" : "") + theme + "/" + engine;
+          const path = "../../../evidence/interaction/library-actions/" + folder + "/" + step + ".png";
           if (!images[path]) throw new Error("Missing library action " + path);
           return <div class="crop" data-action={step}><img src={images[path]} alt={label + ". " + caption}
-            width={engine === "x11-1" ? 680 : 1360} height={engine === "x11-1" ? 400 : engine === "gpui" ? 802 : 800} loading="lazy" /></div>;
+            width={(engine === "x11-1" || engine === "windows") ? 680 : 1360} height={(engine === "x11-1" || engine === "windows") ? 400 : engine === "gpui" ? 802 : 800} loading="lazy" /></div>;
         })}</div>)}</div>
       <figcaption>
         {steps.map(([step, , caption]) => <span data-action={step}>{caption}</span>)}
-        <p>In these windows the dialog buttons were centered within {Math.max(...report.gpui.comparison.max_center_error_pt)} pt of SwiftUI on Mac and {Math.max(...linux.comparison.max_center_error_pt)} pt on Wayland. The Glassloom buttons’ hit areas were 2 pt smaller in each dimension.</p>
-        <span class="study-links"><a href="/source/library-actions-mac.txt">Mac measurements</a><a href={"/source/library-actions-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#act-on-a-library-row">Add row actions</a></span>
+        <p>In these windows the dialog buttons were centered within {Math.max(...report.gpui.comparison.max_center_error_pt)} pt of SwiftUI on Mac and {Math.max(...linux.comparison.max_center_error_pt)} pt on Wayland. The Glassloom buttons’ hit areas were 2 pt smaller in each dimension.{theme === "light" && " On Windows, Shift-F10 opened the same commands as a secondary click. SwiftUI kept the list open."}</p>
+        <span class="study-links"><a href="/source/library-actions-mac.txt">Mac measurements</a><a href={"/source/library-actions-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#act-on-a-library-row">Add row actions</a>{theme === "light" && <a href="/source/library-actions-windows.txt">Windows measurements</a>}</span>
       </figcaption>
     </figure>;
   })}
