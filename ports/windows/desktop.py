@@ -101,7 +101,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                 pointer(hwnd, x, y, 2)
                 pointer(hwnd, x, y, 4)
 
-            def capture(step, title, count, *, modal=False):
+            def capture(step, title, count, *, modal=False, witness_pixels=()):
                 hwnd = active(title, count)
                 rect, origin = wintypes.RECT(), wintypes.POINT()
                 if not user.GetClientRect(hwnd, ctypes.byref(rect)) or not user.ClientToScreen(hwnd, ctypes.byref(origin)):
@@ -124,7 +124,9 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     "Glass sidebar": [(26, 56, 82)],
                     "Glass button sizes": [(245, 245, 247), (31, 33, 38)],
                     "Glassloom Surface": [(114, 186, 177)],
-                }[title]
+                }.get(title, [])
+                if not (allowed or witness_pixels):
+                    raise ValueError("Missing capture witness for " + title)
                 if modal:
                     allowed = [*allowed, (201, 199, 200)]
                 time.sleep(.35)
@@ -133,7 +135,12 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
                         continue
                     image = client_image(hwnd, rect.right, rect.bottom)
-                    if title in ("Glass menu", "Glass sheet", "Glass search", "Glass scroll views", "Place Library", "Glass navigation", "Glass forms", "Glass sidebar", "Glass stacks", "Glass button sizes") and missing_client_band(image):
+                    if (witness_pixels or title in ("Glass menu", "Glass sheet", "Glass search", "Glass scroll views", "Place Library", "Glass navigation", "Glass forms", "Glass sidebar", "Glass stacks", "Glass button sizes")) and missing_client_band(image):
+                        continue
+                    if witness_pixels:
+                        if all(max(abs(a-b) for a, b in zip(image.getpixel(pos), rgb)) <= 2
+                               for pos, rgb in witness_pixels):
+                            break
                         continue
                     colors = image.getcolors(rect.right * rect.bottom)
                     if title == "Glass scroll views":
