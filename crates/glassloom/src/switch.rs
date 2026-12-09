@@ -2,8 +2,8 @@
 use crate::{GlassSurface, pair_motion::reduced_motion};
 use gpui::{
     App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div,
-    fill, point, prelude::*, px, rgb, rgba, size,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Window, WindowAppearance, canvas,
+    div, fill, point, prelude::*, px, rgb, rgba, size,
 };
 use std::{rc::Rc, time::Instant};
 
@@ -175,11 +175,19 @@ impl Transition {
 enum Gesture {
     #[default]
     Idle,
-    Press,
+    Press(Point<Pixels>),
     Drag(bool),
 }
 
 impl Gesture {
+    fn moved(self, position: Point<Pixels>, center: Pixels) -> Self {
+        match self {
+            Self::Idle => Self::Idle,
+            Self::Press(start) if position == start => self,
+            _ => Self::Drag(position.x >= center),
+        }
+    }
+
     fn survives_disable(self, finish_drag: bool) -> bool {
         finish_drag && matches!(self, Self::Drag(_))
     }
@@ -187,7 +195,7 @@ impl Gesture {
     fn release(self, checked: bool, right: bool) -> Option<bool> {
         match self {
             Self::Idle => None,
-            Self::Press => Some(!checked),
+            Self::Press(_) => Some(!checked),
             // A final move may be coalesced with mouse-up. Only a real drag
             // uses the release coordinate. An ordinary click always toggles.
             Self::Drag(_) => (right != checked).then_some(right),
@@ -561,7 +569,7 @@ impl RenderOnce for GlassSwitch {
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
                     if phase.capture() && tracking.read(cx).gesture != Gesture::Idle {
                         let next = if e.pressed_button == Some(MouseButton::Left) {
-                            Gesture::Drag(e.position.x >= center.x)
+                            tracking.read(cx).gesture.moved(e.position, center.x)
                         } else {
                             Gesture::Idle
                         };
@@ -642,12 +650,12 @@ impl RenderOnce for GlassSwitch {
         control.when(!disabled, |el| {
             el.track_focus(&focus)
                 .tab_stop(true)
-                .on_mouse_down(MouseButton::Left, move |_, _w, cx| {
+                .on_mouse_down(MouseButton::Left, move |event, _w, cx| {
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                     if !crate::picker_access::pointer_takes_focus() {
                         _w.prevent_default();
                     }
-                    state.update(cx, |s, cx| s.track(Gesture::Press, cx));
+                    state.update(cx, |s, cx| s.track(Gesture::Press(event.position), cx));
                     cx.stop_propagation();
                 })
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
@@ -690,13 +698,28 @@ mod tests {
     fn click_toggles_and_drag_commits_only_a_changed_preview() {
         for initial in [false, true] {
             assert_eq!(Gesture::Idle.release(initial, !initial), None);
-            assert_eq!(Gesture::Press.release(initial, initial), Some(!initial));
+            assert_eq!(
+                Gesture::Press(Default::default()).release(initial, initial),
+                Some(!initial)
+            );
             assert_eq!(Gesture::Drag(initial).release(initial, initial), None);
             assert_eq!(
                 Gesture::Drag(!initial).release(initial, !initial),
                 Some(!initial)
             );
         }
+    }
+
+    #[test]
+    fn a_move_at_the_press_position_keeps_a_click() {
+        let right = point(px(31.), px(12.));
+        let left = point(px(10.), px(12.));
+        let center = px(27.);
+        let press = Gesture::Press(right);
+        assert_eq!(press.moved(right, center).release(true, true), Some(false));
+        let drag = press.moved(left, center);
+        assert_eq!(drag.release(true, false), Some(false));
+        assert_eq!(drag.moved(right, center).release(true, true), None);
     }
 
     #[test]
@@ -711,7 +734,7 @@ mod tests {
             assert!(Gesture::Drag(checked).survives_disable(true));
         }
         assert!(!Gesture::Idle.survives_disable(true));
-        assert!(!Gesture::Press.survives_disable(true));
+        assert!(!Gesture::Press(Default::default()).survives_disable(true));
     }
 
     #[test]
