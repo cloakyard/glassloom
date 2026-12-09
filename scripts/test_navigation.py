@@ -67,3 +67,11 @@ class NavigationAccessTest(unittest.TestCase):
         report["controls"].append(dict(role="AXButton", name="View photo", enabled=True))
         with self.assertRaises(AssertionError):
             self.compare(report, study["STATES"]["root"], False, native=True)
+
+
+    def test_text_fringe_cannot_register_as_a_focus_ring(self):
+        verifier = runpy.run_path(str(Path(__file__).with_name("verify-navigation-focus.py")))
+        image = study["read"](ROOT/"root.png", 2)
+        image[475:478, 619:625] = (0, 90, 255)
+        with self.assertRaises(AssertionError):
+            verifier["ring"](image, 2, verifier["TARGETS"]["link"])
