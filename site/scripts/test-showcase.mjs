@@ -179,12 +179,37 @@ async function checkComponents(page) {
   assert.equal(await platform.inputValue(), "");
   assert(await status.locator('option[value="Reference"]').isEnabled());
   assert.equal(await rows.count(), total);
+  const priority = page.getByLabel("Release priority", {exact: true});
+  const tierCounts = await page.locator("#priority-coverage tbody tr").evaluateAll(trs =>
+    trs.map(tr => [...tr.cells].map(cell => cell.textContent.trim())));
+  assert.deepEqual(tierCounts.map(row => row[0]), ["Must have", "Good to have", "Post-1.0"]);
+  for (const [name, components, fraction, pending] of tierCounts) {
+    const [verified, n] = components.split("/").map(Number);
+    await priority.selectOption({label: name});
+    assert.equal(await rows.count(), n);
+    assert(await rows.evaluateAll((rs, label) => rs.every(r => r.dataset.priority === label), name));
+    assert(await status.locator('option[value="Reference"]').isDisabled());
+    const states = await rows.evaluateAll(rs => rs.map(r => r.dataset.platforms.split(",")));
+    assert.equal(verified, states.filter(ss => ss.every(s => s === "Verified")).length);
+    assert.equal(fraction, states.flat().filter(s => s !== "Planned").length + "/" + states.flat().length);
+    assert.equal(Number(pending), states.flat().filter(s => s !== "Verified").length);
+    await platform.selectOption("2");
+    await status.selectOption("open");
+    assert.equal(await rows.count(), states.filter(ss => ss[2] !== "Verified").length);
+    await page.locator("#component-reset").click();
+  }
+  await priority.selectOption({label: "Must have"});
+  await query.fill("GlassCheckbox");
+  assert.equal(await rows.locator("dt a").innerText(), "Toggle");
+  await page.locator("#component-reset").click();
   await status.selectOption("Reference");
   assert(await rows.locator("dt a").evaluateAll(items => items.some(a => a.textContent === "PhotosPicker")));
   const noJS = await page.context().browser().newPage({javaScriptEnabled: false});
   await noJS.goto(new URL("/components/", origin).href);
   assert.equal(await noJS.locator(".component-row:visible").count(), total);
   assert.equal(await noJS.locator("#component-tools").isVisible(), false);
+  assert.equal(await noJS.locator("#priority-coverage tbody tr").count(), 3);
+  assert.equal(await noJS.locator(".component-priority").count(), tierCounts.reduce((sum, row) => sum + Number(row[1].split("/")[1]), 0));
   await noJS.close();
 }
 
