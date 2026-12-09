@@ -1,0 +1,61 @@
+"""Replay the same form coordinates and sidebar commands used by SwiftUI."""
+import argparse
+from pathlib import Path
+
+from desktop import desktop
+
+REFERENCE = Path(__file__).resolve().parents[2] / "reference/interaction"
+ARROWS = {"left": 0x25, "up": 0x26, "right": 0x27, "down": 0x28}
+
+
+def forms(executable, output):
+    with desktop(executable, output, arguments=["--study"], inspect_controls=True) as (capture, key, click, _, _):
+        def snap(name):
+            return capture(name, "Glass forms", 1)
+
+        hwnd = snap("wide")
+        for state in ("compact", "mirrored", "settings"):
+            key(hwnd, ord("C"))
+            snap(state)
+        key(hwnd, 0x09)
+        snap("tab")
+        for name in ("key-off", "key-on"):
+            key(hwnd, 0x20)
+            snap(name)
+        for name in ("silent", "enabled"):
+            click(hwnd, 204, 204)
+            snap(name)
+        key(hwnd, ord("C"))
+        snap("restored")
+        for line in (REFERENCE / "forms.points").read_text().splitlines():
+            x, y = map(int, line.split())
+            click(hwnd, x, y)
+
+
+def sidebar(executable, output, short):
+    arguments = ["--study", "--short"] if short else ["--study"]
+    steps = REFERENCE / ("sidebar-scroll.steps" if short else "sidebar.steps")
+    with desktop(executable, output, arguments=arguments, inspect_controls=True) as (capture, key, click, _, _):
+        hwnd = None
+        for line in steps.read_text().splitlines():
+            name, *inputs = line.split(":")
+            if len(inputs) == 2:
+                click(hwnd, *map(int, inputs))
+            elif inputs:
+                command = inputs[0]
+                key(hwnd, ARROWS[command] if command in ARROWS else ord(command.upper()))
+            current = capture(name, "Glass sidebar", 1)
+            assert hwnd is None or hwnd == current
+            hwnd = current
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("example", choices=("forms", "sidebar", "sidebar-scroll"))
+    parser.add_argument("executable", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    if args.example == "forms":
+        forms(args.executable, args.output)
+    else:
+        sidebar(args.executable, args.output, args.example == "sidebar-scroll")

@@ -325,6 +325,19 @@ impl RenderOnce for GlassList {
                         .child(title.clone());
                     #[cfg(gpui_accesskit)]
                     let header = header.role(gpui::Role::Heading).aria_label(title.clone());
+                    #[cfg(target_os = "windows")]
+                    let header = {
+                        use crate::windows_access::*;
+                        let mut node = Node::new(Role::Heading);
+                        node.set_label(title.to_string());
+                        header.relative().child(control(
+                            None,
+                            Some(tree_id),
+                            node,
+                            None,
+                            |_, _, _| {},
+                        ))
+                    };
                     return header.into_any_element();
                 };
                 let id = row.id;

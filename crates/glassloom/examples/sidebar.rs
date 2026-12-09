@@ -11,7 +11,12 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
+        let height = if std::env::args().any(|arg| arg == "--short") {
+            192.
+        } else {
+            352.
+        };
+        let bounds = Bounds::centered(None, size(px(520.), px(height)), cx);
         let opened = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),

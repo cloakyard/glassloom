@@ -15,6 +15,12 @@ on:
       - 'crates/glassloom/examples/library.rs'
       - 'crates/glassloom/examples/library/**'
       - 'crates/glassloom/examples/surface.rs'
+      - 'crates/glassloom/examples/forms.rs'
+      - 'crates/glassloom/examples/forms/**'
+      - 'crates/glassloom/examples/sidebar.rs'
+      - 'crates/glassloom/examples/sidebar/**'
+      - 'reference/interaction/forms.points'
+      - 'reference/interaction/sidebar*.steps'
       - 'crates/glassloom/Cargo.toml'
       - 'scripts/verify-windows.py'
       - 'scripts/verify-library*.py'
@@ -53,6 +59,8 @@ jobs:
             /ports/windows/
             /scripts/
             /src/
+            /reference/interaction/forms.points
+            /reference/interaction/sidebar*.steps
             /evidence/macos/steps-*.png
             /evidence/macos/dark/steps-*.png
             /evidence/macos/strength/steps-swiftui-frosted.png
@@ -90,7 +98,7 @@ jobs:
           key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.cargo-cache.outputs.cache-hit != 'true'
         with:
@@ -113,6 +121,15 @@ jobs:
       - name: Operate shared Settings controls through UI Automation
         shell: bash
         run: python ports/windows/library.py --settings-access target/debug/examples/library.exe target/windows-study/settings-access
+      - name: Replay form layout and keyboard input
+        run: python ports/windows/layouts.py forms target/debug/examples/forms.exe target/windows-study/forms
+      - name: Replay sidebar sections and keyboard scrolling
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          for study in sidebar sidebar-scroll; do
+            python ports/windows/layouts.py "$study" target/debug/examples/sidebar.exe "target/windows-study/$study"
+          done
       - name: Select and replace text through the Windows field provider
         shell: bash
         run: python ports/windows/field_ranges.py target/debug/examples/fields.exe target/windows-study/field-ranges

@@ -22,6 +22,7 @@ impl Render for Example {
             });
         })
         .track_focus(&self.root)
+        .on_key_down(glassloom::GlassButton::handle_tab)
         .on_key_down(cx.listener(|view, event: &KeyDownEvent, _, cx| {
             if event.keystroke.key == "c" && !event.is_held {
                 view.state = (view.state + 1) % 4;

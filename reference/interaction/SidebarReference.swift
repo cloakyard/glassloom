@@ -19,6 +19,7 @@ private final class Library: ObservableObject {
 
 private struct Sidebar: View {
     @ObservedObject var model: Library
+    let height: CGFloat
     private func row(_ folder: Folder) -> some View {
         HStack(spacing: 8) {
             Color(.sRGB, red: 0.95, green: 0.16, blue: Double(folder.id) * 0.09)
@@ -41,7 +42,7 @@ private struct Sidebar: View {
                 }
             }.listStyle(.sidebar).frame(width: 248)
             Color(.sRGB, red: 0.10, green: 0.22, blue: 0.32)
-        }.frame(width: 520, height: 352)
+        }.frame(width: 520, height: height)
     }
 }
 
@@ -53,11 +54,12 @@ private final class StudyWindow: NSWindow {
     @MainActor static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
-        let window = StudyWindow(contentRect: CGRect(x: 0, y: 0, width: 520, height: 352),
+        let height: CGFloat = CommandLine.arguments.contains("--short") ? 192 : 352
+        let window = StudyWindow(contentRect: CGRect(x: 0, y: 0, width: 520, height: height),
                                  styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: CommandLine.arguments[2] == "dark" ? .darkAqua : .aqua)
         let model = Library()
-        let view = NSHostingView(rootView: Sidebar(model: model))
+        let view = NSHostingView(rootView: Sidebar(model: model, height: height))
         window.contentView = view
         window.center()
         window.makeKeyAndOrderFront(nil)

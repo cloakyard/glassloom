@@ -12,7 +12,7 @@ from contextlib import contextmanager
 
 
 @contextmanager
-def desktop(executable, output, *, inspect_controls=False):
+def desktop(executable, output, *, inspect_controls=False, arguments=()):
     user = ctypes.WinDLL("user32", use_last_error=True)
     user.SetProcessDPIAware()
     hwnd_type = wintypes.HWND
@@ -35,7 +35,7 @@ def desktop(executable, output, *, inspect_controls=False):
     initial_positions = {}
 
     with (output / "app.log").open("w") as log:
-        app = subprocess.Popen([str(executable.resolve())], stdout=log, stderr=subprocess.STDOUT,
+        app = subprocess.Popen([str(executable.resolve()), *arguments], stdout=log, stderr=subprocess.STDOUT,
                                creationflags=subprocess.CREATE_NO_WINDOW,
                                env={**os.environ, "GLASSLOOM_REPORT_GPU": "1"})
         try:
@@ -112,6 +112,8 @@ def desktop(executable, output, *, inspect_controls=False):
                     "Place Library": [(246, 246, 248), (36, 36, 38)],
                     "Library Settings": [(255, 255, 255), (37, 36, 36)],
                     "Glass fields": [(240, 240, 240), (41, 41, 41)],
+                    "Glass forms": [(240, 240, 240), (41, 41, 41)],
+                    "Glass sidebar": [(26, 56, 82)],
                     "Glassloom Surface": [(114, 186, 177)],
                 }[title]
                 if modal:
@@ -122,7 +124,7 @@ def desktop(executable, output, *, inspect_controls=False):
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
                         continue
                     image = client_image(hwnd, rect.right, rect.bottom)
-                    if title == "Place Library" and missing_client_band(image):
+                    if title in ("Place Library", "Glass forms", "Glass sidebar") and missing_client_band(image):
                         continue
                     colors = image.getcolors(rect.right * rect.bottom)
                     area, rgb = max(colors)
