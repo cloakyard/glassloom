@@ -1011,6 +1011,17 @@ async function checkCaptures(page) {
       }
     }
     {
+      const timing = page.locator("#first-clear-draw figure:visible");
+      const evidence = await (await page.request.get(new URL("/source/clear-timing.txt", origin).href)).json();
+      const scores = evidence[appearance];
+      assert.equal(await timing.locator("tbody tr").count(), 4);
+      assert((await timing.locator("figcaption").innerText()).includes(Math.round(scores.swiftui.first.events[0].stable_ms[1])));
+      const cells = timing.locator("tbody tr").last().locator("td");
+      const runs = scores["wayland-2"];
+      assert((await cells.nth(0).innerText()).includes(Math.round(runs.repeat.general.events[0].stable_ms[1])));
+      assert((await cells.nth(1).innerText()).includes(Math.round(runs.first.ordinary.events[0].stable_ms[1])));
+    }
+    {
       const chart = page.locator("#clear-capsules");
       const figure = chart.locator("figure:visible");
       const report = await (await page.request.get(new URL("/source/clear-capsules.txt", origin).href)).json();
@@ -1022,6 +1033,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 3);
         for (const image of await images.all()) {
           await image.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth === 1120, await image.elementHandle());
           await image.evaluate(el => el.decode());
         }
         const scores = report[appearance].chart.gpui;

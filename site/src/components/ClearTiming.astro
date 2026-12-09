@@ -1,0 +1,33 @@
+---
+import timing from "../../../evidence/interaction/clear-capsules/timing/results.json";
+const platforms = [["x11-1", "X11 · 1×"], ["x11-2", "X11 · 2×"], ["wayland-1", "Wayland · 1×"], ["wayland-2", "Wayland · 2×"]] as const;
+function range(values: number[]) {
+  const lo = Math.round(Math.min(...values)), hi = Math.round(Math.max(...values));
+  return lo === hi ? String(lo) : `${lo}–${hi}`;
+}
+---
+<section id="first-clear-draw" class="measurement-study" tabindex="-1">
+  <h2>The first frame of Clear glass</h2>
+  <p>Pressing C adds nine capsules to a bare chart. On a Linux CPU renderer, drawing those capsules now takes a smaller shader. The table shows how much sooner the glass appeared.</p>
+  {(["light", "dark"] as const).map(theme => {
+    const scores = timing[theme];
+    const native = range([scores.swiftui.first, scores.swiftui.repeat].map(r => r.events[0].stable_ms[1]));
+    return <figure class={"capture-" + theme}>
+      <table class="metrics">
+        <caption>Time from the key handler to the first settled sample, in milliseconds</caption>
+        <thead><tr><th scope="col">Linux window</th><th scope="col">General shader</th><th scope="col">Surface shader</th><th scope="col">Surface drawn again</th></tr></thead>
+        <tbody>{platforms.map(([engine, label]) => {
+          const orders = [scores[engine].first, scores[engine].repeat];
+          return <tr><th scope="row">{label}</th>
+            <td>{range(orders.map(r => r.general.events[0].stable_ms[1]))}</td>
+            <td>{range(orders.map(r => r.ordinary.events[0].stable_ms[1]))}</td>
+            <td>{range(orders.map(r => r.ordinary.events[r.ordinary.events.length-1].stable_ms[1]))}</td>
+          </tr>;
+        })}</tbody>
+      </table>
+      <figcaption>SwiftUI first showed Clear in {native} ms on the reference Mac. Linux used software Vulkan. The ranges span two fresh processes per shader, with the launch order reversed. Each Linux time is an upper bound from a screenshot. SwiftUI uses the recorded frame timestamp.
+        <span class="study-links"><a href="#clear-capsules">See the capsule chart</a><a href="/source/clear-timing.txt">See the sampling intervals and all strengths</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
