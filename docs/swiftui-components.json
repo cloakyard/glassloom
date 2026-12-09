@@ -60,7 +60,7 @@
     "topic": "menus-and-commands",
     "items": [
       {"name": "Menu", "priority": "Must have", "check": "Compare submenus, opening motion, press-through selection, dismissal and disabled accessibility state.", "rust": "GlassMenu", "macOS": {"status": "Partial", "evidence": "evidence/interaction/menu/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/menu/linux/light/results.json"}},
-      {"name": "contextMenu", "priority": "Must have", "check": "Check secondary click, long press, preview, keyboard invocation and dismissal."},
+      {"name": "contextMenu", "priority": "Must have", "check": "Compare offscreen and scrolling anchors, long press, submenus, previews, assistive invocation and dismissal.", "rust": "GlassMenu", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library-actions/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library-actions/linux/light/results.json"}},
       {"name": "CommandMenu", "priority": "Good to have", "check": "Match named application menus, command availability and shortcuts."},
       {"name": "CommandGroup", "priority": "Good to have", "check": "Verify insertion, replacement, standard commands and keyboard equivalents."},
       {"name": "SidebarCommands", "priority": "Good to have", "check": "Toggle sidebar visibility from the menu and restore focus."},
@@ -109,8 +109,8 @@
     "items": [
       {"name": "sheet", "priority": "Must have", "check": "Extend confirmation and nested review to arbitrary content, detents, resizing, interactive dismissal and focus recovery.", "rust": "GlassSheet", "macOS": {"status": "Partial", "evidence": "evidence/interaction/sheet/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/sheet/linux/light/results.json"}},
       {"name": "popover", "priority": "Good to have", "check": "Match anchor edges, repositioning, arrow, outside click and keyboard dismissal."},
-      {"name": "alert", "priority": "Must have", "check": "Compare roles, default action, text entry, Escape and accessible announcements."},
-      {"name": "confirmationDialog", "priority": "Must have", "check": "Check destructive roles, cancel, anchor adaptation and keyboard selection."},
+      {"name": "alert", "priority": "Must have", "check": "Compare text entry, long and localized content, multiple actions, announcements and system accessibility settings.", "rust": "GlassSheet", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library-actions/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library-actions/linux/light/results.json"}},
+      {"name": "confirmationDialog", "priority": "Must have", "check": "Check multiple destructive choices, other anchors, varying window sizes, assistive navigation and interrupted presentation.", "rust": "GlassSheet", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library-actions/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library-actions/linux/light/results.json"}},
       {"name": "fullScreenCover", "priority": "Post-1.0", "check": "Compare full-window presentation, interruption and focus restoration using an iOS reference."},
       {"name": "presentationDetents", "priority": "Post-1.0", "check": "Compare selectable heights, dragging through stops, scroll handoff and settling."},
       {"name": "fileImporter", "priority": "Good to have", "check": "Map host file selection, multiple items, type restrictions and cancellation.", "topic": "documents"},

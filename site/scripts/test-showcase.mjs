@@ -1036,6 +1036,28 @@ async function checkCaptures(page) {
       }
     }
     {
+      const actions = page.locator("#library-actions");
+      const figure = actions.locator("figure:visible");
+      const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const report = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#act-on-a-library-row");
+      assert.equal(report.swiftui.shift_f10_opens, false);
+      assert.equal(linux["wayland-2"].states, 16);
+      assert.equal(linux["wayland-2"].focus_in_confirmation, "dialog");
+      for (const state of ["menu", "other-alert", "confirmation"]) {
+        await actions.locator('input[value="' + state + '"]').check();
+        const images = figure.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.locator("..").getAttribute("data-action"), state);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert.equal(await figure.locator("figcaption [data-action]:visible").getAttribute("data-action"), state);
+      }
+    }
+    {
       const library = page.locator("#library-windows");
       const figure = library.locator("figure:visible");
       const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));

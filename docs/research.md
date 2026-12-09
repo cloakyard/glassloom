@@ -792,6 +792,24 @@ The 13-step replay in both appearances produced 156 settled window captures acro
 
 Run `./scripts/compare-library` on Mac, then `./scripts/compare-linux --library` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --library` with Docker. The Mac host also runs Vision on the Linux captures. Use the measurement Python environment to run `python3 scripts/verify-library.py --check-recorded` or regrade all three reports with `./scripts/check-preview`.
 
+### Actions on a library row
+
+The SwiftUI library uses a row’s `contextMenu`, an `alert` to mark a place for review, and a `confirmationDialog` with a destructive Remove action. The Rust library uses the same four places. Each 16-step replay changes only the example window’s data. The study captured both appearances on macOS 27.2.1 at 2× and on X11 and Wayland at 1× and 2× using llvmpipe. [SwiftUI fixture](../reference/interaction/LibraryReference.swift) · [Integration](integration.md#act-on-a-library-row)
+
+| Interaction | Measured result |
+| --- | --- |
+| Select Larch and secondary-click Lagoon | The alert asks to review Lagoon while Larch stays selected. Escape returns to Larch with zero reviews. |
+| Secondary-click Larch and press Escape | Both menu commands disappear. Neither runs. Shift-F10 opens this menu in Glassloom. SwiftUI ignored that shortcut with Keyboard Navigation off. |
+| Open the review alert and press Return | The default action records exactly one review. Escape in a separate presentation records none. |
+| Open the removal confirmation | Clicking the adjacent row leaves the dialog open. Escape cancels. Return leaves the destructive action pending. |
+| Click Remove, then press Down | Larch disappears, the count drops from four to three, and Down selects Lake in the surviving list. |
+
+All 192 captured states passed the accessibility and screenshot checks. Vision read the selection, available actions and visible outcomes independently of the semantic tree. The verifier accepts a capital O for the final zero in the numeric receipt, a substitution Vision made on Mac. It also checks the actual capture hash and button bounds. On Mac, SwiftUI reported the outline after dismissal and a sheet during confirmation. Glassloom reported the window for both. Linux initially reported the window frame while commands and dialogs were open. Moving keyboard focus onto the named accessibility elements let AT-SPI report the menu, alert and dialog, then the original tree item on dismissal. Live VoiceOver and Orca announcements are still open. [Initial X11 focus readings](../evidence/interaction/library-actions/before/linux/x11-1.json) · [Mac report](../evidence/interaction/library-actions/results.json) · [Light Linux report](../evidence/interaction/library-actions/linux/light/results.json) · [Dark Linux report](../evidence/interaction/library-actions/linux/dark/results.json)
+
+SwiftUI stacked the alert’s two buttons and placed the destructive confirmation’s actions side by side. Glassloom aligned all four centers within 0.5 pt and exposed hit bounds 2 pt smaller in each dimension. The first Rust panel showed a focus ring on Cancel before keyboard traversal and had no visible shadow. After moving initial focus to the panel and adding the shadow, mean error in shadow darkening across five positions below the Mac confirmation fell from 15.0 to 3.4 grayscale levels in light appearance and from 2.8 to 0.1 in dark. Native menu width, system-supplied commands, glass material, motion, long labels and Windows runtime behavior still need comparison. [First panel](../evidence/interaction/library-actions/before/light/confirmation.png) · [Revised panel](../evidence/interaction/library-actions/light/gpui/confirmation.png)
+
+Run `./scripts/compare-library --actions` for the SwiftUI and Metal windows. Use `./scripts/compare-linux --library --actions` and repeat with `GLASS_APPEARANCE=dark` for the four Linux configurations. A Mac host runs Vision on the screenshots. With the measurement Python environment, `./scripts/check-preview` regrades the archived captures on any host.
+
 ### Navigation and restoration
 
 The [SwiftUI window](../reference/interaction/NavigationReference.swift) and [Rust scene](../crates/glassloom/examples/navigation/scene.rs) share a 620 × 400 pt content area and [17 steps](../reference/interaction/navigation.steps). Each window starts at Library. A drag ending outside the link cancels activation. Opening the album and its photo adds two values to the path. Back removes one. Home saves the reopened path in memory and clears it. Restore returns to the photo. These three buttons are host actions in both implementations.

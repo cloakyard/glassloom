@@ -248,6 +248,14 @@ let toolbar = GlassToolbar::new("places-tools", GlassText::new("title", "Places"
 
 Here `previous`, `next` and `new_window` are `GlassButton` values with their own accessible names and actions. `GlassText` inherits the surrounding text style. On macOS, the example sets a transparent titlebar and leaves space for the system window buttons. Glassloom lays out these toolbar items in the content view. System toolbar customization and overflow remain open. [Runnable scene](../crates/glassloom/examples/library/scene.rs) · [SwiftUI comparison](research.md#searchable-library-windows)
 
+## Act on a library row
+
+Run the `library` example, select Larch and secondary-click Lagoon. Choose **Mark for review…** to see which place the command will affect. Escape cancels the alert. With the list focused, Shift-F10 opens commands for its selected row. Choose **Remove place…** to try the destructive confirmation. Return leaves it open. Clicking Remove deletes that place from the example window.
+
+Use `GlassList::on_context_menu` to receive the target row’s stable ID and a point in window coordinates. Build commands for that ID and call `GlassMenu::open_at(point, window, cx)`. Keep the returned menu in the view and render it above the content. Use a stable list focus handle with `.track_focus(&list_focus)` so dismissal can return keyboard input to the list.
+
+Open a panel with `GlassSheet::alert(&list_focus, window, cx)` or `GlassSheet::destructive_confirmation(&list_focus, window, cx)`. Store it with the target ID. Render `.confirmation(title, message, action_label, callback)` last in a window-sized relative container. Disable background commands during presentation and clear the panel in the callback. Apply the change only on `SheetAction::Confirm`. The example keeps the underlying selection when a command targets a different row. [Runnable scene](../crates/glassloom/examples/library/scene.rs) · [SwiftUI comparison](research.md#actions-on-a-library-row)
+
 ## Search a collection
 
 Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.
