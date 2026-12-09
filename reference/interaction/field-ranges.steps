@@ -13,6 +13,8 @@ wave shift-right
 unicode-pair shift-right
 unicode-replaced p
 unicode-undo mod-z
+copy-range mod-a
+copy-marker mod-c
 password 200 145
 mask digit
 more digit

@@ -22,9 +22,9 @@ def read(path):
 def native_states(folder):
     states = {}
     for line in (folder / "states.txt").read_text().splitlines():
-        name, text, masked, focus, start, length = re.fullmatch(
-            r"(\S+) name=(.*?) masked=(\d+) focus=(\w+) selection=(\d+)\+(\d+) clip=\w+ submits=\d+", line).groups()
-        states[name] = (text, int(masked), focus, int(start), int(length))
+        name, text, masked, focus, start, length, clipboard = re.fullmatch(
+            r"(\S+) name=(.*?) masked=(\d+) focus=(\w+) selection=(\d+)\+(\d+) clip=(\w+) submits=\d+", line).groups()
+        states[name] = (text, int(masked), focus, int(start), int(length), clipboard)
     return states
 
 
@@ -60,13 +60,14 @@ def grade(folder, native):
     windows = {r["state"]: r for r in read(folder / "observations.json")["states"]}
     assert set(rows) == set(PLAIN) | set(MASKED) and set(windows) == {"initial", *rows}
     assert read(native / "conditions.json")["scale"] == 2
+    assert len({r["window"] for r in windows.values()}) == 1
     result = {"plain": {}, "password": {}}
     for name, row in rows.items():
         ref = MASKED.get(name, name)
-        value, count, focus, start, length = states[ref]
+        value, count, focus, start, length, clipboard = states[ref]
         secret = name in MASKED
         assert row["focus"] == ("Enter password" if secret else "Enter name") and focus == ("password" if secret else "name")
-        assert windows[name]["dpi"] == 96 and len({r["window"] for r in windows.values()}) == 1
+        assert windows[name]["dpi"] == 96
         assert row["password"] == dict(protected=True, has_text_pattern=False, has_value_pattern=False, children=0), name
         frame = folder / (name + ".png")
         assert hashlib.sha256(frame.read_bytes()).hexdigest() == row["sha256"], name
@@ -77,7 +78,7 @@ def grade(folder, native):
         mac = columns(pixels(native / (ref + ".png")), mac_rect, 2, dots=secret)
         assert value == row["value"], name
         if secret:
-            assert row["clipboard_preserved"] and len(win) == len(mac) == count == 3, (name, win, mac)
+            assert clipboard == "unicode" and row["clipboard_preserved"] and len(win) == len(mac) == count == 3, (name, win, mac)
             result["password"][name] = dict(dots=count, clipboard_preserved=True,
                                             windows_dot_starts_pt=win, swiftui_dot_starts_pt=mac)
         else:
