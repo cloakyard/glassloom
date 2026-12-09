@@ -1011,6 +1011,26 @@ async function checkCaptures(page) {
       }
     }
     {
+      const chart = page.locator("#clear-capsules");
+      const figure = chart.locator("figure:visible");
+      const report = await (await page.request.get(new URL("/source/clear-capsules.txt", origin).href)).json();
+      for (const [size, key] of [["small", "72x32"], ["medium", "104x48"], ["large", "140x64"]]) {
+        await chart.locator('input[value="' + size + '"]').check();
+        const selected = figure.locator("[data-clear-size]:visible");
+        assert.equal(await selected.getAttribute("data-clear-size"), size);
+        const images = selected.locator("img");
+        assert.equal(await images.count(), 3);
+        for (const image of await images.all()) {
+          await image.scrollIntoViewIfNeeded();
+          await image.evaluate(el => el.decode());
+        }
+        const scores = report[appearance].chart.gpui;
+        const caption = await selected.locator("p").innerText();
+        assert(caption.includes(scores.before[key + "/horizontal"].rim.toFixed(1) + " to " + scores.after[key + "/horizontal"].rim.toFixed(1)));
+        assert(caption.includes(size === "large" ? "face it rose" : "face it fell"));
+      }
+    }
+    {
       const bitmaps = page.locator("#bitmap-images");
       const figure = bitmaps.locator("figure:visible");
       const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));

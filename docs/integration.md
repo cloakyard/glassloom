@@ -472,6 +472,8 @@ Run `cargo run --locked -p glassloom --example images` on macOS or use `cargo ru
 
 To give people control over the glass, pass a value from your appearance settings to `GlassSurface::default_shape_at_strength(value)`. A value of `0.0` selects Clear, `0.5` selects Regular and `1.0` selects Frosted. Intermediate values keep the same continuous capsule geometry. In the bitmap example, press Left or Right to see the effect in 5% steps over the coastline. [Strength and rim measurements](research.md#refraction-in-the-default-capsule)
 
+To compare sizes on the same backdrop, run `cargo run --locked -p glassloom --example images -- --clear-chart` on Mac. On Linux use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example images -- --clear-chart`. Press C to cycle through the bare chart, Clear, quarter strength, Regular, Frosted and back to Clear. [Clear capsule size study](research.md#clear-refraction-across-capsule-sizes)
+
 ## Draw a path in a canvas
 
 Use `GlassPath` to describe a contour in local logical pixels. The origin is the top left of the canvas. The control points come before the destination in `quad_to` and `cubic_to`. Fill and stroke commands paint in order.
