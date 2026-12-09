@@ -52,7 +52,8 @@ def timers(binary, folder):
         hwnd = snap("initial")
         key(hwnd, ord("2"))
         snap("known")
-        for phase, command in (("up", "T"), ("down", "D"), ("stepped", "S")):
+        for phase, command in (("up", "T"), ("down", "D"), ("stepped", "S"),
+                               ("stepped-again", "S"), ("stepped-third", "S")):
             start = time.perf_counter()
             key(hwnd, ord(command), settle=0)
             record_motion(hwnd, folder, phase, 3.2, start)

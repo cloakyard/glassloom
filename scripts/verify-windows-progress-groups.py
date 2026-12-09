@@ -65,12 +65,12 @@ def grade_timers(folder, theme):
     ref = EVIDENCE / "timed/active" / theme / "swiftui"
     conditions, reference, metrics, _ = TIMED["mac"](ref, theme)
     assert conditions["key"]
-    states = ("initial", "known", "up", "down", "stepped", "interrupt", "idle")
+    states = ("initial", "known", "up", "down", "stepped", "stepped-again", "stepped-third", "interrupt", "idle")
     rows = observations(folder, "Glass indicators", [360, 340], states)
     for name, level in (("initial", 50), ("known", 25), ("interrupt", 50), ("idle", 50)):
         check_ranges(rows[name], level)
     report = {}
-    for name in ("up", "down", "stepped", "idle"):
+    for name in ("up", "down", "stepped", "stepped-again", "stepped-third", "idle"):
         with np.load(folder / (name + ".npz"), allow_pickle=False) as recording:
             times, bars, wheels = [recording[k] for k in ("ms", "bar", "wheel")]
         assert bars.shape == (len(times), 8, 240, 3) and wheels.shape == (len(times), 32, 32, 3)
@@ -88,8 +88,9 @@ def grade_timers(folder, theme):
         for label in ("Download", "Capacity", "Reserve"):
             value = nodes[label]["range"]
             assert value["readOnly"] and value["min"] == 0 and value["max"] == 1
-            assert value["value"] == ((0 if name == "down" else 1) if label == "Download" else .25)
-        if name == "stepped":
+            expected = (0 if name == "down" else 1) if label == "Download" else .25
+            assert value["value"] == expected, (folder, name, label, value)
+        if name.startswith("stepped"):
             # Discard the last pre-command picture if DWM returned it while the input was in flight.
             steps = np.unique(widths[times >= 100])
             assert len(steps) == 5 and np.max(abs(steps - [4, 59, 119, 179, 239])) <= 1, steps

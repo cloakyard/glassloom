@@ -83,9 +83,14 @@ impl Wake {
         }
         let view = w.current_view();
         let task = w.spawn(cx, async move |cx| {
-            cx.background_executor()
-                .timer(at.saturating_duration_since(Instant::now()))
-                .await;
+            // A platform timer can wake just before the monotonic deadline.
+            // An early repaint would keep this same (already completed) task
+            // and leave a stepped, otherwise idle indicator asleep forever.
+            while let Some(remaining) = at.checked_duration_since(Instant::now()) {
+                cx.background_executor()
+                    .timer(remaining.max(Duration::from_millis(1)))
+                    .await;
+            }
             let _ = cx.update(|_, cx| cx.notify(view));
         });
         pending.update(cx, |state, _| *state = Some((at, task)));
