@@ -30,10 +30,10 @@ STATES = {
 }
 
 
-def check_trace(folder):
+def check_trace(folder, expected_states=STATES):
     states, events = [], []
     previous = None
-    for name, (tab, path, folder_id, split) in STATES.items():
+    for name, (tab, path, folder_id, split) in expected_states.items():
         status = f"tab={tab} path={path} folder={folder_id} split={split}"
         states.append(f"{name} {status}")
         if previous and previous != status:
@@ -59,8 +59,8 @@ def bounds(mask, scale, left=0, top=0):
             float((x.max()+1)/scale+left), float((y.max()+1)/scale+top)]
 
 
-def measure(image, scale, theme, name):
-    tab, path, folder_id, split = STATES[name]
+def measure(image, scale, theme, name, state=None):
+    tab, path, folder_id, split = STATES[name] if state is None else state
     # Sample inside the tabs clear of the text. Both appearances lighten the selected fill.
     levels = [int(np.median(image[7*scale:16*scale, x*scale:(x+3)*scale])) for x in (245, 317)]
     assert levels[tab]-levels[1-tab] >= 9, (name, levels)

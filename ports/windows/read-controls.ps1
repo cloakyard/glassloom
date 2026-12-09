@@ -19,6 +19,10 @@ function Describe($node) {
     $pattern = $null
     if ($node.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) {
         $item["selected"] = $pattern.Current.IsSelected
+        if ($p.ControlType -eq [Windows.Automation.ControlType]::TabItem) {
+            $container = $pattern.Current.SelectionContainer
+            if ($null -ne $container) { $item["container"] = $container.Current.ControlType.ProgrammaticName }
+        }
     }
     if (!$p.IsPassword -and $node.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$pattern)) {
         $item["value"] = $pattern.Current.Value
@@ -31,7 +35,7 @@ function Describe($node) {
         $item["range"] = @{ value = $v.Value; min = $v.Minimum; max = $v.Maximum;
                             step = $v.SmallChange; page = $v.LargeChange; readOnly = $v.IsReadOnly }
     }
-    if ($p.ControlType -eq [Windows.Automation.ControlType]::Group -and
+    if ($p.ControlType -in @([Windows.Automation.ControlType]::Group, [Windows.Automation.ControlType]::Tab) -and
         $node.TryGetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern, [ref]$pattern)) {
         $item["selection"] = @($pattern.Current.GetSelection() | ForEach-Object { $_.Current.Name })
     }

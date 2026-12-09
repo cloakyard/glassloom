@@ -1,4 +1,5 @@
 """Reject stale visual destinations even if the path log looks correct."""
+import json
 import runpy
 import tempfile
 import unittest
@@ -46,3 +47,23 @@ class NavigationTest(unittest.TestCase):
         image[:, :350] = study["read"](ROOT/"folders.png", 2)[:, :350]
         with self.assertRaisesRegex(AssertionError, "favorites"):
             study["measure"](image, 2, "light", "favorites")
+
+
+class NavigationAccessTest(unittest.TestCase):
+    compare = staticmethod(runpy.run_path(str(Path(__file__).with_name("verify-windows-navigation.py")))["controls"])
+
+    def report(self):
+        path = study["REFERENCE"]/"focus/keyboard-off/light/swiftui/root.json"
+        return json.loads(path.read_text())
+
+    def test_visual_selection_cannot_substitute_for_accessible_selection(self):
+        report = self.report()
+        next(c for c in report["controls"] if c["name"] == "Folders")["selected"] = True
+        with self.assertRaises(AssertionError):
+            self.compare(report, study["STATES"]["root"], False, native=True)
+
+    def test_only_the_visible_route_can_advertise_an_action(self):
+        report = self.report()
+        report["controls"].append(dict(role="AXButton", name="View photo", enabled=True))
+        with self.assertRaises(AssertionError):
+            self.compare(report, study["STATES"]["root"], False, native=True)

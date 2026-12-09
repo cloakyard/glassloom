@@ -34,6 +34,10 @@ on:
       - 'scripts/verify-windows-library.py'
       - 'scripts/verify-windows-fields.py'
       - 'scripts/verify-windows-layouts.py'
+      - 'scripts/verify-windows-navigation.py'
+      - 'scripts/verify-navigation.py'
+      - 'evidence/interaction/navigation/*/swiftui/**'
+      - 'evidence/interaction/navigation/focus/*/*/swiftui/**'
       - 'scripts/verify-windows-links.py'
       - 'scripts/verify-links.py'
       - 'scripts/verify-stacks.py'
@@ -224,6 +228,10 @@ jobs:
             /scripts/verify-windows-library.py
             /scripts/verify-windows-fields.py
             /scripts/verify-windows-layouts.py
+            /scripts/verify-windows-navigation.py
+            /scripts/verify-navigation.py
+            /evidence/interaction/navigation/*/swiftui/
+            /evidence/interaction/navigation/focus/*/*/swiftui/
             /scripts/verify-windows-links.py
             /scripts/verify-links.py
             /scripts/verify-stacks.py
@@ -250,6 +258,7 @@ jobs:
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
           for theme in light dark; do
+            target/grading/bin/python scripts/verify-windows-navigation.py "$theme" "target/windows-study/path-$theme"
             target/grading/bin/python scripts/verify-windows-links.py "$theme" "target/windows-study/links-$theme"
             target/grading/bin/python scripts/verify-stacks.py "target/windows-study/stacks-$theme" --windows "$theme"
           done
