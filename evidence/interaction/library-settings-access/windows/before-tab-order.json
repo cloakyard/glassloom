@@ -1,0 +1,37 @@
+{
+  "run": "https://github.com/cloakyard/glassloom/actions/runs/48292683574",
+  "revision": "b03bbdda360eb6f8bbc98adbd5efeed4973d9c93",
+  "dpi": 96,
+  "states": [
+    {
+      "state": "tab-start",
+      "role": "Edit",
+      "name": "Profile",
+      "frame_sha256": "239ed1ae5fd1fb4ade0c0b1b523f968ec730c3bb816e9ecf7cbe533aea737d11"
+    },
+    {
+      "state": "tab-1",
+      "role": "Slider",
+      "name": "Glass strength",
+      "frame_sha256": "a005dfe25d5e06ee7d6cb900b939ac7f503c013808b5f72cb248bb718d85e485"
+    },
+    {
+      "state": "tab-2",
+      "role": "Edit",
+      "name": "Profile",
+      "frame_sha256": "239ed1ae5fd1fb4ade0c0b1b523f968ec730c3bb816e9ecf7cbe533aea737d11"
+    },
+    {
+      "state": "tab-3",
+      "role": "Slider",
+      "name": "Glass strength",
+      "frame_sha256": "a005dfe25d5e06ee7d6cb900b939ac7f503c013808b5f72cb248bb718d85e485"
+    },
+    {
+      "state": "tab-4",
+      "role": "Edit",
+      "name": "Profile",
+      "frame_sha256": "239ed1ae5fd1fb4ade0c0b1b523f968ec730c3bb816e9ecf7cbe533aea737d11"
+    }
+  ]
+}

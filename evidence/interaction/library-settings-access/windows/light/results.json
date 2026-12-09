@@ -1,0 +1,261 @@
+{
+  "shared_states": 21,
+  "windows_states": 22,
+  "slider_percent": [
+    50,
+    75,
+    80,
+    100
+  ],
+  "first_window_places": 1,
+  "second_window_places": 4,
+  "control_sizes": {
+    "Profile": {
+      "swiftui_pt": [
+        408,
+        24
+      ],
+      "windows_dip": [
+        406,
+        22
+      ]
+    },
+    "Show previews": {
+      "swiftui_pt": [
+        54,
+        24
+      ],
+      "windows_dip": [
+        54,
+        24
+      ]
+    },
+    "Label size": {
+      "swiftui_pt": [
+        217.5,
+        24
+      ],
+      "windows_dip": [
+        216,
+        24
+      ]
+    },
+    "Small": {
+      "swiftui_pt": [
+        72.5,
+        24
+      ],
+      "windows_dip": [
+        72,
+        24
+      ]
+    },
+    "Medium": {
+      "swiftui_pt": [
+        72.5,
+        24
+      ],
+      "windows_dip": [
+        72,
+        24
+      ]
+    },
+    "Large": {
+      "swiftui_pt": [
+        72.5,
+        24
+      ],
+      "windows_dip": [
+        72,
+        24
+      ]
+    },
+    "Glass strength": {
+      "swiftui_pt": [
+        408,
+        16
+      ],
+      "windows_dip": [
+        408,
+        26
+      ]
+    }
+  },
+  "windows_focus": {
+    "first": [
+      "Edit",
+      "Find places"
+    ],
+    "filtered": [
+      "Edit",
+      "Find places"
+    ],
+    "second": [
+      "Edit",
+      "Find places"
+    ],
+    "opened": [
+      "Edit",
+      "Profile"
+    ],
+    "reused": [
+      "Edit",
+      "Profile"
+    ],
+    "profile": [
+      "Edit",
+      "Profile"
+    ],
+    "previews": [
+      "Button",
+      "Show previews"
+    ],
+    "large": [
+      "RadioButton",
+      "Large"
+    ],
+    "picker-left": [
+      "RadioButton",
+      "Medium"
+    ],
+    "medium": [
+      "RadioButton",
+      "Medium"
+    ],
+    "strength": [
+      "Slider",
+      "Glass strength"
+    ],
+    "slider-right": [
+      "Slider",
+      "Glass strength"
+    ],
+    "edited": [
+      "Slider",
+      "Glass strength"
+    ],
+    "tab-start": [
+      "Edit",
+      "Profile"
+    ],
+    "tab-1": [
+      "Button",
+      "Show previews"
+    ],
+    "tab-2": [
+      "RadioButton",
+      "Large"
+    ],
+    "tab-3": [
+      "Slider",
+      "Glass strength"
+    ],
+    "tab-4": [
+      "Edit",
+      "Profile"
+    ],
+    "second-return": [
+      "Window",
+      "Place Library"
+    ],
+    "reopened": [
+      "Edit",
+      "Profile"
+    ],
+    "second-close": [
+      "Window",
+      "Place Library"
+    ],
+    "first-return": [
+      "Button",
+      "New Window"
+    ]
+  },
+  "swiftui_focus": {
+    "first": [
+      "AXTextField",
+      ""
+    ],
+    "filtered": [
+      "AXTextField",
+      "p"
+    ],
+    "second": [
+      "AXTextField",
+      ""
+    ],
+    "opened": [
+      "AXTextField",
+      "Home"
+    ],
+    "reused": [
+      "AXTextField",
+      "Home"
+    ],
+    "profile": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "previews": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "large": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "medium": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "strength": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "slider-right": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "edited": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "tab-start": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "tab-1": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "tab-2": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "tab-3": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "tab-4": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "second-return": [
+      "AXWindow",
+      "Place Library"
+    ],
+    "reopened": [
+      "AXTextField",
+      "Atlas"
+    ],
+    "second-close": [
+      "AXWindow",
+      "Place Library"
+    ],
+    "first-return": [
+      "AXWindow",
+      "Place Library"
+    ]
+  },
+  "swiftui_keyboard_ui_mode": 0
+}

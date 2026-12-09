@@ -1,0 +1,312 @@
+{
+  "edited" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "a005dfe25d5e06ee7d6cb900b939ac7f503c013808b5f72cb248bb718d85e485"
+  },
+  "filtered" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "a316f6a4fb5f718611d77dbdc6ffd1648de8ffb83ce8caeace6bb113357e1da4"
+  },
+  "first" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "New Window",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "b839edf274a1f8e08dfe0124538b8d887d390f36faddab77e9a0b9431086895e"
+  },
+  "first-return" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "70c42ed6de35efca9f7e68129a3c066992d628db55d4ba1a14bdd718b5c5b3b5"
+  },
+  "large" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 50%"
+    ],
+    "sha256" : "7210430a4c8b78c35efcc9d53377c5261adfcb6e3178580bd47c2a3a0c80e716"
+  },
+  "medium" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Medium • 50%"
+    ],
+    "sha256" : "67b6a0ab502199935ce6ae922353e3ca73ab07ec74133aae57d9b67e97303405"
+  },
+  "opened" : {
+    "lines" : [
+      "Profile",
+      "Home",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Home • Previews on • Medium • 50%"
+    ],
+    "sha256" : "f6e5b20027ad7aa5530c9596f9b53cde10b63ef2c37cfea6e8a27aa827768243"
+  },
+  "picker-left" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 50%"
+    ],
+    "sha256" : "2bd5e0fd6bb1bea5f5e91e4ceaaeafa2b4c2e86f2c3b2658c131eaf86fdb3f11"
+  },
+  "previews" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Medium • 50%"
+    ],
+    "sha256" : "c97eeda5ccd6b1b94c608ffafbf1ce2113b8c6dbb4ed5591a614195f9f6a04c3"
+  },
+  "profile" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews on • Medium • 50%"
+    ],
+    "sha256" : "a2c1b6148ed979f56455417531b940151f47ee3af8e23573e47b34273d3c0c4a"
+  },
+  "reopened" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "239ed1ae5fd1fb4ade0c0b1b523f968ec730c3bb816e9ecf7cbe533aea737d11"
+  },
+  "reused" : {
+    "lines" : [
+      "Profile",
+      "Home",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Home • Previews on • Medium • 50%"
+    ],
+    "sha256" : "f6e5b20027ad7aa5530c9596f9b53cde10b63ef2c37cfea6e8a27aa827768243"
+  },
+  "second" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "New Window",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "b839edf274a1f8e08dfe0124538b8d887d390f36faddab77e9a0b9431086895e"
+  },
+  "second-close" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "New Window",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "326ad0e87bb56a7b6e1c64692d384be4e2f3d0b46ac66aa8bd6e2aae3a440a8c"
+  },
+  "second-return" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "New Window",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "326ad0e87bb56a7b6e1c64692d384be4e2f3d0b46ac66aa8bd6e2aae3a440a8c"
+  },
+  "slider-right" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 80%"
+    ],
+    "sha256" : "ed70cb07ff27f8a7dd8d5e86d2fcdff5070b8f3a58a9eb94ef441367ebdccf78"
+  },
+  "strength" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 75%"
+    ],
+    "sha256" : "2bb6088d8bc5fb3cd7905bb751175e24066c993b3ee6f9a8d2b3e40311c74bab"
+  },
+  "tab-1" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "e5702c7741de3eb060181ffe9235681be60b7bf4f35cd6cea9daa7fc6625005f"
+  },
+  "tab-2" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "6f6698b8710c8c3967047dd10fe21c5b73bd69346d5e71e66d66a57706203cf2"
+  },
+  "tab-3" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "a005dfe25d5e06ee7d6cb900b939ac7f503c013808b5f72cb248bb718d85e485"
+  },
+  "tab-4" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "239ed1ae5fd1fb4ade0c0b1b523f968ec730c3bb816e9ecf7cbe533aea737d11"
+  },
+  "tab-start" : {
+    "lines" : [
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "239ed1ae5fd1fb4ade0c0b1b523f968ec730c3bb816e9ecf7cbe533aea737d11"
+  }
+}

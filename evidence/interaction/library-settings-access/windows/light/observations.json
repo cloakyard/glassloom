@@ -1,0 +1,4115 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 393670,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            9,
+            61,
+            172,
+            22
+          ],
+          "value": ""
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Lake",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Still water",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "filtered",
+      "window": 393670,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            9,
+            61,
+            172,
+            22
+          ],
+          "value": "p"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": "p"
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: No selection",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "1 place",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second",
+      "window": 197016,
+      "title": "Place Library",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            9,
+            61,
+            172,
+            22
+          ],
+          "value": ""
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Lake",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Still water",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opened",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Profile",
+          "enabled": true,
+          "rect": [
+            17,
+            39,
+            406,
+            22
+          ],
+          "value": "Home"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Home"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Medium"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reused",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Profile",
+          "enabled": true,
+          "rect": [
+            17,
+            39,
+            406,
+            22
+          ],
+          "value": "Home"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Home"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Medium"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "profile",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Profile",
+          "enabled": true,
+          "rect": [
+            17,
+            39,
+            406,
+            22
+          ],
+          "value": "Atlas"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Medium"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "previews",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show previews",
+          "enabled": true,
+          "rect": [
+            113,
+            68,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Medium"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "large",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Large",
+          "enabled": true,
+          "rect": [
+            160,
+            98,
+            72,
+            24
+          ],
+          "selected": true
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "picker-left",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Medium",
+          "enabled": true,
+          "rect": [
+            88,
+            98,
+            72,
+            24
+          ],
+          "selected": false
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "medium",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Medium",
+          "enabled": true,
+          "rect": [
+            88,
+            98,
+            72,
+            24
+          ],
+          "selected": true
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Medium"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "strength",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Glass strength",
+          "enabled": true,
+          "rect": [
+            16,
+            150,
+            408,
+            26
+          ],
+          "range": {
+            "value": 0.75,
+            "step": 0.05,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 0.5
+          }
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.75,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 75%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "slider-right",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Glass strength",
+          "enabled": true,
+          "rect": [
+            16,
+            150,
+            408,
+            26
+          ],
+          "range": {
+            "value": 0.8,
+            "step": 0.05,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 0.5
+          }
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 0.8,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 80%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edited",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Glass strength",
+          "enabled": true,
+          "rect": [
+            16,
+            150,
+            408,
+            26
+          ],
+          "range": {
+            "value": 1,
+            "step": 0.05,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 0.5
+          }
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 1,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab-start",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Profile",
+          "enabled": true,
+          "rect": [
+            17,
+            39,
+            406,
+            22
+          ],
+          "value": "Atlas"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 1,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab-1",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show previews",
+          "enabled": true,
+          "rect": [
+            113,
+            68,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 1,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab-2",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Large",
+          "enabled": true,
+          "rect": [
+            160,
+            98,
+            72,
+            24
+          ],
+          "selected": true
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 1,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab-3",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Glass strength",
+          "enabled": true,
+          "rect": [
+            16,
+            150,
+            408,
+            26
+          ],
+          "range": {
+            "value": 1,
+            "step": 0.05,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 0.5
+          }
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 1,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab-4",
+      "window": 393742,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Profile",
+          "enabled": true,
+          "rect": [
+            17,
+            39,
+            406,
+            22
+          ],
+          "value": "Atlas"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 1,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second-return",
+      "window": 197016,
+      "title": "Place Library",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Lake",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopened",
+      "window": 721390,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Library Settings",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            456,
+            257
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Profile",
+          "enabled": true,
+          "rect": [
+            17,
+            39,
+            406,
+            22
+          ],
+          "value": "Atlas"
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              16,
+              16,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Profile",
+            "enabled": true,
+            "rect": [
+              17,
+              39,
+              406,
+              22
+            ],
+            "value": "Atlas"
+          },
+          {
+            "role": "Text",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              16,
+              72,
+              85,
+              16
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Show previews",
+            "enabled": true,
+            "rect": [
+              113,
+              68,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Group",
+            "name": "Label size",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              216,
+              24
+            ],
+            "selection": [
+              "Large"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Small",
+            "enabled": true,
+            "rect": [
+              16,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Medium",
+            "enabled": true,
+            "rect": [
+              88,
+              98,
+              72,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Large",
+            "enabled": true,
+            "rect": [
+              160,
+              98,
+              72,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "Text",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              128,
+              408,
+              16
+            ]
+          },
+          {
+            "role": "Slider",
+            "name": "Glass strength",
+            "enabled": true,
+            "rect": [
+              16,
+              150,
+              408,
+              26
+            ],
+            "range": {
+              "value": 1,
+              "step": 0.05,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 0.5
+            }
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              16,
+              182,
+              408,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second-close",
+      "window": 197016,
+      "title": "Place Library",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Lake",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first-return",
+      "window": 393670,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "New Window",
+          "enabled": true,
+          "rect": [
+            571,
+            12,
+            105,
+            28
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": "p"
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: No selection",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "1 place",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Atlas \u00b7 Previews off \u00b7 Large \u00b7 100%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

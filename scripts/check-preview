@@ -6,6 +6,7 @@ python=${PYTHON:-python3}
 "$python" scripts/progress.py
 "$python" scripts/verify-windows-fields.py --check-recorded
 "$python" scripts/verify-library-accessibility.py --check-recorded
+"$python" scripts/verify-library-settings-access.py --check-recorded
 "$python" scripts/verify-windows-library.py navigation evidence/interaction/library/windows/light --check-recorded
 "$python" scripts/verify-windows-library.py actions evidence/interaction/library-actions/windows/light --check-recorded
 "$python" scripts/verify-library-toolbar-drag.py --check-recorded
