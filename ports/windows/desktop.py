@@ -83,7 +83,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                         user.keybd_event(mod, 0, 2, 0)
                 time.sleep(settle)
 
-            def pointer(hwnd, x, y, event, data=0):
+            def pointer(hwnd, x, y, event, data=0, *, settle=True):
                 if user.GetForegroundWindow() != hwnd or hwnd not in windows():
                     raise RuntimeError("Pointer target lost foreground")
                 scale = user.GetDpiForWindow(hwnd) / 96
@@ -92,10 +92,12 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     raise RuntimeError("Pointer target is obscured")
                 if not user.SetCursorPos(point.x, point.y):
                     raise ctypes.WinError(ctypes.get_last_error())
-                time.sleep(.08)
+                if settle:
+                    time.sleep(.08)
                 if event:
                     user.mouse_event(event, 0, 0, data, 0)
-                time.sleep(.12)
+                if settle:
+                    time.sleep(.12)
 
             def click(hwnd, x, y):
                 pointer(hwnd, x, y, 2)

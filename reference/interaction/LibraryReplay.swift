@@ -54,7 +54,7 @@ func pause(_ ms: Int = 280) async throws { try await Task.sleep(for: .millisecon
         func windows() -> [AXUIElement] { (attribute(app,kAXWindowsAttribute) as? [AXUIElement] ?? []).filter { names($0).contains("Place Library") } }
         for _ in 0..<60 { if windows().count == 1 { break }; try await pause(100) }
         guard let original = windows().first, windows().count == 1 else { throw Failure("Expected one library window") }
-        if CommandLine.arguments.dropFirst(3).first == "--toolbar-drag" {
+        if ["--toolbar-drag", "--toolbar-motion"].contains(CommandLine.arguments.dropFirst(3).first ?? "") {
             try await replayToolbarDrag(window: original, running: running, directory: out)
             return
         }

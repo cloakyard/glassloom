@@ -78,6 +78,14 @@ func replayToolbarDrag(window: AXUIElement, running: NSRunningApplication, direc
         let shift = try displacement()
         states.append(["translation_pt": [shift.x, shift.y], "state": state, "window": scWindow.windowID, "size": [bounds.width, bounds.height], "scale": scale])
     }
+    if CommandLine.arguments.last == "--toolbar-motion" {
+        if #available(macOS 26, *) {
+            try await recordToolbarMotion(directory: directory, center: center, bounds: bounds,
+                filter: filter, config: config, send: send, displacement: displacement)
+            return
+        }
+        throw Failure("Toolbar motion recording requires macOS 26 or later")
+    }
     try await send(.mouseMoved, center)
     try await snap("rest")
     try await send(.leftMouseDown, center)
@@ -117,5 +125,69 @@ func replayToolbarDrag(window: AXUIElement, running: NSRunningApplication, direc
         "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
         "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast]
     try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+        .write(to: directory.appendingPathComponent("observations.json"))
+}
+
+@available(macOS 26, *)
+@MainActor private func recordToolbarMotion(directory: URL, center: CGPoint, bounds: CGRect,
+    filter: SCContentFilter, config: SCStreamConfiguration,
+    send: (CGEventType, CGPoint) async throws -> Void, displacement: () throws -> CGPoint) async throws {
+    struct Step: Decodable {
+        let phase, event: String
+        let x, y, hold: Int
+    }
+    let recipe = URL(fileURLWithPath: "reference/interaction/toolbar-motion.json")
+    let steps = try JSONDecoder().decode([Step].self, from: Data(contentsOf: recipe))
+    let kinds: [String: CGEventType] = ["move": .mouseMoved, "down": .leftMouseDown,
+        "drag": .leftMouseDragged, "up": .leftMouseUp]
+    let scale = CGFloat(filter.pointPixelScale)
+    guard scale == 2 else { throw Failure("Expected a 2× Mac toolbar") }
+    let width = 112, height = 96
+    let x = Int(((center.x - bounds.minX) * scale).rounded()) - width / 2
+    let y = Int(((center.y - bounds.minY) * scale).rounded()) - height / 2
+    let frames = ControlFrames(x: x, y: y, width: width, height: height, sourceWidth: config.width)
+    config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
+    config.pixelFormat = kCVPixelFormatType_32BGRA
+    config.colorSpaceName = CGColorSpace.sRGB
+    let stream = SCStream(filter: filter, configuration: config, delegate: nil)
+    func snapshot(_ name: String) async throws {
+        let im = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        try NSBitmapImageRep(cgImage: im).representation(using: .png, properties: [:])!
+            .write(to: directory.appendingPathComponent(name + ".png"))
+    }
+    try await snapshot("initial")
+    try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+    try await stream.startCapture()
+    func now() -> Double { CMClockGetTime(CMClockGetHostTimeClock()).seconds * 1000 }
+    var commands = [[String: Any]]()
+    do {
+        try await pause(200)
+        for step in steps {
+            guard let kind = kinds[step.event] else { throw Failure("Unknown toolbar input") }
+            let at = now()
+            try await send(kind, CGPoint(x: center.x + CGFloat(step.x), y: center.y + CGFloat(step.y)))
+            let sent = now()
+            guard sent - at < 80 else { throw Failure("Delayed toolbar input") }
+            commands.append(["phase": step.phase, "ms": sent])
+            try await Task.sleep(for: .milliseconds(step.hold))
+            guard try displacement() == .zero else { throw Failure("Toolbar input moved its window") }
+        }
+    } catch {
+        try? await stream.stopCapture()
+        throw error
+    }
+    try await stream.stopCapture()
+    try frames.queue.sync { try frames.save(directory) }
+    let ws = NSWorkspace.shared
+    let data: [String: Any] = ["commands": commands, "frames_ms": frames.times.map { $0 * 1000 },
+        "width": width, "height": height, "scale": scale, "crop": [x,y], "size": [config.width, config.height],
+        "os": ProcessInfo.processInfo.operatingSystemVersionString, "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast, "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
+        "appearance": ProcessInfo.processInfo.environment["STUDY_THEME"] ?? ""]
+    try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+        .write(to: directory.appendingPathComponent("timeline.json"))
+    try await snapshot("returned")
+    let observations = ["states": [["state": "initial"], ["state": "returned"]]]
+    try JSONSerialization.data(withJSONObject: observations, options: [.sortedKeys])
         .write(to: directory.appendingPathComponent("observations.json"))
 }

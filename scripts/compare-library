@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 study=windows
-case "${1:-}" in --actions|--settings|--toolbar-drag) study=${1#--}; shift ;; esac
+case "${1:-}" in --actions|--settings|--toolbar-drag|--toolbar-motion) study=${1#--}; shift ;; esac
 ./scripts/prepare
 cargo build --locked -p glassloom --example library
 cargo build --locked -p glassloom-probe
@@ -12,7 +12,7 @@ run=${1:-$(mktemp -d "$PWD/target/library-comparison.XXXXXX")}
 mkdir -p "$run"
 echo "Library comparison in $run"
 xcrun swiftc -parse-as-library reference/interaction/LibraryReference.swift -o "$run/native"
-xcrun swiftc -parse-as-library reference/interaction/LibraryReplay.swift reference/interaction/LibraryActions.swift reference/interaction/LibrarySettingsReplay.swift reference/interaction/LibraryToolbarDrag.swift -o "$run/replay"
+xcrun swiftc -parse-as-library reference/interaction/LibraryReplay.swift reference/interaction/LibraryActions.swift reference/interaction/LibrarySettingsReplay.swift reference/interaction/LibraryToolbarDrag.swift reference/interaction/ControlRecording.swift -o "$run/replay"
 reader=LibraryReadback
 if [ "$study" != windows ]; then reader=LibraryActionReadback; fi
 xcrun swiftc "reference/interaction/$reader.swift" -o "$run/read-library-text"

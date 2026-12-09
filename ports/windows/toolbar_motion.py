@@ -1,0 +1,64 @@
+"""Replay the same press, reversal, re-entry and release as the native Mac toolbar."""
+import argparse
+from contextlib import nullcontext
+import ctypes
+import json
+from pathlib import Path
+import time
+
+import numpy as np
+from appearance import dark_apps
+from desktop import desktop
+from window_pixels import client_image, missing_client_band
+
+STEPS = Path(__file__).resolve().parents[2] / "reference/interaction/toolbar-motion.json"
+
+
+def record(executable, output, theme):
+    with desktop(executable, output, inspect_controls=True) as (capture, _, _, pointer, _):
+        hwnd = capture("initial", "Place Library", 1)
+        first = json.loads((output / "observations.json").read_text())["states"][0]
+        assert first["dpi"] == 96
+        next_button, = [n for n in first["automation"]["controls"] if n["name"] == "Next" and n["role"] == "Button"]
+        x, y, w, h = next_button["rect"]
+        cx, cy = round(x+w/2), round(y+h/2)
+        width, height = 56, 48
+        left, top = cx-width//2, cy-height//2
+        times, frames, commands = [], [], []
+        now = lambda: time.perf_counter() * 1000
+        held = False
+        try:
+            for step in json.loads(STEPS.read_text()):
+                event = step["event"]
+                pointer(hwnd, cx + step["x"], cy + step["y"], {"down": 2, "up": 4}.get(event, 0), settle=False)
+                if event in ("down", "up"):
+                    held = event == "down"
+                at = now()
+                commands.append(dict(phase=step["phase"], ms=at))
+                while now() - at < step["hold"]:
+                    if ctypes.windll.user32.GetForegroundWindow() != hwnd:
+                        raise RuntimeError("Toolbar window lost foreground")
+                    start = now()
+                    im = client_image(hwnd, *first["size"])
+                    end = now()
+                    if not missing_client_band(im):
+                        frames.append(np.asarray(im.crop((left, top, left+width, top+height))))
+                        times.append((start+end)/2)
+                    time.sleep(.004)
+        finally:
+            if held:
+                pointer(hwnd, cx, cy+60, 4)
+        assert capture("returned", "Place Library", 1) == hwnd
+        np.savez_compressed(output / "frames.npz", rgb=frames)
+        (output / "timeline.json").write_text(json.dumps(dict(commands=commands, frames_ms=times, scale=1,
+            appearance=theme, width=width, height=height, crop=[left, top], size=first["size"]), indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("executable", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    for theme in ("light", "dark"):
+        with dark_apps() if theme == "dark" else nullcontext():
+            record(args.executable, args.output / theme, theme)
