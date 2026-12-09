@@ -18,7 +18,7 @@
         "states": {
           "away": {
             "sample_count": 50,
-            "last_offset_ms": 458.64,
+            "last_offset_ms": 457.63,
             "face": 255.0,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -26,8 +26,8 @@
             "glyph_center_x_pt": -1.62
           },
           "hover": {
-            "sample_count": 53,
-            "last_offset_ms": 478.96,
+            "sample_count": 51,
+            "last_offset_ms": 464.24,
             "face": 243.0,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -35,8 +35,8 @@
             "glyph_center_x_pt": -1.67
           },
           "press": {
-            "sample_count": 54,
-            "last_offset_ms": 483.76,
+            "sample_count": 52,
+            "last_offset_ms": 469.2,
             "face": 255.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.0,
@@ -44,8 +44,8 @@
             "glyph_center_x_pt": -1.09
           },
           "right": {
-            "sample_count": 34,
-            "last_offset_ms": 304.74,
+            "sample_count": 36,
+            "last_offset_ms": 318.72,
             "face": 255.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.0,
@@ -54,7 +54,7 @@
           },
           "reverse": {
             "sample_count": 36,
-            "last_offset_ms": 323.7,
+            "last_offset_ms": 320.57,
             "face": 255.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.0,
@@ -63,7 +63,7 @@
           },
           "outside": {
             "sample_count": 52,
-            "last_offset_ms": 467.6,
+            "last_offset_ms": 460.17,
             "face": 255.0,
             "right_rim_pt": 17.75,
             "glyph_width_pt": 8.0,
@@ -72,7 +72,7 @@
           },
           "reenter": {
             "sample_count": 40,
-            "last_offset_ms": 353.4,
+            "last_offset_ms": 356.86,
             "face": 255.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.0,
@@ -80,8 +80,8 @@
             "glyph_center_x_pt": -1.06
           },
           "release": {
-            "sample_count": 70,
-            "last_offset_ms": 629.43,
+            "sample_count": 69,
+            "last_offset_ms": 623.31,
             "face": 243.0,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -89,8 +89,8 @@
             "glyph_center_x_pt": -1.67
           },
           "returned": {
-            "sample_count": 39,
-            "last_offset_ms": 497.48,
+            "sample_count": 47,
+            "last_offset_ms": 498.63,
             "face": 255.0,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -101,9 +101,9 @@
         "face_trace": {
           "away": [
             254.0,
-            254.0,
             254.5,
             254.5,
+            255.0,
             255.0,
             255.0,
             255.0,
@@ -180,7 +180,7 @@
           "reenter": [
             255.0,
             246.0,
-            251.0,
+            250.0,
             254.0,
             255.0,
             255.0,
@@ -200,7 +200,7 @@
             255.0,
             253.0,
             251.0,
-            251.0,
+            248.0,
             248.0
           ],
           "returned": [
@@ -217,90 +217,90 @@
             255.0
           ]
         },
-        "half_release_ms": 225.83,
-        "rim_return_ms": 99.64,
-        "frames": 455,
-        "max_sample_gap_ms": 34.52
+        "half_release_ms": 213.34,
+        "rim_return_ms": 98.14,
+        "frames": 460,
+        "max_sample_gap_ms": 18.15
       },
       "glassloom": {
         "states": {
           "away": {
-            "sample_count": 52,
-            "last_offset_ms": 476.48,
+            "sample_count": 53,
+            "last_offset_ms": 480.17,
             "face": 250.0,
-            "right_rim_pt": 16.25,
+            "right_rim_pt": 17.25,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
           },
           "hover": {
-            "sample_count": 52,
-            "last_offset_ms": 465.02,
+            "sample_count": 51,
+            "last_offset_ms": 459.65,
             "face": 240.0,
-            "right_rim_pt": 16.25,
+            "right_rim_pt": 17.25,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
           },
           "press": {
-            "sample_count": 51,
-            "last_offset_ms": 463.42,
+            "sample_count": 54,
+            "last_offset_ms": 481.3,
             "face": 253.0,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
           },
           "right": {
-            "sample_count": 35,
-            "last_offset_ms": 314.25,
+            "sample_count": 36,
+            "last_offset_ms": 324.54,
             "face": 253.0,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
           },
           "reverse": {
             "sample_count": 34,
-            "last_offset_ms": 310.8,
+            "last_offset_ms": 301.27,
             "face": 253.0,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
           },
           "outside": {
-            "sample_count": 53,
-            "last_offset_ms": 477.28,
+            "sample_count": 54,
+            "last_offset_ms": 476.62,
             "face": 253.0,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
           },
           "reenter": {
-            "sample_count": 40,
-            "last_offset_ms": 357.66,
+            "sample_count": 41,
+            "last_offset_ms": 370.29,
             "face": 253.0,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
           },
           "release": {
             "sample_count": 70,
-            "last_offset_ms": 630.71,
+            "last_offset_ms": 636.93,
             "face": 240.0,
-            "right_rim_pt": 16.25,
+            "right_rim_pt": 17.25,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
           },
           "returned": {
             "sample_count": 56,
-            "last_offset_ms": 493.71,
+            "last_offset_ms": 498.54,
             "face": 250.0,
-            "right_rim_pt": 16.25,
+            "right_rim_pt": 17.25,
             "glyph_width_pt": 8.0,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.17
@@ -322,7 +322,7 @@
           ],
           "hover": [
             250.0,
-            240.0,
+            250.0,
             240.0,
             240.0,
             240.0,
@@ -337,7 +337,7 @@
             240.0,
             240.0,
             251.0,
-            253.0,
+            252.0,
             253.0,
             253.0,
             253.0,
@@ -405,11 +405,11 @@
             252.0,
             252.0,
             251.0,
-            251.0,
+            250.0,
             250.0,
             250.0,
             246.0,
-            242.0
+            241.0
           ],
           "returned": [
             240.0,
@@ -425,14 +425,14 @@
             250.0
           ]
         },
-        "half_release_ms": 218.01,
-        "rim_return_ms": 93.55,
-        "frames": 475,
-        "max_sample_gap_ms": 21.48
+        "half_release_ms": 221.24,
+        "rim_return_ms": 103.86,
+        "frames": 478,
+        "max_sample_gap_ms": 26.18
       },
       "comparison": {
         "settled_face_mae": 2.89,
-        "moving_face_mae": 2.38
+        "moving_face_mae": 2.39
       }
     },
     "dark": {
@@ -440,7 +440,7 @@
         "states": {
           "away": {
             "sample_count": 53,
-            "last_offset_ms": 482.64,
+            "last_offset_ms": 477.47,
             "face": 67.33,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -448,8 +448,8 @@
             "glyph_center_x_pt": -1.77
           },
           "hover": {
-            "sample_count": 31,
-            "last_offset_ms": 483.03,
+            "sample_count": 44,
+            "last_offset_ms": 483.12,
             "face": 76.33,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -457,8 +457,8 @@
             "glyph_center_x_pt": -1.77
           },
           "press": {
-            "sample_count": 50,
-            "last_offset_ms": 461.22,
+            "sample_count": 54,
+            "last_offset_ms": 479.4,
             "face": 123.33,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.5,
@@ -466,8 +466,8 @@
             "glyph_center_x_pt": -1.1
           },
           "right": {
-            "sample_count": 34,
-            "last_offset_ms": 310.22,
+            "sample_count": 35,
+            "last_offset_ms": 312.01,
             "face": 122.17,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.5,
@@ -475,8 +475,8 @@
             "glyph_center_x_pt": -1.1
           },
           "reverse": {
-            "sample_count": 35,
-            "last_offset_ms": 317.52,
+            "sample_count": 34,
+            "last_offset_ms": 302.96,
             "face": 123.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.5,
@@ -484,8 +484,8 @@
             "glyph_center_x_pt": -1.1
           },
           "outside": {
-            "sample_count": 53,
-            "last_offset_ms": 472.47,
+            "sample_count": 52,
+            "last_offset_ms": 463.51,
             "face": 93.33,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.5,
@@ -493,8 +493,8 @@
             "glyph_center_x_pt": -1.12
           },
           "reenter": {
-            "sample_count": 43,
-            "last_offset_ms": 374.28,
+            "sample_count": 40,
+            "last_offset_ms": 354.03,
             "face": 122.17,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.5,
@@ -502,8 +502,8 @@
             "glyph_center_x_pt": -1.1
           },
           "release": {
-            "sample_count": 71,
-            "last_offset_ms": 637.93,
+            "sample_count": 69,
+            "last_offset_ms": 615.54,
             "face": 76.33,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -511,8 +511,8 @@
             "glyph_center_x_pt": -1.77
           },
           "returned": {
-            "sample_count": 40,
-            "last_offset_ms": 491.44,
+            "sample_count": 50,
+            "last_offset_ms": 499.83,
             "face": 67.33,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -549,10 +549,10 @@
           ],
           "press": [
             76.33,
-            115.67,
-            119.0,
-            123.0,
+            108.33,
+            121.33,
             122.67,
+            123.33,
             123.33,
             123.33,
             123.33,
@@ -575,9 +575,9 @@
           ],
           "reverse": [
             122.17,
-            123.0,
+            122.5,
             123.33,
-            123.17,
+            123.33,
             123.0,
             123.0,
             123.0,
@@ -588,10 +588,10 @@
           ],
           "outside": [
             123.0,
-            109.5,
-            99.33,
-            95.67,
-            94.33,
+            110.67,
+            102.33,
+            96.33,
+            95.33,
             94.33,
             94.33,
             94.33,
@@ -601,29 +601,29 @@
           ],
           "reenter": [
             93.33,
-            104.0,
-            116.0,
-            120.33,
-            121.67,
+            104.67,
+            113.0,
+            119.33,
+            121.83,
             122.67,
             122.5,
-            122.5,
+            122.33,
             122.33,
             122.17,
             122.17
           ],
           "release": [
             122.17,
-            110.33,
-            108.67,
+            110.0,
+            107.0,
             103.67,
-            100.33,
-            95.33,
-            93.0,
+            100.0,
+            94.67,
+            91.67,
             89.67,
-            87.0,
-            84.67,
-            83.33
+            86.67,
+            83.33,
+            82.0
           ],
           "returned": [
             76.33,
@@ -639,90 +639,90 @@
             67.33
           ]
         },
-        "half_release_ms": 106.33,
-        "rim_return_ms": 106.33,
-        "frames": 436,
-        "max_sample_gap_ms": 35.14
+        "half_release_ms": 105.32,
+        "rim_return_ms": 94.51,
+        "frames": 462,
+        "max_sample_gap_ms": 24.9
       },
       "glassloom": {
         "states": {
           "away": {
-            "sample_count": 50,
-            "last_offset_ms": 456.03,
+            "sample_count": 51,
+            "last_offset_ms": 470.37,
             "face": 67.67,
-            "right_rim_pt": 16.25,
+            "right_rim_pt": 17.25,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
           },
           "hover": {
             "sample_count": 51,
-            "last_offset_ms": 452.49,
+            "last_offset_ms": 458.45,
             "face": 76.67,
-            "right_rim_pt": 16.25,
+            "right_rim_pt": 17.25,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
           },
           "press": {
-            "sample_count": 52,
-            "last_offset_ms": 463.9,
+            "sample_count": 51,
+            "last_offset_ms": 456.13,
             "face": 123.67,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
           },
           "right": {
-            "sample_count": 36,
-            "last_offset_ms": 324.1,
+            "sample_count": 34,
+            "last_offset_ms": 303.71,
             "face": 123.67,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
           },
           "reverse": {
-            "sample_count": 35,
-            "last_offset_ms": 317.65,
+            "sample_count": 36,
+            "last_offset_ms": 318.39,
             "face": 123.67,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
           },
           "outside": {
-            "sample_count": 51,
-            "last_offset_ms": 459.75,
+            "sample_count": 53,
+            "last_offset_ms": 476.79,
             "face": 93.67,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
           },
           "reenter": {
-            "sample_count": 41,
-            "last_offset_ms": 369.04,
+            "sample_count": 40,
+            "last_offset_ms": 360.01,
             "face": 123.67,
-            "right_rim_pt": 17.75,
+            "right_rim_pt": 18.75,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
           },
           "release": {
-            "sample_count": 67,
-            "last_offset_ms": 609.81,
+            "sample_count": 71,
+            "last_offset_ms": 638.33,
             "face": 76.67,
-            "right_rim_pt": 16.25,
+            "right_rim_pt": 17.25,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
           },
           "returned": {
             "sample_count": 56,
-            "last_offset_ms": 497.5,
+            "last_offset_ms": 494.39,
             "face": 67.67,
-            "right_rim_pt": 16.25,
+            "right_rim_pt": 17.25,
             "glyph_width_pt": 8.5,
             "glyph_height_pt": 14.0,
             "glyph_center_x_pt": -1.2
@@ -758,9 +758,9 @@
           "press": [
             76.67,
             76.67,
-            86.67,
-            111.33,
-            119.33,
+            85.67,
+            103.67,
+            118.67,
             123.67,
             123.67,
             123.67,
@@ -797,9 +797,9 @@
           "outside": [
             123.67,
             123.67,
-            115.67,
-            105.67,
-            99.67,
+            120.33,
+            108.67,
+            101.67,
             95.67,
             94.67,
             93.67,
@@ -810,12 +810,12 @@
           "reenter": [
             93.67,
             93.67,
-            100.67,
-            107.67,
-            115.33,
+            97.33,
+            107.33,
+            114.67,
             120.67,
             122.33,
-            123.33,
+            123.67,
             123.67,
             123.67,
             123.67
@@ -823,14 +823,14 @@
           "release": [
             123.67,
             123.67,
-            121.33,
-            114.67,
-            103.33,
-            98.67,
-            92.67,
+            123.67,
+            112.33,
+            104.33,
+            97.67,
+            90.33,
             87.33,
-            84.67,
-            81.67,
+            83.67,
+            81.33,
             79.67
           ],
           "returned": [
@@ -847,14 +847,14 @@
             67.67
           ]
         },
-        "half_release_ms": 114.07,
-        "rim_return_ms": 114.07,
-        "frames": 468,
-        "max_sample_gap_ms": 17.64
+        "half_release_ms": 112.52,
+        "rim_return_ms": 112.52,
+        "frames": 475,
+        "max_sample_gap_ms": 18.63
       },
       "comparison": {
         "settled_face_mae": 0.63,
-        "moving_face_mae": 4.06
+        "moving_face_mae": 4.25
       }
     }
   }

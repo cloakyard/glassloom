@@ -1204,7 +1204,9 @@ async function checkCaptures(page) {
         await study.locator(`input[value="${state}"]`).check();
         const panel = study.locator("figure:visible [data-contour]:visible");
         assert.equal(await panel.getAttribute("data-contour"), state);
-        await panel.locator("img").evaluate(el => el.decode());
+        const image = panel.locator("img");
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(el => el.decode());
       }
     }
     {

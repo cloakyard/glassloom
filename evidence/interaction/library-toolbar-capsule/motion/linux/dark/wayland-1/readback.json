@@ -16,7 +16,7 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "bf74f7620de635ab4a68d95d27f3f71e202fde1c287a75fc1b063ad564b8b63f"
+    "sha256" : "b06681c3391b53b787b8a7a774e474d530ded4f561fefef7cb32527bd163f1d3"
   },
   "returned" : {
     "lines" : [
@@ -35,6 +35,6 @@
       "Open Settings",
       "Sheltered coast"
     ],
-    "sha256" : "501c71fd29b1e5469f0dd93d9ccde0a7df3d79e39a74b6f4cdc358390f74a0cf"
+    "sha256" : "dbb1d81506132fdd12f124a2c45446615084bab2d763fc3880025f2089ddbbbc"
   }
 }

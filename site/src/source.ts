@@ -1,4 +1,6 @@
 export const sources = [
+  { path: "evidence/interaction/library-toolbar-capsule/windows/light/results.json", file: "toolbar-capsule-actions-windows", label: "Windows toolbar capsule cancellation and re-entry" },
+  { path: "evidence/interaction/library-toolbar-capsule/hit/results.json", file: "toolbar-capsule-hit", label: "Toolbar clicks across the join on Mac" },
   { path: "evidence/interaction/library-toolbar-capsule/windows-contour.json", file: "toolbar-capsule-windows", label: "Windows toolbar outline at 96 DPI" },
   { path: "evidence/interaction/library-toolbar-capsule/motion/windows/results.json", file: "toolbar-capsule-motion-windows", label: "Windows toolbar capsule during press and release" },
   { path: "evidence/interaction/library-toolbar-capsule/results.json", file: "toolbar-capsule", label: "Both edges of the toolbar join against SwiftUI" },

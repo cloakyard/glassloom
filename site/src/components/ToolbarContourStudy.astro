@@ -21,8 +21,8 @@ const states = [["rest", "At rest"], ["pressed", "Held down"]] as const;
         <p>At the midpoint, the earlier edge was {score.before.max_midpoint_error_pt} pt inside SwiftUI’s. {score.current.max_midpoint_error_pt === 0 ? "The current edges land on the same pixels." : `The current edges are ${score.current.max_midpoint_error_pt} pt from SwiftUI’s.`}</p>
       </div>;
     })}
-    <figcaption>Mac window captures at 2×. Each panel shows the same 88 × 46 pt area.
-      <span class="study-links"><a href="/source/toolbar-capsule.txt">All eight Mac states</a><a href="/source/toolbar-capsule-linux.txt">Linux at both scales</a><a href="/source/toolbar-capsule-windows.txt">Windows at 96 DPI</a></span>
+    <figcaption>Each panel shows the same 88 × 46 pt area on Mac at 2×. Clicking 3 pt either side of the midpoint activates the neighboring arrow. Clicking within 2 pt of the middle keeps the selection. Glassloom and SwiftUI agreed at all 17 sampled positions.
+      <span class="study-links"><a href="/source/toolbar-capsule.txt">All eight Mac states</a><a href="/source/toolbar-capsule-hit.txt">Click positions and actions</a><a href="/source/toolbar-capsule-linux.txt">Linux at both scales</a><a href="/source/toolbar-capsule-windows.txt">Windows at 96 DPI</a></span>
     </figcaption>
   </figure>)}
 </section>

@@ -1,13 +1,21 @@
 {
   "offsets_from_midpoint_pt": [
     -8,
+    -7,
+    -6,
     -5,
+    -4,
     -3,
+    -2,
     -1,
     0,
     1,
+    2,
     3,
+    4,
     5,
+    6,
+    7,
     8
   ],
   "themes": {
@@ -16,9 +24,17 @@
         "Previous",
         "Previous",
         "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
         "No action",
         "No action",
         "No action",
+        "No action",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
         "Next",
         "Next",
         "Next"
@@ -26,27 +42,40 @@
       "gpui": [
         "Previous",
         "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
         "No action",
         "No action",
         "No action",
         "No action",
         "No action",
         "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
         "Next"
       ],
-      "different_offsets_pt": [
-        -3,
-        3
-      ]
+      "different_offsets_pt": []
     },
     "dark": {
       "swiftui": [
         "Previous",
         "Previous",
         "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
         "No action",
         "No action",
         "No action",
+        "No action",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
         "Next",
         "Next",
         "Next"
@@ -54,18 +83,23 @@
       "gpui": [
         "Previous",
         "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
         "No action",
         "No action",
         "No action",
         "No action",
         "No action",
         "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
         "Next"
       ],
-      "different_offsets_pt": [
-        -3,
-        3
-      ]
+      "different_offsets_pt": []
     }
   }
 }

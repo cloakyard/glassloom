@@ -25,7 +25,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 0.5,
-        "mean_edge_error_pt": 0.4
+        "mean_edge_error_pt": 0.423
       }
     },
     "pressed": {
@@ -53,7 +53,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 1.0,
-        "mean_edge_error_pt": 0.5
+        "mean_edge_error_pt": 0.523
       }
     },
     "dragged": {
@@ -81,7 +81,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 1.0,
-        "mean_edge_error_pt": 0.5
+        "mean_edge_error_pt": 0.523
       }
     },
     "outside": {
@@ -109,7 +109,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 1.0,
-        "mean_edge_error_pt": 0.477
+        "mean_edge_error_pt": 0.5
       }
     },
     "cancelled": {
@@ -137,7 +137,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 0.5,
-        "mean_edge_error_pt": 0.4
+        "mean_edge_error_pt": 0.423
       }
     },
     "outside-again": {
@@ -165,7 +165,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 1.0,
-        "mean_edge_error_pt": 0.477
+        "mean_edge_error_pt": 0.5
       }
     },
     "reentered": {
@@ -193,7 +193,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 1.0,
-        "mean_edge_error_pt": 0.5
+        "mean_edge_error_pt": 0.523
       }
     },
     "committed": {
@@ -221,7 +221,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 0.5,
-        "mean_edge_error_pt": 0.4
+        "mean_edge_error_pt": 0.423
       }
     }
   },

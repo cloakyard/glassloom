@@ -75,11 +75,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", nargs="?", type=Path, default=ARCHIVE)
     parser.add_argument("--windows", action="store_true")
+    parser.add_argument("--reference", type=Path, default=ARCHIVE, help="Mac comparison directory for a Windows replay")
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
     path = args.directory
     if args.windows:
-        report = {"windows": grade(path, windows=True), "swiftui": grade(ARCHIVE / "light/swiftui")}
+        report = {"windows": grade(path, windows=True), "swiftui": grade(args.reference / "light/swiftui")}
     else:
         report = {theme: {engine: grade(path / theme / engine) for engine in ("swiftui", "gpui")}
                   for theme in ("light", "dark")}

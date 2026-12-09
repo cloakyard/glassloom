@@ -281,9 +281,9 @@ Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `grou
 
 ```rust
 let toolbar = GlassToolbar::new("places-tools", GlassText::new("title", "Places"))
-    .item(GlassToolbarGroup::new("navigation", px(32.))
+    .item(GlassToolbarGroup::new("navigation", px(34.))
         .capsule(px(36.))
-        .gap(px(8.))
+        .gap(px(5.5))
         .toolbar_highlight(true)
         .button(previous)
         .button(next))
@@ -292,13 +292,13 @@ let toolbar = GlassToolbar::new("places-tools", GlassText::new("title", "Places"
 
 Here `previous`, `next` and `new_window` are `GlassButton` values with their own accessible names and actions. `GlassText` inherits the surrounding text style. On macOS, the example sets a transparent titlebar and leaves space for the system window buttons. Glassloom lays out these toolbar items in the content view. A trailing action that overlaps the transparent titlebar keeps its pointer gesture when dragged. Blank titlebar space remains draggable. Replay on a Mac with `./scripts/compare-library --toolbar-drag`. System toolbar customization and overflow remain open. [Runnable scene](../crates/glassloom/examples/library/scene.rs) · [SwiftUI comparison](research.md#searchable-library-windows)
 
-Use `.capsule(thickness)` for one continuous glass background behind a row or column of buttons. The example spaces the centers 40 pt apart and paints a 36 pt high capsule. Button diameter and gap still set the individual hit areas. Omit `.capsule(...)` for circular surfaces that blend according to `.spacing(...)`.
+Use `.capsule(thickness)` for one continuous glass background behind a row or column of buttons. The example uses 34 pt actions, a 5.5 pt gap and a 36 pt high capsule. Button diameter and gap still set the individual hit areas. Omit `.capsule(...)` for circular surfaces that blend according to `.spacing(...)`.
 
 With `.toolbar_highlight(true)`, hovering shades a light button and brightens a dark one. Holding the pointer lifts the face, including part of the highlight when dragged outside. A two-button group also expands its painted edge. Releasing outside cancels. Returning inside before release activates the original button. The action and its accessible bounds stay in their assigned slot.
 
 Replay the nine recorded pointer positions with `./scripts/compare-library --toolbar-motion` on Mac. Use `./scripts/compare-linux --library --toolbar-motion` with Docker for X11 and Wayland, and repeat with `GLASS_APPEARANCE=dark`. The Windows glass workflow uploads `windows-toolbar-motion`. To grade this artifact locally, run the Swift `LibraryActionReadback` reader on its two theme directories, then run `python3 scripts/verify-library-toolbar-motion.py PATH/toolbar-motion --windows` with the measurement dependencies installed. Run `python3 scripts/render-toolbar-release.py evidence/interaction/library-toolbar-capsule/motion/mac` with NumPy, Pillow and FFmpeg to render the paired quarter-speed capsule release. To reproduce the measurements between the button centers, run `python3 scripts/verify-toolbar-contour.py --check-recorded` and repeat with `--platform linux` or `--platform windows`. [Shared toolbar capsule](research.md#shared-toolbar-capsule) [Press and recoil measurements](research.md#toolbar-press-and-recoil)
 
-To capture the outline on your own Mac, run `./scripts/compare-library --toolbar-drag "$PWD/target/capsule-study/mac"`, then `python3 scripts/verify-toolbar-contour.py target/capsule-study`. Use `./scripts/compare-library --toolbar-hit` to check which neighboring action receives each of nine clicks across the middle of the capsule.
+To capture the outline on your own Mac, run `./scripts/compare-library --toolbar-drag "$PWD/target/capsule-study/mac"`, then `python3 scripts/verify-toolbar-contour.py target/capsule-study`. Use `./scripts/compare-library --toolbar-hit` to check which neighboring action receives each of 17 clicks across the middle of the capsule.
 
 ## Act on a library row
 

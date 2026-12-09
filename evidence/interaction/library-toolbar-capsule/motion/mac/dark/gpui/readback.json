@@ -2,6 +2,7 @@
   "initial" : {
     "lines" : [
       "Place Library",
+      "<",
       "New Window",
       "Find places",
       "Places",
@@ -16,11 +17,12 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "988a025be3cef3f3698468033d3c5a70d38232315a47ece4cead6b26e7caae40"
+    "sha256" : "6839fbd81053a54bb853f3d0e93db894b79b07c25ff385f8942717ca33764976"
   },
   "returned" : {
     "lines" : [
       "Place Library",
+      "<",
       "New Window",
       "Find places",
       "Places",
@@ -35,6 +37,6 @@
       "Open Settings",
       "Sheltered coast"
     ],
-    "sha256" : "b253318ee0f09c858bd92c18af794eed6be9f545a3fde0e1b257857105c81086"
+    "sha256" : "0a48456325ac670601a6b280366c7fcc688511525653fc9c3cc1b78b77d0676c"
   }
 }

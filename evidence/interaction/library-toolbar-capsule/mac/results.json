@@ -71,6 +71,10 @@
       "blank_titlebar_translation_pt": [
         23,
         17
+      ],
+      "center_pt": [
+        554.5,
+        26
       ]
     },
     "gpui": {
@@ -144,6 +148,10 @@
       "blank_titlebar_translation_pt": [
         23,
         17
+      ],
+      "center_pt": [
+        544,
+        26
       ]
     }
   },
@@ -219,6 +227,10 @@
       "blank_titlebar_translation_pt": [
         23,
         17
+      ],
+      "center_pt": [
+        554.5,
+        26
       ]
     },
     "gpui": {
@@ -292,6 +304,10 @@
       "blank_titlebar_translation_pt": [
         23,
         17
+      ],
+      "center_pt": [
+        544,
+        26
       ]
     }
   }

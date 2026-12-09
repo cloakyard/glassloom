@@ -40,7 +40,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 0.5,
-        "mean_edge_error_pt": 0.4
+        "mean_edge_error_pt": 0.423
       },
       "returned": {
         "native_midpoint_pt": [
@@ -53,7 +53,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 0.5,
-        "mean_edge_error_pt": 0.4
+        "mean_edge_error_pt": 0.423
       }
     },
     "wayland-1": {
@@ -96,7 +96,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 0.5,
-        "mean_edge_error_pt": 0.4
+        "mean_edge_error_pt": 0.423
       },
       "returned": {
         "native_midpoint_pt": [
@@ -109,7 +109,7 @@
         ],
         "max_midpoint_error_pt": 0.5,
         "max_edge_error_pt": 0.5,
-        "mean_edge_error_pt": 0.4
+        "mean_edge_error_pt": 0.423
       }
     }
   },

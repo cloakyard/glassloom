@@ -83,7 +83,7 @@ func replayToolbarDrag(window: AXUIElement, running: NSRunningApplication, direc
     }
     if CommandLine.arguments.last == "--toolbar-hit" {
         let middle = (previousBounds.midX + center.x) / 2
-        let offsets = [-8, -5, -3, -1, 0, 1, 3, 5, 8]
+        let offsets = Array(-8...8)
         func nav(_ name: String) throws -> AXUIElement {
             guard let button = tree(window).first(where: { role($0) == "AXButton" && names($0).contains(name) })
             else { throw Failure("Missing toolbar button " + name) }

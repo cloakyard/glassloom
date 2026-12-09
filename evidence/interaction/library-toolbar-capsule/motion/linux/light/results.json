@@ -18,7 +18,7 @@
         "states": {
           "away": {
             "sample_count": 50,
-            "last_offset_ms": 458.64,
+            "last_offset_ms": 457.63,
             "face": 255.0,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -26,8 +26,8 @@
             "glyph_center_x_pt": -1.62
           },
           "hover": {
-            "sample_count": 53,
-            "last_offset_ms": 478.96,
+            "sample_count": 51,
+            "last_offset_ms": 464.24,
             "face": 243.0,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -35,8 +35,8 @@
             "glyph_center_x_pt": -1.67
           },
           "press": {
-            "sample_count": 54,
-            "last_offset_ms": 483.76,
+            "sample_count": 52,
+            "last_offset_ms": 469.2,
             "face": 255.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.0,
@@ -44,8 +44,8 @@
             "glyph_center_x_pt": -1.09
           },
           "right": {
-            "sample_count": 34,
-            "last_offset_ms": 304.74,
+            "sample_count": 36,
+            "last_offset_ms": 318.72,
             "face": 255.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.0,
@@ -54,7 +54,7 @@
           },
           "reverse": {
             "sample_count": 36,
-            "last_offset_ms": 323.7,
+            "last_offset_ms": 320.57,
             "face": 255.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.0,
@@ -63,7 +63,7 @@
           },
           "outside": {
             "sample_count": 52,
-            "last_offset_ms": 467.6,
+            "last_offset_ms": 460.17,
             "face": 255.0,
             "right_rim_pt": 17.75,
             "glyph_width_pt": 8.0,
@@ -72,7 +72,7 @@
           },
           "reenter": {
             "sample_count": 40,
-            "last_offset_ms": 353.4,
+            "last_offset_ms": 356.86,
             "face": 255.0,
             "right_rim_pt": 18.25,
             "glyph_width_pt": 8.0,
@@ -80,8 +80,8 @@
             "glyph_center_x_pt": -1.06
           },
           "release": {
-            "sample_count": 70,
-            "last_offset_ms": 629.43,
+            "sample_count": 69,
+            "last_offset_ms": 623.31,
             "face": 243.0,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -89,8 +89,8 @@
             "glyph_center_x_pt": -1.67
           },
           "returned": {
-            "sample_count": 39,
-            "last_offset_ms": 497.48,
+            "sample_count": 47,
+            "last_offset_ms": 498.63,
             "face": 255.0,
             "right_rim_pt": 16.75,
             "glyph_width_pt": 8.0,
@@ -101,9 +101,9 @@
         "face_trace": {
           "away": [
             254.0,
-            254.0,
             254.5,
             254.5,
+            255.0,
             255.0,
             255.0,
             255.0,
@@ -180,7 +180,7 @@
           "reenter": [
             255.0,
             246.0,
-            251.0,
+            250.0,
             254.0,
             255.0,
             255.0,
@@ -200,7 +200,7 @@
             255.0,
             253.0,
             251.0,
-            251.0,
+            248.0,
             248.0
           ],
           "returned": [
@@ -217,92 +217,92 @@
             255.0
           ]
         },
-        "half_release_ms": 225.83,
-        "rim_return_ms": 99.64,
-        "frames": 455,
-        "max_sample_gap_ms": 34.52
+        "half_release_ms": 213.34,
+        "rim_return_ms": 98.14,
+        "frames": 460,
+        "max_sample_gap_ms": 18.15
       },
       "configurations": {
         "x11-1": {
           "glassloom": {
             "states": {
               "away": {
-                "sample_count": 33,
-                "last_offset_ms": 442.91,
+                "sample_count": 29,
+                "last_offset_ms": 440.9,
                 "face": 250.0,
-                "right_rim_pt": 16.5,
+                "right_rim_pt": 17.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "hover": {
-                "sample_count": 34,
-                "last_offset_ms": 451.94,
+                "sample_count": 29,
+                "last_offset_ms": 445.02,
                 "face": 240.0,
-                "right_rim_pt": 16.5,
+                "right_rim_pt": 17.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "press": {
-                "sample_count": 32,
-                "last_offset_ms": 444.28,
+                "sample_count": 30,
+                "last_offset_ms": 446.37,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "right": {
-                "sample_count": 22,
-                "last_offset_ms": 298.77,
+                "sample_count": 20,
+                "last_offset_ms": 292.17,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "reverse": {
                 "sample_count": 22,
-                "last_offset_ms": 304.55,
+                "last_offset_ms": 302.6,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "outside": {
                 "sample_count": 31,
-                "last_offset_ms": 453.11,
+                "last_offset_ms": 445.82,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "reenter": {
-                "sample_count": 23,
-                "last_offset_ms": 348.38,
+                "sample_count": 24,
+                "last_offset_ms": 350.68,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "release": {
                 "sample_count": 42,
-                "last_offset_ms": 599.8,
+                "last_offset_ms": 602.59,
                 "face": 240.0,
-                "right_rim_pt": 16.5,
+                "right_rim_pt": 17.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "returned": {
-                "sample_count": 35,
-                "last_offset_ms": 498.0,
+                "sample_count": 36,
+                "last_offset_ms": 498.4,
                 "face": 250.0,
-                "right_rim_pt": 16.5,
+                "right_rim_pt": 17.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
@@ -311,8 +311,8 @@
             "face_trace": null,
             "half_release_ms": null,
             "rim_return_ms": null,
-            "frames": 274,
-            "max_sample_gap_ms": 18.54
+            "frames": 263,
+            "max_sample_gap_ms": 23.1
           },
           "comparison": {
             "settled_face_mae": 2.89,
@@ -323,82 +323,82 @@
           "glassloom": {
             "states": {
               "away": {
-                "sample_count": 25,
-                "last_offset_ms": 453.66,
+                "sample_count": 22,
+                "last_offset_ms": 441.42,
                 "face": 250.0,
-                "right_rim_pt": 16.25,
+                "right_rim_pt": 17.25,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "hover": {
                 "sample_count": 23,
-                "last_offset_ms": 439.05,
+                "last_offset_ms": 454.38,
                 "face": 240.0,
-                "right_rim_pt": 16.25,
+                "right_rim_pt": 17.25,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "press": {
-                "sample_count": 24,
-                "last_offset_ms": 442.37,
+                "sample_count": 23,
+                "last_offset_ms": 443.71,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "right": {
                 "sample_count": 17,
-                "last_offset_ms": 303.45,
+                "last_offset_ms": 295.14,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "reverse": {
                 "sample_count": 17,
-                "last_offset_ms": 301.94,
+                "last_offset_ms": 297.47,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "outside": {
-                "sample_count": 25,
-                "last_offset_ms": 454.89,
+                "sample_count": 22,
+                "last_offset_ms": 443.97,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "reenter": {
-                "sample_count": 19,
-                "last_offset_ms": 348.23,
+                "sample_count": 17,
+                "last_offset_ms": 355.36,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "release": {
                 "sample_count": 30,
-                "last_offset_ms": 590.14,
+                "last_offset_ms": 605.68,
                 "face": 240.0,
-                "right_rim_pt": 16.25,
+                "right_rim_pt": 17.25,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "returned": {
-                "sample_count": 28,
-                "last_offset_ms": 498.19,
+                "sample_count": 26,
+                "last_offset_ms": 495.34,
                 "face": 250.0,
-                "right_rim_pt": 16.25,
+                "right_rim_pt": 17.25,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
@@ -407,8 +407,8 @@
             "face_trace": null,
             "half_release_ms": null,
             "rim_return_ms": null,
-            "frames": 208,
-            "max_sample_gap_ms": 31.63
+            "frames": 197,
+            "max_sample_gap_ms": 26.49
           },
           "comparison": {
             "settled_face_mae": 2.89,
@@ -419,82 +419,82 @@
           "glassloom": {
             "states": {
               "away": {
-                "sample_count": 26,
-                "last_offset_ms": 447.73,
+                "sample_count": 27,
+                "last_offset_ms": 453.02,
                 "face": 250.0,
-                "right_rim_pt": 16.5,
+                "right_rim_pt": 17.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "hover": {
                 "sample_count": 27,
-                "last_offset_ms": 453.42,
+                "last_offset_ms": 451.38,
                 "face": 240.0,
-                "right_rim_pt": 16.5,
+                "right_rim_pt": 17.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "press": {
                 "sample_count": 27,
-                "last_offset_ms": 440.43,
+                "last_offset_ms": 451.96,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "right": {
-                "sample_count": 19,
-                "last_offset_ms": 299.28,
+                "sample_count": 18,
+                "last_offset_ms": 292.94,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "reverse": {
                 "sample_count": 18,
-                "last_offset_ms": 293.23,
+                "last_offset_ms": 292.57,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "outside": {
-                "sample_count": 28,
-                "last_offset_ms": 453.82,
+                "sample_count": 27,
+                "last_offset_ms": 448.57,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "reenter": {
                 "sample_count": 21,
-                "last_offset_ms": 344.77,
+                "last_offset_ms": 341.05,
                 "face": 253.0,
-                "right_rim_pt": 17.5,
+                "right_rim_pt": 18.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "release": {
-                "sample_count": 37,
-                "last_offset_ms": 606.3,
+                "sample_count": 36,
+                "last_offset_ms": 602.77,
                 "face": 240.0,
-                "right_rim_pt": 16.5,
+                "right_rim_pt": 17.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
               },
               "returned": {
-                "sample_count": 30,
-                "last_offset_ms": 493.04,
+                "sample_count": 29,
+                "last_offset_ms": 485.81,
                 "face": 250.0,
-                "right_rim_pt": 16.5,
+                "right_rim_pt": 17.5,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 13.0,
                 "glyph_center_x_pt": -1.53
@@ -503,8 +503,8 @@
             "face_trace": null,
             "half_release_ms": null,
             "rim_return_ms": null,
-            "frames": 233,
-            "max_sample_gap_ms": 20.05
+            "frames": 231,
+            "max_sample_gap_ms": 20.23
           },
           "comparison": {
             "settled_face_mae": 2.89,
@@ -515,82 +515,82 @@
           "glassloom": {
             "states": {
               "away": {
-                "sample_count": 27,
-                "last_offset_ms": 440.86,
+                "sample_count": 28,
+                "last_offset_ms": 454.03,
                 "face": 250.0,
-                "right_rim_pt": 16.25,
+                "right_rim_pt": 17.25,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "hover": {
-                "sample_count": 28,
-                "last_offset_ms": 455.63,
+                "sample_count": 27,
+                "last_offset_ms": 447.57,
                 "face": 240.0,
-                "right_rim_pt": 16.25,
+                "right_rim_pt": 17.25,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "press": {
-                "sample_count": 28,
-                "last_offset_ms": 451.34,
+                "sample_count": 27,
+                "last_offset_ms": 442.82,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "right": {
-                "sample_count": 19,
-                "last_offset_ms": 301.82,
+                "sample_count": 18,
+                "last_offset_ms": 294.55,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "reverse": {
-                "sample_count": 19,
-                "last_offset_ms": 303.46,
+                "sample_count": 18,
+                "last_offset_ms": 290.66,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "outside": {
                 "sample_count": 27,
-                "last_offset_ms": 445.63,
+                "last_offset_ms": 447.64,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "reenter": {
                 "sample_count": 22,
-                "last_offset_ms": 353.64,
+                "last_offset_ms": 355.21,
                 "face": 253.0,
-                "right_rim_pt": 17.75,
+                "right_rim_pt": 18.75,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "release": {
                 "sample_count": 36,
-                "last_offset_ms": 595.38,
+                "last_offset_ms": 595.94,
                 "face": 240.0,
-                "right_rim_pt": 16.25,
+                "right_rim_pt": 17.25,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
               },
               "returned": {
                 "sample_count": 30,
-                "last_offset_ms": 494.96,
+                "last_offset_ms": 490.97,
                 "face": 250.0,
-                "right_rim_pt": 16.25,
+                "right_rim_pt": 17.25,
                 "glyph_width_pt": 8.0,
                 "glyph_height_pt": 14.0,
                 "glyph_center_x_pt": -1.17
@@ -599,8 +599,8 @@
             "face_trace": null,
             "half_release_ms": null,
             "rim_return_ms": null,
-            "frames": 236,
-            "max_sample_gap_ms": 18.63
+            "frames": 233,
+            "max_sample_gap_ms": 18.89
           },
           "comparison": {
             "settled_face_mae": 2.89,

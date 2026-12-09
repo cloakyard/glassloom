@@ -3,6 +3,7 @@
     "lines" : [
       "Place Library",
       "<",
+      ">",
       "New Window",
       "Find places",
       "Places",
@@ -17,12 +18,13 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "fe1a1a290b5790672d794e56bf2814c7f118f75b39132e4b5e1109eb8b30b515"
+    "sha256" : "25c5963af86dee05200d22be10efe6a6d029e47411e8302b95543902f2ce56b0"
   },
   "committed" : {
     "lines" : [
       "Place Library",
       "<",
+      ">",
       "New Window",
       "Find places",
       "Places",
@@ -37,12 +39,13 @@
       "Open Settings",
       "Sheltered coast"
     ],
-    "sha256" : "f93bd0dd8271b9d5f395f966c905e5835e6aa39c32671d6c208edab6d00b72ae"
+    "sha256" : "a461bb7293b5d3dcb864ae8d7c25ca1fdfca8dbc6c4be2ae380073880f16139b"
   },
   "dragged" : {
     "lines" : [
       "Place Library",
       "<",
+      ">",
       "New Window",
       "Find places",
       "Places",
@@ -57,12 +60,13 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "3bcfcf6a8f96f03adfe25c9bcd36a0b79ebf558495215a6d5c5784bbdc3c3ae1"
+    "sha256" : "2ae2306e5864c3f2bb7a66f5546d5525c7805544e1cdebec3243ca6d7e2a863b"
   },
   "outside" : {
     "lines" : [
       "Place Library",
       "<",
+      ">",
       "New Window",
       "Find places",
       "Places",
@@ -77,12 +81,13 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "80e22c2e061944f11b4acb69453e2cf3e4e5f93055c1e0190a9da3ea8d0a407f"
+    "sha256" : "6cb86abde1bfe190fa46a804015b73157b60eafea49dd9027677960daf5eb7cc"
   },
   "outside-again" : {
     "lines" : [
       "Place Library",
       "<",
+      ">",
       "New Window",
       "Find places",
       "Places",
@@ -97,12 +102,13 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "80e22c2e061944f11b4acb69453e2cf3e4e5f93055c1e0190a9da3ea8d0a407f"
+    "sha256" : "6cb86abde1bfe190fa46a804015b73157b60eafea49dd9027677960daf5eb7cc"
   },
   "pressed" : {
     "lines" : [
       "Place Library",
       "<",
+      ">",
       "New Window",
       "Find places",
       "Places",
@@ -117,12 +123,13 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "3bcfcf6a8f96f03adfe25c9bcd36a0b79ebf558495215a6d5c5784bbdc3c3ae1"
+    "sha256" : "2ae2306e5864c3f2bb7a66f5546d5525c7805544e1cdebec3243ca6d7e2a863b"
   },
   "reentered" : {
     "lines" : [
       "Place Library",
       "<",
+      ">",
       "New Window",
       "Find places",
       "Places",
@@ -137,12 +144,13 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "3bcfcf6a8f96f03adfe25c9bcd36a0b79ebf558495215a6d5c5784bbdc3c3ae1"
+    "sha256" : "2ae2306e5864c3f2bb7a66f5546d5525c7805544e1cdebec3243ca6d7e2a863b"
   },
   "rest" : {
     "lines" : [
       "Place Library",
       "<",
+      ">",
       "New Window",
       "Find places",
       "Places",
@@ -157,6 +165,6 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "fe1a1a290b5790672d794e56bf2814c7f118f75b39132e4b5e1109eb8b30b515"
+    "sha256" : "25c5963af86dee05200d22be10efe6a6d029e47411e8302b95543902f2ce56b0"
   }
 }

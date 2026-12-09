@@ -5,13 +5,13 @@
     17
   ],
   "center" : [
-    545,
+    544,
     26
   ],
   "increaseContrast" : false,
   "os" : "Version 27.2.1 (Build 26B131)",
   "previous_center" : [
-    505,
+    504.5,
     26
   ],
   "reduceMotion" : false,
@@ -28,7 +28,7 @@
         0,
         0
       ],
-      "window" : 6810
+      "window" : 7140
     },
     {
       "scale" : 2,
@@ -41,7 +41,7 @@
         0,
         0
       ],
-      "window" : 6810
+      "window" : 7140
     },
     {
       "scale" : 2,
@@ -54,7 +54,7 @@
         0,
         0
       ],
-      "window" : 6810
+      "window" : 7140
     },
     {
       "scale" : 2,
@@ -67,7 +67,7 @@
         0,
         0
       ],
-      "window" : 6810
+      "window" : 7140
     },
     {
       "scale" : 2,
@@ -80,7 +80,7 @@
         0,
         0
       ],
-      "window" : 6810
+      "window" : 7140
     },
     {
       "scale" : 2,
@@ -93,7 +93,7 @@
         0,
         0
       ],
-      "window" : 6810
+      "window" : 7140
     },
     {
       "scale" : 2,
@@ -106,7 +106,7 @@
         0,
         0
       ],
-      "window" : 6810
+      "window" : 7140
     },
     {
       "scale" : 2,
@@ -119,7 +119,7 @@
         0,
         0
       ],
-      "window" : 6810
+      "window" : 7140
     }
   ]
 }

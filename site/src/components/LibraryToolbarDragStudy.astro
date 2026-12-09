@@ -1,10 +1,10 @@
 ---
 import mac from "../../../evidence/interaction/library-toolbar-capsule/mac/results.json";
-import windows from "../../../evidence/interaction/library-toolbar-drag/calibrated/windows/light/results.json";
+import windows from "../../../evidence/interaction/library-toolbar-capsule/windows/light/results.json";
 
 const images = import.meta.glob<string>([
   "../../../evidence/interaction/library-toolbar-capsule/mac/{dark,light}/{swiftui,gpui}/{rest,pressed,cancelled,committed}.png",
-  "../../../evidence/interaction/library-toolbar-drag/calibrated/windows/light/{rest,pressed,cancelled,committed}.png",
+  "../../../evidence/interaction/library-toolbar-capsule/windows/light/{rest,pressed,cancelled,committed}.png",
 ], { eager: true, query: "?url", import: "default" });
 const steps = [
   ["rest", "Rest", "Lake is selected before the pointer goes down."],
@@ -23,16 +23,16 @@ const steps = [
   </fieldset>
   {(["light", "dark"] as const).map(theme => {
     const systems = [
-      { title: "SwiftUI · 2×", path: theme + "/swiftui", width: 1360, height: 800, center: 554.5, result: mac[theme].swiftui },
-      { title: "Glassloom on Mac · 2×", path: theme + "/gpui", width: 1360, height: 802, center: 545, result: mac[theme].gpui },
-      ...(theme === "light" ? [{ title: "Windows · earlier shape · 1×", path: "windows/light", width: 680, height: 400, center: 547, result: windows.windows }] : []),
+      { title: "SwiftUI · 2×", path: theme + "/swiftui", width: 1360, height: 800, center: mac[theme].swiftui.center_pt[0], result: mac[theme].swiftui },
+      { title: "Glassloom on Mac · 2×", path: theme + "/gpui", width: 1360, height: 802, center: mac[theme].gpui.center_pt[0], result: mac[theme].gpui },
+      ...(theme === "light" ? [{ title: "Windows · 1×", path: "windows/light", width: 680, height: 400, center: windows.windows.center_pt[0], result: windows.windows }] : []),
     ];
     return <figure class={"capture-" + theme}>
       <div class="frames">{systems.map(system => <div>
         <span>{system.title}</span>
         {steps.map(([state]) => {
           const frame = system.result.states[state];
-          const series = system.path.startsWith("windows/") ? "library-toolbar-drag/calibrated" : "library-toolbar-capsule/mac";
+          const series = system.path.startsWith("windows/") ? "library-toolbar-capsule" : "library-toolbar-capsule/mac";
           const src = images[`../../../evidence/interaction/${series}/${system.path}/${state}.png`];
           if (!src) throw new Error("Missing toolbar capture " + system.path + "/" + state);
           return <div data-gesture={state}>
@@ -45,7 +45,7 @@ const steps = [
       </div>)}</div>
       <figcaption>{steps.map(([state, , caption]) => <span data-gesture={state}>{caption}</span>)}
         <p>Dragging the button kept the window stationary. Dragging blank titlebar space moved both Mac windows by 23 × 17 pt.</p>
-        <span class="study-links"><a href="/source/toolbar-capsule-actions.txt">Mac measurements</a>{theme === "light" && <a href="/source/library-toolbar-drag-calibrated-windows.txt">Windows measurements</a>}</span>
+        <span class="study-links"><a href="/source/toolbar-capsule-actions.txt">Mac measurements</a>{theme === "light" && <a href="/source/toolbar-capsule-actions-windows.txt">Windows measurements</a>}</span>
       </figcaption>
     </figure>;
   })}

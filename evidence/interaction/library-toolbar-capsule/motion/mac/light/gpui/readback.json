@@ -12,12 +12,12 @@
       "Pine",
       "Selected: Lake",
       "4 places",
-      "Reviews: 0 • Removed: 0",
+      "Reviews: 0 - Removed: 0",
       "Home • Previews on • Medium • 50%",
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "2a3bf4d4d142009aecdff88b85f4fa064c8deea80fd95f55f94289ee90f71551"
+    "sha256" : "59d65f430c448acb06dc8f02e8a4cdb39ca3b53aaefc05ef3a045192a8532bd2"
   },
   "returned" : {
     "lines" : [
@@ -38,6 +38,6 @@
       "Open Settings",
       "Sheltered coast"
     ],
-    "sha256" : "567855248f009916a4bc3d7f5e134d38f29d1c7f19916069725ac2fde281b4a7"
+    "sha256" : "236b219c8c702bdf0949c8678a77feff277f8cc0af79a6d82ef5a90711785716"
   }
 }
