@@ -9,7 +9,7 @@ ARROWS = {"left": 0x25, "up": 0x26, "right": 0x27, "down": 0x28}
 
 
 def forms(executable, output):
-    with desktop(executable, output, arguments=["--study"], inspect_controls=True) as (capture, key, click, _, _):
+    with desktop(executable, output, arguments=["--study"], inspect_controls=True) as (capture, key, click, pointer, _):
         def snap(name):
             return capture(name, "Glass forms", 1)
 
@@ -25,6 +25,14 @@ def forms(executable, output):
         for name in ("silent", "enabled"):
             click(hwnd, 204, 204)
             snap(name)
+        for side, start, end in (("left", 215, 184), ("right", 184, 215)):
+            pointer(hwnd, start, 204, 2)
+            try:
+                pointer(hwnd, end, 204, 0)
+                snap("held-" + side)
+            finally:
+                pointer(hwnd, end, 204, 4)
+            snap("released-" + side)
         key(hwnd, ord("C"))
         snap("restored")
         for line in (REFERENCE / "forms.points").read_text().splitlines():

@@ -34,24 +34,27 @@ def hashes(folder):
 
 def form(folder, reference):
     native = FORM["inspect"](reference, 2, "light")
-    order = ["wide", "compact", "mirrored", "settings", "tab", "key-off", "key-on", "silent", "enabled", "restored"]
+    order = ["wide", "compact", "mirrored", "settings", "tab", "key-off", "key-on", "silent", "enabled",
+             "held-left", "released-left", "held-right", "released-right", "restored"]
     rows = observations(folder, order, 352)
     hits = log(folder, "form hit ")
-    assert hits == ["sounds-false", "sounds-true", *native["hits"]], hits
+    assert hits == ["sounds-false", "sounds-true"] * 3 + native["hits"][2:], hits
     images = {s: FORM["read"](folder/(s + ".png"), 1) for s in order}
     geometry = {s: FORM["geometry"](images[s], 1, "light") for s in order[:3]}
     centers = {}
     for state in order[3:-1]:
-        on = state not in ("silent", "key-off")
-        center, blue = FORM["settings"](images[state], 1)
-        assert (blue > 50) == on, (state, blue)
+        on = state not in ("silent", "key-off", "released-left", "held-right")
         controls = [c for c in rows[state]["controls"] if c["name"] == "Play sounds" and c["role"] == "Button"]
         assert len(controls) == 1 and controls[0]["enabled"] and controls[0]["toggle"] == ("On" if on else "Off"), state
         if state in ("tab", "key-on", "key-off"):
             focus = rows[state]["focused"]
             assert focus and (focus["role"], focus["name"]) == ("Button", "Play sounds"), (state, focus)
-        centers[state] = center
-    assert all(v == centers["settings"] - (18 if s in ("silent", "key-off") else 0) for s, v in centers.items()), centers
+        if not state.startswith("held-"):
+            center, blue = FORM["settings"](images[state], 1)
+            assert (blue > 50) == on, (state, blue)
+            centers[state] = center
+    assert all(v == centers["settings"] - (18 if s in ("silent", "key-off", "released-left") else 0)
+               for s, v in centers.items()), centers
     text = FORM["typography"](images["settings"], 1, "light", centers["settings"] - 36)
     drift = int(abs(images["wide"][8:336] - images["restored"][8:336]).max())
     assert drift == 0, drift
