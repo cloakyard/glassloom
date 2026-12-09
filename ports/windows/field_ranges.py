@@ -9,7 +9,7 @@ from desktop import desktop
 
 
 def replay(executable, output):
-    with desktop(executable, output) as (capture, key, _, _, _):
+    with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, _):
         hwnd = capture("initial", "Glass fields", 1)
         def probe(script, *args):
             command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-File",
@@ -52,6 +52,8 @@ def replay(executable, output):
         snap("unicode-replaced")
         key(hwnd, ord("Z"), ctrl=True)
         snap("unicode-undo")
+        key(hwnd, ord("A"), ctrl=True)
+        key(hwnd, ord("C"), ctrl=True)
         focus("Enter password")
         for ch in "ABC":
             key(hwnd, ord(ch))

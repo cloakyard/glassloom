@@ -37,6 +37,10 @@ $rangeBounds = @($selected.GetBoundingRectangles() | ForEach-Object {
 $dummy = $null
 [ordered]@{
     value = $document.GetText(-1); selected = $selected.GetText(-1); start_utf16 = $prefix.GetText(-1).Length
+    clipboard_preserved = if ($masked.Current.HasKeyboardFocus) {
+        Add-Type -AssemblyName PresentationCore
+        [Windows.Clipboard]::GetText() -ceq ("a" + [char]::ConvertFromUtf32(0x1f30a) + "e" + [char]0x0301 + " lake")
+    } else { $null }
     rectangles = $rangeBounds; focus = [Windows.Automation.AutomationElement]::FocusedElement.Current.Name
     password = [ordered]@{ protected = $masked.Current.IsPassword
         has_text_pattern = $masked.TryGetCurrentPattern([Windows.Automation.TextPattern]::Pattern, [ref]$dummy)

@@ -142,6 +142,12 @@ jobs:
           cargo build --locked -p glassloom --example surface
           python ports/windows/library.py --surface target/debug/examples/surface.exe target/windows-study/surface/opaque
           python ports/windows/verify-surface.py target/windows-study/surface
+      - name: Probe Narrator's last spoken phrase on the disposable runner
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: powershell
+        env:
+          GLASSLOOM_DISPOSABLE_DESKTOP: '1'
+        run: ./ports/windows/narrator.ps1 target/debug/examples/library.exe target/windows-study/narrator.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
