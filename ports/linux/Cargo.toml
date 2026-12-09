@@ -17,6 +17,7 @@ unicode-segmentation = "1.12"
 gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 
 [dev-dependencies]
+rustix = { version = "1", features = ["time"] }
 bytemuck = "1"
 pollster = "0.4"
 serde_json = "1"

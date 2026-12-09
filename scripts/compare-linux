@@ -150,6 +150,7 @@ elif [ "${1:-}" = --slider ]; then
     shift
     case "${1:-}" in
         --load) load=1; shift ;;
+        --trace) example=slider_trace; shift ;;
         --installed) installed=1; shift ;;
         --registry) installed=2; shift ;;
     esac
@@ -225,6 +226,21 @@ run_window() {
             exit "$status"
         ' capture "$backend" "$binary"
 }
+if [ "$example" = slider_trace ]; then
+    scale=2
+    for schedule in standard early painted; do
+        for appearance in light dark; do
+            backends="x11 wayland"
+            case "$appearance-$schedule" in dark-standard|light-early) backends="wayland x11" ;; esac
+            for backend in $backends; do
+                dir="$out/$schedule/$appearance/$backend"
+                run_window --cpuset-cpus=0,1 -e GLASS_SLIDER_LOAD=1 -e GLASS_SLIDER_TRACE=1 -e GLASS_SLIDER_TRACE_SCHEDULE="$schedule"
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-slider-dispatch.py "$out"
+    exit 0
+fi
 if [ "$load" = 1 ]; then
     scale=2
     for order in forward reverse; do

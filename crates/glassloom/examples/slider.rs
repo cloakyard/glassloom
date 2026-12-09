@@ -15,63 +15,65 @@ struct Example {
 impl Render for Example {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
-        div()
-            .track_focus(&self.root)
-            .on_key_down(glassloom::GlassButton::handle_tab)
-            .size_full()
-            .flex()
-            .items_center()
-            .justify_center()
-            .bg(rgb(0x388fa3))
-            .child(
-                div()
-                    .w(px(280.))
-                    .flex()
-                    .flex_col()
-                    .gap(px(12.))
-                    .text_color(rgb(0xffffff))
-                    .child(format!("Glass strength   {:.0}%", self.value))
-                    .child(
-                        GlassSlider::new(
-                            "strength",
-                            "Glass strength",
-                            0.0..=100.0,
-                            self.value,
-                            move |value, _, cx| {
-                                let _ = view.update(cx, |view, cx| {
-                                    view.value = value;
-                                    cx.notify();
-                                });
-                            },
-                        )
+        slider_scene(&self.root, self.value, move |value, _, cx| {
+            let _ = view.update(cx, |view, cx| {
+                view.value = value;
+                cx.notify();
+            });
+        })
+    }
+}
+
+pub(crate) fn slider_scene(
+    root: &glassloom::gpui::FocusHandle,
+    value: f64,
+    on_change: impl Fn(f64, &mut Window, &mut App) + 'static,
+) -> glassloom::gpui::Div {
+    div()
+        .track_focus(root)
+        .on_key_down(glassloom::GlassButton::handle_tab)
+        .size_full()
+        .flex()
+        .items_center()
+        .justify_center()
+        .bg(rgb(0x388fa3))
+        .child(
+            div()
+                .w(px(280.))
+                .flex()
+                .flex_col()
+                .gap(px(12.))
+                .text_color(rgb(0xffffff))
+                .child(format!("Glass strength   {:.0}%", value))
+                .child(
+                    GlassSlider::new("strength", "Glass strength", 0.0..=100.0, value, on_change)
                         .step(5.)
                         .ticks(true)
-                        .strength((self.value / 100.) as f32),
-                    )
-                    .child(
-                        div()
-                            .relative()
-                            .h(px(44.))
-                            .w_full()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(
-                                div()
-                                    .absolute()
-                                    .left(px(58.))
-                                    .w(px(8.))
-                                    .h_full()
-                                    .bg(rgb(0xff9732)),
-                            )
-                            .child(glassloom::GlassSurface::at_strength(
-                                (self.value / 100.) as f32,
-                                px(22.),
-                            ))
-                            .child("Clear · Regular · Frosted"),
-                    ),
-            )
-    }
+                        .strength((value / 100.) as f32),
+                )
+                .child(
+                    div()
+                        .relative()
+                        .h(px(44.))
+                        .w_full()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(
+                            div()
+                                .absolute()
+                                .left(px(58.))
+                                .w(px(8.))
+                                .h_full()
+                                .bg(rgb(0xff9732)),
+                        )
+                        .child(glassloom::GlassSurface::at_strength(
+                            (value / 100.) as f32,
+                            px(22.),
+                        ))
+                        .child("Clear · Regular · Frosted"),
+                ),
+        )
 }
 
 fn main() {
