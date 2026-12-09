@@ -40,6 +40,18 @@ impl RenderOnce for GlassToolbar {
             .items_center();
         #[cfg(gpui_accesskit)]
         let bar = bar.role(gpui::Role::Toolbar);
+        let items = div()
+            .relative()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap(px(8.));
+        #[cfg(target_os = "macos")]
+        let items = if self.items.is_empty() {
+            items
+        } else {
+            items.child(titlebar::area())
+        };
         bar.child(
             div()
                 .flex_1()
@@ -47,13 +59,63 @@ impl RenderOnce for GlassToolbar {
                 .overflow_hidden()
                 .child(self.leading),
         )
-        .child(
-            div()
-                .flex_none()
-                .flex()
-                .items_center()
-                .gap(px(8.))
-                .children(self.items),
+        .child(items.children(self.items))
+    }
+}
+
+#[cfg(target_os = "macos")]
+mod titlebar {
+    use gpui::{Bounds, Pixels, Window, canvas, prelude::*};
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use std::{ffi::c_void, ptr::NonNull};
+
+    unsafe extern "C" {
+        fn glass_toolbar_area_new(host: *mut c_void) -> *mut c_void;
+        fn glass_toolbar_area_update(area: *mut c_void, rect: *const f64);
+        fn glass_toolbar_area_drop(area: *mut c_void);
+    }
+
+    struct Area(NonNull<c_void>);
+
+    impl Area {
+        fn new(window: &Window) -> Option<Self> {
+            let RawWindowHandle::AppKit(host) =
+                HasWindowHandle::window_handle(window).ok()?.as_raw()
+            else {
+                return None;
+            };
+            NonNull::new(unsafe { glass_toolbar_area_new(host.ns_view.as_ptr()) }).map(Self)
+        }
+        fn update(&self, bounds: Bounds<Pixels>) {
+            let rect = [
+                bounds.origin.x,
+                bounds.origin.y,
+                bounds.size.width,
+                bounds.size.height,
+            ]
+            .map(|v| f64::from(f32::from(v)));
+            unsafe { glass_toolbar_area_update(self.0.as_ptr(), rect.as_ptr()) }
+        }
+    }
+
+    impl Drop for Area {
+        fn drop(&mut self) {
+            unsafe { glass_toolbar_area_drop(self.0.as_ptr()) }
+        }
+    }
+
+    pub(super) fn area() -> impl IntoElement {
+        canvas(
+            |_, _, _| (),
+            |bounds, _, w, cx| {
+                let area = w.use_keyed_state("glass-toolbar-titlebar", cx, |w, _| Area::new(w));
+                if let Some(area) = area.read(cx) {
+                    area.update(bounds.intersect(&w.content_mask().bounds));
+                }
+            },
         )
+        .absolute()
+        .inset_0()
+        .size_full()
     }
 }

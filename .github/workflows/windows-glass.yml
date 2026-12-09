@@ -160,6 +160,8 @@ jobs:
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
           target/read-text target/windows-study/library
           target/grading/bin/python scripts/verify-library-settings.py target/windows-study/library --windows
+          target/read-text target/windows-study/toolbar-drag
+          target/grading/bin/python scripts/verify-library-toolbar-drag.py target/windows-study/toolbar-drag --windows
           for study in navigation actions; do
             target/read-text "target/windows-study/$study"
             target/grading/bin/python scripts/verify-windows-library.py "$study" "target/windows-study/$study"

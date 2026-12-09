@@ -87,8 +87,8 @@ def action_outcome(lines):
     text = " ".join(lines)
     selected = re.search(r"Selected: (No selection|Lake|Lagoon|Larch|Pine)\b", text)
     count = re.search(r"\b([1-4]) places?\b", text)
-    assert selected and count, lines
-    receipt = re.search(r"Reviews: (\d+)\s*[·•]?\s*Removed: (\d+)\b", text)
+    assert selected, lines
+    receipt = re.search(r"Reviews: (\d+)\s*[·•-]?\s*Removed: (\d+)\b", text)
     question = re.search(r"\b(Review|Remove) (Lake|Lagoon|Larch|Pine)\?", text)
     menu = [c for c in ACTIONS["COMMANDS"] if c in text]
     if question:
@@ -102,7 +102,16 @@ def action_outcome(lines):
         panel = "menu" if menu else "list"
         assert "Cancel" not in text and "Mark reviewed" not in text, lines
         assert not menu or tuple(menu) == ACTIONS["COMMANDS"], lines
-    return dict(selection=selected[1], places=int(count[1]), panel=panel,
+    if count:
+        places = int(count[1])
+    else:
+        # The review alert covers part of the count. Its four sidebar rows
+        # remain legible, including when Vision attaches a panel edge to Lake.
+        assert panel == "alert", lines
+        sidebar = {m[1] for line in lines if (m := re.fullmatch(r"(Lake|Lagoon|Larch|Pine)[ |l]*", line))}
+        assert sidebar == {"Lake", "Lagoon", "Larch", "Pine"}, lines
+        places = len(sidebar)
+    return dict(selection=selected[1], places=places, panel=panel,
                 command_target=question[2] if question else None,
                 receipts=list(map(int, receipt.groups())) if receipt else None)
 
