@@ -15,6 +15,7 @@ struct Example {
     state: usize,
     strength_step: u8,
     content: Content,
+    trace_chart: bool,
 }
 
 impl Render for Example {
@@ -42,6 +43,12 @@ impl Render for Example {
                         };
                     }
                     _ => return,
+                }
+                if view.trace_chart {
+                    let now = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .unwrap();
+                    eprintln!("chart-input {} {}", view.state, now.as_micros());
                 }
                 cx.notify();
             },
@@ -71,6 +78,7 @@ fn main() {
                 cx.new(|cx| Example {
                     state: 0,
                     strength_step: 10,
+                    trace_chart: std::env::var_os("GLASS_CLEAR_TIMING").is_some(),
                     root,
                     content: if std::env::args().any(|arg| arg == "--clear-chart") {
                         Content::Chart(scene::RefractionChart::new(cx))

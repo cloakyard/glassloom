@@ -1,0 +1,2218 @@
+{
+  "light": {
+    "swiftui": {
+      "first": {
+        "events": [
+          {
+            "state": "clear",
+            "input_ms": 1.11,
+            "stable_ms": [
+              0.0,
+              34.18
+            ]
+          },
+          {
+            "state": "regular",
+            "input_ms": 1.37,
+            "stable_ms": [
+              0.0,
+              17.07
+            ]
+          },
+          {
+            "state": "frosted",
+            "input_ms": 0.26,
+            "stable_ms": [
+              0.0,
+              32.36
+            ]
+          },
+          {
+            "state": "return",
+            "input_ms": 0.32,
+            "stable_ms": [
+              7.72,
+              23.08
+            ]
+          },
+          {
+            "state": "bare",
+            "input_ms": 0.46,
+            "stable_ms": [
+              0.0,
+              28.35
+            ]
+          },
+          {
+            "state": "clear",
+            "input_ms": 0.19,
+            "stable_ms": [
+              0.0,
+              22.9
+            ]
+          }
+        ]
+      },
+      "repeat": {
+        "events": [
+          {
+            "state": "clear",
+            "input_ms": 0.63,
+            "stable_ms": [
+              0.0,
+              28.78
+            ]
+          },
+          {
+            "state": "regular",
+            "input_ms": 1.81,
+            "stable_ms": [
+              0.0,
+              13.77
+            ]
+          },
+          {
+            "state": "frosted",
+            "input_ms": 0.14,
+            "stable_ms": [
+              0.0,
+              26.53
+            ]
+          },
+          {
+            "state": "return",
+            "input_ms": 0.12,
+            "stable_ms": [
+              3.78,
+              11.77
+            ]
+          },
+          {
+            "state": "bare",
+            "input_ms": 0.27,
+            "stable_ms": [
+              0.0,
+              9.93
+            ]
+          },
+          {
+            "state": "clear",
+            "input_ms": 0.3,
+            "stable_ms": [
+              0.0,
+              29.02
+            ]
+          }
+        ]
+      }
+    },
+    "x11-1": {
+      "first": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.58,
+              "stable_ms": [
+                487.63,
+                512.75
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.44,
+              "stable_ms": [
+                0.0,
+                24.16
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.42,
+              "stable_ms": [
+                11.06,
+                36.44
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.3,
+              "stable_ms": [
+                12.63,
+                37.45
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.33,
+              "stable_ms": [
+                11.11,
+                38.35
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.28,
+              "stable_ms": [
+                0.0,
+                20.29
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.31,
+              "stable_ms": [
+                11.17,
+                36.23
+              ]
+            }
+          ],
+          "pipeline_build_ms": 184.85
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.4,
+              "stable_ms": [
+                358.53,
+                382.61
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.29,
+              "stable_ms": [
+                13.26,
+                37.91
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.29,
+              "stable_ms": [
+                12.64,
+                37.55
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.36,
+              "stable_ms": [
+                0.0,
+                23.69
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.42,
+              "stable_ms": [
+                12.99,
+                38.99
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.35,
+              "stable_ms": [
+                0.0,
+                22.05
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.34,
+              "stable_ms": [
+                12.6,
+                37.17
+              ]
+            }
+          ],
+          "pipeline_build_ms": 169.04
+        }
+      },
+      "repeat": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.33,
+              "stable_ms": [
+                472.89,
+                497.32
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.41,
+              "stable_ms": [
+                0.0,
+                24.35
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.43,
+              "stable_ms": [
+                12.09,
+                37.5
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.4,
+              "stable_ms": [
+                13.48,
+                38.99
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.35,
+              "stable_ms": [
+                12.18,
+                36.61
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.39,
+              "stable_ms": [
+                0.0,
+                21.07
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.33,
+              "stable_ms": [
+                12.55,
+                38.84
+              ]
+            }
+          ],
+          "pipeline_build_ms": 182.4
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.19,
+              "stable_ms": [
+                356.1,
+                382.01
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.38,
+              "stable_ms": [
+                11.89,
+                34.96
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.4,
+              "stable_ms": [
+                12.73,
+                37.77
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.38,
+              "stable_ms": [
+                13.09,
+                37.46
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.46,
+              "stable_ms": [
+                12.61,
+                37.68
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.46,
+              "stable_ms": [
+                0.0,
+                20.93
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.48,
+              "stable_ms": [
+                11.14,
+                35.56
+              ]
+            }
+          ],
+          "pipeline_build_ms": 171.19
+        }
+      }
+    },
+    "x11-2": {
+      "first": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.45,
+              "stable_ms": [
+                473.49,
+                504.65
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.41,
+              "stable_ms": [
+                15.55,
+                49.4
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.43,
+              "stable_ms": [
+                0.0,
+                31.34
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.32,
+              "stable_ms": [
+                14.91,
+                50.38
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.48,
+              "stable_ms": [
+                16.92,
+                48.35
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.33,
+              "stable_ms": [
+                0.0,
+                28.44
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.38,
+              "stable_ms": [
+                15.64,
+                45.82
+              ]
+            }
+          ],
+          "pipeline_build_ms": 177.77
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.57,
+              "stable_ms": [
+                352.61,
+                384.25
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.33,
+              "stable_ms": [
+                17.12,
+                46.29
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.36,
+              "stable_ms": [
+                0.0,
+                31.57
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.36,
+              "stable_ms": [
+                15.92,
+                49.17
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.31,
+              "stable_ms": [
+                15.91,
+                50.1
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.53,
+              "stable_ms": [
+                0.0,
+                28.07
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.35,
+              "stable_ms": [
+                0.0,
+                31.42
+              ]
+            }
+          ],
+          "pipeline_build_ms": 166.37
+        }
+      },
+      "repeat": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.51,
+              "stable_ms": [
+                466.25,
+                498.67
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.39,
+              "stable_ms": [
+                16.84,
+                48.08
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 2.65,
+              "stable_ms": [
+                0.0,
+                30.33
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 2.69,
+              "stable_ms": [
+                13.91,
+                47.9
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 2.67,
+              "stable_ms": [
+                14.16,
+                47.53
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 2.75,
+              "stable_ms": [
+                0.0,
+                28.56
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 2.73,
+              "stable_ms": [
+                0.0,
+                31.69
+              ]
+            }
+          ],
+          "pipeline_build_ms": 181.19
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.56,
+              "stable_ms": [
+                364.44,
+                397.41
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.34,
+              "stable_ms": [
+                15.65,
+                49.0
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.35,
+              "stable_ms": [
+                15.12,
+                47.91
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.37,
+              "stable_ms": [
+                15.24,
+                47.43
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 2.05,
+              "stable_ms": [
+                0.0,
+                54.84
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.45,
+              "stable_ms": [
+                0.0,
+                25.32
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.71,
+              "stable_ms": [
+                16.44,
+                48.01
+              ]
+            }
+          ],
+          "pipeline_build_ms": 166.95
+        }
+      }
+    },
+    "wayland-1": {
+      "first": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 126.5,
+              "stable_ms": [
+                439.79,
+                469.5
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 125.62,
+              "stable_ms": [
+                14.68,
+                41.67
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 133.58,
+              "stable_ms": [
+                19.18,
+                47.45
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 126.5,
+              "stable_ms": [
+                16.61,
+                42.97
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 125.7,
+              "stable_ms": [
+                16.24,
+                46.16
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 127.96,
+              "stable_ms": [
+                0.0,
+                25.46
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 126.54,
+              "stable_ms": [
+                15.61,
+                44.6
+              ]
+            }
+          ],
+          "pipeline_build_ms": 171.98
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 129.96,
+              "stable_ms": [
+                327.26,
+                359.41
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 131.86,
+              "stable_ms": [
+                20.87,
+                51.83
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 132.66,
+              "stable_ms": [
+                21.51,
+                50.17
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 125.73,
+              "stable_ms": [
+                14.46,
+                45.36
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 123.21,
+              "stable_ms": [
+                0.0,
+                25.46
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 126.23,
+              "stable_ms": [
+                0.0,
+                26.6
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 125.63,
+              "stable_ms": [
+                7.87,
+                36.61
+              ]
+            }
+          ],
+          "pipeline_build_ms": 156.97
+        }
+      },
+      "repeat": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 127.77,
+              "stable_ms": [
+                438.63,
+                467.73
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 125.7,
+              "stable_ms": [
+                18.03,
+                48.68
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 124.72,
+              "stable_ms": [
+                14.91,
+                41.32
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 129.95,
+              "stable_ms": [
+                13.76,
+                43.49
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 126.37,
+              "stable_ms": [
+                15.67,
+                40.46
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 124.29,
+              "stable_ms": [
+                0.0,
+                27.02
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 123.69,
+              "stable_ms": [
+                16.6,
+                45.95
+              ]
+            }
+          ],
+          "pipeline_build_ms": 170.51
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 124.69,
+              "stable_ms": [
+                339.9,
+                368.7
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 124.08,
+              "stable_ms": [
+                13.54,
+                40.77
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 124.65,
+              "stable_ms": [
+                16.45,
+                43.73
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 128.94,
+              "stable_ms": [
+                5.11,
+                31.22
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 124.2,
+              "stable_ms": [
+                19.91,
+                47.66
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 126.11,
+              "stable_ms": [
+                0.0,
+                28.68
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 124.28,
+              "stable_ms": [
+                0.26,
+                26.98
+              ]
+            }
+          ],
+          "pipeline_build_ms": 165.59
+        }
+      }
+    },
+    "wayland-2": {
+      "first": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 125.29,
+              "stable_ms": [
+                446.69,
+                477.78
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 123.91,
+              "stable_ms": [
+                15.39,
+                43.19
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 129.3,
+              "stable_ms": [
+                10.8,
+                40.19
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 124.03,
+              "stable_ms": [
+                12.42,
+                40.63
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 127.17,
+              "stable_ms": [
+                12.32,
+                41.59
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 123.12,
+              "stable_ms": [
+                0.0,
+                25.08
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 122.93,
+              "stable_ms": [
+                13.71,
+                43.55
+              ]
+            }
+          ],
+          "pipeline_build_ms": 167.64
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 126.25,
+              "stable_ms": [
+                335.92,
+                362.18
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 133.71,
+              "stable_ms": [
+                22.05,
+                51.02
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 134.76,
+              "stable_ms": [
+                21.03,
+                50.3
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 123.24,
+              "stable_ms": [
+                9.9,
+                39.42
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 122.79,
+              "stable_ms": [
+                13.02,
+                42.1
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 123.19,
+              "stable_ms": [
+                0.0,
+                29.66
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 122.99,
+              "stable_ms": [
+                15.68,
+                44.35
+              ]
+            }
+          ],
+          "pipeline_build_ms": 159.74
+        }
+      },
+      "repeat": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 125.52,
+              "stable_ms": [
+                443.07,
+                472.06
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 122.68,
+              "stable_ms": [
+                15.91,
+                42.42
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 122.38,
+              "stable_ms": [
+                13.41,
+                44.1
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 128.81,
+              "stable_ms": [
+                21.94,
+                48.52
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 125.41,
+              "stable_ms": [
+                14.62,
+                42.59
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 123.56,
+              "stable_ms": [
+                0.0,
+                28.51
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 123.21,
+              "stable_ms": [
+                13.24,
+                43.62
+              ]
+            }
+          ],
+          "pipeline_build_ms": 168.29
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 127.12,
+              "stable_ms": [
+                338.79,
+                366.41
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 130.7,
+              "stable_ms": [
+                22.11,
+                50.96
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 122.51,
+              "stable_ms": [
+                16.48,
+                46.95
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 122.8,
+              "stable_ms": [
+                14.01,
+                45.78
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 123.99,
+              "stable_ms": [
+                12.37,
+                41.11
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 122.91,
+              "stable_ms": [
+                0.0,
+                13.77
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 124.1,
+              "stable_ms": [
+                10.82,
+                38.2
+              ]
+            }
+          ],
+          "pipeline_build_ms": 160.01
+        }
+      }
+    }
+  },
+  "dark": {
+    "swiftui": {
+      "first": {
+        "events": [
+          {
+            "state": "clear",
+            "input_ms": 1.76,
+            "stable_ms": [
+              0.0,
+              31.85
+            ]
+          },
+          {
+            "state": "regular",
+            "input_ms": 0.25,
+            "stable_ms": [
+              0.0,
+              31.37
+            ]
+          },
+          {
+            "state": "frosted",
+            "input_ms": 0.46,
+            "stable_ms": [
+              0.0,
+              27.49
+            ]
+          },
+          {
+            "state": "return",
+            "input_ms": 0.86,
+            "stable_ms": [
+              3.53,
+              13.07
+            ]
+          },
+          {
+            "state": "bare",
+            "input_ms": 0.22,
+            "stable_ms": [
+              0.0,
+              14.9
+            ]
+          },
+          {
+            "state": "clear",
+            "input_ms": 0.13,
+            "stable_ms": [
+              0.0,
+              21.91
+            ]
+          }
+        ]
+      },
+      "repeat": {
+        "events": [
+          {
+            "state": "clear",
+            "input_ms": 1.75,
+            "stable_ms": [
+              0.0,
+              39.43
+            ]
+          },
+          {
+            "state": "regular",
+            "input_ms": 0.14,
+            "stable_ms": [
+              0.0,
+              23.85
+            ]
+          },
+          {
+            "state": "frosted",
+            "input_ms": 0.13,
+            "stable_ms": [
+              0.0,
+              30.17
+            ]
+          },
+          {
+            "state": "return",
+            "input_ms": 0.24,
+            "stable_ms": [
+              6.89,
+              22.12
+            ]
+          },
+          {
+            "state": "bare",
+            "input_ms": 0.34,
+            "stable_ms": [
+              0.0,
+              17.61
+            ]
+          },
+          {
+            "state": "clear",
+            "input_ms": 0.34,
+            "stable_ms": [
+              0.0,
+              20.61
+            ]
+          }
+        ]
+      }
+    },
+    "x11-1": {
+      "first": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.15,
+              "stable_ms": [
+                462.86,
+                489.29
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.65,
+              "stable_ms": [
+                0.0,
+                23.89
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.72,
+              "stable_ms": [
+                12.55,
+                40.55
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.39,
+              "stable_ms": [
+                0.0,
+                24.51
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.43,
+              "stable_ms": [
+                0.0,
+                26.67
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.39,
+              "stable_ms": [
+                0.0,
+                20.55
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.69,
+              "stable_ms": [
+                12.65,
+                36.3
+              ]
+            }
+          ],
+          "pipeline_build_ms": 173.79
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.21,
+              "stable_ms": [
+                356.7,
+                384.63
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.49,
+              "stable_ms": [
+                0.0,
+                24.49
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.38,
+              "stable_ms": [
+                0.0,
+                24.16
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.31,
+              "stable_ms": [
+                11.39,
+                36.09
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.44,
+              "stable_ms": [
+                11.47,
+                36.74
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.33,
+              "stable_ms": [
+                0.0,
+                20.34
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.35,
+              "stable_ms": [
+                11.16,
+                36.28
+              ]
+            }
+          ],
+          "pipeline_build_ms": 161.46
+        }
+      },
+      "repeat": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.58,
+              "stable_ms": [
+                480.19,
+                506.11
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.38,
+              "stable_ms": [
+                12.93,
+                39.31
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.34,
+              "stable_ms": [
+                12.03,
+                37.45
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.46,
+              "stable_ms": [
+                12.1,
+                36.23
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.38,
+              "stable_ms": [
+                12.26,
+                38.45
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.59,
+              "stable_ms": [
+                0.0,
+                23.37
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.47,
+              "stable_ms": [
+                0.0,
+                23.86
+              ]
+            }
+          ],
+          "pipeline_build_ms": 180.95
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.64,
+              "stable_ms": [
+                360.4,
+                386.48
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.38,
+              "stable_ms": [
+                11.0,
+                36.11
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.26,
+              "stable_ms": [
+                11.29,
+                36.31
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.36,
+              "stable_ms": [
+                12.26,
+                38.86
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.4,
+              "stable_ms": [
+                11.57,
+                35.56
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.34,
+              "stable_ms": [
+                0.0,
+                20.59
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.35,
+              "stable_ms": [
+                0.0,
+                23.65
+              ]
+            }
+          ],
+          "pipeline_build_ms": 164.04
+        }
+      }
+    },
+    "x11-2": {
+      "first": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.39,
+              "stable_ms": [
+                476.29,
+                510.0
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.26,
+              "stable_ms": [
+                16.1,
+                48.83
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.51,
+              "stable_ms": [
+                16.69,
+                51.05
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.35,
+              "stable_ms": [
+                16.08,
+                52.13
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.67,
+              "stable_ms": [
+                16.04,
+                51.45
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.36,
+              "stable_ms": [
+                0.0,
+                28.22
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.34,
+              "stable_ms": [
+                15.38,
+                49.12
+              ]
+            }
+          ],
+          "pipeline_build_ms": 178.07
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.36,
+              "stable_ms": [
+                356.05,
+                388.74
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.58,
+              "stable_ms": [
+                15.91,
+                49.63
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.45,
+              "stable_ms": [
+                0.0,
+                31.61
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.45,
+              "stable_ms": [
+                15.41,
+                48.95
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.38,
+              "stable_ms": [
+                14.92,
+                52.92
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.55,
+              "stable_ms": [
+                0.0,
+                27.44
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.35,
+              "stable_ms": [
+                15.11,
+                47.31
+              ]
+            }
+          ],
+          "pipeline_build_ms": 169.09
+        }
+      },
+      "repeat": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.49,
+              "stable_ms": [
+                472.49,
+                504.8
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.48,
+              "stable_ms": [
+                15.44,
+                46.69
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.36,
+              "stable_ms": [
+                14.8,
+                44.17
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.37,
+              "stable_ms": [
+                30.14,
+                60.8
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.39,
+              "stable_ms": [
+                14.88,
+                48.52
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.35,
+              "stable_ms": [
+                0.0,
+                29.51
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.41,
+              "stable_ms": [
+                17.56,
+                48.55
+              ]
+            }
+          ],
+          "pipeline_build_ms": 174.79
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 2.25,
+              "stable_ms": [
+                359.02,
+                391.85
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 1.41,
+              "stable_ms": [
+                14.76,
+                46.45
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 1.36,
+              "stable_ms": [
+                15.6,
+                47.16
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 1.39,
+              "stable_ms": [
+                14.26,
+                46.57
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 1.3,
+              "stable_ms": [
+                0.0,
+                33.63
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 1.34,
+              "stable_ms": [
+                0.0,
+                28.3
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 1.43,
+              "stable_ms": [
+                15.56,
+                52.37
+              ]
+            }
+          ],
+          "pipeline_build_ms": 161.22
+        }
+      }
+    },
+    "wayland-1": {
+      "first": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 129.46,
+              "stable_ms": [
+                450.39,
+                476.83
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 130.72,
+              "stable_ms": [
+                19.59,
+                50.07
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 126.41,
+              "stable_ms": [
+                13.11,
+                40.19
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 127.25,
+              "stable_ms": [
+                8.86,
+                36.5
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 136.03,
+              "stable_ms": [
+                20.84,
+                49.91
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 132.22,
+              "stable_ms": [
+                0.0,
+                17.15
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 125.28,
+              "stable_ms": [
+                19.38,
+                48.33
+              ]
+            }
+          ],
+          "pipeline_build_ms": 176.69
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 127.46,
+              "stable_ms": [
+                325.77,
+                354.62
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 124.11,
+              "stable_ms": [
+                14.11,
+                44.37
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 124.29,
+              "stable_ms": [
+                17.92,
+                49.11
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 126.71,
+              "stable_ms": [
+                11.11,
+                39.81
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 126.49,
+              "stable_ms": [
+                13.81,
+                41.93
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 132.44,
+              "stable_ms": [
+                0.0,
+                16.94
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 126.04,
+              "stable_ms": [
+                11.46,
+                41.63
+              ]
+            }
+          ],
+          "pipeline_build_ms": 161.76
+        }
+      },
+      "repeat": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 126.5,
+              "stable_ms": [
+                447.64,
+                475.38
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 124.95,
+              "stable_ms": [
+                17.34,
+                44.89
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 124.89,
+              "stable_ms": [
+                10.53,
+                39.75
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 125.46,
+              "stable_ms": [
+                14.15,
+                41.84
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 129.84,
+              "stable_ms": [
+                19.4,
+                47.53
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 126.58,
+              "stable_ms": [
+                0.0,
+                21.84
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 128.67,
+              "stable_ms": [
+                13.02,
+                42.26
+              ]
+            }
+          ],
+          "pipeline_build_ms": 173.84
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 127.94,
+              "stable_ms": [
+                331.0,
+                358.88
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 127.5,
+              "stable_ms": [
+                16.21,
+                42.9
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 130.26,
+              "stable_ms": [
+                19.97,
+                48.13
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 128.15,
+              "stable_ms": [
+                5.34,
+                31.08
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 125.47,
+              "stable_ms": [
+                13.61,
+                44.95
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 120.85,
+              "stable_ms": [
+                0.0,
+                22.7
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 123.08,
+              "stable_ms": [
+                15.43,
+                42.98
+              ]
+            }
+          ],
+          "pipeline_build_ms": 160.09
+        }
+      }
+    },
+    "wayland-2": {
+      "first": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 126.22,
+              "stable_ms": [
+                450.65,
+                480.0
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 123.28,
+              "stable_ms": [
+                15.57,
+                46.25
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 124.68,
+              "stable_ms": [
+                13.96,
+                41.65
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 123.37,
+              "stable_ms": [
+                13.57,
+                44.75
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 125.35,
+              "stable_ms": [
+                11.92,
+                38.36
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 123.41,
+              "stable_ms": [
+                0.0,
+                27.71
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 132.61,
+              "stable_ms": [
+                21.75,
+                49.04
+              ]
+            }
+          ],
+          "pipeline_build_ms": 174.29
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 126.22,
+              "stable_ms": [
+                331.23,
+                360.19
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 123.41,
+              "stable_ms": [
+                15.12,
+                45.13
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 123.17,
+              "stable_ms": [
+                16.54,
+                43.48
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 135.32,
+              "stable_ms": [
+                21.83,
+                50.14
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 122.51,
+              "stable_ms": [
+                16.4,
+                43.4
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 122.39,
+              "stable_ms": [
+                0.0,
+                25.84
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 123.83,
+              "stable_ms": [
+                15.42,
+                42.75
+              ]
+            }
+          ],
+          "pipeline_build_ms": 157.66
+        }
+      },
+      "repeat": {
+        "general": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 128.21,
+              "stable_ms": [
+                440.79,
+                470.65
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 123.22,
+              "stable_ms": [
+                15.49,
+                45.25
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 129.34,
+              "stable_ms": [
+                20.35,
+                48.22
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 123.04,
+              "stable_ms": [
+                15.14,
+                44.61
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 122.7,
+              "stable_ms": [
+                13.27,
+                43.1
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 124.16,
+              "stable_ms": [
+                0.0,
+                25.07
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 123.56,
+              "stable_ms": [
+                14.17,
+                43.42
+              ]
+            }
+          ],
+          "pipeline_build_ms": 170.14
+        },
+        "ordinary": {
+          "events": [
+            {
+              "state": "clear",
+              "input_ms": 127.33,
+              "stable_ms": [
+                343.47,
+                373.03
+              ]
+            },
+            {
+              "state": "quarter",
+              "input_ms": 122.3,
+              "stable_ms": [
+                14.9,
+                44.9
+              ]
+            },
+            {
+              "state": "regular",
+              "input_ms": 134.02,
+              "stable_ms": [
+                21.85,
+                49.81
+              ]
+            },
+            {
+              "state": "frosted",
+              "input_ms": 134.9,
+              "stable_ms": [
+                21.68,
+                50.05
+              ]
+            },
+            {
+              "state": "return",
+              "input_ms": 122.66,
+              "stable_ms": [
+                15.43,
+                43.23
+              ]
+            },
+            {
+              "state": "bare",
+              "input_ms": 123.82,
+              "stable_ms": [
+                0.0,
+                26.62
+              ]
+            },
+            {
+              "state": "clear",
+              "input_ms": 125.62,
+              "stable_ms": [
+                14.46,
+                44.09
+              ]
+            }
+          ],
+          "pipeline_build_ms": 158.83
+        }
+      }
+    }
+  }
+}

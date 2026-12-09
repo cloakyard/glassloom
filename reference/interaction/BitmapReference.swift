@@ -121,6 +121,10 @@ private final class StudyWindow: NSWindow {
             do {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])
                 try await Task.sleep(for: .milliseconds(400))
+                if chart && CommandLine.arguments.contains("--first-draw") {
+                    try await recordFirstClear(window, out) { state in view.rootView = content(state) }
+                    exit(0)
+                }
                 let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
                 let states = chart ? ["bare", "mask", "clear", "regular", "frosted", "return"] : CommandLine.arguments.contains("--strength")
                     ? ["clear", "glass", "frosted", "return"]

@@ -16,6 +16,7 @@ done
 "$python" scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
 "$python" scripts/verify-bitmap-refraction.py --check-recorded
 "$python" scripts/verify-clear-capsules.py --check-recorded
+"$python" scripts/verify-clear-timing.py --check-recorded
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
@@ -160,6 +161,7 @@ for run in first repeat; do
     "$python" scripts/verify-regions.py "$regions/$run" --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/direct/$run" --direct --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/lens/$run" --direct --check-recorded
+    "$python" scripts/verify-regions.py "evidence/interaction/clear-capsules/timing/regions/$run" --direct --ordinary --check-recorded
 done
 "$python" - "$regions/slider" "$capsules/slider-dark-wayland-2" <<'END'
 from pathlib import Path

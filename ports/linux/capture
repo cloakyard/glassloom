@@ -289,6 +289,11 @@ PYTHON
         exit 0
     elif [[ ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        if [[ ${GLASS_CLEAR_TIMING:-0} == 1 ]]; then
+            python3 /study/ports/linux/clear-timing.py "$backend" "$scale" "$geometry" "$out"
+            vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+            exit 0
+        fi
         states=(standard shifted translucent restored)
         if [[ ${GLASS_IMAGES:-0} == 1 ]]; then states=(center start end overflow glass restored); fi
         if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then states=(bare clear quarter regular frosted return); fi

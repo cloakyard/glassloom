@@ -1,0 +1,82 @@
+{
+  "before/forward/x11/direct": {
+    "center_pt": 292.5,
+    "width_pt": 17.0,
+    "stale": true
+  },
+  "before/forward/x11/intermediate": {
+    "center_pt": 292.5,
+    "width_pt": 17.0,
+    "stale": true
+  },
+  "before/forward/wayland/direct": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "before/forward/wayland/intermediate": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "before/reverse/x11/direct": {
+    "center_pt": 292.5,
+    "width_pt": 17.0,
+    "stale": true
+  },
+  "before/reverse/x11/intermediate": {
+    "center_pt": 292.5,
+    "width_pt": 17.0,
+    "stale": true
+  },
+  "before/reverse/wayland/direct": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "before/reverse/wayland/intermediate": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "after/forward/x11/direct": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "after/forward/x11/intermediate": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "after/forward/wayland/direct": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "after/forward/wayland/intermediate": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "after/reverse/x11/direct": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "after/reverse/x11/intermediate": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "after/reverse/wayland/direct": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  },
+  "after/reverse/wayland/intermediate": {
+    "center_pt": 242.5,
+    "width_pt": 25.0,
+    "stale": false
+  }
+}
