@@ -66,6 +66,14 @@ class SliderTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "right-0"):
             linux["motion"](path, 1)
 
+    def test_installed_x11_reversal_can_lag_twice_and_still_settle(self):
+        path = evidence/"linux/late-consumer/dark/x11-2"
+        self.assertEqual([linux["silhouette"](path, f"left-{i}", 2)[0] for i in range(2)], [130, 105])
+        self.assertEqual([linux["silhouette"](path, f"right-{i}", 2)[0] for i in range(3)], [180, 192.5, 205])
+        self.assertEqual(linux["measure"](path, "settled", 2, 60)[0], 205)
+        with self.assertRaisesRegex(AssertionError, "left-0"):
+            linux["motion"](path, 2)
+
     def test_delayed_linux_frames_cannot_pass_on_final_value_alone(self):
         late = scripts.parent/"evidence/installation/0.1/registry-shared/late"
         wayland = late/"wayland-2"
