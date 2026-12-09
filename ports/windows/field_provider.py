@@ -43,8 +43,10 @@ class FieldProvider:
         coords = selected.GetBoundingRectangles() or ()
         rect = self.plain.CurrentBoundingRectangle
         assert len(coords) % 4 == 0
-        boxes = [dict(x=x - rect.left, y=y - rect.top, w=w, h=h)
-                 for x, y, w, h in zip(*[iter(coords)] * 4)]
+        boxes = []
+        for offset in range(0, len(coords), 4):
+            x, y, w, h = coords[offset:offset + 4]
+            boxes.append(dict(x=x - rect.left, y=y - rect.top, w=w, h=h))
         password = self.password
         return dict(value=doc.GetText(-1) or "", selected=selected.GetText(-1) or "",
                     start_utf16=len((prefix.GetText(-1) or "").encode("utf-16-le")) // 2,

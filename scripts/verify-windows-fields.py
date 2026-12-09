@@ -44,8 +44,12 @@ def columns(image, rect, scale, *, dots=False):
         ink = np.flatnonzero(dark.sum(axis=0) >= 2 * scale)
         return [round((first + r[0]) / scale - x, 2)
                 for r in np.split(ink, np.flatnonzero(np.diff(ink) > 1) + 1) if r.size]
+    # Inspect the full highlight height. The glyph at the first selected position
+    # can hide the background along most of the central band.
+    crop = image[round((y + 2) * scale):round((y + height - 1) * scale), first:last]
     mask = np.max(np.abs(crop - (186, 214, 251)), axis=2) < 10
-    cols = np.flatnonzero(mask.sum(axis=0) >= 5 * scale)
+    coverage = mask.sum(axis=1)
+    cols = np.flatnonzero(mask[coverage == coverage.max()].any(axis=0))
     if not cols.size:
         return []
     return [round((first + cols[0]) / scale - x, 2), round((first + cols[-1] + 1) / scale - x, 2)]

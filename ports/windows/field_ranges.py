@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import time
 
 from desktop import desktop
 from field_provider import FieldProvider
@@ -35,6 +36,13 @@ def replay(executable, output):
             probe("read-controls.ps1", "focus", "Edit", name)
         def set_value(value):
             probe("read-controls.ps1", "value", "Edit", "Enter name", value)
+            # SetValue is delivered on the GPUI foreground executor. Wait until the new
+            # document is published before acquiring ranges with offsets into that text.
+            deadline = time.monotonic() + 5
+            while fields.pattern().DocumentRange.GetText(-1) != value:
+                if time.monotonic() >= deadline:
+                    raise RuntimeError("Timed out waiting for the UIA document to change")
+                time.sleep(.04)
 
         focus("Enter name")
         snap("name")
