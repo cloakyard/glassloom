@@ -1638,7 +1638,7 @@ async function checkCaptures(page) {
       await still.evaluate(img => img.decode());
       assert.equal(await still.evaluate(img => img.naturalWidth), 1400);
     }
-    const sheet = page.locator(`#glass-sheet .capture-${appearance}`);
+    const sheet = page.locator(`#glass-sheet .mac-panel .capture-${appearance}`);
     const [sheetURL, sheetExample] = await sheet.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const sheetData = (await (await page.request.get(sheetURL)).json())[appearance];
     assert.equal(sheetData.stops, 18);
@@ -1974,7 +1974,7 @@ async function checkCaptures(page) {
       assert((await transition.innerText()).includes(timingData[mode].ring_error_ms.toFixed(1)));
     }
     assert((await (await page.request.get(motionCode)).text()).includes("enum Motion"));
-    const menu = page.locator(`#glass-menu .capture-${appearance}`);
+    const menu = page.locator(`#glass-menu .mac-panel .capture-${appearance}`);
     const [reportURL, exampleURL] = await menu.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const menuData = (await (await page.request.get(reportURL)).json())[appearance];
     assert.equal(menuData.stops, 30);
@@ -1982,6 +1982,28 @@ async function checkCaptures(page) {
     assert.equal(menuData.highlight_centers_pt.drag, 205);
     assert((await menu.innerText()).includes(menuData.panel_mae.toFixed(2)));
     assert((await (await page.request.get(exampleURL)).text()).includes("GlassMenu::new"));
+    for (const [kind, stages, matched] of [["menu", ["skip", "drag", "drop-outside"], 30], ["sheet", ["open", "tab", "escape"], 18]]) {
+      const study = page.locator("#glass-" + kind);
+      await study.locator('input[value="Windows"]').check();
+      const figure = study.locator("figure:visible");
+      assert.equal(await figure.count(), 1);
+      const url = await figure.getByText("Windows measurements").getAttribute("href");
+      const data = await (await page.request.get(new URL(url, origin).href)).json();
+      assert.equal(data.matched_states, matched);
+      for (const stage of stages) {
+        await study.locator(`input[name="${kind}-input"][value="${stage}"]`).check();
+        const frames = figure.locator("img:visible");
+        assert.equal(await frames.count(), 2);
+        for (const [index, img] of (await frames.all()).entries()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+          assert.equal(await img.evaluate(el => el.naturalWidth), index ? 360 : 720);
+        }
+        assert.equal(await figure.locator("figcaption > ." + stage + ":visible").count(), 1);
+        assert(data.results[stage].focus);
+      }
+      await study.locator('input[value="Mac"]').check();
+    }
     const toggle = switchStudy.locator(`.capture-${appearance}`);
     assert.equal(await switchStudy.locator("video:visible").count(), 1);
     const [releaseURL, scores, holdout, example, rimURL] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
@@ -2134,7 +2156,7 @@ async function checkCaptures(page) {
       assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
     }
     for (const study of studies) {
-      const image = study.locator(`.capture-${appearance} img`);
+      const image = study.locator(`.capture-${appearance} img:visible`);
       assert(await image.isVisible());
       await image.scrollIntoViewIfNeeded();
       await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());

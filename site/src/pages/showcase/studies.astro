@@ -128,6 +128,7 @@ import sheetEntryLight from "../../../../evidence/interaction/sheet/motion/light
 import sheetEntryDark from "../../../../evidence/interaction/sheet/motion/dark.mp4?url";
 import sheetFrameLight from "../../../../evidence/interaction/sheet/motion/light.png?url";
 import sheetFrameDark from "../../../../evidence/interaction/sheet/motion/dark.png?url";
+import OverlayComparison from "../../components/OverlayComparison.astro";
 import sheetResults from "../../../../evidence/interaction/sheet/results.json";
 import sheetLight from "../../../../evidence/interaction/sheet/light.png?url";
 import sheetDark from "../../../../evidence/interaction/sheet/dark.png?url";
@@ -730,6 +731,7 @@ const measurements = [{
         <SwitchRelease />
         <section id="glass-menu" tabindex="-1" class="measurement-study">
           <h2>Menu selection</h2>
+          <OverlayComparison kind="menu">
           {appearances.map(({ appearance, label }) => {
             const image = appearance === "light" ? menuLight : menuDark;
             const result = menuResults[appearance];
@@ -742,9 +744,11 @@ const measurements = [{
               </figcaption>
             </figure>;
           })}
+          </OverlayComparison>
         </section>
         <section id="glass-sheet" tabindex="-1" class="measurement-study">
           <h2>Confirmation sheets</h2>
+          <OverlayComparison kind="sheet">
           {appearances.map(({ appearance, label }) => {
             const image = appearance === "light" ? sheetLight : sheetDark;
             const result = sheetResults[appearance];
@@ -757,6 +761,7 @@ const measurements = [{
               </figcaption>
             </figure>;
           })}
+          </OverlayComparison>
         </section>
         <section id="sheet-motion" tabindex="-1" class="measurement-study">
           <h2>Sheet motion and keyboard focus</h2>
