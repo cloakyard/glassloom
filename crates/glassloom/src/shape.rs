@@ -168,7 +168,12 @@ impl GlassSurface {
     /// Fit a continuous glass capsule to the host, like SwiftUI’s implicit glass shape.
     /// As with a regular surface, place this before the foreground in a relative host.
     pub fn default_shape(material: GlassMaterial) -> Self {
-        Self::new(material, px(f32::MAX)).continuous_corners(true)
+        Self::default_shape_at_strength(material.strength())
+    }
+
+    /// Fit the default continuous capsule at any strength from Clear (0) to Frosted (1).
+    pub fn default_shape_at_strength(strength: f32) -> Self {
+        Self::at_strength(strength, px(f32::MAX)).continuous_corners(true)
     }
 
     /// Use SwiftUI-style continuous corners for a single surface. The radius

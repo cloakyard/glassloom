@@ -449,7 +449,7 @@ Run the [glass backdrop example](../crates/glassloom/examples/gradients.rs) with
 Prepare a `GlassImage` in your view state from decoded, tightly packed sRGB RGBA bytes with straight alpha. Supply the asset’s pixel dimensions and its pixels per logical point. The constructor returns `None` for an invalid scale, empty dimensions or a byte count that disagrees with the dimensions. This example takes a 64 × 40 source at 2×, with an intrinsic size of 32 × 20 pt.
 
 ```rust
-use glassloom::{GlassImage, GlassMaterial, GlassSurface};
+use glassloom::{GlassImage, GlassSurface};
 use glassloom::gpui::{App, Div, div, point, prelude::*, px, rgb};
 
 fn prepare(bytes: Vec<u8>, cx: &mut App) -> Option<(GlassImage, GlassImage)> {
@@ -458,17 +458,19 @@ fn prepare(bytes: Vec<u8>, cx: &mut App) -> Option<(GlassImage, GlassImage)> {
     Some((image, icon))
 }
 
-fn panel(image: &GlassImage) -> Div {
+fn panel(image: &GlassImage, strength: f32) -> Div {
     div().relative().w(px(152.)).h(px(64.))
         .child(image.clone().scaled_to_fill().aligned(point(1., 0.5)).clipped())
         .child(div().absolute().left(px(40.)).top(px(16.)).w(px(72.)).h(px(32.))
-            .child(GlassSurface::default_shape(GlassMaterial::Regular)))
+            .child(GlassSurface::default_shape_at_strength(strength)))
 }
 ```
 
 Use the image directly for its intrinsic size. In a sized parent, `.resizable()` stretches each axis, `.scaled_to_fit()` shows the whole image, and `.scaled_to_fill()` covers the frame. A fill can extend beyond the frame until you apply `.clipped()`. The default anchor is centered. `.tinted(...)` creates an image from the source alpha and the tint’s color and opacity. Prepare the tint once per variant and clone it when drawing. This API covers decorative single-frame artwork. Named accessibility images, symbol rendering, tiling and cap insets remain open.
 
 Run `cargo run --locked -p glassloom --example images` on macOS or use `cargo run --manifest-path ports/linux/Cargo.toml --locked --example images` on Linux after preparing its port. Press C to cycle through alignment, clipping, Regular glass and restoration. [Example scene](../crates/glassloom/examples/images/scene.rs) · [Native comparison](research.md#bitmap-layout-and-template-tint)
+
+To give people control over the glass, pass a value from your appearance settings to `GlassSurface::default_shape_at_strength(value)`. A value of `0.0` selects Clear, `0.5` selects Regular and `1.0` selects Frosted. Intermediate values keep the same continuous capsule geometry. In the bitmap example, press Left or Right to see the effect in 5% steps over the coastline. [Strength and rim measurements](research.md#refraction-in-the-default-capsule)
 
 ## Draw a path in a canvas
 

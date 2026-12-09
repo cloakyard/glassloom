@@ -1,9 +1,10 @@
 use glassloom::{
-    GlassColor, GlassImage, GlassMaterial, GlassSurface,
+    GlassColor, GlassImage, GlassSurface,
     gpui::{App, Div, Window, WindowAppearance, div, point, prelude::*, px, rgb},
 };
 
 pub const STATES: [&str; 6] = ["center", "start", "end", "overflow", "glass", "restored"];
+pub const GLASS: usize = 4;
 
 pub struct Artwork {
     original: GlassImage,
@@ -29,7 +30,7 @@ impl Artwork {
         }
     }
 
-    pub fn scene(&self, window: &Window, state: usize) -> Div {
+    pub fn scene(&self, window: &Window, state: usize, strength: f32) -> Div {
         let name = STATES[state];
         let dark = matches!(
             window.appearance(),
@@ -72,7 +73,7 @@ impl Artwork {
                         .top(px(16.))
                         .w(px(72.))
                         .h(px(32.))
-                        .child(GlassSurface::default_shape(GlassMaterial::Regular)),
+                        .child(GlassSurface::default_shape_at_strength(strength)),
                 )
             },
         );

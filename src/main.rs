@@ -418,16 +418,39 @@ fn main() {
     }
     #[cfg(target_os = "macos")]
     if let [flag, path, appearance] = args.as_slice()
-        && flag == "--capture-images"
+        && matches!(
+            flag.as_str(),
+            "--capture-images" | "--capture-image-strength"
+        )
         && matches!(appearance.as_str(), "light" | "dark")
     {
+        let strength = flag == "--capture-image-strength";
+        const STOPS: [&str; 6] = [
+            "clear",
+            "quarter",
+            "glass",
+            "three-quarter",
+            "frosted",
+            "return",
+        ];
         still_study::run(
             path.into(),
             appearance == "dark",
-            &image_scene::STATES,
-            |cx| {
+            if strength {
+                &STOPS
+            } else {
+                &image_scene::STATES
+            },
+            move |cx| {
                 let art = image_scene::Artwork::new(cx);
-                move |w, step| art.scene(w, step)
+                move |w, step| {
+                    if strength {
+                        let amount = [0., 0.25, 0.5, 0.75, 1., 0.5][step];
+                        art.scene(w, image_scene::GLASS, amount)
+                    } else {
+                        art.scene(w, step, 0.5)
+                    }
+                }
             },
         );
         return;
