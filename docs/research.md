@@ -1590,6 +1590,31 @@ The [light](../evidence/interaction/slider/linux/light/results.json) and [dark](
 
 The late move and release preserved 35. Pressing again at 80, moving above the slider and releasing committed 60. Moving back with no button down preserved 60. The Linux stills above cover input outcomes. We measured the changing shape separately.
 
+#### Stepped slider travel
+
+A stepped SwiftUI slider can draw the thumb between stops while its binding takes only snapped values. We matched 250 pt of usable travel in SwiftUI and Glassloom. Each leg moved 100 pt in ten pointer commands about 16 ms apart. The slider alternated between 60% and 20% in five-percentage-point steps. We recorded Aqua and Dark Aqua at 2× in both launch orders on macOS 27.2.1. Four runs per mode produced 32 drags and the same 256 value changes. The native binding could also write the initial 60% on press. [Mac measurements](../evidence/interaction/slider/stepped/results.json)
+
+| Tracking mode | Moving frames more than 1 pt from a stop | Mean thumb-center difference from SwiftUI |
+| --- | ---: | ---: |
+| SwiftUI | 409 / 557 | Reference |
+| Glassloom direct, with early redraw | 0 / 538 | 4.70 pt |
+| Glassloom smooth, with early redraw | 376 / 528 | 2.92 pt |
+| Glassloom smooth, two-buffer fallback | 0 / 550 | 4.61 pt |
+
+The comparison uses the most recently presented pixels at four times per input interval and during the first 40 ms after the last move. It measures matching points in the gesture across separate recordings. The independent still and the final stream frame agree on release. With the control’s Reduce Motion override, 16 further drags stayed on the grid and the held thumb kept its width. System settings were standard in these recordings. Run `./scripts/compare-slider-motion --stepped` to repeat the comparison. [Replay](../reference/interaction/SliderReplay.swift) · [Pixel grader](../scripts/verify-stepped-swiftui.py)
+
+#### Linux slider input and readback
+
+In 12 isolated 2× windows on two CPU cores, we ran the same two drag directions on X11 and Wayland in light and dark appearances. A small tag identifies each GPUI CPU paint in the captured image. ImageMagick read the X11 window on Xvfb. On Wayland, grim captured the window rectangle from Sway. Every sampled thumb center agreed with its tag’s published value to within 1 pt. The fixture and input sender share Linux’s monotonic clock. The readback interval includes the capture tool and gives no exact presentation timestamp. [Tagged windows and timings](../evidence/interaction/slider/dispatch/summary.json)
+
+| First capture starts | X11 showing the endpoint | Wayland showing the endpoint |
+| --- | ---: | ---: |
+| At the nominal 32 ms sample | 16 / 16 | 16 / 16 |
+| Immediately after sending the final move | 0 / 16 | 0 / 16 |
+| As soon as the target paint was observed | 1 / 16 | 16 / 16 |
+
+All 96 drags reached the endpoint by the second readback, nominally at 60 ms, and showed both stretch and recoil. The host’s value callback received the final snapped value within 0.06 ms of the GPUI capture listener receiving the move in these recordings. An X11 window capture can still contain the previous paint after GPUI has prepared the new one. This timing depends on the capture API and software Vulkan. The earlier untagged Wayland miss at 32 ms remains unexplained. Repeat with `./scripts/compare-linux --slider --trace`. [Earlier miss](../evidence/interaction/scroll-glass/regular-rim/slider-dark-wayland-2/left-0.png) · [Trace grader](../scripts/verify-slider-dispatch.py)
+
 #### Slider lift, recoil and release
 
 A still taken after release missed the original GPUI thumb snapping to rest. We replayed the same [pointer path](../reference/interaction/SliderReplay.swift) with a continuous [SwiftUI Slider](../reference/interaction/SliderReference.swift) and the public Rust control in 252 pt hosts. Each active Mac window used 2× scale on M2 Max, macOS 27.2.1, with standard motion, transparency and contrast. ScreenCaptureKit recorded a 400 × 80 pixel strip and presentation timestamps. The [light](../evidence/interaction/slider/motion/light.mp4) and [dark](../evidence/interaction/slider/motion/dark.mp4) clips play recorded frames at quarter speed. The blue lines above and below GPUI are its focus ring.

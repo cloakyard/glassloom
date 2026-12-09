@@ -1109,6 +1109,19 @@ async function checkCaptures(page) {
     }
     assert(summary.smooth.intermediate > 0 && summary["smooth-double"].intermediate === 0);
     assert(summary.smooth.travel_mae_pt < summary.layer.travel_mae_pt);
+    const stepped = page.locator("#stepped-slider figure:visible");
+    assert.equal(await stepped.count(), 1);
+    assert(await stepped.evaluate((el, theme) => el.classList.contains("capture-" + theme), appearance));
+    assert.equal(await stepped.locator("img").count(), 3);
+    for (const img of await stepped.locator("img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 280);
+    }
+    const steppedURL = await stepped.locator("a").first().evaluate(link => link.href);
+    const steppedReport = await (await page.request.get(steppedURL)).json();
+    assert((await stepped.innerText()).includes(steppedReport.summary.smooth.center_mae_pt.toFixed(2)));
     const tracking = page.locator("#slider-tracking figure:visible");
     assert.equal(await tracking.count(), 1);
     assert(await tracking.evaluate((el, theme) => el.classList.contains("capture-" + theme), appearance));

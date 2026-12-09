@@ -1,0 +1,41 @@
+---
+import mac from "../../../evidence/interaction/slider/stepped/results.json";
+import linux from "../../../evidence/interaction/slider/dispatch/summary.json";
+
+const strips = import.meta.glob("../../../evidence/interaction/slider/stepped/*.png", {
+  eager: true, query: "?url", import: "default",
+}) as Record<string, string>;
+const modes = [["swiftui", "SwiftUI"], ["layer", "Direct tracking"], ["smooth", "Smooth tracking"]] as const;
+const { layer, smooth } = mac.summary;
+const painted = linux.totals["painted/x11"];
+---
+
+<section id="stepped-slider" tabindex="-1" class="measurement-study">
+  <h2>Dragging between steps</h2>
+  <p>Drag from 60% to 20% on a slider with stops every 5%. SwiftUI moves the glass between the stops. On macOS, Glassloom’s smooth tracking lets the thumb move between stops while the app receives snapped values.</p>
+  {(["light", "dark"] as const).map(theme => <figure class={"capture-" + theme}>
+    <div class="strips">
+      {modes.map(([mode, label]) => <div>
+        <span>{label}</span>
+        <img src={strips[`../../../evidence/interaction/slider/stepped/${theme}-${mode}.png`]}
+             width="280" height="240" loading="lazy"
+             alt={`${label} thumb moving right to left over the same 240 milliseconds in ${theme} mode`} />
+      </div>)}
+    </div>
+    <figcaption>Read downward through time. Each line shows the thumb at the same height in the latest captured frame. Vertical stretches show time spent on a single step. Across {smooth.drags} drags per mode, smoothing reduced the mean position difference from SwiftUI from {layer.center_mae_pt.toFixed(2)} to {smooth.center_mae_pt.toFixed(2)} pt. All {smooth.value_changes} snapped changes reached the app in order.
+      <span class="study-links"><a href="/source/slider-stepped.txt">Mac frames and edits</a><a href="/guide/#add-a-glass-slider">Enable smooth tracking</a></span>
+    </figcaption>
+  </figure>)}
+  <p>On Linux we marked each paint so a captured thumb could be traced to its value. When the capture started just after GPUI painted the target, X11 still showed an earlier step in {painted.misses_by_sample[0]} of {painted.drags} drags. Wayland showed the target in all {linux.totals["painted/wayland"].drags}. These captures used software Vulkan.</p>
+  <div class="study-links"><a href="/source/slider-dispatch.txt">Linux frame timings</a></div>
+</section>
+
+<style>
+  .strips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--air-space-8);
+    font-size: var(--air-text-body);
+  }
+  .strips span { display: block; margin-block-end: var(--air-space-8); }
+</style>
