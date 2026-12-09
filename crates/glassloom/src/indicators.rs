@@ -202,7 +202,33 @@ impl Indicator {
                     .aria_max_numeric_value(scale.max)
                     .aria_numeric_value(value)
             });
-        #[cfg(all(not(gpui_accesskit), not(target_os = "macos")))]
+        #[cfg(target_os = "windows")]
+        let control = {
+            use crate::windows_access::{self, Node, Role};
+            let mut node = Node::new(if gauge {
+                Role::Meter
+            } else {
+                Role::ProgressIndicator
+            });
+            node.set_label(label.to_string());
+            node.set_read_only();
+            if !activity.busy() {
+                node.set_min_numeric_value(scale.min);
+                node.set_max_numeric_value(scale.max);
+                node.set_numeric_value(value);
+            }
+            control.relative().child(windows_access::control(
+                None,
+                None,
+                node,
+                None,
+                |_, _, _| {},
+            ))
+        };
+        #[cfg(all(
+            not(gpui_accesskit),
+            not(any(target_os = "macos", target_os = "windows"))
+        ))]
         let _ = label;
         control.child(
             canvas(
