@@ -7,7 +7,7 @@ import subprocess
 import os
 import time
 
-from PIL import ImageGrab
+from window_pixels import client_image
 from contextlib import contextmanager
 
 
@@ -102,49 +102,41 @@ def desktop(executable, output, *, inspect_controls=False):
 
             def capture(step, title, count, *, modal=False):
                 hwnd = active(title, count)
-                # Raise only this owned window for the screenshot. Recheck ownership
-                # and specimen colors before saving any pixels from the desktop.
-                if not user.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x13):
+                rect, origin = wintypes.RECT(), wintypes.POINT()
+                if not user.GetClientRect(hwnd, ctypes.byref(rect)) or not user.ClientToScreen(hwnd, ctypes.byref(origin)):
                     raise ctypes.WinError(ctypes.get_last_error())
-                try:
-                    rect, origin = wintypes.RECT(), wintypes.POINT()
-                    if not user.GetClientRect(hwnd, ctypes.byref(rect)) or not user.ClientToScreen(hwnd, ctypes.byref(origin)):
-                        raise ctypes.WinError(ctypes.get_last_error())
-                    corners = [(x, y) for x in (2, rect.right // 2, rect.right - 3)
-                               for y in (2, rect.bottom // 2, rect.bottom - 3)]
-                    allowed = {
-                        "Place Library": [(246, 246, 248), (36, 36, 38)],
-                        "Library Settings": [(255, 255, 255), (37, 36, 36)],
-                        "Glassloom Surface": [(114, 186, 177)],
-                    }[title]
-                    if modal:
-                        allowed = [*allowed, (201, 199, 200)]
-                    for attempt in range(20):
-                        time.sleep(.25)
-                        if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
-                            continue
-                        image = ImageGrab.grab(bbox=(origin.x, origin.y, origin.x + rect.right, origin.y + rect.bottom),
-                                               all_screens=True).convert("RGB")
-                        colors = image.getcolors(rect.right * rect.bottom)
-                        area, rgb = max(colors)
-                        match = any(max(abs(a-b) for a, b in zip(rgb, color)) <= 2 for color in allowed)
-                        if match and area > rect.right * rect.bottom * .35:
-                            break
-                    else:
-                        raise RuntimeError("No unobscured frame with the expected background: " + step)
-                    if active(title, count) != hwnd:
-                        raise RuntimeError("Window changed during capture")
-                    image.save(output / (step + ".png"))
-                    states.append(dict(state=step, window=hwnd, title=title, windows=count,
-                                       dpi=user.GetDpiForWindow(hwnd), size=list(image.size)))
-                    if inspect_controls:
-                        probe = Path(__file__).with_name("read-controls.ps1")
-                        raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
-                                                       "-File", str(probe), str(hwnd)], timeout=20)
-                        states[-1]["automation"] = json.loads(raw.decode("utf-8-sig"))
-                    (output / "observations.json").write_text(json.dumps({"states": states}, indent=2) + "\n")
-                finally:
-                    user.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x13)
+                corners = [(x, y) for x in (2, rect.right // 2, rect.right - 3)
+                           for y in (2, rect.bottom // 2, rect.bottom - 3)]
+                allowed = {
+                    "Place Library": [(246, 246, 248), (36, 36, 38)],
+                    "Library Settings": [(255, 255, 255), (37, 36, 36)],
+                    "Glassloom Surface": [(114, 186, 177)],
+                }[title]
+                if modal:
+                    allowed = [*allowed, (201, 199, 200)]
+                for attempt in range(20):
+                    time.sleep(.25)
+                    if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
+                        continue
+                    image = client_image(hwnd, rect.right, rect.bottom)
+                    colors = image.getcolors(rect.right * rect.bottom)
+                    area, rgb = max(colors)
+                    match = any(max(abs(a-b) for a, b in zip(rgb, color)) <= 2 for color in allowed)
+                    if match and area > rect.right * rect.bottom * .35:
+                        break
+                else:
+                    raise RuntimeError("No unobscured frame with the expected background: " + step)
+                if active(title, count) != hwnd:
+                    raise RuntimeError("Window changed during capture")
+                image.save(output / (step + ".png"))
+                states.append(dict(state=step, window=hwnd, title=title, windows=count,
+                                   dpi=user.GetDpiForWindow(hwnd), size=list(image.size)))
+                if inspect_controls:
+                    probe = Path(__file__).with_name("read-controls.ps1")
+                    raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
+                                                   "-File", str(probe), str(hwnd)], timeout=20)
+                    states[-1]["automation"] = json.loads(raw.decode("utf-8-sig"))
+                (output / "observations.json").write_text(json.dumps({"states": states}, indent=2) + "\n")
                 return hwnd
 
             def resize(hwnd, dx, dy):
