@@ -1,0 +1,253 @@
+{
+  "swiftui_os": "Version 27.2.1 (Build 26B131)",
+  "matched_states": 18,
+  "client_steps": 4,
+  "panel_size_pt": [
+    288,
+    156
+  ],
+  "results": {
+    "rest": {
+      "opens": 0,
+      "applied": 0,
+      "cancelled": 0,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    },
+    "open": {
+      "opens": 1,
+      "applied": 0,
+      "cancelled": 0,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true,
+      "panel_rgb_mae": 8.311,
+      "backdrop_rgb_mae": 0.341
+    },
+    "tab": {
+      "opens": 1,
+      "applied": 0,
+      "cancelled": 0,
+      "focus": [
+        "Button",
+        "Reset"
+      ],
+      "open": true,
+      "panel_rgb_mae": 7.855,
+      "backdrop_rgb_mae": 0.341
+    },
+    "wrap": {
+      "opens": 1,
+      "applied": 0,
+      "cancelled": 0,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true,
+      "panel_rgb_mae": 8.311,
+      "backdrop_rgb_mae": 0.341
+    },
+    "back": {
+      "opens": 1,
+      "applied": 0,
+      "cancelled": 0,
+      "focus": [
+        "Button",
+        "Reset"
+      ],
+      "open": true,
+      "panel_rgb_mae": 7.855,
+      "backdrop_rgb_mae": 0.341
+    },
+    "outside": {
+      "opens": 1,
+      "applied": 0,
+      "cancelled": 0,
+      "focus": [
+        "Button",
+        "Reset"
+      ],
+      "open": true,
+      "panel_rgb_mae": 7.855,
+      "backdrop_rgb_mae": 0.341
+    },
+    "escape": {
+      "opens": 1,
+      "applied": 0,
+      "cancelled": 1,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    },
+    "reopen": {
+      "opens": 2,
+      "applied": 0,
+      "cancelled": 1,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true,
+      "panel_rgb_mae": 8.311,
+      "backdrop_rgb_mae": 0.341
+    },
+    "return": {
+      "opens": 2,
+      "applied": 1,
+      "cancelled": 1,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    },
+    "glass": {
+      "opens": 3,
+      "applied": 1,
+      "cancelled": 1,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true,
+      "panel_rgb_mae": 11.549,
+      "backdrop_rgb_mae": 0.341
+    },
+    "cancel": {
+      "opens": 3,
+      "applied": 1,
+      "cancelled": 2,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    },
+    "again": {
+      "opens": 4,
+      "applied": 1,
+      "cancelled": 2,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true,
+      "panel_rgb_mae": 11.549,
+      "backdrop_rgb_mae": 0.341
+    },
+    "reset": {
+      "opens": 4,
+      "applied": 2,
+      "cancelled": 2,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    },
+    "space-open": {
+      "opens": 5,
+      "applied": 2,
+      "cancelled": 2,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true,
+      "panel_rgb_mae": 11.549,
+      "backdrop_rgb_mae": 0.341
+    },
+    "space-cancel": {
+      "opens": 5,
+      "applied": 2,
+      "cancelled": 3,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    },
+    "space-again": {
+      "opens": 6,
+      "applied": 2,
+      "cancelled": 3,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true,
+      "panel_rgb_mae": 11.549,
+      "backdrop_rgb_mae": 0.341
+    },
+    "space-tab": {
+      "opens": 6,
+      "applied": 2,
+      "cancelled": 3,
+      "focus": [
+        "Button",
+        "Reset"
+      ],
+      "open": true,
+      "panel_rgb_mae": 11.1,
+      "backdrop_rgb_mae": 0.341
+    },
+    "space-reset": {
+      "opens": 6,
+      "applied": 3,
+      "cancelled": 3,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    },
+    "client-open": {
+      "opens": 7,
+      "applied": 3,
+      "cancelled": 3,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true
+    },
+    "client-cancel": {
+      "opens": 7,
+      "applied": 3,
+      "cancelled": 4,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    },
+    "client-reopen": {
+      "opens": 8,
+      "applied": 3,
+      "cancelled": 4,
+      "focus": [
+        "Button",
+        "Cancel"
+      ],
+      "open": true
+    },
+    "client-reset": {
+      "opens": 8,
+      "applied": 4,
+      "cancelled": 4,
+      "focus": [
+        "Button",
+        "Map options"
+      ],
+      "open": false
+    }
+  }
+}

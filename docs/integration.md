@@ -1308,11 +1308,15 @@ Pass a stable `.track_focus(&handle)` to focus the trigger from your view. The p
 ```sh
 # macOS
 cargo run --locked -p glassloom --example menu
+# Windows
+cargo run --locked -p glassloom --features windows-glass --example menu
 # Linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example menu
 ```
 
 For a [native comparison](research.md#desktop-glass-menu), use a 2× Mac with Keyboard Navigation on, blue accent and standard contrast, motion and transparency. Run `./scripts/compare-menu` with the button replay’s recording permissions. Keep the test windows in front. The optional `--keyboard-navigation` flag uses Accessibility permission to enable the desktop preference temporarily and restore it after the SwiftUI captures. The default leaves system settings alone.
+
+Windows UI Automation clients can invoke the menu button, focus an enabled command to highlight it, then press Return or invoke it directly. Escape closes the menu and returns focus to the trigger. [Windows comparison](research.md#windows-menu-activation)
 
 Recheck saved captures with NumPy and Pillow 10.1 or newer. Use Docker for a fresh Linux run.
 
@@ -1362,9 +1366,13 @@ When upgrading an existing checkout, rerun `./scripts/prepare` on Mac or `./scri
 ```sh
 # macOS
 cargo run --locked -p glassloom --example sheet
+# Windows
+cargo run --locked -p glassloom --features windows-glass --example sheet
 # Linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example sheet
 ```
+
+On Windows, a confirmation sheet exposes Cancel and the primary action inside a named pane. Wire both to the same dismissal callback so pointer, keyboard and assistive activation update the same state. To replay both the standard and explicit Regular backgrounds, run the Windows example above with `-- --study`. [Windows comparison](research.md#windows-sheet-dismissal)
 
 Run `./scripts/compare-sheet` for a [SwiftUI comparison](research.md#desktop-confirmation-sheet) on a 2× Mac with the same permissions and settings as the menu replay. With Keyboard Navigation off, the optional `--keyboard-navigation` flag temporarily enables it and restores the original setting after the native run. The default leaves settings alone. Recheck saved runs with NumPy and Pillow 10.1 or newer. Fresh Linux runs require Docker.
 

@@ -1,0 +1,425 @@
+{
+  "swiftui_os": "Version 27.2.1 (Build 26B131)",
+  "matched_states": 30,
+  "client_steps": 5,
+  "results": {
+    "rest": {
+      "receipt": "None / 0",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "trigger_rgb_mae": 8.11
+    },
+    "opened": {
+      "receipt": "None / 0",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.634
+    },
+    "first": {
+      "receipt": "None / 0",
+      "focus": [
+        "MenuItem",
+        "Depth contours"
+      ],
+      "highlight_pt": [
+        138,
+        110,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.219,
+      "swiftui_highlight_pt": [
+        136.0,
+        110.0,
+        116.0,
+        24.0
+      ]
+    },
+    "skip": {
+      "receipt": "None / 0",
+      "focus": [
+        "MenuItem",
+        "Soundings"
+      ],
+      "highlight_pt": [
+        138,
+        158,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.199,
+      "swiftui_highlight_pt": [
+        136.0,
+        158.0,
+        116.0,
+        24.0
+      ]
+    },
+    "last": {
+      "receipt": "None / 0",
+      "focus": [
+        "MenuItem",
+        "Reset view"
+      ],
+      "highlight_pt": [
+        138,
+        193,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.335,
+      "swiftui_highlight_pt": [
+        136.0,
+        193.0,
+        116.0,
+        24.0
+      ]
+    },
+    "boundary": {
+      "receipt": "None / 0",
+      "focus": [
+        "MenuItem",
+        "Reset view"
+      ],
+      "highlight_pt": [
+        138,
+        193,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.335,
+      "swiftui_highlight_pt": [
+        136.0,
+        193.0,
+        116.0,
+        24.0
+      ]
+    },
+    "up": {
+      "receipt": "None / 0",
+      "focus": [
+        "MenuItem",
+        "Soundings"
+      ],
+      "highlight_pt": [
+        138,
+        158,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.197,
+      "swiftui_highlight_pt": [
+        136.0,
+        158.0,
+        116.0,
+        24.0
+      ]
+    },
+    "return": {
+      "receipt": "Soundings / 1",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "reopen": {
+      "receipt": "Soundings / 1",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.634
+    },
+    "hover": {
+      "receipt": "Soundings / 1",
+      "focus": [
+        "MenuItem",
+        "Soundings"
+      ],
+      "highlight_pt": [
+        138,
+        158,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.202,
+      "swiftui_highlight_pt": [
+        136.0,
+        158.0,
+        116.0,
+        24.0
+      ]
+    },
+    "selected": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "disabled-open": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.634
+    },
+    "disabled-hover": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.634
+    },
+    "disabled-click": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.634
+    },
+    "cancel": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "outside-open": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.634
+    },
+    "outside": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "focus": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "space": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.634
+    },
+    "escape": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "again": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.634
+    },
+    "again-down": {
+      "receipt": "Soundings / 2",
+      "focus": [
+        "MenuItem",
+        "Depth contours"
+      ],
+      "highlight_pt": [
+        138,
+        110,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.219,
+      "swiftui_highlight_pt": [
+        136.0,
+        110.0,
+        116.0,
+        24.0
+      ]
+    },
+    "again-return": {
+      "receipt": "Depth contours / 3",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "hold": {
+      "receipt": "Depth contours / 3",
+      "focus": [
+        "MenuItem",
+        "Depth contours"
+      ],
+      "highlight_pt": [
+        138,
+        110,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.219,
+      "swiftui_highlight_pt": [
+        136.0,
+        110.0,
+        116.0,
+        24.0
+      ]
+    },
+    "drag": {
+      "receipt": "Depth contours / 3",
+      "focus": [
+        "MenuItem",
+        "Reset view"
+      ],
+      "highlight_pt": [
+        138,
+        193,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.335,
+      "swiftui_highlight_pt": [
+        136.0,
+        193.0,
+        116.0,
+        24.0
+      ]
+    },
+    "release": {
+      "receipt": "Reset view / 4",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "second-hold": {
+      "receipt": "Reset view / 4",
+      "focus": [
+        "MenuItem",
+        "Depth contours"
+      ],
+      "highlight_pt": [
+        138,
+        110,
+        112,
+        24
+      ],
+      "panel_rgb_mae": 10.219,
+      "swiftui_highlight_pt": [
+        136.0,
+        110.0,
+        116.0,
+        24.0
+      ]
+    },
+    "leave": {
+      "receipt": "Reset view / 4",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.631
+    },
+    "drop-outside": {
+      "receipt": "Reset view / 4",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null,
+      "panel_rgb_mae": 10.631
+    },
+    "finish": {
+      "receipt": "Reset view / 4",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "client-open": {
+      "receipt": "Reset view / 4",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "client-focus": {
+      "receipt": "Reset view / 4",
+      "focus": [
+        "MenuItem",
+        "Soundings"
+      ],
+      "highlight_pt": [
+        138,
+        158,
+        112,
+        24
+      ]
+    },
+    "client-return": {
+      "receipt": "Soundings / 5",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "client-reopen": {
+      "receipt": "Soundings / 5",
+      "focus": [
+        "Menu",
+        "Layers"
+      ],
+      "highlight_pt": null
+    },
+    "client-choose": {
+      "receipt": "Depth contours / 6",
+      "focus": [
+        "Button",
+        "Layers"
+      ],
+      "highlight_pt": null
+    }
+  },
+  "max_highlight_center_error_pt": 0.0,
+  "mean_open_panel_rgb_mae": 10.441
+}

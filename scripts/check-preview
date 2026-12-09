@@ -9,6 +9,7 @@ for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
 done
 "$python" scripts/verify-windows-switch-gesture.py --check-recorded
 for theme in light dark; do
+    "$python" scripts/verify-windows-overlays.py "$theme" --check-recorded
     "$python" scripts/verify-windows-search-scroll.py "$theme" --check-recorded
     "$python" scripts/verify-windows-links.py "$theme" --check-recorded
     "$python" scripts/verify-windows-navigation.py "$theme" --check-recorded

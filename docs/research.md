@@ -2291,6 +2291,28 @@ The [verifier](../scripts/verify-menu.py) checks the focus receipt and a ring pi
 
 Linux runs used the [example](../crates/glassloom/examples/menu.rs) with software Vulkan. X11 and Wayland produced identical pixels at each scale in [light](../evidence/interaction/menu/linux/light/results.json) and [dark](../evidence/interaction/menu/linux/dark/results.json) at 1× and 2×. AT-SPI exposed all four menu items, opened the popup and invoked Soundings once. Currents had no click action. Although GPUI sets its disabled flag, the pinned AccessKit adapter still exports the AT-SPI enabled state. These checks cover accessible actions and settled pixels. They leave keyboard and pointer replay on Linux open.
 
+#### Windows menu and sheet focus
+
+On Windows Server 2022 at 96 DPI, the standalone examples replayed the keyboard and pointer inputs from the 2× macOS 27.2.1 SwiftUI recordings. Each Windows frame came from the foreground client window. We compared its pixels, the application's callback counts and the focus reported by an external UI Automation client. The SwiftUI references were recorded with Keyboard Navigation on. [Menu input](../reference/interaction/MenuReplay.swift) · [Sheet input](../reference/interaction/SheetReplay.swift) · [Windows runner](../evidence/interaction/menu/windows/environment.json)
+
+##### Windows menu activation
+
+All 30 settled states per appearance matched SwiftUI on open or closed state, highlighted command and callback count. Down skipped Currents. Dragging from Depth contours to Reset view invoked Reset view once. Releasing outside left the menu open until Escape. Windows reported the highlighted command to the accessibility client and restored focus to Layers after dismissal. Its highlight measured 112 × 24 pt against SwiftUI’s 116 × 24 pt. Their vertical centers matched at 122, 170 and 205 pt. Across open states the mean absolute RGB difference in the panel crop was 17.80/255 in light and 10.44/255 in dark. The crop includes text, rim and shadow. [Light menu](../evidence/interaction/menu/windows/light/results.json) · [Dark menu](../evidence/interaction/menu/windows/dark/results.json)
+
+The original Windows Layers button exposed neither Invoke nor ExpandCollapse. It now exposes Invoke. Within the open menu, SetFocus moves the highlight without dispatching a command. Return or Invoke dispatches the chosen command once. The disabled item has no Invoke action. The pinned adapter still lacks ExpandCollapse for the opener. [Before the fix](../evidence/interaction/menu/windows/before-invoke/light/rest.json) · [After the fix](../evidence/interaction/menu/windows/light/observations.json)
+
+##### Windows sheet dismissal
+
+All 18 settled keyboard and pointer states per appearance matched the SwiftUI focus target and callback counts. Both panels measured 288 × 156 pt. Cancel received initial focus. Tab and Shift-Tab cycled between the two buttons. Space activated the focused button, Return chose Reset and Escape cancelled. A click on the covered opener left the sheet open. Across six presentations, three confirmed and three cancelled, each returning focus to Map options. In four further assistive steps, the client opened and dismissed via each action. While open, the Windows tree exposed only the named pane and its two buttons. [Light sheet](../evidence/interaction/sheet/windows/light/results.json) · [Dark sheet](../evidence/interaction/sheet/windows/dark/results.json)
+
+| Sheet region sampled with Cancel focused | Light mean RGB difference / 255 | Dark mean RGB difference / 255 |
+| --- | ---: | ---: |
+| Standard panel | 8.31 | 8.07 |
+| Explicit Regular glass panel | 11.55 | 8.91 |
+| Backdrop above the panel | 0.34 | 0.67 |
+
+The comparison converts the native image to sRGB and averages its four device pixels per Windows pixel. It grades the settled geometry independently of the color difference. Windows nested presentations, opening and closing motion, touch, fractional scaling and screen-reader announcements remain open. Regrade both appearances with `python3 scripts/verify-windows-overlays.py light --check-recorded` and the corresponding `dark` command. [Replay](../ports/windows/overlays.py) · [Verification](../scripts/verify-windows-overlays.py)
+
 ### Desktop confirmation sheet
 
 The [native fixture](../reference/interaction/SheetReference.swift) presents a SwiftUI `.sheet` over the same solid teal window as the menu. For the first two presentations SwiftUI supplies the background. The remaining four use `.glassEffect(.regular, in: .rect(cornerRadius: 18))` over a clear presentation background. On macOS 27.2.1 the default sheet looked opaque in both appearances. Regular glass produced a subtle tint and brighter edges in Aqua. In Dark Aqua the center of the panel brightened from roughly 42 to 65 out of 255. Both treatments dimmed and desaturated the parent.

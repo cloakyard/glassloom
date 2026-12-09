@@ -4,13 +4,13 @@
 
 **0 of 134 verified on all three platforms. 77 partial and 57 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 198 have evidence (49.3%), including 0 verified. 204 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 200 have evidence (49.8%), including 0 verified. 202 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 77 | 57 | 134 |
 | Linux | 0 | 77 | 57 | 134 |
-| Windows | 0 | 44 | 90 | 134 |
+| Windows | 0 | 46 | 88 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -28,7 +28,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 125/135 | 135 |
+| Must have | 45 | 0 | 127/135 | 135 |
 | Good to have | 53 | 0 | 63/159 | 159 |
 | Post-1.0 | 36 | 0 | 10/108 | 108 |
 
@@ -88,7 +88,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`Menu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/interaction/menu/results.json) | [Partial](../evidence/interaction/menu/linux/light/results.json) | Planned | Compare submenus, opening motion, press-through selection, dismissal and disabled accessibility state. |
+| [`Menu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/interaction/menu/results.json) | [Partial](../evidence/interaction/menu/linux/light/results.json) | [Partial](../evidence/interaction/menu/windows/light/results.json) | Compare submenus, opening motion, press-through selection, dismissal and disabled accessibility state. |
 | [`contextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | [Partial](../evidence/interaction/library-actions/windows/light/results.json) | Compare offscreen and scrolling anchors, long press, submenus, previews, assistive invocation and dismissal. |
 | [`CommandMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | — | Planned | Planned | Planned | Match named application menus, command availability and shortcuts. |
 | [`CommandGroup`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | — | Planned | Planned | Planned | Verify insertion, replacement, standard commands and keyboard equivalents. |
@@ -133,7 +133,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`sheet`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/sheet/results.json) | [Partial](../evidence/interaction/sheet/linux/light/results.json) | Planned | Extend confirmation and nested review to arbitrary content, detents, resizing, interactive dismissal and focus recovery. |
+| [`sheet`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/sheet/results.json) | [Partial](../evidence/interaction/sheet/linux/light/results.json) | [Partial](../evidence/interaction/sheet/windows/light/results.json) | Extend confirmation and nested review to arbitrary content, detents, resizing, interactive dismissal and focus recovery. |
 | [`popover`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Good to have | — | Planned | Planned | Planned | Match anchor edges, repositioning, arrow, outside click and keyboard dismissal. |
 | [`alert`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | [Partial](../evidence/interaction/library-actions/windows/light/results.json) | Compare text entry, long and localized content, multiple actions, announcements and system accessibility settings. |
 | [`confirmationDialog`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | [Partial](../evidence/interaction/library-actions/windows/light/results.json) | Check multiple destructive choices, other anchors, varying window sizes, assistive navigation and interrupted presentation. |
