@@ -1,0 +1,1115 @@
+{
+  "backend": "x11",
+  "appearance": "dark",
+  "states": [
+    {
+      "state": "wide",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "Next": {
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Lake"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "entry",
+      "focusedName": [
+        "Find places"
+      ]
+    },
+    {
+      "state": "next",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "Next": {
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Lagoon"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "entry",
+      "focusedName": [
+        "Find places"
+      ]
+    },
+    {
+      "state": "row",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "Next": {
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "tree item",
+      "focusedName": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "down",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "Next": {
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "New Window": {
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Pine"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "tree item",
+      "focusedName": [
+        "Pine"
+      ]
+    },
+    {
+      "state": "previous",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "Next": {
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "tree item",
+      "focusedName": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "narrow",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        500.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            308.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "Next": {
+          "rect": [
+            344.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            384.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            284.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            262.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            262.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "tree item",
+      "focusedName": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "filtered",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        500.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            308.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "Next": {
+          "rect": [
+            344.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            384.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            284.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: No selection"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            262.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "1 place"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            262.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "entry",
+      "focusedName": [
+        "Find places"
+      ]
+    },
+    {
+      "state": "tab",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        500.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            308.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "Next": {
+          "rect": [
+            344.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            384.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            284.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: No selection"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            262.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "1 place"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            262.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "tree",
+      "focusedName": [
+        ""
+      ]
+    },
+    {
+      "state": "pine",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        500.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            308.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "Next": {
+          "rect": [
+            344.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "New Window": {
+          "rect": [
+            384.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            284.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Pine"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            262.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "1 place"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            262.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "tree item",
+      "focusedName": [
+        "Pine"
+      ]
+    },
+    {
+      "state": "second",
+      "windows": 2,
+      "window": "8388618",
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "Next": {
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Lake"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "entry",
+      "focusedName": [
+        "Find places"
+      ]
+    },
+    {
+      "state": "second-changed",
+      "windows": 2,
+      "window": "8388618",
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "Next": {
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        },
+        "New Window": {
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "entry",
+      "focusedName": [
+        "Find places"
+      ]
+    },
+    {
+      "state": "restored",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        500.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            308.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "Next": {
+          "rect": [
+            344.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "New Window": {
+          "rect": [
+            384.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            284.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Pine"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            262.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "1 place"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            262.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "tree item",
+      "focusedName": [
+        "Pine"
+      ]
+    },
+    {
+      "state": "wide-again",
+      "windows": 1,
+      "window": "8388609",
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "buttons": {
+        "Previous": {
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "Next": {
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ],
+          "enabled": true,
+          "actions": []
+        },
+        "New Window": {
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ],
+          "enabled": true,
+          "actions": [
+            "click"
+          ]
+        }
+      },
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "names": [
+            "Selected: Pine"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "names": [
+            "1 place"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "focusedRole": "tree item",
+      "focusedName": [
+        "Pine"
+      ]
+    }
+  ]
+}

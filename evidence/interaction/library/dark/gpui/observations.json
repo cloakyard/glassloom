@@ -1,0 +1,1036 @@
+{
+  "increaseContrast" : false,
+  "keyboardUIMode" : 0,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "states" : [
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            569,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            529,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : false,
+          "rect" : [
+            493,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "wide",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            397,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Lake"
+          ],
+          "rect" : [
+            214,
+            76,
+            442,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            442,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            569,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            529,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : true,
+          "rect" : [
+            493,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "next",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            397,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Lagoon"
+          ],
+          "rect" : [
+            214,
+            76,
+            442,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            442,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            569,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            529,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : true,
+          "rect" : [
+            493,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "row",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            397,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            442,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            442,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            569,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : false,
+          "rect" : [
+            529,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : true,
+          "rect" : [
+            493,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "down",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            397,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Pine"
+          ],
+          "rect" : [
+            214,
+            76,
+            442,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            442,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            569,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            529,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : true,
+          "rect" : [
+            493,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "previous",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            397,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            442,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            442,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            389,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            349,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : true,
+          "rect" : [
+            313,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        500,
+        401
+      ],
+      "state" : "narrow",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            217,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            262,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            262,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            389,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            349,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : false,
+          "rect" : [
+            313,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        500,
+        401
+      ],
+      "state" : "filtered",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            217,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: No selection"
+          ],
+          "rect" : [
+            214,
+            76,
+            262,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "1 place"
+          ],
+          "rect" : [
+            214,
+            100,
+            262,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            389,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            349,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : false,
+          "rect" : [
+            313,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        500,
+        401
+      ],
+      "state" : "tab",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            217,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: No selection"
+          ],
+          "rect" : [
+            214,
+            76,
+            262,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "1 place"
+          ],
+          "rect" : [
+            214,
+            100,
+            262,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            389,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : false,
+          "rect" : [
+            349,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : false,
+          "rect" : [
+            313,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        500,
+        401
+      ],
+      "state" : "pine",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            217,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Pine"
+          ],
+          "rect" : [
+            214,
+            76,
+            262,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "1 place"
+          ],
+          "rect" : [
+            214,
+            100,
+            262,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            569,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            529,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : false,
+          "rect" : [
+            493,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "second",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            397,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Lake"
+          ],
+          "rect" : [
+            214,
+            76,
+            442,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            442,
+            16
+          ]
+        }
+      ],
+      "window" : 2533,
+      "windows" : 2
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            569,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : true,
+          "rect" : [
+            529,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : true,
+          "rect" : [
+            493,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "second-changed",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            397,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            442,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            442,
+            16
+          ]
+        }
+      ],
+      "window" : 2533,
+      "windows" : 2
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            389,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : false,
+          "rect" : [
+            349,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : false,
+          "rect" : [
+            313,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        500,
+        401
+      ],
+      "state" : "restored",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            217,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Pine"
+          ],
+          "rect" : [
+            214,
+            76,
+            262,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "1 place"
+          ],
+          "rect" : [
+            214,
+            100,
+            262,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    },
+    {
+      "active" : true,
+      "buttons" : {
+        "New Window" : {
+          "enabled" : true,
+          "rect" : [
+            569,
+            12,
+            107,
+            28
+          ]
+        },
+        "Next" : {
+          "enabled" : false,
+          "rect" : [
+            529,
+            10,
+            32,
+            32
+          ]
+        },
+        "Previous" : {
+          "enabled" : false,
+          "rect" : [
+            493,
+            10,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "wide-again",
+      "text" : [
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            84,
+            13,
+            397,
+            26
+          ]
+        },
+        {
+          "names" : [
+            "Selected: Pine"
+          ],
+          "rect" : [
+            214,
+            76,
+            442,
+            24
+          ]
+        },
+        {
+          "names" : [
+            "1 place"
+          ],
+          "rect" : [
+            214,
+            100,
+            442,
+            16
+          ]
+        }
+      ],
+      "window" : 2528,
+      "windows" : 1
+    }
+  ]
+}

@@ -22,6 +22,9 @@ mod group_study;
 #[path = "../crates/glassloom/examples/images/scene.rs"]
 mod image_scene;
 #[cfg(target_os = "macos")]
+#[path = "../crates/glassloom/examples/library/scene.rs"]
+mod library_scene;
+#[cfg(target_os = "macos")]
 mod navigation_study;
 #[cfg(target_os = "macos")]
 mod path_study;
@@ -294,6 +297,25 @@ impl Render for Probe {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(target_os = "macos")]
+    if let [flag, theme] = args.as_slice()
+        && flag == "--library-window"
+        && matches!(theme.as_str(), "light" | "dark")
+    {
+        let dark = theme == "dark";
+        Application::new().run(move |cx| {
+            library_scene::open_library(
+                cx,
+                if dark {
+                    |w| mac::set_capture_appearance(w, true)
+                } else {
+                    |w| mac::set_capture_appearance(w, false)
+                },
+            );
+            cx.activate(true);
+        });
+        return;
+    }
     #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
     if let [flag, path, width, count, mode, hz] = args.as_slice()
         && flag == "--frame-study"

@@ -72,6 +72,9 @@ elif [ "${1:-}" = --editing ] || [ "${1:-}" = --typography ]; then
 elif [ "${1:-}" = --fields ]; then
     example=fields
     shift
+elif [ "${1:-}" = --library ]; then
+    example=library
+    shift
 elif [ "${1:-}" = --search ]; then
     example=search
     shift
@@ -214,7 +217,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -285,6 +288,7 @@ for backend in x11 wayland; do
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
             fields) run_window -e GLASS_FIELDS=1 -e GLASS_FIELD_STUDY="$field_study" ;;
+            library) run_window -e GLASS_LIBRARY=1 ;;
             search) run_window -e GLASS_SEARCH=1 ;;
             navigation) run_window -e GLASS_NAVIGATION=1 ;;
             forms) run_window -e GLASS_FORMS=1 ;;
@@ -306,6 +310,14 @@ for backend in x11 wayland; do
         esac
     done
 done
+if [ "$example" = library ]; then
+    if [ "$(uname -s)" = Darwin ]; then
+        xcrun swiftc reference/interaction/LibraryReadback.swift -o "$out/read-library-text"
+        for window in x11-1 x11-2 wayland-1 wayland-2; do "$out/read-library-text" "$out/$window"; done
+    fi
+    "${PYTHON:-python3}" scripts/verify-library.py "$out" --linux "$appearance"
+    exit 0
+fi
 if [ "$example" = scroll_glass ]; then
     if [ -n "$nested_page" ]; then
         "${PYTHON:-python3}" scripts/verify-wheel-diagonals.py "$out" --linux "$appearance" --page "$nested_page" --pack

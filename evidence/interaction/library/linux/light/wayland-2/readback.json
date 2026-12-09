@@ -1,0 +1,93 @@
+{
+  "down" : {
+    "lines" : [
+      "Selected: Pine",
+      "4 places"
+    ],
+    "sha256" : "4387948b12002904bb86834d14572b449d3d57b41331530589d1954e4f4c8b45"
+  },
+  "filtered" : {
+    "lines" : [
+      "Selected: No selection",
+      "1 place"
+    ],
+    "sha256" : "1caed7c06cfa934303e020ea68dd108d113889a4663c2677cb16fdee80991219"
+  },
+  "narrow" : {
+    "lines" : [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "sha256" : "fc5e11484b18923ec997fd3e1845c5751d1678e81d592c8db8340a6d790914fe"
+  },
+  "next" : {
+    "lines" : [
+      "Selected: Lagoon",
+      "4 places"
+    ],
+    "sha256" : "749d53998d8e3f08289655c558600504b8d74406cb7e2621c5ab01b711339d29"
+  },
+  "pine" : {
+    "lines" : [
+      "Selected: Pine",
+      "1 place"
+    ],
+    "sha256" : "f45569b582aec6cf4ed130f6dd96f3e9c65e01357c115217387febf653ce746f"
+  },
+  "previous" : {
+    "lines" : [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "sha256" : "a185ed0e8cdda3d312c7c31cd92eb1b9228a0dcb4e14161dabc10389e89d8418"
+  },
+  "restored" : {
+    "lines" : [
+      "Selected: Pine",
+      "1 place"
+    ],
+    "sha256" : "f45569b582aec6cf4ed130f6dd96f3e9c65e01357c115217387febf653ce746f"
+  },
+  "row" : {
+    "lines" : [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "sha256" : "a185ed0e8cdda3d312c7c31cd92eb1b9228a0dcb4e14161dabc10389e89d8418"
+  },
+  "second" : {
+    "lines" : [
+      "Selected: Lake",
+      "4 places"
+    ],
+    "sha256" : "8e11abcc173e9b616c74578a0df4ef37229eafd4e535e4802c9d5d6f485a821b"
+  },
+  "second-changed" : {
+    "lines" : [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "sha256" : "b3e1037d3b339dfcdd0b203648cd3ff6526bdf92f47c3b12db29f8f595bd2d37"
+  },
+  "tab" : {
+    "lines" : [
+      "Selected: No selection",
+      "1 place"
+    ],
+    "sha256" : "aa74a3c28858156d2c7c09a15435cf0d218ec0b89dc05cc4c7514214743a5a93"
+  },
+  "wide" : {
+    "lines" : [
+      "Selected: Lake",
+      "4 places"
+    ],
+    "sha256" : "8e11abcc173e9b616c74578a0df4ef37229eafd4e535e4802c9d5d6f485a821b"
+  },
+  "wide-again" : {
+    "lines" : [
+      "Selected: Pine",
+      "1 place"
+    ],
+    "sha256" : "e7e8919daefa1c0e463c09aacc6ee18abd1c88bceb7714c465e6e3fc11347862"
+  }
+}

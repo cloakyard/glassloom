@@ -4,6 +4,10 @@ set -eu
 cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
+"$python" scripts/verify-library.py --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-library.py "evidence/interaction/library/linux/$theme" --linux "$theme" --check-recorded
+done
 "$python" scripts/verify.py evidence/macos
 "$python" scripts/verify.py evidence/macos/dark
 "$python" scripts/verify-button-exposure.py

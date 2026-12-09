@@ -1,0 +1,187 @@
+{
+  "increaseContrast": false,
+  "keyboardUIMode": 0,
+  "os": "Version 27.2.1 (Build 26B131)",
+  "reduceMotion": false,
+  "reduceTransparency": false,
+  "states": [
+    {
+      "buttons": {
+        "New Window": {
+          "enabled": true,
+          "rect": [
+            561,
+            44,
+            107,
+            28
+          ]
+        },
+        "Next": {
+          "enabled": true,
+          "rect": [
+            521,
+            42,
+            32,
+            32
+          ]
+        },
+        "Previous": {
+          "enabled": false,
+          "rect": [
+            485,
+            42,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName": [
+        "Place Library"
+      ],
+      "focusedRole": "AXWindow",
+      "scale": 2,
+      "size": [
+        680,
+        433
+      ],
+      "state": "wide",
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12,
+            45,
+            461,
+            26
+          ]
+        },
+        {
+          "names": [
+            "Selected: Lake"
+          ],
+          "rect": [
+            214,
+            108,
+            442,
+            32.5
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214,
+            140.5,
+            442,
+            21
+          ]
+        },
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            82,
+            8,
+            89,
+            16
+          ]
+        }
+      ],
+      "window": 2252,
+      "windows": 1
+    },
+    {
+      "buttons": {
+        "New Window": {
+          "enabled": true,
+          "rect": [
+            381,
+            44,
+            107,
+            28
+          ]
+        },
+        "Next": {
+          "enabled": true,
+          "rect": [
+            341,
+            42,
+            32,
+            32
+          ]
+        },
+        "Previous": {
+          "enabled": true,
+          "rect": [
+            305,
+            42,
+            32,
+            32
+          ]
+        }
+      },
+      "focusedName": [
+        "Place Library"
+      ],
+      "focusedRole": "AXWindow",
+      "scale": 2,
+      "size": [
+        500,
+        433
+      ],
+      "state": "filtered",
+      "text": [
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12,
+            45,
+            281,
+            26
+          ]
+        },
+        {
+          "names": [
+            "Selected: Lagoon"
+          ],
+          "rect": [
+            214,
+            108,
+            262,
+            32.5
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214,
+            140.5,
+            262,
+            21
+          ]
+        },
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            82,
+            8,
+            89,
+            16
+          ]
+        }
+      ],
+      "window": 2252,
+      "windows": 1
+    }
+  ]
+}

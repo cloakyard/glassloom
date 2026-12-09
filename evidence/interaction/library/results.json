@@ -1,0 +1,450 @@
+{
+  "light": {
+    "swiftui": {
+      "states": 13,
+      "readback_lines": 26,
+      "toolbar_centers_from_right_top_pt": [
+        [
+          166.0,
+          26.0
+        ],
+        [
+          125.5,
+          26.0
+        ],
+        [
+          54.5,
+          26.0
+        ]
+      ],
+      "resize_drift_pt": 0.0,
+      "focus_after_find_and_tab": [
+        "AXTextField",
+        "AXOutline"
+      ],
+      "detail_ink_pt": {
+        "wide": [
+          215.0,
+          80.0,
+          127.0,
+          15.5
+        ],
+        "next": [
+          215.0,
+          80.0,
+          151.0,
+          19.0
+        ],
+        "row": [
+          215.0,
+          80.0,
+          134.0,
+          15.5
+        ],
+        "down": [
+          215.0,
+          80.0,
+          123.5,
+          15.5
+        ],
+        "previous": [
+          215.0,
+          80.0,
+          134.0,
+          15.5
+        ],
+        "narrow": [
+          215.0,
+          80.0,
+          134.0,
+          15.5
+        ],
+        "filtered": [
+          215.0,
+          80.0,
+          194.5,
+          15.5
+        ],
+        "tab": [
+          215.0,
+          80.0,
+          194.5,
+          15.5
+        ],
+        "pine": [
+          215.0,
+          80.0,
+          123.5,
+          15.5
+        ],
+        "second": [
+          215.0,
+          80.0,
+          127.0,
+          15.5
+        ],
+        "second-changed": [
+          215.0,
+          80.0,
+          134.0,
+          15.5
+        ],
+        "restored": [
+          215.0,
+          80.0,
+          123.5,
+          15.5
+        ],
+        "wide-again": [
+          215.0,
+          80.0,
+          123.5,
+          15.5
+        ]
+      },
+      "initially_black": [],
+      "disabled_enabled_flags": 0
+    },
+    "gpui": {
+      "states": 13,
+      "readback_lines": 26,
+      "toolbar_centers_from_right_top_pt": [
+        [
+          171.0,
+          26.0
+        ],
+        [
+          135.0,
+          26.0
+        ],
+        [
+          57.5,
+          26.0
+        ]
+      ],
+      "resize_drift_pt": 0.0,
+      "focus_after_find_and_tab": [
+        "AXWindow",
+        "AXWindow"
+      ],
+      "detail_ink_pt": {
+        "wide": [
+          215.0,
+          80.5,
+          127.0,
+          15.5
+        ],
+        "next": [
+          215.0,
+          80.5,
+          151.0,
+          19.0
+        ],
+        "row": [
+          215.0,
+          80.5,
+          134.5,
+          15.5
+        ],
+        "down": [
+          215.0,
+          80.5,
+          123.5,
+          15.5
+        ],
+        "previous": [
+          215.0,
+          80.5,
+          134.5,
+          15.5
+        ],
+        "narrow": [
+          215.0,
+          80.5,
+          134.5,
+          15.5
+        ],
+        "filtered": [
+          215.0,
+          80.5,
+          194.5,
+          15.5
+        ],
+        "tab": [
+          215.0,
+          80.5,
+          194.5,
+          15.5
+        ],
+        "pine": [
+          215.0,
+          80.5,
+          123.5,
+          15.5
+        ],
+        "second": [
+          215.0,
+          80.5,
+          127.0,
+          15.5
+        ],
+        "second-changed": [
+          215.0,
+          80.5,
+          134.5,
+          15.5
+        ],
+        "restored": [
+          215.0,
+          80.5,
+          123.5,
+          15.5
+        ],
+        "wide-again": [
+          215.0,
+          80.5,
+          123.5,
+          15.5
+        ]
+      },
+      "initially_black": [],
+      "disabled_enabled_flags": 0,
+      "comparison": {
+        "max_toolbar_center_difference_pt": [
+          9.5,
+          0.0
+        ],
+        "max_detail_ink_difference_pt": [
+          0.0,
+          0.5,
+          0.5,
+          0.0
+        ]
+      }
+    }
+  },
+  "dark": {
+    "swiftui": {
+      "states": 13,
+      "readback_lines": 26,
+      "toolbar_centers_from_right_top_pt": [
+        [
+          166.0,
+          26.0
+        ],
+        [
+          125.5,
+          26.0
+        ],
+        [
+          54.5,
+          26.0
+        ]
+      ],
+      "resize_drift_pt": 0.0,
+      "focus_after_find_and_tab": [
+        "AXTextField",
+        "AXOutline"
+      ],
+      "detail_ink_pt": {
+        "wide": [
+          215.0,
+          80.0,
+          127.0,
+          15.5
+        ],
+        "next": [
+          215.0,
+          80.0,
+          151.0,
+          19.0
+        ],
+        "row": [
+          215.0,
+          80.0,
+          134.0,
+          15.5
+        ],
+        "down": [
+          215.0,
+          80.0,
+          123.5,
+          15.5
+        ],
+        "previous": [
+          215.0,
+          80.0,
+          134.0,
+          15.5
+        ],
+        "narrow": [
+          215.0,
+          80.0,
+          134.0,
+          15.5
+        ],
+        "filtered": [
+          215.0,
+          80.0,
+          194.5,
+          15.5
+        ],
+        "tab": [
+          215.0,
+          80.0,
+          194.5,
+          15.5
+        ],
+        "pine": [
+          215.0,
+          80.0,
+          123.5,
+          15.5
+        ],
+        "second": [
+          215.0,
+          80.0,
+          127.0,
+          15.5
+        ],
+        "second-changed": [
+          215.0,
+          80.0,
+          134.0,
+          15.5
+        ],
+        "restored": [
+          215.0,
+          80.0,
+          123.5,
+          15.5
+        ],
+        "wide-again": [
+          215.0,
+          80.0,
+          123.5,
+          15.5
+        ]
+      },
+      "initially_black": [],
+      "disabled_enabled_flags": 0
+    },
+    "gpui": {
+      "states": 13,
+      "readback_lines": 26,
+      "toolbar_centers_from_right_top_pt": [
+        [
+          171.0,
+          26.0
+        ],
+        [
+          135.0,
+          26.0
+        ],
+        [
+          57.5,
+          26.0
+        ]
+      ],
+      "resize_drift_pt": 0.0,
+      "focus_after_find_and_tab": [
+        "AXWindow",
+        "AXWindow"
+      ],
+      "detail_ink_pt": {
+        "wide": [
+          215.0,
+          80.5,
+          127.0,
+          15.5
+        ],
+        "next": [
+          215.0,
+          80.5,
+          151.0,
+          19.0
+        ],
+        "row": [
+          215.0,
+          80.5,
+          134.5,
+          15.5
+        ],
+        "down": [
+          215.0,
+          80.5,
+          123.5,
+          15.5
+        ],
+        "previous": [
+          215.0,
+          80.5,
+          134.5,
+          15.5
+        ],
+        "narrow": [
+          215.0,
+          80.5,
+          134.5,
+          15.5
+        ],
+        "filtered": [
+          215.0,
+          80.5,
+          194.5,
+          15.5
+        ],
+        "tab": [
+          215.0,
+          80.5,
+          194.5,
+          15.5
+        ],
+        "pine": [
+          215.0,
+          80.5,
+          123.5,
+          15.5
+        ],
+        "second": [
+          215.0,
+          80.5,
+          127.0,
+          15.5
+        ],
+        "second-changed": [
+          215.0,
+          80.5,
+          134.5,
+          15.5
+        ],
+        "restored": [
+          215.0,
+          80.5,
+          123.5,
+          15.5
+        ],
+        "wide-again": [
+          215.0,
+          80.5,
+          123.5,
+          15.5
+        ]
+      },
+      "initially_black": [],
+      "disabled_enabled_flags": 0,
+      "comparison": {
+        "max_toolbar_center_difference_pt": [
+          9.5,
+          0.0
+        ],
+        "max_detail_ink_difference_pt": [
+          0.0,
+          0.5,
+          0.5,
+          0.0
+        ]
+      }
+    }
+  }
+}

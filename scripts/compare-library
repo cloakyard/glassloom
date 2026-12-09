@@ -1,0 +1,32 @@
+#!/bin/sh
+# Replay both real applications through their public Mac accessibility windows.
+set -eu
+cd "$(dirname "$0")/.."
+./scripts/prepare
+cargo build --locked -p glassloom --example library
+cargo build --locked -p glassloom-probe
+mkdir -p target
+run=${1:-$(mktemp -d "$PWD/target/library-comparison.XXXXXX")}
+mkdir -p "$run"
+echo "Library comparison in $run"
+xcrun swiftc -parse-as-library reference/interaction/LibraryReference.swift -o "$run/native"
+xcrun swiftc -parse-as-library reference/interaction/LibraryReplay.swift -o "$run/replay"
+xcrun swiftc reference/interaction/LibraryReadback.swift -o "$run/read-library-text"
+pid=
+trap '[ -z "$pid" ] || kill "$pid" 2>/dev/null || true' EXIT
+for theme in light dark; do
+    for app in swiftui gpui; do
+        dir="$run/$theme/$app"
+        mkdir -p "$dir"
+        set -- "$run/native" -NSQuitAlwaysKeepsWindows NO
+        if [ "$app" = gpui ]; then set -- "${CARGO_TARGET_DIR:-target}/debug/glassloom-probe" --library-window "$theme"; fi
+        STUDY_THEME="$theme" "$@" >"$dir/app.log" 2>&1 &
+        pid=$!
+        "$run/replay" "$pid" "$dir"
+        kill "$pid"
+        wait "$pid" || true
+        pid=
+        "$run/read-library-text" "$dir"
+    done
+done
+"${PYTHON:-python3}" scripts/verify-library.py "$run"
