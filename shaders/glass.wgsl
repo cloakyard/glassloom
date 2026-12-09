@@ -165,6 +165,13 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
         let t = saturate(-distance / max(0.49 * r, material.scale));
         reach = min(1.0, r / (45.0 * material.scale)) * (1.0 - sqrt(t * (2.0 - t)));
     }
+    let capsule = material.members == 1.0 && !continuous && !button && material.bend > 0.0
+        && radius == min(member_half.x, member_half.y) && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let capsule_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), capsule);
+    if capsule_weight > 0.0 {
+        // At Regular strength a small capsule samples at most one cap radius away.
+        reach *= mix(1.0, min(1.0, radius / material.bend), capsule_weight);
+    }
     // Negative bend specifies outward displacement at the edge of a minifying lens.
     let minify = material.bend < 0.0;
     let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
@@ -397,6 +404,10 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
         color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);
     } else {
         color = clear;
+    }
+    if capsule_weight > 0.0 {
+        // Keep the hue of the face in the outer two points of the reflection.
+        rim_weight = capsule_weight * (1.0 - smoothstep(1.0, 2.0, -distance / material.scale));
     }
     let face_color = color;
     color *= 1.0 - 0.06 * (1.0 - rim_weight) * (1.0 - facing) * line;
