@@ -15,9 +15,13 @@ function Describe($node) {
 }
 $nodes = $root.FindAll([Windows.Automation.TreeScope]::Descendants,
                        [Windows.Automation.Automation]::ControlViewCondition)
+$focusedNode = $null
+if ($null -ne $focus -and $focus.Current.ProcessId -eq $root.Current.ProcessId) {
+    $focusedNode = Describe $focus
+}
 $report = [ordered]@{
     root = Describe $root
-    focused = if ($null -ne $focus -and $focus.Current.ProcessId -eq $root.Current.ProcessId) { Describe $focus }
+    focused = $focusedNode
     controls = @(foreach ($node in $nodes) { Describe $node })
 }
 $report | ConvertTo-Json -Depth 4 -Compress

@@ -106,11 +106,15 @@ jobs:
         shell: bash
         run: |
           python ports/windows/library.py target/debug/examples/library.exe target/windows-study/library
-      - name: Replay navigation, selection and row commands
+      - name: Replay library navigation and selection
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
           python ports/windows/library.py --navigation target/debug/examples/library.exe target/windows-study/navigation
+      - name: Replay row commands and dismissal
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
           python ports/windows/library.py --actions target/debug/examples/library.exe target/windows-study/actions
       - name: Compare the live glass and opaque windows across resize
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
