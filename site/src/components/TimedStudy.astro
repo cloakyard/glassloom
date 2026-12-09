@@ -2,6 +2,12 @@
 import active from "../../../evidence/interaction/timed/active/results.json";
 import inactive from "../../../evidence/interaction/timed/results.json";
 
+const windows = import.meta.glob<string>([
+  "../../../evidence/interaction/indicators/windows/stalled-timer/{light,dark}/stepped.png",
+  "../../../evidence/interaction/indicators/windows/{light,dark}/timed/stepped.png",
+], { eager: true, query: "?url", import: "default" });
+import wake from "../../../evidence/interaction/indicators/windows/timer-wake.json";
+
 const assets = import.meta.glob<string>("../../../evidence/interaction/timed/{active/,}{light,dark}.{mp4,png}",
   { eager: true, query: "?url", import: "default" });
 const modes = [
@@ -11,14 +17,15 @@ const modes = [
 ---
 <section id="timed-progress" class="measurement-study" tabindex="-1">
   <h2>Two seconds on the clock</h2>
-  <p>Watch the bar fill, then count down. Each timer runs for two seconds, and the bar eases into its final position after the deadline. SwiftUI is above Glassloom.</p>
+  <p>On macOS the bar eases into its final position after the deadline. The recordings show SwiftUI above Glassloom. Select Windows to compare the stepped timer before and after the wake-up fix.</p>
   <fieldset class="picker">
-    <legend>Window state</legend>
+    <legend>Timer comparison</legend>
     <div class="air-segments">
       {modes.map(({ title, state }) => <label class="air-segment">
         <input type="radio" name="timer-window" value={state} checked={state === "active"} />
-        <span>{title}</span>
+        <span>Mac · {title.toLowerCase()}</span>
       </label>)}
+      <label class="air-segment"><input type="radio" name="timer-window" value="windows" /><span>Windows · stepped</span></label>
     </div>
   </fieldset>
   {modes.map(({ state, path, report }) => <div data-window={state}>
@@ -37,12 +44,29 @@ const modes = [
       </figure>;
     })}
   </div>)}
-  <p>Switch to an inactive window to see the amber bar turn gray and the spinner dim. The spinner keeps turning after the timer ends in both apps.</p>
+  <div data-window="windows">
+    {(["light", "dark"] as const).map(theme => <figure class={"capture-" + theme}><div class="tracks">
+      {[["stalled-timer/" + theme, "Before"], [theme + "/timed", "After"]].map(([folder, label]) => <div>
+        <span>{label}</span><div class="crop"><img src={windows["../../../evidence/interaction/indicators/windows/" + folder + "/stepped.png"]} loading="lazy" width="360" height="340"
+          alt={`Windows stepped progress after the deadline, ${label.toLowerCase()} the wake-up fix`} /></div>
+      </div>)}
+    </div>
+    <figcaption>The original {theme} window stayed at zero across {wake.before[theme].samples} samples.
+      After the fix, each of the six trials reached 100% in four steps. Windows UI Automation also read the final value.
+      <span class="study-links"><a href="/source/timer-wake.txt">Inspect the sampled widths</a></span>
+    </figcaption></figure>)}
+  </div>
   <p class="study-links"><a href="/source/timed-active.txt">Active results</a><a href="/source/timed-inactive.txt">Inactive results</a><a href="/guide/#show-a-timer">Use a timer</a></p>
 </section>
 <style>
-  #timed-progress:has([value="active"]:checked) [data-window="inactive"],
-  #timed-progress:has([value="inactive"]:checked) [data-window="active"] { display: none; }
+  #timed-progress:has([value="active"]:checked) [data-window]:not([data-window="active"]),
+  #timed-progress:has([value="inactive"]:checked) [data-window]:not([data-window="inactive"]),
+  #timed-progress:has([value="windows"]:checked) [data-window]:not([data-window="windows"]) { display: none; }
+  .air-segments { flex-wrap: wrap; }
+  .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-8); }
+  .tracks span { display: block; text-align: center; margin-block-end: var(--air-space-8); }
+  .crop { aspect-ratio: 264 / 40; position: relative; overflow: hidden; }
+  .crop img { position: absolute; inline-size: 136.364%; max-inline-size: none; left: -18.182%; top: -125%; }
   figure { container-type: inline-size; }
   .measurement-study video {
     inline-size: 100%;

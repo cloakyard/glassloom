@@ -9,6 +9,7 @@ import SliderTracking from "../../components/SliderTracking.astro";
 import SwitchRelease from "../../components/SwitchRelease.astro";
 import TimedStudy from "../../components/TimedStudy.astro";
 import ActivityStudy from "../../components/ActivityStudy.astro";
+import WindowsToolbarStudy from "../../components/WindowsToolbarStudy.astro";
 import IndicatorStudy from "../../components/IndicatorStudy.astro";
 import LinkStudy from "../../components/LinkStudy.astro";
 import ButtonVariants from "../../components/ButtonVariants.astro";
@@ -327,6 +328,7 @@ const measurements = [{
             <a href="#glass-toggle-button">Toggle buttons</a>
             <a href="#glass-menu">Menus and sheets</a>
             <a href="#toolbar-groups">Grouped controls</a>
+            <a href="#windows-toolbar">Windows toolbar overlap</a>
             <a href="#toolbar-refraction">Refraction</a>
             <a href="#press-and-drag">Touch and pointer</a>
           </nav>
@@ -878,6 +880,7 @@ const measurements = [{
             </figure>;
           })}
         </section>
+        <WindowsToolbarStudy />
         <section id="toolbar-trio" tabindex="-1" class="measurement-study">
           <h2>Three buttons sharing a surface</h2>
           {appearances.map(({ appearance, label }) => {

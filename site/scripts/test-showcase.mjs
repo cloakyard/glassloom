@@ -128,7 +128,7 @@ async function checkComponents(page) {
   for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader", "Color", "Canvas", "Path"]) {
     await query.fill("Glass" + name);
     assert.equal(await rows.locator("dt a").innerText(), name);
-    assert.equal(await rows.locator(".component-evidence a").count(), name === "Color" ? 3 : 2);
+    assert.equal(await rows.locator(".component-evidence a").count(), ["Color", "Gauge", "ProgressView"].includes(name) ? 3 : 2);
   }
   for (const style of ["GlassCheckbox", "GlassSwitch", "GlassButton::toggle"]) {
     await query.fill(style);
@@ -1536,6 +1536,17 @@ async function checkCaptures(page) {
         assert((await panel.innerText()).includes(score.toFixed(2) + " pt"));
       }
     }
+    await timerStudy.locator('input[value="windows"]').check();
+    const wakeDetails = timerStudy.locator("figure:visible");
+    for (const img of await wakeDetails.locator("img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 360);
+    }
+    assert.equal(await wakeDetails.locator("img").count(), 2);
+    const wakeReport = await (await page.request.get(new URL("/source/timer-wake.txt", origin).href)).json();
+    assert((await wakeDetails.innerText()).includes(`${wakeReport.before[appearance].samples} samples`));
+    await timerStudy.locator('input[value="active"]').check();
     const indicators = page.locator("#glass-indicators");
     const indicatorReport = await (await page.request.get(new URL("/source/indicators.txt", origin).href)).json();
     for (const i of [0, 3, 6, 9]) {
@@ -1559,6 +1570,34 @@ async function checkCaptures(page) {
       const text = await figure.locator("figcaption").innerText();
       for (const style of Object.values(indicatorReport[appearance].comparisons))
         assert(text.includes(style.rgbMAE[i].toFixed(2)));
+    }
+    await indicators.locator('input[value="Windows"]').check();
+    const winIndicators = await (await page.request.get(new URL(`/source/indicators-windows-${appearance}.txt`, origin).href)).json();
+    for (const i of [0, 3, 6, 9]) {
+      await indicators.locator(`input[value="${i}"]`).check();
+      const figure = indicators.locator("figure:visible");
+      const images = figure.locator("img");
+      assert.equal(await images.count(), 2);
+      const sizes = await images.evaluateAll(async imgs => Promise.all(imgs.map(async img => {
+        await img.decode();
+        return img.naturalWidth;
+      })));
+      assert.deepEqual(sizes, [720, 360]);
+      const caption = await figure.locator("figcaption").innerText();
+      for (const style of Object.values(winIndicators.comparisons)) assert(caption.includes(style.rgbMAE[i].toFixed(2)));
+    }
+    await indicators.locator('input[value="macOS"]').check();
+    const winGroups = page.locator("#windows-toolbar");
+    for (const i of [0, 1, 2, 3]) {
+      await winGroups.locator(`input[value="${i}"]`).check();
+      const figures = winGroups.locator("figure:visible");
+      assert.equal(await figures.count(), 1);
+      assert.equal(await figures.locator("img").count(), 2);
+      for (const img of await figures.locator("img").all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+      }
+      assert((await figures.innerText()).includes("Windows measured"));
     }
     for (const [selector, phases] of [
       ["#glass-toggle-button", ["off", "mixed", "on", "on-down", "disabled-on"]],
