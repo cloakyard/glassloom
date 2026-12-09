@@ -14,6 +14,8 @@ try {
     Add-Type -Name Keys -Namespace Probe -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, System.UIntPtr info);
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr hwnd);
+[System.Runtime.InteropServices.DllImport("winmm.dll")] public static extern uint waveOutGetNumDevs();
 '@
     function Chord([byte[]]$keys) {
         foreach ($key in $keys) {
@@ -26,21 +28,33 @@ try {
             [Probe.Keys]::keybd_event($keys[$i], 0, $flags, [UIntPtr]::Zero)
         }
     }
+    Start-Service Audiosrv -ErrorAction SilentlyContinue
+    $report.audio_service = (Get-Service Audiosrv).Status.ToString()
+    $report.wave_output_devices = [Probe.Keys]::waveOutGetNumDevs()
     $narrator = Start-Process $exe -PassThru
     Start-Sleep -Seconds 5
     $report.started = [bool](Get-Process -Name Narrator -ErrorAction SilentlyContinue)
     if (!$report.started) { $report.status = "Narrator exited during startup"; return }
-    $app = Start-Process $Executable -PassThru
+    $start = New-Object Diagnostics.ProcessStartInfo
+    $start.FileName = (Resolve-Path $Executable).Path
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $app = [Diagnostics.Process]::Start($start)
     $shell = New-Object -ComObject WScript.Shell
     for ($i = 0; $i -lt 25; $i++) {
         Start-Sleep -Milliseconds 200
         $app.Refresh()
-        if ($app.MainWindowHandle -ne 0) { break }
+        if ($app.MainWindowTitle -eq "Place Library") { break }
     }
+    $report.library_window = $app.MainWindowTitle
+    if ($report.library_window -ne 'Place Library') { $report.status = "Could not find the owned library window"; return }
     foreach ($name in @('Find places','Places')) {
         $role = if ($name -ceq 'Find places') { 'Edit' } else { 'Tree' }
-        if (!$shell.AppActivate($app.Id)) { $report.status = "Could not activate library"; return }
-        Start-Sleep -Milliseconds 300
+        for ($i = 0; $i -lt 10 -and [Probe.Keys]::GetForegroundWindow() -ne $app.MainWindowHandle; $i++) {
+            $null = $shell.AppActivate('Place Library')
+            $null = [Probe.Keys]::SetForegroundWindow($app.MainWindowHandle)
+            Start-Sleep -Milliseconds 200
+        }
         & "$PSScriptRoot/read-controls.ps1" $app.MainWindowHandle.ToInt64() 'focus' $role $name
         Start-Sleep -Seconds 1
         $sentinel = [guid]::NewGuid().ToString()
