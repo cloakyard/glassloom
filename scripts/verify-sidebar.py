@@ -29,18 +29,18 @@ def layout(name):
     return rows, {3: local, 6: projects, 7: design}
 
 
-def read(path, scale, metal=False):
+def read(path, scale, metal=False, height=352):
     with Image.open(path) as im:
-        assert im.width == 520*scale and im.height in ((384*scale, 385*scale) if metal else (352*scale,)), path
+        assert im.width == 520*scale and im.height in (((height+32)*scale, (height+33)*scale) if metal else (height*scale,)), path
         rgb = im.convert("RGB")
         if "icc_profile" in im.info:
             profile = ImageCms.getOpenProfile(io.BytesIO(im.info["icc_profile"]))
             rgb = ImageCms.profileToProfile(rgb, profile, ImageCms.createProfile("sRGB"))
         y = 32*scale if metal else 0
-        return np.asarray(rgb.crop((0, y, 248*scale, y+352*scale)), dtype=np.int16)
+        return np.asarray(rgb.crop((0, y, 248*scale, y+height*scale)), dtype=np.int16)
 
 
-def measure(image, scale, name, selected, theme):
+def measure(image, scale, name, selected, theme, *, count_badge_digits=False):
     rows, branches = layout(name)
     bg = image[316*scale, 170*scale]
     dark = theme == "dark"
@@ -95,7 +95,14 @@ def measure(image, scale, name, selected, theme):
         assert bool(len(bx)) == (row in BADGES), (name, row, "badge")
         if len(bx):
             width = (bx.max()-bx.min()+1)/scale
-            assert abs(width-6*len(str(BADGES[row]))) <= 3, (name, row, width)
+            digits = len(str(BADGES[row]))
+            if count_badge_digits:
+                # Segoe UI has proportional figures. Separate the painted digit columns.
+                columns = np.flatnonzero(badge.any(axis=0))
+                assert 1 + np.count_nonzero(np.diff(columns) > 1) == digits, (name, row, columns)
+                metrics["digit_width" + str(row)] = float(width)
+            else:
+                assert abs(width-6*digits) <= 3, (name, row, width)
             metrics["badge"+str(row)] = float(195+(bx.max()+1)/scale)
     assert not markers[len(rows)*32*scale:].any(), (name, "orphan row")
     return dict(rows=rows, highlight_y=highlight, metrics=metrics)

@@ -26,6 +26,11 @@ on:
       - 'scripts/verify-library*.py'
       - 'scripts/verify-windows-library.py'
       - 'scripts/verify-windows-fields.py'
+      - 'scripts/verify-windows-layouts.py'
+      - 'scripts/verify-sidebar.py'
+      - 'scripts/verify-forms.py'
+      - 'evidence/interaction/forms/light/swiftui/**'
+      - 'evidence/interaction/sidebar/**/swiftui/**'
       - 'evidence/interaction/fields/ranges/light/swiftui/**'
       - 'reference/interaction/LibraryActionReadback.swift'
       - 'crates/glassloom/src/**'
@@ -190,6 +195,14 @@ jobs:
             /scripts/verify-library*.py
             /scripts/verify-windows-library.py
             /scripts/verify-windows-fields.py
+            /scripts/verify-windows-layouts.py
+            /scripts/verify-forms.py
+            /scripts/verify-sidebar.py
+            /reference/interaction/sidebar.steps
+            /evidence/interaction/forms/light/swiftui/
+            /evidence/interaction/sidebar/light/swiftui/
+            /evidence/interaction/sidebar/scroll/light/swiftui/
+            /evidence/interaction/sidebar/scroll-215/light/swiftui/
             /evidence/interaction/fields/ranges/light/swiftui/
             /ports/windows/window_pixels.py
             /reference/interaction/LibraryActionReadback.swift
@@ -203,6 +216,9 @@ jobs:
           python3 -m venv target/grading
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
+          for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
+            target/grading/bin/python scripts/verify-windows-layouts.py "$study" "target/windows-study/$study"
+          done
           target/read-text target/windows-study/settings-access
           target/grading/bin/python scripts/verify-library-settings-access.py target/windows-study/settings-access
           target/grading/bin/python scripts/verify-windows-fields.py target/windows-study/field-ranges
