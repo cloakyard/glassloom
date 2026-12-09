@@ -128,7 +128,7 @@ async function checkComponents(page) {
   for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader", "Color", "Canvas", "Path"]) {
     await query.fill("Glass" + name);
     assert.equal(await rows.locator("dt a").innerText(), name);
-    assert.equal(await rows.locator(".component-evidence a").count(), 2);
+    assert.equal(await rows.locator(".component-evidence a").count(), name === "Color" ? 3 : 2);
   }
   for (const style of ["GlassCheckbox", "GlassSwitch", "GlassButton::toggle"]) {
     await query.fill(style);
@@ -1327,6 +1327,36 @@ async function checkCaptures(page) {
         assert(text.includes(worst.toFixed(2) + " out of 255"));
       }
     }
+    for (const [id, study, stages, width] of [
+      ["bitmap-images", "images", ["start", "end", "overflow", "edge", "glass"], 560],
+      ["gradient-fills", "gradients", ["standard", "shifted", "translucent"], 560],
+      ["shape-outlines", "shapes", ["tall", "border", "curves", "shift-2", "clipped"], 520],
+    ]) {
+      const section = page.locator("#" + id);
+      await section.locator('input[value="Windows"]').check();
+      const figure = section.locator("figure:visible");
+      assert.equal(await figure.count(), 1);
+      const url = await figure.getByText("Windows measurements").evaluate(a => a.href);
+      const data = await (await page.request.get(url)).json();
+      assert.equal(data.windows_dpi, 96);
+      for (const stage of stages) {
+        await section.locator(`input[name="${study}-windows-frame"][value="win-${stage}"]`).check();
+        const pair = figure.locator("img:visible");
+        assert.equal(await pair.count(), stage === "edge" ? 3 : 2);
+        for (const [index, img] of (await pair.all()).entries()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+          assert.equal(await img.evaluate(el => el.naturalWidth), width * (index ? 1 : 2));
+          assert.equal(await img.evaluate(el => el.closest("a").href), await img.evaluate(el => el.currentSrc));
+        }
+        assert.equal(await figure.locator("figcaption > span." + stage + ":visible").count(), 1);
+      }
+      const caption = await figure.locator("figcaption").innerText();
+      if (study === "shapes") assert(caption.includes(data.clipped.positions + " stops"));
+      if (study === "gradients") assert(caption.includes(data.score.swatches.toFixed(2) + "/255"));
+      if (study === "images") assert(caption.includes(data.glass_rim_mae.toFixed(2) + "/255"));
+      await section.locator('input[value="Mac and Linux"]').check();
+    }
     {
       const adaptive = page.locator("#adaptive-layout");
       const frame = adaptive.locator("figure:visible");
@@ -2332,6 +2362,10 @@ for (const engine of [chromium, webkit, firefox]) {
     const bitmap = fallback.locator("#bitmap-images");
     await bitmap.locator('input[value="overflow"]').check();
     assert.equal(await bitmap.locator('figure.capture-dark .bitmap-crop[data-bitmap="overflow"]:visible').count(), 3);
+    await bitmap.locator('input[value="Windows"]').check();
+    await bitmap.locator('input[value="win-glass"]').check();
+    assert.equal(await bitmap.locator(".windows-drawing figure:visible img:visible").count(), 2);
+    await bitmap.locator('input[value="Mac and Linux"]').check();
     await fallback.locator('input[name=display-app][value=updates-direct]').check();
     await fallback.locator('input[name=display-frame][value=Before]').check();
     assert.equal(await fallback.locator("#display-step figure:visible").count(), 1);

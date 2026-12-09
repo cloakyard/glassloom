@@ -1,4 +1,5 @@
 ---
+import DrawingComparison from "./DrawingComparison.astro";
 import mac from "../../../evidence/interaction/images/results.json";
 import light from "../../../evidence/interaction/images/linux/light/results.json";
 import dark from "../../../evidence/interaction/images/linux/dark/results.json";
@@ -19,7 +20,8 @@ const systems = [["SwiftUI", "swiftui"], ["Glassloom on Mac", "gpui"], ["Glasslo
 ---
 <section id="bitmap-images" tabindex="-1" class="measurement-study">
   <h2>A bitmap under glass</h2>
-  <p>Follow the same coastline through a crop, a tint and a glass overlay. Each view is a crop from a recorded 2× window.</p>
+  <p>Follow the same coastline through a crop, a tint and a glass overlay. Compare the original SwiftUI window with the same artwork on each desktop.</p>
+  <DrawingComparison study="images">
   <fieldset class="picker">
     <legend>Image treatment</legend>
     <div class="air-segments">{stages.map(({ key, label }) => <label class="air-segment">
@@ -55,6 +57,7 @@ const systems = [["SwiftUI", "swiftui"], ["Glassloom on Mac", "gpui"], ["Glasslo
       </figcaption>
     </figure>;
   })}
+  </DrawingComparison>
 </section>
 <style>
   #bitmap-images:not(:has([value="crop"]:checked)) [data-bitmap="crop"],

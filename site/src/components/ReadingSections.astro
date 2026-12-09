@@ -2,6 +2,7 @@
 // Group the rendered repository Markdown into the same sections as the policy.
 // The input is trusted, build-time content from the integration guide and roadmap.
 const html = (await Astro.slots.render("default"))
+  .replaceAll('href="research.md#windows-bitmap-color-and-shape-comparisons"', 'href="/showcase/studies/#bitmap-images"')
   .replaceAll('href="research.md#windows-sheet-dismissal"', 'href="/showcase/studies/#glass-sheet"')
   .replaceAll('href="research.md#windows-menu-activation"', 'href="/showcase/studies/#glass-menu"')
   .replaceAll('href="research.md#windows-menu-and-sheet-focus"', 'href="/showcase/studies/#glass-menu"')

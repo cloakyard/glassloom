@@ -1,4 +1,5 @@
 ---
+import DrawingComparison from "./DrawingComparison.astro";
 import BackdropTrace from "./BackdropTrace.astro";
 import mac from "../../../evidence/interaction/shapes/results.json";
 import light from "../../../evidence/interaction/shapes/linux/light/results.json";
@@ -32,6 +33,7 @@ const percent = (n: number) => (n * 100).toFixed(2) + "%";
 <section id="shape-outlines" tabindex="-1" class="measurement-study">
   <h2>Where a capsule starts to curve</h2>
   <p>Follow the highlight along the top of the left capsule. In SwiftUI and Glassloom, the straight edge eases into the curve. The middle capsule keeps a circular end. Choose Backdrop to move the colors behind the glass one capture at a time.</p>
+  <DrawingComparison study="shapes">
   <fieldset class="picker">
     <legend>Shape comparison</legend>
     <div class="air-segments">
@@ -99,6 +101,7 @@ const percent = (n: number) => (n * 100).toFixed(2) + "%";
       </figcaption>
     </figure>;
   })}
+  </DrawingComparison>
 </section>
 <style>
   #shape-outlines:not(:has([value="shift"]:checked)) .shift,

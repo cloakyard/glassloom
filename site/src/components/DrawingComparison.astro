@@ -1,0 +1,149 @@
+---
+import alignment from "../../../evidence/interaction/images/windows/alignment.json";
+
+interface Props { study: "images" | "gradients" | "shapes" }
+const { study } = Astro.props;
+const base = "../../../evidence/interaction/";
+const bitmapReports = import.meta.glob<{glass_rim_mae: number; max_edge_error_pt: number}>(
+  "../../../evidence/interaction/images/windows/{light,dark}/results.json", { eager: true, import: "default" });
+const gradientReports = import.meta.glob<{score: {swatches: number; translucent: number; opaque: number}}>(
+  "../../../evidence/interaction/gradients/windows/{light,dark}/results.json", { eager: true, import: "default" });
+const shapeReports = import.meta.glob<{
+  score: {hits: number}; clipped: {positions: number}; shifts: {continuous: {changes: {rim: number}}};
+  open_differences: Record<string, {measured: number; target_at_least?: number; target_below?: number}>;
+  curves: {glass_rim_mean: {continuous: number; circular: number}};
+}>("../../../evidence/interaction/shapes/windows/{light,dark}/results.json", { eager: true, import: "default" });
+
+function measurements(theme: "light" | "dark", key: string) {
+  const file = base + study + "/windows/" + theme + "/results.json";
+  if (study === "shapes") {
+    const report = shapeReports[file];
+    const border = report.open_differences["border/ellipse"];
+    if (key === "border" && border?.target_at_least) return `Ellipse border overlap was ${(100 * border.measured).toFixed(2)}% against a ${(100 * border.target_at_least).toFixed(2)}% target at this scale.`;
+    if (key === "clipped") return `At all ${report.clipped.positions} stops, every sampled pixel on the visible side matched the unclipped Windows trial.`;
+    if (key === "shift-2") return `Across the five moves, the average difference from SwiftUI in how the rim changed color was ${report.shifts.continuous.changes.rim.toFixed(2)}/255.`;
+    if (key === "curves") {
+      const gap = report.open_differences["compact_gray/rim"];
+      return gap?.target_below ? `The compact gray panel's continuous rim differed from SwiftUI by ${gap.measured.toFixed(2)}/255. Circular corners measured ${gap.target_below.toFixed(2)}/255 on the same panel.`
+        : `Across six glass samples, continuous corners reduced the average rim error from ${report.curves.glass_rim_mean.circular.toFixed(2)} to ${report.curves.glass_rim_mean.continuous.toFixed(2)} out of 255.`;
+    }
+    return `On the original wide layout, all ${report.score.hits} clicks reached the same shape or background as in SwiftUI.`;
+  }
+  if (study === "gradients") {
+    const score = gradientReports[file].score;
+    return key === "translucent" ? `The largest average difference in a translucent gradient was ${score.translucent.toFixed(2)}/255. Across solid swatches it reached ${score.swatches.toFixed(2)}/255.`
+      : `Across the original and shifted opaque gradients, the largest average difference from SwiftUI was ${score.opaque.toFixed(2)}/255.`;
+  }
+  const report = bitmapReports[file];
+  if (key === "edge") {
+    const {before_top, after_top, swiftui_top} = alignment[theme].perimeter.template;
+    return `At the top-center pixel, Windows changed from RGB (${before_top.join(", ")}) to (${after_top.join(", ")}). SwiftUI measured (${swiftui_top.join(", ")}).`;
+  }
+  if (key === "glass") return `Around the outer 2 pt of the capsule, the mean RGB difference from SwiftUI measured ${report.glass_rim_mae.toFixed(2)}/255.`;
+  if (key === "overflow") return `Across the six layouts, the largest difference in bitmap edge position was ${report.max_edge_error_pt} pt.`;
+  const fit = alignment[theme][key === "start" ? "start" : "end"];
+  const edge = key === "start" ? "ends at 139 pt" : "starts at 61 pt";
+  return `The fitted coastline now ${edge} on both platforms. Correcting placement and edge sampling reduced its average RGB difference from ${fit.before.tile_mae.toFixed(2)} to ${fit.after.tile_mae.toFixed(2)} out of 255.`;
+}
+
+const captures = import.meta.glob<string>([
+  "../../../evidence/interaction/images/{light/swiftui,dark/swiftui,windows/light,windows/dark}/{start,end,overflow,glass,center}.png",
+  "../../../evidence/interaction/images/windows/before-alignment/{light,dark}/center.png",
+  "../../../evidence/interaction/gradients/{light/swiftui,dark/swiftui,windows/light,windows/dark}/{standard,shifted,translucent}.png",
+  "../../../evidence/interaction/shapes/{light/swiftui,dark/swiftui,windows/light,windows/dark}/{tall,border,curves,shift-2}.png",
+  "../../../evidence/interaction/shapes/motion/mac/{light,dark}/swiftui/restored.png",
+  "../../../evidence/interaction/shapes/windows/{light,dark}/clipped/step-0.png",
+], { eager: true, query: "?url", import: "default" });
+
+const stages = {
+  images: [
+    ["start", "Leading edge", "Compare the right edge of the fitted coastline in the middle-left tile."],
+    ["end", "Bottom trailing", "The 1× and 2× coastline assets sit against the bottom-right of their frames. The two aspect-fill crops sample different parts of the same bitmap."],
+    ["overflow", "Overflow", "The middle row shows the artwork extending beyond its frame when clipping is removed."],
+    ["edge", "Template edge", "The first rows of the enlarged template reveal the color change at its outer edge."],
+    ["glass", "Regular glass", "In the lower right, the glass capsule bends the coastline. The adjacent purple or gold templates show the original alpha mask at full and half tint."],
+  ],
+  gradients: [
+    ["standard", "Original", "The green stop sits 36% along each gradient. The lower swatches show the colors separately."],
+    ["shifted", "Shifted", "The green stop moves to 68%. The radial center moves down and left and the full angular sweep rotates 45°."],
+    ["translucent", "Translucent", "Blue, green and coral use 20%, 85% and 45% opacity. The middle swatch also applies half opacity."],
+  ],
+  shapes: [
+    ["tall", "Tall", "The circle stays round, the ellipse stretches, and the uneven rectangle mirrors its corner radii."],
+    ["border", "Borders", "Each shape has a 4 pt inside border. The center remains open."],
+    ["curves", "Corners", "Compare the rounded panels and compact glass across gray, plum and amber."],
+    ["shift-2", "Backdrop", "The boundary passes through the panel while the three lower gray tiles stay still."],
+    ["clipped", "Clipped", "The rightmost 24 pt of each upper panel are clipped. The green stripe crosses the cut, and the visible glass keeps its original curvature."],
+  ],
+}[study];
+const width = study === "shapes" ? 520 : 560;
+const height = study === "shapes" ? 352 : 360;
+---
+<div class="drawing-comparison">
+  <fieldset class="picker">
+    <legend>Compare with SwiftUI</legend>
+    <div class="air-segments">{["Mac and Linux", "Windows"].map((label, index) =>
+      <label class="air-segment"><input type="radio" name={study + "-platform"} value={label} checked={index === 0} /><span>{label}</span></label>)}</div>
+  </fieldset>
+  <div class="other-platforms"><slot /></div>
+  <div class="windows-drawing">
+    <fieldset class="picker">
+      <legend>{ { images: "Bitmap layout", gradients: "Color stops", shapes: "Shape treatment" }[study] }</legend>
+      <div class="air-segments">{stages.map(([key, label], index) =>
+        <label class="air-segment"><input type="radio" name={study + "-windows-frame"} value={"win-" + key} checked={index === 0} /><span>{label}</span></label>)}</div>
+    </fieldset>
+    {(["light", "dark"] as const).map(theme => <figure class={"capture-" + theme}>
+      {study === "images" && <div class="edge drawing-pair detail">{[
+        ["SwiftUI · 2×", theme + "/swiftui"], ["Windows · before", "windows/before-alignment/" + theme],
+        ["Windows · corrected", "windows/" + theme],
+      ].map(([label, folder], index) => {
+        const url = captures[base + "images/" + folder + "/center.png"];
+        if (!url) throw new Error("Missing bitmap edge capture " + folder);
+        return <div><span>{label}</span><a href={url} class="edge-crop">
+          <img src={url} width={index ? 560 : 1120} height={index ? 360 : 720} loading="lazy"
+            alt={label + ". Magnified upper-left corner of the " + (theme === "dark" ? "gold" : "purple") + " template."} /></a></div>;
+      })}</div>}
+      <div class="drawing-pair boards">{["SwiftUI · 2×", "Windows · 96 DPI"].map((label, index) => <div>
+        <span>{label}</span>
+        {stages.filter(([key]) => key !== "edge").map(([key, , description]) => {
+          const path = key === "clipped"
+            ? (index ? "windows/" + theme + "/clipped/step-0" : "motion/mac/" + theme + "/swiftui/restored")
+            : (index ? "windows/" + theme : theme + "/swiftui") + "/" + key;
+          const url = captures[base + study + "/" + path + ".png"];
+          if (!url) throw new Error("Missing drawing capture " + study + "/" + path);
+          const scale = index ? 1 : 2;
+          return <a class={key} href={url}><img width={width * scale} height={height * scale} src={url} alt={label + ". " + description} loading="lazy" /></a>;
+        })}
+      </div>)}</div>
+      <figcaption>{stages.map(([key, , description]) => <span class={key}>{description}</span>)}
+        {stages.map(([key]) => <p class={key}>{measurements(theme, key)}</p>)}
+        <span class="study-links"><a href={`/source/${study}-windows-${theme}.txt`}>Windows measurements</a></span>
+      </figcaption>
+    </figure>)}
+  </div>
+</div>
+<style>
+  .drawing-comparison:has([value="Windows"]:checked) .other-platforms,
+  .drawing-comparison:not(:has([value="Windows"]:checked)) .windows-drawing,
+  .windows-drawing:has([value="win-edge"]:checked) .boards,
+  .windows-drawing:not(:has([value="win-edge"]:checked)) .edge,
+  .windows-drawing:not(:has([value="win-start"]:checked)) .start,
+  .windows-drawing:not(:has([value="win-end"]:checked)) .end,
+  .windows-drawing:not(:has([value="win-overflow"]:checked)) .overflow,
+  .windows-drawing:not(:has([value="win-glass"]:checked)) .glass,
+  .windows-drawing:not(:has([value="win-standard"]:checked)) .standard,
+  .windows-drawing:not(:has([value="win-shifted"]:checked)) .shifted,
+  .windows-drawing:not(:has([value="win-translucent"]:checked)) .translucent,
+  .windows-drawing:not(:has([value="win-tall"]:checked)) .tall,
+  .windows-drawing:not(:has([value="win-border"]:checked)) .border,
+  .windows-drawing:not(:has([value="win-shift-2"]:checked)) .shift-2,
+  .windows-drawing:not(:has([value="win-curves"]:checked)) .curves,
+  .windows-drawing:not(:has([value="win-clipped"]:checked)) .clipped { display: none; }
+  .drawing-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--air-space-16); }
+  .drawing-pair div > span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
+  .detail { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .edge-crop { display: block; overflow: hidden; position: relative; aspect-ratio: 22 / 16; border-radius: var(--air-radius-control); }
+  .edge-crop img { position: absolute; inline-size: calc(100% * 560 / 22); max-inline-size: none; block-size: auto;
+    left: calc(-100% * 20 / 22); top: calc(-100% * 264 / 16); image-rendering: pixelated; }
+  .drawing-pair img { border-radius: var(--air-radius-control); }
+</style>
