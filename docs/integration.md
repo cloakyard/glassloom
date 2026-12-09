@@ -282,12 +282,18 @@ Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `grou
 ```rust
 let toolbar = GlassToolbar::new("places-tools", GlassText::new("title", "Places"))
     .item(GlassToolbarGroup::new("navigation", px(32.))
+        .gap(px(4.))
+        .toolbar_highlight(true)
         .button(previous)
         .button(next))
     .item(new_window);
 ```
 
 Here `previous`, `next` and `new_window` are `GlassButton` values with their own accessible names and actions. `GlassText` inherits the surrounding text style. On macOS, the example sets a transparent titlebar and leaves space for the system window buttons. Glassloom lays out these toolbar items in the content view. A trailing action that overlaps the transparent titlebar keeps its pointer gesture when dragged. Blank titlebar space remains draggable. Replay on a Mac with `./scripts/compare-library --toolbar-drag`. System toolbar customization and overflow remain open. [Runnable scene](../crates/glassloom/examples/library/scene.rs) · [SwiftUI comparison](research.md#searchable-library-windows)
+
+With `.toolbar_highlight(true)`, hovering shades a light button and brightens a dark one. Holding the pointer lifts the face, including part of the highlight when dragged outside. A two-button group also expands its painted edge. Releasing outside cancels. Returning inside before release activates the original button. The action and its accessible bounds stay in their assigned slot.
+
+Replay the nine recorded pointer positions with `./scripts/compare-library --toolbar-motion` on Mac. Use `./scripts/compare-linux --library --toolbar-motion` with Docker for X11 and Wayland, and repeat with `GLASS_APPEARANCE=dark`. The Windows glass workflow uploads `windows-toolbar-motion`. To grade this artifact locally, run the Swift `LibraryActionReadback` reader on its two theme directories, then run `python3 scripts/verify-library-toolbar-motion.py PATH/toolbar-motion --windows` with the measurement dependencies installed. Run `python3 scripts/render-toolbar-release.py` with NumPy, Pillow and FFmpeg to render the paired quarter-speed Mac release from the recorded presentation times. [Press and recoil measurements](research.md#toolbar-press-and-recoil)
 
 ## Act on a library row
 

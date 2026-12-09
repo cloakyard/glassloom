@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/library-toolbar-motion/mac/results.json", file: "toolbar-motion-mac", label: "SwiftUI and Metal toolbar motion" },
+  { path: "evidence/interaction/library-toolbar-motion/windows/results.json", file: "toolbar-motion-windows", label: "Windows toolbar rim and press highlight" },
+  { path: "evidence/interaction/library-toolbar-motion/linux/light/results.json", file: "toolbar-motion-linux-light", label: "Light toolbar press and reversal on X11 and Wayland" },
+  { path: "evidence/interaction/library-toolbar-motion/linux/dark/results.json", file: "toolbar-motion-linux-dark", label: "Dark toolbar press and reversal on X11 and Wayland" },
   { path: "evidence/interaction/forms/windows/light/results.json", file: "forms-windows", label: "Windows form columns, switch input and text measurements" },
   { path: "evidence/interaction/forms/windows/light/drag-width.json", file: "forms-windows-drag", label: "Held switch rim and released thumb on Windows and in SwiftUI" },
   { path: "evidence/interaction/sidebar/windows/light/results.json", file: "sidebar-windows", label: "Windows section headings, selection and disclosure" },

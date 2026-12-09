@@ -1199,6 +1199,23 @@ async function checkCaptures(page) {
       }
     }
     {
+      const study = page.locator("#toolbar-press-motion");
+      const figure = study.locator("figure:visible");
+      const clip = figure.locator("video");
+      assert.equal(await clip.getAttribute("preload"), "none");
+      for (const asset of await clip.evaluate(v => [v.poster, v.querySelector("source").src])) {
+        assert((await page.request.head(asset)).ok());
+      }
+      for (const phase of ["press", "reverse", "outside", "release", "hover"]) {
+        await study.locator('input[value="' + phase + '"]').check();
+        assert.equal(await figure.locator('[data-phase="' + phase + '"]:visible').count(), 4);
+      }
+      for (const image of await figure.locator("img").all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(el => el.decode());
+      }
+    }
+    {
       const study = page.locator("#toolbar-drag");
       const figure = study.locator("figure:visible");
       for (const state of ["rest", "pressed", "cancelled", "committed"]) {

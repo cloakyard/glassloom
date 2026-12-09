@@ -1,0 +1,70 @@
+---
+import lightClip from "../../../evidence/interaction/library-toolbar-motion/mac/light/release.mp4?url";
+import darkClip from "../../../evidence/interaction/library-toolbar-motion/mac/dark/release.mp4?url";
+import lightPoster from "../../../evidence/interaction/library-toolbar-motion/mac/light/release-poster.png?url";
+import darkPoster from "../../../evidence/interaction/library-toolbar-motion/mac/dark/release-poster.png?url";
+import mac from "../../../evidence/interaction/library-toolbar-motion/mac/results.json";
+import windows from "../../../evidence/interaction/library-toolbar-motion/windows/results.json";
+import linuxLight from "../../../evidence/interaction/library-toolbar-motion/linux/light/results.json";
+import linuxDark from "../../../evidence/interaction/library-toolbar-motion/linux/dark/results.json";
+
+const strips = import.meta.glob<string>("../../../evidence/interaction/library-toolbar-motion/{mac/{light,dark}/{swiftui,gpui},windows/{light,dark},linux/{light,dark}/wayland-2}/phases.png", { eager: true, query: "?url", import: "default" });
+const phases = [
+  ["hover", "Hover", 1], ["press", "Press", 2], ["reverse", "Reverse", 4],
+  ["outside", "Drag outside", 5], ["release", "Release inside", 7],
+] as const;
+---
+<section id="toolbar-press-motion" tabindex="-1" class="measurement-study">
+  <h2>How far a toolbar button stretches</h2>
+  <p>Watch the right edge of Next. In SwiftUI it moves 1.5 pt on press, stays raised through a 16 pt drag reversal and returns after release. Compare that 56 × 48 pt area with Glassloom on three desktops.</p>
+  <fieldset class="picker"><legend>Pointer position</legend><div class="air-segments">
+    {phases.map(([phase, label]) => <label class="air-segment">
+      <input type="radio" name="toolbar-motion-phase" value={phase} checked={phase === "press"} /><span>{label}</span>
+    </label>)}
+  </div></fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "light" ? linuxLight.themes.light : linuxDark.themes.dark;
+    const systems = [
+      {name: "SwiftUI", path: `mac/${theme}/swiftui`, scale: 2, data: mac.themes[theme].swiftui},
+      {name: "Mac", path: `mac/${theme}/gpui`, scale: 2, data: mac.themes[theme].glassloom},
+      {name: "Windows", path: `windows/${theme}`, scale: 1, data: windows.themes[theme].glassloom},
+      {name: "Linux · Wayland", path: `linux/${theme}/wayland-2`, scale: 2, data: linux.configurations["wayland-2"].glassloom},
+    ];
+    const film = theme === "light" ? [lightClip, lightPoster] : [darkClip, darkPoster];
+    return <figure class={"capture-" + theme}>
+      <div class="samples">{systems.map(({name, path, scale, data}) => {
+        const src = strips["../../../evidence/interaction/library-toolbar-motion/" + path + "/phases.png"];
+        if (!src) throw new Error("Missing toolbar phase strip " + path);
+        return <div>
+          <span>{name} · {scale}×</span>
+          <div class="crop"><img src={src} loading="lazy" width={504*scale} height={48*scale} alt={name + " toolbar button during the chosen gesture"}/></div>
+          {phases.map(([phase]) => <small data-phase={phase}>Face {data.states[phase].face.toFixed(1)} / 255</small>)}
+        </div>;
+      })}</div>
+      <video controls playsinline preload="none" width="448" height="192" poster={film[1]} aria-label="Quarter-speed release, SwiftUI on the left and Glassloom on the right">
+        <source src={film[0]} type="video/mp4" />
+      </video>
+      <figcaption>Quarter-speed release on Mac, with SwiftUI on the left and Glassloom on the right. {theme === "light" ? "Hover shades the face. Pressing it brings the light back." : "The face brightens on press and keeps part of that highlight while the pointer is outside."} Re-entering and releasing advanced from Lake to Lagoon on every recorded desktop.
+        <span class="study-links"><a href="/source/toolbar-motion-mac.txt">Mac timing and geometry</a><a href="/source/toolbar-motion-windows.txt">Windows readback</a><a href={`/source/toolbar-motion-linux-${theme}.txt`}>X11 and Wayland at both scales</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  .samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-16); }
+  @media (min-width: 66rem) { .samples { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .samples + video { margin-block-start: var(--air-space-16); }
+  .samples span, small { display: block; font-size: var(--air-text-label); }
+  .crop { overflow: hidden; aspect-ratio: 56 / 48; margin-block: var(--air-space-8); border-radius: var(--air-radius-control); }
+  .crop img { display: block; height: auto; width: 900%; max-width: none; max-inline-size: none; margin-inline-start: calc(-100% * var(--phase)); }
+  #toolbar-press-motion { --phase: 2; }
+  #toolbar-press-motion:has([value="hover"]:checked) { --phase: 1; }
+  #toolbar-press-motion:has([value="reverse"]:checked) { --phase: 4; }
+  #toolbar-press-motion:has([value="outside"]:checked) { --phase: 5; }
+  #toolbar-press-motion:has([value="release"]:checked) { --phase: 7; }
+  #toolbar-press-motion:not(:has([value="hover"]:checked)) [data-phase="hover"],
+  #toolbar-press-motion:not(:has([value="press"]:checked)) [data-phase="press"],
+  #toolbar-press-motion:not(:has([value="reverse"]:checked)) [data-phase="reverse"],
+  #toolbar-press-motion:not(:has([value="outside"]:checked)) [data-phase="outside"],
+  #toolbar-press-motion:not(:has([value="release"]:checked)) [data-phase="release"] { display: none; }
+</style>
