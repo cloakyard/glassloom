@@ -81,6 +81,42 @@ func replayToolbarDrag(window: AXUIElement, running: NSRunningApplication, direc
         let shift = try displacement()
         states.append(["translation_pt": [shift.x, shift.y], "state": state, "window": scWindow.windowID, "size": [bounds.width, bounds.height], "scale": scale])
     }
+    if CommandLine.arguments.last == "--toolbar-hit" {
+        let middle = (previousBounds.midX + center.x) / 2
+        let offsets = [-8, -5, -3, -1, 0, 1, 3, 5, 8]
+        func nav(_ name: String) throws -> AXUIElement {
+            guard let button = tree(window).first(where: { role($0) == "AXButton" && names($0).contains(name) })
+            else { throw Failure("Missing toolbar button " + name) }
+            return button
+        }
+        for offset in offsets {
+            // Start each independent click on Lagoon, with both actions available.
+            for _ in 0..<4 {
+                let previous = try nav("Previous")
+                if (attribute(previous, kAXEnabledAttribute) as? Bool) == false { break }
+                try press(previous)
+                try await pause(100)
+            }
+            guard (attribute(try nav("Previous"), kAXEnabledAttribute) as? Bool) == false
+            else { throw Failure("Could not reset toolbar selection") }
+            try press(nav("Next"))
+            try await snap("start-" + String(offset))
+            let point = CGPoint(x: middle + CGFloat(offset), y: center.y)
+            try await send(.mouseMoved, point)
+            try await send(.leftMouseDown, point)
+            try await pause(80)
+            try await send(.leftMouseUp, point)
+            try await snap("click-" + String(offset))
+        }
+        let report: [String: Any] = ["states": states, "offsets_pt": offsets,
+            "previous_center_x_pt": previousBounds.midX-bounds.minX,
+            "next_center_x_pt": center.x-bounds.minX, "center_y_pt": center.y-bounds.minY,
+            "appearance": ProcessInfo.processInfo.environment["STUDY_THEME"] ?? "",
+            "os": ProcessInfo.processInfo.operatingSystemVersionString]
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+            .write(to: directory.appendingPathComponent("observations.json"))
+        return
+    }
     if CommandLine.arguments.last == "--toolbar-motion" {
         if #available(macOS 26, *) {
             try await recordToolbarMotion(directory: directory, center: center, bounds: bounds,

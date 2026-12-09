@@ -1,14 +1,14 @@
 ---
-import lightClip from "../../../evidence/interaction/library-toolbar-motion/mac/light/release.mp4?url";
-import darkClip from "../../../evidence/interaction/library-toolbar-motion/mac/dark/release.mp4?url";
-import lightPoster from "../../../evidence/interaction/library-toolbar-motion/mac/light/release-poster.png?url";
-import darkPoster from "../../../evidence/interaction/library-toolbar-motion/mac/dark/release-poster.png?url";
-import mac from "../../../evidence/interaction/library-toolbar-motion/mac/results.json";
-import windows from "../../../evidence/interaction/library-toolbar-motion/windows/results.json";
-import linuxLight from "../../../evidence/interaction/library-toolbar-motion/linux/light/results.json";
-import linuxDark from "../../../evidence/interaction/library-toolbar-motion/linux/dark/results.json";
+import lightClip from "../../../evidence/interaction/library-toolbar-capsule/motion/mac/light/release.mp4?url";
+import darkClip from "../../../evidence/interaction/library-toolbar-capsule/motion/mac/dark/release.mp4?url";
+import lightPoster from "../../../evidence/interaction/library-toolbar-capsule/motion/mac/light/release-poster.png?url";
+import darkPoster from "../../../evidence/interaction/library-toolbar-capsule/motion/mac/dark/release-poster.png?url";
+import mac from "../../../evidence/interaction/library-toolbar-capsule/motion/mac/results.json";
+import windows from "../../../evidence/interaction/library-toolbar-capsule/motion/windows/results.json";
+import linuxLight from "../../../evidence/interaction/library-toolbar-capsule/motion/linux/light/results.json";
+import linuxDark from "../../../evidence/interaction/library-toolbar-capsule/motion/linux/dark/results.json";
 
-const strips = import.meta.glob<string>("../../../evidence/interaction/library-toolbar-motion/{mac/{light,dark}/{swiftui,gpui},windows/{light,dark},linux/{light,dark}/wayland-2}/phases.png", { eager: true, query: "?url", import: "default" });
+const strips = import.meta.glob<string>("../../../evidence/interaction/library-toolbar-capsule/motion/{mac/{light,dark}/{swiftui,gpui},windows/{light,dark},linux/{light,dark}/wayland-2}/phases.png", { eager: true, query: "?url", import: "default" });
 const phases = [
   ["hover", "Hover", 1], ["press", "Press", 2], ["reverse", "Reverse", 4],
   ["outside", "Drag outside", 5], ["release", "Release inside", 7],
@@ -33,7 +33,7 @@ const phases = [
     const film = theme === "light" ? [lightClip, lightPoster] : [darkClip, darkPoster];
     return <figure class={"capture-" + theme}>
       <div class="samples">{systems.map(({name, path, scale, data}) => {
-        const src = strips["../../../evidence/interaction/library-toolbar-motion/" + path + "/phases.png"];
+        const src = strips[`../../../evidence/interaction/library-toolbar-capsule/motion/${path}/phases.png`];
         if (!src) throw new Error("Missing toolbar phase strip " + path);
         return <div>
           <span>{name} · {scale}×</span>
@@ -45,7 +45,7 @@ const phases = [
         <source src={film[0]} type="video/mp4" />
       </video>
       <figcaption>Quarter-speed release on Mac, with SwiftUI on the left and Glassloom on the right. {theme === "light" ? "Hover shades the face. Pressing it brings the light back." : "The face brightens on press and keeps part of that highlight while the pointer is outside."} Re-entering and releasing advanced from Lake to Lagoon on every recorded desktop.
-        <span class="study-links"><a href="/source/toolbar-motion-mac.txt">Mac timing and geometry</a><a href="/source/toolbar-motion-windows.txt">Windows readback</a><a href={`/source/toolbar-motion-linux-${theme}.txt`}>X11 and Wayland at both scales</a></span>
+        <span class="study-links"><a href="/source/toolbar-capsule-motion-mac.txt">Mac timing and geometry</a><a href="/source/toolbar-capsule-motion-windows.txt">Windows readback</a><a href={`/source/toolbar-capsule-motion-linux-${theme}.txt`}>X11 and Wayland at both scales</a></span>
       </figcaption>
     </figure>;
   })}

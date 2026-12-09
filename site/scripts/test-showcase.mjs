@@ -1199,6 +1199,15 @@ async function checkCaptures(page) {
       }
     }
     {
+      const study = page.locator("#toolbar-capsule");
+      for (const state of ["rest", "pressed"]) {
+        await study.locator(`input[value="${state}"]`).check();
+        const panel = study.locator("figure:visible [data-contour]:visible");
+        assert.equal(await panel.getAttribute("data-contour"), state);
+        await panel.locator("img").evaluate(el => el.decode());
+      }
+    }
+    {
       const study = page.locator("#toolbar-press-motion");
       const figure = study.locator("figure:visible");
       const clip = figure.locator("video");
