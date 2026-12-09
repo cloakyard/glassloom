@@ -23,7 +23,13 @@ def grade(folder, *, windows=False, before=False):
     labels = (("initial",) if windows else ()) + STATES
     assert tuple(r["state"] for r in rows) == labels and set(readback) == set(labels), folder
     assert len({r["window"] for r in rows}) == 1, folder
-    center = (547, 26) if windows else events["center"]
+    if windows and "automation" in rows[0]:
+        button, = rows[0]["automation"]["controls"]
+        assert button["name"] == "Next" and button["enabled"]
+        x, y, width, height = button["rect"]
+        center = (round(x + width/2), round(y + height/2))
+    else:
+        center = (547, 26) if windows else events["center"]
     output = {}
     for row in rows:
         name = row["state"]
@@ -60,6 +66,8 @@ def grade(folder, *, windows=False, before=False):
         blank = events["blank_titlebar_translation_pt"]
         assert max(abs(a-b) for a, b in zip(blank, (24, 18))) <= 2, (folder, blank)
         report["blank_titlebar_translation_pt"] = blank
+    if "previous_center" in events or (windows and "automation" in rows[0]):
+        report["center_pt"] = list(center)
     return report
 
 

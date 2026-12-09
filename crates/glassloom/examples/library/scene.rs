@@ -186,7 +186,7 @@ impl Render for Library {
         let selected = self.list.selection.filter(|id| hits.contains(id));
         let detail = selected.map_or("No selection", |i| PLACES[i]);
         let prefs = self.settings.prefs.read(cx);
-        let mut group = GlassToolbarGroup::new("navigation", px(34.5))
+        let mut group = GlassToolbarGroup::new("navigation", px(34.))
             .capsule(px(36.))
             .toolbar_highlight(true)
             .gap(px(5.5))

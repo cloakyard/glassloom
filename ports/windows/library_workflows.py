@@ -1,4 +1,5 @@
 """Repeat the native SwiftUI library navigation and row-action scenarios at 96 DPI."""
+import json
 import time
 from pathlib import Path
 import subprocess
@@ -103,14 +104,19 @@ def actions(executable, output):
 
 
 def toolbar_drag(executable, output):
-    with desktop(executable, output) as (capture, _, _, pointer, _):
+    with desktop(executable, output, inspect_button="Next") as (capture, _, _, pointer, _):
         # The initial capture gives us an owned handle before moving the pointer.
         window = capture("initial", "Place Library", 1)
         def snap(name):
             assert capture(name, "Place Library", 1) == window
-        center = (547, 26)
-        inside = (555, 26)
-        outside = (547, 86)
+        initial = json.loads((output / "observations.json").read_text())["states"][0]
+        next_button, = initial["automation"]["controls"]
+        assert next_button["name"] == "Next" and next_button["enabled"] and initial["dpi"] == 96
+        x, y, width, height = next_button["rect"]
+        cx, cy = round(x + width/2), round(y + height/2)
+        center = (cx, cy)
+        inside = (cx+8, cy)
+        outside = (cx, cy+60)
         pointer(window, *center, 0)
         snap("rest")
         pointer(window, *center, 2)

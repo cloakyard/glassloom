@@ -102,19 +102,26 @@ def compare_resting_frames(root, theme, windows):
         for row in states:
             phase = row["state"]
             if windows:
-                next_button, = [control for control in row["automation"]["controls"]
-                                if control["role"] == "Button" and control["name"] == "Next"]
-                x, top, w, h = next_button["rect"]
-                assert row["dpi"] == 96 and scale == 1 and w == h == 32
-                # UIA records Next. The example places Previous one 32 pt button
-                # and an 8 pt gap to its left, which gives the sampled window.
+                buttons = {c["name"]: c["rect"] for c in row["automation"]["controls"]
+                           if c["role"] == "Button"}
+                x, top, w, h = buttons["Next"]
+                assert row["dpi"] == 96 and scale == 1
                 cx, cy = x+w/2, top+h/2
-                previous = cx - 40
+                if "Previous" in buttons:
+                    px, py, pw, ph = buttons["Previous"]
+                    previous = px+pw/2
+                    assert cy == py+ph/2
+                else:
+                    # The first Windows recording located only Next. That example
+                    # used two 32 pt actions with an 8 pt gap.
+                    assert w == h == 32
+                    previous = cx - 40
             else:
                 x, top, w, h = meta["button_rect_pt"]
                 px, py, pw, ph = meta["previous_rect_pt"]
                 cx, cy, previous = x+w/2, top+h/2, px+pw/2
-                assert cy == py+ph/2 and previous < cx
+                assert cy == py+ph/2
+            assert previous < cx
             with Image.open(folder / (phase + ".png")) as image:
                 assert list(image.size) == meta["size"]
                 candidate = profile(image, previous, cx, cy, scale, theme)
