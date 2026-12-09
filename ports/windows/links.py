@@ -15,7 +15,9 @@ def replay(executable, output):
     title = "Glass button sizes"
     with desktop(executable, output, arguments=["--links"], inspect_controls=True) as (capture, key, click, mouse, _):
         hwnd = capture("rest", title, 1)
-        client = comtypes.client.CreateObject(UIA.CUIAutomation, interface=UIA.IUIAutomation)
+        client = comtypes.client.CreateObject(UIA.CUIAutomation8, interface=UIA.IUIAutomation2)
+        assert client.AutoSetFocus
+        client.AutoSetFocus = False
         root = client.ElementFromHandle(hwnd)
         condition = client.CreatePropertyCondition(UIA.UIA_ControlTypePropertyId, UIA.UIA_HyperlinkControlTypeId)
         def link():
@@ -36,6 +38,7 @@ def replay(executable, output):
             value = current.GetCurrentPattern(UIA.UIA_ValuePatternId).QueryInterface(UIA.IUIAutomationValuePattern)
             snapshots.append(dict(name=name, opens=opens, runtime_id=list(current.GetRuntimeId()),
                                   destination=value.CurrentValue, read_only=bool(value.CurrentIsReadOnly),
+                                  auto_set_focus=bool(client.AutoSetFocus),
                                   invoke=bool(current.GetCurrentPropertyValue(UIA.UIA_IsInvokePatternAvailablePropertyId)),
                                   cached_invoke=cached_invoke))
             (output / "links.json").write_text(json.dumps(snapshots, indent=2) + "\n")
@@ -90,6 +93,9 @@ def replay(executable, output):
         snap("changed-ax")
         click(hwnd, 198, 50)
         snap("reopened")
+        client.AutoSetFocus = True
+        invoke_pattern().Invoke()
+        snap("default-ax")
 
 
 if __name__ == "__main__":

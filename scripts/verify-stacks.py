@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure independent SwiftUI and GPUI layout masks in logical points."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -61,8 +62,9 @@ def geometry(image, scale, theme):
     return dict(tiles=boxes, spacers_pt=gaps, dividers=rules)
 
 
-def inspect(folder, scale, theme, metal=False):
-    hits = (folder/"hits.txt").read_text().splitlines()
+def inspect(folder, scale, theme, metal=False, hits=None):
+    if hits is None:
+        hits = (folder/"hits.txt").read_text().splitlines()
     assert hits == ["mint", "blue", "coral", "mint"], (folder, hits)
     states = {}
     for name in STATES:
@@ -128,17 +130,42 @@ def linux(root, theme, reference=REFERENCE):
     return report
 
 
+def windows(folder, theme):
+    reference = REFERENCE/theme/"swiftui"
+    native = inspect(reference, 2, theme)
+    rows = json.loads((folder/"observations.json").read_text())["states"]
+    assert [r["state"] for r in rows] == list(STATES) and len({r["window"] for r in rows}) == 1
+    assert all(r["size"] == [520, 352] and r["dpi"] == 96 and r["windows"] == 1
+               and r["translation_px"] == [0, 0] for r in rows)
+    clicks = json.loads((folder/"clicks.json").read_text())
+    assert [c["point"] for c in clicks] == [[x, 270] for x in (260, 244, 228, 214, 260)]
+    for click, count in zip(clicks, (1, 2, 3, 3, 4), strict=True):
+        assert click["hits"] == native["hits"][:count], click
+    hits = [line.removeprefix("stack hit ") for line in (folder/"app.log").read_text().splitlines()
+            if line.startswith("stack hit ")]
+    trial = inspect(folder, 1, theme, hits=hits)
+    frames = {s: hashlib.sha256((folder/(s+".png")).read_bytes()).hexdigest() for s in STATES}
+    return dict(appearance=theme, score=compare(native, trial, 1), clicks=clicks, **trial, windows_frames=frames)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--linux", choices=("light", "dark"))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--linux", choices=("light", "dark"))
+    mode.add_argument("--windows", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
-    report = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
+    if args.windows:
+        report = windows(args.root, args.windows)
+    elif args.linux:
+        report = linux(args.root, args.linux)
+    else:
+        report = {t: mac(args.root, t) for t in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text()), path
     else:
         path.write_text(json.dumps(report, indent=2)+"\n")
-    for label, row in report.items():
+    for label, row in ({args.windows: report} if args.windows else report).items():
         print("Stack layout", label, row["score"])

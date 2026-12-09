@@ -146,11 +146,11 @@ def study(path, theme, linux=False, require_navigation=False):
     return result
 
 
-def errors(ref, app, linux=False):
+def errors(ref, app, max_bounds_error=1):
     rgb = {k: peak(value, app["sRGB"][k]) for k, value in ref["sRGB"].items()}
     geometry = max(peak(value, app["labelBoundsPt"][k]) for k, value in ref["labelBoundsPt"].items())
     focus = peak(ref["focusBoundsPt"], app["focusBoundsPt"])
-    assert max(rgb.values()) <= 5 and max(geometry, focus) <= (5 if linux else 1), (rgb, geometry, focus)
+    assert max(rgb.values()) <= 5 and max(geometry, focus) <= max_bounds_error, (rgb, geometry, focus)
     return dict(peakChannel=rgb, labelBoundsPt=geometry, focusBoundsPt=focus)
 
 
@@ -160,7 +160,7 @@ def grade(root, linux=None, require_navigation=False):
         ref = study(ROOT / "navigation" / linux / "swiftui", linux, require_navigation=True)
         for name in ("x11-1", "x11-2", "wayland-1", "wayland-2"):
             app = study(root / name, linux, True)
-            result[name] = dict(**app, errors=errors(ref, app, True))
+            result[name] = dict(**app, errors=errors(ref, app, max_bounds_error=5))
     else:
         for theme in ("light", "dark"):
             ref, app = [study(root / theme / src, theme, require_navigation=require_navigation)

@@ -31,6 +31,11 @@ on:
       - 'scripts/verify-windows-library.py'
       - 'scripts/verify-windows-fields.py'
       - 'scripts/verify-windows-layouts.py'
+      - 'scripts/verify-windows-links.py'
+      - 'scripts/verify-links.py'
+      - 'scripts/verify-stacks.py'
+      - 'evidence/interaction/links/navigation/*/swiftui/**'
+      - 'evidence/interaction/stacks/*/swiftui/**'
       - 'scripts/verify-sidebar.py'
       - 'scripts/verify-forms.py'
       - 'evidence/interaction/forms/light/swiftui/**'
@@ -210,6 +215,11 @@ jobs:
             /scripts/verify-windows-library.py
             /scripts/verify-windows-fields.py
             /scripts/verify-windows-layouts.py
+            /scripts/verify-windows-links.py
+            /scripts/verify-links.py
+            /scripts/verify-stacks.py
+            /evidence/interaction/links/navigation/*/swiftui/
+            /evidence/interaction/stacks/*/swiftui/
             /scripts/verify-forms.py
             /scripts/verify-sidebar.py
             /reference/interaction/sidebar.steps
@@ -230,6 +240,10 @@ jobs:
           python3 -m venv target/grading
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
+          for theme in light dark; do
+            target/grading/bin/python scripts/verify-windows-links.py "$theme" "target/windows-study/links-$theme"
+            target/grading/bin/python scripts/verify-stacks.py "target/windows-study/stacks-$theme" --windows "$theme"
+          done
           for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
             target/grading/bin/python scripts/verify-windows-layouts.py "$study" "target/windows-study/$study"
           done
