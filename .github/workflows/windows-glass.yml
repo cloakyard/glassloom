@@ -172,6 +172,8 @@ jobs:
             target/read-text "target/windows-study/$study"
             target/grading/bin/python scripts/verify-windows-library.py "$study" "target/windows-study/$study"
           done
+          target/read-text target/windows-study/accessibility
+          target/grading/bin/python scripts/verify-library-accessibility.py target/windows-study/accessibility --navigation target/windows-study/navigation --actions target/windows-study/actions
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
