@@ -226,6 +226,11 @@ def settings_access(executable, output):
         snap("slider-right")
         operate(panel, "range", "Slider", "Glass strength", "1")
         snap("edited")
+        operate(panel, "focus", "Edit", "Profile")
+        snap("tab-start")
+        for i in range(1, 5):
+            key(panel, 0x09)
+            snap(f"tab-{i}")
         key(panel, ord("W"), ctrl=True)
         assert capture("second-return", "Place Library", 2) == second
         operate(second, "invoke", "Button", "Open Settings")

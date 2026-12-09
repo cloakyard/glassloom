@@ -186,6 +186,8 @@ jobs:
           python3 -m venv target/grading
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
+          target/read-text target/windows-study/settings-access
+          target/grading/bin/python scripts/verify-library-settings-access.py target/windows-study/settings-access
           target/grading/bin/python scripts/verify-windows-fields.py target/windows-study/field-ranges
           target/read-text target/windows-study/library
           target/grading/bin/python scripts/verify-library-settings.py target/windows-study/library --windows
