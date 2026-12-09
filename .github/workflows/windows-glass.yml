@@ -147,6 +147,7 @@ jobs:
           sparse-checkout: |
             /scripts/verify-library*.py
             /scripts/verify-windows-library.py
+            /ports/windows/window_pixels.py
             /reference/interaction/LibraryActionReadback.swift
             /evidence/interaction/library*/light/swiftui/
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

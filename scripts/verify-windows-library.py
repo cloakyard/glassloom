@@ -15,6 +15,9 @@ NAV = runpy.run_path(str(ROOT / "scripts/verify-library.py"))
 ACTIONS = runpy.run_path(str(ROOT / "scripts/verify-library-actions.py"))
 
 
+missing_client_band = runpy.run_path(str(ROOT / "ports/windows/window_pixels.py"))["missing_client_band"]
+
+
 def read_lines(folder, record, state):
     png = folder / (state + ".png")
     entry = record[state]
@@ -29,6 +32,7 @@ def observations(folder, states):
         assert row["title"] == "Place Library" and row["dpi"] == 96, row
         with Image.open(folder / (row["state"] + ".png")) as im:
             assert list(im.size) == row["size"], row
+            assert not missing_client_band(im), (folder, row["state"], "incomplete client pixels")
     return rows
 
 

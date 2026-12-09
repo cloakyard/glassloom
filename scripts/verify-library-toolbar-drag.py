@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 import json
+import runpy
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,9 @@ STATES = ("rest", "pressed", "dragged", "outside", "cancelled", "outside-again",
 
 
 def grade(folder, *, windows=False, before=False):
+    if windows:
+        reader = Path(__file__).resolve().parents[1] / "ports/windows/window_pixels.py"
+        missing_client_band = runpy.run_path(str(reader))["missing_client_band"]
     events = json.loads((folder / "observations.json").read_text())
     readback = json.loads((folder / "readback.json").read_text())
     rows = events["states"]
@@ -33,10 +37,12 @@ def grade(folder, *, windows=False, before=False):
         dx, dy = row["translation_px" if windows else "translation_pt"]
         if not before:
             assert [dx, dy] == [0, 0], (name, dx, dy)
-        if name == "initial":
-            continue
         with Image.open(png) as im:
+            if windows:
+                assert not missing_client_band(im), (png, "incomplete client pixels")
             assert list(im.size) == [int(v * scale) for v in row["size"]], png
+            if name == "initial":
+                continue
             lum = np.asarray(im.convert("L"))
         # Two four-point patches on either side of the arrow, away from the glyph and rim.
         x, y = center
