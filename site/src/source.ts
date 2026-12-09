@@ -1,4 +1,10 @@
 export const sources = [
+  { path: "evidence/interaction/forms/windows/light/results.json", file: "forms-windows", label: "Windows form columns, switch input and text measurements" },
+  { path: "evidence/interaction/forms/windows/light/drag-width.json", file: "forms-windows-drag", label: "Held switch rim and released thumb on Windows and in SwiftUI" },
+  { path: "evidence/interaction/sidebar/windows/light/results.json", file: "sidebar-windows", label: "Windows section headings, selection and disclosure" },
+  { path: "evidence/interaction/sidebar/appearance-repeat/results.json", file: "sidebar-appearance-repeat", label: "SwiftUI and Glassloom sidebar background samples on a repeat Mac run" },
+  { path: "evidence/interaction/sidebar/scroll/windows/light/results.json", file: "sidebar-scroll-windows", label: "Sidebar scrolling at a height of 192 points" },
+  { path: "evidence/interaction/sidebar/scroll-215/windows/light/results.json", file: "sidebar-scroll-215", label: "Sidebar scrolling at a height of 215 points" },
   { path: "evidence/interaction/library-settings-access/windows/light/results.json", file: "settings-access", label: "Shared Settings values, keyboard focus and control dimensions" },
   { path: "evidence/interaction/fields/ranges/windows/light/results.json", file: "windows-field-ranges", label: "Windows text ranges beside native SwiftUI selections" },
   { path: "evidence/interaction/library-accessibility/windows/light/results.json", file: "library-accessibility-windows", label: "Windows assistive actions, focus and visible receipts" },

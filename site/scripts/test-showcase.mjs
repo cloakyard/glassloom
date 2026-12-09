@@ -825,11 +825,16 @@ async function checkCaptures(page) {
     assert.equal(sidebarLinux["wayland-2"].score.matched_states, sidebarData.score.matched_states);
     assert.equal(sidebarLinux["x11-1"].access.actions, 2);
     assert((await page.request.head(sidebarLinks[2])).ok());
+    if (appearance === "light") {
+      const report = await (await page.request.get(sidebarLinks[4])).json();
+      assert.deepEqual(report.headings, ["Favorites", "Library"]);
+      assert.equal(report.score.matched_states, sidebarData.score.matched_states);
+    }
     for (const state of ["folded", "reopened", "inserted", "parent"]) {
       await sidebar.locator('input[value="' + state + '"]').check();
       const shots = sidebarFigure.locator("img:visible");
-      assert.equal(await shots.count(), 4);
-      assert.equal(await sidebarFigure.locator("img." + state + ":visible").count(), 4);
+      assert.equal(await shots.count(), appearance === "light" ? 5 : 4);
+      assert.equal(await sidebarFigure.locator("img." + state + ":visible").count(), appearance === "light" ? 5 : 4);
       for (const img of await shots.all()) {
         await img.scrollIntoViewIfNeeded();
         await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
@@ -838,6 +843,19 @@ async function checkCaptures(page) {
       const description = await sidebarFigure.locator("figcaption").innerText();
       assert(description.includes(sidebarData.score.matched_states + " stops"));
       assert(description.includes({folded: "no visible highlight", reopened: "highlighted again", inserted: "103", parent: "Design is selected"}[state]));
+    }
+    const scrollCase = sidebar.locator(".scroll-test");
+    const lastRow = scrollCase.locator("img:visible");
+    assert.equal(await lastRow.count(), 3);
+    for (const img of await lastRow.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate(el => el.decode());
+    }
+    for (const link of await scrollCase.locator("a").all()) {
+      const url = new URL(await link.getAttribute("href"), origin);
+      const report = await (await page.request.get(url.href)).json();
+      assert.equal(report.max_offset_error, 0);
+      assert.equal(report.viewport_height - report.states.projects.windows.highlight_bottom, 10);
     }
     const collections = page.locator("#collection-layout");
     const visible = collections.locator("figure:visible");
@@ -988,15 +1006,31 @@ async function checkCaptures(page) {
       if (state === "collapsed") assert(caption.includes(navLinux["wayland-2"].score.shift_pt + " pt on Wayland"));
     }
     const forms = page.locator("#settings-form");
+    const dragStudy = forms.locator(".drag");
+    const dragShots = dragStudy.locator("img:visible");
+    assert.equal(await dragShots.count(), 3);
+    for (const shot of await dragShots.all()) {
+      await shot.scrollIntoViewIfNeeded();
+      await shot.evaluate(el => el.decode());
+    }
+    const dragWidths = await (await page.request.get(new URL(await dragStudy.locator("a").getAttribute("href"), origin).href)).json();
+    assert(dragWidths.left.windows.held_rim_pt > dragWidths.left.windows.released_face_pt);
+    assert((await dragStudy.innerText()).includes(dragWidths.left.swiftui.held_rim_pt + " pt in SwiftUI"));
     const form = forms.locator("figure:visible");
     const formLinks = await form.locator("a").evaluateAll(links => links.map(a => a.href));
     const formData = (await (await page.request.get(formLinks[0])).json())[appearance];
     const formLinux = await (await page.request.get(formLinks[1])).json();
     assert.equal(new URL(formLinks[2]).hash, "#build-a-settings-form");
+    if (appearance === "light") {
+      const report = await (await page.request.get(formLinks[3])).json();
+      assert.equal(report.score.max_edge_error_pt, 0);
+      assert.equal(report.callbacks.length, 21);
+      assert(Math.abs(report.travel_pt.drag - 18) <= 0.5);
+    }
     for (const state of ["wide", "compact", "mirrored", "silent", "settings"]) {
       await forms.locator('input[value="' + state + '"]').check();
       const pictures = form.locator("img:visible");
-      assert.equal(await pictures.count(), 4);
+      assert.equal(await pictures.count(), appearance === "light" ? 5 : 4);
       for (const img of await pictures.all()) {
         await img.scrollIntoViewIfNeeded();
         await img.evaluate(el => el.decode());

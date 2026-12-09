@@ -1,4 +1,9 @@
 ---
+import windows from "../../../evidence/interaction/sidebar/windows/light/results.json";
+import short from "../../../evidence/interaction/sidebar/scroll/windows/light/results.json";
+import before from "../../../evidence/interaction/sidebar/scroll/windows/before/projects.png?url";
+import swiftEnd from "../../../evidence/interaction/sidebar/scroll/light/swiftui/projects.png?url";
+import windowsEnd from "../../../evidence/interaction/sidebar/scroll/windows/light/projects.png?url";
 import mac from "../../../evidence/interaction/sidebar/results.json";
 import panel from "../../../evidence/interaction/sidebar/panel.png?url";
 const images = import.meta.glob<string>("../../../evidence/interaction/sidebar/**/{parent,folded,reopened,inserted}.png",
@@ -27,15 +32,15 @@ const systems = [
   </fieldset>
   {(["light", "dark"] as const).map(theme => <figure class={"capture-" + theme}>
     <div class="windows">
-      {systems.map(([folder, label]) => <div>
+      {(theme === "light" ? [...systems, ["windows", "Windows · 1×"]] : systems).map(([folder, label]) => <div>
         <span>{label}</span>
         <div class:list={["viewport", {metal: folder === "gpui"}]}>
           {states.map(([state, , description]) => {
-            const prefix = folder === "swiftui" || folder === "gpui" ? "" : "linux/";
-            const path = "../../../evidence/interaction/sidebar/" + prefix + theme + "/" + folder + "/" + state + ".png";
+            const directory = folder === "windows" ? "windows/light" : (folder === "swiftui" || folder === "gpui" ? "" : "linux/") + theme + "/" + folder;
+            const path = "../../../evidence/interaction/sidebar/" + directory + "/" + state + ".png";
             if (!images[path]) throw new Error("Missing sidebar capture " + path);
-            return <img class={state} src={images[path]} width={folder === "x11-1" ? 520 : 1040}
-              height={folder === "x11-1" ? 352 : folder === "gpui" ? 770 : 704}
+            return <img class={state} src={images[path]} width={folder === "x11-1" || folder === "windows" ? 520 : 1040}
+              height={folder === "x11-1" || folder === "windows" ? 352 : folder === "gpui" ? 770 : 704}
               alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
           })}
         </div>
@@ -43,10 +48,21 @@ const systems = [
     </div>
     <figcaption>
       {states.map(([state, , description]) => <span class={state}>{description}</span>)}
-      <p>Selection and row placement matched SwiftUI at all {mac[theme].score.matched_states} stops. On Linux, assistive tools can open a folder and select its child. The button name changes, but the expanded flag stays off.</p>
-      <span class="study-links"><a href="/source/sidebar-mac.txt">Mac measurements</a><a href={"/source/sidebar-linux-" + theme + ".txt"}>Linux measurements</a><a href={panel}>View the example</a><a href="/guide/#build-a-sidebar">Build a sidebar</a></span>
+      <p>Selection and row placement matched SwiftUI at all {mac[theme].score.matched_states} stops. On Linux, assistive tools can open a folder and select its child. The button name changes, but the expanded flag stays off. {theme === "light" && <>Windows exposed both section titles throughout the {windows.score.matched_states} states.</>}</p>
+      <span class="study-links"><a href="/source/sidebar-mac.txt">Mac measurements</a><a href={"/source/sidebar-linux-" + theme + ".txt"}>Linux measurements</a><a href={panel}>View the example</a><a href="/guide/#build-a-sidebar">Build a sidebar</a>{theme === "light" && <a href="/source/sidebar-windows.txt">Windows measurements</a>}</span>
+      <p>A repeat on Mac picked up a warmer SwiftUI sidebar in both appearances. Glassloom still draws the color in the original captures above. <a href="/source/sidebar-appearance-repeat.txt">Compare the background samples</a></p>
     </figcaption>
   </figure>)}
+  <section class="scroll-test" aria-labelledby="sidebar-last-row">
+    <h3 id="sidebar-last-row">Scroll to the last row</h3>
+    <p>In a 192 pt sidebar, press Down from Archive to Projects. The earlier Windows build put the highlight against the window edge. SwiftUI leaves {short.viewport_height - short.states.projects.swiftui.highlight_bottom} pt underneath. Glassloom now matches that spacing.</p>
+    <div class="windows">{[["Earlier Windows", before], ["SwiftUI", swiftEnd], ["Windows now", windowsEnd]].map(([label, image]) =>
+      <div><span>{label}</span><div class="viewport short-sidebar">
+        <img src={image} width={label === "SwiftUI" ? 1040 : 520} height={label === "SwiftUI" ? 384 : 192}
+          loading="lazy" alt={label + " with Projects selected at the bottom of the sidebar."}/>
+      </div></div>)}</div>
+    <p class="study-links"><a href="/source/sidebar-scroll-windows.txt">192 pt measurements</a><a href="/source/sidebar-scroll-215.txt">215 pt measurements</a></p>
+  </section>
 </section>
 <style>
   #sidebar-selection:not(:has([value="parent"]:checked)) .parent,
@@ -58,4 +74,7 @@ const systems = [
   .viewport { overflow: hidden; aspect-ratio: 248 / 302; border-radius: var(--air-radius-control); }
   .windows .viewport img { inline-size: calc(100% * 520 / 248); max-inline-size: none; }
   .metal img { margin-block-start: calc(-100% * 32 / 248); }
+  .scroll-test { margin-block-start: var(--air-space-16); }
+  .scroll-test .windows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .viewport.short-sidebar { aspect-ratio: 248 / 192; }
 </style>

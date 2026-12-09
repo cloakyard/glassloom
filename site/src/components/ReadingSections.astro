@@ -2,6 +2,7 @@
 // Group the rendered repository Markdown into the same sections as the policy.
 // The input is trusted, build-time content from the integration guide and roadmap.
 const html = (await Astro.slots.render("default"))
+  .replaceAll('href="research.md#keyboard-scrolling-between-sections"', 'href="/showcase/studies/#sidebar-selection"')
   .replaceAll('href="research.md#assistive-editing-in-settings"', 'href="/showcase/studies/#settings-access"')
   .replaceAll('href="research.md#the-settings-window"', 'href="/showcase/studies/#library-settings"')
   .replaceAll('href="../crates/glassloom/examples/library/settings.rs"', 'href="/source/library-settings.rs.txt"')
