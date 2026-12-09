@@ -36,6 +36,9 @@ def field_and_rows(row, names, selected, query):
     fields = [c for c in controls if c["role"] == "Edit" and c["name"] == "Find places"]
     assert len(fields) == 1 and fields[0]["value"] == query, row["state"]
     assert any(c["role"] == "Tree" and c["name"] == "Places" for c in controls), row["state"]
+    labels = {c["name"] for c in controls if c["role"] == "Text"}
+    count = f"{len(names)} place" + ("s" if len(names) != 1 else "")
+    assert {"Selected: " + selected, count} <= labels, (row["state"], labels)
     items = [c for c in controls if c["role"] == "TreeItem"]
     assert [c["name"] for c in items] == names, (row["state"], items)
     marked = [c["name"] for c in items if c["selected"]]

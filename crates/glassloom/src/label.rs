@@ -110,7 +110,17 @@ fn accessible_text(
         .inset_0()
         .size_full(),
     );
-    #[cfg(all(not(target_os = "macos"), not(gpui_accesskit)))]
+    #[cfg(target_os = "windows")]
+    let label = {
+        use crate::windows_access::*;
+        let mut node = Node::new(Role::Label);
+        node.set_value(title.to_string());
+        label.child(control(None, None, node, None, |_, _, _| {}))
+    };
+    #[cfg(all(
+        not(any(target_os = "macos", target_os = "windows")),
+        not(gpui_accesskit)
+    ))]
     let _ = title;
     label
 }
