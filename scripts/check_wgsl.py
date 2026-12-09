@@ -176,6 +176,24 @@ if not increased_contrast:
             tile = np.s_[284*density:316*density, 424*density:496*density]
             error = abs(replay[tile]-np.asarray(glass.convert("RGB"))[tile])
             assert error.mean() < 1.5 and np.percentile(error, 99) <= 5, (language, density, error.mean(), np.percentile(error, 99))
+        chart = root/"evidence/interaction/clear-capsules/after"/theme/f"x11-{density}"
+        with Image.open(chart/"bare.png") as bare:
+            source = bare.convert("RGBA")
+        for state, strength in (("clear", 0.), ("quarter", .25)):
+            with Image.open(chart/(state+".png")) as capture:
+                live = np.asarray(capture.convert("RGB"))
+            for width, height, y in ((72, 32, 60), (104, 48, 180), (140, 64, 300)):
+                for x in (96, 280, 464):
+                    replay = render(source, y*density, strength, cx=x*density, scale=density,
+                                    continuous=(width, height, height/2))
+                    tile = np.s_[(y-height//2)*density:(y+height//2)*density,
+                                 (x-width//2)*density:(x+width//2)*density]
+                    error = abs(replay[tile]-live[tile])
+                    # Quarter strength samples the reconstructed lower-resolution mips.
+                    mean_limit = .8 if state == "clear" else 2.25
+                    assert error.mean() < mean_limit and np.percentile(error, 99) <= 5, (
+                        language, density, state, width, x, error.mean(), np.percentile(error, 99))
+    print(f"{language} replayed 36 Clear and quarter-strength Vulkan crops")
     print(f"{language} continuous corners matched 74 live Vulkan crops")
     print(f"{language} replayed both Vulkan bitmap densities")
 

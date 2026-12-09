@@ -8,6 +8,7 @@ nested_scroll=0
 nested_page=
 field_study=fields
 example=linux_glass
+clear_chart=0
 indicator_test=indicators
 checkbox_button=0
 surface_loss=0
@@ -84,6 +85,7 @@ elif [ "${1:-}" = --splits ]; then
 elif [ "${1:-}" = --images ]; then
     example=images
     shift
+    if [ "${1:-}" = --clear-chart ]; then clear_chart=1; shift; fi
 elif [ "${1:-}" = --gradients ]; then
     example=gradients
     shift
@@ -279,7 +281,7 @@ for backend in x11 wayland; do
             navigation) run_window -e GLASS_NAVIGATION=1 ;;
             forms) run_window -e GLASS_FORMS=1 ;;
             splits) run_window -e GLASS_SPLITS=1 ;;
-            images) run_window -e GLASS_IMAGES=1 ;;
+            images) run_window -e GLASS_IMAGES=1 -e GLASS_CLEAR_CHART="$clear_chart" ;;
             gradients) run_window -e GLASS_GRADIENTS=1 ;;
             paths) run_window -e GLASS_PATHS=1 ;;
             adaptive) run_window -e GLASS_ADAPTIVE=1 ;;
@@ -306,6 +308,10 @@ if [ "$example" = scroll_glass ]; then
 fi
 if [ "$shape_motion" = 1 ]; then
     "${PYTHON:-python3}" scripts/verify-shape-motion.py "$out" --linux "$appearance"
+    exit 0
+fi
+if [ "$clear_chart" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-clear-capsules.py --linux-run "$out" "$appearance"
     exit 0
 fi
 if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = images ] || [ "$example" = gradients ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = collections ]; then

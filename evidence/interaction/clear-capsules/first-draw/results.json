@@ -1,0 +1,9 @@
+{
+  "delay_after_key_seconds": 0.45,
+  "first_clear_sample": {
+    "x11-1": "bare",
+    "x11-2": "bare",
+    "wayland-1": "clear",
+    "wayland-2": "clear"
+  }
+}

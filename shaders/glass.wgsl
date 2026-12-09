@@ -168,7 +168,13 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
     let capsule = material.members == 1.0 && !button && material.bend > 0.0
         && radius == min(member_half.x, member_half.y) && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let capsule_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), capsule);
-    if capsule_weight > 0.0 {
+    if capsule && continuous && material.strength < 0.5 && material.bend > 1.25 * radius {
+        // Clear has a shorter edge ray and a broader transition into the flat face.
+        let limit = 1.25 * radius / material.bend;
+        let t = saturate(-distance * sqrt(limit) / max(0.55 * radius, material.scale));
+        let clear_reach = limit * (1.0 - sqrt(t * (2.0 - t)));
+        reach = mix(clear_reach, reach * radius / material.bend, 2.0 * material.strength);
+    } else if capsule_weight > 0.0 {
         // At Regular strength a small capsule samples at most one cap radius away.
         reach *= mix(1.0, min(1.0, radius / material.bend), capsule_weight);
     }

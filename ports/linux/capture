@@ -138,6 +138,7 @@ else
     set_appearance light
 fi
 options=()
+if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then options+=(--clear-chart); fi
 if [[ ${GLASS_NESTED_SCROLL:-0} == 1 ]]; then options+=(--nested); fi
 if [[ ${GLASS_NESTED_PAGE:-} == horizontal ]]; then options+=(--horizontal-page); fi
 if [[ -n ${GLASS_NESTED_PAGE:-} && $backend == wayland ]]; then options+=(--record-wheel); fi
@@ -290,11 +291,31 @@ PYTHON
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
         states=(standard shifted translucent restored)
         if [[ ${GLASS_IMAGES:-0} == 1 ]]; then states=(center start end overflow glass restored); fi
+        if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then states=(bare clear quarter regular frosted return); fi
         for state in "${states[@]}"; do
             if [[ $state != "${states[0]}" ]]; then key c; sleep .45; fi
             capture "$state"
+            if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then
+                # The first pipeline draw may arrive after the fixed sample on software Vulkan.
+                # Preserve stale samples, then wait for the input to appear without resending it.
+                signature=$(identify -format '%#' "$out/$state.png")
+                retries=0
+                while [[ $signature == "${previous_signature:-}" && $retries -lt 20 ]]; do
+                    if [[ $retries == 0 ]]; then cp "$out/$state.png" "$out/$state-first.png"; fi
+                    sleep .1
+                    capture "$state"
+                    signature=$(identify -format '%#' "$out/$state.png")
+                    retries=$((retries+1))
+                done
+                printf '%s\t%s\n' "$state" "$retries" >> "$out/chart-settle.tsv"
+                if [[ $signature == "${previous_signature:-}" ]]; then
+                    echo "$backend $scale× did not present the $state chart" >&2
+                    exit 1
+                fi
+                previous_signature=$signature
+            fi
         done
-        if [[ ${GLASS_IMAGES:-0} == 1 ]]; then
+        if [[ ${GLASS_IMAGES:-0} == 1 && ${GLASS_CLEAR_CHART:-0} != 1 ]]; then
             strength() {
                 for ((i=0; i<$2; i++)); do key "$1"; done
                 sleep .45

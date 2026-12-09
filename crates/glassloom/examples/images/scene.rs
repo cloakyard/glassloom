@@ -122,3 +122,46 @@ impl Artwork {
             .child(panel)
     }
 }
+
+/// Stationary lenses on three independent optical targets. The same 140 × 30
+/// source fills each row, so only the lens dimensions vary between rows.
+pub struct RefractionChart(GlassImage);
+
+impl RefractionChart {
+    pub const STATES: [&'static str; 6] =
+        ["bare", "clear", "quarter", "regular", "frosted", "return"];
+
+    pub fn new(cx: &mut App) -> Self {
+        let pixels = include_bytes!("refraction.rgba");
+        Self(GlassImage::from_rgba8(140, 30, 1., pixels.to_vec(), cx).unwrap())
+    }
+
+    pub fn scene(&self, step: usize) -> Div {
+        let strength = [None, Some(0.), Some(0.25), Some(0.5), Some(1.), Some(0.)][step];
+        let mut chart = div().relative().size_full();
+        for (y, width, height) in [(60., 72., 32.), (180., 104., 48.), (300., 140., 64.)] {
+            chart = chart.child(
+                div()
+                    .absolute()
+                    .top(px(y - 60.))
+                    .w(px(560.))
+                    .h(px(120.))
+                    .child(self.0.clone().resizable()),
+            );
+            if let Some(strength) = strength {
+                for x in [96., 280., 464.] {
+                    chart = chart.child(
+                        div()
+                            .absolute()
+                            .left(px(x - width / 2.))
+                            .top(px(y - height / 2.))
+                            .w(px(width))
+                            .h(px(height))
+                            .child(GlassSurface::default_shape_at_strength(strength)),
+                    );
+                }
+            }
+        }
+        chart
+    }
+}

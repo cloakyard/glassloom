@@ -15,6 +15,7 @@ done
 "$python" scripts/verify-button-scroll.py evidence/interaction/button/scroll/paired/stripes --stripes --display --check-recorded
 "$python" scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
 "$python" scripts/verify-bitmap-refraction.py --check-recorded
+"$python" scripts/verify-clear-capsules.py --check-recorded
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded

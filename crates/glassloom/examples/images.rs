@@ -5,22 +5,35 @@ use glassloom::gpui::{
     App, Application, Bounds, Context, FocusHandle, KeyDownEvent, Render, Window, WindowBounds,
     WindowOptions, prelude::*, px, size,
 };
+enum Content {
+    Artwork(scene::Artwork),
+    Chart(scene::RefractionChart),
+}
+
 struct Example {
     root: FocusHandle,
     state: usize,
     strength_step: u8,
-    art: scene::Artwork,
+    content: Content,
 }
 
 impl Render for Example {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.art
-            .scene(w, self.state, f32::from(self.strength_step) / 20.)
-            .track_focus(&self.root)
-            .on_key_down(cx.listener(|view, event: &KeyDownEvent, _, cx| {
+        let (view, states) = match &self.content {
+            Content::Artwork(art) => (
+                art.scene(w, self.state, f32::from(self.strength_step) / 20.),
+                scene::STATES.len(),
+            ),
+            Content::Chart(chart) => (
+                chart.scene(self.state),
+                scene::RefractionChart::STATES.len(),
+            ),
+        };
+        view.track_focus(&self.root).on_key_down(cx.listener(
+            move |view, event: &KeyDownEvent, _, cx| {
                 match event.keystroke.key.as_str() {
-                    "c" if !event.is_held => view.state = (view.state + 1) % scene::STATES.len(),
-                    "left" | "right" => {
+                    "c" if !event.is_held => view.state = (view.state + 1) % states,
+                    "left" | "right" if matches!(view.content, Content::Artwork(_)) => {
                         view.state = scene::GLASS;
                         view.strength_step = if event.keystroke.key == "left" {
                             view.strength_step.saturating_sub(1)
@@ -31,7 +44,8 @@ impl Render for Example {
                     _ => return,
                 }
                 cx.notify();
-            }))
+            },
+        ))
     }
 }
 
@@ -58,7 +72,11 @@ fn main() {
                     state: 0,
                     strength_step: 10,
                     root,
-                    art: scene::Artwork::new(cx),
+                    content: if std::env::args().any(|arg| arg == "--clear-chart") {
+                        Content::Chart(scene::RefractionChart::new(cx))
+                    } else {
+                        Content::Artwork(scene::Artwork::new(cx))
+                    },
                 })
             },
         );
