@@ -1,4 +1,4 @@
-//! A row or column of equal circular buttons sharing one backdrop.
+//! A row or column of equal circular buttons sharing one glass surface.
 use crate::{GlassButton, GlassMaterial, GlassSurface};
 use gpui::{App, Axis, ElementId, Pixels, Window, div, prelude::*, px};
 
@@ -13,6 +13,7 @@ pub struct GlassToolbarGroup {
     diameter: Pixels,
     gap: Pixels,
     spacing: Pixels,
+    capsule_thickness: Option<Pixels>,
     axis: Axis,
     strength: f32,
     opaque: bool,
@@ -32,6 +33,7 @@ impl GlassToolbarGroup {
             diameter,
             gap: px(8.),
             spacing: px(32.),
+            capsule_thickness: None,
             axis: Axis::Horizontal,
             strength: GlassMaterial::Regular.strength(),
             opaque: false,
@@ -58,6 +60,18 @@ impl GlassToolbarGroup {
     /// Distance over which adjacent glass faces blend, independent of layout.
     pub fn spacing(mut self, spacing: Pixels) -> Self {
         self.spacing = spacing;
+        self
+    }
+
+    /// Paint one continuous capsule behind the buttons, including across the gaps.
+    /// Thickness is measured across the row or column. Button diameter and gap
+    /// still determine the hit areas. Blending distance only applies to circles.
+    pub fn capsule(mut self, thickness: Pixels) -> Self {
+        assert!(
+            f32::from(thickness).is_finite() && thickness > px(0.),
+            "expected a positive, finite capsule thickness"
+        );
+        self.capsule_thickness = Some(thickness);
         self
     }
 
@@ -113,29 +127,40 @@ impl RenderOnce for GlassToolbarGroup {
         let axis = self.axis;
         let lift = (self.toolbar_highlight && count == 2)
             .then(crate::toolbar_highlight::PairLift::default);
+        let thickness = self.capsule_thickness.unwrap_or(self.diameter);
+        let cross = thickness.max(self.diameter);
         let surface =
             GlassSurface::at_strength(self.strength, self.diameter * 0.5).opaque(self.opaque);
-        let surface = match axis {
-            Axis::Horizontal => surface.horizontal_group(count, self.gap, self.spacing),
-            Axis::Vertical => surface.vertical_group(count, self.gap, self.spacing),
-        };
         row = match axis {
-            Axis::Horizontal => row.w(length).h(self.diameter),
-            Axis::Vertical => row.flex_col().w(self.diameter).h(length),
+            Axis::Horizontal => row.w(length).h(cross),
+            Axis::Vertical => row.flex_col().w(cross).h(length),
         };
-        if let Some(lift) = lift.clone() {
-            row = row.child(
-                gpui::canvas(
-                    |_, _, _| (),
-                    move |bounds, _, window, _| surface.paint(lift.bounds(bounds, axis), window),
-                )
-                .absolute()
-                .inset_0()
-                .size_full(),
-            );
-        } else {
-            row = row.child(surface);
-        }
+        let surface = match (self.capsule_thickness, axis) {
+            (Some(_), _) => surface.continuous_corners(true),
+            (None, Axis::Horizontal) => surface.horizontal_group(count, self.gap, self.spacing),
+            (None, Axis::Vertical) => surface.vertical_group(count, self.gap, self.spacing),
+        };
+        let paint_lift = lift.clone();
+        let capsule = self.capsule_thickness.is_some();
+        let backdrop = gpui::canvas(
+            |_, _, _| (),
+            move |bounds, _, window, _| {
+                let bounds = paint_lift
+                    .as_ref()
+                    .map_or(bounds, |lift| lift.bounds(bounds, axis));
+                let mut surface = surface;
+                if capsule {
+                    surface.radius = bounds.size.width.min(bounds.size.height) * 0.5;
+                }
+                surface.paint(bounds, window);
+            },
+        )
+        .absolute();
+        let inset = (cross - thickness) * 0.5;
+        row = row.child(match axis {
+            Axis::Horizontal => backdrop.left_0().top(inset).w_full().h(thickness),
+            Axis::Vertical => backdrop.top_0().left(inset).h_full().w(thickness),
+        });
         for (index, mut button) in self.buttons.into_iter().enumerate() {
             button.toolbar_highlight = self.toolbar_highlight;
             button.toolbar_lift = lift.clone().map(|lift| (lift, index));

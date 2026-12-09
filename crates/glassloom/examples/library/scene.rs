@@ -187,8 +187,9 @@ impl Render for Library {
         let detail = selected.map_or("No selection", |i| PLACES[i]);
         let prefs = self.settings.prefs.read(cx);
         let mut group = GlassToolbarGroup::new("navigation", px(32.))
+            .capsule(px(36.))
             .toolbar_highlight(true)
-            .gap(px(4.))
+            .gap(px(8.))
             .strength(prefs.strength as f32);
         for (label, forward) in [("Previous", false), ("Next", true)] {
             let owner = cx.weak_entity();

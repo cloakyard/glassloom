@@ -163,6 +163,7 @@ fn materials_and_controls() {
     element(button().on_shared_circle(px(44.)));
     element(
         GlassToolbarGroup::new("tools", px(44.))
+            .capsule(px(40.))
             .toolbar_highlight(true)
             .axis(Axis::Horizontal)
             .gap(gap)
