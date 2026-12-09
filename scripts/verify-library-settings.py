@@ -26,10 +26,12 @@ def normalized(line):
 
 def grade(folder, theme, engine, require_pixels):
     raw = json.loads((folder / "observations.json").read_text())
-    assert raw["appearance"] == theme
+    windows = engine == "windows"
+    if not windows:
+        assert raw["appearance"] == theme
     if engine in LINUX:
         assert raw["backend"] == engine.split("-")[0]
-    else:
+    elif not windows:
         assert raw["secondLinkAX"] == "AXPress 0", (folder, raw["secondLinkAX"])
         assert raw["os"] and all(isinstance(raw[k], bool) for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
     states = raw["states"]
@@ -53,24 +55,28 @@ def grade(folder, theme, engine, require_pixels):
         assert by_name[n]["window"] not in (original, second)
     for row in states:
         state = row["state"]
-        assert row["windows"] == STATES[state] and row["scale"] == (int(engine[-1]) if engine in LINUX else 2)
+        assert row["windows"] == STATES[state]
+        scale = row["dpi"] / 96 if windows else row["scale"]
+        expected_scale = int(engine[-1]) if engine in LINUX else (1 if windows else 2)
+        assert scale == expected_scale
         is_library = row["title"] == "Place Library"
         assert is_library == (state in ("library", "returned", "typed", "refocused", "closed", "second", "second-return"))
         expected = INITIAL if state in ("library", "opened", "reused") else EDITED
         if state == "tracking":
             expected = EDITED.replace("100%", "75%")
-        labels = row["labels"]
         required = [expected]
         if is_library:
             required.append("1 place" if state in ("refocused", "closed") else "4 places")
-        assert all(value in labels for value in required), (folder, state, required, labels)
-        assert ("Still water" in labels) == (state == "library"), (folder, state, "preview visibility")
+        if not windows:
+            labels = row["labels"]
+            assert all(value in labels for value in required), (folder, state, required, labels)
+            assert ("Still water" in labels) == (state == "library"), (folder, state, "preview visibility")
         png = folder / (state + ".png")
         with Image.open(png) as img:
             low, high = img.convert("L").getextrema()
             assert img.format == "PNG" and low < high, png
             if state == "tracking":
-                settings_size = [v / row["scale"] for v in img.size]
+                settings_size = [v / scale for v in img.size]
                 body = img.convert("RGB").crop((22, 86, img.width - 22, img.height - 24))
                 background = list(max(body.getcolors(body.width * body.height))[1])
         if readback:
@@ -82,13 +88,13 @@ def grade(folder, theme, engine, require_pixels):
         "states": len(states),
         "window_size_pt": settings_size,
         "body_rgb": background,
-        "second_link_action": raw["secondLinkAX"] if engine not in LINUX else "AT-SPI click",
+        "second_link_action": "pointer click" if windows else ("AT-SPI click" if engine in LINUX else raw["secondLinkAX"]),
         "repeated_shortcut_reused_window": True,
         "reopen_retained_window_id": by_name["opened"]["window"] == by_name["linked"]["window"],
         "second_library_received_edits": True,
         "strength_percent": [50, 75, 100],
         "places_after_close_typing_and_find": [4, 4, 1],
-        "focus_roles": {n: by_name[n]["focusedRole"] for n in ("opened", "tracking", "returned", "refocused", "second-return")},
+        "focus_roles": None if windows else {n: by_name[n]["focusedRole"] for n in ("opened", "tracking", "returned", "refocused", "second-return")},
         "screenshots_with_confirmed_text": len(readback),
     }
 
@@ -96,14 +102,25 @@ def grade(folder, theme, engine, require_pixels):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?", default=ARCHIVE)
-    parser.add_argument("--linux", choices=("light", "dark"))
+    platform = parser.add_mutually_exclusive_group()
+    platform.add_argument("--linux", choices=("light", "dark"))
+    platform.add_argument("--windows", action="store_true", help="check the 96 DPI desktop replay against the light SwiftUI reference")
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
-    if args.linux:
+    if args.windows:
+        report = grade(args.root, "light", "windows", True)
+        reference = grade(ARCHIVE / "light/swiftui", "light", "swiftui", True)
+        for field in ("states", "strength_percent", "places_after_close_typing_and_find",
+                      "body_rgb", "repeated_shortcut_reused_window", "second_library_received_edits"):
+            assert report[field] == reference[field], field
+        # Win32 captures the client rectangle. The SwiftUI image includes the title bar.
+        report["client_size_dip"] = report.pop("window_size_pt")
+        assert report["client_size_dip"][0] == reference["window_size_pt"][0]
+    elif args.linux:
         report = {e: grade(args.root / e, args.linux, e, args.check_recorded) for e in LINUX}
     else:
         report = {t: {e: grade(args.root / t / e, t, e, True) for e in ("swiftui", "gpui")} for t in ("light", "dark")}
-    if not args.linux:
+    if not args.linux and not args.windows:
         for theme, runs in report.items():
             before = args.root / "before" / theme
             if before.exists():

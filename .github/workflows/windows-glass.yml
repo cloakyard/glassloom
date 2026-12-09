@@ -15,6 +15,12 @@ on:
       - 'crates/glassloom/examples/surface.rs'
       - 'crates/glassloom/Cargo.toml'
       - 'scripts/verify-windows.py'
+      - 'scripts/verify-library-settings.py'
+      - 'reference/interaction/LibraryActionReadback.swift'
+      - 'crates/glassloom/src/**'
+      - 'Cargo.lock'
+      - 'evidence/macos/**/steps-*.png'
+      - 'evidence/interaction/library-settings/light/swiftui/**'
       - 'patches/*.patch'
 
 permissions:
@@ -48,7 +54,9 @@ jobs:
             /evidence/macos/dark/strength/steps-swiftui-frosted.png
       - name: Prepare pinned GPUI
         shell: bash
-        run: ./scripts/prepare
+        run: |
+          ./scripts/prepare
+          ./scripts/prepare
       - name: Record native environment
         shell: pwsh
         run: |
@@ -111,3 +119,34 @@ jobs:
           name: windows-glass
           path: target/windows-study/
           if-no-files-found: warn
+
+  settings-readback:
+    needs: native
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/verify-library-settings.py
+            /reference/interaction/LibraryActionReadback.swift
+            /evidence/interaction/library-settings/light/swiftui/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-glass
+          path: target/windows-study
+      - name: Read the Windows screenshots and compare with SwiftUI
+        run: |
+          python3 -m venv target/grading
+          target/grading/bin/pip install Pillow
+          xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
+          target/read-text target/windows-study/library
+          target/grading/bin/python scripts/verify-library-settings.py target/windows-study/library --windows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: settings-readback
+          path: |
+            target/windows-study/library/readback.json
+            target/windows-study/library/results.json
