@@ -29,12 +29,15 @@ def command(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
-def windows():
+def windows(title="Place Library"):
     if backend == "x11":
-        return {wid: wid for wid in command("xdotool", "search", "--onlyvisible", "--name", "^Place Library$").split()}
+        result = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "^" + title + "$"], text=True, stdout=subprocess.PIPE)
+        if result.returncode not in (0, 1):
+            result.check_returncode()
+        return {wid: wid for wid in result.stdout.split()}
     tree = json.loads(command("swaymsg", "-t", "get_tree"))
     def visit(node):
-        if node.get("pid") == int(pid) and node.get("name") == "Place Library":
+        if node.get("pid") == int(pid) and node.get("name") == title:
             yield str(node["id"]), json.dumps(node["rect"])
         for child in node["nodes"] + node["floating_nodes"]:
             yield from visit(child)
@@ -54,8 +57,9 @@ def key(name):
         command("xdotool", "key", name)
     elif name == "shift+F10":
         command("wtype", "-M", "shift", "-k", "F10", "-m", "shift")
-    elif name == "ctrl+f":
-        command("wtype", "-s", "100", "-M", "ctrl", "-k", "f", "-m", "ctrl", "-s", "100")
+    elif name.startswith("ctrl+"):
+        letter = name.split("+")[1]
+        command("wtype", "-s", "100", "-M", "ctrl", "-k", letter, "-m", "ctrl", "-s", "100")
     else:
         command("wtype", "-s", "100", "-k", name, "-s", "100")
 
@@ -117,9 +121,101 @@ def snap(state, wid, root):
                        text=texts, focusedRole=focus.get_role_name() if focus else "", focusedName=[focus.get_name()] if focus else []))
 
 
+def replay_settings(original, root):
+    title = "Library Settings"
+    states = []
+
+    libraries = [root]
+
+    def opened():
+        wid, = eventually(lambda: windows(title), "Settings did not open")
+        panel = eventually(lambda: next((w for w in ax_windows() if w not in libraries), None), "No accessible Settings window")
+        return wid, panel
+
+    def active():
+        if backend == "x11":
+            return subprocess.check_output(["xdotool", "getactivewindow"], text=True).strip()
+        tree = json.loads(subprocess.check_output(["swaymsg", "-t", "get_tree"]))
+        def visit(node):
+            if node.get("focused"):
+                return str(node["id"])
+            return next((wid for child in node["nodes"] + node["floating_nodes"] if (wid := visit(child))), None)
+        return visit(tree)
+
+    def record(state, wid, window, name):
+        time.sleep(.45)
+        assert active() == wid, (state, active(), wid)
+        snapshot(backend, windows(name)[wid], str(out/(state + ".png")))
+        entries = list(nodes(window))
+        focus = next((n.get_role_name() for n in entries if n.get_state_set().contains(Atspi.StateType.FOCUSED)), "")
+        states.append(dict(state=state, title=name, window=wid, windows=len(windows()) + len(windows(title)),
+                           labels=[text(n) for n in entries], focusedRole=focus, scale=scale))
+        (out/"observations.json").write_text(json.dumps(dict(backend=backend, appearance=os.environ["GLASS_APPEARANCE"],
+                                                             states=states), indent=2) + "\n")
+
+    key("ctrl+f")
+    record("library", original, root, "Place Library")
+    key("ctrl+comma")
+    wid, panel = opened()
+    record("opened", wid, panel, title)
+    key("ctrl+comma")
+    key("ctrl+comma")
+    record("reused", wid, panel, title)
+    key("ctrl+a")
+    for letter in "atlas":
+        key(letter)
+    with fixture_pointer(backend, scale, windows(title)[wid]) as pointer:
+        def bounds(label, roles):
+            entries = list(nodes(panel))
+            return rect(next(n for n in entries if n.get_name() == label and n.get_role_name() in roles))
+        for label, roles in [("Show previews", ("toggle button", "check box", "switch")), ("Large", ("radio button",))]:
+            x, y, width, height = bounds(label, roles)
+            pointer("move", round(x + width/2), round(y + height/2))
+            pointer("press")
+            pointer("release")
+        x, y, width, height = bounds("Glass strength", ("slider",))
+        pointer("move", round(x + width/2), round(y + height/2))
+        pointer("press")
+        for i in range(1, 7):
+            pointer("move", round(x + width/2 + (width/2 - 2)*i/6), round(y + height/2))
+            if i == 3:
+                record("tracking", wid, panel, title)
+        pointer("release")
+    record("edited", wid, panel, title)
+    key("ctrl+w")
+    eventually(lambda: not windows(title), "Settings did not close")
+    record("returned", original, root, "Place Library")
+    key("p")
+    record("typed", original, root, "Place Library")
+    key("ctrl+f")
+    key("p")
+    record("refocused", original, root, "Place Library")
+    press(root, "Open Settings")
+    wid, panel = opened()
+    record("linked", wid, panel, title)
+    key("ctrl+w")
+    eventually(lambda: not windows(title), "Reopened Settings did not close")
+    record("closed", original, root, "Place Library")
+    press(root, "New Window")
+    second, = eventually(lambda: set(windows()) - {original}, "No second library")
+    other = eventually(lambda: next((w for w in ax_windows() if w != root), None), "No accessible second library")
+    libraries.append(other)
+    record("second", second, other, "Place Library")
+    press(other, "Open Settings")
+    wid, panel = opened()
+    record("second-link", wid, panel, title)
+    key("ctrl+w")
+    eventually(lambda: not windows(title), "Settings did not close from second library")
+    record("second-return", second, other, "Place Library")
+
+
 original, = windows()
 root, = eventually(ax_windows, "No accessible library window")
 resize(original, 680)
+if os.environ.get("GLASS_LIBRARY_SETTINGS") == "1":
+    replay_settings(original, root)
+    sys.exit(0)
+
 if os.environ.get("GLASS_LIBRARY_ACTIONS") == "1":
     def record(name):
         time.sleep(.45)

@@ -74,6 +74,7 @@ xwayland disable
 seat seat0 fallback true
 default_border none
 for_window [title="$title"] floating enable, border none
+for_window [title="^Library Settings$"] floating enable, border none
 SWAY
     sway --unsupported-gpu -c "$XDG_RUNTIME_DIR/sway.conf" >"$out/display.log" 2>&1 &
     display_pid=$!
