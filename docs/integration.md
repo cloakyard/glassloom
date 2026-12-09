@@ -294,7 +294,7 @@ On Windows, give each switch, segmented picker and slider a name in its construc
 
 ## Search a collection
 
-Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.
+Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac, `cargo run --locked -p glassloom --features windows-glass --example search` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.
 
 Create a `GlassSearch` entity once in your view constructor. Keep it in the host so focus, selection and the composing range survive a render.
 
@@ -319,9 +319,11 @@ fn search<T: 'static>(window: &mut Window, cx: &mut Context<T>) -> Entity<GlassS
 
 Mount the entity with `.child(self.search.clone())`. Give it the full toolbar width and let the suggestion panel overlap the results. The field is right-aligned. The toolbar occupies 52 pt plus 36 pt when scopes are visible. Use `cx.observe` to rerender your results from `.query()` and `.scope()`. Subscribe to `GlassSearchSubmit` for an explicit search action. The [working scene](../crates/glassloom/examples/search/scene.rs) shows both callbacks and uses `GlassContentUnavailableView::search(query)` when no rows match.
 
+Use a descriptive prompt such as “Find places”. Windows UI Automation exposes it as the edit control’s name. Setting its value updates the query and refreshes the open suggestions. Text clients can select a range for replacement, and Escape after a completion dismisses the field. [Windows search comparison](research.md#windows-search-and-nested-scrolling)
+
 The provider supplies up to eight visible suggestions. Call `.refresh(cx)` when the underlying data changes. `.set_query(text, cx)` replaces the text and closes suggestions without submitting. Keep expensive lookups outside the render path. Keyboard completion emits one submit event per Return. The [SwiftUI comparison](research.md#search-and-completion) records an extra callback in the native fixture.
 
-This preview draws in the content area. It does not install a window toolbar or resize the outer window. Text entry uses GPUI’s input handler. Full grapheme editing, clipboard commands, live IME composition, assistive navigation and Windows behavior still need work.
+This preview draws in the content area of a fixed-size window. Text entry uses GPUI’s input handler. Full grapheme editing, clipboard commands, live IME composition and assistive navigation of scopes and suggestions still need comparison.
 
 ## Navigate between views
 
@@ -700,9 +702,11 @@ fn color_strip(reader: &GlassScrollReader) -> impl IntoElement {
 }
 ```
 
+To try nested wheel input, pass `-- --nested` to the scroll example below, or `-- --horizontal-page` to rotate the outer page. A child consumes a wheel step until it reaches its limit. The next step along the same axis can scroll its parent.
+
 For a column, pass the viewport height to `vertical`, the viewport width to `content`, and a `flex_col()` child. Both forms lay out the entire subtree. For long equal-sized collections, `items` builds visible cells and supports index jumps.
 
-Run the [scroll example](../crates/glassloom/examples/scroll_glass.rs) with `cargo run --locked -p glassloom --example scroll_glass` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example scroll_glass` on Linux. Scroll horizontally over the upper capsules and vertically over the lower ones. The [scene](../crates/glassloom/examples/scroll_glass/scene.rs) shows how to hold glass in place while content moves underneath. The [wheel study](research.md#wheel-input-behind-glass) measures direction, timing and the three materials.
+Run the [scroll example](../crates/glassloom/examples/scroll_glass.rs) with `cargo run --locked -p glassloom --example scroll_glass` on Mac, `cargo run --locked -p glassloom --features windows-glass --example scroll_glass` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example scroll_glass` on Linux. Scroll horizontally over the upper capsules and vertically over the lower ones. The [scene](../crates/glassloom/examples/scroll_glass/scene.rs) shows how to hold glass in place while content moves underneath. The [wheel study](research.md#wheel-input-behind-glass) measures direction, timing and the three materials.
 
 Give each nested viewport its own reader and stable element ID. With `content`, a child consumes an aligned wheel event whenever it can move, including the step that reaches its edge. The next event in that direction can move the parent. When the pointer is over a perpendicular child and the dominant axis of a precise diagonal matches the parent, the parent moves by twice that component, up to its scroll limit. Equal components select the vertical axis.
 

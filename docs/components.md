@@ -4,13 +4,13 @@
 
 **0 of 134 verified on all three platforms. 77 partial and 57 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 193 have evidence (48.0%), including 0 verified. 209 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 198 have evidence (49.3%), including 0 verified. 204 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 77 | 57 | 134 |
 | Linux | 0 | 77 | 57 | 134 |
-| Windows | 0 | 39 | 95 | 134 |
+| Windows | 0 | 44 | 90 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -28,8 +28,8 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 123/135 | 135 |
-| Good to have | 53 | 0 | 60/159 | 159 |
+| Must have | 45 | 0 | 125/135 | 135 |
+| Good to have | 53 | 0 | 63/159 | 159 |
 | Post-1.0 | 36 | 0 | 10/108 | 108 |
 
 ## Glass and grouping
@@ -82,7 +82,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Good to have | — | Planned | Planned | Planned | Check multiline selection, rich text, undo, find, scrolling and composition. |
 | [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassProgressView` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Check system Reduce Motion, time labels, spoken announcements and Windows rendering. |
 | [`Gauge`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | `GlassGauge` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Compare labeled and accessory styles, spoken range changes and Windows rendering. |
-| [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassContentUnavailableView` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | Planned | Check custom labels, actions, wrapping, localization and accessibility. |
+| [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassContentUnavailableView` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | [Partial](../evidence/interaction/search/windows/light/results.json) | Check custom labels, actions, wrapping, localization and accessibility. |
 
 ## Menus and commands
 
@@ -111,9 +111,9 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | [`tabViewBottomAccessory`](https://developer.apple.com/documentation/swiftui/navigation) | Post-1.0 | — | Planned | Planned | Planned | Verify expanded and inline accessory placement when a tab bar minimizes. |
 | [`TabSection`](https://developer.apple.com/documentation/swiftui/navigation) | Post-1.0 | — | Planned | Planned | Planned | Compare tab grouping, headers, visibility and reordering. |
 | [`inspector`](https://developer.apple.com/documentation/swiftui/navigation) | Good to have | — | Planned | Planned | Planned | Compare trailing detail presentation, resizing, dismissal and focus return. |
-| [`searchable`](https://developer.apple.com/documentation/swiftui/search) | Must have | `GlassSearch` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | Planned | Compare window toolbar placement, tokens, focus recovery, composition and submit counts. |
-| [`searchSuggestions`](https://developer.apple.com/documentation/swiftui/search) | Good to have | `GlassSearch::suggestions` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | Planned | Compare pointer selection, custom completions, long lists and assistive navigation. |
-| [`searchScopes`](https://developer.apple.com/documentation/swiftui/search) | Good to have | `GlassSearch::scopes` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | Planned | Resolve the native scope highlight discrepancy and compare keyboard selection and compact placement. |
+| [`searchable`](https://developer.apple.com/documentation/swiftui/search) | Must have | `GlassSearch` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | [Partial](../evidence/interaction/search/windows/light/results.json) | Compare window toolbar placement, tokens, focus recovery, composition and submit counts. |
+| [`searchSuggestions`](https://developer.apple.com/documentation/swiftui/search) | Good to have | `GlassSearch::suggestions` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | [Partial](../evidence/interaction/search/windows/light/results.json) | Compare pointer selection, custom completions, long lists and assistive navigation. |
+| [`searchScopes`](https://developer.apple.com/documentation/swiftui/search) | Good to have | `GlassSearch::scopes` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | [Partial](../evidence/interaction/search/windows/light/results.json) | Resolve the native scope highlight discrepancy and compare keyboard selection and compact placement. |
 
 ## Toolbars and chrome
 
@@ -165,7 +165,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`ScrollView`](https://developer.apple.com/documentation/swiftui/scroll-views) | Must have | `GlassScrollView` | [Partial](../evidence/interaction/scroll-glass/regular-rim/mac/results.json) | [Partial](../evidence/interaction/scroll-glass/regular-rim/linux/vertical/dark/results.json) | Planned | Compare momentum, bounce, indicators, margins, snapping, nested gesture phases and input latency. |
+| [`ScrollView`](https://developer.apple.com/documentation/swiftui/scroll-views) | Must have | `GlassScrollView` | [Partial](../evidence/interaction/scroll-glass/regular-rim/mac/results.json) | [Partial](../evidence/interaction/scroll-glass/regular-rim/linux/vertical/dark/results.json) | [Partial](../evidence/interaction/scroll-glass/windows/vertical/light/results.json) | Compare momentum, bounce, indicators, margins, snapping, nested gesture phases and input latency. |
 | [`ScrollViewReader`](https://developer.apple.com/documentation/swiftui/scroll-views) | Good to have | `GlassScrollReader` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare arbitrary IDs, animated jumps, content edits and focus after scrolling. |
 | [`HStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::horizontal` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | [Partial](../evidence/interaction/stacks/windows/light/results.json) | Check text baselines, mixed priorities, contextual gaps and automatic direction changes. |
 | [`VStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::vertical` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | [Partial](../evidence/interaction/stacks/windows/light/results.json) | Check custom alignment guides, dynamic text, compression and nested controls. |

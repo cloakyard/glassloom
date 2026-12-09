@@ -1,0 +1,652 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": ""
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "focused",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            312,
+            8,
+            280,
+            36
+          ],
+          "value": ""
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": ""
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unicode",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            312,
+            8,
+            280,
+            36
+          ],
+          "value": "la\ud83c\udf0a"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": "la\ud83c\udf0a"
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "selected",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            312,
+            8,
+            280,
+            36
+          ],
+          "value": "la\ud83c\udf0a"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": "la\ud83c\udf0a"
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "matches",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            312,
+            8,
+            280,
+            36
+          ],
+          "value": "la"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": "la"
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undo",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            312,
+            8,
+            280,
+            36
+          ],
+          "value": "la\ud83c\udf0a"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": "la\ud83c\udf0a"
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "prefix",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            312,
+            8,
+            280,
+            36
+          ],
+          "value": "la"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": "la"
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "completed",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            312,
+            8,
+            280,
+            36
+          ],
+          "value": "Lake"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": "Lake"
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dismissed",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": ""
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "refocused",
+      "window": 917996,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            312,
+            8,
+            280,
+            36
+          ],
+          "value": ""
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              312,
+              8,
+              280,
+              36
+            ],
+            "value": ""
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
