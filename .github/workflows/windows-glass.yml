@@ -11,6 +11,8 @@ on:
       - 'scripts/renderer-patches.py'
       - 'crates/glassloom/tests/d3d11.rs'
       - 'crates/glassloom/examples/library.rs'
+      - 'crates/glassloom/examples/library/**'
+      - 'crates/glassloom/examples/surface.rs'
       - 'crates/glassloom/Cargo.toml'
       - 'scripts/verify-windows.py'
       - 'patches/*.patch'
@@ -70,7 +72,7 @@ jobs:
           key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example surface
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.cargo-cache.outputs.cache-hit != 'true'
         with:
@@ -95,6 +97,14 @@ jobs:
         shell: bash
         run: |
           python ports/windows/library.py target/debug/examples/library.exe target/windows-study/library
+      - name: Compare the live glass and opaque windows across resize
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          python ports/windows/library.py --surface target/debug/examples/surface.exe target/windows-study/surface/glass
+          cargo build --locked -p glassloom --example surface
+          python ports/windows/library.py --surface target/debug/examples/surface.exe target/windows-study/surface/opaque
+          python ports/windows/verify-surface.py target/windows-study/surface
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
