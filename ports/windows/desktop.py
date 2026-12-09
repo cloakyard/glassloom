@@ -7,7 +7,7 @@ import subprocess
 import os
 import time
 
-from window_pixels import client_image
+from window_pixels import client_image, missing_client_band
 from contextlib import contextmanager
 
 
@@ -121,6 +121,8 @@ def desktop(executable, output, *, inspect_controls=False):
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
                         continue
                     image = client_image(hwnd, rect.right, rect.bottom)
+                    if title == "Place Library" and missing_client_band(image):
+                        continue
                     colors = image.getcolors(rect.right * rect.bottom)
                     area, rgb = max(colors)
                     match = any(max(abs(a-b) for a, b in zip(rgb, color)) <= 2 for color in allowed)

@@ -50,3 +50,12 @@ def client_image(hwnd, width, height):
         if bitmap:
             gdi.DeleteObject(bitmap)
         gdi.DeleteDC(dc)
+
+
+def missing_client_band(image):
+    """Detect the untouched black scanlines seen during a DWM client readback."""
+    w, h = image.size
+    pixels = image.load()
+    # Even in dark appearance the library has a nonblack background.
+    return any(all(pixels[x, y] == (0, 0, 0) for x in range(8, w-8, 24))
+               for y in range(4, h-4, 8))
