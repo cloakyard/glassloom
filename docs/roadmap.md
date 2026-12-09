@@ -158,7 +158,7 @@ The [shape study](research.md#shape-outlines-and-glass) compares six filled shap
 
 ### Scrolling and grids
 
-[Scrolling and grid placement](research.md#scrolling-and-grid-placement) covers fixed-size lazy stacks and grids on both axes, index jumps, clipped cells, explicit rows and a two-column span. The Mac and Linux runs matched all 200 pointer targets. Mac also matched a 48 pt wheel step and reversal. [Wheel input behind glass](research.md#wheel-input-behind-glass) adds eager variable-size content, 40 Mac direction checks and settled Linux wheel steps through all three materials. Open work includes input-to-display latency, momentum, variable-size lazy collections, adaptive tracks, focus and accessibility across recycled cells, and Windows runtime comparison.
+[Scrolling and grid placement](research.md#scrolling-and-grid-placement) covers fixed-size lazy stacks and grids on both axes, index jumps, clipped cells, explicit rows and a two-column span. The Mac and Linux runs matched all 200 pointer targets. Mac also matched a 48 pt wheel step and reversal. [Wheel input behind glass](research.md#wheel-input-behind-glass) adds eager variable-size content, 40 Mac direction checks and settled Linux wheel steps through all three materials. [Nested wheel routing](research.md#nested-wheel-routing) now matches native same-axis edge handoff and all 136 settled Linux positions. Five of 36 Mac positions still differ over the horizontal child in each appearance. Open work includes diagonal displacement, input-to-display latency, momentum, variable-size lazy collections, adaptive tracks, focus and accessibility across recycled cells, and Windows runtime comparison.
 
 ### Single-line fields
 

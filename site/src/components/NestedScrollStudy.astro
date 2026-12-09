@@ -1,0 +1,60 @@
+---
+import mac from "../../../evidence/interaction/scroll-glass/nested/mac/results.json";
+import before from "../../../evidence/interaction/scroll-glass/nested/before/results.json";
+
+const shots = import.meta.glob<string>("../../../evidence/interaction/scroll-glass/nested/mac/**/{inner-first,inner-edge,rail-small-diagonal}.png",
+  { eager: true, query: "?url", import: "default" });
+const states = [
+  ["inner-first", "Inside the column", "A 20 pt step moves the inner column while the page holds still."],
+  ["inner-edge", "At the edge", "The inner column has reached 80 pt. The next step moves the page behind both lenses."],
+  ["rail-small-diagonal", "Across the row", "A diagonal over the row carries an 8 pt vertical delta. The page moves twice as far in SwiftUI."],
+] as const;
+---
+<section id="nested-scroll-routing" tabindex="-1" class="measurement-study">
+  <h2>Where a wheel step goes</h2>
+  <p>The left lens sits over a vertical column. The right lens sits over a horizontal row. Both views sit inside a page that can scroll vertically.</p>
+  <fieldset class="picker">
+    <legend>Wheel input</legend>
+    <div class="air-segments">{states.map(([value, label], i) =>
+      <label class="air-segment"><input type="radio" name="nested-wheel" value={value} checked={i === 0} /><span>{label}</span></label>)}</div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const report = mac[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="windows">
+        {(["swiftui", "gpui"] as const).map(app => <div>
+          <span>{app === "swiftui" ? "SwiftUI" : "Glassloom on Mac"} · 2×</span>
+          <div class="viewport">
+            {states.map(([stage,,caption]) => {
+              const url = shots["../../../evidence/interaction/scroll-glass/nested/mac/" + theme + "/forward/" + app + "/" + stage + ".png"];
+              if (!url) throw new Error("Missing nested wheel capture " + stage);
+              return <img class={stage} src={url} width={1040} height={app === "gpui" ? 770 : 704}
+                style={{ marginBlockStart: (-100 * (app === "gpui" ? 64 : 32) / 520) + "%" }}
+                loading="lazy" alt={caption + " " + (app === "swiftui" ? "SwiftUI." : "Glassloom.")} />;
+            })}
+          </div>
+          {states.map(([stage]) => {
+            const [page, column, row] = report[app][stage];
+            return <small class={stage}>Page {page} pt · Column {column} pt · Row {row} pt</small>;
+          })}
+        </div>)}
+      </div>
+      <figcaption>
+        {states.map(([stage,,caption]) => <span class={stage}>{caption}</span>)}
+        <p>The first build matched {before.light.compared - before.light.mismatches.length} of {before.light.compared} inputs in light appearance. Glassloom now matches {report.compared - report.mismatches.length} of {report.compared} in this appearance. The remaining differences occur during diagonals over the row.</p>
+        <span class="study-links"><a href="/source/nested-wheel-mac.txt">Mac wheel positions</a><a href={"/source/nested-wheel-linux-" + theme + ".txt"}>Linux wheel comparisons</a><a href="/guide/#scroll-variable-sized-content">Nest scroll views</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #nested-scroll-routing:not(:has([value="inner-first"]:checked)) .inner-first,
+  #nested-scroll-routing:not(:has([value="inner-edge"]:checked)) .inner-edge,
+  #nested-scroll-routing:not(:has([value="rail-small-diagonal"]:checked)) .rail-small-diagonal { display: none; }
+  .windows { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .windows span, .windows small { display: block; font-size: var(--air-text-label); }
+  .windows span { margin-block-end: var(--air-space-8); }
+  .windows small { margin-block-start: var(--air-space-8); font-variant-numeric: tabular-nums; }
+  .viewport { overflow: hidden; aspect-ratio: 520 / 232; border-radius: var(--air-radius-control); }
+  .viewport img { display: block; width: 100%; height: auto; }
+</style>

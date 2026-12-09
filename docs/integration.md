@@ -596,6 +596,10 @@ For a column, pass the viewport height to `vertical`, the viewport width to `con
 
 Run the [scroll example](../crates/glassloom/examples/scroll_glass.rs) with `cargo run --locked -p glassloom --example scroll_glass` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example scroll_glass` on Linux. Scroll horizontally over the upper capsules and vertically over the lower ones. The [scene](../crates/glassloom/examples/scroll_glass/scene.rs) shows how to hold glass in place while content moves underneath. The [wheel study](research.md#wheel-input-behind-glass) measures direction, timing and the three materials.
 
+You can nest a horizontal row or a vertical column inside a vertical page. Give each viewport its own reader and stable element ID. For `content`, the inner view consumes an aligned wheel event whenever it can move, including a step that takes it to its edge. The next event in that direction can scroll the page. A predominantly vertical wheel event over a horizontal row also reaches the page.
+
+Append `-- --nested` to the scroll example to try it. Wheel over the left capsule, the right capsule, then the exposed page at the right. The [nested wheel comparison](research.md#nested-wheel-routing) includes a remaining difference in how far the page moves for diagonal input.
+
 ## Add a glass button
 
 Use `GlassButton` for an ordinary desktop action. Give it a stable ID unique among its siblings and a label that describes the action. In a GPUI view's `render` method, capture a weak reference to the view so the same callback can handle pointer, keyboard and accessibility activation.

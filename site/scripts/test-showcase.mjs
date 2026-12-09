@@ -674,6 +674,26 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const nestedScroll = page.locator("#nested-scroll-routing");
+    const nestedFigure = nestedScroll.locator("figure:visible");
+    const nestedLinks = await nestedFigure.locator("a").evaluateAll(links => links.map(a => a.href));
+    const nestedData = (await (await page.request.get(nestedLinks[0])).json())[appearance];
+    const nestedLinux = await (await page.request.get(nestedLinks[1])).json();
+    assert.equal(nestedLinux["wayland-2"].compared, 17);
+    for (const stage of ["inner-first", "inner-edge", "rail-small-diagonal"]) {
+      await nestedScroll.locator('input[value="' + stage + '"]').check();
+      const panels = nestedFigure.locator(".windows > div");
+      for (const [i, kind] of ["swiftui", "gpui"].entries()) {
+        const panel = panels.nth(i);
+        const image = panel.locator("img:visible");
+        await image.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth === 1040, await image.elementHandle());
+        const [outer, column, row] = nestedData[kind][stage];
+        assert.equal(await panel.locator("small:visible").innerText(), `Page ${outer} pt · Column ${column} pt · Row ${row} pt`);
+      }
+    }
+    const matched = nestedData.compared - nestedData.mismatches.length;
+    assert((await nestedFigure.locator("figcaption").innerText()).includes(`matches ${matched} of ${nestedData.compared}`));
     const wheel = page.locator("#wheel-through-glass");
     const wheelFigure = wheel.locator("figure:visible");
     const wheelLinks = await wheelFigure.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
