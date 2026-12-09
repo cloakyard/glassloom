@@ -187,6 +187,8 @@ impl RenderOnce for GlassSegmentedPicker {
             (true, false) => rgba(0xffffff15),
             (false, false) => rgba(0x00000014),
         };
+        #[cfg(target_os = "windows")]
+        let group_id = crate::windows_access::node_id(&focus, window, cx);
         let mut group = div()
             .id(self.id)
             .relative()
@@ -202,6 +204,17 @@ impl RenderOnce for GlassSegmentedPicker {
                 .role(gpui::Role::RadioGroup)
                 .aria_label(self.label.clone())
                 .aria_disabled(disabled);
+        }
+
+        #[cfg(target_os = "windows")]
+        {
+            use crate::windows_access::{Node, Role, control};
+            let mut node = Node::new(Role::RadioGroup);
+            node.set_label(self.label.to_string());
+            if disabled {
+                node.set_disabled();
+            }
+            group = group.child(control(Some(group_id), None, node, None, |_, _, _| {}));
         }
 
         let tracking_state = state.clone();
@@ -323,6 +336,47 @@ impl RenderOnce for GlassSegmentedPicker {
                         .w(px(1.))
                         .bg(rgba(if dark { 0xffffff45 } else { 0x00000045 })),
                 );
+            }
+            #[cfg(target_os = "windows")]
+            {
+                use crate::windows_access::{Action, Node, Role, control};
+                let mut node = Node::new(Role::RadioButton);
+                node.set_label(label.to_string());
+                node.set_toggled(checked.into());
+                node.set_selected(checked);
+                if disabled {
+                    node.set_disabled();
+                } else {
+                    node.add_action(Action::Focus);
+                    node.add_action(Action::Click);
+                }
+                let handle = focus.clone();
+                let cursor = state.clone();
+                let action = self.select.clone();
+                let focused_item =
+                    !disabled && interaction.keyboard_index(selected, count) == index;
+                item = item.child(control(
+                    None,
+                    Some(group_id),
+                    node,
+                    focused_item.then(|| handle.clone()),
+                    move |request, w, cx| match request.action {
+                        Action::Focus => {
+                            crate::focus::focus(&handle, w, cx);
+                            cursor.update(cx, |s, cx| {
+                                s.set(
+                                    Interaction {
+                                        keyboard: Some(index),
+                                        ..Interaction::default()
+                                    },
+                                    cx,
+                                )
+                            });
+                        }
+                        Action::Click if !checked => action(index, w, cx),
+                        _ => {}
+                    },
+                ));
             }
             #[cfg(gpui_accesskit)]
             {
