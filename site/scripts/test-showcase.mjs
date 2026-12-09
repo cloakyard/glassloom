@@ -1065,6 +1065,19 @@ async function checkCaptures(page) {
       }
     }
     {
+      const study = page.locator("#field-ranges");
+      const report = await (await page.request.get(new URL("/source/windows-field-ranges.txt", origin).href)).json();
+      const undo = report.plain["unicode-undo"];
+      assert.equal(undo.selected, "🌊e\u0301");
+      assert((await study.locator("figcaption").innerText()).includes(`offset ${undo.start_utf16} with length ${undo.length_utf16}`));
+      const captures = study.locator("img");
+      assert.equal(await captures.count(), 2);
+      for (const frame of await captures.all()) {
+        await frame.scrollIntoViewIfNeeded();
+        await frame.evaluate(img => img.decode());
+      }
+    }
+    {
       const study = page.locator("#library-accessibility");
       const report = await (await page.request.get(new URL("/source/library-accessibility-windows.txt", origin).href)).json();
       for (const state of ["list-focus", "reviewed", "removed"]) {
