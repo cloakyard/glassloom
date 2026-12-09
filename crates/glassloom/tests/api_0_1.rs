@@ -45,6 +45,14 @@ fn window_and_toolbar() {
         |_: &App| WindowOptions::default(),
         |_: &mut Window, cx: &mut App| cx.new(|_| EmptyView),
     );
+    let settings = glassloom::GlassSettingsWindow::<EmptyView>::default();
+    let _show = |cx: &mut App| {
+        settings.clone().show(
+            cx,
+            |_| WindowOptions::default(),
+            |_, cx| cx.new(|_| EmptyView),
+        )
+    };
     let _open =
         |cx: &mut App| -> Task<glassloom::gpui::Result<WindowHandle<EmptyView>>> { group.open(cx) };
     element(

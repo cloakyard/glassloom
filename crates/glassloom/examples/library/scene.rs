@@ -1,4 +1,6 @@
 //! Open independent library windows, filter the list and navigate the results.
+#[path = "settings.rs"]
+mod settings;
 use glassloom::{
     GlassButton, GlassList, GlassListRow, GlassListSection, GlassListState, GlassMenu, GlassSheet,
     GlassText, GlassTextField, GlassToolbar, GlassToolbarGroup, GlassWindowGroup, SheetAction,
@@ -7,7 +9,14 @@ use glassloom::{
         WindowAppearance, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
+use settings::Settings;
 
+const PREVIEWS: [&str; 4] = [
+    "Still water",
+    "Sheltered coast",
+    "Deciduous conifer",
+    "Evergreen conifer",
+];
 const PLACES: [&str; 4] = ["Lake", "Lagoon", "Larch", "Pine"];
 
 #[derive(Clone, Copy)]
@@ -17,10 +26,12 @@ enum PlaceAction {
 }
 
 struct Library {
+    settings: Settings,
     configure: fn(&Window),
     search: Entity<GlassTextField>,
     list: GlassListState,
     list_focus: FocusHandle,
+    window_focus: FocusHandle,
     menu: Option<GlassMenu>,
     dialog: Option<(GlassSheet, PlaceAction, usize)>,
     removed: std::collections::BTreeSet<usize>,
@@ -28,6 +39,11 @@ struct Library {
 }
 
 pub fn open_library(cx: &mut App, configure: fn(&Window)) {
+    let settings = Settings::install(cx, configure);
+    open_window(cx, configure, settings);
+}
+
+fn open_window(cx: &mut App, configure: fn(&Window), settings: Settings) {
     let group = GlassWindowGroup::new(
         |cx: &App| WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
@@ -55,11 +71,14 @@ pub fn open_library(cx: &mut App, configure: fn(&Window)) {
                 #[cfg(not(gpui_accesskit))]
                 w.focus(&focus);
                 cx.observe(&search, |_, _, cx| cx.notify()).detach();
+                cx.observe(&settings.prefs, |_, _, cx| cx.notify()).detach();
                 Library {
+                    settings: settings.clone(),
                     configure,
                     search,
                     list: GlassListState::new(Some(0)),
                     list_focus: cx.focus_handle().tab_stop(true),
+                    window_focus: cx.focus_handle(),
                     menu: None,
                     dialog: None,
                     removed: Default::default(),
@@ -72,6 +91,18 @@ pub fn open_library(cx: &mut App, configure: fn(&Window)) {
 }
 
 impl Library {
+    fn show_settings(&self, w: &mut Window, cx: &mut Context<Self>) {
+        if self.dialog.is_some() {
+            return;
+        }
+        // SwiftUI returns keyboard input to the library window after Settings closes.
+        #[cfg(gpui_accesskit)]
+        w.focus(&self.window_focus, cx);
+        #[cfg(not(gpui_accesskit))]
+        w.focus(&self.window_focus);
+        self.settings.show(cx);
+    }
+
     fn open_actions(
         &mut self,
         id: usize,
@@ -133,12 +164,12 @@ impl Render for Library {
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
         let hits = self.matches(cx);
-        let detail = self
-            .list
-            .selection
-            .filter(|id| hits.contains(id))
-            .map_or("No selection", |i| PLACES[i]);
-        let mut group = GlassToolbarGroup::new("navigation", px(32.)).gap(px(4.));
+        let selected = self.list.selection.filter(|id| hits.contains(id));
+        let detail = selected.map_or("No selection", |i| PLACES[i]);
+        let prefs = self.settings.prefs.read(cx);
+        let mut group = GlassToolbarGroup::new("navigation", px(32.))
+            .gap(px(4.))
+            .strength(prefs.strength as f32);
         for (label, symbol, forward) in [("Previous", "‹", false), ("Next", "›", true)] {
             let owner = cx.weak_entity();
             group = group.button(
@@ -155,6 +186,8 @@ impl Render for Library {
             );
         }
         let configure = self.configure;
+        let shared = self.settings.clone();
+        let link = cx.weak_entity();
         let toolbar = GlassToolbar::new(
             "tools",
             div()
@@ -164,7 +197,7 @@ impl Render for Library {
         .item(group)
         .item(
             GlassButton::new("new-window", "New Window", move |_, cx| {
-                open_library(cx, configure)
+                open_window(cx, configure, shared.clone())
             })
             .disabled(self.dialog.is_some()),
         );
@@ -229,6 +262,10 @@ impl Render for Library {
             .flex_col()
             .bg(rgb(if dark { 0x242426 } else { 0xf6f6f8 }))
             .text_color(rgb(if dark { 0xf7f7f8 } else { 0x202124 }))
+            .track_focus(&self.window_focus)
+            .on_action(
+                cx.listener(|view, _: &settings::OpenSettings, w, cx| view.show_settings(w, cx)),
+            )
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|view, ev: &KeyDownEvent, w, cx| {
                 if view.dialog.is_none()
@@ -261,7 +298,7 @@ impl Render for Library {
                             .p(px(24.))
                             .flex_1()
                             .min_w_0()
-                            .text_size(px(20.))
+                            .text_size(px([16., 20., 24.][prefs.label_size]))
                             .line_height(px(24.))
                             .child(GlassText::new("detail", format!("Selected: {detail}")))
                             .child(div().text_size(px(13.)).line_height(px(16.)).child(
@@ -283,7 +320,24 @@ impl Render for Library {
                                         self.removed.len()
                                     ),
                                 ),
-                            )),
+                            ))
+                            .child(
+                                div()
+                                    .mt(px(12.))
+                                    .text_size(px(13.))
+                                    .child(GlassText::new("library-preferences", prefs.summary())),
+                            )
+                            .child(
+                                GlassButton::new("settings-link", "Open Settings", move |w, cx| {
+                                    let _ = link.update(cx, |view, cx| view.show_settings(w, cx));
+                                })
+                                .disabled(self.dialog.is_some()),
+                            )
+                            .children(selected.filter(|_| prefs.previews).map(|i| {
+                                div()
+                                    .text_size(px(13.))
+                                    .child(GlassText::new("place-preview", PREVIEWS[i]))
+                            })),
                     ),
             )
             .children(self.menu.clone())

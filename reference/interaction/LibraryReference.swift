@@ -2,7 +2,38 @@ import SwiftUI
 
 private let places = ["Lake", "Lagoon", "Larch", "Pine"]
 
+@Observable private final class Preferences {
+    var profile = "Home"
+    var previews = true
+    var labelSize = 1
+    var strength = 0.5
+    static let sizes = ["Small", "Medium", "Large"]
+    var summary: String {
+        "\(profile) · \(previews ? "Previews on" : "Previews off") · \(Self.sizes[labelSize]) · \(Int((strength * 100).rounded()))%"
+    }
+}
+
+private struct SettingsContent: View {
+    @Bindable var prefs: Preferences
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Profile")
+            TextField("Profile", text: $prefs.profile)
+            Toggle("Show previews", isOn: $prefs.previews).toggleStyle(.switch)
+            Picker("Label size", selection: $prefs.labelSize) {
+                ForEach(Preferences.sizes.indices, id: \.self) { Text(Preferences.sizes[$0]).tag($0) }
+            }.pickerStyle(.segmented).labelsHidden()
+            Text("Glass strength")
+            Slider(value: $prefs.strength, in: 0...1, step: 0.05) { Text("Glass strength") }.labelsHidden()
+            Text(prefs.summary)
+        }.padding(16).frame(width: 440, alignment: .leading)
+    }
+}
+
+private let previews = ["Lake": "Still water", "Lagoon": "Sheltered coast", "Larch": "Deciduous conifer", "Pine": "Evergreen conifer"]
+
 private struct LibraryWindow: View {
+    let prefs: Preferences
     @Environment(\.openWindow) private var openWindow
     @State private var selected: String? = places[0]
     @State private var query = ""
@@ -36,10 +67,15 @@ private struct LibraryWindow: View {
             }.frame(width: 190)
             VStack(alignment: .leading) {
                 Text("Selected: " + (selected.flatMap { matches.contains($0) ? $0 : nil } ?? "No selection"))
-                    .font(.system(size: 20))
+                    .font(.system(size: [16, 20, 24][prefs.labelSize]))
                 Text(matches.count == 1 ? "1 place" : "\(matches.count) places").font(.system(size: 13))
                 Text("Reviews: " + String(reviewed.count) + " · Removed: " + String(removed.count))
                     .font(.system(size: 13))
+                Text(prefs.summary).font(.system(size: 13)).padding(.top, 8)
+                SettingsLink { Text("Open Settings") }
+                if prefs.previews, let selected, matches.contains(selected), let preview = previews[selected] {
+                    Text(preview).font(.system(size: 13))
+                }
                 Spacer()
             }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -71,17 +107,19 @@ private struct LibraryWindow: View {
 }
 
 @main private struct LibraryReference: App {
+    @State private var prefs = Preferences()
     init() {
         NSApplication.shared.setActivationPolicy(.regular)
         NSApp.appearance = NSAppearance(named: ProcessInfo.processInfo.environment["STUDY_THEME"] == "dark" ? .darkAqua : .aqua)
     }
     var body: some Scene {
         WindowGroup("Place Library", id: "library") {
-            LibraryWindow().onAppear {
+            LibraryWindow(prefs: prefs).onAppear {
                 NSApp.activate(ignoringOtherApps: true)
             }
         }
             .defaultSize(width: 680, height: 400)
             .restorationBehavior(.disabled)
+        Settings { SettingsContent(prefs: prefs) }
     }
 }
