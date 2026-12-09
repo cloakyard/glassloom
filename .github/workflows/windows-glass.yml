@@ -45,6 +45,12 @@ on:
       - 'scripts/verify-navigation-focus.py'
       - 'scripts/verify-windows-navigation.py'
       - 'scripts/verify-windows-search-scroll.py'
+      - 'scripts/verify-windows-overlays.py'
+      - 'scripts/verify-menu.py'
+      - 'scripts/verify-sheet.py'
+      - 'scripts/sheet_pixels.py'
+      - 'evidence/interaction/menu/*/swiftui/**'
+      - 'evidence/interaction/sheet/*/swiftui/**'
       - 'scripts/verify-search.py'
       - 'scripts/verify-wheel-diagonals.py'
       - 'scripts/verify-nested-scroll.py'
@@ -279,6 +285,12 @@ jobs:
             /scripts/verify-navigation-focus.py
             /scripts/verify-windows-navigation.py
             /scripts/verify-windows-search-scroll.py
+            /scripts/verify-windows-overlays.py
+            /scripts/verify-menu.py
+            /scripts/verify-sheet.py
+            /scripts/sheet_pixels.py
+            /evidence/interaction/menu/*/swiftui/
+            /evidence/interaction/sheet/*/swiftui/
             /scripts/verify-search.py
             /scripts/verify-wheel-diagonals.py
             /scripts/verify-nested-scroll.py
@@ -315,6 +327,7 @@ jobs:
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
           for theme in light dark; do
+            target/grading/bin/python scripts/verify-windows-overlays.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-search-scroll.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-navigation.py "$theme" "target/windows-study/path-$theme"
             target/grading/bin/python scripts/verify-navigation-focus.py "$theme" --windows "target/windows-study/path-$theme/focus" --require-match
