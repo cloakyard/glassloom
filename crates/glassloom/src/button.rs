@@ -513,12 +513,12 @@ impl GlassButton {
         self
     }
 
-    /// Supply a stable handle when the host needs to focus the button programmatically.
     pub(crate) fn recover_after_activation(mut self) -> Self {
         self.recover_after_activation = true;
         self
     }
 
+    /// Supply a stable handle when the host needs to focus the button programmatically.
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
         self

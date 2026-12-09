@@ -27,7 +27,7 @@ def ring(image, scale, rect):
     return edges
 
 
-def compare(folder, reference, theme):
+def compare(folder, reference, theme, require_match=False):
     data = {}
     for platform, path, scale in (("windows", folder, 1), ("swiftui", reference, 2)):
         if platform == "windows":
@@ -51,7 +51,24 @@ def compare(folder, reference, theme):
             a, b = (data[platform][name]["rings_pt"][key] for platform in ("swiftui", "windows"))
             if a and b:
                 both.append(dict(step=name, target=key, edge_error_pt=navigation["error"](a, b)))
-    return dict(theme=theme, swiftui_keyboard_navigation=keyboard, **data, shared_rings=both)
+    report = dict(theme=theme, swiftui_keyboard_navigation=keyboard, **data, shared_rings=both)
+    if require_match:
+        assert keyboard, "The matched replay requires the Keyboard Navigation on reference"
+        native = replay["focus_run"](reference, theme, native=True, keys_work=True)
+        windows = replay["focus_run"](folder, theme, native=False, keys_work=True)
+        assert native["events"] == windows["events"]
+        for name, state in native["states"].items():
+            other = windows["states"][name]
+            role, label = state["focus"]
+            actual_role, actual_label = other["focus"]
+            assert (role, actual_role) in (("AXWindow", "Window"), ("AXButton", "Button")), (name, role, actual_role)
+            if role == "AXButton":
+                assert label == actual_label, (name, label, actual_label)
+            assert state["buttons"] == other["buttons"] and state["selected"] == other["selected"], name
+            assert navigation["error"](state["card_pt"], other["card_pt"]) <= 1, name
+        assert len(both) == 7 and max(row["edge_error_pt"] for row in both) <= 2, both
+        report.update(matched_states=len(native["states"]), matched_events=len(native["events"]))
+    return report
 
 
 if __name__ == "__main__":
@@ -59,11 +76,13 @@ if __name__ == "__main__":
     parser.add_argument("theme", choices=("light", "dark"))
     parser.add_argument("--windows", type=Path, help="directory containing Windows focus frames")
     parser.add_argument("--swiftui", type=Path, help="directory containing native focus frames")
+    parser.add_argument("--require-match", action="store_true", help="compare every keyboard-on focus and route")
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
     windows = args.windows or ROOT/"windows"/args.theme/"focus"
-    reference = args.swiftui or ROOT/"focus/keyboard-off"/args.theme/"swiftui"
-    report = compare(windows, reference, args.theme)
+    setting = "keyboard-on" if args.require_match else "keyboard-off"
+    reference = args.swiftui or ROOT/"focus"/setting/args.theme/"swiftui"
+    report = compare(windows, reference, args.theme, args.require_match)
     filename = "rings-keyboard-on.json" if report["swiftui_keyboard_navigation"] else "rings-keyboard-off.json"
     if args.check_recorded:
         assert json.loads((windows/filename).read_text()) == report, windows

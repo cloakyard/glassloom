@@ -1,0 +1,13 @@
+root tab=0 path= folder=0 split=all
+focused-open tab=0 path= folder=0 split=all
+opened-space tab=0 path=1 folder=0 split=all
+focused-back tab=0 path=1 folder=0 split=all
+back-space tab=0 path= folder=0 split=all
+reopen tab=0 path=1 folder=0 split=all
+focused-photo tab=0 path=1 folder=0 split=all
+photo-space tab=0 path=1/2 folder=0 split=all
+folders tab=1 path=1/2 folder=0 split=all
+favorites tab=1 path=1/2 folder=1 split=all
+library tab=0 path=1/2 folder=1 split=all
+retained tab=1 path=1/2 folder=1 split=all
+reselect tab=1 path=1/2 folder=1 split=all

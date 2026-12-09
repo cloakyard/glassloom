@@ -34,6 +34,7 @@ on:
       - 'scripts/verify-windows-library.py'
       - 'scripts/verify-windows-fields.py'
       - 'scripts/verify-windows-layouts.py'
+      - 'scripts/verify-navigation-focus.py'
       - 'scripts/verify-windows-navigation.py'
       - 'scripts/verify-navigation.py'
       - 'evidence/interaction/navigation/*/swiftui/**'
@@ -228,6 +229,7 @@ jobs:
             /scripts/verify-windows-library.py
             /scripts/verify-windows-fields.py
             /scripts/verify-windows-layouts.py
+            /scripts/verify-navigation-focus.py
             /scripts/verify-windows-navigation.py
             /scripts/verify-navigation.py
             /evidence/interaction/navigation/*/swiftui/
@@ -259,6 +261,7 @@ jobs:
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
           for theme in light dark; do
             target/grading/bin/python scripts/verify-windows-navigation.py "$theme" "target/windows-study/path-$theme"
+            target/grading/bin/python scripts/verify-navigation-focus.py "$theme" --windows "target/windows-study/path-$theme/focus" --require-match
             target/grading/bin/python scripts/verify-windows-links.py "$theme" "target/windows-study/links-$theme"
             target/grading/bin/python scripts/verify-stacks.py "target/windows-study/stacks-$theme" --windows "$theme"
           done
@@ -283,5 +286,6 @@ jobs:
         with:
           name: library-readback
           path: |
+            target/windows-study/path-*/focus/rings-keyboard-on.json
             target/windows-study/*/readback.json
             target/windows-study/*/results.json
