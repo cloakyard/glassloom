@@ -1,0 +1,55 @@
+[
+  {
+    "point": [
+      260,
+      270
+    ],
+    "hits": [
+      "mint"
+    ]
+  },
+  {
+    "point": [
+      244,
+      270
+    ],
+    "hits": [
+      "mint",
+      "blue"
+    ]
+  },
+  {
+    "point": [
+      228,
+      270
+    ],
+    "hits": [
+      "mint",
+      "blue",
+      "coral"
+    ]
+  },
+  {
+    "point": [
+      214,
+      270
+    ],
+    "hits": [
+      "mint",
+      "blue",
+      "coral"
+    ]
+  },
+  {
+    "point": [
+      260,
+      270
+    ],
+    "hits": [
+      "mint",
+      "blue",
+      "coral",
+      "mint"
+    ]
+  }
+]

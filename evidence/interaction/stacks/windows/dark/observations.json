@@ -1,0 +1,49 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wide",
+      "window": 328146,
+      "title": "Glass stacks",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "compact",
+      "window": 328146,
+      "title": "Glass stacks",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 328146,
+      "title": "Glass stacks",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    }
+  ]
+}
