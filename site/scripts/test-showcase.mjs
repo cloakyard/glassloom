@@ -138,7 +138,8 @@ async function checkComponents(page) {
   assert.equal(await rows.locator("dt a").innerText(), "Stepper");
   assert.equal(await rows.locator(".component-evidence a").count(), 2);
   await query.fill("glassslider");
-  assert.equal(await rows.locator(".component-evidence a").count(), 2);
+  assert.equal(await rows.locator(".component-evidence a").count(), 3);
+  assert.equal(await rows.locator(".component-evidence a").last().getAttribute("href"), "/source/library-settings-windows.txt");
   assert.equal(await count.innerText(), "1 entry");
   assert.equal(await rows.locator("dt a").innerText(), "Slider");
   await page.locator("#component-clear").click();
@@ -1046,10 +1047,15 @@ async function checkCaptures(page) {
       assert(reports.gpui.window_size_pt.every((v, i) => Math.abs(v - reports.swiftui.window_size_pt[i]) <= 1));
       assert.equal((await (await page.request.get(links[1])).json())["wayland-2"].states, 13);
       assert.equal(new URL(links[2]).hash, "#share-a-settings-window");
+      if (appearance === "light") {
+        const report = await (await page.request.get(links[3])).json();
+        assert.equal(report.screenshots_with_confirmed_text, 13);
+        assert.deepEqual(report.strength_percent, [50, 75, 100]);
+      }
       for (const step of ["tracking", "refocused", "second"]) {
         await study.locator('input[value="' + step + '"]').check();
         const images = figure.locator("img:visible");
-        assert.equal(await images.count(), 4);
+        assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-settings"), step);
           await img.scrollIntoViewIfNeeded();

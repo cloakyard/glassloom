@@ -145,7 +145,7 @@ The [calibration study](research.md#regular-capsule-calibration) includes the la
 
 Use the checkout for the experimental Windows renderer. The standalone installer supports macOS and Linux. Windows keeps the opaque fill unless you enable the `windows-glass` feature. Native Windows tests cover the Direct3D compiler, WARP and six light and dark [SwiftUI material comparisons](research.md#native-windows-readback).
 
-Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK. In Git Bash, make sure `python3`, `curl`, `tar`, `patch`, and `cargo` are available. Run these commands from the repository root.
+Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK. In Git Bash, make sure `python3`, `git`, `curl`, `tar` and `cargo` are available. Run these commands from the repository root.
 
 ```sh
 ./scripts/prepare
@@ -155,7 +155,15 @@ cargo run --locked -p glassloom --features windows-glass --example surface
 
 The test calls the Windows shader compiler and reads back a striped image from Direct3D WARP at feature level 10.1. Check that both tests ran. The tonal test uses the six original references in the repository checkout. A non-Windows host skips it. It checks clipping, half opacity, overlapping lenses and three target allocations. It fails on shader errors even if an app could fall back to solid paint.
 
-In the example, look for the orange stripe bending through the capsule behind “Soundings”. Resize the window and move it between displays. Run again without `--features windows-glass` for the opaque control. Record the adapter, display scale and any shader errors with the captures. The WARP test alone cannot establish window behavior or hardware performance.
+In the example, look for the orange stripe bending through the capsule behind “Soundings”. Resize the window and move it between displays. Run again without `--features windows-glass` for the opaque control. Record the adapter, display scale and any shader errors with the captures. The hosted Windows workflow also compares the two live builds across resize and replays 13 Settings states against SwiftUI. It uses the Microsoft Basic Render Driver at 100% display scaling. [Windows workflow](https://github.com/cloakyard/glassloom/blob/dev/.github/workflows/windows-glass.yml)
+
+To save the six tonal crops locally, run these commands in Git Bash. Pillow and NumPy are the only Python dependencies for the optical grader.
+
+```sh
+export GLASSLOOM_WARP_OUTPUT="$PWD/target/windows-study/warp"
+cargo test --locked -p glassloom --features windows-glass --test d3d11
+python scripts/verify-windows.py target/windows-study/warp --warp
+```
 
 For an existing app, use a path to the checked-out crate after preparation. Import GPUI through `glassloom::gpui` to share the same renderer.
 
@@ -272,7 +280,7 @@ fn show_settings<V: Render + 'static>(
 }
 ```
 
-Run `cargo run --locked -p glassloom --example library` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example library` on Linux. Press Command–comma or Ctrl–comma, or choose Open Settings. Type a profile, switch off previews, choose Large and drag the strength slider. The library applies the strength to its navigation buttons. Close Settings with Command–W or Ctrl–W. Find resumes search, and New Window inherits the edited preferences. The example keeps these changes for the current app session. [Example and command bindings](../crates/glassloom/examples/library/settings.rs) · [Native comparison](research.md#the-settings-window)
+Run `cargo run --locked -p glassloom --example library` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example library` on Linux. On Windows use `cargo run --locked -p glassloom --features windows-glass --example library`. Press Command–comma or Ctrl–comma, or choose Open Settings. Type a profile, switch off previews, choose Large and drag the strength slider. The library applies the strength to its navigation buttons. Close Settings with Command–W or Ctrl–W. Find resumes search, and New Window inherits the edited preferences. The example keeps these changes for the current app session. [Example and command bindings](../crates/glassloom/examples/library/settings.rs) · [Native comparison](research.md#the-settings-window)
 
 ## Search a collection
 
@@ -1971,7 +1979,7 @@ Use this matrix to choose a preview backend. The archived checks cover the confi
 | --- | --- | --- | --- |
 | macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
 | Linux wgpu | Separate port. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
-| Windows | Opaque by default. Opt-in D3D11 glass passed six WARP readbacks against SwiftUI. | No verified Windows interaction or accessibility results. | Unmeasured. |
+| Windows | Opaque by default. Opt-in D3D11 glass passed six WARP readbacks against SwiftUI. | The 96 DPI light Settings replay matched 13 SwiftUI states. Windows accessibility and physical GPU testing remain open. | Unmeasured. |
 
 To check the archived results on a clean checkout, use Python 3 with Pillow and NumPy. Run these commands from the repository root.
 

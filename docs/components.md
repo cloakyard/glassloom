@@ -4,13 +4,13 @@
 
 **0 of 134 verified on all three platforms. 77 partial and 57 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 154 have evidence (38.3%), including 0 verified. 248 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 162 have evidence (40.3%), including 0 verified. 240 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 77 | 57 | 134 |
 | Linux | 0 | 77 | 57 | 134 |
-| Windows | 0 | 0 | 134 | 134 |
+| Windows | 0 | 8 | 126 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -28,15 +28,15 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 90/135 | 135 |
-| Good to have | 53 | 0 | 54/159 | 159 |
+| Must have | 45 | 0 | 97/135 | 135 |
+| Good to have | 53 | 0 | 55/159 | 159 |
 | Post-1.0 | 36 | 0 | 10/108 | 108 |
 
 ## Glass and grouping
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`glassEffect`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Partial](../evidence/macos/contrast/metal/results.json) | [Partial](../evidence/linux/windows/results.json) | Planned | Compare clear, regular, tinted and interactive glass across shapes, appearances and accessibility settings. |
+| [`glassEffect`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Partial](../evidence/macos/contrast/metal/results.json) | [Partial](../evidence/linux/windows/results.json) | [Partial](../evidence/windows/warp/summary.json) | Compare clear, regular, tinted and interactive glass across shapes, appearances and accessibility settings. |
 | [`GlassEffectContainer`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Partial](../evidence/interaction/toolbar-group/pair/results.json) | [Partial](../evidence/interaction/toolbar-group/linux/light/results.json) | Planned | GlassToolbarGroup covers circular actions. Compare arbitrary members, identity, union, morphing and interrupted separation. |
 | [`Material`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | — | Planned | Planned | Planned | Compare the five translucent thicknesses, vibrancy and opaque fallbacks separately from Liquid Glass. |
 | [`ControlGroup`](https://developer.apple.com/documentation/swiftui/view-groupings) | Good to have | — | Planned | Planned | Planned | Check grouped controls, compact menus, palettes, navigation and individual activation. |
@@ -62,9 +62,9 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`Toggle`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassSwitch, GlassCheckbox, GlassButton::toggle` | [Partial](../evidence/interaction/switch/stretch/holdout/results.json) | [Partial](../evidence/interaction/switch/settle/linux/light/settle.json) | Planned | Check 120 ms turns, left-start timing outliers, physical touch, the first dark frame, disabled checkbox focus, toggle button typography, hardware Vulkan, Windows input and spoken state changes. |
-| [`Picker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassSegmentedPicker` | [Partial](../evidence/interaction/picker/results.json) | [Partial](../evidence/interaction/picker/linux-atspi.json) | Planned | Extend segmented selection to menu, inline, radio group, palette, navigation link and wheel variants. |
-| [`Slider`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassSlider` | [Partial](../evidence/interaction/slider/stepped/results.json) | [Partial](../evidence/interaction/slider/dispatch/summary.json) | Planned | Measure fast turns and Wayland frame delays on hardware, check Windows redraws, then verify focus recovery and spoken feedback. |
+| [`Toggle`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassSwitch, GlassCheckbox, GlassButton::toggle` | [Partial](../evidence/interaction/switch/stretch/holdout/results.json) | [Partial](../evidence/interaction/switch/settle/linux/light/settle.json) | [Partial](../evidence/interaction/library-settings/windows/light/results.json) | Check 120 ms turns, left-start timing outliers, physical touch, the first dark frame, disabled checkbox focus, toggle button typography, hardware Vulkan, Windows drag and keyboard input, and spoken state changes. |
+| [`Picker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassSegmentedPicker` | [Partial](../evidence/interaction/picker/results.json) | [Partial](../evidence/interaction/picker/linux-atspi.json) | [Partial](../evidence/interaction/library-settings/windows/light/results.json) | Extend segmented selection to menu, inline, radio group, palette, navigation link and wheel variants. |
+| [`Slider`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassSlider` | [Partial](../evidence/interaction/slider/stepped/results.json) | [Partial](../evidence/interaction/slider/dispatch/summary.json) | [Partial](../evidence/interaction/library-settings/windows/light/results.json) | Measure fast turns and Wayland frame delays on hardware, check Windows redraws, then verify focus recovery and spoken feedback. |
 | [`Stepper`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassStepper` | [Partial](../evidence/interaction/stepper/results.json) | [Partial](../evidence/interaction/stepper/linux/light/results.json) | Planned | Compare keyboard focus and spoken values, then verify Windows input and rendering. |
 | [`DatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | — | Planned | Planned | Planned | Compare field, compact, graphical and wheel presentations with locale, calendar and range changes. |
 | [`MultiDatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | — | Planned | Planned | Planned | Compare multiple selection, calendar navigation and disabled dates using an iOS reference. |
@@ -76,7 +76,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | --- | --- | --- | --- | --- | --- | --- |
 | [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassText` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare wrapping, truncation, attributed text, selection, dynamic sizing and contrast. Recheck the measured Linux text widths. |
 | [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassLabel` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
-| [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassTextField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | Planned | Check drag scrolling beyond the field, validation, undo across focus changes, live composition, assistive editing and native clipboard commands. |
+| [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassTextField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | [Partial](../evidence/interaction/library-settings/windows/light/results.json) | Check drag scrolling beyond the field, validation, undo across focus changes, live composition, assistive editing and native clipboard commands. |
 | [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassSecureField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | Planned | Verify secure keyboard entry, disclosure through accessibility, autofill and composition. |
 | [`TextInputBorderShape`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | — | Planned | Planned | Planned | Compare native text input outlines, corner adaptation and focus indication. |
 | [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Good to have | — | Planned | Planned | Planned | Check multiline selection, rich text, undo, find, scrolling and composition. |
@@ -218,13 +218,13 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`WindowGroup`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassWindowGroup` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Verify restoration after relaunch, document identity, window commands and focus across platforms. |
+| [`WindowGroup`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassWindowGroup` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | [Partial](../evidence/interaction/library-settings/windows/light/results.json) | Verify restoration after relaunch, document identity, window commands and focus across platforms. |
 | [`Window`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | — | Planned | Planned | Planned | Match single-instance opening, sizing, title bar, focus and dismissal. |
 | [`UtilityWindow`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | — | Planned | Planned | Planned | Verify auxiliary window activation, floating behavior and lifetime. |
 | [`WindowVisibilityToggle`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | — | Planned | Planned | Planned | Match menu state and visibility across reopen and close. |
 | [`MenuBarExtra`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | — | Planned | Planned | Planned | Compare menu and panel styles, activation, focus and dismissal. |
-| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassSettingsWindow` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-settings/linux/light/results.json) | Planned | Compare pane navigation, keyboard traversal, assistive announcements, relaunch and Windows window behavior. |
-| [`SettingsLink`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassSettingsWindow, GlassButton` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-settings/linux/light/results.json) | Planned | Compare keyboard activation from different requesters, focus announcements and Windows. |
+| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassSettingsWindow` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-settings/linux/light/results.json) | [Partial](../evidence/interaction/library-settings/windows/light/results.json) | Compare pane navigation, keyboard traversal, assistive announcements, relaunch and Windows focus roles. |
+| [`SettingsLink`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassSettingsWindow, GlassButton` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-settings/linux/light/results.json) | [Partial](../evidence/interaction/library-settings/windows/light/results.json) | Compare keyboard activation from different requesters, focus announcements and Windows UI Automation. |
 | [`AlertScene`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Post-1.0 | — | Planned | Planned | Planned | Check app-level alert presentation, action roles and dismissal. |
 | [`DocumentGroup`](https://developer.apple.com/documentation/swiftui/documents) | Post-1.0 | — | Planned | Planned | Planned | Match document lifecycle, duplicate windows, saving and restoration. |
 | [`DocumentGroupLaunchScene`](https://developer.apple.com/documentation/swiftui/documents) | Post-1.0 | — | Planned | Planned | Planned | Compare recent documents, templates and creation using the supported Apple reference. |

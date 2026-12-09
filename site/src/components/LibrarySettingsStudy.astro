@@ -4,6 +4,7 @@ import mac from "../../../evidence/interaction/library-settings/results.json";
 
 const images = import.meta.glob<ImageMetadata>([
   "../../../evidence/interaction/library-settings/{light,dark}/{swiftui,gpui}/{tracking,refocused,second}.png",
+  "../../../evidence/interaction/library-settings/windows/light/{tracking,refocused,second}.png",
   "../../../evidence/interaction/library-settings/linux/{light,dark}/{wayland-2,x11-1}/{tracking,refocused,second}.png",
 ], { eager: true, import: "default" });
 const systems = [["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
@@ -23,10 +24,11 @@ const steps = [
     </label>)}</div>
   </fieldset>
   {(["light","dark"] as const).map(theme => <figure class={"capture-" + theme}>
-    <div class="comparisons">{systems.map(([engine,label]) => <div><span>{label}</span>
+    <div class="comparisons">{(theme === "light" ? [...systems, ["windows", "Windows · 1×"]] : systems).map(([engine,label]) => <div><span>{label}</span>
       {steps.map(([step, , caption]) => {
         const os = engine === "x11-1" || engine === "wayland-2" ? "linux/" : "";
-        const path = "../../../evidence/interaction/library-settings/" + os + theme + "/" + engine + "/" + step + ".png";
+        const folder = engine === "windows" ? "windows/light" : os + theme + "/" + engine;
+        const path = "../../../evidence/interaction/library-settings/" + folder + "/" + step + ".png";
         const image = images[path];
         if (!image) throw new Error("Missing settings capture " + path);
         return <img data-settings={step} src={image.src} width={image.width} height={image.height} alt={label + ". " + caption} loading="lazy" />;
@@ -34,7 +36,7 @@ const steps = [
     <figcaption>
       {steps.map(([step, , caption]) => <span data-settings={step}>{caption}</span>)}
       <p>SwiftUI measures {mac[theme].swiftui.window_size_pt.join(" × ")} pt and Glassloom on Mac measures {mac[theme].gpui.window_size_pt.join(" × ")} pt. The SwiftUI field keeps its focus ring while the pointer moves the slider. Glassloom moves the ring to the slider.</p>
-      <span class="study-links"><a href="/source/library-settings-mac.txt">Mac measurements</a><a href={"/source/library-settings-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#share-a-settings-window">Integrate Settings</a></span>
+      <span class="study-links"><a href="/source/library-settings-mac.txt">Mac measurements</a><a href={"/source/library-settings-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#share-a-settings-window">Integrate Settings</a>{theme === "light" && <a href="/source/library-settings-windows.txt">Windows measurements</a>}</span>
     </figcaption>
   </figure>)}
 </section>

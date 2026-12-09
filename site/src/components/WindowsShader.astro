@@ -3,6 +3,8 @@ import scores from "../../../evidence/windows/warp/summary.json";
 const files = import.meta.glob(["../../../evidence/windows/offscreen/*/*-swiftui.png", "../../../evidence/windows/warp/*/*-hlsl.png"], {
   query: "?url", import: "default", eager: true,
 }) as Record<string, string>;
+import glassWindow from "../../../evidence/windows/surface/glass/initial.png";
+import opaqueWindow from "../../../evidence/windows/surface/opaque/initial.png";
 const styles = ["clear", "regular", "frosted"] as const;
 const themes = ["light", "dark"] as const;
 const image = (theme: string, style: string, source: string) =>
@@ -40,6 +42,17 @@ const image = (theme: string, style: string, source: string) =>
       <span class="study-links"><a href="/source/windows-warp.txt">Read the results</a><a href="/source/glass.hlsl.txt">View the shader</a><a href="/guide/#try-windows-d3d11">Test on Windows</a></span>
     </figcaption>
   </figure>)}
+  <h3>Through the same Windows window</h3>
+  <figure>
+    <div class="windows-pair">
+      {([[glassWindow, "Clear glass"], [opaqueWindow, "Opaque fallback"]] as const).map(([img, label]) =>
+        <div><img src={img.src} width={img.width} height={img.height} loading="lazy" alt={label + " over the orange stripe on a green backdrop"} /><span>{label}</span></div>)}
+    </div>
+    <figcaption>The stripe stays visible through Clear. The opaque capsule has the same fill on both sides of the stripe.
+      The runner rendered these live windows at 100% scaling. Enlarging and restoring the window preserved the capsule pixels in each build.
+      <span class="study-links"><a href="/source/windows-surface.txt">Read the pixel measurements</a></span>
+    </figcaption>
+  </figure>
 </section>
 
 <style>

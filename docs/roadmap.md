@@ -3,9 +3,9 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 77 partial and 57 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 154 have evidence (38.3%), including 0 verified. 248 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 162 have evidence (40.3%), including 0 verified. 240 have no recorded comparison.
 
-**1.0 must-haves** · 0 of 45 components verified on all three platforms. 90/135 pairs have evidence (66.7%). 135 pairs still need verification.
+**1.0 must-haves** · 0 of 45 components verified on all three platforms. 97/135 pairs have evidence (71.9%). 135 pairs still need verification.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -24,13 +24,13 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 Build first for people navigating a window, acting on a selection and editing settings. **Must have** covers the components those everyday desktop tasks depend on. **Good to have** covers additional workflows such as editing documents, choosing dates, importing files and using data tables. These can ship as their checks pass. **Post-1.0** covers specialized scenes, platform-specific conveniences and advanced animation. The [component inventory](components.md#release-priorities) assigns each desktop target one tier and keeps its native comparisons visible.
 
-Work through the must-haves in this order. Carry the same fixture to Windows as soon as the D3D11 window is running so every workflow gains a third platform comparison.
+Work through the must-haves in this order. Use the native Windows runner to carry each workflow to a third platform.
 
 1. **Open and navigate a window.** The [searchable library comparison](research.md#searchable-library-windows) gives `WindowGroup`, `Text`, `toolbar`, `ToolbarItem` and `ToolbarItemGroup` their first Mac and Linux evidence. Selection survived resize and closing a second window. Follow up on Mac focus reporting, Linux disabled state, wider text and toolbar overflow. Existing grouped-glass measurements provide the optical baseline.
 2. **Act on a selection.** The [row-action comparison](research.md#actions-on-a-library-row) covers `contextMenu`, `alert` and `confirmationDialog` on Mac and Linux. Secondary clicks target the clicked row, Return accepts the review alert and leaves the destructive choice pending, and cancellation preserves selection. At 2× on one-CPU Wayland, the review count could remain stale in the first capture after dismissal. Measure loaded redraw latency alongside assistive announcements, long labels, motion and Windows.
-3. **Edit settings and return.** The [Settings comparison](research.md#the-settings-window) covers an app shortcut, a settings link, four edits and the return to each of two library windows. The shortcut reuses the open window. Both libraries see the same preferences, and typing after close leaves search alone until Find is invoked again.
+3. **Edit settings and return.** The [Settings comparison](research.md#the-settings-window) covers an app shortcut, a settings link, four edits and the return to each of two library windows. The shortcut reuses the open window. Both libraries see the same preferences, and typing after close leaves search alone until Find is invoked again. The [Windows replay](research.md#the-settings-window) now covers all 13 states at 100% scaling.
 
-All 45 must-have components now have a first comparison on Mac and Linux. Every must-have still needs full verification. Prioritize a live Windows run of the library and Settings workflows. On Mac and Linux, finish keyboard traversal and assistive focus reporting for the form controls, then compare the moving thumb and recoil against SwiftUI. Keep pane navigation and durable preference storage as separate Settings checks.
+All 45 must-have components now have a first comparison on Mac and Linux. Every must-have still needs full verification. Extend the Windows replay from Settings to the library toolbar, selection and row actions. Check pointer drag cancellation, Return, Escape and the focused control after dismissal. On Mac and Linux, finish keyboard traversal and assistive focus reporting for the form controls, then compare the moving thumb and recoil against SwiftUI. Keep pane navigation and durable preference storage as separate Settings checks.
 
 ## The parity test
 
@@ -50,7 +50,7 @@ Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to
 | --- | --- | --- |
 | macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, in key windows, inactive windows and background apps. Verified 21 strength stops in each state in Aqua and Dark Aqua at 2×. The Metal material follows Increase Contrast across 21 strengths in key and inactive windows. Idle windows followed Increase Contrast and Reduce Transparency in both directions. Calibrated Regular at five tint positions in both appearances. [Circular-ended capsules](research.md#regular-capsule-calibration) now have paired rim and interior measurements at 40 and 76 pt heights. | The [opaque label comparison](research.md#opaque-surfaces-and-labels) covers a standalone capsule on two backdrops. Verify the paired treatment on controls and repeat the contrast and rim checks on another GPU and OS build. Measure larger groups, overlapping controls and animation timing. |
 | Linux | Wayland and X11 GPUI windows rendered the same 18 states in light and dark at 1× and 2× on Mesa llvmpipe Vulkan, including an idle-window theme round trip. A second client took and returned keyboard focus for all three presets. Paint order, clipping, overlapping lenses, backdrop motion, fine strength adjustment and resize were checked. Controlled surface loss and replacement passed at both scales. | Connect desktop contrast preferences and measure on hardware Vulkan, including fractional desktop scaling, suspend/resume or device loss, scroll and grouped-surface cost. |
-| Windows | The opt-in D3D11 pass compiled and ran on native Windows. WARP passed clipping, opacity and stacked draws, with six [tonal comparisons against SwiftUI](research.md#native-windows-readback). Opaque remains the default. | Verify optics, clipping, resize and display scaling on a physical GPU. |
+| Windows | The opt-in D3D11 pass compiled and ran on native Windows. WARP passed clipping, opacity and stacked draws, with six [tonal comparisons against SwiftUI](research.md#native-windows-readback). The 100% desktop run compared live glass with the default opaque treatment through resize and replayed all four Settings edits across two windows. | Verify optics, clipping, resize and display scaling on a physical GPU. |
 
 ## Release milestones
 

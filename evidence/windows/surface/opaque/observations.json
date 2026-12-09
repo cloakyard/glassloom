@@ -1,0 +1,37 @@
+{
+  "states": [
+    {
+      "state": "initial",
+      "window": 458842,
+      "title": "Glassloom Surface",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        370,
+        180
+      ]
+    },
+    {
+      "state": "larger",
+      "window": 458842,
+      "title": "Glassloom Surface",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        450,
+        220
+      ]
+    },
+    {
+      "state": "restored",
+      "window": 458842,
+      "title": "Glassloom Surface",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        370,
+        180
+      ]
+    }
+  ]
+}
