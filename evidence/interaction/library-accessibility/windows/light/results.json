@@ -1,0 +1,328 @@
+{
+  "max_toolbar_rect_difference_pt": [
+    4,
+    12,
+    9,
+    24
+  ],
+  "navigation_focus": {
+    "wide": [
+      "Edit",
+      "Find places"
+    ],
+    "next": [
+      "Edit",
+      "Find places"
+    ],
+    "row": [
+      "Tree",
+      "Places"
+    ],
+    "down": [
+      "Tree",
+      "Places"
+    ],
+    "previous": [
+      "Tree",
+      "Places"
+    ],
+    "narrow": [
+      "Tree",
+      "Places"
+    ],
+    "filtered": [
+      "Edit",
+      "Find places"
+    ],
+    "tab": [
+      "Tree",
+      "Places"
+    ],
+    "pine": [
+      "Tree",
+      "Places"
+    ],
+    "second": [
+      "Edit",
+      "Find places"
+    ],
+    "second-changed": [
+      "Edit",
+      "Find places"
+    ],
+    "restored": [
+      "Tree",
+      "Places"
+    ],
+    "wide-again": [
+      "Tree",
+      "Places"
+    ]
+  },
+  "row_action_focus": {
+    "initial": [
+      "Edit",
+      "Find places"
+    ],
+    "selected": [
+      "Tree",
+      "Places"
+    ],
+    "other-alert": [
+      "Text",
+      "Review Lagoon?"
+    ],
+    "other-cancel": [
+      "Tree",
+      "Places"
+    ],
+    "menu": [
+      "Menu",
+      "Larch"
+    ],
+    "menu-cancel": [
+      "Tree",
+      "Places"
+    ],
+    "keyboard-menu": [
+      "Menu",
+      "Larch"
+    ],
+    "keyboard-result": [
+      "Text",
+      "Review Larch?"
+    ],
+    "alert": [
+      "Text",
+      "Review Larch?"
+    ],
+    "alert-cancel": [
+      "Tree",
+      "Places"
+    ],
+    "reviewed": [
+      "Tree",
+      "Places"
+    ],
+    "confirmation": [
+      "Pane",
+      "Remove Larch?"
+    ],
+    "outside": [
+      "Pane",
+      "Remove Larch?"
+    ],
+    "confirmation-cancel": [
+      "Tree",
+      "Places"
+    ],
+    "confirmation-return": [
+      "Pane",
+      "Remove Larch?"
+    ],
+    "removed": [
+      "Tree",
+      "Places"
+    ],
+    "navigate": [
+      "Tree",
+      "Places"
+    ]
+  },
+  "assistive_actions": {
+    "opened": {
+      "selection": "Lake",
+      "places": 4,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Edit",
+        "Find places"
+      ]
+    },
+    "filtered": {
+      "selection": "No selection",
+      "places": 1,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Edit",
+        "Find places"
+      ]
+    },
+    "undo-edit": {
+      "selection": "Lake",
+      "places": 4,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Edit",
+        "Find places"
+      ]
+    },
+    "redo-edit": {
+      "selection": "No selection",
+      "places": 1,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Edit",
+        "Find places"
+      ]
+    },
+    "list-focus": {
+      "selection": "No selection",
+      "places": 1,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "selected": {
+      "selection": "Pine",
+      "places": 1,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "unfiltered": {
+      "selection": "Larch",
+      "places": 4,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "advanced": {
+      "selection": "Pine",
+      "places": 4,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Button",
+        "Next"
+      ]
+    },
+    "menu": {
+      "selection": "Pine",
+      "places": 4,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Menu",
+        "Larch"
+      ]
+    },
+    "confirmation": {
+      "selection": "Pine",
+      "places": 4,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Pane",
+        "Remove Larch?"
+      ]
+    },
+    "cancelled": {
+      "selection": "Pine",
+      "places": 4,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "after-up": {
+      "selection": "Larch",
+      "places": 4,
+      "receipts": [
+        0,
+        0
+      ],
+      "focus": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "reviewed": {
+      "selection": "Larch",
+      "places": 4,
+      "receipts": [
+        1,
+        0
+      ],
+      "focus": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "removed": {
+      "selection": "No selection",
+      "places": 3,
+      "receipts": [
+        1,
+        1
+      ],
+      "focus": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "navigated": {
+      "selection": "Lake",
+      "places": 3,
+      "receipts": [
+        1,
+        1
+      ],
+      "focus": [
+        "Tree",
+        "Places"
+      ]
+    }
+  },
+  "swiftui_find_and_tab": [
+    "AXTextField",
+    "AXOutline"
+  ],
+  "windows_find_and_tab": [
+    [
+      "Edit",
+      "Find places"
+    ],
+    [
+      "Tree",
+      "Places"
+    ]
+  ]
+}

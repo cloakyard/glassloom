@@ -63,59 +63,90 @@
   "automation": {
     "focus_by_state": {
       "wide": [
-        "Window",
-        "Place Library"
+        "Edit",
+        "Find places"
       ],
       "next": [
-        "Window",
-        "Place Library"
+        "Edit",
+        "Find places"
       ],
       "row": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "down": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "previous": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "narrow": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "filtered": [
-        "Window",
-        "Place Library"
+        "Edit",
+        "Find places"
       ],
       "tab": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "pine": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "second": [
-        "Window",
-        "Place Library"
+        "Edit",
+        "Find places"
       ],
       "second-changed": [
-        "Window",
-        "Place Library"
+        "Edit",
+        "Find places"
       ],
       "restored": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "wide-again": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ]
     },
-    "descendant_roles": [],
-    "named_descendants": []
+    "descendant_roles": [
+      "Button",
+      "Edit",
+      "Text",
+      "Tree",
+      "TreeItem"
+    ],
+    "named_descendants": [
+      "1 place",
+      "4 places",
+      "Deciduous conifer",
+      "Evergreen conifer",
+      "Find places",
+      "Home · Previews on · Medium · 50%",
+      "Lagoon",
+      "Lake",
+      "Larch",
+      "New Window",
+      "Next",
+      "Open Settings",
+      "Pine",
+      "Place Library",
+      "Places",
+      "Previous",
+      "Reviews: 0 · Removed: 0",
+      "Selected: Lagoon",
+      "Selected: Lake",
+      "Selected: Larch",
+      "Selected: No selection",
+      "Selected: Pine",
+      "Sheltered coast",
+      "Still water"
+    ]
   }
 }

@@ -171,75 +171,115 @@
   "automation": {
     "focus_by_state": {
       "initial": [
-        "Window",
-        "Place Library"
+        "Edit",
+        "Find places"
       ],
       "selected": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "other-alert": [
-        "Window",
-        "Place Library"
+        "Text",
+        "Review Lagoon?"
       ],
       "other-cancel": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "menu": [
-        "Window",
-        "Place Library"
+        "Menu",
+        "Larch"
       ],
       "menu-cancel": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "keyboard-menu": [
-        "Window",
-        "Place Library"
+        "Menu",
+        "Larch"
       ],
       "keyboard-result": [
-        "Window",
-        "Place Library"
+        "Text",
+        "Review Larch?"
       ],
       "alert": [
-        "Window",
-        "Place Library"
+        "Text",
+        "Review Larch?"
       ],
       "alert-cancel": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "reviewed": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "confirmation": [
-        "Window",
-        "Place Library"
+        "Pane",
+        "Remove Larch?"
       ],
       "outside": [
-        "Window",
-        "Place Library"
+        "Pane",
+        "Remove Larch?"
       ],
       "confirmation-cancel": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "confirmation-return": [
-        "Window",
-        "Place Library"
+        "Pane",
+        "Remove Larch?"
       ],
       "removed": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ],
       "navigate": [
-        "Window",
-        "Place Library"
+        "Tree",
+        "Places"
       ]
     },
-    "descendant_roles": [],
-    "named_descendants": []
+    "descendant_roles": [
+      "Button",
+      "Edit",
+      "Menu",
+      "MenuItem",
+      "Pane",
+      "Text",
+      "Tree",
+      "TreeItem"
+    ],
+    "named_descendants": [
+      "3 places",
+      "4 places",
+      "Cancel",
+      "Deciduous conifer",
+      "Find places",
+      "Home · Previews on · Medium · 50%",
+      "Lagoon",
+      "Lake",
+      "Larch",
+      "Mark for review…",
+      "Mark reviewed",
+      "New Window",
+      "Next",
+      "Open Settings",
+      "Pine",
+      "Place Library",
+      "Places",
+      "Previous",
+      "Remove",
+      "Remove Larch?",
+      "Remove place…",
+      "Review Lagoon?",
+      "Review Larch?",
+      "Reviews: 0 · Removed: 0",
+      "Reviews: 1 · Removed: 0",
+      "Reviews: 1 · Removed: 1",
+      "Selected: Lake",
+      "Selected: Larch",
+      "Selected: No selection",
+      "Still water"
+    ]
   }
 }

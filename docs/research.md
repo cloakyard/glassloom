@@ -802,7 +802,7 @@ The 13-step replay in both appearances produced 156 settled window captures acro
 
 Run `./scripts/compare-library` on Mac, then `./scripts/compare-linux --library` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --library` with Docker. The Mac host also runs Vision on the Linux captures. Use the measurement Python environment to run `python3 scripts/verify-library.py --check-recorded` or regrade all three reports with `./scripts/check-preview`.
 
-On Windows Server 2022 at 96 DPI, the same 13 navigation states preserved each window’s search and selection. The selection label began at the same horizontal position as SwiftUI and ran up to 5 pt wider. UI Automation exposed the window with no descendant controls, including after Find and Tab. [Windows readback](../evidence/interaction/library/windows/light/results.json)
+On Windows Server 2022 at 96 DPI, the same 13 navigation states preserved each window’s search and selection. The selection label began at the same horizontal position as SwiftUI and ran up to 5 pt wider. UI Automation now reports the edit field after Find and the tree after Tab. The [original capture](https://github.com/cloakyard/glassloom/blob/c5a73a69/evidence/interaction/library/windows/light/results.json) reported the window in both states. [Windows readback](../evidence/interaction/library/windows/light/results.json)
 
 ### Dragging a toolbar button
 
@@ -830,7 +830,7 @@ SwiftUI stacked the alert’s two buttons and placed the destructive confirmatio
 
 Run `./scripts/compare-library --actions` for the SwiftUI and Metal windows. Use `./scripts/compare-linux --library --actions` and repeat with `GLASS_APPEARANCE=dark` for the four Linux configurations. A Mac host runs Vision on the screenshots. With the measurement Python environment, `./scripts/check-preview` regrades the archived captures on any host.
 
-The 96 DPI Windows replay kept Larch selected when a secondary click targeted Lagoon. Return accepted one review, Escape cancelled, and clicking Remove deleted one place. Down then selected Lake from the three remaining rows. Shift-F10 opened the context menu on Windows. SwiftUI left the list open for the same shortcut. The confirmation shadow profile differed by 3.2 levels out of 255. Windows UI Automation exposed the window but no named descendants during the replay. [Windows row-action results](../evidence/interaction/library-actions/windows/light/results.json)
+The 96 DPI Windows replay kept Larch selected when a secondary click targeted Lagoon. Return accepted one review, Escape cancelled, and clicking Remove deleted one place. Down then selected Lake from the three remaining rows. Shift-F10 opened the context menu on Windows. SwiftUI left the list open for the same shortcut. The confirmation shadow profile differed by 3.2 levels out of 255. The Windows accessibility tree exposes the menu and its commands, isolates the alert or confirmation while it is open, and returns focus to the list after dismissal. [Windows row-action results](../evidence/interaction/library-actions/windows/light/results.json)
 
 #### When the visible receipt catches up
 
@@ -838,6 +838,18 @@ During the Settings regression run, two concurrent software-rendered 2× Wayland
 
 Run `./scripts/compare-linux --library --actions --settling` to collect the first, one-second and two-second captures without intervening input. Use `GLASS_LIBRARY_CPUS=unrestricted` for the control. The original row-action verifier still requires the first capture to show the new count. Dismissal latency under load remains open.
 
+
+### Windows assistive controls
+
+On Windows Server 2022 at 96 DPI, an external UI Automation client read field values, selected rows and button bounds from the library. Focus in all 13 navigation states matched the corresponding SwiftUI control. Find reached the edit field and Tab reached the tree. Opening a second window focused its field. Closing it returned to the first window’s filtered list. The three toolbar buttons matched SwiftUI’s enabled states throughout. Their accessible rectangles differed by up to 4 pt in horizontal origin, 12 pt in vertical origin, 9 pt in width and 24 pt in height.
+
+| Assistive action | Observed result |
+| --- | --- |
+| Set the search to “p”, undo, then redo | The field and the visible list moved from one result to four and back to one. Selecting Pine through its selection pattern updated the detail. |
+| Open Larch’s menu while Pine is selected | Windows exposed the menu and its two commands. Invoking Remove opened a confirmation naming Larch. Cancel preserved Pine and returned focus to Places. |
+| Invoke Mark reviewed, then explicitly remove Larch | The rendered receipts advanced to one review and one deletion. Three rows remained. Down selected Lake with focus on the list. |
+
+The Windows review alert reports a text control and the confirmation reports a pane. Both expose their title and action buttons. SwiftUI reports a sheet. The direct invocation of Next left Windows focus on that button when it became disabled at the last place. In the pointer replay focus stayed on the list. Narrator speech, text-range selection, offscreen rows and higher display scales remain open. [Assistive actions and native comparison](../evidence/interaction/library-accessibility/windows/light/results.json) · [Windows screenshots](../evidence/interaction/library-accessibility/windows/light)
 
 ### Navigation and restoration
 

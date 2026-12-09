@@ -264,6 +264,12 @@ Use `GlassList::on_context_menu` to receive the target row’s stable ID and a p
 
 Open a panel with `GlassSheet::alert(&list_focus, window, cx)` or `GlassSheet::destructive_confirmation(&list_focus, window, cx)`. Store it with the target ID. Render `.confirmation(title, message, action_label, callback)` last in a window-sized relative container. Disable background commands during presentation and clear the panel in the callback. Apply the change only on `SheetAction::Confirm`. The example keeps the underlying selection when a command targets a different row. [Runnable scene](../crates/glassloom/examples/library/scene.rs) · [SwiftUI comparison](research.md#actions-on-a-library-row)
 
+### Windows assistive controls
+
+Give each field a meaningful prompt and each button an accessible name, including icon-only actions. `GlassTextField` exposes its current value and accepts UI Automation value edits. `GlassList` exposes its visible rows and selection. A single section supplies the tree’s name. Use stable row IDs and retain the list’s focus handle when opening a row menu or sheet. UI Automation selection and invocation use the same callbacks as pointer input.
+
+A presented library dialog exposes its title, message and action buttons. Dismissal restores focus to the list. The Windows integration is included in the desktop library with either renderer configuration. Regrade the recorded workflow with `python3 scripts/verify-library-accessibility.py --check-recorded`. [Windows and SwiftUI comparison](research.md#windows-assistive-controls)
+
 ## Share a Settings window
 
 Create one `GlassSettingsWindow<V>` for the app and clone it into the menu command and each window’s Settings link. Call `show` from either one. The presenter activates an open window, coalesces repeated requests during opening, and constructs a fresh view after close. Keep preferences in a shared GPUI entity and observe it from the views that render them. Your app chooses the backing store if it needs preferences to survive a relaunch.

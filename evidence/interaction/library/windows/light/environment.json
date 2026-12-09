@@ -1,7 +1,5 @@
 {
-  "architecture": "64-bit",
-  "revision": "45ccf0e7c96b4ea6dbf0801abd6c23871615dfd5",
-  "run": "https://github.com/cloakyard/glassloom/actions/runs/48276599008",
+  "build": "20348",
   "os": "Microsoft Windows Server 2022 Datacenter",
   "display_adapters": [
     {
@@ -9,6 +7,8 @@
       "DriverVersion": "10.0.20348.1"
     }
   ],
+  "run": "https://github.com/cloakyard/glassloom/actions/runs/48284877827",
   "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-  "build": "20348"
+  "revision": "c7ecc386e3ee7fa0cdd13f8e317572c8a95105b3",
+  "architecture": "64-bit"
 }
