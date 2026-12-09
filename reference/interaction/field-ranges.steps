@@ -1,0 +1,22 @@
+name 220 76
+phrase sample lake_lake
+two-words right
+second double 102 83
+replace l
+undo-edit mod-z
+first double 74 83
+whole mod-a
+unicode sample a🌊é_lake
+start left
+after-a right
+wave shift-right
+unicode-pair shift-right
+unicode-replaced p
+unicode-undo mod-z
+password 200 145
+mask digit
+more digit
+masked-three digit
+select-mask mod-a
+blocked-cut mod-x
+blocked-copy mod-c

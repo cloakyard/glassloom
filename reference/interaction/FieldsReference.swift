@@ -60,7 +60,7 @@ private final class StudyWindow: NSWindow {
         let steps = try String(contentsOfFile: CommandLine.arguments[3], encoding: .utf8)
         let board = NSPasteboard.withUniqueName()
         defer { board.releaseGlobally() }
-        let keys: [String: (String, UInt16)] = ["l": ("l",37), "a": ("a",0), "k": ("k",40), "e": ("e",14),
+        let keys: [String: (String, UInt16)] = ["l": ("l",37), "a": ("a",0), "k": ("k",40), "p": ("p",35), "e": ("e",14),
             "left": ("\u{f702}",123), "right": ("\u{f703}",124), "backspace": ("\u{7f}",51),
             "space": (" ",49), "delete": ("\u{f728}",117), "tab": ("\t",48), "enter": ("\r",36)]
         var states = [String]()
@@ -148,7 +148,7 @@ private final class StudyWindow: NSWindow {
             let clip = board.string(forType: .string)
             let tag = clip == nil ? "empty" : clip == "ke" ? "pair" : clip == "lakeke" ? "full" : clip == "lake lake" ? "phrase" : "unexpected"
             guard ["", "l", "la", "lak", "lake", "lakeke", "lakek", "lake ", "lake l",
-                   "lake la", "lake lak", "lake lake", "lake k"].contains(model.name) || (args.count == 3 && args[1] == "sample"
+                   "lake la", "lake lak", "lake lake", "lake k", "a🌊e\u{301} lake", "ap lake"].contains(model.name) || (args.count == 3 && args[1] == "sample"
                     && model.name == args[2].replacingOccurrences(of: "_", with: " ")) else {
                 throw ReplayError(message: "Unexpected plain field value")
             }
