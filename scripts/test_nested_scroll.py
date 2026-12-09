@@ -56,6 +56,17 @@ class NestedScrollTests(unittest.TestCase):
             with self.subTest(delivered=delivered), self.assertRaises(AssertionError):
                 check({**event, "delivered": delivered}, 100, 7, 3)
 
+    def test_optical_comparison_integrates_native_samples_at_one_x(self):
+        optics = runpy.run_path(str(Path(__file__).with_name("verify-wheel-diagonals.py")))
+        reference = np.zeros((704, 1040, 3), dtype=np.uint8)
+        reference[::2, ::2] = 100
+        candidate = np.full((352, 520, 3), 25, dtype=np.uint8)
+        self.assertEqual(optics["lens_error"](reference, candidate, 1), {"interior": 0, "rim": 0})
+        candidate[143, 76:120] = 225
+        changed = optics["lens_error"](reference, candidate, 1)
+        self.assertEqual(changed["interior"], 0)
+        self.assertGreater(changed["rim"], 0)
+
     def test_uniform_sample_cannot_identify_an_offset(self):
         strip = np.tile(study["SCROLL"]["RGB"][0], (20, 1))
         with self.assertRaisesRegex(AssertionError, "ambiguous"):

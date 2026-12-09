@@ -57,6 +57,14 @@ for page in vertical horizontal; do
         "$python" scripts/verify-wheel-diagonals.py "$diagonals/linux/$page/$theme" --page "$page" --linux "$theme" --check-recorded
     done
 done
+capsules="$wheel/regular-rim"
+"$python" scripts/verify-wheel-diagonals.py "$capsules/mac" --check-recorded
+for page in vertical horizontal; do
+    for theme in light dark; do
+        "$python" scripts/verify-wheel-diagonals.py "$capsules/linux/$page/$theme" --reference "$capsules/mac" --page "$page" --linux "$theme" --check-recorded
+    done
+done
+"$python" scripts/verify-capsule-rim.py "$capsules" --check-recorded
 editing=evidence/interaction/fields/editing
 "$python" scripts/verify-fields.py "$editing" --editing --check-recorded
 for theme in light dark; do
@@ -150,16 +158,22 @@ for run in first repeat; do
     "$python" scripts/verify-regions.py "evidence/performance/direct/$run" --direct --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/lens/$run" --direct --check-recorded
 done
-"$python" - "$regions/slider" <<'END'
+"$python" - "$regions/slider" "$capsules/slider-dark-wayland-2" <<'END'
 from pathlib import Path
-import runpy, sys
-motion = runpy.run_path("scripts/verify-slider-linux.py")["motion"]
+import json, runpy, sys
+slider = runpy.run_path("scripts/verify-slider-linux.py")
+motion = slider["motion"]
 for stage in ("before", "after"):
     for theme in ("light", "dark"):
         for backend in ("wayland", "x11"):
             for scale in (1, 2):
                 motion(Path(sys.argv[1])/stage/theme/f"{backend}-{scale}", scale)
 print("Verified both directions and final release for 32 Linux slider drags")
+late = Path(sys.argv[2])
+assert json.loads((late/"motion.json").read_text())["samples"][0]["value"] == 20
+assert [slider["silhouette"](late, f"left-{i}", 2)[0] for i in (0, 1)] == [117.5, 105]
+motion(late/"repeat", 2)
+print("Reproduced the late first dark Wayland thumb position and both drags on its repeat")
 END
 slider=evidence/interaction/slider
 "$python" scripts/verify-slider.py "$slider/macos" --check-recorded

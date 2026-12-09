@@ -1,4 +1,5 @@
 HLSL via SPIR-V on Apple M2 Max (Metal)
+HLSL continuous corners matched 74 live Vulkan crops
 HLSL switch: both thumb positions contract the track to 18 ± 1 pt at 1× and 2×
 HLSL button: neutral and colored splits, refracted stripe and 21 strengths passed at 1× and 2×
 HLSL button vs gpui on camera: face 0.320, sides 0.225
@@ -27,13 +28,13 @@ HLSL layers (line response, display RGB): 5.762 / 255
 Offscreen HLSL on Apple M2 Max through Metal
 glass: material MAE vs GPUI Metal 1.39, vs SwiftUI 4.92 / 255
   median line position difference from live GPUI Metal 0.00 pt
-gpui-regular: material MAE vs GPUI Metal 2.45, vs SwiftUI 6.07 / 255
-Strength sweep vs live GPUI Metal: 21 positions, worst interior MAE 2.47/255
+gpui-regular: material MAE vs GPUI Metal 3.66, vs SwiftUI 5.63 / 255
+Strength sweep vs live GPUI Metal: 21 positions, worst interior MAE 3.66/255
 backdrop Frosted vs SwiftUI composite: 3.68/255
 shifted: material MAE vs GPUI Metal 1.55, vs SwiftUI 5.13 / 255
   median line position difference from live GPUI Metal 0.00 pt
-gpui-regular-shifted: material MAE vs GPUI Metal 2.52, vs SwiftUI 6.04 / 255
+gpui-regular-shifted: material MAE vs GPUI Metal 3.78, vs SwiftUI 5.65 / 255
 steps-gpui-clear: material MAE vs GPUI Metal 0.14, vs SwiftUI 0.93 / 255
-steps-gpui-regular: material MAE vs GPUI Metal 0.83, vs SwiftUI 4.07 / 255
+steps-gpui-regular: material MAE vs GPUI Metal 0.98, vs SwiftUI 4.10 / 255
 steps-backdrop Frosted vs SwiftUI composite: 3.86/255
 Ordered GPU scene: 12 frames, moving stripe, toolbar rim, clip and foreground passed at 1× and 1.5×; worst MAE 0.03/255

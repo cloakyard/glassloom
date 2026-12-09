@@ -1,0 +1,126 @@
+{
+  "backend": "x11",
+  "scale": 1,
+  "page": "horizontal",
+  "events": [
+    {
+      "stage": "inner-first",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "sign": 1
+    },
+    {
+      "stage": "inner-overrun",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "sign": 1
+    },
+    {
+      "stage": "inner-edge",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "sign": 1
+    },
+    {
+      "stage": "inner-reverse",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "sign": -1
+    },
+    {
+      "stage": "inner-home",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "sign": -1
+    },
+    {
+      "stage": "inner-home-edge",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "sign": -1
+    },
+    {
+      "stage": "outer-first",
+      "x": 494,
+      "y": 163,
+      "axis": "h",
+      "sign": 1
+    },
+    {
+      "stage": "inner-in-shifted-parent",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "sign": 1
+    },
+    {
+      "stage": "inner-reset",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "sign": -1
+    },
+    {
+      "stage": "outer-reset",
+      "x": 494,
+      "y": 163,
+      "axis": "h",
+      "sign": -1
+    },
+    {
+      "stage": "rail-first",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "sign": 1
+    },
+    {
+      "stage": "rail-across",
+      "x": 100,
+      "y": 163,
+      "axis": "h",
+      "sign": 1
+    },
+    {
+      "stage": "rail-end",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "sign": 1
+    },
+    {
+      "stage": "rail-edge",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "sign": 1
+    },
+    {
+      "stage": "rail-cross-home",
+      "x": 100,
+      "y": 163,
+      "axis": "h",
+      "sign": -1
+    },
+    {
+      "stage": "rail-back",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "sign": -1
+    },
+    {
+      "stage": "rail-home",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "sign": -1
+    }
+  ]
+}

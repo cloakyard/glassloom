@@ -1,0 +1,792 @@
+{
+  "charts": {
+    "light": {
+      "chart": {
+        "before": {
+          "rim": 20.6,
+          "interior": 6.87
+        },
+        "after": {
+          "rim": 16.02,
+          "interior": 6.37
+        },
+        "native_repeat": {
+          "rim": 0.021,
+          "interior": 0.003
+        },
+        "native_max_delta": 13
+      },
+      "shifted": {
+        "before": {
+          "rim": 21.67,
+          "interior": 6.63
+        },
+        "after": {
+          "rim": 16.1,
+          "interior": 6.18
+        },
+        "native_repeat": {
+          "rim": 0.024,
+          "interior": 0.003
+        },
+        "native_max_delta": 9
+      },
+      "steps": {
+        "before": {
+          "rim": 16.89,
+          "interior": 4.11
+        },
+        "after": {
+          "rim": 11.52,
+          "interior": 4.11
+        },
+        "native_repeat": {
+          "rim": 0.008,
+          "interior": 0.001
+        },
+        "native_max_delta": 3
+      }
+    },
+    "dark": {
+      "chart": {
+        "before": {
+          "rim": 15.08,
+          "interior": 6.51
+        },
+        "after": {
+          "rim": 13.15,
+          "interior": 6.13
+        },
+        "native_repeat": {
+          "rim": 0.017,
+          "interior": 0.003
+        },
+        "native_max_delta": 9
+      },
+      "shifted": {
+        "before": {
+          "rim": 16.83,
+          "interior": 7.15
+        },
+        "after": {
+          "rim": 13.73,
+          "interior": 6.78
+        },
+        "native_repeat": {
+          "rim": 0.0,
+          "interior": 0.0
+        },
+        "native_max_delta": 0
+      },
+      "steps": {
+        "before": {
+          "rim": 14.13,
+          "interior": 3.78
+        },
+        "after": {
+          "rim": 11.97,
+          "interior": 3.75
+        },
+        "native_repeat": {
+          "rim": 0.009,
+          "interior": 0.0
+        },
+        "native_max_delta": 7
+      }
+    }
+  },
+  "nested": {
+    "vertical": {
+      "light": {
+        "metal": {
+          "inner-first": {
+            "before": {
+              "interior": 11.84,
+              "rim": 25.54
+            },
+            "after": {
+              "interior": 10.29,
+              "rim": 15.33
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "inner-edge": {
+            "before": {
+              "interior": 9.4,
+              "rim": 19.26
+            },
+            "after": {
+              "interior": 7.07,
+              "rim": 12.76
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "cross-mid-forward": {
+            "before": {
+              "interior": 9.12,
+              "rim": 22.22
+            },
+            "after": {
+              "interior": 8.21,
+              "rim": 10.98
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "cross-mid-tie": {
+            "before": {
+              "interior": 9.46,
+              "rim": 27.56
+            },
+            "after": {
+              "interior": 9.23,
+              "rim": 13.06
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          }
+        },
+        "linux": {
+          "x11-1": {
+            "inner-first": {
+              "interior": 8.03,
+              "rim": 10.99
+            },
+            "inner-edge": {
+              "interior": 7.12,
+              "rim": 10.23
+            },
+            "rail-across": {
+              "interior": 7.46,
+              "rim": 8.86
+            }
+          },
+          "x11-2": {
+            "inner-first": {
+              "interior": 8.03,
+              "rim": 10.89
+            },
+            "inner-edge": {
+              "interior": 7.07,
+              "rim": 10.73
+            },
+            "rail-across": {
+              "interior": 7.42,
+              "rim": 9.39
+            }
+          },
+          "wayland-1": {
+            "inner-first": {
+              "interior": 10.14,
+              "rim": 15.09
+            },
+            "inner-edge": {
+              "interior": 7.32,
+              "rim": 12.76
+            },
+            "cross-mid-forward": {
+              "interior": 8.45,
+              "rim": 11.71
+            },
+            "cross-mid-tie": {
+              "interior": 9.45,
+              "rim": 13.42
+            }
+          },
+          "wayland-2": {
+            "inner-first": {
+              "interior": 10.08,
+              "rim": 15.32
+            },
+            "inner-edge": {
+              "interior": 7.2,
+              "rim": 12.94
+            },
+            "cross-mid-forward": {
+              "interior": 8.43,
+              "rim": 10.91
+            },
+            "cross-mid-tie": {
+              "interior": 9.44,
+              "rim": 13.25
+            }
+          }
+        },
+        "linux_rest": {
+          "x11-1": {
+            "before": {
+              "interior": 6.75,
+              "rim": 13.86
+            },
+            "after": {
+              "interior": 7.01,
+              "rim": 9.01
+            }
+          },
+          "x11-2": {
+            "before": {
+              "interior": 6.75,
+              "rim": 15.12
+            },
+            "after": {
+              "interior": 6.97,
+              "rim": 9.21
+            }
+          },
+          "wayland-1": {
+            "before": {
+              "interior": 6.75,
+              "rim": 13.86
+            },
+            "after": {
+              "interior": 7.01,
+              "rim": 9.01
+            }
+          },
+          "wayland-2": {
+            "before": {
+              "interior": 6.75,
+              "rim": 15.12
+            },
+            "after": {
+              "interior": 6.97,
+              "rim": 9.21
+            }
+          }
+        }
+      },
+      "dark": {
+        "metal": {
+          "inner-first": {
+            "before": {
+              "interior": 9.76,
+              "rim": 32.88
+            },
+            "after": {
+              "interior": 8.01,
+              "rim": 12.5
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "inner-edge": {
+            "before": {
+              "interior": 8.98,
+              "rim": 19.08
+            },
+            "after": {
+              "interior": 7.34,
+              "rim": 11.51
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "cross-mid-forward": {
+            "before": {
+              "interior": 11.04,
+              "rim": 25.81
+            },
+            "after": {
+              "interior": 9.51,
+              "rim": 11.02
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "cross-mid-tie": {
+            "before": {
+              "interior": 9.49,
+              "rim": 30.41
+            },
+            "after": {
+              "interior": 8.61,
+              "rim": 9.53
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          }
+        },
+        "linux": {
+          "x11-1": {
+            "inner-first": {
+              "interior": 8.64,
+              "rim": 10.69
+            },
+            "inner-edge": {
+              "interior": 7.24,
+              "rim": 14.27
+            },
+            "rail-across": {
+              "interior": 11.05,
+              "rim": 18.41
+            }
+          },
+          "x11-2": {
+            "inner-first": {
+              "interior": 8.55,
+              "rim": 11.26
+            },
+            "inner-edge": {
+              "interior": 7.2,
+              "rim": 15.03
+            },
+            "rail-across": {
+              "interior": 11.01,
+              "rim": 18.92
+            }
+          },
+          "wayland-1": {
+            "inner-first": {
+              "interior": 7.9,
+              "rim": 10.99
+            },
+            "inner-edge": {
+              "interior": 7.22,
+              "rim": 10.34
+            },
+            "cross-mid-forward": {
+              "interior": 9.36,
+              "rim": 10.05
+            },
+            "cross-mid-tie": {
+              "interior": 8.51,
+              "rim": 9.39
+            }
+          },
+          "wayland-2": {
+            "inner-first": {
+              "interior": 7.8,
+              "rim": 12.04
+            },
+            "inner-edge": {
+              "interior": 7.25,
+              "rim": 11.37
+            },
+            "cross-mid-forward": {
+              "interior": 9.27,
+              "rim": 10.63
+            },
+            "cross-mid-tie": {
+              "interior": 8.42,
+              "rim": 9.65
+            }
+          }
+        },
+        "linux_rest": {
+          "x11-1": {
+            "before": {
+              "interior": 9.69,
+              "rim": 18.92
+            },
+            "after": {
+              "interior": 8.4,
+              "rim": 14.36
+            }
+          },
+          "x11-2": {
+            "before": {
+              "interior": 9.64,
+              "rim": 19.9
+            },
+            "after": {
+              "interior": 8.36,
+              "rim": 15.09
+            }
+          },
+          "wayland-1": {
+            "before": {
+              "interior": 9.69,
+              "rim": 18.92
+            },
+            "after": {
+              "interior": 8.4,
+              "rim": 14.35
+            }
+          },
+          "wayland-2": {
+            "before": {
+              "interior": 9.64,
+              "rim": 19.9
+            },
+            "after": {
+              "interior": 8.36,
+              "rim": 15.09
+            }
+          }
+        }
+      }
+    },
+    "horizontal": {
+      "light": {
+        "metal": {
+          "inner-first": {
+            "before": {
+              "interior": 6.58,
+              "rim": 13.47
+            },
+            "after": {
+              "interior": 7.08,
+              "rim": 9.55
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "inner-edge": {
+            "before": {
+              "interior": 7.66,
+              "rim": 15.6
+            },
+            "after": {
+              "interior": 7.61,
+              "rim": 11.2
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "cross-mid-forward": {
+            "before": {
+              "interior": 13.76,
+              "rim": 19.07
+            },
+            "after": {
+              "interior": 10.66,
+              "rim": 19.02
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "cross-mid-tie": {
+            "before": {
+              "interior": 12.47,
+              "rim": 22.55
+            },
+            "after": {
+              "interior": 10.55,
+              "rim": 17.29
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          }
+        },
+        "linux": {
+          "x11-1": {
+            "inner-first": {
+              "interior": 7.49,
+              "rim": 9.28
+            },
+            "inner-edge": {
+              "interior": 7.32,
+              "rim": 9.74
+            },
+            "rail-across": {
+              "interior": 8.39,
+              "rim": 11.58
+            }
+          },
+          "x11-2": {
+            "inner-first": {
+              "interior": 7.47,
+              "rim": 9.8
+            },
+            "inner-edge": {
+              "interior": 7.27,
+              "rim": 10.36
+            },
+            "rail-across": {
+              "interior": 8.41,
+              "rim": 12.02
+            }
+          },
+          "wayland-1": {
+            "inner-first": {
+              "interior": 6.99,
+              "rim": 9.27
+            },
+            "inner-edge": {
+              "interior": 7.56,
+              "rim": 10.74
+            },
+            "cross-mid-forward": {
+              "interior": 10.95,
+              "rim": 18.67
+            },
+            "cross-mid-tie": {
+              "interior": 10.62,
+              "rim": 17.41
+            }
+          },
+          "wayland-2": {
+            "inner-first": {
+              "interior": 6.98,
+              "rim": 9.52
+            },
+            "inner-edge": {
+              "interior": 7.53,
+              "rim": 11.16
+            },
+            "cross-mid-forward": {
+              "interior": 10.83,
+              "rim": 19.25
+            },
+            "cross-mid-tie": {
+              "interior": 10.61,
+              "rim": 17.23
+            }
+          }
+        },
+        "linux_rest": {
+          "x11-1": {
+            "before": {
+              "interior": 6.75,
+              "rim": 13.86
+            },
+            "after": {
+              "interior": 7.01,
+              "rim": 9.01
+            }
+          },
+          "x11-2": {
+            "before": {
+              "interior": 6.75,
+              "rim": 15.12
+            },
+            "after": {
+              "interior": 6.97,
+              "rim": 9.21
+            }
+          },
+          "wayland-1": {
+            "before": {
+              "interior": 6.75,
+              "rim": 13.86
+            },
+            "after": {
+              "interior": 7.01,
+              "rim": 9.01
+            }
+          },
+          "wayland-2": {
+            "before": {
+              "interior": 6.75,
+              "rim": 15.12
+            },
+            "after": {
+              "interior": 6.97,
+              "rim": 9.21
+            }
+          }
+        }
+      },
+      "dark": {
+        "metal": {
+          "inner-first": {
+            "before": {
+              "interior": 8.97,
+              "rim": 17.77
+            },
+            "after": {
+              "interior": 7.94,
+              "rim": 14.99
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "inner-edge": {
+            "before": {
+              "interior": 9.5,
+              "rim": 18.01
+            },
+            "after": {
+              "interior": 8.43,
+              "rim": 15.78
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "cross-mid-forward": {
+            "before": {
+              "interior": 10.29,
+              "rim": 12.72
+            },
+            "after": {
+              "interior": 9.57,
+              "rim": 12.42
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          },
+          "cross-mid-tie": {
+            "before": {
+              "interior": 8.52,
+              "rim": 22.47
+            },
+            "after": {
+              "interior": 7.62,
+              "rim": 11.3
+            },
+            "native_repeat": {
+              "interior": 0.0,
+              "rim": 0.0
+            },
+            "native_max_delta": 0
+          }
+        },
+        "linux": {
+          "x11-1": {
+            "inner-first": {
+              "interior": 8.59,
+              "rim": 14.31
+            },
+            "inner-edge": {
+              "interior": 8.75,
+              "rim": 15.05
+            },
+            "rail-across": {
+              "interior": 7.88,
+              "rim": 9.94
+            }
+          },
+          "x11-2": {
+            "inner-first": {
+              "interior": 8.55,
+              "rim": 14.93
+            },
+            "inner-edge": {
+              "interior": 8.7,
+              "rim": 15.99
+            },
+            "rail-across": {
+              "interior": 7.82,
+              "rim": 10.41
+            }
+          },
+          "wayland-1": {
+            "inner-first": {
+              "interior": 8.06,
+              "rim": 14.49
+            },
+            "inner-edge": {
+              "interior": 8.55,
+              "rim": 14.99
+            },
+            "cross-mid-forward": {
+              "interior": 9.73,
+              "rim": 10.99
+            },
+            "cross-mid-tie": {
+              "interior": 7.96,
+              "rim": 10.93
+            }
+          },
+          "wayland-2": {
+            "inner-first": {
+              "interior": 8.03,
+              "rim": 15.06
+            },
+            "inner-edge": {
+              "interior": 8.5,
+              "rim": 15.87
+            },
+            "cross-mid-forward": {
+              "interior": 9.58,
+              "rim": 12.14
+            },
+            "cross-mid-tie": {
+              "interior": 7.87,
+              "rim": 11.35
+            }
+          }
+        },
+        "linux_rest": {
+          "x11-1": {
+            "before": {
+              "interior": 9.69,
+              "rim": 18.92
+            },
+            "after": {
+              "interior": 8.4,
+              "rim": 14.36
+            }
+          },
+          "x11-2": {
+            "before": {
+              "interior": 9.64,
+              "rim": 19.9
+            },
+            "after": {
+              "interior": 8.36,
+              "rim": 15.09
+            }
+          },
+          "wayland-1": {
+            "before": {
+              "interior": 9.69,
+              "rim": 18.92
+            },
+            "after": {
+              "interior": 8.4,
+              "rim": 14.35
+            }
+          },
+          "wayland-2": {
+            "before": {
+              "interior": 9.64,
+              "rim": 19.9
+            },
+            "after": {
+              "interior": 8.36,
+              "rim": 15.09
+            }
+          }
+        }
+      }
+    }
+  }
+}
