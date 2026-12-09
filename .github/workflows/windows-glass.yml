@@ -59,6 +59,17 @@ on:
       - 'scripts/verify-bitmap-alignment.py'
       - 'evidence/interaction/images/windows/before-alignment/**'
       - 'evidence/interaction/images/windows/alignment-only/**'
+      - 'scripts/verify-windows-progress-groups.py'
+      - 'scripts/verify-indicators.py'
+      - 'scripts/verify-activity.py'
+      - 'scripts/verify-timed.py'
+      - 'scripts/indicator_motion.py'
+      - 'scripts/toolbar_metrics.py'
+      - 'evidence/interaction/indicators/*/swiftui/**'
+      - 'evidence/interaction/activity/results.json'
+      - 'evidence/interaction/timed/active/*/swiftui/**'
+      - 'evidence/interaction/groups/*/swiftui/**'
+      - 'evidence/interaction/gaps/*/*/swiftui/**'
       - 'scripts/verify-windows-drawing.py'
       - 'scripts/verify-images.py'
       - 'scripts/verify-gradients.py'
@@ -334,6 +345,18 @@ jobs:
             /evidence/interaction/images/windows/before-alignment/
             /evidence/interaction/images/windows/alignment-only/
             /scripts/verify-bitmap-alignment.py
+            /scripts/verify-windows-progress-groups.py
+            /scripts/verify-indicators.py
+            /scripts/verify-activity.py
+            /scripts/verify-timed.py
+            /scripts/indicator_motion.py
+            /scripts/fixture.py
+            /scripts/toolbar_metrics.py
+            /evidence/interaction/indicators/*/swiftui/
+            /evidence/interaction/activity/results.json
+            /evidence/interaction/timed/active/*/swiftui/
+            /evidence/interaction/groups/*/swiftui/
+            /evidence/interaction/gaps/*/*/swiftui/
             /scripts/verify-windows-drawing.py
             /scripts/verify-images.py
             /scripts/verify-gradients.py
@@ -387,6 +410,7 @@ jobs:
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
           for theme in light dark; do
+            target/grading/bin/python scripts/verify-windows-progress-groups.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-drawing.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-overlays.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-search-scroll.py "$theme" --capture target/windows-study

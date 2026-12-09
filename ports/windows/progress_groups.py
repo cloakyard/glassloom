@@ -2,7 +2,6 @@
 import argparse
 from contextlib import nullcontext
 import ctypes
-import json
 from pathlib import Path
 import time
 
@@ -14,8 +13,7 @@ from window_pixels import client_image, missing_client_band
 TEAL = (56, 143, 163)
 
 
-def record_wait(hwnd, folder, phase, seconds):
-    start = time.perf_counter()
+def record_motion(hwnd, folder, phase, seconds, start):
     times, bars, wheels = [], [], []
     while time.perf_counter() - start < seconds:
         if ctypes.windll.user32.GetForegroundWindow() != hwnd:
@@ -44,7 +42,27 @@ def indicators(binary, folder):
             key(hwnd, ord(vk) if isinstance(vk, str) else vk)
             snap(phase)
             if phase in ("waiting", "reduced", "resume", "restart"):
-                record_wait(hwnd, folder, phase, 4.8 if phase == "waiting" else 1.0)
+                record_motion(hwnd, folder, phase, 4.8 if phase == "waiting" else 1.0, time.perf_counter())
+
+
+def timers(binary, folder):
+    with desktop(binary, folder, arguments=["--study"], inspect_controls=True) as (capture, key, _, _, _):
+        def snap(name):
+            return capture(name, "Glass indicators", 1, witness_pixels=[((8, 8), TEAL), ((352, 332), TEAL)])
+        hwnd = snap("initial")
+        key(hwnd, ord("2"))
+        snap("known")
+        for phase, command in (("up", "T"), ("down", "D"), ("stepped", "S")):
+            start = time.perf_counter()
+            key(hwnd, ord(command), settle=0)
+            record_motion(hwnd, folder, phase, 3.2, start)
+            snap(phase)
+        key(hwnd, ord("T"))
+        time.sleep(.72)
+        key(hwnd, ord("3"))
+        snap("interrupt")
+        record_motion(hwnd, folder, "idle", 2.7, time.perf_counter())
+        snap("idle")
 
 
 def groups(binary, folder, layout):
@@ -85,5 +103,6 @@ if __name__ == "__main__":
     for theme in ("light", "dark"):
         with dark_apps() if theme == "dark" else nullcontext():
             indicators(args.bin / "indicators.exe", args.output / f"indicators-{theme}")
+            timers(args.bin / "indicators.exe", args.output / f"indicators-{theme}" / "timed")
             for layout in ("pair", "horizontal", "vertical"):
                 groups(args.bin / "toolbar.exe", args.output / f"groups-{theme}" / layout, layout)

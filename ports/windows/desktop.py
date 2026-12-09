@@ -69,7 +69,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     time.sleep(.1)
                 raise RuntimeError(f"Expected active {title!r} and {count} windows, saw {visible}")
 
-            def key(hwnd, vk, ctrl=False, shift=False, alt=False):
+            def key(hwnd, vk, ctrl=False, shift=False, alt=False, *, settle=.12):
                 if user.GetForegroundWindow() != hwnd or hwnd not in windows():
                     raise RuntimeError("Input target lost foreground")
                 modifiers = [vk for vk, held in ((0x11, ctrl), (0x10, shift), (0x12, alt)) if held]
@@ -81,7 +81,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                 finally:
                     for mod in reversed(modifiers):
                         user.keybd_event(mod, 0, 2, 0)
-                time.sleep(.12)
+                time.sleep(settle)
 
             def pointer(hwnd, x, y, event, data=0):
                 if user.GetForegroundWindow() != hwnd or hwnd not in windows():
