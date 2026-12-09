@@ -282,6 +282,14 @@ impl RenderOnce for GlassList {
             let system = crate::picker_access::system_color(dark, false) >> 8;
             if system == 0x007aff { accent } else { system }
         };
+        #[cfg(target_os = "windows")]
+        let (tree_id, tree_label) = (
+            crate::windows_access::node_id(self.id.clone(), w, cx),
+            self.sections
+                .first()
+                .filter(|_| self.sections.len() == 1)
+                .map(|s| s.title.clone()),
+        );
         let lines = Rc::new(outline(self.sections, &self.state));
         let navigation = lines.clone();
         let state = Rc::new(self.state);
@@ -437,6 +445,18 @@ impl RenderOnce for GlassList {
                         let select = select.clone();
                         move |_, w, cx| select(w, cx)
                     });
+                #[cfg(target_os = "windows")]
+                let mut line = {
+                    use crate::windows_access::*;
+                    let mut node = Node::new(Role::TreeItem);
+                    node.set_label(row.label.to_string());
+                    node.set_selected(selected);
+                    node.add_action(Action::Click);
+                    let activate = select.clone();
+                    line.child(control(None, Some(tree_id), node, None, move |_, w, cx| {
+                        activate(w, cx)
+                    }))
+                };
                 if let Some(open_menu) = self.row_menu.clone() {
                     let list_focus = row_focus.clone();
                     line = line.on_mouse_down(MouseButton::Right, move |event, w, cx| {
@@ -469,6 +489,7 @@ impl RenderOnce for GlassList {
             },
         );
         let list = div()
+            .relative()
             .id(self.id)
             .w(self.width)
             .h(height)
@@ -477,6 +498,23 @@ impl RenderOnce for GlassList {
             .track_focus(&focus)
             .tab_stop(true)
             .child(items);
+        #[cfg(target_os = "windows")]
+        let list = {
+            use crate::windows_access::*;
+            let mut node = Node::new(Role::Tree);
+            if let Some(label) = tree_label {
+                node.set_label(label.to_string());
+            }
+            node.add_action(Action::Focus);
+            let handle = focus.clone();
+            list.child(control(
+                Some(tree_id),
+                None,
+                node,
+                Some(handle.clone()),
+                move |_, w, cx| crate::focus::focus(&handle, w, cx),
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let list = list.role(gpui::Role::Tree);
         list.on_key_down(move |event: &KeyDownEvent, w, cx| {

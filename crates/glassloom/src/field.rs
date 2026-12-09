@@ -300,6 +300,36 @@ where
                 cx.listener(|field, _, _, _| field.dragging = false),
             )
             .child(div().w_full().h(px(19.)).overflow_hidden().child(label));
+        #[cfg(target_os = "windows")]
+        let field = {
+            use crate::windows_access::*;
+            let mut node = Node::new(if M {
+                Role::PasswordInput
+            } else {
+                Role::TextInput
+            });
+            node.set_label(self.prompt.to_string());
+            node.add_action(Action::Focus);
+            if !M {
+                node.set_value(self.editor.text.clone());
+                node.add_action(Action::SetValue);
+            }
+            let owner = cx.weak_entity();
+            let handle = self.focus.clone();
+            field.child(control(
+                None,
+                None,
+                node,
+                Some(handle.clone()),
+                move |req, w, cx| match (req.action, req.data) {
+                    (Action::Focus, _) => focus(&handle, w, cx),
+                    (Action::SetValue, Some(ActionData::Value(text))) if !M => {
+                        let _ = owner.update(cx, |field, cx| field.set_text(&text, cx));
+                    }
+                    _ => {}
+                },
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let field = field
             .role(if M {

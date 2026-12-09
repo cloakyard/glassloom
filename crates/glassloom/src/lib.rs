@@ -78,6 +78,8 @@ mod switch;
 mod toolbar;
 mod toolbar_group;
 mod window_group;
+#[cfg(target_os = "windows")]
+mod windows_access;
 pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle, GlassLink};
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};

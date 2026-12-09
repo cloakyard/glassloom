@@ -78,6 +78,7 @@ jobs:
           path: |
             ~/.cargo/registry
             target/debug
+          restore-keys: windows-2022-msvc-glass-v1-
           key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build

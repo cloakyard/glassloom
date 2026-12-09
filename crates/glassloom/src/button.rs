@@ -287,6 +287,8 @@ fn link_ink(dark: bool, pressed: bool, disabled: bool) -> u32 {
 /// An ordinary desktop action button. Provide a stable ID unique among its siblings.
 #[derive(IntoElement)]
 pub struct GlassButton {
+    #[cfg(target_os = "windows")]
+    windows_parent: Option<gpui::windows_accesskit::NodeId>,
     id: ElementId,
     label: SharedString,
     press: PressAction,
@@ -394,6 +396,8 @@ impl GlassButton {
             id: id.into(),
             label: label.into(),
             press: Rc::new(press),
+            #[cfg(target_os = "windows")]
+            windows_parent: None,
             toggle: None,
             link: None,
             style: GlassButtonStyle::Glass,
@@ -479,6 +483,12 @@ impl GlassButton {
     pub fn on_shared_surface(mut self, size: gpui::Size<gpui::Pixels>) -> Self {
         self.circular = false;
         self.shared_size = Some(size);
+        self
+    }
+
+    #[cfg(target_os = "windows")]
+    pub(crate) fn windows_parent(mut self, parent: gpui::windows_accesskit::NodeId) -> Self {
+        self.windows_parent = Some(parent);
         self
     }
 
@@ -1015,6 +1025,39 @@ impl RenderOnce for GlassButton {
                     .unwrap_or_else(|| self.label.clone().into_any_element()),
             );
 
+        #[cfg(target_os = "windows")]
+        let button = {
+            use crate::windows_access::*;
+            let mut node = Node::new(if is_link { Role::Link } else { Role::Button });
+            node.set_label(self.label.to_string());
+            if let Some(value) = toggle {
+                use gpui::windows_accesskit::Toggled;
+                node.set_toggled(match value {
+                    CheckState::Off => Toggled::False,
+                    CheckState::On => Toggled::True,
+                    CheckState::Mixed => Toggled::Mixed,
+                });
+            }
+            if disabled {
+                node.set_disabled();
+            } else {
+                node.add_action(Action::Focus);
+                node.add_action(Action::Click);
+            }
+            let press = self.press.clone();
+            let handle = focus.clone();
+            button.child(control(
+                None,
+                self.windows_parent,
+                node,
+                Some(handle.clone()),
+                move |req, w, cx| match req.action {
+                    Action::Focus => crate::focus::focus(&handle, w, cx),
+                    Action::Click => press(w, cx),
+                    _ => {}
+                },
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let button = button
             // Both roles map to AT-SPI toggle buttons when toggled. The

@@ -314,6 +314,8 @@ impl RenderOnce for Confirmation {
             156.
         })
         .min((viewport.height - px(16.)).max(px(1.)));
+        #[cfg(target_os = "windows")]
+        let dialog_id = crate::windows_access::node_id(&sheet.scope, window, cx);
         let make_panel = |data: &PanelCopy, active: bool| {
             let dialog = data.kind != PanelKind::Sheet;
             let action = |label: SharedString, handle: &FocusHandle, choice: SheetAction| {
@@ -392,22 +394,23 @@ impl RenderOnce for Confirmation {
                         });
                 }
                 let close = close.clone();
-                background.child(
-                    GlassButton::new(
-                        if primary {
-                            "sheet-confirm"
-                        } else {
-                            "sheet-cancel"
-                        },
-                        label.clone(),
-                        move |w, cx| close(choice, w, cx),
-                    )
-                    .track_focus(handle)
-                    .when(primary && reviewing, |button| button.presenting_sheet(None))
-                    .on_shared_surface(size(action_width, action_height))
-                    .compact()
-                    .content(label_view),
+                let button = GlassButton::new(
+                    if primary {
+                        "sheet-confirm"
+                    } else {
+                        "sheet-cancel"
+                    },
+                    label.clone(),
+                    move |w, cx| close(choice, w, cx),
                 )
+                .track_focus(handle)
+                .when(primary && reviewing, |button| button.presenting_sheet(None))
+                .on_shared_surface(size(action_width, action_height))
+                .compact()
+                .content(label_view);
+                #[cfg(target_os = "windows")]
+                let button = button.windows_parent(dialog_id);
+                background.child(button)
             };
             if dialog {
                 let stacked = data.kind == PanelKind::Alert;
@@ -571,6 +574,25 @@ impl RenderOnce for Confirmation {
                     .child(make_panel(parent, false))
             });
         let panel = make_panel(&copy, true);
+        #[cfg(target_os = "windows")]
+        let panel = {
+            use crate::windows_access::*;
+            let mut node = Node::new(if sheet.kind == PanelKind::Alert {
+                Role::AlertDialog
+            } else {
+                Role::Dialog
+            });
+            node.set_modal();
+            node.set_label(copy.title.to_string());
+            node.set_description(copy.message.to_string());
+            panel.child(control(
+                Some(dialog_id),
+                None,
+                node,
+                Some(sheet.scope.clone()),
+                |_, _, _| {},
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let panel = panel
             .id("sheet-dialog")
