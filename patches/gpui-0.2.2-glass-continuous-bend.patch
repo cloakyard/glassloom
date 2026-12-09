@@ -1,0 +1,16 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1395,5 +1395,5 @@
+     reach = min(1.0, r / (45.0 * q.glass_scale)) * (1.0 - sqrt(t * (2.0 - t)));
+   }
+-  bool capsule = q.glass_members == 1 && !continuous && !button && q.glass_bend > 0.0
++  bool capsule = q.glass_members == 1 && !button && q.glass_bend > 0.0
+       && radius == min(memberHalf.x, memberHalf.y) && !q.glass_inactive && !q.glass_increased_contrast;
+   float capsuleWeight = capsule ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
+@@ -1641,5 +1641,5 @@
+     color = clear;
+   }
+-  if (capsuleWeight > 0.0) {
++  if (!continuous && capsuleWeight > 0.0) {
+     // Keep the hue of the face in the outer two points of the reflection.
+     rimWeight = capsuleWeight * (1.0 - smoothstep(1.0, 2.0, -distance / q.glass_scale));
