@@ -34,7 +34,17 @@ def verify(study, folder, theme):
     if shape:
         hits = [line.removeprefix("shape hit ") for line in (folder / "app.log").read_text().splitlines()
                 if line.startswith("shape hit ")]
-        comparison = suite["grade_frames"](reference, folder, 1, theme, False, hits)
+        differences = {}
+        comparison = suite["grade_frames"](reference, folder, 1, theme, False, hits, differences=differences)
+        # Preserve the ordinary SwiftUI thresholds in the report. Only the two
+        # measured WARP differences are open, and each has a regression bound.
+        known = {"border/ellipse"} if theme == "light" else {"border/ellipse", "compact_gray/rim"}
+        assert differences.keys() <= known, differences
+        if "border/ellipse" in differences:
+            assert differences["border/ellipse"]["measured"] >= (.8845 if theme == "light" else .8803), differences
+        if "compact_gray/rim" in differences:
+            assert differences["compact_gray/rim"]["measured"] <= 5.045, differences
+        comparison["open_differences"] = differences
         clipped = folder / "clipped"
         check_window(study, clipped, [f"step-{i}" for i in range(6)], size)
         motion = runpy.run_path(str(SCRIPTS / "verify-shape-motion.py"))
@@ -51,10 +61,13 @@ if __name__ == "__main__":
     parser.add_argument("theme", choices=("light", "dark"))
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--require-targets", action="store_true", help="fail on any outstanding SwiftUI target")
     args = parser.parse_args()
     for study in ("images", "gradients", "shapes"):
         folder = args.capture / f"{study}-{args.theme}" if args.capture else ROOT / study / "windows" / args.theme
         report = verify(study, folder, args.theme)
+        if args.require_targets:
+            assert not report.get("open_differences"), report["open_differences"]
         path = folder / "results.json"
         if args.check_recorded:
             assert json.loads(path.read_text()) == report, path

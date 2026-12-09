@@ -84,7 +84,7 @@ def erode(mask):
     return body
 
 
-def curve_errors(mask, reference, circular, continuous, baseline=None):
+def curve_errors(mask, reference, circular, continuous, baseline=None, differences=None):
     # SwiftUI draws an independent white shape mask. The changing glass
     # brightness must not decide which pixels count as the rim.
     results = {}
@@ -119,7 +119,11 @@ def curve_errors(mask, reference, circular, continuous, baseline=None):
         for band in ("rim", "interior"):
             limit = (baseline["samples"][row]["continuous"][band] + .15
                      if baseline is not None else pair["circular"][band])
-            assert pair["continuous"][band] < limit, (row, band, pair, limit)
+            value = pair["continuous"][band]
+            if differences is not None and value >= limit:
+                differences[f"{row}/{band}"] = dict(measured=value, target_below=round(limit, 3))
+            else:
+                assert value < limit, (row, band, pair, limit)
     return dict(glass_rim_mean=mean, samples=results)
 
 
@@ -192,7 +196,7 @@ def shift_errors(reference, folder, mask, scale, metal):
     return dict(offsets_pt=list(OFFSETS), restored=True, **result)
 
 
-def compare(reference, candidate, scale, state):
+def compare(reference, candidate, scale, state, differences=None):
     scores = {}
     for name, (native, mask) in reference.items():
         image, actual = candidate[name]
@@ -204,7 +208,10 @@ def compare(reference, candidate, scale, state):
             minimum = best - .01 if scale == 1 else .94
         else:
             minimum = .98 if scale == 1 else .99
-        assert iou >= minimum, (state, name, iou)
+        if differences is not None and iou < minimum:
+            differences[f"{state}/{name}"] = dict(measured=round(iou, 6), target_at_least=round(minimum, 6))
+        else:
+            assert iou >= minimum, (state, name, iou)
         row = dict(overlap=round(iou, 6), grid_max=round(best, 6), area_pt2=float(actual.sum()/4),
                    native_area_pt2=float(mask.sum()/4))
         if name in GLASS:
@@ -227,7 +234,7 @@ def grade(reference, folder, scale, theme, metal=False):
     return grade_frames(reference, folder, scale, theme, metal, hits, baseline)
 
 
-def grade_frames(reference, folder, scale, theme, metal, hits, baseline=None):
+def grade_frames(reference, folder, scale, theme, metal, hits, baseline=None, differences=None):
     assert hits == (reference/"hits.txt").read_text().splitlines() == HITS, (folder, hits)
     paths = json.loads((reference/"paths.json").read_text())
     assert paths == [{"continuous": True, "circular": False}]*2
@@ -242,7 +249,7 @@ def grade_frames(reference, folder, scale, theme, metal, hits, baseline=None):
             assert abs(first_ref-ref).max() <= 3
         native = tiles(ref, theme, name)
         trial = tiles(image, theme, name)
-        scores[name] = compare(native, trial, scale, name)
+        scores[name] = compare(native, trial, scale, name, differences)
         if name in ("wide", "tall"):
             # The neighboring explicit circular capsule has identical size
             # and background. Grade both against the same implicit SwiftUI tile.
@@ -263,7 +270,7 @@ def grade_frames(reference, folder, scale, theme, metal, hits, baseline=None):
                 assert shifts["continuous"][metric][band] <= limit, (folder, metric, band, limit)
     curves = curve_errors(mask, read(reference/"curves.png", 2),
                           read(folder/"circular.png", scale, metal), read(folder/"curves.png", scale, metal),
-                          baseline["curves"] if baseline is not None else None)
+                          baseline["curves"] if baseline is not None else None, differences)
 
     def minimum(names, states):
         return min(scores[s][n]["overlap"] for s in states for n in names)

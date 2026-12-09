@@ -1,0 +1,29 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -3561,13 +3561,22 @@
+         let corner_radii = corner_radii.scale(scale_factor);
+         let opacity = self.element_opacity();
+-
++
++        // Align opposite edges so an anchored bitmap keeps its intended extent.
++        #[cfg(target_os = "windows")]
++        let bounds = Bounds::from_corners(
++            bounds.origin.map(|p| p.round()),
++            bounds.bottom_right().map(|p| p.round()),
++        );
++        #[cfg(not(target_os = "windows"))]
++        let bounds = bounds
++            .map_origin(|origin| origin.floor())
++            .map_size(|size| size.ceil());
++
+         self.next_frame.scene.insert_primitive(PolychromeSprite {
+             order: 0,
+             pad: 0,
+             grayscale,
+-            bounds: bounds
+-                .map_origin(|origin| origin.floor())
+-                .map_size(|size| size.ceil()),
++            bounds,
+             content_mask,
+             corner_radii,
+             tile,

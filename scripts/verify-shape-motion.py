@@ -161,7 +161,7 @@ def grade_clips(folder, original_folder, scale, native, stills):
                 assert float((a.astype(float) * b).mean()) > 0, ("lens response", band, folder)
             by_band[band].append(float(abs(actual-expected).mean()))
     return {"positions": len(images), "restored": True, "visible_pixels_unchanged": True,
-                    "anchor_mean_rgb_error": {b: round(float(np.mean(v)), 3) for b, v in by_band.items()}}
+            "anchor_mean_rgb_error": {b: round(float(np.mean(v)), 3) for b, v in by_band.items()}}
 
 
 def linux(root, theme, reference):
