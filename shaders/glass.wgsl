@@ -72,6 +72,9 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
     return vec3f(normal, dot(delta, n) * radius);
 }
 
+// The Linux CPU renderer can compile away control and group shading for an active standalone surface.
+override ordinary_surface: bool = false;
+
 @fragment fn fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
     let uv_scale = vec2f(textureDimensions(backdrop));
     let original = textureSampleLevel(backdrop, filtering, position.xy / uv_scale, 0.0);
@@ -80,7 +83,7 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
     let local = select(screen, screen.yx, vertical);
     let half_size = select(material.half_size, material.half_size.yx, vertical);
     // Uniform groups carry a half-span. Explicit circles carry the middle shift instead.
-    let trio = material.diameters.x > 0.0;
+    let trio = !ordinary_surface && material.diameters.x > 0.0;
     let offset = vec2f(select(material.center_offset, 0.0, trio), 0);
     var member_half = half_size - offset;
     // Evaluate the adjacent pair, independent of the total number of tools.
@@ -114,7 +117,7 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
     }
     var distance = member.z;
     var normal = select(member.xy, member.yx, vertical);
-    if material.center_offset > 0.0 || trio {
+    if !ordinary_surface && (material.center_offset > 0.0 || trio) {
         let other = glass_member(relative - vec2f(pitch, 0), other_half, other_radius);
         // Keep lens depth continuous across the join, with lighting in screen coordinates.
         radius = mix(radius, other_radius, smoothstep(-material.scale, material.scale, member.z - other.z));
@@ -129,9 +132,9 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
         // Restore a pixel-wide antialiased contour near the saddle between members.
         distance /= clamp(length(gradient), 0.15, 1.0);
     }
-    let group = material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let group = !ordinary_surface && material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let group_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), group);
-    let button = material.button > 0.5 && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let button = !ordinary_surface && material.button > 0.5 && material.inactive < 0.5 && material.increased_contrast < 0.5;
     // Continuous Regular glass keeps the backdrop hue in the narrow crest.
     var rim_weight = select(group_weight, 1.0, button);
     if continuous && material.inactive < 0.5 && material.increased_contrast < 0.5 {
@@ -205,7 +208,7 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
             }
         }
     }
-    if material.inactive > 0.5 {
+    if !ordinary_surface && material.inactive > 0.5 {
         let luma = vec3f(0.2126, 0.7152, 0.0722);
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, log2(max(4.0 * material.scale, 1.0))).rgb;
         let w = dot(color, luma);

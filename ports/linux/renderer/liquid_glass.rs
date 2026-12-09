@@ -85,6 +85,7 @@ pub(crate) struct GlassTarget {
     // general pipeline lazy in that case and share both across resizes.
     lens: std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>,
     lifted: Option<gpu::RenderPipeline>,
+    ordinary: Option<std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>>,
 }
 
 fn pipeline(
@@ -93,6 +94,7 @@ fn pipeline(
     source: &str,
     format: gpu::TextureFormat,
     blend: Option<gpu::BlendState>,
+    constants: &[(&str, f64)],
 ) -> gpu::RenderPipeline {
     let shader = device.create_shader_module(gpu::ShaderModuleDescriptor {
         label: Some(name),
@@ -115,7 +117,10 @@ fn pipeline(
                 blend,
                 write_mask: gpu::ColorWrites::ALL,
             })],
-            compilation_options: Default::default(),
+            compilation_options: gpu::PipelineCompilationOptions {
+                constants,
+                ..Default::default()
+            },
         }),
         primitive: Default::default(),
         depth_stencil: None,
@@ -179,13 +184,16 @@ fn lens_pipeline(
     device: &gpu::Device,
     format: gpu::TextureFormat,
     source: &str,
+    ordinary: bool,
 ) -> gpu::RenderPipeline {
     let alpha = gpu::BlendComponent {
         src_factor: gpu::BlendFactor::Constant,
         dst_factor: gpu::BlendFactor::OneMinusConstant,
         operation: gpu::BlendOperation::Add,
     };
-    pipeline(
+    #[cfg(debug_assertions)]
+    let trace = std::env::var_os("GLASS_CLEAR_TIMING").map(|_| std::time::Instant::now());
+    let pipeline = pipeline(
         device,
         "liquid glass",
         source,
@@ -194,10 +202,35 @@ fn lens_pipeline(
             color: alpha,
             alpha,
         }),
-    )
+        if ordinary {
+            &[("ordinary_surface", 1.)]
+        } else {
+            &[]
+        },
+    );
+    #[cfg(debug_assertions)]
+    if let Some(start) = trace {
+        eprintln!(
+            "glass-pipeline ordinary={ordinary} build_us={}",
+            start.elapsed().as_micros()
+        );
+    }
+    pipeline
+}
+
+fn standalone(lens: &GlassBackdrop) -> bool {
+    !lens.button
+        && !lens.inactive
+        && lens.members == 1
+        && lens.center_offset == 0.
+        && lens.diameters == [0.; 3]
 }
 
 impl GlassTarget {
+    pub(crate) fn ordinary_scene(lenses: &[GlassBackdrop]) -> bool {
+        lenses.iter().all(standalone)
+    }
+
     pub(crate) fn matches(
         &self,
         (width, height): (u32, u32),
@@ -215,6 +248,7 @@ impl GlassTarget {
         (width, height): (u32, u32),
         format: gpu::TextureFormat,
         direct: bool,
+        allow_ordinary: bool,
         previous: Option<&Self>,
     ) -> Self {
         let levels = (width.max(height).ilog2() + 1).min(MAX_LEVELS as u32);
@@ -245,9 +279,17 @@ impl GlassTarget {
             ..Default::default()
         });
         // The render pipelines depend on format, not resolution or copy strategy.
-        let (copy, lens, lifted) =
+        let (copy, lens, lifted, ordinary) =
             if let Some(old) = previous.filter(|g| g.snapshot.format() == format) {
-                (old.copy.clone(), old.lens.clone(), old.lifted.clone())
+                (
+                    old.copy.clone(),
+                    old.lens.clone(),
+                    old.lifted.clone(),
+                    old.ordinary
+                        .as_ref()
+                        .filter(|cell| allow_ordinary || cell.get().is_some())
+                        .cloned(),
+                )
             } else {
                 let copy = pipeline(
                     device,
@@ -255,9 +297,15 @@ impl GlassTarget {
                     include_str!("copy.wgsl"),
                     format,
                     None,
+                    &[],
                 );
                 let lens = std::sync::Arc::default();
-                (copy, lens, None)
+                (
+                    copy,
+                    lens,
+                    None,
+                    allow_ordinary.then(std::sync::Arc::default),
+                )
             };
         let intermediate = (!direct).then(|| {
             let color = texture("glass scene", 1, gpu::TextureUsages::COPY_SRC);
@@ -289,6 +337,7 @@ impl GlassTarget {
             copy,
             lens,
             lifted,
+            ordinary,
         }
     }
 
@@ -301,13 +350,13 @@ impl GlassTarget {
         format: gpu::TextureFormat,
         software: bool,
     ) -> Self {
-        let mut target = Self::new(device, (16, 16), format, false, None);
+        let mut target = Self::new(device, (16, 16), format, false, software, None);
         if software {
             let (shared, _) = include_str!("glass.wgsl")
                 .split_once("@fragment fn fragment(")
                 .expect("glass fragment entry point");
             let source = [shared, include_str!("lifted.wgsl")].concat();
-            target.lifted = Some(lens_pipeline(device, format, &source));
+            target.lifted = Some(lens_pipeline(device, format, &source, false));
         }
         let scene = &target.intermediate.as_ref().unwrap().0;
         let mut encoder = device.create_command_encoder(&Default::default());
@@ -479,23 +528,28 @@ impl GlassTarget {
             contents: bytemuck::cast_slice(&params),
             usage: gpu::BufferUsages::UNIFORM,
         });
-        let selected = self
-            .lifted
-            .as_ref()
-            .filter(|_| {
-                lens.bend < 0.
-                    && !lens.button
-                    && !lens.inactive
-                    && !lens.vertical
-                    && lens.members == 1
-                    && lens.center_offset == 0.
-                    && lens.diameters == [0.; 3]
+        let standalone = standalone(lens);
+        let selected = if let Some(lifted) = &self.lifted
+            && standalone
+            && !lens.vertical
+            && lens.bend < 0.
+        {
+            lifted
+        } else {
+            // Reuse a previously built general pipeline if this is the first ordinary surface.
+            let ordinary = self
+                .ordinary
+                .as_ref()
+                .filter(|cell| standalone && (cell.get().is_some() || self.lens.get().is_none()));
+            ordinary.unwrap_or(&self.lens).get_or_init(|| {
+                lens_pipeline(
+                    device,
+                    self.snapshot.format(),
+                    include_str!("glass.wgsl"),
+                    ordinary.is_some(),
+                )
             })
-            .unwrap_or_else(|| {
-                self.lens.get_or_init(|| {
-                    lens_pipeline(device, self.snapshot.format(), include_str!("glass.wgsl"))
-                })
-            });
+        };
         let group = group(
             device,
             selected,

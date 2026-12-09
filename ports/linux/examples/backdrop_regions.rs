@@ -138,8 +138,8 @@ impl Probe {
     fn compare(&self, dims: Extent, scale: f32) -> serde_json::Value {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Bgra8Unorm;
-        let fallback = GlassTarget::new(&self.device, dims, format, false, None);
-        let direct = GlassTarget::new(&self.device, dims, format, true, None);
+        let fallback = GlassTarget::new(&self.device, dims, format, false, false, None);
+        let direct = GlassTarget::new(&self.device, dims, format, true, false, None);
         assert!(fallback.matches(dims, format, false));
         assert!(direct.matches(dims, format, true));
         assert!(!direct.matches(dims, format, false));
@@ -220,15 +220,17 @@ impl Probe {
                "full_downsampled":2*pixels(&entire[1..]),"trials":trials})
     }
 
-    fn check(&self, dims: Extent) -> serde_json::Value {
+    fn check(&self, dims: Extent, ordinary: bool) -> serde_json::Value {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Rgba8Unorm;
-        let reference = GlassTarget::new(&self.device, dims, format, false, None);
+        let reference = GlassTarget::new(&self.device, dims, format, false, false, None);
         let warm = GlassTarget::prepare(&self.device, &self.queue, format, true);
         assert!(warm.lifted.is_some() && warm.lens.get().is_none());
-        let bounded = GlassTarget::new(&self.device, dims, format, false, Some(&warm));
-        let direct = GlassTarget::new(&self.device, dims, format, true, Some(&bounded));
-        assert!(bounded.lifted.is_some() && direct.lifted.is_some());
+        let previous = (!ordinary).then_some(&warm);
+        let bounded = GlassTarget::new(&self.device, dims, format, false, true, previous);
+        let direct = GlassTarget::new(&self.device, dims, format, true, true, Some(&bounded));
+        assert_eq!(bounded.lifted.is_some(), !ordinary);
+        assert_eq!(direct.lifted.is_some(), !ordinary);
         assert!(reference.lifted.is_none());
         let frame = self.frame(dims, format);
         let blit = self.frame(dims, format);
@@ -248,32 +250,56 @@ impl Probe {
         });
         let mut changed = 0;
         let mut comparisons = 0;
-        for i in 0..16 {
+        for i in 0..if ordinary { 24 } else { 16 } {
             let scale = [1., 1.5, 2.][i % 3];
             let x = [-7.25, w as f32 * 0.38, w as f32 - 11.75, w as f32 * 0.63][i % 4];
-            let y = [h as f32 * 0.5, -2.25, h as f32 - 13.25, h as f32 * 0.72][i / 4];
+            let y = [h as f32 * 0.5, -2.25, h as f32 - 13.25, h as f32 * 0.72][(i / 4) % 4];
             let mut thumb = lens(dims, x, y, scale, [0., 0.5, 1., 0.35][(i / 4 + i) % 4]);
             thumb.dark = i % 2 == 0;
             thumb.bend = -[0.25, 3., 5.25, 2.25][i % 4] * scale;
             thumb.brightness = [0., 0.025, -0.04, 0.][i % 4];
             thumb.opacity = if i % 3 == 0 { 0.7 } else { 1. };
-            let mut panel = lens(dims, x - 50., y - 10., scale, 0.5);
+            let strength = if ordinary {
+                (i.min(20) as f32) / 20.
+            } else {
+                0.5
+            };
+            let mut panel = lens(dims, x - 50., y - 10., scale, strength);
             panel.bounds = rect(x - 50., y - 10., 124. * scale, 44. * scale);
             panel.bend = 45. * scale;
-            panel.button = i % 3 == 1;
+            // Exercise every standalone strength before switching to a group,
+            // a button and an inactive panel on the same target.
+            let fallback = !ordinary || i >= 21;
+            panel.button = fallback && i % 3 == 1;
             panel.dark = i % 2 == 1;
-            if i % 3 == 0 {
+            if !fallback {
+                panel.spacing = if i % 3 == 0 { 0. } else { -1. };
+                panel.radius = [22., 11., 6.5][i % 3] * scale;
+                panel.brightness = [0., -0.05, 0.1][i % 3];
+                panel.opacity = if i % 4 == 0 { 0.7 } else { 1. };
+            }
+            if fallback && i % 3 == 0 {
                 panel.members = 3;
                 panel.center_offset = 40. * scale;
                 panel.spacing = 12. * scale;
             }
-            if i % 3 == 2 {
+            if fallback && i % 3 == 2 {
                 panel.inactive = true;
                 panel.frost = 32. * scale;
                 panel.bend = 0.;
             }
             if i % 2 == 1 {
                 panel.content_mask.bounds = rect(x - 3., y - 4., 20. * scale, 20. * scale);
+            }
+            if ordinary {
+                assert_eq!(
+                    GlassTarget::ordinary_scene(std::slice::from_ref(&panel)),
+                    !fallback
+                );
+                assert_eq!(
+                    GlassTarget::ordinary_scene(&[panel.clone(), thumb.clone()]),
+                    !fallback
+                );
             }
             // A new high-frequency backdrop every trial exposes stale texels
             // from earlier lenses, including those outside the final clip.
@@ -333,10 +359,18 @@ impl Probe {
                 previous = expected;
                 comparisons += 1;
             }
+            if ordinary && !fallback {
+                // A lifted thumb following an ordinary panel must reuse its shader.
+                assert!(bounded.lens.get().is_none() && direct.lens.get().is_none());
+            }
         }
         // The mixed scene must also exercise lazy fallback after the warm-up.
         if w >= 360 {
             assert!(bounded.lens.get().is_some() && direct.lens.get().is_some());
+        }
+        if ordinary {
+            assert!(bounded.ordinary.as_ref().unwrap().get().is_some());
+            assert!(direct.ordinary.as_ref().unwrap().get().is_some());
         }
         assert!(changed > 0);
         json!({"size":dims,"comparisons":comparisons,"direct_comparisons":comparisons,"different_channels":0,"changed_images":changed})
@@ -362,7 +396,8 @@ fn main() {
         (721, 401),
         (1031, 577),
     ]
-    .map(|s| probe.check(s));
+    .map(|s| probe.check(s, false));
+    let ordinary = [(360, 200), (721, 401), (1031, 577)].map(|s| probe.check(s, true));
     let timings = [
         ((360, 200), 1.),
         ((720, 400), 2.),
@@ -373,7 +408,7 @@ fn main() {
     println!(
         "{}",
         serde_json::to_string_pretty(&json!({"adapter":adapter.get_info().name,
-            "backend":format!("{:?}",adapter.get_info().backend),"checks":views,"timings":timings}))
+            "backend":format!("{:?}",adapter.get_info().backend),"checks":views,"ordinary_checks":ordinary,"timings":timings}))
         .unwrap()
     );
 }
