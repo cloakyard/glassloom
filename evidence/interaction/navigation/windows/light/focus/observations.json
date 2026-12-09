@@ -6,7 +6,7 @@
         0
       ],
       "state": "root",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -131,7 +131,7 @@
         0
       ],
       "state": "focused-open",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -256,7 +256,7 @@
         0
       ],
       "state": "opened-space",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -277,14 +277,14 @@
           ]
         },
         "focused": {
-          "role": "Window",
-          "name": "Glass navigation",
+          "role": "Button",
+          "name": "View photo",
           "enabled": true,
           "rect": [
-            -8,
-            -31,
-            636,
-            439
+            265,
+            230,
+            90,
+            24
           ]
         },
         "controls": [
@@ -381,7 +381,7 @@
         0
       ],
       "state": "focused-back",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -506,7 +506,7 @@
         0
       ],
       "state": "back-space",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -631,7 +631,7 @@
         0
       ],
       "state": "reopen",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -756,7 +756,7 @@
         0
       ],
       "state": "focused-photo",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -881,7 +881,7 @@
         0
       ],
       "state": "photo-space",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -902,14 +902,14 @@
           ]
         },
         "focused": {
-          "role": "Window",
-          "name": "Glass navigation",
+          "role": "Button",
+          "name": "Back",
           "enabled": true,
           "rect": [
-            -8,
-            -31,
-            636,
-            439
+            173,
+            353,
+            51,
+            24
           ]
         },
         "controls": [
@@ -1006,7 +1006,7 @@
         0
       ],
       "state": "folders",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -1120,7 +1120,7 @@
         0
       ],
       "state": "favorites",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -1234,7 +1234,7 @@
         0
       ],
       "state": "library",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -1359,7 +1359,7 @@
         0
       ],
       "state": "retained",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,
@@ -1473,7 +1473,7 @@
         0
       ],
       "state": "reselect",
-      "window": 655680,
+      "window": 459022,
       "title": "Glass navigation",
       "windows": 1,
       "dpi": 96,

@@ -29,11 +29,16 @@
     },
     "opened-space": {
       "focus": [
-        "Window",
-        "Glass navigation"
+        "Button",
+        "View photo"
       ],
       "rings_pt": {
-        "link": null,
+        "link": [
+          261.0,
+          226.0,
+          358.0,
+          257.0
+        ],
         "back": null
       }
     },
@@ -99,12 +104,17 @@
     },
     "photo-space": {
       "focus": [
-        "Window",
-        "Glass navigation"
+        "Button",
+        "Back"
       ],
       "rings_pt": {
         "link": null,
-        "back": null
+        "back": [
+          169.0,
+          349.0,
+          227.0,
+          380.0
+        ]
       }
     }
   },

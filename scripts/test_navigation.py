@@ -75,3 +75,11 @@ class NavigationAccessTest(unittest.TestCase):
         image[475:478, 619:625] = (0, 90, 255)
         with self.assertRaises(AssertionError):
             verifier["ring"](image, 2, verifier["TARGETS"]["link"])
+
+
+    def test_window_focus_after_keyboard_push_fails_matched_replay(self):
+        verifier = runpy.run_path(str(Path(__file__).with_name("verify-navigation-focus.py")))
+        root = study["REFERENCE"]
+        with self.assertRaisesRegex(AssertionError, "opened-space"):
+            verifier["compare"](root/"windows/before-focus/light/focus",
+                                root/"focus/keyboard-on/light/swiftui", "light", require_match=True)

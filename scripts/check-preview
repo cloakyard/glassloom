@@ -12,6 +12,9 @@ for theme in light dark; do
     "$python" scripts/verify-windows-links.py "$theme" --check-recorded
     "$python" scripts/verify-windows-navigation.py "$theme" --check-recorded
     "$python" scripts/verify-navigation-focus.py "$theme" --check-recorded
+    "$python" scripts/verify-navigation-focus.py "$theme" --require-match --check-recorded
+    "$python" scripts/verify-navigation-focus.py "$theme" --windows "evidence/interaction/navigation/windows/before-focus/$theme/focus" \
+        --swiftui "evidence/interaction/navigation/focus/keyboard-on/$theme/swiftui" --check-recorded
     "$python" scripts/verify-stacks.py "evidence/interaction/stacks/windows/$theme" --windows "$theme" --check-recorded
 done
 "$python" - <<'END'

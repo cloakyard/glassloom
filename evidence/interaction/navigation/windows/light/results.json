@@ -775,8 +775,8 @@
           "Restore": false
         },
         "focus": [
-          "Window",
-          "Glass navigation"
+          "Button",
+          "View photo"
         ],
         "card_pt": [
           260.0,
@@ -870,8 +870,8 @@
           "Restore": false
         },
         "focus": [
-          "Window",
-          "Glass navigation"
+          "Button",
+          "Back"
         ],
         "card_pt": [
           261.0,
