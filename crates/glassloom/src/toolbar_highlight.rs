@@ -140,6 +140,7 @@ impl PairLift {
     }
 }
 
+#[derive(Clone, Copy)]
 pub(crate) struct Lift {
     held: bool,
     start: Instant,

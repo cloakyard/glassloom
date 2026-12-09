@@ -1,6 +1,6 @@
 # Inspect or operate only a control belonging to the supplied library window.
 param([long]$Window, [ValidateSet("read","focus","select","invoke","value","clear","toggle","range")][string]$Operation = "read",
-      [string]$Role, [string]$Name, [string]$Value, [int]$ClientX, [int]$ClientY, [switch]$Patterns)
+      [string]$Role, [string]$Name, [string]$Value, [int]$ClientX, [int]$ClientY, [switch]$Patterns, [string]$ButtonBounds)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName UIAutomationClient
@@ -44,6 +44,17 @@ function Describe($node) {
         $item["selection"] = @($pattern.Current.GetSelection() | ForEach-Object { $_.Current.Name })
     }
     $item
+}
+if ($ButtonBounds) {
+    $byName = [Windows.Automation.PropertyCondition]::new($element::NameProperty, $ButtonBounds)
+    $byRole = [Windows.Automation.PropertyCondition]::new($element::ControlTypeProperty, [Windows.Automation.ControlType]::Button)
+    $match = $root.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.AndCondition]::new($byName, $byRole))
+    if ($match.Count -ne 1) { throw "Expected one '$ButtonBounds' button" }
+    $p = $match.Item(0).Current
+    $b = $p.BoundingRectangle
+    if ($b.IsEmpty -or !$p.IsEnabled) { throw "Toolbar button unavailable" }
+    @{ controls = @(@{name=$p.Name; role="Button"; rect=@(($b.X-$ClientX), ($b.Y-$ClientY), $b.Width, $b.Height)}) } | ConvertTo-Json -Depth 4 -Compress
+    return
 }
 $nodes = $root.FindAll([Windows.Automation.TreeScope]::Descendants,
                        [Windows.Automation.Automation]::ControlViewCondition)

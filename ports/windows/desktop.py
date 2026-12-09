@@ -12,7 +12,7 @@ from contextlib import contextmanager
 
 
 @contextmanager
-def desktop(executable, output, *, inspect_controls=False, arguments=()):
+def desktop(executable, output, *, inspect_controls=False, inspect_button=None, arguments=()):
     user = ctypes.WinDLL("user32", use_last_error=True)
     user.SetProcessDPIAware()
     hwnd_type = wintypes.HWND
@@ -162,12 +162,13 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                 x, y = initial_positions.setdefault(hwnd, (origin.x, origin.y))
                 states.append(dict(translation_px=[origin.x-x, origin.y-y], state=step, window=hwnd, title=title, windows=count,
                                    dpi=user.GetDpiForWindow(hwnd), size=list(image.size)))
-                if inspect_controls:
+                if inspect_controls or inspect_button:
                     probe = Path(__file__).with_name("read-controls.ps1")
                     raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
                                                    "-File", str(probe), str(hwnd), "-ClientX", str(origin.x),
                                                    "-ClientY", str(origin.y),
-                                                   *(["-Patterns"] if title in ("Glass menu", "Glass sheet") else [])], timeout=20)
+                                                   *(["-Patterns"] if title in ("Glass menu", "Glass sheet") else []),
+                                                   *(["-ButtonBounds", inspect_button] if inspect_button else [])], timeout=30 if inspect_button else 20)
                     states[-1]["automation"] = json.loads(raw.decode("utf-8-sig"))
                 (output / "observations.json").write_text(json.dumps({"states": states}, indent=2) + "\n")
                 return hwnd

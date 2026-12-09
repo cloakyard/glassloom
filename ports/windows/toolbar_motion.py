@@ -15,7 +15,7 @@ STEPS = Path(__file__).resolve().parents[2] / "reference/interaction/toolbar-mot
 
 
 def record(executable, output, theme):
-    with desktop(executable, output, inspect_controls=True) as (capture, _, _, pointer, _):
+    with desktop(executable, output, inspect_button="Next") as (capture, _, _, pointer, _):
         hwnd = capture("initial", "Place Library", 1)
         first = json.loads((output / "observations.json").read_text())["states"][0]
         assert first["dpi"] == 96

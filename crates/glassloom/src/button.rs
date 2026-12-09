@@ -93,7 +93,7 @@ impl Tracking {
 }
 
 struct ButtonState {
-    lift: Option<crate::toolbar_highlight::Lift>,
+    lift: std::cell::Cell<Option<crate::toolbar_highlight::Lift>>,
     focus: FocusHandle,
     tracking: Tracking,
     target: HitTarget,
@@ -693,7 +693,7 @@ impl RenderOnce for GlassButton {
             })
             .detach();
             ButtonState {
-                lift: None,
+                lift: Default::default(),
                 focus,
                 tracking: Tracking::Idle,
                 target: HitTarget::Shared,
@@ -728,12 +728,12 @@ impl RenderOnce for GlassButton {
         if let Some((pair, index)) = self.toolbar_lift.take() {
             let reduced = crate::pair_motion::reduced_motion(cx);
             let held = !disabled && matches!(tracking, Tracking::Pointer { .. });
-            state.update(cx, |state, _| {
-                let lift = state
-                    .lift
-                    .get_or_insert_with(crate::toolbar_highlight::Lift::new);
-                pair.set(index, lift.update(held, reduced, window));
-            });
+            let stored = &state.read(cx).lift;
+            let mut lift = stored
+                .get()
+                .unwrap_or_else(crate::toolbar_highlight::Lift::new);
+            pair.set(index, lift.update(held, reduced, window));
+            stored.set(Some(lift));
         }
         if self.recover_after_activation {
             let opener = focus.clone();
