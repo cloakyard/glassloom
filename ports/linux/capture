@@ -294,6 +294,19 @@ PYTHON
             if [[ $state != "${states[0]}" ]]; then key c; sleep .45; fi
             capture "$state"
         done
+        if [[ ${GLASS_IMAGES:-0} == 1 ]]; then
+            strength() {
+                for ((i=0; i<$2; i++)); do key "$1"; done
+                sleep .45
+                capture "strength-$3"
+            }
+            strength Left 11 clear
+            strength Right 5 quarter
+            strength Right 5 glass
+            strength Right 5 three-quarter
+            strength Right 5 frosted
+            strength Left 10 return
+        fi
         vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
         exit 0
     elif [[ ${GLASS_PATHS:-0} == 1 ]]; then

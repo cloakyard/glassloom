@@ -13,6 +13,17 @@ private struct BitmapStudy: View {
               blue: Double(hex & 255)/255)
     }
     func image(_ scale: CGFloat = 1) -> Image { Image(decorative: bitmap, scale: scale) }
+    @ViewBuilder var lens: some View {
+        let face = Color.clear.frame(width: 72, height: 32)
+        switch state {
+        case "clear": face.glassEffect(.clear, in: .capsule)
+        case "glass", "return": face.glassEffect(.regular, in: .capsule)
+        case "frosted":
+            face.background { Capsule().fill(.thickMaterial).opacity(0.7) }
+                .glassEffect(.regular, in: .capsule)
+        default: EmptyView()
+        }
+    }
     @ViewBuilder func slot<V: View>(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat,
                                     @ViewBuilder content: () -> V) -> some View {
         let tile = content().frame(width: width, height: height, alignment: anchor)
@@ -35,9 +46,7 @@ private struct BitmapStudy: View {
             slot(204, 268, 152, 64) { image().renderingMode(.template).resizable().foregroundStyle(ink.opacity(0.5)) }
             slot(384, 268, 152, 64) {
                 image().resizable().overlay {
-                    if state == "glass" {
-                        Color.clear.frame(width: 72, height: 32).glassEffect(.regular, in: .capsule)
-                    }
+                    lens
                 }
             }
         }.frame(width: 560, height: 360)
@@ -72,7 +81,10 @@ private final class StudyWindow: NSWindow {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])
                 try await Task.sleep(for: .milliseconds(400))
                 let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
-                for name in ["center", "start", "end", "overflow", "glass", "restored"] {
+                let states = CommandLine.arguments.contains("--strength")
+                    ? ["clear", "glass", "frosted", "return"]
+                    : ["center", "start", "end", "overflow", "glass", "restored"]
+                for name in states {
                     view.rootView = BitmapStudy(state: name, bitmap: bitmap)
                     try await Task.sleep(for: .milliseconds(400))
                     guard window.isKeyWindow && NSApp.isActive else { throw ReplayError(message: "Inactive bitmap study") }

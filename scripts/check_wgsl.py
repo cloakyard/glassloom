@@ -149,8 +149,10 @@ if not increased_contrast:
                 language, density, file, y, error.mean(), np.percentile(error, 99.9))
         # Rebuild the moving and stationary backdrops from the exposed rows.
         # Preserve the full window origin for mip alignment at each density.
+        current = root/"evidence/interaction/capsule-refraction"
+        theme = "dark" if dark else "light"
         for i in range(5):
-            with Image.open(directory_on_linux/f"shift-{i}.png") as capture:
+            with Image.open(current/"shapes/linux"/theme/f"x11-{density}"/f"shift-{i}.png") as capture:
                 live = np.asarray(capture.convert("RGB"))
             source = Image.new("RGBA", (520*density, 352*density))
             for y, top, bottom in ((12, 0, 224), (240, 224, 352)):
@@ -167,7 +169,15 @@ if not increased_contrast:
                 error = abs(live[tile]-image[tile])
                 assert error.mean() < .4 and np.percentile(error, 99.9) <= 4, (
                     language, density, i, x, y, error.mean(), np.percentile(error, 99.9))
+        bitmap = current/"images/linux"/theme/f"x11-{density}"
+        with Image.open(bitmap/"center.png") as bare, Image.open(bitmap/"glass.png") as glass:
+            replay = render(bare.convert("RGBA"), 300*density, .5, cx=460*density,
+                            scale=density, continuous=(72, 32, 16))
+            tile = np.s_[284*density:316*density, 424*density:496*density]
+            error = abs(replay[tile]-np.asarray(glass.convert("RGB"))[tile])
+            assert error.mean() < 1.5 and np.percentile(error, 99) <= 5, (language, density, error.mean(), np.percentile(error, 99))
     print(f"{language} continuous corners matched 74 live Vulkan crops")
+    print(f"{language} replayed both Vulkan bitmap densities")
 
 
 # A lifted switch contracts the 24 pt track to about 18 pt inside its clear lens.

@@ -315,6 +315,9 @@ if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields 
         set -- "$@" --baseline "evidence/interaction/fields/typography/before/$appearance/results.json"
     fi
     "${PYTHON:-python3}" "scripts/verify-$example.py" "$@"
+    if [ "$example" = images ]; then
+        "${PYTHON:-python3}" scripts/verify-bitmap-refraction.py "$out" --linux-strength-run "$appearance"
+    fi
     exit 0
 fi
 if [ "$example" = indicators ]; then

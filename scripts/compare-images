@@ -2,6 +2,8 @@
 # Compare bitmap scale, placement, alpha masks and artwork beneath Regular glass.
 set -eu
 cd "$(dirname "$0")/.."
+mode=--capture-images
+if [ "${1:-}" = --strength ]; then mode=--capture-image-strength; shift; fi
 if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
 probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
 mkdir -p target
@@ -11,7 +13,13 @@ xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/
     -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 for theme in light dark; do
     mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
-    "$run/native" "$run/$theme/swiftui" "$theme" crates/glassloom/examples/images/coast.rgba
-    "$probe" --capture-images "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+    set -- "$run/$theme/swiftui" "$theme" crates/glassloom/examples/images/coast.rgba
+    if [ "$mode" = --capture-image-strength ]; then set -- "$@" --strength; fi
+    "$run/native" "$@"
+    "$probe" "$mode" "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
 done
-"${PYTHON:-python3}" scripts/verify-images.py "$run"
+if [ "$mode" = --capture-images ]; then
+    "${PYTHON:-python3}" scripts/verify-images.py "$run"
+else
+    "${PYTHON:-python3}" scripts/verify-bitmap-refraction.py --strength-run "$run"
+fi
