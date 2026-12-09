@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/windows-glass.yml'
       - 'ports/windows/**'
+      - 'scripts/prepare'
+      - 'scripts/renderer-patches.py'
       - 'crates/glassloom/tests/d3d11.rs'
       - 'patches/gpui-0.2.2-glass-d3d11.patch'
 
