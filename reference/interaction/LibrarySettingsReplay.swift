@@ -3,7 +3,7 @@ import ApplicationServices
 import ScreenCaptureKit
 
 @MainActor
-func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningApplication, out: URL)
+func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningApplication, out: URL, assistive: Bool)
   async throws
 {
   let pid = running.processIdentifier
@@ -73,10 +73,27 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
       to: out.appendingPathComponent(state + ".png"))
     let focus = attribute(app, kAXFocusedUIElementAttribute).map { role($0 as! AXUIElement) } ?? ""
     let labels = tree(w).flatMap(names)
-    states.append([
+    var row: [String: Any] = [
       "state": state, "window": win.windowID, "title": win.title ?? "", "windows": windows().count,
       "focusedRole": focus, "labels": labels, "scale": filter.pointPixelScale,
-    ])
+    ]
+    if assistive {
+      if let active = attribute(app, kAXFocusedUIElementAttribute) {
+        row["focusedNames"] = names(active as! AXUIElement)
+      }
+      let controls = tree(w).filter { ["AXTextField", "AXSwitch", "AXCheckBox", "AXRadioButton", "AXSlider", "AXRadioGroup"].contains(role($0)) }
+      row["controls"] = try controls.map { el -> [String: Any] in
+        let rect = try frame(el)
+        var item: [String: Any] = ["role": role(el), "names": names(el),
+          "rect": [rect.minX - bounds.minX, rect.minY - bounds.minY, rect.width, rect.height]]
+        for (key, attr) in [("value", kAXValueAttribute), ("enabled", kAXEnabledAttribute),
+                            ("min", kAXMinValueAttribute), ("max", kAXMaxValueAttribute)] {
+          if let v = attribute(el, attr), v is NSNumber || v is NSString { item[key] = v }
+        }
+        return item
+      }
+    }
+    states.append(row)
     let workspace = NSWorkspace.shared
     try JSONSerialization.data(
       withJSONObject: [
@@ -91,6 +108,66 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
       ],
       options: [.prettyPrinted, .sortedKeys]
     ).write(to: out.appendingPathComponent("observations.json"))
+  }
+  if assistive {
+    func set(_ control: AXUIElement, _ value: CFTypeRef) throws {
+      let status = AXUIElementSetAttributeValue(control, kAXValueAttribute as CFString, value)
+      guard status == .success else { throw Failure("AX value setter failed for " + role(control) + " (" + String(status.rawValue) + ")") }
+    }
+    try await snap("first", library)
+    key(pid, 3, .maskCommand)
+    try await pause()
+    key(pid, 35)
+    try await snap("filtered", library)
+    try press(find(library) { role($0) == "AXButton" && names($0).contains("New Window") })
+    try await pause(550)
+    let second = try find(app) { role($0) == "AXWindow" && names($0).contains("Place Library") && !CFEqual($0, library) }
+    try await snap("second", second)
+    key(pid, 43, .maskCommand)
+    let panel = try await settings()
+    try await snap("opened", panel)
+    key(pid, 43, .maskCommand)
+    try await snap("reused", panel)
+    try set(find(panel) { role($0) == "AXTextField" }, "Atlas" as CFString)
+    try await snap("profile", panel)
+    try press(find(panel) { ["AXCheckBox", "AXSwitch"].contains(role($0)) })
+    try await snap("previews", panel)
+    func segment(_ label: String) throws -> AXUIElement {
+      try find(panel) { role($0) == "AXRadioButton" && names($0).contains(label) }
+    }
+    try press(segment("Large"))
+    try await snap("large", panel)
+    try press(segment("Medium"))
+    try await snap("medium", panel)
+    try press(segment("Large"))
+    let rail = try find(panel) { role($0) == "AXSlider" }
+    try set(rail, NSNumber(value: 0.75))
+    try await snap("strength", panel)
+    guard AXUIElementPerformAction(rail, kAXIncrementAction as CFString) == .success else {
+      throw Failure("AXIncrement failed for the slider")
+    }
+    try await snap("slider-right", panel)
+    try set(rail, NSNumber(value: 1))
+    try await snap("edited", panel)
+    let field = try find(panel) { role($0) == "AXTextField" }
+    guard AXUIElementSetAttributeValue(field, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success else {
+      throw Failure("Could not focus the SwiftUI profile field")
+    }
+    try await snap("tab-start", panel)
+    for i in 1...4 {
+      key(pid, 48)
+      try await snap("tab-" + String(i), panel)
+    }
+    key(pid, 13, .maskCommand)
+    try await snap("second-return", second)
+    key(pid, 43, .maskCommand)
+    let reopened = try await settings()
+    try await snap("reopened", reopened)
+    key(pid, 13, .maskCommand)
+    try await snap("second-close", second)
+    key(pid, 13, .maskCommand)
+    try await snap("first-return", library)
+    return
   }
   key(pid, 3, .maskCommand)
   try await snap("library", library)

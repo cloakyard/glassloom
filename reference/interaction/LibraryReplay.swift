@@ -58,8 +58,9 @@ func pause(_ ms: Int = 280) async throws { try await Task.sleep(for: .millisecon
             try await replayToolbarDrag(window: original, running: running, directory: out)
             return
         }
-        if CommandLine.arguments.dropFirst(3).first == "--settings" {
-            try await replaySettings(app: app, library: original, running: running, out: out)
+        let mode = CommandLine.arguments.dropFirst(3).first
+        if mode == "--settings" || mode == "--settings-access" {
+            try await replaySettings(app: app, library: original, running: running, out: out, assistive: mode == "--settings-access")
             return
         }
         if CommandLine.arguments.dropFirst(3).first == "--actions" {

@@ -1,0 +1,328 @@
+{
+  "edited" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "c987228d42c4e98a329a71887cd8347ba940ebeebdc94fd8482cf18ff5ee9a97"
+  },
+  "filtered" : {
+    "lines" : [
+      "Place Library",
+      "<",
+      ">",
+      "New Window",
+      "p",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "3a18fe9b6185ea108a13abc9ad6df0c1630e6f96539a7927679b705ff9510fc0"
+  },
+  "first" : {
+    "lines" : [
+      "Place Library",
+      "<",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "45c347b25ada7d929b94921579ffcbfb9cfce3b7846874c37a60176047614a53"
+  },
+  "first-return" : {
+    "lines" : [
+      "Place Library",
+      "<",
+      ">",
+      "New Window",
+      "p",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "d42348cfaf19e4eb6cd0ea239cc841ce978da7b8724f7c9723ede12ab9c9aa3e"
+  },
+  "large" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 50%"
+    ],
+    "sha256" : "298da3a7ec7984d61438414096e54faf9fdfb38901bd87f7a59e2986d70acc26"
+  },
+  "medium" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Medium • 50%"
+    ],
+    "sha256" : "3df993e5903fb9c93b4b27aac901f09606a01e5ca0efaab88006178bbe3df77f"
+  },
+  "opened" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Home",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Home • Previews on • Medium • 50%"
+    ],
+    "sha256" : "2d51f67454e11b0dfacdfd2261d9a3cf1372cde1444548725bc5bddbca89b2c0"
+  },
+  "previews" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Medium • 50%"
+    ],
+    "sha256" : "2030390e9b962569d31db4d21ec32feaddd32e03113cc2bb52e6980c546bf7f7"
+  },
+  "profile" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews on • Medium • 50%"
+    ],
+    "sha256" : "e4e5607724b7082a39e22218d22ce193a5464ee63f37dfd49eaa4867c8c1cef2"
+  },
+  "reopened" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "b9143ffa7c28483418b8bd9ed4c7623182c9f6b5b23ff957ff129410bb77fa9a"
+  },
+  "reused" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Home",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Home • Previews on • Medium • 50%"
+    ],
+    "sha256" : "2d51f67454e11b0dfacdfd2261d9a3cf1372cde1444548725bc5bddbca89b2c0"
+  },
+  "second" : {
+    "lines" : [
+      "Place Library",
+      "<",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "1a0a821e353442477b5994abaf068f922562a096b87619a29cff677190137f06"
+  },
+  "second-close" : {
+    "lines" : [
+      "Place Library",
+      "<",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "19b7d3aea7f9e7d6dd9ac4679b6724c4edeab5d38fba3a162c3f5d1c0b38f305"
+  },
+  "second-return" : {
+    "lines" : [
+      "Place Library",
+      "<",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "19b7d3aea7f9e7d6dd9ac4679b6724c4edeab5d38fba3a162c3f5d1c0b38f305"
+  },
+  "slider-right" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 80%"
+    ],
+    "sha256" : "d491d53c4c130eb6602f88f9112144d4771a6bbedff065ad765b4f639454360c"
+  },
+  "strength" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 75%"
+    ],
+    "sha256" : "1e41b0cd355d72eeb68835147b9b52e1095f45ee3277883ef1623d103a170c45"
+  },
+  "tab-1" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "ee6e3b57230c2dfd43e4beae9c48a1341e2308dd42d9950899bd9f913e326a6c"
+  },
+  "tab-2" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "ee6e3b57230c2dfd43e4beae9c48a1341e2308dd42d9950899bd9f913e326a6c"
+  },
+  "tab-3" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "ee6e3b57230c2dfd43e4beae9c48a1341e2308dd42d9950899bd9f913e326a6c"
+  },
+  "tab-4" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "ee6e3b57230c2dfd43e4beae9c48a1341e2308dd42d9950899bd9f913e326a6c"
+  },
+  "tab-start" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Atlas",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "cb476467376fefb36131b22c524b81d5007c3a56a8a0d36a4f3e461cc27f59c7"
+  }
+}

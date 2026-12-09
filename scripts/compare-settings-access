@@ -1,0 +1,17 @@
+#!/bin/sh
+# Drive the public SwiftUI Settings controls with macOS Accessibility actions.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p target
+run=${1:-$(mktemp -d "$PWD/target/settings-access.XXXXXX")}
+mkdir -p "$run/light/swiftui"
+ref=reference/interaction
+xcrun swiftc -parse-as-library "$ref/LibraryReference.swift" -o "$run/native"
+xcrun swiftc -parse-as-library "$ref/LibraryReplay.swift" "$ref/LibraryActions.swift" "$ref/LibrarySettingsReplay.swift" "$ref/LibraryToolbarDrag.swift" -o "$run/replay"
+xcrun swiftc "$ref/LibraryActionReadback.swift" -o "$run/read-text"
+STUDY_THEME=light "$run/native" -NSQuitAlwaysKeepsWindows NO > "$run/native.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+STUDY_THEME=light "$run/replay" "$pid" "$run/light/swiftui" --settings-access
+"$run/read-text" "$run/light/swiftui"
+echo "SwiftUI Settings captures in $run/light/swiftui"
