@@ -8,6 +8,10 @@ for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
     "$python" scripts/verify-windows-layouts.py "$study" --check-recorded
 done
 "$python" scripts/verify-windows-switch-gesture.py --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-windows-links.py "$theme" --check-recorded
+    "$python" scripts/verify-stacks.py "evidence/interaction/stacks/windows/$theme" --windows "$theme" --check-recorded
+done
 "$python" - <<'END'
 from pathlib import Path
 import json, runpy

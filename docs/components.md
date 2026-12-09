@@ -4,13 +4,13 @@
 
 **0 of 134 verified on all three platforms. 77 partial and 57 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 181 have evidence (45.0%), including 0 verified. 221 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 188 have evidence (46.8%), including 0 verified. 214 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 77 | 57 | 134 |
 | Linux | 0 | 77 | 57 | 134 |
-| Windows | 0 | 27 | 107 | 134 |
+| Windows | 0 | 34 | 100 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -28,7 +28,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 111/135 | 135 |
+| Must have | 45 | 0 | 118/135 | 135 |
 | Good to have | 53 | 0 | 60/159 | 159 |
 | Post-1.0 | 36 | 0 | 10/108 | 108 |
 
@@ -43,14 +43,14 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | [`GroupBox`](https://developer.apple.com/documentation/swiftui/view-groupings) | Good to have | `GlassGroupBox` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | [Partial](../evidence/interaction/forms/windows/light/results.json) | Compare unlabeled boxes, alternate materials, focus order and accessibility groups. |
 | [`Form`](https://developer.apple.com/documentation/swiftui/view-groupings) | Must have | `GlassForm` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | [Partial](../evidence/interaction/forms/windows/light/results.json) | Check grouped and sectioned styles, wrapping, scrolling and assistive navigation. |
 | [`LabeledContent`](https://developer.apple.com/documentation/swiftui/view-groupings) | Good to have | `GlassLabeledContent` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | [Partial](../evidence/interaction/forms/windows/light/results.json) | Check long labels, subtitles, editable values, baselines and accessible associations. |
-| [`Divider`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::divider` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check Clear, Frosted, high contrast, fractional scaling and system color changes. |
+| [`Divider`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::divider` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | [Partial](../evidence/interaction/stacks/windows/light/results.json) | Check Clear, Frosted, high contrast, fractional scaling and system color changes. |
 
 ## Buttons and links
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
 | [`Button`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassButton` | [Partial](../evidence/interaction/button/results.json) | [Partial](../evidence/interaction/button/linux-atspi.json) | [Partial](../evidence/interaction/library-toolbar-drag/windows/light/results.json) | Extend bordered and plain styles to other sizes. Check destructive actions in dialogs, custom accents, moving rims, early Wayland frames and Windows focus. |
-| [`Link`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassLink` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Match URL activation, keyboard navigation, hover and disabled behavior. |
+| [`Link`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassLink` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | [Partial](../evidence/interaction/links/windows/light/results.json) | Match URL activation, keyboard navigation, hover and disabled behavior. |
 | [`SharePreview`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | — | Planned | Planned | Planned | Match preview title, image, icon and fallback for shared items. |
 | [`ShareLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | — | Planned | Planned | Planned | Provide a share preview, native destination choice and cancellation. |
 | [`HelpLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | — | Planned | Planned | Planned | Compare help affordance, activation and accessibility label. |
@@ -75,7 +75,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
 | [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassText` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | [Partial](../evidence/interaction/library/windows/light/results.json) | Compare wrapping, truncation, attributed text, selection, dynamic sizing and contrast. Recheck the measured Linux text widths. |
-| [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassLabel` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
+| [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassLabel` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | [Partial](../evidence/interaction/links/windows/light/results.json) | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
 | [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassTextField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | [Partial](../evidence/interaction/fields/ranges/windows/light/results.json) | Check drag scrolling beyond the field, validation, undo across focus changes, live composition, assistive editing and native clipboard commands. |
 | [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassSecureField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | [Partial](../evidence/interaction/fields/ranges/windows/light/results.json) | Verify secure keyboard entry, disclosure through accessibility, autofill and composition. |
 | [`TextInputBorderShape`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | — | Planned | Planned | Planned | Compare native text input outlines, corner adaptation and focus indication. |
@@ -167,9 +167,9 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | --- | --- | --- | --- | --- | --- | --- |
 | [`ScrollView`](https://developer.apple.com/documentation/swiftui/scroll-views) | Must have | `GlassScrollView` | [Partial](../evidence/interaction/scroll-glass/regular-rim/mac/results.json) | [Partial](../evidence/interaction/scroll-glass/regular-rim/linux/vertical/dark/results.json) | Planned | Compare momentum, bounce, indicators, margins, snapping, nested gesture phases and input latency. |
 | [`ScrollViewReader`](https://developer.apple.com/documentation/swiftui/scroll-views) | Good to have | `GlassScrollReader` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare arbitrary IDs, animated jumps, content edits and focus after scrolling. |
-| [`HStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::horizontal` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check text baselines, mixed priorities, contextual gaps and automatic direction changes. |
-| [`VStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::vertical` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check custom alignment guides, dynamic text, compression and nested controls. |
-| [`ZStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassLayers` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check intrinsic sizing, noncenter alignment, focus and hit testing during animated changes. |
+| [`HStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::horizontal` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | [Partial](../evidence/interaction/stacks/windows/light/results.json) | Check text baselines, mixed priorities, contextual gaps and automatic direction changes. |
+| [`VStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::vertical` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | [Partial](../evidence/interaction/stacks/windows/light/results.json) | Check custom alignment guides, dynamic text, compression and nested controls. |
+| [`ZStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassLayers` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | [Partial](../evidence/interaction/stacks/windows/light/results.json) | Check intrinsic sizing, noncenter alignment, focus and hit testing during animated changes. |
 | [`LazyHStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassScrollView::horizontal` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare variable widths, state retention, prefetching and pinned sections. |
 | [`LazyVStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassScrollView::vertical` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Check estimated heights, pinned sections and stable position through edits. |
 | [`Grid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassGrid` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | Planned | Compare intrinsic column widths, unsized axes and alignment guides. |
@@ -181,7 +181,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | [`ArrangementView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Post-1.0 | — | Planned | Planned | Planned | Compare primary and secondary content under adaptive constraints. |
 | [`ViewThatFits`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassViewThatFits` | [Partial](../evidence/interaction/adaptive/results.json) | [Partial](../evidence/interaction/adaptive/linux/light/results.json) | Planned | Compare flexible and localized content, keyboard focus and accessibility when the selected child changes. |
 | [`GeometryReader`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassGeometryReader` | [Partial](../evidence/interaction/adaptive/results.json) | [Partial](../evidence/interaction/adaptive/linux/light/results.json) | Planned | Compare safe areas, transforms, nested scrolling and layout changes during animation. |
-| [`Spacer`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::spacer` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | Planned | Check intrinsic minimums, nested stacks, fractional scale and underflow. |
+| [`Spacer`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::spacer` | [Partial](../evidence/interaction/stacks/results.json) | [Partial](../evidence/interaction/stacks/linux/light/results.json) | [Partial](../evidence/interaction/stacks/windows/light/results.json) | Check intrinsic minimums, nested stacks, fractional scale and underflow. |
 
 ## Images, drawing and motion
 

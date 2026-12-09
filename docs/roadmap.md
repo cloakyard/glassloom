@@ -3,9 +3,9 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 77 partial and 57 planned.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 181 have evidence (45.0%), including 0 verified. 221 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 188 have evidence (46.8%), including 0 verified. 214 have no recorded comparison.
 
-**1.0 must-haves** · 0 of 45 components verified on all three platforms. 111/135 pairs have evidence (82.2%). 135 pairs still need verification.
+**1.0 must-haves** · 0 of 45 components verified on all three platforms. 118/135 pairs have evidence (87.4%). 135 pairs still need verification.
 
 [7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -30,7 +30,7 @@ Work through the must-haves in this order. Use the native Windows runner to carr
 2. **Act on a selection.** The [row-action comparison](research.md#actions-on-a-library-row) covers `contextMenu`, `alert` and `confirmationDialog` across the three desktop platforms. Secondary clicks target the clicked row, Return accepts the review alert and leaves the destructive choice pending, and cancellation preserves selection. At 2× on one-CPU Wayland, the review count could remain stale in the first capture after dismissal. Measure loaded redraw latency alongside assistive announcements, long labels and motion.
 3. **Edit settings and return.** The [Settings comparison](research.md#the-settings-window) covers an app shortcut, a settings link, four edits and the return to each of two library windows. The shortcut reuses the open window. Both libraries see the same preferences, and typing after close leaves search alone until Find is invoked again. The [Windows replay](research.md#the-settings-window) now covers all 13 states at 100% scaling.
 
-All 45 must-have components now have a first comparison on Mac and Linux. Every must-have still needs full verification. Windows now covers navigation and row actions at 96 DPI. The [Windows assistive replay](research.md#windows-assistive-controls) follows field edits, row selection, dialog actions and restored list focus. The [field study](research.md#windows-text-ranges) compares Windows text selection, undo and password protection with SwiftUI. The [Settings comparison](research.md#assistive-editing-in-settings) exercises assistive edits in two already-open libraries. Windows now has [column form measurements](research.md#settings-forms) and [sidebar sections at three viewport heights](research.md#keyboard-scrolling-between-sections). Prioritize Windows `Link` and `Label` next, including keyboard activation, accessible names and disabled links. Check field, list and Settings announcements with Narrator. Match the [toolbar press highlight](research.md#dragging-a-toolbar-button) and measure drag stretch and recoil against SwiftUI. On Mac and Linux, finish keyboard traversal and assistive focus reporting for the form controls, then compare the moving thumb and recoil against SwiftUI. Keep pane navigation and durable preference storage as separate Settings checks.
+All 45 must-have components now have a first comparison on Mac and Linux. Every must-have still needs full verification. Windows now covers navigation and row actions at 96 DPI. The [Windows assistive replay](research.md#windows-assistive-controls) follows field edits, row selection, dialog actions and restored list focus. The [field study](research.md#windows-text-ranges) compares Windows text selection, undo and password protection with SwiftUI. The [Settings comparison](research.md#assistive-editing-in-settings) exercises assistive edits in two already-open libraries. Windows now has [column form measurements](research.md#settings-forms) and [sidebar sections at three viewport heights](research.md#keyboard-scrolling-between-sections). The [link replay](research.md#links-and-labels) covers routing and client-directed focus, and the [stack study](research.md#stack-spacing-and-layer-order) covers row and column spacing, dividers and overlapping clicks. Continue with Windows `NavigationStack`, `NavigationLink` and `NavigationSplitView`. Start with forward and back navigation, preserving the selected item and restoring keyboard focus. Check field, list and Settings announcements with Narrator. Match the [toolbar press highlight](research.md#dragging-a-toolbar-button) and measure drag stretch and recoil against SwiftUI. On Mac and Linux, finish keyboard traversal and assistive focus reporting for the form controls, then compare the moving thumb and recoil against SwiftUI. Keep pane navigation and durable preference storage as separate Settings checks.
 
 ## The parity test
 
@@ -196,7 +196,7 @@ The [column form study](research.md#settings-forms) covers shared labels, nested
 
 ### Stack layouts
 
-[Stack spacing and layer order](research.md#stack-spacing-and-layer-order) covers horizontal, vertical and overlapping groups, flexible space and dividers. All measured edges matched at 2× in both appearances on Mac and software Vulkan. Some 1× edges differed by half a point. The three foreground layers received the same click sequence as SwiftUI. Baselines, layout priorities, focus and automatic direction changes remain open.
+[Stack spacing and layer order](research.md#stack-spacing-and-layer-order) covers horizontal, vertical and overlapping groups, flexible space and dividers. All measured edges matched at 2× in both appearances on Mac and software Vulkan. Windows reproduced the five pointer outcomes and spacer minimums in light and dark at 96 DPI. On Windows and Linux, some 1× edges differed by half a point. Baselines, layout priorities, focus and automatic direction changes remain open.
 
 ### Adaptive layout
 
@@ -212,7 +212,7 @@ The [split view study](research.md#resizable-split-views) covers both axes, off-
 
 ### Link activation and label layouts
 
-[Links and labels](research.md#links-and-labels) now have Mac and Linux comparisons for destination changes, disabled actions, focus and all three title and icon arrangements. Check Windows interaction, spoken names, additional accents and right-to-left layout before closing these rows. Keep the Linux text metrics and Mac icon-only accessibility role differences visible.
+[Links and labels](research.md#links-and-labels) have Mac, Linux and Windows comparisons for destination changes, disabled actions, focus and all three title and icon arrangements. Windows exposes the destination through a read-only UI Automation value. Spoken names, additional accents, right-to-left layout and scaling remain open. The Mac icon-only accessibility roles still differ.
 
 ### Button interaction and focus
 

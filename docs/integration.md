@@ -423,6 +423,8 @@ fn panel(window: &Window) -> impl IntoElement {
 
 The [preferences example](../crates/glassloom/examples/stacks.rs) uses two working switches. Run `cargo run --locked -p glassloom --example stacks` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example stacks` on Linux. Append `-- --study` and press C to compare the wide and narrow [test layouts](../crates/glassloom/examples/stacks/scene.rs).
 
+On Windows run `cargo run --locked -p glassloom --features windows-glass --example stacks -- --study`. Press C to reverse the row and apply the compact spacer minimums. Click the green center, the exposed blue and red edges, then just outside the clip. The terminal prints the layer that received each press.
+
 Reproduce the [stack comparison](research.md#stack-spacing-and-layer-order) with `./scripts/compare-stacks` on a 2× Mac using standard contrast and transparency. Run `./scripts/compare-linux --stacks` on Linux or in Docker and repeat with `GLASS_APPEARANCE=dark`. The Linux grader reads the archived SwiftUI reference. Check the saved Mac and Linux results together with `./scripts/check-preview`.
 
 ## Resize two panes
@@ -838,7 +840,7 @@ div().flex().items_center().gap(px(12.))
 
 By default, a link asks the operating system to open the supplied URL. Pass a trusted destination or replace the opener with `.on_open(|url, window, cx| { /* validate or route here */ })`. The replacement handles pointer, keyboard and accessibility activation. Keep the same ID when the URL changes. Use `.track_focus(&self.link_focus)` to follow focus and `.disabled(true)` to block activation and clear focus. With Keyboard Navigation enabled on Mac, Space activates a focused link. Return remains available to a parent shortcut.
 
-Try `cargo run -p glassloom --example button_sizes -- --links` in this repository. The example intercepts every URL locally. See the [native comparison](research.md#links-and-labels) for focus, cancellation and the accessible names.
+On Windows, a link exposes its title as the UI Automation name and its destination as a read-only value. To try the three label styles, run `cargo run --locked -p glassloom --example button_sizes -- --links`. In the Windows example, Tab to Field notes and press Space. Press 2 to disable it, then click the background and press 7 to give the same link its replacement URL. The example intercepts every URL locally. See the [native comparison](research.md#links-and-labels) for focus, cancellation and the accessible names.
 
 ## Choose a default action
 
