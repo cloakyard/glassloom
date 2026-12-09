@@ -1,0 +1,217 @@
+{
+  "page": "horizontal",
+  "steps": 17,
+  "wheel_lines": 3,
+  "wheel_chars": 3,
+  "points_per_detent": {
+    "h": 78.0,
+    "v": 78.0
+  },
+  "positions_pt": {
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "inner-first": [
+      0.0,
+      0.0,
+      78.0
+    ],
+    "inner-overrun": [
+      0.0,
+      0.0,
+      80.0
+    ],
+    "inner-edge": [
+      60.0,
+      0.0,
+      80.0
+    ],
+    "inner-reverse": [
+      60.0,
+      0.0,
+      2.0
+    ],
+    "inner-home": [
+      60.0,
+      0.0,
+      0.0
+    ],
+    "inner-home-edge": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "outer-first": [
+      60.0,
+      0.0,
+      0.0
+    ],
+    "inner-in-shifted-parent": [
+      60.0,
+      0.0,
+      78.0
+    ],
+    "inner-reset": [
+      60.0,
+      0.0,
+      0.0
+    ],
+    "outer-reset": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rail-first": [
+      0.0,
+      78.0,
+      0.0
+    ],
+    "rail-across": [
+      60.0,
+      78.0,
+      0.0
+    ],
+    "rail-end": [
+      60.0,
+      80.0,
+      0.0
+    ],
+    "rail-edge": [
+      60.0,
+      80.0,
+      0.0
+    ],
+    "rail-cross-home": [
+      0.0,
+      80.0,
+      0.0
+    ],
+    "rail-back": [
+      0.0,
+      2.0,
+      0.0
+    ],
+    "rail-home": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "swiftui_positions_pt": {
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "inner-first": [
+      0.0,
+      0.0,
+      78.0
+    ],
+    "inner-overrun": [
+      0.0,
+      0.0,
+      80.0
+    ],
+    "inner-edge": [
+      60.0,
+      0.0,
+      80.0
+    ],
+    "inner-reverse": [
+      60.0,
+      0.0,
+      2.0
+    ],
+    "inner-home": [
+      60.0,
+      0.0,
+      0.0
+    ],
+    "inner-home-edge": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "outer-first": [
+      60.0,
+      0.0,
+      0.0
+    ],
+    "inner-in-shifted-parent": [
+      60.0,
+      0.0,
+      78.0
+    ],
+    "inner-reset": [
+      60.0,
+      0.0,
+      0.0
+    ],
+    "outer-reset": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rail-first": [
+      0.0,
+      78.0,
+      0.0
+    ],
+    "rail-across": [
+      60.0,
+      78.0,
+      0.0
+    ],
+    "rail-end": [
+      60.0,
+      80.0,
+      0.0
+    ],
+    "rail-edge": [
+      60.0,
+      80.0,
+      0.0
+    ],
+    "rail-cross-home": [
+      0.0,
+      80.0,
+      0.0
+    ],
+    "rail-back": [
+      0.0,
+      2.0,
+      0.0
+    ],
+    "rail-home": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "different_positions": [],
+  "regular_glass_error": {
+    "start": {
+      "interior": 8.4,
+      "rim": 14.35
+    },
+    "inner-first": {
+      "interior": 8.59,
+      "rim": 14.3
+    },
+    "inner-edge": {
+      "interior": 8.74,
+      "rim": 15.03
+    },
+    "rail-across": {
+      "interior": 7.87,
+      "rim": 9.95
+    },
+    "rail-home": {
+      "interior": 8.4,
+      "rim": 14.35
+    }
+  }
+}

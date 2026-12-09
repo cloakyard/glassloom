@@ -1,0 +1,992 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "focus",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "prefix",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "next",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "previous",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "again",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "complete",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "refocus",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "water",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "filtered",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "narrow",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "miss",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "delete",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "submit",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clear",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dismiss",
+      "window": 262332,
+      "title": "Glass search",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        448
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass search",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            616,
+            487
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              248,
+              14,
+              56,
+              24
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
