@@ -2,10 +2,21 @@
 
 // Reserve the trailing actions in the native titlebar while GPUI handles input.
 @interface GlassToolbarAreaView : NSView
+@property(nonatomic, weak) NSView *eventHost;
+@property(nonatomic) NSRect actions;
 @end
 @implementation GlassToolbarAreaView
 - (BOOL)mouseDownCanMoveWindow { return NO; }
-- (NSView *)hitTest:(NSPoint)point { return nil; }
+- (NSView *)hitTest:(NSPoint)point {
+    NSEvent *event = NSApp.currentEvent;
+    if (event.window != self.window || event.type != NSEventTypeLeftMouseDown ||
+        !NSPointInRect(event.locationInWindow, self.actions)) return nil;
+    return [super hitTest:point];
+}
+// Keep the original GPUI responder for the entire press, including an outside release.
+- (void)mouseDown:(NSEvent *)event { [self.eventHost mouseDown:event]; }
+- (void)mouseDragged:(NSEvent *)event { [self.eventHost mouseDragged:event]; }
+- (void)mouseUp:(NSEvent *)event { [self.eventHost mouseUp:event]; }
 - (BOOL)isAccessibilityElement { return NO; }
 @end
 
@@ -60,6 +71,9 @@ void glass_toolbar_area_update(void *ptr, const double *rect) {
         // GPUI hides accessories when installing its custom tab bar.
         area.item.view.hidden = NO;
     }
+    GlassToolbarAreaView *view = (GlassToolbarAreaView *)area.item.view;
+    view.eventHost = host;
+    view.actions = actions;
     if (!NSEqualSizes(size, area.item.view.frame.size)) [area.item.view setFrameSize:size];
 }
 

@@ -2,6 +2,7 @@
   "cancelled" : {
     "lines" : [
       "Place Library",
+      "<",
       "New Window",
       "Find places",
       "Places",
@@ -16,7 +17,7 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "d8fdcaece9dfb2849b4baaa517d7f873643ae02e0236054fee6fe7e90a5f18b8"
+    "sha256" : "84b1631bbdac775ccf08faf0b710d6baba565451d5cc06200481a297cb5de282"
   },
   "committed" : {
     "lines" : [
@@ -35,7 +36,7 @@
       "Open Settings",
       "Sheltered coast"
     ],
-    "sha256" : "9dafa488dffbbc7c7b9e1723d0cd697ba3caba75d41881ba19a4376145383b5d"
+    "sha256" : "6ec6c986807bb6a66e9b599a8819a92e732b94d93dacad38645b98e64059a7b6"
   },
   "dragged" : {
     "lines" : [
@@ -73,7 +74,7 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "93ac5f62bd880fe2ded457f5349c3fe2b20ac31144ae2b3682bcbc154fe4b2bd"
+    "sha256" : "40c6b1278d4b3ade2b19ce53a9561453ac1db6a33f4495740475534b788d7c48"
   },
   "outside-again" : {
     "lines" : [
@@ -92,7 +93,7 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "08f7f436d47ea65613249b676ab466a4859d5a5576cbfb50a0232565d561fbba"
+    "sha256" : "8f8d68c37a0ac5981aa786dc57ecad1a1b83799cb3d168c8c73ffdb201780dfe"
   },
   "pressed" : {
     "lines" : [
@@ -130,7 +131,7 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256" : "ba8b9996e4ddba689110fc7836b703a47dd6abbb3ecf52e864675a63a2edf1b3"
+    "sha256" : "ab06de168f3ff5fe4e75b8f2924b654313c603196dc861032c4e46f0c25c8cf9"
   },
   "rest" : {
     "lines" : [

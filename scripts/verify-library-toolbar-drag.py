@@ -50,6 +50,9 @@ def grade(folder, *, windows=False, before=False):
                for a, b in ((-10, -6), (6, 10))]
         output[name] = dict(selected=selected, face_luma=float(np.median(np.concatenate(pts, axis=1))),
                             window_translation_pt=[dx/scale if windows else dx, dy/scale if windows else dy])
+    for released in ("cancelled", "committed"):
+        assert abs(output[released]["face_luma"] - output["rest"]["face_luma"]) <= 2, (folder, released, "stuck pressed face")
+    assert abs(output["pressed"]["face_luma"] - output["rest"]["face_luma"]) > 2, (folder, "missing pressed face")
     report = dict(states=output, pressed_luma_delta=output["pressed"]["face_luma"]-output["rest"]["face_luma"])
     if before:
         assert max(abs(y["window_translation_pt"][1]) for y in output.values()) >= 50, "missing original failure"
