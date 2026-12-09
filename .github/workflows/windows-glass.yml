@@ -63,10 +63,14 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force target/windows-study | Out-Null
           $os = Get-CimInstance Win32_OperatingSystem
+          Add-Type -Name Multimedia -Namespace Glassloom -MemberDefinition '[System.Runtime.InteropServices.DllImport("winmm.dll")] public static extern uint waveOutGetNumDevs();'
           @{
             os = $os.Caption
             build = $os.BuildNumber
             architecture = $os.OSArchitecture
+            narrator_installed = Test-Path "$env:windir/System32/Narrator.exe"
+            audio_service = (Get-Service Audiosrv).Status.ToString()
+            wave_output_devices = [Glassloom.Multimedia]::waveOutGetNumDevs()
             display_adapters = @(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion)
             rust = (rustc -V)
             revision = $env:GITHUB_SHA
