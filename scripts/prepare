@@ -24,7 +24,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glass-neutral.patch" "$PWD/patches/gpui-0.2.2-glass-capsule.patch" \
         "$PWD/patches/gpui-0.2.2-glass-continuous-bend.patch" \
         "$PWD/patches/gpui-0.2.2-glass-clear-capsule.patch" "$PWD/patches/gpui-0.2.2-windows-accessibility.patch" \
-        "$PWD/patches/gpui-0.2.2-windows-bitmap.patch"
+        "$PWD/patches/gpui-0.2.2-windows-bitmap.patch" \
+        "$PWD/patches/gpui-0.2.2-windows-atlas-edges.patch"
     for file in accessibility.rs liquid_glass.rs glass_d3d11.rs glass.hlsl; do
         target="$tree/src/platform/windows/$file"
         cmp -s "ports/windows/renderer/$file" "$target" || cp "ports/windows/renderer/$file" "$target"
