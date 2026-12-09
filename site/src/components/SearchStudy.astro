@@ -2,12 +2,14 @@
 import mac from "../../../evidence/interaction/search/results.json";
 import light from "../../../evidence/interaction/search/linux/light/results.json";
 import dark from "../../../evidence/interaction/search/linux/dark/results.json";
+import windowsLight from "../../../evidence/interaction/search/windows/light/results.json";
+import windowsDark from "../../../evidence/interaction/search/windows/dark/results.json";
 
 const images = import.meta.glob<string>("../../../evidence/interaction/search/**/{prefix,second,complete,filtered,miss}.png",
   { eager: true, query: "?url", import: "default" });
 const systems = [
   ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
-  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"], ["windows", "Windows · 96 DPI"],
 ] as const;
 const frames = [
   ["prefix", "Type", "Three places matching la."],
@@ -31,6 +33,7 @@ const frames = [
   {(["light", "dark"] as const).map(theme => {
     const linux = theme === "dark" ? dark : light;
     const { score } = mac[theme];
+    const windows = theme === "dark" ? windowsDark : windowsLight;
     return <figure class={"capture-" + theme}>
       <div class="comparisons">
         {systems.map(([folder, label]) => <div>
@@ -38,10 +41,12 @@ const frames = [
           <div class:list={["crop", {metal: folder === "gpui"}]}>
             {frames.map(([state, , description]) => {
               const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
-              const path = "../../../evidence/interaction/search/" + prefix + theme + "/" + folder + "/" + state + ".png";
+              const directory = folder === "windows" ? "windows/" + theme : prefix + theme + "/" + folder;
+              const path = "../../../evidence/interaction/search/" + directory + "/" + state + ".png";
+              const one = folder === "x11-1" || folder === "windows";
               if (!images[path]) throw new Error("Missing search capture " + path);
-              return <img class={state} src={images[path]} width={folder === "x11-1" ? 600 : 1200}
-                height={folder === "x11-1" ? 448 : folder === "gpui" ? 962 : 896}
+              return <img class={state} src={images[path]} width={one ? 600 : 1200}
+                height={one ? 448 : folder === "gpui" ? 962 : 896}
                 alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
             })}
           </div>
@@ -49,12 +54,12 @@ const frames = [
       </div>
       <figcaption>
         <span class="prefix">Lake, Lagoon and Larch all match. The list of suggestions sits above the results.</span>
-        <span class="second">The highlight moved 24 pt. Its center matched SwiftUI on Mac, X11 and Wayland.</span>
+        <span class="second">The highlight moved 24 pt. Its center matched SwiftUI on Mac, Windows, X11 and Wayland.</span>
         <span class="complete">SwiftUI called the submit handler twice for this Return. Glassloom submitted once to avoid repeating the action.</span>
         <span class="filtered">Both lists show only water. In {score.different_scope_highlights.length} SwiftUI frames, All stayed highlighted after Water was selected. Glassloom highlights Water.</span>
-        <span class="miss">Adding “z” leaves no matches. The icon and text were within {score.max_empty_vertical_error_pt} pt of SwiftUI vertically on Mac and {Math.max(...Object.values(linux).map(row => row.score.max_empty_vertical_error_pt))} pt on Linux.</span>
+        <span class="miss">Adding “z” leaves no matches. The icon and text were within {score.max_empty_vertical_error_pt} pt of SwiftUI vertically on Mac and {Math.max(...Object.values(linux).map(row => row.score.max_empty_vertical_error_pt))} pt on Linux. The largest difference on Windows was {windows.score.max_empty_vertical_error_pt} pt.</span>
         <p>The query, filter value, result count and focus matched across {score.query_scope_results_and_focus} steps. Glassloom draws search inside the window. SwiftUI uses the window toolbar.</p>
-        <span class="study-links"><a href="/source/search-mac.txt">Mac measurements</a><a href={"/source/search-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#search-a-collection">Build the example</a></span>
+        <span class="study-links"><a href="/source/search-mac.txt">Mac measurements</a><a href={"/source/search-linux-" + theme + ".txt"}>Linux measurements</a><a href={"/source/search-windows-" + theme + ".txt"}>Windows measurements</a><a href="/guide/#search-a-collection">Build the example</a></span>
       </figcaption>
     </figure>;
   })}

@@ -5,6 +5,14 @@ import optics from "../../../evidence/interaction/scroll-glass/regular-rim/resul
 
 const shots = import.meta.glob<string>("../../../evidence/interaction/scroll-glass/regular-rim/mac/{horizontal,vertical}/**/{inner-first,inner-edge,cross-mid-forward,cross-mid-tie}.png",
   { eager: true, query: "?url", import: "default" });
+const notchShots = import.meta.glob<string>([
+  "../../../evidence/interaction/scroll-glass/regular-rim/mac/notches/*/*/forward/swiftui/inner-edge.png",
+  "../../../evidence/interaction/scroll-glass/windows/*/*/inner-edge.png",
+], { eager: true, query: "?url", import: "default" });
+const notchReports = import.meta.glob<{ steps: number; different_positions: string[];
+  positions_pt: Record<string, number[]>; swiftui_positions_pt: Record<string, number[]>;
+  regular_glass_error: Record<string, {rim: number; interior: number}> }>(
+  "../../../evidence/interaction/scroll-glass/windows/*/*/results.json", { eager: true, import: "default" });
 const pages = ["vertical", "horizontal"] as const;
 const states = [
   ["inner-first", "Inside the child"], ["inner-edge", "At the edge"],
@@ -33,14 +41,20 @@ function captions(page: typeof pages[number]) {
   </fieldset>
   <fieldset class="picker">
     <legend>Wheel input</legend>
-    <div class="air-segments">{states.map(([value, label], i) =>
+    <div class="air-segments">{[...states, ["wheel-stop", "Wheel notch"]].map(([value, label], i) =>
       <label class="air-segment"><input type="radio" name="nested-wheel" value={value} checked={i === 0} /><span>{label}</span></label>)}</div>
   </fieldset>
   {pages.map(page => (["light", "dark"] as const).map(theme => {
     const report = mac[page][theme].precise;
     const caption = captions(page);
+    const base = "../../../evidence/interaction/scroll-glass/";
+    const win = notchReports[base + `windows/${page}/${theme}/results.json`];
+    const notchPanels = [
+      { label: "SwiftUI · 2×", dir: `regular-rim/mac/notches/${page}/${theme}/forward/swiftui`, position: win.swiftui_positions_pt },
+      { label: "Windows · 96 DPI", dir: `windows/${page}/${theme}`, position: win.positions_pt },
+    ];
     return <figure class={`capture-${theme} page-${page}`}>
-      <div class="windows">
+      <div class="windows precise">
         {(["swiftui", "gpui"] as const).map(app => <div>
           <span>{app === "swiftui" ? "SwiftUI" : "Glassloom on Mac"} · 2×</span>
           <div class="viewport">
@@ -58,18 +72,33 @@ function captions(page: typeof pages[number]) {
           })}
         </div>)}
       </div>
+      <div class="windows wheel-stop">
+        {notchPanels.map(({label, dir, position}) => {
+          const [outer, column, row] = position["inner-edge"];
+          return <div>
+            <span>{label}</span>
+            <div class="viewport"><img src={notchShots[base + dir + "/inner-edge.png"]}
+              width={520} height={352} style="margin-block-start: -6.154%"
+              loading="lazy" alt={`${label} after the wheel moves the page past a child at its boundary.`} /></div>
+            <small>Page {outer} pt · Column {column} pt · Row {row} pt</small>
+          </div>;
+        })}
+      </div>
       <figcaption>
         {states.map(([stage]) => {
           const { before, after } = optics.nested[page][theme].metal[stage];
           return <span class={stage}>{caption[stage]} Across both capsules, the rim color difference went from {before.rim.toFixed(1)} to {after.rim.toFixed(1)} out of 255. The interior difference is {after.interior.toFixed(1)}/255.</span>;
         })}
-        <p>Glassloom matches {report.compared - report.mismatches.length} of {report.compared} SwiftUI wheel positions for this page and appearance.</p>
-        <span class="study-links"><a href="/source/capsule-wheel-mac.txt">Mac wheel positions</a><a href={`/source/capsule-wheel-${page}-${theme}.txt`}>Linux wheel comparisons</a><a href="/source/regular-capsule-rims.txt">Rim measurements</a><a href="/guide/#scroll-variable-sized-content">Nest scroll views</a></span>
+        <p class="wheel-stop">The child stops at 80 pt. The next notch moves the page 60 pt. Windows matched {win.steps - win.different_positions.length} of {win.steps} SwiftUI wheel positions. At this boundary, the Regular glass rim differs by {win.regular_glass_error["inner-edge"].rim.toFixed(1)}/255 on average.</p>
+        <p class="precise">Glassloom matches {report.compared - report.mismatches.length} of {report.compared} SwiftUI wheel positions for this page and appearance.</p>
+        <span class="study-links"><a href="/source/capsule-wheel-mac.txt">Mac wheel positions</a><a href={`/source/capsule-wheel-${page}-${theme}.txt`}>Linux wheel comparisons</a><a href="/source/regular-capsule-rims.txt">Rim measurements</a><a href={`/source/wheel-windows-${page}-${theme}.txt`}>Windows wheel measurements</a><a href="/guide/#scroll-variable-sized-content">Nest scroll views</a></span>
       </figcaption>
     </figure>;
   }))}
 </section>
 <style>
+  #nested-scroll-routing:has([value="wheel-stop"]:checked) .precise,
+  #nested-scroll-routing:not(:has([value="wheel-stop"]:checked)) .wheel-stop,
   #nested-scroll-routing:not(:has([value="inner-first"]:checked)) .inner-first,
   #nested-scroll-routing:not(:has([value="inner-edge"]:checked)) .inner-edge,
   #nested-scroll-routing:not(:has([value="cross-mid-forward"]:checked)) .cross-mid-forward,

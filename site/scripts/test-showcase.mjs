@@ -735,6 +735,18 @@ async function checkCaptures(page) {
       }
       const matched = nestedData.compared - nestedData.mismatches.length;
       assert((await nestedFigure.locator("figcaption").innerText()).includes(`matches ${matched} of ${nestedData.compared}`));
+      await nestedScroll.locator('input[value="wheel-stop"]').check();
+      const win = await (await page.request.get(nestedLinks[3])).json();
+      assert.equal(win.page, direction);
+      assert((await nestedFigure.locator("figcaption").innerText()).includes(`matched ${win.steps - win.different_positions.length} of ${win.steps}`));
+      const panels = nestedFigure.locator(".windows:visible > div");
+      for (const [i, data] of [win.swiftui_positions_pt, win.positions_pt].entries()) {
+        const img = panels.nth(i).locator("img");
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        const [outer, column, row] = data["inner-edge"];
+        assert.equal(await panels.nth(i).locator("small").innerText(), `Page ${outer} pt · Column ${column} pt · Row ${row} pt`);
+      }
     }
     const wheel = page.locator("#wheel-through-glass");
     const wheelFigure = wheel.locator("figure:visible");
@@ -969,11 +981,13 @@ async function checkCaptures(page) {
     const searchFigure = searchStudy.locator("figure:visible");
     const searchLinks = await searchFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
     const searchMac = (await (await page.request.get(searchLinks[0])).json())[appearance].score;
-    assert.equal(new URL(searchLinks[2]).hash, "#search-a-collection");
+    const searchWindows = await (await page.request.get(searchLinks[2])).json();
+    assert.equal(searchWindows.access.states, 9);
+    assert.equal(new URL(searchLinks[3]).hash, "#search-a-collection");
     for (const state of ["prefix", "second", "complete", "filtered", "miss"]) {
       await searchStudy.locator('input[value="' + state + '"]').check();
       const pictures = searchFigure.locator("img:visible");
-      assert.equal(await pictures.count(), 4);
+      assert.equal(await pictures.count(), 5);
       for (const img of await pictures.all()) {
         await img.scrollIntoViewIfNeeded();
         await img.evaluate(el => el.decode());
