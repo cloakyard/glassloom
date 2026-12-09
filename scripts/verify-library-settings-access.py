@@ -118,6 +118,11 @@ def grade(folder, windows):
     if windows:
         assert focus["picker-left"] == ["RadioButton", "Medium"], focus["picker-left"]
         assert focus["slider-right"] == ["Slider", "Glass strength"], focus["slider-right"]
+        traversal = [focus[s] for s in TABS]
+        assert traversal == [["Edit", "Profile"], ["Button", "Show previews"], ["RadioButton", "Large"],
+                             ["Slider", "Glass strength"], ["Edit", "Profile"]], traversal
+    elif raw["keyboardUIMode"] == 0:
+        assert all(focus[s][0] == "AXTextField" and "Atlas" in focus[s] for s in TABS), focus
     return dict(states=len(rows), focus=focus, control_size=sizes)
 
 

@@ -362,7 +362,10 @@ impl RenderOnce for GlassSwitch {
         let disabled = self.disabled;
         let now = Instant::now();
         let state = window.use_keyed_state(self.id.clone(), cx, |w, cx| {
-            let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
+            let focus = self
+                .focus
+                .unwrap_or_else(|| cx.focus_handle())
+                .tab_stop(true);
             cx.on_blur(&focus, w, |s: &mut State, _, cx| {
                 // Disabling removes keyboard focus even during pointer capture.
                 if !s.finishing_disabled_drag {

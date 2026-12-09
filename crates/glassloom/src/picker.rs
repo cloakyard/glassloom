@@ -105,7 +105,10 @@ impl RenderOnce for GlassSegmentedPicker {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         self.opaque |= crate::reduced_transparency(window);
         let state = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
-            let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
+            let focus = self
+                .focus
+                .unwrap_or_else(|| cx.focus_handle())
+                .tab_stop(true);
             cx.on_blur(&focus, window, |state: &mut PickerState, _, cx| {
                 state.set(Interaction::default(), cx)
             })
