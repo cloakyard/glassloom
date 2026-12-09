@@ -15,11 +15,12 @@ STEPS = Path(__file__).resolve().parents[2] / "reference/interaction/toolbar-mot
 
 
 def record(executable, output, theme):
-    with desktop(executable, output, inspect_button="Next") as (capture, _, _, pointer, _):
+    with desktop(executable, output, inspect_button="Next,Previous") as (capture, _, _, pointer, _):
         hwnd = capture("initial", "Place Library", 1)
         first = json.loads((output / "observations.json").read_text())["states"][0]
         assert first["dpi"] == 96
         next_button, = [n for n in first["automation"]["controls"] if n["name"] == "Next" and n["role"] == "Button"]
+        assert next_button["enabled"]
         x, y, w, h = next_button["rect"]
         cx, cy = round(x+w/2), round(y+h/2)
         width, height = 56, 48

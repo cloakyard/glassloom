@@ -46,14 +46,17 @@ function Describe($node) {
     $item
 }
 if ($ButtonBounds) {
-    $byName = [Windows.Automation.PropertyCondition]::new($element::NameProperty, $ButtonBounds)
     $byRole = [Windows.Automation.PropertyCondition]::new($element::ControlTypeProperty, [Windows.Automation.ControlType]::Button)
-    $match = $root.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.AndCondition]::new($byName, $byRole))
-    if ($match.Count -ne 1) { throw "Expected one '$ButtonBounds' button" }
-    $p = $match.Item(0).Current
-    $b = $p.BoundingRectangle
-    if ($b.IsEmpty -or !$p.IsEnabled) { throw "Toolbar button unavailable" }
-    @{ controls = @(@{name=$p.Name; role="Button"; rect=@(($b.X-$ClientX), ($b.Y-$ClientY), $b.Width, $b.Height)}) } | ConvertTo-Json -Depth 4 -Compress
+    $buttons = foreach ($buttonName in ($ButtonBounds -split ',')) {
+        $byName = [Windows.Automation.PropertyCondition]::new($element::NameProperty, $buttonName)
+        $match = $root.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.AndCondition]::new($byName, $byRole))
+        if ($match.Count -ne 1) { throw "Expected one '$buttonName' button" }
+        $p = $match.Item(0).Current
+        $b = $p.BoundingRectangle
+        if ($b.IsEmpty) { throw "Missing bounds for '$buttonName'" }
+        @{name=$p.Name; role="Button"; enabled=$p.IsEnabled; rect=@(($b.X-$ClientX), ($b.Y-$ClientY), $b.Width, $b.Height)}
+    }
+    @{ controls = @($buttons) } | ConvertTo-Json -Depth 4 -Compress
     return
 }
 $nodes = $root.FindAll([Windows.Automation.TreeScope]::Descendants,

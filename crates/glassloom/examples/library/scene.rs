@@ -186,10 +186,10 @@ impl Render for Library {
         let selected = self.list.selection.filter(|id| hits.contains(id));
         let detail = selected.map_or("No selection", |i| PLACES[i]);
         let prefs = self.settings.prefs.read(cx);
-        let mut group = GlassToolbarGroup::new("navigation", px(32.))
+        let mut group = GlassToolbarGroup::new("navigation", px(34.5))
             .capsule(px(36.))
             .toolbar_highlight(true)
-            .gap(px(8.))
+            .gap(px(5.5))
             .strength(prefs.strength as f32);
         for (label, forward) in [("Previous", false), ("Next", true)] {
             let owner = cx.weak_entity();
