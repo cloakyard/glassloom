@@ -990,21 +990,39 @@ async function checkCaptures(page) {
     const navLinks = await navFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
     const navMac = (await (await page.request.get(navLinks[0])).json())[appearance].score;
     const navLinux = await (await page.request.get(navLinks[1])).json();
-    assert.equal(new URL(navLinks[2]).hash, "#navigate-between-views");
-    for (const state of ["album", "restore", "collapsed", "library", "favorites"]) {
+    const navWindows = await (await page.request.get(navLinks[2])).json();
+    const navFocus = await (await page.request.get(navLinks[3])).json();
+    assert.equal(navFocus.matched_states, 13);
+    assert.equal(new URL(navLinks[4]).hash, "#navigate-between-views");
+    for (const state of ["album", "restore", "collapsed", "library", "keyboard", "favorites"]) {
       await navigation.locator('input[value="' + state + '"]').check();
       const pictures = navFigure.locator("img:visible");
-      assert.equal(await pictures.count(), 4);
+      assert.equal(await pictures.count(), state === "keyboard" ? 3 : 5);
       for (const img of await pictures.all()) {
         await img.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
         await img.evaluate(el => el.decode());
         assert.equal(await img.getAttribute("class"), state);
       }
       const caption = await navFigure.locator("figcaption").innerText();
-      assert(caption.includes(navMac.matched_events + " changes"));
-      assert(caption.includes(navMac.states + " settled views"));
+      if (state === "keyboard") {
+        assert(caption.includes(navFocus.matched_states + " steps"));
+        assert(caption.includes(navFocus.shared_rings.length + " visible rings"));
+      } else {
+        assert(caption.includes(navMac.matched_events + " changes"));
+        assert(caption.includes(navMac.states + " settled views"));
+      }
       assert.equal(await navFigure.locator("figcaption > span." + state + ":visible").count(), 1);
-      if (state === "collapsed") assert(caption.includes(navLinux["wayland-2"].score.shift_pt + " pt on Wayland"));
+      if (state === "keyboard") {
+        assert(caption.includes("moves the ring to View photo"));
+        assert((await pictures.last().getAttribute("alt")).includes("before the fix"));
+      }
+      if (state === "collapsed") {
+        for (const score of [navMac, ...Object.values(navLinux).map(row => row.score)]) {
+          assert.equal(score.shift_pt, navWindows.score.shift_pt);
+        }
+        assert(caption.includes(navWindows.score.shift_pt + " pt to the left in every capture"));
+      }
     }
     const forms = page.locator("#settings-form");
     const dragStudy = forms.locator(".drag");
