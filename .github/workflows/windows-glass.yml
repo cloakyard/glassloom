@@ -19,6 +19,8 @@ on:
       - 'scripts/verify-windows.py'
       - 'scripts/verify-library*.py'
       - 'scripts/verify-windows-library.py'
+      - 'scripts/verify-windows-fields.py'
+      - 'evidence/interaction/fields/ranges/light/swiftui/**'
       - 'reference/interaction/LibraryActionReadback.swift'
       - 'crates/glassloom/src/**'
       - 'Cargo.lock'
@@ -97,7 +99,7 @@ jobs:
             target/debug
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
       - name: Install image tools
-        run: python -m pip install Pillow numpy
+        run: python -m pip install Pillow numpy comtypes==1.4.14
       - name: Run native D3D11 WARP readback
         env:
           GLASSLOOM_WARP_OUTPUT: ${{ github.workspace }}/target/windows-study/warp
@@ -167,6 +169,8 @@ jobs:
           sparse-checkout: |
             /scripts/verify-library*.py
             /scripts/verify-windows-library.py
+            /scripts/verify-windows-fields.py
+            /evidence/interaction/fields/ranges/light/swiftui/
             /ports/windows/window_pixels.py
             /reference/interaction/LibraryActionReadback.swift
             /evidence/interaction/library*/light/swiftui/
@@ -179,6 +183,7 @@ jobs:
           python3 -m venv target/grading
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
+          target/grading/bin/python scripts/verify-windows-fields.py target/windows-study/field-ranges
           target/read-text target/windows-study/library
           target/grading/bin/python scripts/verify-library-settings.py target/windows-study/library --windows
           target/read-text target/windows-study/toolbar-drag

@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 
 from desktop import desktop
+from field_provider import FieldProvider
 
 
 def replay(executable, output):
@@ -16,10 +17,16 @@ def replay(executable, output):
                        str(Path(__file__).with_name(script)), str(hwnd), *map(str, args)]
             return subprocess.check_output(command, timeout=20).decode("utf-8-sig")
 
+        fields = FieldProvider(hwnd)
         states = {}
         def snap(name):
             assert capture(name, "Glass fields", 1) == hwnd
-            row = json.loads(probe("field-ranges.ps1"))
+            row = fields.read()
+            if row["focus"] == "Enter password":
+                marker = '("a" + [char]::ConvertFromUtf32(0x1f30a) + "e" + [char]0x0301 + " lake")'
+                check = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                                                 "(Get-Clipboard -Raw) -ceq " + marker], timeout=10)
+                row["clipboard_preserved"] = check.strip() == b"True"
             row["sha256"] = hashlib.sha256((output / (name + ".png")).read_bytes()).hexdigest()
             states[name] = row
             (output / "ranges.json").write_text(json.dumps(states, indent=2) + "\n")
@@ -28,25 +35,23 @@ def replay(executable, output):
             probe("read-controls.ps1", "focus", "Edit", name)
         def set_value(value):
             probe("read-controls.ps1", "value", "Edit", "Enter name", value)
-        def select(start, length):
-            probe("field-ranges.ps1", "select", start, length)
 
         focus("Enter name")
         snap("name")
         set_value("lake lake")
         snap("two-words")
-        probe("field-ranges.ps1", "word", 6)
+        fields.select(6)
         snap("second")
         key(hwnd, ord("L"))
         snap("replace")
         key(hwnd, ord("Z"), ctrl=True)
         snap("undo-edit")
-        select(0, 4)
+        fields.select(0, 4)
         snap("first")
         key(hwnd, ord("A"), ctrl=True)
         snap("whole")
         set_value("a🌊e\u0301 lake")
-        select(1, 2)
+        fields.select(1, 2)
         snap("unicode-pair")
         key(hwnd, ord("P"))
         snap("unicode-replaced")
