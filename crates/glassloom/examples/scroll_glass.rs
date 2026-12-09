@@ -12,13 +12,43 @@ struct Example {
     scene: ScrollScene,
     study: bool,
     nested: bool,
+    horizontal_page: bool,
+    #[cfg(gpui_accesskit)]
+    record_wheel: bool,
 }
 
 impl Render for Example {
     fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         use glassloom::gpui::{div, rgb, rgba};
         if self.nested {
-            let mut board = self.scene.nested();
+            let mut board = self.scene.nested(self.horizontal_page);
+            #[cfg(gpui_accesskit)]
+            if self.record_wheel {
+                use glassloom::gpui::{DispatchPhase, ScrollDelta, ScrollEvent, canvas};
+                board = board.child(
+                    canvas(
+                        |_, _, _| (),
+                        |_, (), window, _| {
+                            window.on_mouse_event(|event: &ScrollEvent, phase, _, _| {
+                                if phase == DispatchPhase::Capture
+                                    && let ScrollDelta::Pixels(delta) = event.delta
+                                {
+                                    println!(
+                                        "wheel-pixels {} {} {} {}",
+                                        f32::from(event.position.x),
+                                        f32::from(event.position.y),
+                                        f32::from(delta.x),
+                                        f32::from(delta.y)
+                                    );
+                                }
+                            });
+                        },
+                    )
+                    .absolute()
+                    .w(px(0.))
+                    .h(px(0.)),
+                );
+            }
             if !self.study {
                 let (_, ink) = GlassSurface::new(GlassMaterial::Regular, px(20.))
                     .with_adaptive_foreground(window);
@@ -103,7 +133,11 @@ fn main() {
                 window.set_window_title("Glass scroll views");
                 cx.new(|_| Example {
                     scene: ScrollScene::default(),
-                    nested: std::env::args().any(|arg| arg == "--nested"),
+                    #[cfg(gpui_accesskit)]
+                    record_wheel: std::env::args().any(|arg| arg == "--record-wheel"),
+                    horizontal_page: std::env::args().any(|arg| arg == "--horizontal-page"),
+                    nested: std::env::args()
+                        .any(|arg| matches!(arg.as_str(), "--nested" | "--horizontal-page")),
                     study: std::env::args().any(|arg| arg == "--study"),
                 })
             },

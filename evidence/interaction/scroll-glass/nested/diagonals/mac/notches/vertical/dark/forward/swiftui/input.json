@@ -1,0 +1,303 @@
+{
+  "active" : true,
+  "appearance" : "NSAppearanceNameDarkAqua",
+  "dispatch" : "system",
+  "events" : [
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "inner-first",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "inner-overrun",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "inner-edge",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "inner-reverse",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "inner-home",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "inner-home-edge",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "outer-first",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "inner-in-shifted-parent",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "inner-reset",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "outer-reset",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -78,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -78,
+      "dy" : 0,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "rail-first",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "rail-across",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -78,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -78,
+      "dy" : 0,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "rail-end",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -78,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -78,
+      "dy" : 0,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "rail-edge",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 78,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 78,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "rail-cross-home",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 78,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 78,
+      "dy" : 0,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "rail-back",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 78,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 78,
+      "dy" : 0,
+      "receiver" : "_TtCC7SwiftUI17HostingScrollView22PlatformGroupContainer",
+      "stage" : "rail-home",
+      "x" : 330,
+      "y" : 163
+    }
+  ],
+  "increaseContrast" : false,
+  "key" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "page" : "vertical",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

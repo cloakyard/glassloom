@@ -49,6 +49,14 @@ nested="$wheel/nested"
 for theme in light dark; do
     "$python" scripts/verify-nested-scroll.py "$nested/linux/$theme" --linux "$theme" --check-recorded
 done
+diagonals="$nested/diagonals"
+"$python" scripts/verify-wheel-diagonals.py "$diagonals/before" --before --check-recorded
+"$python" scripts/verify-wheel-diagonals.py "$diagonals/mac" --check-recorded
+for page in vertical horizontal; do
+    for theme in light dark; do
+        "$python" scripts/verify-wheel-diagonals.py "$diagonals/linux/$page/$theme" --page "$page" --linux "$theme" --check-recorded
+    done
+done
 editing=evidence/interaction/fields/editing
 "$python" scripts/verify-fields.py "$editing" --editing --check-recorded
 for theme in light dark; do

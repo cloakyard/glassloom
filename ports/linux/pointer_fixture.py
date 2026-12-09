@@ -12,9 +12,11 @@ def fixture_pointer(backend, scale, geometry):
                                   stdout=subprocess.PIPE, text=True)
 
     def pointer(action, x=0, y=0, *, delay=.05):
-        assert action in ("move", "press", "release", "wheel")
+        assert action in ("move", "press", "release", "wheel", "pixels")
         # The startup test connects the device before the window is mapped.
         target = geometry() if callable(geometry) else geometry
+        if action == "pixels":
+            assert backend == "wayland"
         if action == "wheel":
             assert x in ("h", "v") and y in (-1, 1)
         if backend == "x11":
@@ -31,8 +33,8 @@ def fixture_pointer(backend, scale, geometry):
             if action == "move":
                 window = json.loads(target)
                 cmd = f"move {window['x']+x} {window['y']+y}"
-            elif action == "wheel":
-                cmd = f"wheel {x} {y}"
+            elif action in ("wheel", "pixels"):
+                cmd = f"{action} {x} {y}"
             print(cmd, file=device.stdin, flush=True)
             assert device.stdout.readline().strip() == "ok"
         time.sleep(delay)

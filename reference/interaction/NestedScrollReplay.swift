@@ -11,7 +11,10 @@ import AppKit
     let plan = ProcessInfo.processInfo.environment["GLASSLOOM_NESTED_NOTCHES"] == "1" ? "notches" : "precise"
     let path = URL(fileURLWithPath: "reference/interaction/nested-scroll-input.json")
     let inputs = try JSONDecoder().decode([String: [Step]].self, from: Data(contentsOf: path))
-    guard let steps = inputs[plan], !steps.isEmpty else { throw ReplayError(message: "Missing nested wheel inputs") }
+    let page = ProcessInfo.processInfo.environment["GLASSLOOM_NESTED_PAGE"]
+    let horizontalPage = page == "horizontal"
+    let extra = page == nil || plan == "notches" ? [] : inputs["diagonals"]
+    guard let base = inputs[plan], !base.isEmpty, let extra else { throw ReplayError(message: "Missing nested wheel inputs") }
     var events = [[String: Any]]()
     func requireFocus() throws {
         guard window.isKeyWindow && NSApp.isActive && window.backingScaleFactor == 2 else {
@@ -31,8 +34,11 @@ import AppKit
     }
     try requireFocus()
     try await recorder.capture(to: directory.appendingPathComponent("start.png"))
-    for step in steps {
-        let (name, x, dx, dy) = (step.stage, step.x, step.dx, step.dy)
+    for step in base + extra {
+        let name = step.stage
+        // Preserve the input relative to the parent axis and the target child.
+        let x = horizontalPage ? ([100: 330, 330: 100][step.x] ?? step.x) : step.x
+        let (dx, dy) = horizontalPage ? (step.dy, step.dx) : (step.dx, step.dy)
         try requireFocus()
         let (target, event) = try wheelTarget(window, x: CGFloat(x), y: 163, dx: dx, dy: dy)
         if system {
@@ -73,7 +79,7 @@ import AppKit
     }
     try requireFocus()
     let ws = NSWorkspace.shared
-    let info: [String: Any] = ["events": events, "dispatch": system ? "system" : "view", "key": window.isKeyWindow, "active": NSApp.isActive,
+    let info: [String: Any] = ["events": events, "page": horizontalPage ? "horizontal" : "vertical", "dispatch": system ? "system" : "view", "key": window.isKeyWindow, "active": NSApp.isActive,
         "scale": window.backingScaleFactor, "os": ProcessInfo.processInfo.operatingSystemVersionString,
         "appearance": window.effectiveAppearance.name.rawValue,
         "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast, "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,

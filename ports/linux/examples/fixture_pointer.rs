@@ -54,6 +54,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 device.axis_source(AxisSource::Wheel);
                 device.axis_discrete(ms, axis, f64::from(sign) * 10., sign);
             }
+            ["pixels", dx, dy] => {
+                for (axis, delta) in [(Axis::HorizontalScroll, dx), (Axis::VerticalScroll, dy)] {
+                    let delta: f64 = delta.parse()?;
+                    if delta != 0.0 {
+                        // The pinned GPUI Wayland backend negates the axis and
+                        // multiplies continuous wl_pointer values by three.
+                        device.axis(ms, axis, -delta / 3.0);
+                        device.axis_source(AxisSource::Finger);
+                    }
+                }
+            }
             ["press"] => device.button(ms, 0x110, ButtonState::Pressed),
             ["release"] => device.button(ms, 0x110, ButtonState::Released),
             _ => return Err("Invalid fixture pointer event".into()),

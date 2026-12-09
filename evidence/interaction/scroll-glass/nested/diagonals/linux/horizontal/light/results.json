@@ -1,0 +1,768 @@
+{
+  "x11-1": {
+    "compared": 17,
+    "positions": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        0.0,
+        78.0
+      ],
+      "inner-overrun": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "inner-edge": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "inner-reverse": [
+        60.0,
+        0.0,
+        2.0
+      ],
+      "inner-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        60.0,
+        0.0,
+        78.0
+      ],
+      "inner-reset": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        78.0,
+        0.0
+      ],
+      "rail-across": [
+        60.0,
+        78.0,
+        0.0
+      ],
+      "rail-end": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "rail-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "rail-back": [
+        0.0,
+        2.0,
+        0.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0
+    }
+  },
+  "x11-2": {
+    "compared": 17,
+    "positions": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        0.0,
+        78.0
+      ],
+      "inner-overrun": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "inner-edge": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "inner-reverse": [
+        60.0,
+        0.0,
+        2.0
+      ],
+      "inner-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        60.0,
+        0.0,
+        78.0
+      ],
+      "inner-reset": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        78.0,
+        0.0
+      ],
+      "rail-across": [
+        60.0,
+        78.0,
+        0.0
+      ],
+      "rail-end": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "rail-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "rail-back": [
+        0.0,
+        2.0,
+        0.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0
+    }
+  },
+  "wayland-1": {
+    "compared": 54,
+    "positions": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        0.0,
+        20.0
+      ],
+      "inner-overrun": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "inner-edge": [
+        20.0,
+        0.0,
+        80.0
+      ],
+      "inner-reverse": [
+        20.0,
+        0.0,
+        60.0
+      ],
+      "inner-home": [
+        20.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        24.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        24.0,
+        0.0,
+        20.0
+      ],
+      "inner-reset": [
+        24.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "rail-across": [
+        20.0,
+        20.0,
+        0.0
+      ],
+      "rail-diagonal-up-page": [
+        60.0,
+        20.0,
+        0.0
+      ],
+      "rail-diagonal-along": [
+        60.0,
+        52.0,
+        0.0
+      ],
+      "rail-tie": [
+        60.0,
+        64.0,
+        0.0
+      ],
+      "rail-end": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "rail-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-end": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-edge": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-over-parent-end": [
+        60.0,
+        0.0,
+        20.0
+      ],
+      "inner-final-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bare-diagonal": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "bare-diagonal-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-diagonal": [
+        16.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-tie": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "rail-tie-home": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "rail-opposed": [
+        16.0,
+        8.0,
+        0.0
+      ],
+      "rail-opposed-home": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "inner-diagonal": [
+        0.0,
+        8.0,
+        8.0
+      ],
+      "inner-diagonal-home": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "rail-small-along": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "rail-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cross-prime-parent": [
+        32.0,
+        0.0,
+        0.0
+      ],
+      "cross-prime-child": [
+        32.0,
+        30.0,
+        0.0
+      ],
+      "cross-mid-forward": [
+        46.0,
+        30.0,
+        0.0
+      ],
+      "cross-mid-reverse": [
+        32.0,
+        30.0,
+        0.0
+      ],
+      "cross-mid-along": [
+        32.0,
+        37.0,
+        0.0
+      ],
+      "cross-mid-along-return": [
+        32.0,
+        30.0,
+        0.0
+      ],
+      "cross-mid-tie": [
+        32.0,
+        34.0,
+        0.0
+      ],
+      "cross-mid-tie-return": [
+        32.0,
+        30.0,
+        0.0
+      ],
+      "cross-prime-end": [
+        32.0,
+        80.0,
+        0.0
+      ],
+      "cross-blocked": [
+        32.0,
+        80.0,
+        0.0
+      ],
+      "cross-blocked-reverse": [
+        32.0,
+        73.0,
+        0.0
+      ],
+      "cross-home-again": [
+        32.0,
+        0.0,
+        0.0
+      ],
+      "parallel-prime-end": [
+        32.0,
+        0.0,
+        80.0
+      ],
+      "parallel-edge-forward": [
+        39.0,
+        0.0,
+        80.0
+      ],
+      "parallel-edge-reverse": [
+        39.0,
+        0.0,
+        73.0
+      ],
+      "parallel-child-home": [
+        39.0,
+        0.0,
+        0.0
+      ],
+      "parallel-home-diagonal": [
+        32.0,
+        0.0,
+        0.0
+      ],
+      "bare-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0
+    }
+  },
+  "wayland-2": {
+    "compared": 54,
+    "positions": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        0.0,
+        20.0
+      ],
+      "inner-overrun": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "inner-edge": [
+        20.0,
+        0.0,
+        80.0
+      ],
+      "inner-reverse": [
+        20.0,
+        0.0,
+        60.0
+      ],
+      "inner-home": [
+        20.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        24.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        24.0,
+        0.0,
+        20.0
+      ],
+      "inner-reset": [
+        24.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "rail-across": [
+        20.0,
+        20.0,
+        0.0
+      ],
+      "rail-diagonal-up-page": [
+        60.0,
+        20.0,
+        0.0
+      ],
+      "rail-diagonal-along": [
+        60.0,
+        52.0,
+        0.0
+      ],
+      "rail-tie": [
+        60.0,
+        64.0,
+        0.0
+      ],
+      "rail-end": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "rail-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-end": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-edge": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-over-parent-end": [
+        60.0,
+        0.0,
+        20.0
+      ],
+      "inner-final-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bare-diagonal": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "bare-diagonal-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-diagonal": [
+        16.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-tie": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "rail-tie-home": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "rail-opposed": [
+        16.0,
+        8.0,
+        0.0
+      ],
+      "rail-opposed-home": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "inner-diagonal": [
+        0.0,
+        8.0,
+        8.0
+      ],
+      "inner-diagonal-home": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "rail-small-along": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "rail-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cross-prime-parent": [
+        32.0,
+        0.0,
+        0.0
+      ],
+      "cross-prime-child": [
+        32.0,
+        30.0,
+        0.0
+      ],
+      "cross-mid-forward": [
+        46.0,
+        30.0,
+        0.0
+      ],
+      "cross-mid-reverse": [
+        32.0,
+        30.0,
+        0.0
+      ],
+      "cross-mid-along": [
+        32.0,
+        37.0,
+        0.0
+      ],
+      "cross-mid-along-return": [
+        32.0,
+        30.0,
+        0.0
+      ],
+      "cross-mid-tie": [
+        32.0,
+        34.0,
+        0.0
+      ],
+      "cross-mid-tie-return": [
+        32.0,
+        30.0,
+        0.0
+      ],
+      "cross-prime-end": [
+        32.0,
+        80.0,
+        0.0
+      ],
+      "cross-blocked": [
+        32.0,
+        80.0,
+        0.0
+      ],
+      "cross-blocked-reverse": [
+        32.0,
+        73.0,
+        0.0
+      ],
+      "cross-home-again": [
+        32.0,
+        0.0,
+        0.0
+      ],
+      "parallel-prime-end": [
+        32.0,
+        0.0,
+        80.0
+      ],
+      "parallel-edge-forward": [
+        39.0,
+        0.0,
+        80.0
+      ],
+      "parallel-edge-reverse": [
+        39.0,
+        0.0,
+        73.0
+      ],
+      "parallel-child-home": [
+        39.0,
+        0.0,
+        0.0
+      ],
+      "parallel-home-diagonal": [
+        32.0,
+        0.0,
+        0.0
+      ],
+      "bare-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0
+    }
+  }
+}

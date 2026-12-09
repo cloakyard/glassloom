@@ -18,7 +18,7 @@ pub struct ScrollScene {
 }
 
 impl ScrollScene {
-    pub fn nested(&self) -> Div {
+    pub fn nested(&self, horizontal_page: bool) -> Div {
         fn bands(lengths: &[u16], vertical: bool, cross: f32) -> Div {
             let stack = div().flex().flex_none();
             let stack = if vertical {
@@ -49,12 +49,27 @@ impl ScrollScene {
             .content(px(180.), bands(&[31, 44, 24, 49, 37, 39], true, 180.));
         let rail = GlassScrollView::horizontal("inner-rail", &self.horizontal, px(180.))
             .content(px(144.), bands(&[47, 78, 52, 42, 41], false, 144.));
-        let content = bands(&[51, 33, 68, 45, 52, 73, 39, 51], true, 520.)
+        let backdrop = if horizontal_page {
+            bands(&[51, 83, 68, 95, 72, 73, 79, 59], false, 352.)
+        } else {
+            bands(&[51, 33, 68, 45, 52, 73, 39, 51], true, 520.)
+        };
+        let content = backdrop
             .relative()
             .child(div().absolute().left(px(24.)).top(px(104.)).child(column))
             .child(div().absolute().left(px(252.)).top(px(104.)).child(rail));
-        let page = GlassScrollView::vertical("outer-page", &self.outer, px(352.))
-            .content(px(520.), content);
+        let (page, cross) = if horizontal_page {
+            (
+                GlassScrollView::horizontal("outer-page", &self.outer, px(520.)),
+                352.,
+            )
+        } else {
+            (
+                GlassScrollView::vertical("outer-page", &self.outer, px(352.)),
+                520.,
+            )
+        };
+        let page = page.content(px(cross), content);
         let mut board = div().relative().w(px(520.)).h(px(352.)).child(page);
         for x in [44., 274.] {
             board = board.child(

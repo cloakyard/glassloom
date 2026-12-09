@@ -15,12 +15,13 @@ unsafe extern "C" {
 struct Probe {
     scene: ScrollScene,
     nested: bool,
+    horizontal_page: bool,
 }
 
 impl Render for Probe {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         if self.nested {
-            self.scene.nested()
+            self.scene.nested(self.horizontal_page)
         } else {
             self.scene.draw()
         }
@@ -41,6 +42,8 @@ pub fn run(directory: &str, dark: bool) {
                     crate::mac::set_capture_appearance(window, dark);
                     cx.new(|_| Probe {
                         scene: ScrollScene::default(),
+                        horizontal_page: std::env::var("GLASSLOOM_NESTED_PAGE").as_deref()
+                            == Ok("horizontal"),
                         nested: std::env::var("GLASSLOOM_NESTED_SCROLL").as_deref() == Ok("1"),
                     })
                 },

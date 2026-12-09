@@ -138,6 +138,8 @@ else
 fi
 options=()
 if [[ ${GLASS_NESTED_SCROLL:-0} == 1 ]]; then options+=(--nested); fi
+if [[ ${GLASS_NESTED_PAGE:-} == horizontal ]]; then options+=(--horizontal-page); fi
+if [[ -n ${GLASS_NESTED_PAGE:-} && $backend == wayland ]]; then options+=(--record-wheel); fi
 if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then options+=(--study); fi
 if [[ ${GLASS_SHAPE_MOTION:-0} == 1 ]]; then options+=(--motion); fi
 if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi

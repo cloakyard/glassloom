@@ -37,6 +37,26 @@
     {"stage": "rail-small-along", "x": 330, "dx": -8, "dy": -3},
     {"stage": "rail-final-home", "x": 330, "dx": 200, "dy": 0}
   ],
+  "diagonals": [
+    {"stage": "cross-prime-parent", "x": 494, "dx": 0, "dy": -32},
+    {"stage": "cross-prime-child", "x": 330, "dx": -30, "dy": 0},
+    {"stage": "cross-mid-forward", "x": 330, "dx": 2, "dy": -7},
+    {"stage": "cross-mid-reverse", "x": 330, "dx": -2, "dy": 7},
+    {"stage": "cross-mid-along", "x": 330, "dx": -7, "dy": -2},
+    {"stage": "cross-mid-along-return", "x": 330, "dx": 7, "dy": 2},
+    {"stage": "cross-mid-tie", "x": 330, "dx": -4, "dy": -4},
+    {"stage": "cross-mid-tie-return", "x": 330, "dx": 4, "dy": 4},
+    {"stage": "cross-prime-end", "x": 330, "dx": -120, "dy": 0},
+    {"stage": "cross-blocked", "x": 330, "dx": -7, "dy": -2},
+    {"stage": "cross-blocked-reverse", "x": 330, "dx": 7, "dy": 2},
+    {"stage": "cross-home-again", "x": 330, "dx": 120, "dy": 0},
+    {"stage": "parallel-prime-end", "x": 100, "dx": 0, "dy": -120},
+    {"stage": "parallel-edge-forward", "x": 100, "dx": 2, "dy": -7},
+    {"stage": "parallel-edge-reverse", "x": 100, "dx": -2, "dy": 7},
+    {"stage": "parallel-child-home", "x": 100, "dx": 0, "dy": 120},
+    {"stage": "parallel-home-diagonal", "x": 100, "dx": 2, "dy": 7},
+    {"stage": "bare-home", "x": 494, "dx": 0, "dy": 200}
+  ],
   "notches": [
     {"stage": "inner-first", "x": 100, "dx": 0, "dy": -78},
     {"stage": "inner-overrun", "x": 100, "dx": 0, "dy": -78},

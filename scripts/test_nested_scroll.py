@@ -26,6 +26,36 @@ class NestedScrollTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "unregistered"):
             study["offsets"](frame, scale)
 
+    def test_horizontal_page_profiles_preserve_three_independent_offsets(self):
+        for scale in (1, 2):
+            with self.subTest(scale=scale):
+                def band(lengths, start, width):
+                    palette = study["SCROLL"]["RGB"][:len(lengths)]
+                    return np.repeat(palette, np.array(lengths)*scale, axis=0)[start:start + width*scale]
+
+                outer, column, row = (22*scale + scale-1, 35*scale + scale-1, 61*scale + scale-1)
+                page = band(study["HORIZONTAL_PAGE"], outer, 520)
+                frame = np.repeat(page[None, :, :], 352*scale, axis=0)
+                y = 104*scale
+                left = 24*scale - outer
+                right = 252*scale - outer
+                frame[y:y+144*scale, left:left+180*scale] = band(study["COLUMN"], column, 144)[:, None, :]
+                frame[y:y+144*scale, right:right+180*scale] = band(study["RAIL"], row, 180)
+                expected = [offset/scale for offset in (outer, column, row)]
+                strips = study["profile"](frame, scale, "horizontal")
+                self.assertEqual(study["from_profile"](strips, scale, "horizontal"), expected)
+                strips[100*scale] = [255, 255, 255]
+                with self.assertRaisesRegex(AssertionError, "unregistered"):
+                    study["from_profile"](strips, scale, "horizontal")
+
+    def test_continuous_diagonal_requires_both_axes_in_one_delivery(self):
+        event = dict(stage="diagonal", dx=7, dy=3, delivered=[[100, 163, 7.004, 3]])
+        check = study["check_continuous_event"]
+        check(event, 100, 7, 3)
+        for delivered in ([], [[100, 163, 7, 0], [100, 163, 0, 3]], [[100, 163, 7, 0]]):
+            with self.subTest(delivered=delivered), self.assertRaises(AssertionError):
+                check({**event, "delivered": delivered}, 100, 7, 3)
+
     def test_uniform_sample_cannot_identify_an_offset(self):
         strip = np.tile(study["SCROLL"]["RGB"][0], (20, 1))
         with self.assertRaisesRegex(AssertionError, "ambiguous"):
