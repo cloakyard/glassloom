@@ -26,6 +26,8 @@ mod preferences;
 #[cfg(target_os = "macos")]
 mod recovery;
 #[cfg(target_os = "macos")]
+mod scroll_glass;
+#[cfg(target_os = "macos")]
 mod search_study;
 #[cfg(target_os = "macos")]
 mod shape_study;
@@ -302,6 +304,14 @@ fn main() {
     #[cfg(target_os = "macos")]
     if args == ["--focus-peer"] {
         mac::run_focus_peer();
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-scroll-glass"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        scroll_glass::run(path, appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]

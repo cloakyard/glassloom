@@ -1,0 +1,30 @@
+#!/bin/sh
+# Send precise pixel wheel events over both native scroll views and both GPUI viewports.
+set -eu
+cd "$(dirname "$0")/.."
+unset GLASSLOOM_WHEEL_AXES
+if [ "${1:-}" = --axes ]; then export GLASSLOOM_WHEEL_AXES=1; shift; fi
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+run=$(mktemp -d "$PWD/target/scroll-glass.XXXXXX")
+echo "Wheel captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/ScrollGlassReplay.swift \
+    reference/interaction/ScrollGlassReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    orders="forward reverse"
+    if [ "${GLASSLOOM_WHEEL_AXES:-}" = 1 ]; then orders=forward; fi
+    for order in $orders; do
+        apps="swiftui gpui"
+        if [ "$order" = reverse ]; then apps="gpui swiftui"; fi
+        for app in $apps; do
+            out="$run/$theme/$order/$app"
+            mkdir -p "$out"
+            if [ "$app" = swiftui ]; then "$run/native" "$out" "$theme"; else "$probe" --capture-scroll-glass "$out" "$theme"; fi
+        done
+    done
+done
+if [ "${GLASSLOOM_WHEEL_AXES:-}" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-scroll-glass.py "$run" --axes --pack
+else
+    "${PYTHON:-python3}" scripts/verify-scroll-glass.py "$run" --pack
+fi

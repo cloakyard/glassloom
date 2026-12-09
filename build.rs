@@ -20,6 +20,7 @@ fn main() {
         for file in [
             "ControlRecording",
             "ShapeMotion",
+            "ScrollGlassReplay",
             "ButtonReplay",
             "PickerReplay",
             "SliderReplay",
@@ -57,6 +58,7 @@ fn main() {
                 "reference/SwiftUIGlass.swift",
                 "reference/interaction/ControlRecording.swift",
                 "reference/interaction/ShapeMotion.swift",
+                "reference/interaction/ScrollGlassReplay.swift",
                 "reference/interaction/ButtonReplay.swift",
                 "reference/interaction/PickerReplay.swift",
                 "reference/interaction/SliderReplay.swift",

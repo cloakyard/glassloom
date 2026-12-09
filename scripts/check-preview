@@ -34,6 +34,14 @@ done
 for theme in light dark; do
     "$python" scripts/verify-shape-motion.py "$motion/linux/$theme" --linux "$theme" --check-recorded
 done
+wheel=evidence/interaction/scroll-glass
+for study in axes before; do
+    "$python" scripts/verify-scroll-glass.py "$wheel/$study" "--$study" --check-recorded
+done
+"$python" scripts/verify-scroll-glass.py "$wheel/mac" --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-scroll-glass.py "$wheel/linux/$theme" --linux "$theme" --check-recorded
+done
 editing=evidence/interaction/fields/editing
 "$python" scripts/verify-fields.py "$editing" --editing --check-recorded
 for theme in light dark; do

@@ -43,6 +43,9 @@ extra=
 if [ "${1:-}" = --regions ]; then
     example=backdrop_regions
     shift
+elif [ "${1:-}" = --scroll-glass ]; then
+    example=scroll_glass
+    shift
 elif [ "${1:-}" = --shape-motion ] || [ "${1:-}" = --shapes ]; then
     if [ "$1" = --shape-motion ]; then shape_motion=1; fi
     example=shapes
@@ -191,7 +194,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -242,6 +245,7 @@ for backend in x11 wayland; do
                 if [ "$switch_submit" = 1 ]; then set -- "$@" -e GLASS_SWITCH_SUBMIT=1; fi
                 if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 run_window "$@" ;;
+            scroll_glass) run_window -e GLASS_SCROLL_GLASS=1 ;;
             shapes) run_window -e GLASS_SHAPES=1 -e GLASS_SHAPE_MOTION="$shape_motion" ;;
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
@@ -262,6 +266,10 @@ for backend in x11 wayland; do
         esac
     done
 done
+if [ "$example" = scroll_glass ]; then
+    "${PYTHON:-python3}" scripts/verify-scroll-glass.py "$out" --linux "$appearance"
+    exit 0
+fi
 if [ "$shape_motion" = 1 ]; then
     "${PYTHON:-python3}" scripts/verify-shape-motion.py "$out" --linux "$appearance"
     exit 0

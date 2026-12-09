@@ -1,0 +1,114 @@
+{
+  "dark": {
+    "compared": 20,
+    "gpui": {
+      "h": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "across-by-one": 0.0,
+        "aligned-by-one": 20.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0,
+        "opposed-tie": 0.0,
+        "tied": 0.0
+      },
+      "v": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "across-by-one": 0.0,
+        "aligned-by-one": 20.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0,
+        "opposed-tie": 20.0,
+        "tied": 20.0
+      }
+    },
+    "mismatches": [],
+    "swiftui": {
+      "h": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "across-by-one": 0.0,
+        "aligned-by-one": 20.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0,
+        "opposed-tie": 0.0,
+        "tied": 0.0
+      },
+      "v": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "across-by-one": 0.0,
+        "aligned-by-one": 20.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0,
+        "opposed-tie": 20.0,
+        "tied": 20.0
+      }
+    }
+  },
+  "light": {
+    "compared": 20,
+    "gpui": {
+      "h": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "across-by-one": 0.0,
+        "aligned-by-one": 20.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0,
+        "opposed-tie": 0.0,
+        "tied": 0.0
+      },
+      "v": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "across-by-one": 0.0,
+        "aligned-by-one": 20.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0,
+        "opposed-tie": 20.0,
+        "tied": 20.0
+      }
+    },
+    "mismatches": [],
+    "swiftui": {
+      "h": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "across-by-one": 0.0,
+        "aligned-by-one": 20.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0,
+        "opposed-tie": 0.0,
+        "tied": 0.0
+      },
+      "v": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "across-by-one": 0.0,
+        "aligned-by-one": 20.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0,
+        "opposed-tie": 20.0,
+        "tied": 20.0
+      }
+    }
+  }
+}
