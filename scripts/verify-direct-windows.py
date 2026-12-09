@@ -6,10 +6,9 @@ evidence = Path(__file__).resolve().parents[1]/"evidence"
 count = 0
 for theme in ("light", "dark"):
     root = evidence/"performance/direct"/theme
-    archive = evidence/"linux/windows"
-    if theme == "dark":
-        archive /= "dark"
-    expected = json.loads((archive/"results.json").read_text())["runs"]
+    # Both snapshots belong to the same material revision. The current preview
+    # also includes later optical changes that legitimately alter these pixels.
+    expected = json.loads((root/"bounded-windows.json").read_text())["runs"]
     actual = json.loads((root/"windows.json").read_text())["runs"]
     assert actual.keys() == expected.keys()
     for name, run in actual.items():

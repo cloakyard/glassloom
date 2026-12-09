@@ -1,0 +1,277 @@
+{
+  "capture_count": 104,
+  "runs": {
+    "x11-1": {
+      "native_appearance": "NSAppearanceNameDarkAqua",
+      "adapter": "\"llvmpipe (LLVM 19.1.7, 128 bits)\" (Vulkan)",
+      "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
+      "device_scale": 1,
+      "swiftui": {
+        "labeled-clear": {
+          "material_mae_255": 2.04,
+          "rim_mae_255": 10.885
+        },
+        "labeled-regular": {
+          "material_mae_255": 4.176,
+          "rim_mae_255": 13.011
+        },
+        "labeled-frosted": {
+          "material_mae_255": 3.741,
+          "rim_mae_255": 7.231
+        },
+        "chart-regular": {
+          "material_mae_255": 11.727,
+          "rim_mae_255": 13.686
+        },
+        "chart-shifted": {
+          "material_mae_255": 11.198,
+          "rim_mae_255": 13.488
+        },
+        "inactive-clear": {
+          "material_mae_255": 5.78,
+          "rim_mae_255": 14.224
+        },
+        "inactive-regular": {
+          "material_mae_255": 4.293,
+          "rim_mae_255": 9.202
+        },
+        "inactive-frosted": {
+          "material_mae_255": 3.624,
+          "rim_mae_255": 6.556
+        }
+      },
+      "rgb_sha256": {
+        "chart-regular": "845b0142e7f09868db22aff686f4fd393087bf91258c39ba8fe380b4fddfe374",
+        "chart-shifted": "a96b4644b8883a5633eb604d9841f4a3fa36a6fc27be120b00216ad5bb88993f",
+        "steps-bare": "ad4b246bfe37fc3b66f16994ac154008ca5e1297da9be4c9f7c4b07231cdb069",
+        "steps-clear": "a316c0e112676dc168330e786172e4379942794789217e7fe3ece436783fae06",
+        "steps-25": "97f538c4a4bda699498199201df888e00a2a0748ca31e7af83ff8c92bf6dd1cd",
+        "steps-regular": "4e6eae94a978dd606e2d22d707d0b03d5cbc45e99882f3374909398cbb8df3fb",
+        "steps-49": "36ea61ab379d84d4b0d594a3e710c0c7005978c96924c7139e2389ef66fc9b29",
+        "steps-75": "6d4d776a8df7933c649048318c28e3b774cd5ae4559793a158376dd0c0f3d7a7",
+        "steps-frosted": "36234dc202560d4e434dcac78ce4017e3b2cd9ff3c3efdcf743fa88b88c72719",
+        "steps-clipped": "01f11a3d05802a43740dc64d7c9da5159c896defcfcc8a1576c70f906978c0cf",
+        "steps-marker": "35e7fbe9a7063a31faa14609fa98caa3414f4fdac0ce40dfb3e6daa8ab9ef5a7",
+        "steps-overlap": "587e5f366b9cbd4069946ae6a0875201f054f6b40a046e9c2006301375b82a17",
+        "steps-second": "774aa9022363c515dcb1915265be03d54d6ccd567468f521ab2501248db9076c",
+        "resized": "3a62e57ee75f333758b2cd418e60d4b37b53a1f78f2bb7ea3efb34ff7377ee45",
+        "restored": "587e5f366b9cbd4069946ae6a0875201f054f6b40a046e9c2006301375b82a17",
+        "labeled-clear": "4aeeb4f82dd6af62a083c5939168fac87e05da10bfb366362d3215ba524fa720",
+        "labeled-regular": "592b5dacadf6c9bcf59a2670dbdbaf62dfda50a4c9d0399f54bea36c733c2d09",
+        "labeled-frosted": "122e9b58c57ecbf8b255860deae1bdefc36def9b67c65e14b9cd5cc8fb8a48cd",
+        "transition-light": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f",
+        "transition-restored": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f",
+        "inactive-clear": "a3950e1fb196b1efa729586ec7323f8d6ae528a2763f3384fe6eb3a8a45668f0",
+        "reactivated-clear": "4aeeb4f82dd6af62a083c5939168fac87e05da10bfb366362d3215ba524fa720",
+        "inactive-regular": "d0527971d7d0f03edfee1fdc9a86019137c232d94f2dfc29f9be5060ad0803bc",
+        "reactivated-regular": "592b5dacadf6c9bcf59a2670dbdbaf62dfda50a4c9d0399f54bea36c733c2d09",
+        "inactive-frosted": "9eb5fba04597f682a50139ec7566817c123fca68f3d8ca9af496606ed48dff50",
+        "reactivated-frosted": "122e9b58c57ecbf8b255860deae1bdefc36def9b67c65e14b9cd5cc8fb8a48cd"
+      }
+    },
+    "wayland-1": {
+      "native_appearance": "NSAppearanceNameDarkAqua",
+      "adapter": "\"llvmpipe (LLVM 19.1.7, 128 bits)\" (Vulkan)",
+      "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
+      "device_scale": 1,
+      "swiftui": {
+        "labeled-clear": {
+          "material_mae_255": 2.04,
+          "rim_mae_255": 10.885
+        },
+        "labeled-regular": {
+          "material_mae_255": 4.176,
+          "rim_mae_255": 13.011
+        },
+        "labeled-frosted": {
+          "material_mae_255": 3.741,
+          "rim_mae_255": 7.231
+        },
+        "chart-regular": {
+          "material_mae_255": 11.727,
+          "rim_mae_255": 13.686
+        },
+        "chart-shifted": {
+          "material_mae_255": 11.198,
+          "rim_mae_255": 13.488
+        },
+        "inactive-clear": {
+          "material_mae_255": 5.78,
+          "rim_mae_255": 14.224
+        },
+        "inactive-regular": {
+          "material_mae_255": 4.293,
+          "rim_mae_255": 9.202
+        },
+        "inactive-frosted": {
+          "material_mae_255": 3.624,
+          "rim_mae_255": 6.556
+        }
+      },
+      "rgb_sha256": {
+        "chart-regular": "845b0142e7f09868db22aff686f4fd393087bf91258c39ba8fe380b4fddfe374",
+        "chart-shifted": "a96b4644b8883a5633eb604d9841f4a3fa36a6fc27be120b00216ad5bb88993f",
+        "steps-bare": "ad4b246bfe37fc3b66f16994ac154008ca5e1297da9be4c9f7c4b07231cdb069",
+        "steps-clear": "a316c0e112676dc168330e786172e4379942794789217e7fe3ece436783fae06",
+        "steps-25": "97f538c4a4bda699498199201df888e00a2a0748ca31e7af83ff8c92bf6dd1cd",
+        "steps-regular": "4e6eae94a978dd606e2d22d707d0b03d5cbc45e99882f3374909398cbb8df3fb",
+        "steps-49": "36ea61ab379d84d4b0d594a3e710c0c7005978c96924c7139e2389ef66fc9b29",
+        "steps-75": "6d4d776a8df7933c649048318c28e3b774cd5ae4559793a158376dd0c0f3d7a7",
+        "steps-frosted": "36234dc202560d4e434dcac78ce4017e3b2cd9ff3c3efdcf743fa88b88c72719",
+        "steps-clipped": "01f11a3d05802a43740dc64d7c9da5159c896defcfcc8a1576c70f906978c0cf",
+        "steps-marker": "35e7fbe9a7063a31faa14609fa98caa3414f4fdac0ce40dfb3e6daa8ab9ef5a7",
+        "steps-overlap": "587e5f366b9cbd4069946ae6a0875201f054f6b40a046e9c2006301375b82a17",
+        "steps-second": "774aa9022363c515dcb1915265be03d54d6ccd567468f521ab2501248db9076c",
+        "resized": "3a62e57ee75f333758b2cd418e60d4b37b53a1f78f2bb7ea3efb34ff7377ee45",
+        "restored": "587e5f366b9cbd4069946ae6a0875201f054f6b40a046e9c2006301375b82a17",
+        "labeled-clear": "4aeeb4f82dd6af62a083c5939168fac87e05da10bfb366362d3215ba524fa720",
+        "labeled-regular": "592b5dacadf6c9bcf59a2670dbdbaf62dfda50a4c9d0399f54bea36c733c2d09",
+        "labeled-frosted": "122e9b58c57ecbf8b255860deae1bdefc36def9b67c65e14b9cd5cc8fb8a48cd",
+        "transition-light": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f",
+        "transition-restored": "00755519b1a78e90141b3f79f507e83ce0084e40fbb25cbad5e957f18c601f9f",
+        "inactive-clear": "a3950e1fb196b1efa729586ec7323f8d6ae528a2763f3384fe6eb3a8a45668f0",
+        "reactivated-clear": "4aeeb4f82dd6af62a083c5939168fac87e05da10bfb366362d3215ba524fa720",
+        "inactive-regular": "d0527971d7d0f03edfee1fdc9a86019137c232d94f2dfc29f9be5060ad0803bc",
+        "reactivated-regular": "592b5dacadf6c9bcf59a2670dbdbaf62dfda50a4c9d0399f54bea36c733c2d09",
+        "inactive-frosted": "9eb5fba04597f682a50139ec7566817c123fca68f3d8ca9af496606ed48dff50",
+        "reactivated-frosted": "122e9b58c57ecbf8b255860deae1bdefc36def9b67c65e14b9cd5cc8fb8a48cd"
+      }
+    },
+    "x11-2": {
+      "native_appearance": "NSAppearanceNameDarkAqua",
+      "adapter": "\"llvmpipe (LLVM 19.1.7, 128 bits)\" (Vulkan)",
+      "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
+      "device_scale": 2,
+      "swiftui": {
+        "labeled-clear": {
+          "material_mae_255": 2.086,
+          "rim_mae_255": 8.545
+        },
+        "labeled-regular": {
+          "material_mae_255": 4.258,
+          "rim_mae_255": 14.191
+        },
+        "labeled-frosted": {
+          "material_mae_255": 3.541,
+          "rim_mae_255": 8.677
+        },
+        "chart-regular": {
+          "material_mae_255": 11.67,
+          "rim_mae_255": 14.559
+        },
+        "chart-shifted": {
+          "material_mae_255": 11.224,
+          "rim_mae_255": 14.633
+        },
+        "inactive-clear": {
+          "material_mae_255": 4.88,
+          "rim_mae_255": 13.501
+        },
+        "inactive-regular": {
+          "material_mae_255": 3.581,
+          "rim_mae_255": 8.616
+        },
+        "inactive-frosted": {
+          "material_mae_255": 3.617,
+          "rim_mae_255": 6.29
+        }
+      },
+      "rgb_sha256": {
+        "chart-regular": "e8a136e36606eeb06373a3962f46c5d3386fad225f1bfa1370e946ec2c1bd63b",
+        "chart-shifted": "37478667cef3b8d6b2e4c78c34bf5ed421390b5640c4e1be46c79bf522d8d716",
+        "steps-bare": "58aba9a21260b038cca0d851e4f9845aabdc9567c043f45c65eab3c86e0c66e7",
+        "steps-clear": "0af22082fb4ada3b2ab3bf6f53d5f87e2d5a83cb084805209f34f411d3e5ece6",
+        "steps-25": "f416136566d51a000cb137d7d8a3c76c19fcecb428e65c9df9308c67519922b9",
+        "steps-regular": "2ee6a7722cd771bc6bc391c4248b3512519d1183a50595f2d09d2666f815d96b",
+        "steps-49": "e12fae61d3cd88cd1719309016ed5a97fc59562335f8f5ddb1316202fdc9549c",
+        "steps-75": "bd430caa81ebd7a89fbca28b6e8ae32b225dcaf4f3b2145b7b47b8d5cab12eeb",
+        "steps-frosted": "7c5bae75453e8d82e5440435c7911428279781f243bf5b582a5708abb97904ad",
+        "steps-clipped": "d67dc974f72aa3c134122c94649597c88022390a4d1fea6bb7c31d0e923af4e5",
+        "steps-marker": "3a55bc6cd09a42aeae03b821f2e721ff40f5307de2c2b93da637d3d2c03a84d2",
+        "steps-overlap": "1bf0e7210106ece9c1dba8aefaf3d2dff1f1ee2e0755b9552c5b66be5c63b9c7",
+        "steps-second": "a15d3c21b9bd493eb8ea9e6c5439ee17373779c177c05c05d20d2d94f7f26605",
+        "resized": "fdbd8bb46646a6f6f29980bd8e55ae80ff0293b74a24a321e485e6be3ded42ef",
+        "restored": "1bf0e7210106ece9c1dba8aefaf3d2dff1f1ee2e0755b9552c5b66be5c63b9c7",
+        "labeled-clear": "c8103c75faf201dba146892e7c51b7a3a2a54334a4dd6b3754fb4b73fa6f3a68",
+        "labeled-regular": "9e4a0adce659e7a97a40f9edcd5d09aecfc5f7472a4931ffd28f3c7494be8b80",
+        "labeled-frosted": "558364196add6b2fb0d78afde0193b33940633d3c135416c656bd20eb6f824f7",
+        "transition-light": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64",
+        "transition-restored": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64",
+        "inactive-clear": "f4e21c8ba54889037035e5647d37f8e3e654f17db71e41c64ce0f9d93f4555a5",
+        "reactivated-clear": "c8103c75faf201dba146892e7c51b7a3a2a54334a4dd6b3754fb4b73fa6f3a68",
+        "inactive-regular": "607a81699981eddc460eaee924b1e46b4ea058fbf3daa30f1c40449ec099c388",
+        "reactivated-regular": "9e4a0adce659e7a97a40f9edcd5d09aecfc5f7472a4931ffd28f3c7494be8b80",
+        "inactive-frosted": "29d527de21a9ee6a5f10ff501f465bb1535f1215531e522335416fea7e37720e",
+        "reactivated-frosted": "558364196add6b2fb0d78afde0193b33940633d3c135416c656bd20eb6f824f7"
+      }
+    },
+    "wayland-2": {
+      "native_appearance": "NSAppearanceNameDarkAqua",
+      "adapter": "\"llvmpipe (LLVM 19.1.7, 128 bits)\" (Vulkan)",
+      "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
+      "device_scale": 2,
+      "swiftui": {
+        "labeled-clear": {
+          "material_mae_255": 2.086,
+          "rim_mae_255": 8.545
+        },
+        "labeled-regular": {
+          "material_mae_255": 4.258,
+          "rim_mae_255": 14.191
+        },
+        "labeled-frosted": {
+          "material_mae_255": 3.541,
+          "rim_mae_255": 8.677
+        },
+        "chart-regular": {
+          "material_mae_255": 11.67,
+          "rim_mae_255": 14.559
+        },
+        "chart-shifted": {
+          "material_mae_255": 11.224,
+          "rim_mae_255": 14.633
+        },
+        "inactive-clear": {
+          "material_mae_255": 4.88,
+          "rim_mae_255": 13.501
+        },
+        "inactive-regular": {
+          "material_mae_255": 3.581,
+          "rim_mae_255": 8.616
+        },
+        "inactive-frosted": {
+          "material_mae_255": 3.617,
+          "rim_mae_255": 6.29
+        }
+      },
+      "rgb_sha256": {
+        "chart-regular": "e8a136e36606eeb06373a3962f46c5d3386fad225f1bfa1370e946ec2c1bd63b",
+        "chart-shifted": "37478667cef3b8d6b2e4c78c34bf5ed421390b5640c4e1be46c79bf522d8d716",
+        "steps-bare": "58aba9a21260b038cca0d851e4f9845aabdc9567c043f45c65eab3c86e0c66e7",
+        "steps-clear": "0af22082fb4ada3b2ab3bf6f53d5f87e2d5a83cb084805209f34f411d3e5ece6",
+        "steps-25": "f416136566d51a000cb137d7d8a3c76c19fcecb428e65c9df9308c67519922b9",
+        "steps-regular": "2ee6a7722cd771bc6bc391c4248b3512519d1183a50595f2d09d2666f815d96b",
+        "steps-49": "e12fae61d3cd88cd1719309016ed5a97fc59562335f8f5ddb1316202fdc9549c",
+        "steps-75": "bd430caa81ebd7a89fbca28b6e8ae32b225dcaf4f3b2145b7b47b8d5cab12eeb",
+        "steps-frosted": "7c5bae75453e8d82e5440435c7911428279781f243bf5b582a5708abb97904ad",
+        "steps-clipped": "d67dc974f72aa3c134122c94649597c88022390a4d1fea6bb7c31d0e923af4e5",
+        "steps-marker": "3a55bc6cd09a42aeae03b821f2e721ff40f5307de2c2b93da637d3d2c03a84d2",
+        "steps-overlap": "1bf0e7210106ece9c1dba8aefaf3d2dff1f1ee2e0755b9552c5b66be5c63b9c7",
+        "steps-second": "a15d3c21b9bd493eb8ea9e6c5439ee17373779c177c05c05d20d2d94f7f26605",
+        "resized": "fdbd8bb46646a6f6f29980bd8e55ae80ff0293b74a24a321e485e6be3ded42ef",
+        "restored": "1bf0e7210106ece9c1dba8aefaf3d2dff1f1ee2e0755b9552c5b66be5c63b9c7",
+        "labeled-clear": "c8103c75faf201dba146892e7c51b7a3a2a54334a4dd6b3754fb4b73fa6f3a68",
+        "labeled-regular": "9e4a0adce659e7a97a40f9edcd5d09aecfc5f7472a4931ffd28f3c7494be8b80",
+        "labeled-frosted": "558364196add6b2fb0d78afde0193b33940633d3c135416c656bd20eb6f824f7",
+        "transition-light": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64",
+        "transition-restored": "ae4efd18a1dcf14f36f3e2e61d21f1821f3730bedfd0f76a31edbc425a572d64",
+        "inactive-clear": "f4e21c8ba54889037035e5647d37f8e3e654f17db71e41c64ce0f9d93f4555a5",
+        "reactivated-clear": "c8103c75faf201dba146892e7c51b7a3a2a54334a4dd6b3754fb4b73fa6f3a68",
+        "inactive-regular": "607a81699981eddc460eaee924b1e46b4ea058fbf3daa30f1c40449ec099c388",
+        "reactivated-regular": "9e4a0adce659e7a97a40f9edcd5d09aecfc5f7472a4931ffd28f3c7494be8b80",
+        "inactive-frosted": "29d527de21a9ee6a5f10ff501f465bb1535f1215531e522335416fea7e37720e",
+        "reactivated-frosted": "558364196add6b2fb0d78afde0193b33940633d3c135416c656bd20eb6f824f7"
+      }
+    }
+  }
+}
