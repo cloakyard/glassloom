@@ -1,7 +1,11 @@
 //! Single-axis scrolling and fixed-cell collections. Persistent item state belongs to the host view.
+#[cfg(gpui_accesskit)]
+use gpui::ScrollEvent as Wheel;
+#[cfg(not(gpui_accesskit))]
+use gpui::ScrollWheelEvent as Wheel;
 use gpui::{
-    AnyElement, App, AvailableSpace, Axis, Div, ElementId, Pixels, ScrollHandle, Size, Stateful,
-    StyleRefinement, Window, canvas, div, point, prelude::*, px, size,
+    Along, AnyElement, App, AvailableSpace, Axis, Div, ElementId, Pixels, ScrollHandle, Size,
+    Stateful, StyleRefinement, Window, canvas, div, point, prelude::*, px, size,
 };
 use std::{cell::Cell, ops::Range, rc::Rc};
 
@@ -140,38 +144,60 @@ impl GlassScrollView {
         let cross = px(dimension(cross_extent, 0.));
         let length = px(self.length);
         self.reader.pending.take();
-        // GPUI compares both wheel deltas when both axes accept input.
-        // The inner wrapper clips the cross axis to the viewport, leaving travel
-        // only on the content axis. This also gives exact diagonal ties to Y.
-        if self.axis == Axis::Horizontal {
-            self.viewport(length, cross)
-                .overflow_scroll()
-                .flex()
-                .flex_row()
-                .child(
-                    div()
-                        .flex_none()
-                        .h(cross)
-                        .overflow_hidden()
-                        .flex()
-                        .flex_row()
-                        .child(content),
-                )
-        } else {
-            self.viewport(cross, length)
-                .overflow_scroll()
-                .flex()
-                .flex_col()
-                .child(
-                    div()
-                        .flex_none()
-                        .w(cross)
-                        .overflow_hidden()
-                        .flex()
-                        .flex_col()
-                        .child(content),
-                )
-        }
+        let axis = self.axis;
+        let handle = self.reader.handle.clone();
+        let (width, height) = match axis {
+            Axis::Horizontal => (length, cross),
+            Axis::Vertical => (cross, length),
+        };
+        let child = div().flex_none().overflow_hidden().flex();
+        let (viewport, child) = match axis {
+            Axis::Horizontal => (
+                self.viewport(width, height).flex_row(),
+                child.h(cross).flex_row(),
+            ),
+            Axis::Vertical => (
+                self.viewport(width, height).flex_col(),
+                child.w(cross).flex_col(),
+            ),
+        };
+        // Resolve line-based wheel units in the viewport's typography and
+        // invalidate its owning view, as GPUI does for a scrolling div.
+        let owner = Rc::new(Cell::new(None));
+        let measured = owner.clone();
+        let child = child.on_children_prepainted(move |_, window, _| {
+            measured.set(Some((window.current_view(), window.line_height())));
+        });
+        let scroll = move |event: &Wheel, _: &mut Window, cx: &mut App| {
+            let Some((view, line_height)) = owner.get() else {
+                return;
+            };
+            let delta = event.delta.pixel_delta(line_height);
+            let dominant = if delta.x.abs() > delta.y.abs() {
+                Axis::Horizontal
+            } else {
+                Axis::Vertical
+            };
+            if dominant != axis {
+                return;
+            }
+            let old = handle.offset();
+            let limit = handle.max_offset().along(axis);
+            let next = old.apply_along(axis, |p| (p + delta.along(axis)).clamp(-limit, px(0.)));
+            if next != old {
+                handle.set_offset(next);
+                cx.notify(view);
+                // A partial step belongs to this viewport. At the edge the next
+                // wheel event can bubble to an enclosing view.
+                cx.stop_propagation();
+            }
+        };
+        let viewport = viewport.flex().child(child.child(content));
+        #[cfg(gpui_accesskit)]
+        let viewport = viewport.on_scroll(scroll);
+        #[cfg(not(gpui_accesskit))]
+        let viewport = viewport.on_scroll_wheel(scroll);
+        viewport
     }
 
     /// Build only visible cells, including partially visible edges. The callback

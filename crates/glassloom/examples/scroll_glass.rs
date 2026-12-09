@@ -11,11 +11,35 @@ use scene::ScrollScene;
 struct Example {
     scene: ScrollScene,
     study: bool,
+    nested: bool,
 }
 
 impl Render for Example {
     fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         use glassloom::gpui::{div, rgb, rgba};
+        if self.nested {
+            let mut board = self.scene.nested();
+            if !self.study {
+                let (_, ink) = GlassSurface::new(GlassMaterial::Regular, px(20.))
+                    .with_adaptive_foreground(window);
+                for (x, label) in [(44., "Column"), (274., "Row")] {
+                    board = board.child(
+                        div()
+                            .absolute()
+                            .left(px(x))
+                            .top(px(143.))
+                            .w(px(112.))
+                            .h(px(40.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .text_color(ink)
+                            .child(label),
+                    );
+                }
+            }
+            return board;
+        }
         let mut board = self.scene.draw();
         if self.study {
             return board;
@@ -79,6 +103,7 @@ fn main() {
                 window.set_window_title("Glass scroll views");
                 cx.new(|_| Example {
                     scene: ScrollScene::default(),
+                    nested: std::env::args().any(|arg| arg == "--nested"),
                     study: std::env::args().any(|arg| arg == "--study"),
                 })
             },

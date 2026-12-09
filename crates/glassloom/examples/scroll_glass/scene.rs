@@ -14,9 +14,62 @@ const COLORS: [u32; 10] = [
 pub struct ScrollScene {
     horizontal: GlassScrollReader,
     vertical: GlassScrollReader,
+    outer: GlassScrollReader,
 }
 
 impl ScrollScene {
+    pub fn nested(&self) -> Div {
+        fn bands(lengths: &[u16], vertical: bool, cross: f32) -> Div {
+            let stack = div().flex().flex_none();
+            let stack = if vertical {
+                stack.flex_col()
+            } else {
+                stack.flex_row()
+            };
+            lengths
+                .iter()
+                .enumerate()
+                .fold(stack, |stack, (i, &length)| {
+                    let length = f32::from(length);
+                    let (width, height) = if vertical {
+                        (cross, length)
+                    } else {
+                        (length, cross)
+                    };
+                    stack.child(
+                        div()
+                            .flex_none()
+                            .w(px(width))
+                            .h(px(height))
+                            .bg(rgb(COLORS[i])),
+                    )
+                })
+        }
+        let column = GlassScrollView::vertical("inner-column", &self.vertical, px(144.))
+            .content(px(180.), bands(&[31, 44, 24, 49, 37, 39], true, 180.));
+        let rail = GlassScrollView::horizontal("inner-rail", &self.horizontal, px(180.))
+            .content(px(144.), bands(&[47, 78, 52, 42, 41], false, 144.));
+        let content = bands(&[51, 33, 68, 45, 52, 73, 39, 51], true, 520.)
+            .relative()
+            .child(div().absolute().left(px(24.)).top(px(104.)).child(column))
+            .child(div().absolute().left(px(252.)).top(px(104.)).child(rail));
+        let page = GlassScrollView::vertical("outer-page", &self.outer, px(352.))
+            .content(px(520.), content);
+        let mut board = div().relative().w(px(520.)).h(px(352.)).child(page);
+        for x in [44., 274.] {
+            board = board.child(
+                div()
+                    .absolute()
+                    .left(px(x))
+                    .top(px(143.))
+                    .w(px(112.))
+                    .h(px(40.))
+                    .child(GlassSurface::new(GlassMaterial::Regular, px(20.))),
+            );
+        }
+        board
+    }
+
     pub fn draw(&self) -> Div {
         let row = WIDTHS.iter().enumerate().fold(
             div().flex().flex_row().flex_none(),
