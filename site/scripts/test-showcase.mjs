@@ -1352,7 +1352,11 @@ async function checkCaptures(page) {
       await stacks.locator('input[value="' + size + '"]').check();
       assert.equal(await figure.locator("img:visible").count(), 5);
       assert.equal(await figure.locator("img." + size + ":visible").count(), 5);
-      for (const image of await figure.locator("img:visible").all()) await image.evaluate(el => el.decode());
+      for (const image of await figure.locator("img:visible").all()) {
+        await image.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
+        await image.evaluate(el => el.decode());
+      }
       const text = await figure.innerText();
       assert(text.includes(native.swiftui.states[size].spacers_pt[0].toString()));
       assert(text.includes(linux["wayland-1"].score.max_edge_error_pt + " pt"));
