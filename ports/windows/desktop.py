@@ -83,7 +83,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                         user.keybd_event(mod, 0, 2, 0)
                 time.sleep(.12)
 
-            def pointer(hwnd, x, y, event):
+            def pointer(hwnd, x, y, event, data=0):
                 if user.GetForegroundWindow() != hwnd or hwnd not in windows():
                     raise RuntimeError("Pointer target lost foreground")
                 scale = user.GetDpiForWindow(hwnd) / 96
@@ -94,7 +94,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     raise ctypes.WinError(ctypes.get_last_error())
                 time.sleep(.08)
                 if event:
-                    user.mouse_event(event, 0, 0, 0, 0)
+                    user.mouse_event(event, 0, 0, data, 0)
                 time.sleep(.12)
 
             def click(hwnd, x, y):
@@ -112,6 +112,10 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     "Place Library": [(246, 246, 248), (36, 36, 38)],
                     "Library Settings": [(255, 255, 255), (37, 36, 36)],
                     "Glass fields": [(240, 240, 240), (41, 41, 41)],
+                    "Glass search": [(255, 255, 255), (32, 32, 32)],
+                    "Glass scroll views": [(52, 83, 139), (220, 141, 98), (64, 137, 130),
+                                           (241, 206, 129), (132, 69, 111), (99, 172, 193),
+                                           (184, 80, 83), (136, 168, 93)],
                     "Glass navigation": [(233, 233, 233), (48, 48, 48)],
                     "Glass forms": [(240, 240, 240), (41, 41, 41)],
                     "Glass stacks": [(240, 240, 240), (41, 41, 41)],
@@ -127,9 +131,14 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
                         continue
                     image = client_image(hwnd, rect.right, rect.bottom)
-                    if title in ("Place Library", "Glass navigation", "Glass forms", "Glass sidebar", "Glass stacks", "Glass button sizes") and missing_client_band(image):
+                    if title in ("Glass search", "Glass scroll views", "Place Library", "Glass navigation", "Glass forms", "Glass sidebar", "Glass stacks", "Glass button sizes") and missing_client_band(image):
                         continue
                     colors = image.getcolors(rect.right * rect.bottom)
+                    if title == "Glass scroll views":
+                        palette_area = sum(count for count, rgb in colors if rgb in allowed)
+                        if palette_area > rect.right * rect.bottom * .80:
+                            break
+                        continue
                     area, rgb = max(colors)
                     match = any(max(abs(a-b) for a, b in zip(rgb, color)) <= 2 for color in allowed)
                     if match and area > rect.right * rect.bottom * .35:
