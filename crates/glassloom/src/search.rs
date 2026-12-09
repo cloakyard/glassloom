@@ -41,8 +41,9 @@ impl Focusable for GlassSearch {
 impl GlassSearch {
     pub fn new(prompt: impl Into<SharedString>, w: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle().tab_stop(true);
-        cx.on_focus(&focus, w, |s, _, cx| {
+        cx.on_focus(&focus, w, |s, w, cx| {
             s.presented = true;
+            w.refresh();
             cx.notify();
         })
         .detach();
@@ -95,6 +96,12 @@ impl GlassSearch {
         self.close_options();
         cx.notify();
     }
+    fn present(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        focus(&self.focus, w, cx);
+        self.presented = true;
+        cx.notify();
+    }
+
     fn close_options(&mut self) {
         self.options.clear();
         self.selected = None;
@@ -301,8 +308,7 @@ impl Render for GlassSearch {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|s, e: &MouseDownEvent, w, cx| {
-                    focus(&s.focus, w, cx);
-                    s.presented = true;
+                    s.present(w, cx);
                     s.dragging = e.click_count == 1;
                     if let Some(i) = s.editor.index(&s.layout, e.position, false) {
                         s.editor.pointer(i, e.click_count, e.modifiers.shift, false);
@@ -387,14 +393,15 @@ impl Render for GlassSearch {
                 .editor
                 .describe_windows_text(&mut node, id, self.layout.clone());
             let owner = cx.weak_entity();
-            let handle = self.focus.clone();
             field.child(run).child(control(
                 Some(id),
                 None,
                 node,
-                Some(handle.clone()),
+                Some(self.focus.clone()),
                 move |req, w, cx| match (req.action, req.data) {
-                    (Action::Focus, _) => focus(&handle, w, cx),
+                    (Action::Focus, _) => {
+                        let _ = owner.update(cx, |search, cx| search.present(w, cx));
+                    }
                     (Action::SetTextSelection, Some(ActionData::SetTextSelection(range))) => {
                         let _ = owner.update(cx, |search, cx| {
                             if search.editor.select_windows_text(range) {

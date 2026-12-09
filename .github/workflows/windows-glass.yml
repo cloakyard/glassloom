@@ -42,6 +42,13 @@ on:
       - 'scripts/verify-windows-layouts.py'
       - 'scripts/verify-navigation-focus.py'
       - 'scripts/verify-windows-navigation.py'
+      - 'scripts/verify-windows-search-scroll.py'
+      - 'scripts/verify-search.py'
+      - 'scripts/verify-wheel-diagonals.py'
+      - 'scripts/verify-nested-scroll.py'
+      - 'scripts/verify-scroll-glass.py'
+      - 'evidence/interaction/search/*/swiftui/**'
+      - 'evidence/interaction/scroll-glass/regular-rim/mac/notches/*/*/forward/swiftui/**'
       - 'scripts/verify-navigation.py'
       - 'evidence/interaction/navigation/*/swiftui/**'
       - 'evidence/interaction/navigation/focus/*/*/swiftui/**'
@@ -255,6 +262,14 @@ jobs:
             /scripts/verify-windows-layouts.py
             /scripts/verify-navigation-focus.py
             /scripts/verify-windows-navigation.py
+            /scripts/verify-windows-search-scroll.py
+            /scripts/verify-search.py
+            /scripts/verify-wheel-diagonals.py
+            /scripts/verify-nested-scroll.py
+            /scripts/verify-scroll-glass.py
+            /reference/interaction/nested-scroll-input.json
+            /evidence/interaction/search/*/swiftui/
+            /evidence/interaction/scroll-glass/regular-rim/mac/notches/*/*/forward/swiftui/
             /scripts/verify-navigation.py
             /evidence/interaction/navigation/*/swiftui/
             /evidence/interaction/navigation/focus/*/*/swiftui/
@@ -284,6 +299,7 @@ jobs:
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
           for theme in light dark; do
+            target/grading/bin/python scripts/verify-windows-search-scroll.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-navigation.py "$theme" "target/windows-study/path-$theme"
             target/grading/bin/python scripts/verify-navigation-focus.py "$theme" --windows "target/windows-study/path-$theme/focus" --require-match
             target/grading/bin/python scripts/verify-windows-links.py "$theme" "target/windows-study/links-$theme"
