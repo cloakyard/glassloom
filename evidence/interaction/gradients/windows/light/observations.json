@@ -1,0 +1,64 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "standard",
+      "window": 393414,
+      "title": "Glass gradients",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shifted",
+      "window": 393414,
+      "title": "Glass gradients",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "translucent",
+      "window": 393414,
+      "title": "Glass gradients",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 393414,
+      "title": "Glass gradients",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    }
+  ]
+}

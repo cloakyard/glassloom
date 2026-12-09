@@ -1,0 +1,94 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "center",
+      "window": 393670,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 393670,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "end",
+      "window": 393670,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "overflow",
+      "window": 393670,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "glass",
+      "window": 393670,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 393670,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    }
+  ]
+}

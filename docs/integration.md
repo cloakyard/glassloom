@@ -172,6 +172,28 @@ For an existing app, use a path to the checked-out crate after preparation. Impo
 glassloom = { path = "../glassloom/crates/glassloom", features = ["windows-glass"] }
 ```
 
+### Compare drawing on Windows
+
+Build and run the bitmap, gradient or shape example with D3D11 enabled. Press C to cycle the layouts. In the shape example, click near a contour to see which shape received the press.
+
+```sh
+cargo run --locked -p glassloom --features windows-glass --example images
+cargo run --locked -p glassloom --features windows-glass --example gradients -- --study
+cargo run --locked -p glassloom --features windows-glass --example shapes
+```
+
+To replay the SwiftUI comparisons, use Git Bash on a Windows test desktop set to Light at 100% display scaling. The replay captures the foreground window and switches to Dark for its second pass, then restores the app appearance. Run the grader from the checkout with Pillow and NumPy installed.
+
+```sh
+cargo build --locked -p glassloom --features windows-glass --example images --example gradients --example shapes
+python ports/windows/drawing.py target/debug/examples target/windows-drawing
+for theme in light dark; do
+    python scripts/verify-windows-drawing.py "$theme" --capture target/windows-drawing
+done
+```
+
+The shape report lists each missed optical target under `open_differences`. Add `--require-targets` to make those differences fail the grading command. The [Windows drawing study](research.md#windows-bitmap-color-and-shape-comparisons) describes the pixel and hit tests.
+
 ## Put glass behind content
 
 Add the surface as the first child of a sized, positioned container. Paint something with visible detail behind the container. Later children stay sharp and receive input according to the host control’s normal GPUI behavior.

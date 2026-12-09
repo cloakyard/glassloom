@@ -1,0 +1,200 @@
+{
+  "swiftui_os": "Version 27.2.1 (Build 26B131)",
+  "windows_dpi": 96,
+  "states": {
+    "standard": {
+      "horizontal": {
+        "mae": 0.832,
+        "p99": 5,
+        "peak": 14
+      },
+      "radial": {
+        "mae": 0.864,
+        "p99": 4,
+        "peak": 13
+      },
+      "angular": {
+        "mae": 0.91,
+        "p99": 6,
+        "peak": 68
+      },
+      "diagonal": {
+        "mae": 0.834,
+        "p99": 5,
+        "peak": 14
+      },
+      "ring": {
+        "mae": 1.116,
+        "p99": 6,
+        "peak": 15
+      },
+      "partial": {
+        "mae": 0.86,
+        "p99": 6,
+        "peak": 221
+      },
+      "blue": {
+        "mae": 0.333,
+        "p99": 1,
+        "peak": 1
+      },
+      "adaptive": {
+        "mae": 1.667,
+        "p99": 4,
+        "peak": 4
+      },
+      "coral": {
+        "mae": 0.0,
+        "p99": 0,
+        "peak": 0
+      }
+    },
+    "shifted": {
+      "horizontal": {
+        "mae": 1.029,
+        "p99": 6,
+        "peak": 13
+      },
+      "radial": {
+        "mae": 1.189,
+        "p99": 6,
+        "peak": 15
+      },
+      "angular": {
+        "mae": 1.04,
+        "p99": 8,
+        "peak": 220
+      },
+      "diagonal": {
+        "mae": 1.035,
+        "p99": 6,
+        "peak": 14
+      },
+      "ring": {
+        "mae": 1.651,
+        "p99": 6,
+        "peak": 23
+      },
+      "partial": {
+        "mae": 0.825,
+        "p99": 7,
+        "peak": 221
+      },
+      "blue": {
+        "mae": 0.333,
+        "p99": 1,
+        "peak": 1
+      },
+      "adaptive": {
+        "mae": 1.667,
+        "p99": 4,
+        "peak": 4
+      },
+      "coral": {
+        "mae": 0.0,
+        "p99": 0,
+        "peak": 0
+      }
+    },
+    "translucent": {
+      "horizontal": {
+        "mae": 1.439,
+        "p99": 10,
+        "peak": 12
+      },
+      "radial": {
+        "mae": 1.209,
+        "p99": 7,
+        "peak": 13
+      },
+      "angular": {
+        "mae": 1.449,
+        "p99": 10,
+        "peak": 32
+      },
+      "diagonal": {
+        "mae": 1.388,
+        "p99": 10,
+        "peak": 12
+      },
+      "ring": {
+        "mae": 1.688,
+        "p99": 8,
+        "peak": 12
+      },
+      "partial": {
+        "mae": 1.242,
+        "p99": 10,
+        "peak": 104
+      },
+      "blue": {
+        "mae": 0.333,
+        "p99": 1,
+        "peak": 1
+      },
+      "adaptive": {
+        "mae": 1.667,
+        "p99": 4,
+        "peak": 4
+      },
+      "coral": {
+        "mae": 2.0,
+        "p99": 3,
+        "peak": 3
+      }
+    },
+    "restored": {
+      "horizontal": {
+        "mae": 0.832,
+        "p99": 5,
+        "peak": 14
+      },
+      "radial": {
+        "mae": 0.864,
+        "p99": 4,
+        "peak": 13
+      },
+      "angular": {
+        "mae": 0.91,
+        "p99": 6,
+        "peak": 68
+      },
+      "diagonal": {
+        "mae": 0.834,
+        "p99": 5,
+        "peak": 14
+      },
+      "ring": {
+        "mae": 1.116,
+        "p99": 6,
+        "peak": 15
+      },
+      "partial": {
+        "mae": 0.86,
+        "p99": 6,
+        "peak": 221
+      },
+      "blue": {
+        "mae": 0.333,
+        "p99": 1,
+        "peak": 1
+      },
+      "adaptive": {
+        "mae": 1.667,
+        "p99": 4,
+        "peak": 4
+      },
+      "coral": {
+        "mae": 0.0,
+        "p99": 0,
+        "peak": 0
+      }
+    }
+  },
+  "score": {
+    "opaque": 1.651,
+    "translucent": 1.688,
+    "swatches": 2.0,
+    "restored": true
+  }
+}

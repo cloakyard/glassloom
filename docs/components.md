@@ -4,13 +4,13 @@
 
 **0 of 134 verified on all three platforms. 77 partial and 57 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 200 have evidence (49.8%), including 0 verified. 202 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 212 have evidence (52.7%), including 0 verified. 190 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 77 | 57 | 134 |
 | Linux | 0 | 77 | 57 | 134 |
-| Windows | 0 | 46 | 88 | 134 |
+| Windows | 0 | 58 | 76 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -28,9 +28,9 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 127/135 | 135 |
-| Good to have | 53 | 0 | 63/159 | 159 |
-| Post-1.0 | 36 | 0 | 10/108 | 108 |
+| Must have | 45 | 0 | 133/135 | 135 |
+| Good to have | 53 | 0 | 66/159 | 159 |
+| Post-1.0 | 36 | 0 | 13/108 | 108 |
 
 ## Glass and grouping
 
@@ -187,31 +187,31 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`Image`](https://developer.apple.com/documentation/swiftui/images) | Must have | `GlassImage` | [Partial](../evidence/interaction/images/results.json) | [Partial](../evidence/interaction/images/linux/light/results.json) | Planned | Check symbols, cap insets, tiling, interpolation, named assets and accessible labels. Verify Windows rendering. |
+| [`Image`](https://developer.apple.com/documentation/swiftui/images) | Must have | `GlassImage` | [Partial](../evidence/interaction/images/results.json) | [Partial](../evidence/interaction/images/linux/light/results.json) | [Partial](../evidence/interaction/images/windows/light/results.json) | Check symbols, cap insets, tiling, interpolation, named assets and accessible labels. Check fractional Windows display scales. |
 | [`AsyncImage`](https://developer.apple.com/documentation/swiftui/images) | Good to have | — | Planned | Planned | Planned | Match loading, failure, cancellation, replacement and transition behavior. |
 | [`Canvas`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassCanvas` | [Partial](../evidence/interaction/paths/results.json) | [Partial](../evidence/interaction/paths/linux/light/results.json) | Planned | Compare symbols, blend modes, nonrectangular clips, transforms and accessibility. |
 | [`TimelineView`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Post-1.0 | — | Planned | Planned | Planned | Match update schedules, pauses and reduced cadence. |
 | [`PhaseAnimator`](https://developer.apple.com/documentation/swiftui/animations) | Post-1.0 | — | Planned | Planned | Planned | Verify phase progression, triggers, interruption and reduced motion. |
 | [`KeyframeAnimator`](https://developer.apple.com/documentation/swiftui/animations) | Post-1.0 | — | Planned | Planned | Planned | Check duration, timing curves and retargeting of independent tracks. |
-| [`Color`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Must have | `GlassColor` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | Planned | Compare wide gamut, system colors, contrast changes and translucent blending over glass. |
-| [`LinearGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassGradient::linear` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | Planned | Check repeated stops, alternate interpolation spaces, dynamic updates and compositing over glass. |
-| [`RadialGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassGradient::radial` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | Planned | Compare animated centers, reversed radii and clipped or transformed gradients. |
-| [`AngularGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Post-1.0 | `GlassGradient::angular` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | Planned | Resolve single-pixel seam differences at 1× and compare multiple turns and animated angles. |
+| [`Color`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Must have | `GlassColor` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | [Partial](../evidence/interaction/gradients/windows/light/results.json) | Compare wide gamut, system colors, contrast changes and translucent blending over glass. |
+| [`LinearGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassGradient::linear` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | [Partial](../evidence/interaction/gradients/windows/light/results.json) | Check repeated stops, alternate interpolation spaces, dynamic updates and compositing over glass. |
+| [`RadialGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassGradient::radial` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | [Partial](../evidence/interaction/gradients/windows/light/results.json) | Compare animated centers, reversed radii and clipped or transformed gradients. |
+| [`AngularGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Post-1.0 | `GlassGradient::angular` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | [Partial](../evidence/interaction/gradients/windows/light/results.json) | Resolve single-pixel seam differences at 1× and compare multiple turns and animated angles. |
 | [`MeshGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Post-1.0 | — | Planned | Planned | Planned | Match moving control points, edge colors and interpolation. |
 
 ## Shapes and masks
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`Rectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare clipping, fractional pixel alignment and accessible hosts. |
-| [`RoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Extend continuous glass corners to ordinary fills and strokes. Check animation and clipping. |
-| [`UnevenRoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare interpolation, large radii and continuous corners. Live glass needs a shader with four independent radii. |
+| [`Rectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | Compare clipping, fractional pixel alignment and accessible hosts. |
+| [`RoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | Extend continuous glass corners to ordinary fills and strokes. Check animation and clipping. |
+| [`UnevenRoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | Compare interpolation, large radii and continuous corners. Live glass needs a shader with four independent radii. |
 | [`ConcentricRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | `GlassContainerShape::concentric` | [Partial](../evidence/interaction/paths/results.json) | [Partial](../evidence/interaction/paths/linux/light/results.json) | Planned | Compare uneven margins, minimum radii, automatic window corners and animated changes. |
 | [`ContainerRelativeShape`](https://developer.apple.com/documentation/swiftui/shapes) | Good to have | `GlassContainerShape::relative` | [Partial](../evidence/interaction/paths/results.json) | [Partial](../evidence/interaction/paths/linux/light/results.json) | Planned | Compare noncircular containers, asymmetric margins, layout direction and automatic inheritance. |
-| [`DefaultGlassEffectShape`](https://developer.apple.com/documentation/swiftui/shapes) | Good to have | `GlassSurface::default_shape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare continuous scrolling and more sizes, improve 1× gray rims and verify Windows rendering. |
-| [`Circle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Check clipping, edge highlights over moving content and accessible focus rings. |
-| [`Ellipse`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Improve stroke coverage, check extreme proportions and add a live glass mask. |
-| [`Capsule`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | Planned | Compare continuous ends, changing insets and animated optical bounds. |
+| [`DefaultGlassEffectShape`](https://developer.apple.com/documentation/swiftui/shapes) | Good to have | `GlassSurface::default_shape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | Compare continuous scrolling and more sizes, improve the 1× compact gray rim in Windows dark appearance. |
+| [`Circle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | Check clipping, edge highlights over moving content and accessible focus rings. |
+| [`Ellipse`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | Improve 1× Windows border coverage, check extreme proportions and add a live glass mask. |
+| [`Capsule`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Partial](../evidence/interaction/shapes/results.json) | [Partial](../evidence/interaction/shapes/linux/light/results.json) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | Compare continuous ends, changing insets and animated optical bounds. |
 | [`Path`](https://developer.apple.com/documentation/swiftui/shapes) | Good to have | `GlassPath` | [Partial](../evidence/interaction/paths/results.json) | [Partial](../evidence/interaction/paths/linux/light/results.json) | Planned | Compare dashed strokes, caps, joins, curved masks, edge hits and transformed paths. |
 
 ## Scenes and windows

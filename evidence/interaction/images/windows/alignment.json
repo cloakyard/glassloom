@@ -1,0 +1,238 @@
+{
+  "light": {
+    "start": {
+      "swiftui_bounds_pt": [
+        24.0,
+        136.0,
+        139.0,
+        208.0
+      ],
+      "before": {
+        "bounds_pt": [
+          24.0,
+          136.0,
+          140.0,
+          208.0
+        ],
+        "tile_mae": 3.071
+      },
+      "aligned_tile_mae": 1.735,
+      "after": {
+        "bounds_pt": [
+          24.0,
+          136.0,
+          139.0,
+          208.0
+        ],
+        "tile_mae": 1.242
+      }
+    },
+    "end": {
+      "swiftui_bounds_pt": [
+        61.0,
+        136.0,
+        176.0,
+        208.0
+      ],
+      "before": {
+        "bounds_pt": [
+          60.0,
+          136.0,
+          176.0,
+          208.0
+        ],
+        "tile_mae": 2.751
+      },
+      "aligned_tile_mae": 1.735,
+      "after": {
+        "bounds_pt": [
+          61.0,
+          136.0,
+          176.0,
+          208.0
+        ],
+        "tile_mae": 1.242
+      }
+    },
+    "perimeter": {
+      "stretch": {
+        "probes": 12,
+        "max_error_before": 81.0,
+        "max_error_after": 1.0,
+        "swiftui_top": [
+          45.0,
+          122.0,
+          163.0
+        ],
+        "before_top": [
+          79.0,
+          124.0,
+          149.0
+        ],
+        "after_top": [
+          45.0,
+          122.0,
+          163.0
+        ]
+      },
+      "template": {
+        "probes": 12,
+        "max_error_before": 38.0,
+        "max_error_after": 1.0,
+        "swiftui_top": [
+          137.0,
+          69.0,
+          189.0
+        ],
+        "before_top": [
+          131.0,
+          87.0,
+          168.0
+        ],
+        "after_top": [
+          137.0,
+          70.0,
+          189.0
+        ]
+      },
+      "half_template": {
+        "probes": 12,
+        "max_error_before": 23.0,
+        "max_error_after": 1.0,
+        "swiftui_top": [
+          177.0,
+          146.0,
+          209.0
+        ],
+        "before_top": [
+          173.0,
+          153.0,
+          198.0
+        ],
+        "after_top": [
+          176.0,
+          145.0,
+          208.0
+        ]
+      }
+    }
+  },
+  "dark": {
+    "start": {
+      "swiftui_bounds_pt": [
+        24.0,
+        136.0,
+        139.0,
+        208.0
+      ],
+      "before": {
+        "bounds_pt": [
+          24.0,
+          136.0,
+          140.0,
+          208.0
+        ],
+        "tile_mae": 2.653
+      },
+      "aligned_tile_mae": 2.042,
+      "after": {
+        "bounds_pt": [
+          24.0,
+          136.0,
+          139.0,
+          208.0
+        ],
+        "tile_mae": 1.177
+      }
+    },
+    "end": {
+      "swiftui_bounds_pt": [
+        61.0,
+        136.0,
+        176.0,
+        208.0
+      ],
+      "before": {
+        "bounds_pt": [
+          60.0,
+          136.0,
+          176.0,
+          208.0
+        ],
+        "tile_mae": 2.384
+      },
+      "aligned_tile_mae": 2.042,
+      "after": {
+        "bounds_pt": [
+          61.0,
+          136.0,
+          176.0,
+          208.0
+        ],
+        "tile_mae": 1.177
+      }
+    },
+    "perimeter": {
+      "stretch": {
+        "probes": 12,
+        "max_error_before": 92.0,
+        "max_error_after": 1.0,
+        "swiftui_top": [
+          45.0,
+          122.0,
+          163.0
+        ],
+        "before_top": [
+          37.0,
+          83.0,
+          109.0
+        ],
+        "after_top": [
+          45.0,
+          122.0,
+          163.0
+        ]
+      },
+      "template": {
+        "probes": 12,
+        "max_error_before": 113.0,
+        "max_error_after": 0.0,
+        "swiftui_top": [
+          240.0,
+          181.0,
+          89.0
+        ],
+        "before_top": [
+          167.0,
+          130.0,
+          72.0
+        ],
+        "after_top": [
+          240.0,
+          181.0,
+          89.0
+        ]
+      },
+      "half_template": {
+        "probes": 12,
+        "max_error_before": 70.0,
+        "max_error_after": 2.0,
+        "swiftui_top": [
+          144.0,
+          119.0,
+          82.0
+        ],
+        "before_top": [
+          108.0,
+          93.0,
+          72.0
+        ],
+        "after_top": [
+          144.0,
+          119.0,
+          80.0
+        ]
+      }
+    }
+  }
+}
