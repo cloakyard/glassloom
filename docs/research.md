@@ -1633,6 +1633,8 @@ All 96 drags reached the endpoint by the second readback, nominally at 60 ms, an
 
 A later standalone consumer replay on dark X11 at 2× showed a 130 pt thumb center in the first 32–73 ms capture after a drag to 105 pt. On the return to 205 pt, two captures showed 180 and 192.5 pt before the third reached 205 pt. The final released thumb stayed at 205 pt. This consumer used the ordinary slider without a frame tag. [Retained frames and readback intervals](../evidence/interaction/slider/linux/late-consumer/dark/x11-2/motion.json)
 
+The same standalone check also caught a late rightward move on light X11 at 1×. The first readback spanned 60–116 ms after the last command and showed 192.5 pt. The next showed 205 pt and release retained 205 pt. The repeat passed on both compositors. [Light 1× frames and intervals](../evidence/interaction/slider/linux/late-consumer/light/x11-1/motion.json)
+
 #### Slider lift, recoil and release
 
 A still taken after release missed the original GPUI thumb snapping to rest. We replayed the same [pointer path](../reference/interaction/SliderReplay.swift) with a continuous [SwiftUI Slider](../reference/interaction/SliderReference.swift) and the public Rust control in 252 pt hosts. Each active Mac window used 2× scale on M2 Max, macOS 27.2.1, with standard motion, transparency and contrast. ScreenCaptureKit recorded a 400 × 80 pixel strip and presentation timestamps. The [light](../evidence/interaction/slider/motion/light.mp4) and [dark](../evidence/interaction/slider/motion/dark.mp4) clips play recorded frames at quarter speed. The blue lines above and below GPUI are its focus ring.
