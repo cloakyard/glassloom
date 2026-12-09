@@ -1,0 +1,245 @@
+{
+  "states": 16,
+  "outcomes": {
+    "selected": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "other-alert": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "alert",
+      "command_target": "Lagoon",
+      "receipts": null
+    },
+    "other-cancel": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "menu": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "menu",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "menu-cancel": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "keyboard-menu": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "menu",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "keyboard-result": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "alert",
+      "command_target": "Larch",
+      "receipts": null
+    },
+    "alert": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "alert",
+      "command_target": "Larch",
+      "receipts": null
+    },
+    "alert-cancel": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "reviewed": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "confirmation": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "confirmation",
+      "command_target": "Larch",
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "outside": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "confirmation",
+      "command_target": "Larch",
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "confirmation-cancel": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "confirmation-return": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "confirmation",
+      "command_target": "Larch",
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "removed": {
+      "selection": "No selection",
+      "places": 3,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        1,
+        1
+      ]
+    },
+    "navigate": {
+      "selection": "Lake",
+      "places": 3,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        1,
+        1
+      ]
+    }
+  },
+  "windows_shadow": [
+    27.0,
+    24.0,
+    19.0,
+    14.0,
+    7.0
+  ],
+  "swiftui_shadow": [
+    24.5,
+    21.5,
+    16.0,
+    10.0,
+    3.0
+  ],
+  "shadow_mae": 3.2,
+  "automation": {
+    "focus_by_state": {
+      "initial": [
+        "Window",
+        "Place Library"
+      ],
+      "selected": [
+        "Window",
+        "Place Library"
+      ],
+      "other-alert": [
+        "Window",
+        "Place Library"
+      ],
+      "other-cancel": [
+        "Window",
+        "Place Library"
+      ],
+      "menu": [
+        "Window",
+        "Place Library"
+      ],
+      "menu-cancel": [
+        "Window",
+        "Place Library"
+      ],
+      "keyboard-menu": [
+        "Window",
+        "Place Library"
+      ],
+      "keyboard-result": [
+        "Window",
+        "Place Library"
+      ],
+      "alert": [
+        "Window",
+        "Place Library"
+      ],
+      "alert-cancel": [
+        "Window",
+        "Place Library"
+      ],
+      "reviewed": [
+        "Window",
+        "Place Library"
+      ],
+      "confirmation": [
+        "Window",
+        "Place Library"
+      ],
+      "outside": [
+        "Window",
+        "Place Library"
+      ],
+      "confirmation-cancel": [
+        "Window",
+        "Place Library"
+      ],
+      "confirmation-return": [
+        "Window",
+        "Place Library"
+      ],
+      "removed": [
+        "Window",
+        "Place Library"
+      ],
+      "navigate": [
+        "Window",
+        "Place Library"
+      ]
+    },
+    "descendant_roles": [],
+    "named_descendants": []
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "states": 13,
+  "selection_and_count": {
+    "wide": [
+      "Selected: Lake",
+      "4 places"
+    ],
+    "next": [
+      "Selected: Lagoon",
+      "4 places"
+    ],
+    "row": [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "down": [
+      "Selected: Pine",
+      "4 places"
+    ],
+    "previous": [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "narrow": [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "filtered": [
+      "Selected: No selection",
+      "1 place"
+    ],
+    "tab": [
+      "Selected: No selection",
+      "1 place"
+    ],
+    "pine": [
+      "Selected: Pine",
+      "1 place"
+    ],
+    "second": [
+      "Selected: Lake",
+      "4 places"
+    ],
+    "second-changed": [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "restored": [
+      "Selected: Pine",
+      "1 place"
+    ],
+    "wide-again": [
+      "Selected: Pine",
+      "1 place"
+    ]
+  },
+  "max_detail_ink_difference_pt": [
+    0.0,
+    1.0,
+    5.0,
+    0.5
+  ],
+  "automation": {
+    "focus_by_state": {
+      "wide": [
+        "Window",
+        "Place Library"
+      ],
+      "next": [
+        "Window",
+        "Place Library"
+      ],
+      "row": [
+        "Window",
+        "Place Library"
+      ],
+      "down": [
+        "Window",
+        "Place Library"
+      ],
+      "previous": [
+        "Window",
+        "Place Library"
+      ],
+      "narrow": [
+        "Window",
+        "Place Library"
+      ],
+      "filtered": [
+        "Window",
+        "Place Library"
+      ],
+      "tab": [
+        "Window",
+        "Place Library"
+      ],
+      "pine": [
+        "Window",
+        "Place Library"
+      ],
+      "second": [
+        "Window",
+        "Place Library"
+      ],
+      "second-changed": [
+        "Window",
+        "Place Library"
+      ],
+      "restored": [
+        "Window",
+        "Place Library"
+      ],
+      "wide-again": [
+        "Window",
+        "Place Library"
+      ]
+    },
+    "descendant_roles": [],
+    "named_descendants": []
+  }
+}

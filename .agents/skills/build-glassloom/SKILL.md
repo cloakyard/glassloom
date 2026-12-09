@@ -202,6 +202,8 @@ Use `./scripts/check-preview` with `PYTHON` set to the measurement environment t
 
 For changes to `GlassBuffering`, follow [Choose Metal buffering](../../../docs/integration.md#choose-metal-buffering) or run `python3 scripts/buffering.py evidence/performance/buffering --check-recorded`. Check both launch orders with synchronized drawables. Compare independent and shared 4K controls separately before interpreting aggregate p95. Keep the default at three unless new measurements justify a change.
 
+On macOS, replay the trailing toolbar button with `./scripts/compare-library --toolbar-drag`. Check window displacement, blank-titlebar dragging, selection after outside release and re-entry, and face luminance in each appearance. On Windows compare the owned client captures with `scripts/verify-windows-library.py` and `scripts/verify-library-toolbar-drag.py --windows`. Compare visible behavior and UI Automation focus separately.
+
 ## Update the showcase
 
 Use matched files under `evidence/macos/` and `evidence/macos/dark/` for visual comparisons. Fit dark optics with the chart and gray ramp. Preserve the shifted chart and tonal steps for validation. Generate the 21-frame strength atlas with `scripts/pack_strength.py` from a verified capture. Clear and Regular have direct SwiftUI equivalents. Frosted uses the native composition in `reference/SwiftUIGlass.swift`; intermediate percentages use GPUI capture pixels. Keep the same crop and embedded color profile across paired images. Rebuild with `pnpm --dir site build`; check all strength stops, preset comparisons, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.

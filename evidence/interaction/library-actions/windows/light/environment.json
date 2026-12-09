@@ -1,0 +1,14 @@
+{
+  "architecture": "64-bit",
+  "revision": "45ccf0e7c96b4ea6dbf0801abd6c23871615dfd5",
+  "run": "https://github.com/cloakyard/glassloom/actions/runs/48276599008",
+  "os": "Microsoft Windows Server 2022 Datacenter",
+  "display_adapters": [
+    {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.20348.1"
+    }
+  ],
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "build": "20348"
+}

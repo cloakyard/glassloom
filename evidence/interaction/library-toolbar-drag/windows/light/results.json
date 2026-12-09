@@ -1,0 +1,144 @@
+{
+  "windows": {
+    "states": {
+      "rest": {
+        "selected": "Lake",
+        "face_luma": 250.5,
+        "window_translation_pt": [
+          0.0,
+          0.0
+        ]
+      },
+      "pressed": {
+        "selected": "Lake",
+        "face_luma": 217.5,
+        "window_translation_pt": [
+          0.0,
+          0.0
+        ]
+      },
+      "dragged": {
+        "selected": "Lake",
+        "face_luma": 217.5,
+        "window_translation_pt": [
+          0.0,
+          0.0
+        ]
+      },
+      "outside": {
+        "selected": "Lake",
+        "face_luma": 250.5,
+        "window_translation_pt": [
+          0.0,
+          0.0
+        ]
+      },
+      "cancelled": {
+        "selected": "Lake",
+        "face_luma": 250.5,
+        "window_translation_pt": [
+          0.0,
+          0.0
+        ]
+      },
+      "outside-again": {
+        "selected": "Lake",
+        "face_luma": 250.5,
+        "window_translation_pt": [
+          0.0,
+          0.0
+        ]
+      },
+      "reentered": {
+        "selected": "Lake",
+        "face_luma": 217.5,
+        "window_translation_pt": [
+          0.0,
+          0.0
+        ]
+      },
+      "committed": {
+        "selected": "Lagoon",
+        "face_luma": 0.0,
+        "window_translation_pt": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "pressed_luma_delta": -33.0
+  },
+  "swiftui": {
+    "states": {
+      "rest": {
+        "selected": "Lake",
+        "face_luma": 238.5,
+        "window_translation_pt": [
+          0,
+          0
+        ]
+      },
+      "pressed": {
+        "selected": "Lake",
+        "face_luma": 252.0,
+        "window_translation_pt": [
+          0,
+          0
+        ]
+      },
+      "dragged": {
+        "selected": "Lake",
+        "face_luma": 251.0,
+        "window_translation_pt": [
+          0,
+          0
+        ]
+      },
+      "outside": {
+        "selected": "Lake",
+        "face_luma": 253.0,
+        "window_translation_pt": [
+          0,
+          0
+        ]
+      },
+      "cancelled": {
+        "selected": "Lake",
+        "face_luma": 239.0,
+        "window_translation_pt": [
+          0,
+          0
+        ]
+      },
+      "outside-again": {
+        "selected": "Lake",
+        "face_luma": 253.0,
+        "window_translation_pt": [
+          0,
+          0
+        ]
+      },
+      "reentered": {
+        "selected": "Lake",
+        "face_luma": 251.0,
+        "window_translation_pt": [
+          0,
+          0
+        ]
+      },
+      "committed": {
+        "selected": "Lagoon",
+        "face_luma": 239.0,
+        "window_translation_pt": [
+          0,
+          0
+        ]
+      }
+    },
+    "pressed_luma_delta": 13.5,
+    "blank_titlebar_translation_pt": [
+      23,
+      17
+    ]
+  }
+}

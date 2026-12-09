@@ -4,13 +4,13 @@
 
 **0 of 134 verified on all three platforms. 77 partial and 57 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 162 have evidence (40.3%), including 0 verified. 240 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 171 have evidence (42.5%), including 0 verified. 231 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 77 | 57 | 134 |
 | Linux | 0 | 77 | 57 | 134 |
-| Windows | 0 | 8 | 126 | 134 |
+| Windows | 0 | 17 | 117 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -28,7 +28,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 97/135 | 135 |
+| Must have | 45 | 0 | 106/135 | 135 |
 | Good to have | 53 | 0 | 55/159 | 159 |
 | Post-1.0 | 36 | 0 | 10/108 | 108 |
 
@@ -49,7 +49,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`Button`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassButton` | [Partial](../evidence/interaction/button/results.json) | [Partial](../evidence/interaction/button/linux-atspi.json) | Planned | Extend bordered and plain styles to other sizes. Check destructive actions in dialogs, custom accents, moving rims, early Wayland frames and Windows focus. |
+| [`Button`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassButton` | [Partial](../evidence/interaction/button/results.json) | [Partial](../evidence/interaction/button/linux-atspi.json) | [Partial](../evidence/interaction/library-toolbar-drag/windows/light/results.json) | Extend bordered and plain styles to other sizes. Check destructive actions in dialogs, custom accents, moving rims, early Wayland frames and Windows focus. |
 | [`Link`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassLink` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Match URL activation, keyboard navigation, hover and disabled behavior. |
 | [`SharePreview`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | — | Planned | Planned | Planned | Match preview title, image, icon and fallback for shared items. |
 | [`ShareLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | — | Planned | Planned | Planned | Provide a share preview, native destination choice and cancellation. |
@@ -74,7 +74,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassText` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare wrapping, truncation, attributed text, selection, dynamic sizing and contrast. Recheck the measured Linux text widths. |
+| [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassText` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | [Partial](../evidence/interaction/library/windows/light/results.json) | Compare wrapping, truncation, attributed text, selection, dynamic sizing and contrast. Recheck the measured Linux text widths. |
 | [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassLabel` | [Partial](../evidence/interaction/links/results.json) | [Partial](../evidence/interaction/links/linux/light/results.json) | Planned | Compare title and icon arrangements, baseline, hidden labels and accessible name. |
 | [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassTextField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | [Partial](../evidence/interaction/library-settings/windows/light/results.json) | Check drag scrolling beyond the field, validation, undo across focus changes, live composition, assistive editing and native clipboard commands. |
 | [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassSecureField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | Planned | Verify secure keyboard entry, disclosure through accessibility, autofill and composition. |
@@ -89,7 +89,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
 | [`Menu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/interaction/menu/results.json) | [Partial](../evidence/interaction/menu/linux/light/results.json) | Planned | Compare submenus, opening motion, press-through selection, dismissal and disabled accessibility state. |
-| [`contextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | Planned | Compare offscreen and scrolling anchors, long press, submenus, previews, assistive invocation and dismissal. |
+| [`contextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | [Partial](../evidence/interaction/library-actions/windows/light/results.json) | Compare offscreen and scrolling anchors, long press, submenus, previews, assistive invocation and dismissal. |
 | [`CommandMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | — | Planned | Planned | Planned | Match named application menus, command availability and shortcuts. |
 | [`CommandGroup`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | — | Planned | Planned | Planned | Verify insertion, replacement, standard commands and keyboard equivalents. |
 | [`SidebarCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | — | Planned | Planned | Planned | Toggle sidebar visibility from the menu and restore focus. |
@@ -119,10 +119,10 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`ToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbar` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare additional placements, overflow priority, customization and keyboard activation. |
-| [`ToolbarItemGroup`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbarGroup` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare semantic grouping, adaptive collapse, native hit areas and access to overflowed actions. |
+| [`ToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbar` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | [Partial](../evidence/interaction/library/windows/light/results.json) | Compare additional placements, overflow priority, customization and keyboard activation. |
+| [`ToolbarItemGroup`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbarGroup` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | [Partial](../evidence/interaction/library/windows/light/results.json) | Compare semantic grouping, adaptive collapse, native hit areas and access to overflowed actions. |
 | [`ToolbarSpacer`](https://developer.apple.com/documentation/swiftui/toolbars) | Good to have | — | Planned | Planned | Planned | Check fixed and flexible space and separation of glass groups. |
-| [`toolbar`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbar` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | Planned | Compare native toolbar structure, dragging, background visibility, customization and overflow. |
+| [`toolbar`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbar` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | [Partial](../evidence/interaction/library/windows/light/results.json) | Compare native toolbar structure, dragging, background visibility, customization and overflow. |
 | [`ToolbarTitleMenu`](https://developer.apple.com/documentation/swiftui/toolbars) | Post-1.0 | — | Planned | Planned | Planned | Compare title activation, menu alignment and dismissal. |
 | [`ToolbarOverflowMenu`](https://developer.apple.com/documentation/swiftui/toolbars) | Good to have | — | Planned | Planned | Planned | Match overflow ordering, sizing and action delivery. |
 | [`DefaultToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) | Post-1.0 | — | Planned | Planned | Planned | Check placement, removal and replacement of system-provided items. |
@@ -135,8 +135,8 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | --- | --- | --- | --- | --- | --- | --- |
 | [`sheet`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/sheet/results.json) | [Partial](../evidence/interaction/sheet/linux/light/results.json) | Planned | Extend confirmation and nested review to arbitrary content, detents, resizing, interactive dismissal and focus recovery. |
 | [`popover`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Good to have | — | Planned | Planned | Planned | Match anchor edges, repositioning, arrow, outside click and keyboard dismissal. |
-| [`alert`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | Planned | Compare text entry, long and localized content, multiple actions, announcements and system accessibility settings. |
-| [`confirmationDialog`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | Planned | Check multiple destructive choices, other anchors, varying window sizes, assistive navigation and interrupted presentation. |
+| [`alert`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | [Partial](../evidence/interaction/library-actions/windows/light/results.json) | Compare text entry, long and localized content, multiple actions, announcements and system accessibility settings. |
+| [`confirmationDialog`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Must have | `GlassSheet` | [Partial](../evidence/interaction/library-actions/results.json) | [Partial](../evidence/interaction/library-actions/linux/light/results.json) | [Partial](../evidence/interaction/library-actions/windows/light/results.json) | Check multiple destructive choices, other anchors, varying window sizes, assistive navigation and interrupted presentation. |
 | [`fullScreenCover`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Post-1.0 | — | Planned | Planned | Planned | Compare full-window presentation, interruption and focus restoration using an iOS reference. |
 | [`presentationDetents`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Post-1.0 | — | Planned | Planned | Planned | Compare selectable heights, dragging through stops, scroll handoff and settling. |
 | [`fileImporter`](https://developer.apple.com/documentation/swiftui/documents) | Good to have | — | Planned | Planned | Planned | Map host file selection, multiple items, type restrictions and cancellation. |
@@ -147,7 +147,7 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`List`](https://developer.apple.com/documentation/swiftui/lists) | Must have | `GlassList` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare multiple selection, additional styles, drag reordering, scrolling and Mac accessibility. |
+| [`List`](https://developer.apple.com/documentation/swiftui/lists) | Must have | `GlassList` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | [Partial](../evidence/interaction/library/windows/light/results.json) | Compare multiple selection, additional styles, drag reordering, scrolling and Mac accessibility. |
 | [`OutlineGroup`](https://developer.apple.com/documentation/swiftui/lists) | Good to have | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare focus after deletion, deep scrolling and assistive navigation across levels. |
 | [`DisclosureGroup`](https://developer.apple.com/documentation/swiftui/lists) | Good to have | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare standalone content, animation and native expanded state. Linux AT-SPI still omits the expanded flag. |
 | [`Section`](https://developer.apple.com/documentation/swiftui/view-groupings) | Must have | `GlassListSection` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | Planned | Compare pinned headers, footers, collapsible sections and non-list containers. |

@@ -4,6 +4,10 @@ set -eu
 cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
+"$python" scripts/verify-windows-library.py navigation evidence/interaction/library/windows/light --check-recorded
+"$python" scripts/verify-windows-library.py actions evidence/interaction/library-actions/windows/light --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py evidence/interaction/library-toolbar-drag/windows/light --windows --check-recorded
 "$python" scripts/verify-library-settings.py --check-recorded
 "$python" scripts/verify-library-settings.py evidence/interaction/library-settings/windows/light --windows --check-recorded
 "$python" ports/windows/verify-surface.py evidence/windows/surface --check-recorded

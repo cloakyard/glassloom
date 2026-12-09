@@ -802,6 +802,16 @@ The 13-step replay in both appearances produced 156 settled window captures acro
 
 Run `./scripts/compare-library` on Mac, then `./scripts/compare-linux --library` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --library` with Docker. The Mac host also runs Vision on the Linux captures. Use the measurement Python environment to run `python3 scripts/verify-library.py --check-recorded` or regrade all three reports with `./scripts/check-preview`.
 
+On Windows Server 2022 at 96 DPI, the same 13 navigation states preserved each window’s search and selection. The selection label began at the same horizontal position as SwiftUI and ran up to 5 pt wider. UI Automation exposed the window with no descendant controls, including after Find and Tab. [Windows readback](../evidence/interaction/library/windows/light/results.json)
+
+### Dragging a toolbar button
+
+Press Next, drag 8 pt inside, then drag 60 pt down and release outside. Lake stays selected. Repeat the outward drag, return inside and release. The selection advances once to Lagoon. Before the fix the Mac Glassloom window moved up to 119 pt vertically. Reserving the trailing actions in the transparent native titlebar kept the window stationary at all eight sampled states. Dragging blank titlebar space still moved the SwiftUI and Glassloom windows by 23 × 17 pt in both appearances.
+
+The settled pixels still differ. At two patches either side of the chevron, the light SwiftUI face brightened by 13.5 luminance levels on press and Glassloom darkened by 33. In dark appearance both brightened, by 49 and 25 levels respectively. The captures measure settled pointer states. A timed recording is needed to compare deformation and recoil. [Before and after, with SwiftUI](../evidence/interaction/library-toolbar-drag/results.json)
+
+At 96 DPI on Windows the eight input states also held the client origin fixed. The outside release kept Lake selected and the re-entry release selected Lagoon. The light pressed face darkened by 33 levels. [Windows toolbar drag](../evidence/interaction/library-toolbar-drag/windows/light/results.json)
+
 ### Actions on a library row
 
 The SwiftUI library uses a row’s `contextMenu`, an `alert` to mark a place for review, and a `confirmationDialog` with a destructive Remove action. The Rust library uses the same four places. Each 16-step replay changes only the example window’s data. The study captured both appearances on macOS 27.2.1 at 2× and on X11 and Wayland at 1× and 2× using llvmpipe. [SwiftUI fixture](../reference/interaction/LibraryReference.swift) · [Integration](integration.md#act-on-a-library-row)
@@ -820,11 +830,14 @@ SwiftUI stacked the alert’s two buttons and placed the destructive confirmatio
 
 Run `./scripts/compare-library --actions` for the SwiftUI and Metal windows. Use `./scripts/compare-linux --library --actions` and repeat with `GLASS_APPEARANCE=dark` for the four Linux configurations. A Mac host runs Vision on the screenshots. With the measurement Python environment, `./scripts/check-preview` regrades the archived captures on any host.
 
+The 96 DPI Windows replay kept Larch selected when a secondary click targeted Lagoon. Return accepted one review, Escape cancelled, and clicking Remove deleted one place. Down then selected Lake from the three remaining rows. Shift-F10 opened the context menu on Windows. SwiftUI left the list open for the same shortcut. The confirmation shadow profile differed by 3.2 levels out of 255. Windows UI Automation exposed the window but no named descendants during the replay. [Windows row-action results](../evidence/interaction/library-actions/windows/light/results.json)
+
 #### When the visible receipt catches up
 
 During the Settings regression run, two concurrent software-rendered 2× Wayland fixtures exposed a stale frame in both appearances. After Return the accessibility tree already reported one review, while the screenshot still displayed zero. Isolated repeats of the full 16-step replay passed in light and dark. With the container limited to one CPU, the review receipt still showed zero in a capture completed 638 ms after the input driver returned. Without further input, the captures completed at 1,062 and 2,059 ms both showed one review. In a fresh one-CPU run the receipt was still stale at 795 ms and correct at 1,061 ms. These are capture completion times, so they bound the observation without measuring an exact presentation time. The first run showed the correct removal count in every sample. In the repeat, the removal count was stale at 635 ms and correct at 1,051 ms. Both runs showed the correct count after keyboard navigation. [One-CPU samples](../evidence/interaction/library-actions/settling/one-cpu/light/settling-results.json) · [Repeat](../evidence/interaction/library-actions/settling/one-cpu-repeat/light/settling-results.json) · [Isolated light](../evidence/interaction/library-actions/settling/unrestricted/light/settling-results.json) · [Isolated dark](../evidence/interaction/library-actions/settling/unrestricted/dark/settling-results.json)
 
 Run `./scripts/compare-linux --library --actions --settling` to collect the first, one-second and two-second captures without intervening input. Use `GLASS_LIBRARY_CPUS=unrestricted` for the control. The original row-action verifier still requires the first capture to show the new count. Dismissal latency under load remains open.
+
 
 ### Navigation and restoration
 

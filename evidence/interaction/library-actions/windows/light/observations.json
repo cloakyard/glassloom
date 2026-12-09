@@ -1,0 +1,412 @@
+{
+  "states": [
+    {
+      "state": "initial",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "selected",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "other-alert",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "other-cancel",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "menu",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "menu-cancel",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "keyboard-menu",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "keyboard-result",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "alert",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "alert-cancel",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "reviewed",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "confirmation",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "outside",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "confirmation-cancel",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "confirmation-return",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "removed",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    },
+    {
+      "state": "navigate",
+      "window": 393400,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true
+        },
+        "controls": []
+      }
+    }
+  ]
+}
