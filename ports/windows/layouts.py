@@ -1,5 +1,6 @@
 """Replay the same form coordinates and sidebar commands used by SwiftUI."""
 import argparse
+import time
 from pathlib import Path
 
 from desktop import desktop
@@ -25,6 +26,9 @@ def forms(executable, output):
         for name in ("silent", "enabled"):
             click(hwnd, 204, 204)
             snap(name)
+            # A DWM capture can still contain the click spring. Read again without sending input.
+            time.sleep(1)
+            snap(name + "-late")
         for side, start, end in (("left", 215, 184), ("right", 184, 215)):
             pointer(hwnd, start, 204, 2)
             try:

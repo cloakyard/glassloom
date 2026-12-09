@@ -34,7 +34,7 @@ def hashes(folder):
 
 def form(folder, reference):
     native = FORM["inspect"](reference, 2, "light")
-    order = ["wide", "compact", "mirrored", "settings", "tab", "key-off", "key-on", "silent", "enabled",
+    order = ["wide", "compact", "mirrored", "settings", "tab", "key-off", "key-on", "silent", "silent-late", "enabled", "enabled-late",
              "held-left", "released-left", "held-right", "released-right", "restored"]
     rows = observations(folder, order, 352)
     hits = log(folder, "form hit ")
@@ -43,7 +43,7 @@ def form(folder, reference):
     geometry = {s: FORM["geometry"](images[s], 1, "light") for s in order[:3]}
     centers = {}
     for state in order[3:-1]:
-        on = state not in ("silent", "key-off", "released-left", "held-right")
+        on = state not in ("silent", "silent-late", "key-off", "released-left", "held-right")
         controls = [c for c in rows[state]["controls"] if c["name"] == "Play sounds" and c["role"] == "Button"]
         assert len(controls) == 1 and controls[0]["enabled"] and controls[0]["toggle"] == ("On" if on else "Off"), state
         if state in ("tab", "key-on", "key-off"):
@@ -54,19 +54,20 @@ def form(folder, reference):
             assert (blue > 50) == on, (state, blue)
             centers[state] = center
     native_travel = native["thumb_centers_pt"][0] - native["thumb_centers_pt"][1]
-    off_states = {"silent", "key-off", "released-left"}
+    off_states = {"silent-late", "key-off", "released-left"}
     # At 1× the midpoint of a thresholded white span has half-pixel resolution.
     # Keep each actual travel in the report so a one-edge difference remains visible.
     assert all(abs(v - (centers["settings"] - (native_travel if s in off_states else 0))) <= .5
-               for s, v in centers.items()), centers
+               for s, v in centers.items() if s not in ("silent", "enabled")), centers
     travel = {"keyboard": centers["tab"] - centers["key-off"],
-              "click": centers["key-on"] - centers["silent"],
+              "click": centers["enabled-late"] - centers["silent-late"],
+              "first_click_capture": centers["key-on"] - centers["silent"],
               "drag": centers["enabled"] - centers["released-left"]}
     text = FORM["typography"](images["settings"], 1, "light", centers["settings"] - 36)
     drift = int(abs(images["wide"][8:336] - images["restored"][8:336]).max())
     assert drift == 0, drift
     trial = dict(states=geometry, hits=native["hits"], text=text, restoration_max_rgb=drift,
-                 thumb_centers_pt=[centers[s] for s in ("settings", "silent", "enabled")])
+                 thumb_centers_pt=[centers[s] for s in ("settings", "silent-late", "enabled-late")])
     return dict(score=FORM["compare"](native, trial), states=geometry, thumb_centers=centers,
                 travel_pt=travel, text_bounds=text, callbacks=hits)
 
