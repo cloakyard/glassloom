@@ -4,10 +4,15 @@ use gpui::ScrollEvent as Wheel;
 #[cfg(not(gpui_accesskit))]
 use gpui::ScrollWheelEvent as Wheel;
 use gpui::{
-    Along, AnyElement, App, AvailableSpace, Axis, Div, ElementId, Pixels, ScrollHandle, Size,
-    Stateful, StyleRefinement, Window, canvas, div, point, prelude::*, px, size,
+    Along, AnyElement, App, AvailableSpace, Axis, DispatchPhase, Div, ElementId, GlobalElementId,
+    Pixels, ScrollHandle, Size, Stateful, StyleRefinement, Window, canvas, div, point, prelude::*,
+    px, size,
 };
-use std::{cell::Cell, ops::Range, rc::Rc};
+use std::{
+    cell::{Cell, OnceCell},
+    ops::Range,
+    rc::Rc,
+};
 
 /// Align an item within the scrolling axis, clamped at the two content edges.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -16,6 +21,12 @@ pub enum GlassScrollAnchor {
     Center,
     End,
 }
+
+// Window-local because two windows can dispatch input with the same coordinates.
+// The counter lets a viewport tell whether an off-axis child passed this wheel
+// event while GPUI was traversing its descendants.
+#[derive(Clone, Default)]
+struct WheelHandoffs(Rc<Cell<u64>>);
 
 /// Keep one reader per scroll view. Clones share the position and next jump.
 #[derive(Clone, Default)]
@@ -161,38 +172,73 @@ impl GlassScrollView {
                 child.w(cross).flex_col(),
             ),
         };
-        // Resolve line-based wheel units in the viewport's typography and
-        // invalidate its owning view, as GPUI does for a scrolling div.
-        let owner = Rc::new(Cell::new(None));
-        let measured = owner.clone();
-        let child = child.on_children_prepainted(move |_, window, _| {
-            measured.set(Some((window.current_view(), window.line_height())));
-        });
+        let route = Rc::new(OnceCell::new());
+        let measured = route.clone();
+        // Mouse listeners bubble in reverse paint order. The last child samples
+        // the window counter before descendant listeners run. It has no hitbox.
+        let end = canvas(
+            |_, _, _| (),
+            move |_, (), window, _| {
+                let handoffs = window.with_element_state(
+                    &GlobalElementId::default(),
+                    |state: Option<WheelHandoffs>, _| {
+                        let count = state.unwrap_or_default();
+                        (count.clone(), count)
+                    },
+                );
+                let start = Rc::new(Cell::new(0));
+                let _ = measured.set((
+                    window.current_view(),
+                    window.line_height(),
+                    handoffs.clone(),
+                    start.clone(),
+                ));
+                window.on_mouse_event(move |_: &Wheel, phase, _, _| {
+                    if phase == DispatchPhase::Bubble {
+                        start.set(handoffs.0.get());
+                    }
+                });
+            },
+        )
+        .absolute()
+        .w(px(0.))
+        .h(px(0.));
+
         let scroll = move |event: &Wheel, _: &mut Window, cx: &mut App| {
-            let Some((view, line_height)) = owner.get() else {
+            let Some((view, line_height, handoffs, start)) = route.get() else {
                 return;
             };
-            let delta = event.delta.pixel_delta(line_height);
+            let delta = event.delta.pixel_delta(*line_height);
+            let diagonal = event.delta.precise() && delta.x != px(0.) && delta.y != px(0.);
             let dominant = if delta.x.abs() > delta.y.abs() {
                 Axis::Horizontal
             } else {
                 Axis::Vertical
             };
             if dominant != axis {
+                if diagonal {
+                    handoffs.0.set(handoffs.0.get().wrapping_add(1));
+                }
                 return;
+            }
+            let mut step = delta.along(axis);
+            if diagonal && start.get() != handoffs.0.get() {
+                // SwiftUI applies the dominant pixel component twice when a
+                // perpendicular child hands a diagonal to the scrolling parent.
+                step += step;
             }
             let old = handle.offset();
             let limit = handle.max_offset().along(axis);
-            let next = old.apply_along(axis, |p| (p + delta.along(axis)).clamp(-limit, px(0.)));
+            let next = old.apply_along(axis, |p| (p + step).clamp(-limit, px(0.)));
             if next != old {
                 handle.set_offset(next);
-                cx.notify(view);
+                cx.notify(*view);
                 // A partial step belongs to this viewport. At the edge the next
                 // wheel event can bubble to an enclosing view.
                 cx.stop_propagation();
             }
         };
-        let viewport = viewport.flex().child(child.child(content));
+        let viewport = viewport.flex().child(child.child(content)).child(end);
         #[cfg(gpui_accesskit)]
         let viewport = viewport.on_scroll(scroll);
         #[cfg(not(gpui_accesskit))]
