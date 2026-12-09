@@ -111,6 +111,7 @@ def desktop(executable, output, *, inspect_controls=False):
                 allowed = {
                     "Place Library": [(246, 246, 248), (36, 36, 38)],
                     "Library Settings": [(255, 255, 255), (37, 36, 36)],
+                    "Glass fields": [(240, 240, 240), (41, 41, 41)],
                     "Glassloom Surface": [(114, 186, 177)],
                 }[title]
                 if modal:

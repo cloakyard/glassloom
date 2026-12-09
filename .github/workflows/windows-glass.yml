@@ -10,6 +10,8 @@ on:
       - 'scripts/prepare'
       - 'scripts/renderer-patches.py'
       - 'crates/glassloom/tests/d3d11.rs'
+      - 'crates/glassloom/examples/fields.rs'
+      - 'crates/glassloom/examples/fields/**'
       - 'crates/glassloom/examples/library.rs'
       - 'crates/glassloom/examples/library/**'
       - 'crates/glassloom/examples/surface.rs'
@@ -86,7 +88,7 @@ jobs:
           key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example surface
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.cargo-cache.outputs.cache-hit != 'true'
         with:
@@ -106,6 +108,9 @@ jobs:
           grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_renders_the_six_swiftui_tonal_fixtures ... ok' target/windows-study/warp.txt
           python scripts/verify-windows.py target/windows-study/warp --warp
+      - name: Select and replace text through the Windows field provider
+        shell: bash
+        run: python ports/windows/field_ranges.py target/debug/examples/fields.exe target/windows-study/field-ranges
       - name: Replay the library on the Windows desktop
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
