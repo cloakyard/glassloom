@@ -139,7 +139,8 @@ def desktop(executable, output, *, inspect_controls=False):
                 if inspect_controls:
                     probe = Path(__file__).with_name("read-controls.ps1")
                     raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
-                                                   "-File", str(probe), str(hwnd)], timeout=20)
+                                                   "-File", str(probe), str(hwnd), "-ClientX", str(origin.x),
+                                                   "-ClientY", str(origin.y)], timeout=20)
                     states[-1]["automation"] = json.loads(raw.decode("utf-8-sig"))
                 (output / "observations.json").write_text(json.dumps({"states": states}, indent=2) + "\n")
                 return hwnd

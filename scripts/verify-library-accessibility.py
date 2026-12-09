@@ -13,7 +13,8 @@ STATES = {
     "opened": ("Lake", 4), "filtered": ("No selection", 1), "list-focus": ("No selection", 1),
     "selected": ("Pine", 1), "unfiltered": ("Larch", 4), "advanced": ("Pine", 4),
     "menu": ("Pine", 4), "confirmation": ("Pine", 4), "cancelled": ("Pine", 4),
-    "after-up": ("Larch", 4),
+    "after-up": ("Larch", 4), "reviewed": ("Larch", 4),
+    "removed": ("No selection", 3), "navigated": ("Lake", 3),
 }
 
 
@@ -61,8 +62,19 @@ def grade(folder, nav_dir, actions_dir):
     captures = load(folder / "readback.json")
     assert set(captures) == set(STATES)
     all_names = ["Lake", "Lagoon", "Larch", "Pine"]
+    native = {r["state"]: r for r in load(EVIDENCE / "library/light/swiftui/observations.json")["states"]}
+    toolbar_error = [0.0] * 4
     for row in nav:
         name = row["state"]
+        after = focus(row)
+        assert after[0] == {"AXTextField": "Edit", "AXOutline": "Tree"}[native_nav[name]], (name, after)
+        buttons = {c["name"]: c for c in row["automation"]["controls"] if c["role"] == "Button"}
+        for label, button in native[name]["buttons"].items():
+            assert buttons[label]["enabled"] == button["enabled"], (name, label)
+            win, mac = buttons[label]["rect"], button["rect"]
+            for index, (a, b) in enumerate(zip(win, mac)):
+                toolbar_error[index] = max(toolbar_error[index], abs(a-b))
+            assert win[2] > 0 and win[3] > 0 and 0 <= win[0] and win[0]+win[2] <= row["size"][0], (name, win)
         filtered = name in ("filtered", "tab", "pine", "restored", "wide-again")
         field_and_rows(row, ["Pine"] if filtered else all_names, WINDOWS["NAV"]["STATES"][name], "p" if filtered else "")
     nav_roles = {r["state"]: focus(r) for r in nav}
@@ -97,15 +109,17 @@ def grade(folder, nav_dir, actions_dir):
             isolated(row, *modal_states["confirmation"])
             assert outcome["command_target"] == "Larch" and outcome["panel"] == "confirmation"
         else:
-            assert outcome["panel"] == "list" and outcome["receipts"] == [0, 0], (name, outcome)
+            expected_counts = [int(name in ("reviewed", "removed", "navigated")), int(name in ("removed", "navigated"))]
+            assert outcome["panel"] == "list" and outcome["receipts"] == expected_counts, (name, outcome)
             filtered = STATES[name][1] == 1
-            field_and_rows(row, ["Pine"] if filtered else all_names, STATES[name][0], "p" if filtered else "")
-        if name in ("list-focus", "selected", "cancelled", "after-up"):
+            names = ["Lake", "Lagoon", "Pine"] if name in ("removed","navigated") else all_names
+            field_and_rows(row, ["Pine"] if filtered else names, STATES[name][0], "p" if filtered else "")
+        if name in ("list-focus", "selected", "cancelled", "after-up", "reviewed", "removed", "navigated"):
             assert focus(row) == ["Tree", "Places"], (name, focus(row))
         if name == "filtered":
             assert focus(row) == ["Edit", "Find places"]
-        visible[name] = dict(selection=outcome["selection"], places=outcome["places"], focus=focus(row))
-    return dict(navigation_focus=nav_roles, row_action_focus=receipt, assistive_actions=visible,
+        visible[name] = dict(selection=outcome["selection"], places=outcome["places"], receipts=outcome["receipts"], focus=focus(row))
+    return dict(max_toolbar_rect_difference_pt=toolbar_error, navigation_focus=nav_roles, row_action_focus=receipt, assistive_actions=visible,
                 swiftui_find_and_tab=[native_nav[s] for s in ("filtered","tab")],
                 windows_find_and_tab=[nav_roles[s] for s in ("filtered","tab")])
 

@@ -1,6 +1,6 @@
 # Inspect or operate only a control belonging to the supplied library window.
 param([long]$Window, [ValidateSet("read","focus","select","invoke","value","clear")][string]$Operation = "read",
-      [string]$Role, [string]$Name, [string]$Value)
+      [string]$Role, [string]$Name, [string]$Value, [int]$ClientX, [int]$ClientY)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName UIAutomationClient
@@ -11,6 +11,11 @@ function Describe($node) {
     $p = $node.Current
     $item = [ordered]@{ role = $p.ControlType.ProgrammaticName.Replace('ControlType.', '')
                         name = $p.Name; enabled = $p.IsEnabled }
+    $bounds = $p.BoundingRectangle
+    if (!$bounds.IsEmpty) {
+        $item["rect"] = @([Math]::Round($bounds.X - $ClientX, 2), [Math]::Round($bounds.Y - $ClientY, 2),
+                          [Math]::Round($bounds.Width, 2), [Math]::Round($bounds.Height, 2))
+    }
     $pattern = $null
     if ($node.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) {
         $item["selected"] = $pattern.Current.IsSelected
