@@ -48,8 +48,7 @@ def columns(image, rect, scale, *, dots=False):
     # can hide the background along most of the central band.
     crop = image[round((y + 2) * scale):round((y + height - 1) * scale), first:last]
     mask = np.max(np.abs(crop - (186, 214, 251)), axis=2) < 10
-    coverage = mask.sum(axis=1)
-    cols = np.flatnonzero(mask[coverage == coverage.max()].any(axis=0))
+    cols = np.flatnonzero(mask.sum(axis=0) >= 3 * scale)
     if not cols.size:
         return []
     return [round((first + cols[0]) / scale - x, 2), round((first + cols[-1] + 1) / scale - x, 2)]

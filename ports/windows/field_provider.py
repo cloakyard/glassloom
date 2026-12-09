@@ -21,7 +21,7 @@ class FieldProvider:
     def pattern(self):
         return self.plain.GetCurrentPattern(UIA.UIA_TextPatternId).QueryInterface(UIA.IUIAutomationTextPattern)
 
-    def select(self, start, length=None):
+    def select(self, start, expected, length=None):
         r = self.pattern().DocumentRange
         begin, end = UIA.TextPatternRangeEndpoint_Start, UIA.TextPatternRangeEndpoint_End
         r.MoveEndpointByRange(end, r, begin)
@@ -30,6 +30,7 @@ class FieldProvider:
             r.ExpandToEnclosingUnit(UIA.TextUnit_Word)
         else:
             assert r.MoveEndpointByUnit(end, UIA.TextUnit_Character, length) == length
+        assert r.GetText(-1) == expected, (start, length, r.GetText(-1), expected)
         r.Select()
 
     def read(self):
