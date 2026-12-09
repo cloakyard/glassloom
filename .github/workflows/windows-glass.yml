@@ -52,6 +52,9 @@ on:
       - 'scripts/verify-navigation-focus.py'
       - 'scripts/verify-windows-navigation.py'
       - 'scripts/verify-windows-search-scroll.py'
+      - 'scripts/verify-bitmap-alignment.py'
+      - 'evidence/interaction/images/windows/before-alignment/**'
+      - 'evidence/interaction/images/windows/alignment-only/**'
       - 'scripts/verify-windows-drawing.py'
       - 'scripts/verify-images.py'
       - 'scripts/verify-gradients.py'
@@ -314,6 +317,9 @@ jobs:
             /scripts/verify-navigation-focus.py
             /scripts/verify-windows-navigation.py
             /scripts/verify-windows-search-scroll.py
+            /evidence/interaction/images/windows/before-alignment/
+            /evidence/interaction/images/windows/alignment-only/
+            /scripts/verify-bitmap-alignment.py
             /scripts/verify-windows-drawing.py
             /scripts/verify-images.py
             /scripts/verify-gradients.py
@@ -375,6 +381,7 @@ jobs:
             target/grading/bin/python scripts/verify-windows-links.py "$theme" "target/windows-study/links-$theme"
             target/grading/bin/python scripts/verify-stacks.py "target/windows-study/stacks-$theme" --windows "$theme"
           done
+          target/grading/bin/python scripts/verify-bitmap-alignment.py --capture target/windows-study
           for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
             target/grading/bin/python scripts/verify-windows-layouts.py "$study" "target/windows-study/$study"
           done
@@ -398,4 +405,5 @@ jobs:
           path: |
             target/windows-study/path-*/focus/rings-keyboard-on.json
             target/windows-study/*/readback.json
+            target/windows-study/alignment.json
             target/windows-study/*/results.json
