@@ -1,5 +1,5 @@
 # Inspect or operate only a control belonging to the supplied library window.
-param([long]$Window, [ValidateSet("read","focus","select","invoke","value","clear")][string]$Operation = "read",
+param([long]$Window, [ValidateSet("read","focus","select","invoke","value","clear","toggle","range")][string]$Operation = "read",
       [string]$Role, [string]$Name, [string]$Value, [int]$ClientX, [int]$ClientY)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
@@ -23,6 +23,18 @@ function Describe($node) {
     if (!$p.IsPassword -and $node.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$pattern)) {
         $item["value"] = $pattern.Current.Value
     }
+    if ($node.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$pattern)) {
+        $item["toggle"] = $pattern.Current.ToggleState.ToString()
+    }
+    if ($node.TryGetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern, [ref]$pattern)) {
+        $v = $pattern.Current
+        $item["range"] = @{ value = $v.Value; min = $v.Minimum; max = $v.Maximum;
+                            step = $v.SmallChange; page = $v.LargeChange; readOnly = $v.IsReadOnly }
+    }
+    if ($p.ControlType -eq [Windows.Automation.ControlType]::Group -and
+        $node.TryGetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern, [ref]$pattern)) {
+        $item["selection"] = @($pattern.Current.GetSelection() | ForEach-Object { $_.Current.Name })
+    }
     $item
 }
 $nodes = $root.FindAll([Windows.Automation.TreeScope]::Descendants,
@@ -38,6 +50,9 @@ if ($Operation -ne "read") {
         "select" { $node.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select() }
         "invoke" { $node.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
         "value" { $node.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Value) }
+        "toggle" { $node.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() }
+        "range" { $node.GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).SetValue(
+            [double]::Parse($Value, [Globalization.CultureInfo]::InvariantCulture)) }
         "clear" { $node.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue("") }
     }
     return

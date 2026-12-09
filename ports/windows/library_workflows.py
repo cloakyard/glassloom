@@ -1,5 +1,7 @@
 """Repeat the native SwiftUI library navigation and row-action scenarios at 96 DPI."""
 import time
+from pathlib import Path
+import subprocess
 
 from desktop import desktop
 
@@ -134,8 +136,6 @@ def toolbar_drag(executable, output):
 
 def accessibility(executable, output):
     """Operate through public UIA patterns; sample the resulting GPUI pixels separately."""
-    from pathlib import Path
-    import subprocess
 
     with desktop(executable, output, inspect_controls=True) as (capture, key, _, pointer, _):
         window = capture("opened", "Place Library", 1)
@@ -144,9 +144,7 @@ def accessibility(executable, output):
             assert capture(step, "Place Library", 1, modal=modal) == window
 
         def act(operation, role, name, *value):
-            probe = Path(__file__).with_name("read-controls.ps1")
-            subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(probe),
-                            str(window), operation, role, name, *value], check=True, timeout=20)
+            operate(window, operation, role, name, *value)
 
         act("focus", "Edit", "Find places")
         act("value", "Edit", "Find places", "p")
@@ -183,3 +181,56 @@ def accessibility(executable, output):
         snap("removed")
         key(window, 0x28)
         snap("navigated")
+
+
+def operate(window, operation, role, name, *value):
+    probe = Path(__file__).with_name("read-controls.ps1")
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(probe),
+                    str(window), operation, role, name, *value], check=True, timeout=20)
+
+
+def settings_access(executable, output):
+    """Change shared preferences with both library windows already open."""
+    with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, _):
+        first = capture("first", "Place Library", 1)
+        key(first, ord("F"), ctrl=True)
+        key(first, ord("P"))
+        capture("filtered", "Place Library", 1)
+        operate(first, "invoke", "Button", "New Window")
+        second = capture("second", "Place Library", 2)
+        assert second != first
+        key(second, 0xBC, ctrl=True)
+        panel = capture("opened", "Library Settings", 3)
+
+        def snap(state):
+            assert capture(state, "Library Settings", 3) == panel
+
+        key(panel, 0xBC, ctrl=True)
+        snap("reused")
+        operate(panel, "value", "Edit", "Profile", "Atlas")
+        snap("profile")
+        operate(panel, "toggle", "Button", "Show previews")
+        snap("previews")
+        operate(panel, "select", "RadioButton", "Large")
+        snap("large")
+        operate(panel, "focus", "RadioButton", "Large")
+        key(panel, 0x25)  # Left moves the segment focus without committing.
+        snap("picker-left")
+        key(panel, 0x20)
+        snap("medium")
+        operate(panel, "select", "RadioButton", "Large")
+        operate(panel, "range", "Slider", "Glass strength", "0.75")
+        snap("strength")
+        operate(panel, "focus", "Slider", "Glass strength")
+        key(panel, 0x27)
+        snap("slider-right")
+        operate(panel, "range", "Slider", "Glass strength", "1")
+        snap("edited")
+        key(panel, ord("W"), ctrl=True)
+        assert capture("second-return", "Place Library", 2) == second
+        operate(second, "invoke", "Button", "Open Settings")
+        reopened = capture("reopened", "Library Settings", 3)
+        key(reopened, ord("W"), ctrl=True)
+        assert capture("second-close", "Place Library", 2) == second
+        key(second, 0x73, alt=True)
+        assert capture("first-return", "Place Library", 1) == first

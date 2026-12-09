@@ -110,6 +110,9 @@ jobs:
           grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_renders_the_six_swiftui_tonal_fixtures ... ok' target/windows-study/warp.txt
           python scripts/verify-windows.py target/windows-study/warp --warp
+      - name: Operate shared Settings controls through UI Automation
+        shell: bash
+        run: python ports/windows/library.py --settings-access target/debug/examples/library.exe target/windows-study/settings-access
       - name: Select and replace text through the Windows field provider
         shell: bash
         run: python ports/windows/field_ranges.py target/debug/examples/fields.exe target/windows-study/field-ranges
