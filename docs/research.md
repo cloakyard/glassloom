@@ -462,7 +462,7 @@ Color differences are mean absolute sRGB channel differences on a 0–255 scale.
 
 Repeat with `./scripts/compare-images` on a 2× Mac and `./scripts/compare-linux --images` in both appearances. To compare another Linux run with a particular Mac capture, use `python3 scripts/verify-images.py LINUX_RUN --linux light --reference MAC_RUN`.
 
-The bitmap example and external API also passed `cargo check --locked -p glassloom --target x86_64-pc-windows-gnu --example images --test api_0_1` on the Mac, both with default features and with `--features windows-glass`. A native Windows window capture is still pending.
+The bitmap example and external API also passed `cargo check --locked -p glassloom --target x86_64-pc-windows-gnu --example images --test api_0_1` on the Mac, both with default features and with `--features windows-glass`. The [Windows drawing comparison](#windows-bitmap-color-and-shape-comparisons) subsequently tested the live bitmap in both appearances.
 
 ### Refraction in the default capsule
 
@@ -531,7 +531,7 @@ The first horizontal strip in light mode favored Oklab interpolation. The mean a
 
 The rotated seam showed that angular fills use unit coordinates. With physical angles the shifted light Mac tile averaged 15.35 levels of error. Using the unit rectangle and blending endpoints over about 1.4° reduced that to 0.77. The blend width is an empirical fit. A 1× pixel can span opposite sides of a 2× seam, with single-channel errors as high as 221. The largest swatch discrepancy is the half-opacity adaptive color on a light background. Color management, wide gamut and compositing still need work.
 
-The [grader](../scripts/verify-gradients.py) converts embedded profiles to sRGB, repeats 1× pixels on the native 2× grid and checks each tile’s mean, 99th percentile and peak or seam outliers. It grades the fills before glass. The [live example](../crates/glassloom/examples/gradients.rs) shows Clear, Regular and Frosted over the fills. Its screenshots illustrate the effect separately. Linux used software Vulkan on X11 and Wayland. Windows execution and performance at animation rates remain open.
+The [grader](../scripts/verify-gradients.py) converts embedded profiles to sRGB, repeats 1× pixels on the native 2× grid and checks each tile’s mean, 99th percentile and peak or seam outliers. It grades the fills before glass. The [live example](../crates/glassloom/examples/gradients.rs) shows Clear, Regular and Frosted over the fills. Its screenshots illustrate the effect separately. Linux used software Vulkan on X11 and Wayland. The [Windows comparison](#solid-colors-and-gradients) covers the same settled tiles at 96 DPI. Hardware timing during animation remains open.
 
 Reproduce the initial interpolation and angle fits with `python3 scripts/fit-gradients.py`. Run `./scripts/compare-gradients` on a 2× Mac and `./scripts/compare-linux --gradients` with `GLASS_APPEARANCE=light` and `dark`. Regrade the archived captures with `./scripts/check-preview`.
 
@@ -584,7 +584,7 @@ On teal, each wide and tall default lens improved both silhouette overlap and ri
 
 The bottom row compares explicit opaque fills at radii of 16, 24 and 32 pt with matching SwiftUI colors. Reduce Transparency was off. Finer subdivision helped the Linux opaque path, while the standard Mac path retained the smaller inner error.
 
-Linux used Mesa software Vulkan on X11 and Wayland. Both WGSL and translated HLSL passed comparisons against 74 X11 crops per appearance on a Metal host, including all six lenses at five boundary positions and three additional gray levels at both scales. Windows execution, hardware Vulkan, frame-by-frame tracking and clipping remain open.
+Linux used Mesa software Vulkan on X11 and Wayland. Both WGSL and translated HLSL passed comparisons against 74 X11 crops per appearance on a Metal host, including all six lenses at five boundary positions and three additional gray levels at both scales. The [Windows shape comparison](#shape-hits-outlines-and-moving-glass) subsequently checked the settled contours and rectangular clipping at 96 DPI. Hardware Vulkan and Windows frame-by-frame tracking remain open.
 
 All ten GPUI windows restored the measured content exactly. The [21 pointer positions](../reference/interaction/shapes.points) produced the same shape names and background misses in every window. SwiftUI used a content shape and a tap gesture. The GPUI host tested the filled contour on pointer down. This checks targeting only. Drag cancellation, focus and assistive actions need separate tests.
 

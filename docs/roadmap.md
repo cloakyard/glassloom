@@ -156,11 +156,11 @@ A [follow-up on release](research.md#switch-release-and-final-pixels) brought me
 
 ### Background colors and gradients
 
-[Adaptive color and gradients](research.md#adaptive-color-and-gradients) covers sRGB swatches and six linear, radial and angular fills in both appearances. Compare gamut, half-opacity blends, angular seams at 1× and animated backgrounds on hardware. Measure the effect of a changing backdrop on the glass pass.
+[Adaptive color and gradients](research.md#adaptive-color-and-gradients) covers sRGB swatches and six linear, radial and angular fills in both appearances. The Windows 96 DPI replay now includes the same six fills and three swatches. Compare gamut, half-opacity blends, angular seams at 1× and animated backgrounds on hardware. Measure the effect of a changing backdrop on the glass pass.
 
 ### Bitmap images
 
-Decorative bitmaps now have SwiftUI comparisons for asset density, sizing, crop alignment, template tint and alpha on Mac and Linux. The largest measured edge difference was 0.5 pt. Limiting refraction in the default capsule brought the light Mac coastline rim error from 13.73 to 5.75 RGB levels. The compact Clear coastline rim now measures 6.24 in light mode and 6.79 in dark mode on Metal. The 140 × 64 pt Clear face, cold-frame latency on software Vulkan, two dark Regular color boundaries, interpolation, tiled and cap-inset assets, symbols, named accessibility images and live Windows rendering remain open. [Bitmap study](research.md#bitmap-layout-and-template-tint) · [Regular capsule refraction](research.md#refraction-in-the-default-capsule) · [Clear capsule sizes](research.md#clear-refraction-across-capsule-sizes) · [First Clear draw](research.md#first-clear-draw-on-software-vulkan)
+Decorative bitmaps now have SwiftUI comparisons for asset density, sizing, crop alignment, template tint and alpha on all three desktops. The largest measured edge difference was 0.5 pt. Limiting refraction in the default capsule brought the light Mac coastline rim error from 13.73 to 5.75 RGB levels. The compact Clear coastline rim now measures 6.24 in light mode and 6.79 in dark mode on Metal. The 140 × 64 pt Clear face, cold-frame latency on software Vulkan, two dark Regular color boundaries, interpolation, tiled and cap-inset assets, symbols, named accessibility images and fractional Windows display scales remain open. [Bitmap study](research.md#bitmap-layout-and-template-tint) · [Regular capsule refraction](research.md#refraction-in-the-default-capsule) · [Clear capsule sizes](research.md#clear-refraction-across-capsule-sizes) · [First Clear draw](research.md#first-clear-draw-on-software-vulkan)
 
 ### Vector drawing and nested corners
 
