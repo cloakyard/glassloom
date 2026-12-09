@@ -301,9 +301,10 @@ impl RenderOnce for GlassList {
         let selected_bounds = Rc::new(std::cell::Cell::new(None));
         let keyboard_bounds = selected_bounds.clone();
         let height = self.height;
-        let items = GlassScrollView::vertical("rows", &reader, height).items(
+        let items = GlassScrollView::vertical("rows", &reader, height).items_with_end_inset(
             lines.len(),
             size(self.width, px(ROW)),
+            px(10.),
             move |index, _, _| {
                 let Line::Row {
                     row, depth, branch, ..

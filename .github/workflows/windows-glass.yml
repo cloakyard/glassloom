@@ -127,7 +127,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
-          for study in sidebar sidebar-scroll; do
+          for study in sidebar sidebar-scroll sidebar-scroll-215; do
             python ports/windows/layouts.py "$study" target/debug/examples/sidebar.exe "target/windows-study/$study"
           done
       - name: Select and replace text through the Windows field provider

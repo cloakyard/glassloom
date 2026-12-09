@@ -32,9 +32,9 @@ def forms(executable, output):
             click(hwnd, x, y)
 
 
-def sidebar(executable, output, short):
-    arguments = ["--study", "--short"] if short else ["--study"]
-    steps = REFERENCE / ("sidebar-scroll.steps" if short else "sidebar.steps")
+def sidebar(executable, output, height):
+    arguments = ["--study", f"--height={height}"]
+    steps = REFERENCE / ("sidebar-scroll.steps" if height < 352 else "sidebar.steps")
     with desktop(executable, output, arguments=arguments, inspect_controls=True) as (capture, key, click, _, _):
         hwnd = None
         for line in steps.read_text().splitlines():
@@ -51,11 +51,11 @@ def sidebar(executable, output, short):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("example", choices=("forms", "sidebar", "sidebar-scroll"))
+    parser.add_argument("example", choices=("forms", "sidebar", "sidebar-scroll", "sidebar-scroll-215"))
     parser.add_argument("executable", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.example == "forms":
         forms(args.executable, args.output)
     else:
-        sidebar(args.executable, args.output, args.example == "sidebar-scroll")
+        sidebar(args.executable, args.output, {"sidebar": 352, "sidebar-scroll": 192, "sidebar-scroll-215": 215}[args.example])

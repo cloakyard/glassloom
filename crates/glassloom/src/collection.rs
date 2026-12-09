@@ -66,7 +66,13 @@ impl Tracks {
     fn extent(self) -> f32 {
         (self.count.div_ceil(self.lanes) as f32 * self.stride() - self.gap).max(0.)
     }
-    fn offset(self, length: f32, current: f32, jump: Option<(usize, GlassScrollAnchor)>) -> f32 {
+    fn offset(
+        self,
+        length: f32,
+        current: f32,
+        jump: Option<(usize, GlassScrollAnchor)>,
+        end_inset: f32,
+    ) -> f32 {
         let offset = if let Some((index, anchor)) = jump {
             let track = index.min(self.count.saturating_sub(1)) / self.lanes;
             let fraction = match anchor {
@@ -74,11 +80,17 @@ impl Tracks {
                 GlassScrollAnchor::Center => 0.5,
                 GlassScrollAnchor::End => 1.,
             };
-            track as f32 * self.stride() - fraction * (length - self.cell)
+            let last = track + 1 == self.count.div_ceil(self.lanes);
+            let inset = if last && anchor == GlassScrollAnchor::End {
+                end_inset
+            } else {
+                0.
+            };
+            track as f32 * self.stride() - fraction * (length - self.cell) + inset
         } else {
             current
         };
-        offset.clamp(0., (self.extent() - length).max(0.))
+        offset.clamp(0., (self.extent() + end_inset - length).max(0.))
     }
     fn visible(self, start: f32, end: f32) -> Range<usize> {
         if end <= start || end <= 0. || start >= self.extent() {
@@ -252,6 +264,16 @@ impl GlassScrollView {
         self,
         count: usize,
         cell: Size<Pixels>,
+        build: impl FnMut(usize, &mut Window, &mut App) -> E + 'static,
+    ) -> impl IntoElement {
+        self.items_with_end_inset(count, cell, px(0.), build)
+    }
+
+    pub(crate) fn items_with_end_inset<E: IntoElement>(
+        self,
+        count: usize,
+        cell: Size<Pixels>,
+        end_inset: Pixels,
         mut build: impl FnMut(usize, &mut Window, &mut App) -> E + 'static,
     ) -> impl IntoElement {
         let horizontal = self.axis == Axis::Horizontal;
@@ -277,13 +299,20 @@ impl GlassScrollView {
         };
         let (w, h) = xy(self.length, across);
         let (cw, ch) = xy(tracks.cell, breadth);
-        let (full_w, full_h) = xy(tracks.extent(), across);
+        // A list that already fits can reveal every row without scrolling.
+        let end_inset = if tracks.extent() > self.length {
+            dimension(end_inset, 0.)
+        } else {
+            0.
+        };
+        let (full_w, full_h) = xy(tracks.extent() + end_inset, across);
         let handle = &self.reader.handle;
         let current = handle.offset();
         let offset = tracks.offset(
             self.length,
             -f32::from(if horizontal { current.x } else { current.y }),
             self.reader.pending.take(),
+            end_inset,
         );
         let (x, y) = xy(-offset, 0.);
         handle.set_offset(point(x, y));
@@ -458,17 +487,32 @@ mod tests {
 
     #[test]
     fn anchors_and_content_shrink() {
-        assert_eq!(GRID.offset(256., 0., Some((61, Center))), 852.);
-        assert_eq!(GRID.offset(256., 0., Some((12, Start))), 192.);
+        assert_eq!(GRID.offset(256., 0., Some((61, Center)), 0.), 852.);
+        assert_eq!(GRID.offset(256., 0., Some((12, Start)), 0.), 192.);
         assert_eq!(
-            GRID.offset(256., 0., Some((usize::MAX, End))),
+            GRID.offset(256., 0., Some((usize::MAX, End)), 0.),
             GRID.extent() - 256.
         );
         let small = Tracks { count: 2, ..GRID };
-        assert_eq!(small.offset(256., 1000., None), 0.);
+        assert_eq!(small.offset(256., 1000., None, 0.), 0.);
         let empty = Tracks { count: 0, ..GRID };
-        assert_eq!(empty.offset(256., 60., Some((0, End))), 0.);
+        assert_eq!(empty.offset(256., 60., Some((0, End)), 0.), 0.);
         assert_eq!(empty.visible(0., 100.), 0..0);
+    }
+
+    #[test]
+    fn sidebar_end_inset_only_moves_the_last_row() {
+        let rows = Tracks {
+            count: 8,
+            lanes: 1,
+            cell: 32.,
+            gap: 0.,
+        };
+        assert_eq!(rows.offset(192., 0., Some((6, End)), 10.), 32.);
+        assert_eq!(rows.offset(192., 32., Some((7, End)), 10.), 74.);
+        assert_eq!(rows.offset(192., 74., None, 10.), 74.);
+        assert_eq!(rows.offset(192., 74., Some((2, Start)), 10.), 64.);
+        assert!(rows.visible(256., 266.).is_empty());
     }
 
     #[test]
@@ -477,7 +521,7 @@ mod tests {
             count: 100_000,
             ..GRID
         };
-        let start = many.offset(256., 0., Some((60_001, Center)));
+        let start = many.offset(256., 0., Some((60_001, Center)), 0.);
         assert_eq!(many.visible(start, start + 256.), 59_991..60_012);
         let reader = GlassScrollReader::new();
         reader.scroll_to(7, Start);

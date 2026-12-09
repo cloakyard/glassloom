@@ -54,7 +54,8 @@ private final class StudyWindow: NSWindow {
     @MainActor static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
-        let height: CGFloat = CommandLine.arguments.contains("--short") ? 192 : 352
+        let height = CommandLine.arguments.first(where: { $0.hasPrefix("--height=") })
+            .flatMap { Int($0.dropFirst("--height=".count)) }.map { CGFloat($0) } ?? 352
         let window = StudyWindow(contentRect: CGRect(x: 0, y: 0, width: 520, height: height),
                                  styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: CommandLine.arguments[2] == "dark" ? .darkAqua : .aqua)
