@@ -1,0 +1,92 @@
+"""Repeat the native SwiftUI library navigation and row-action scenarios at 96 DPI."""
+from desktop import desktop
+
+
+def navigation(executable, output):
+    with desktop(executable, output, inspect_controls=True) as (capture, key, click, _, resize):
+        def snap(name, count=1):
+            return capture(name, "Place Library", count)
+
+        window = snap("wide")
+        click(window, 547, 26)
+        snap("next")
+        click(window, 60, 202)
+        snap("row")
+        key(window, 0x28)  # Down
+        snap("down")
+        click(window, 511, 26)
+        snap("previous")
+        resize(window, -180, 0)
+        snap("narrow")
+        key(window, ord("F"), ctrl=True)
+        key(window, ord("P"))
+        snap("filtered")
+        key(window, 0x09)
+        snap("tab")
+        click(window, 367, 26)
+        snap("pine")
+        click(window, 442, 26)
+        second = snap("second", 2)
+        assert second != window
+        click(second, 547, 26)
+        click(second, 547, 26)
+        snap("second-changed", 2)
+        key(second, 0x73, alt=True)  # Alt-F4
+        assert snap("restored") == window
+        resize(window, 180, 0)
+        snap("wide-again")
+
+
+def actions(executable, output):
+    with desktop(executable, output, inspect_controls=True) as (capture, key, click, pointer, _):
+        window = capture("initial", "Place Library", 1)
+
+        def snap(name, *, modal=False):
+            assert capture(name, "Place Library", 1, modal=modal) == window
+
+        def context_menu(y=202):
+            pointer(window, 60, y, 8)   # secondary down
+            pointer(window, 60, y, 16)  # secondary up
+
+        def choose(index, y=202):
+            context_menu(y)
+            click(window, 120, y + 17 + index * 24)
+
+        click(window, 60, 202)
+        snap("selected")
+        choose(0, 170)
+        snap("other-alert", modal=True)
+        key(window, 0x1B)
+        snap("other-cancel")
+        context_menu()
+        snap("menu")
+        key(window, 0x1B)
+        snap("menu-cancel")
+        key(window, 0x79, shift=True)  # Shift-F10
+        snap("keyboard-menu")
+        key(window, 0x28)
+        key(window, 0x0D)
+        snap("keyboard-result", modal=True)
+        key(window, 0x1B)
+        choose(0)
+        snap("alert", modal=True)
+        key(window, 0x1B)
+        snap("alert-cancel")
+        choose(0)
+        key(window, 0x0D)
+        snap("reviewed")
+        choose(1)
+        snap("confirmation", modal=True)
+        click(window, 60, 170)
+        snap("outside", modal=True)
+        key(window, 0x1B)
+        snap("confirmation-cancel")
+        choose(1)
+        key(window, 0x0D)
+        snap("confirmation-return", modal=True)
+        key(window, 0x1B)
+        choose(1)
+        click(window, 399, 240)
+        snap("removed")
+        key(window, 0x28)
+        snap("navigate")
