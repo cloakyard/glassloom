@@ -111,6 +111,10 @@ jobs:
         shell: bash
         run: |
           python ports/windows/library.py --navigation target/debug/examples/library.exe target/windows-study/navigation
+      - name: Replay toolbar drag cancellation and re-entry
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: python ports/windows/library.py --toolbar-drag target/debug/examples/library.exe target/windows-study/toolbar-drag
       - name: Replay row commands and dismissal
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash

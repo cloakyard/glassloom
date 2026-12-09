@@ -118,7 +118,7 @@ def desktop(executable, output, *, inspect_controls=False):
                         "Glassloom Surface": [(114, 186, 177)],
                     }[title]
                     if modal:
-                        allowed = [(201, 199, 200)]
+                        allowed = [*allowed, (201, 199, 200)]
                     for attempt in range(20):
                         time.sleep(.25)
                         if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):

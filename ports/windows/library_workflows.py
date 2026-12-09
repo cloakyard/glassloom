@@ -90,3 +90,35 @@ def actions(executable, output):
         snap("removed")
         key(window, 0x28)
         snap("navigate")
+
+
+def toolbar_drag(executable, output):
+    with desktop(executable, output) as (capture, _, _, pointer, _):
+        # The initial capture gives us an owned handle before moving the pointer.
+        window = capture("initial", "Place Library", 1)
+        def snap(name):
+            assert capture(name, "Place Library", 1) == window
+        center = (547, 26)
+        inside = (555, 26)
+        outside = (547, 86)
+        pointer(window, *center, 0)
+        snap("rest")
+        pointer(window, *center, 2)
+        try:
+            snap("pressed")
+            pointer(window, *inside, 0)
+            snap("dragged")
+            pointer(window, *outside, 0)
+            snap("outside")
+        finally:
+            pointer(window, *outside, 4)
+        snap("cancelled")
+        pointer(window, *center, 2)
+        try:
+            pointer(window, *outside, 0)
+            snap("outside-again")
+            pointer(window, *inside, 0)
+            snap("reentered")
+        finally:
+            pointer(window, *inside, 4)
+        snap("committed")
