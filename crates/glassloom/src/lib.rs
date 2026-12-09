@@ -40,7 +40,7 @@ pub use indicators::{GlassGauge, GlassProgressView};
 mod frame;
 pub use frame::{GlassBuffering, request_glass_frame};
 mod label;
-pub use label::{GlassLabel, GlassLabelStyle};
+pub use label::{GlassLabel, GlassLabelStyle, GlassText};
 mod list;
 pub use list::{GlassList, GlassListRow, GlassListSection, GlassListState};
 mod menu;
@@ -74,13 +74,17 @@ pub use stack::{GlassLayers, GlassStack};
 mod stepper;
 pub use stepper::GlassStepper;
 mod switch;
+mod toolbar;
 mod toolbar_group;
+mod window_group;
 pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle, GlassLink};
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 pub use slider::GlassSliderThumb;
 pub use switch::GlassSwitch;
+pub use toolbar::GlassToolbar;
 pub use toolbar_group::GlassToolbarGroup;
+pub use window_group::GlassWindowGroup;
 
 // Read the per-window snapshot once per control. GPUI refreshes idle windows
 // from NSWorkspace display notifications, including when the theme is unchanged.

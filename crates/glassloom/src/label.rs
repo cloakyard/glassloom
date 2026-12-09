@@ -61,25 +61,58 @@ impl RenderOnce for GlassLabel {
             .when(self.style != GlassLabelStyle::IconOnly, |el| {
                 el.child(self.title.clone())
             });
-        #[cfg(gpui_accesskit)]
-        let label = label.role(gpui::Role::Label).aria_value(self.title);
-        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let label = label.child(
-            gpui::canvas(
-                |_, _, _| (),
-                move |bounds, _, w, cx| {
-                    let peer = w.use_keyed_state("label-ax", cx, |w, _| access::Peer::new(w));
-                    if let Some(peer) = peer.read(cx) {
-                        peer.update(&self.title, bounds.intersect(&w.content_mask().bounds));
-                    }
-                },
-            )
-            .absolute()
-            .inset_0()
-            .size_full(),
-        );
-        label
+        accessible_text(label, self.title)
     }
+}
+
+/// A static text run inheriting its container's typography, with the same
+/// accessible value on macOS and the AccessKit port.
+#[derive(IntoElement)]
+pub struct GlassText {
+    id: ElementId,
+    value: SharedString,
+}
+
+impl GlassText {
+    pub fn new(id: impl Into<ElementId>, value: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            value: value.into(),
+        }
+    }
+}
+
+impl RenderOnce for GlassText {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let text = div().id(self.id).relative().child(self.value.clone());
+        accessible_text(text, self.value)
+    }
+}
+
+fn accessible_text(
+    label: gpui::Stateful<gpui::Div>,
+    title: SharedString,
+) -> gpui::Stateful<gpui::Div> {
+    #[cfg(gpui_accesskit)]
+    let label = label.role(gpui::Role::Label).aria_value(title);
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    let label = label.child(
+        gpui::canvas(
+            |_, _, _| (),
+            move |bounds, _, w, cx| {
+                let peer = w.use_keyed_state("label-ax", cx, |w, _| access::Peer::new(w));
+                if let Some(peer) = peer.read(cx) {
+                    peer.update(&title, bounds.intersect(&w.content_mask().bounds));
+                }
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full(),
+    );
+    #[cfg(all(not(target_os = "macos"), not(gpui_accesskit)))]
+    let _ = title;
+    label
 }
 
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]

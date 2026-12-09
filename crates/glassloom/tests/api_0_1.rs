@@ -15,6 +15,24 @@ use glassloom::{
 fn element(_: impl IntoElement) {}
 
 #[test]
+fn window_and_toolbar() {
+    use glassloom::gpui::{AppContext, EmptyView, Task, WindowHandle, WindowOptions};
+    use glassloom::{GlassText, GlassToolbar, GlassWindowGroup};
+
+    let group = GlassWindowGroup::new(
+        |_: &App| WindowOptions::default(),
+        |_: &mut Window, cx: &mut App| cx.new(|_| EmptyView),
+    );
+    let _open =
+        |cx: &mut App| -> Task<glassloom::gpui::Result<WindowHandle<EmptyView>>> { group.open(cx) };
+    element(
+        GlassToolbar::new("toolbar", GlassText::new("title", "Library"))
+            .item(GlassToolbarGroup::new("group", px(32.)))
+            .item(GlassButton::new("new", "New Window", |_, _| {})),
+    );
+}
+
+#[test]
 fn materials_and_controls() {
     const STOPS: [f32; 3] = [
         GlassMaterial::Clear.strength(),
