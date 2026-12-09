@@ -201,6 +201,11 @@ export const sources = [
   { path: "evidence/interaction/sidebar/linux/dark/results.json", file: "sidebar-linux-dark", label: "Dark Linux sidebar and AT-SPI measurements" },
   { path: "crates/glassloom/examples/scroll_glass.rs", file: "scroll-glass.rs", label: "Scroll view example" },
   { path: "crates/glassloom/examples/scroll_glass/scene.rs", file: "scroll-glass-scene.rs", label: "Variable bands behind three materials" },
+  { path: "evidence/interaction/scroll-glass/nested/diagonals/mac/results.json", file: "nested-wheel-diagonals", label: "Nested wheel positions on vertical and horizontal Mac pages" },
+  ...["vertical", "horizontal"].flatMap(page => ["light", "dark"].map(theme => ({
+    path: `evidence/interaction/scroll-glass/nested/diagonals/linux/${page}/${theme}/results.json`,
+    file: `nested-wheel-${page}-${theme}`, label: `Linux nested wheel positions · ${page} page · ${theme}`,
+  }))),
   { path: "evidence/interaction/scroll-glass/nested/mac/results.json", file: "nested-wheel-mac", label: "Nested SwiftUI and Glassloom wheel positions" },
   { path: "evidence/interaction/scroll-glass/nested/linux/light/results.json", file: "nested-wheel-linux-light", label: "Light nested wheel comparisons on X11 and Wayland" },
   { path: "evidence/interaction/scroll-glass/nested/linux/dark/results.json", file: "nested-wheel-linux-dark", label: "Dark nested wheel comparisons on X11 and Wayland" },

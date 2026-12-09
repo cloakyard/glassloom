@@ -1,56 +1,79 @@
 ---
-import mac from "../../../evidence/interaction/scroll-glass/nested/mac/results.json";
-import before from "../../../evidence/interaction/scroll-glass/nested/before/results.json";
+import mac from "../../../evidence/interaction/scroll-glass/nested/diagonals/mac/results.json";
 
-const shots = import.meta.glob<string>("../../../evidence/interaction/scroll-glass/nested/mac/**/{inner-first,inner-edge,rail-small-diagonal}.png",
+const shots = import.meta.glob<string>("../../../evidence/interaction/scroll-glass/nested/diagonals/mac/**/{inner-first,inner-edge,cross-mid-forward,cross-mid-tie}.png",
   { eager: true, query: "?url", import: "default" });
+const pages = ["vertical", "horizontal"] as const;
 const states = [
-  ["inner-first", "Inside the column", "A 20 pt step moves the inner column while the page holds still."],
-  ["inner-edge", "At the edge", "The inner column has reached 80 pt. The next step moves the page behind both lenses."],
-  ["rail-small-diagonal", "Across the row", "A diagonal over the row carries an 8 pt vertical delta. The page moves twice as far in SwiftUI."],
+  ["inner-first", "Inside the child"], ["inner-edge", "At the edge"],
+  ["cross-mid-forward", "Across the child"], ["cross-mid-tie", "Equal diagonal"],
 ] as const;
+
+function captions(page: typeof pages[number]) {
+  const child = page === "vertical" ? "column" : "row";
+  return {
+    "inner-first": `The ${child} moves 20 pt. The page stays at its starting position.`,
+    "inner-edge": `Once the ${child} reaches its 80 pt limit, the next 20 pt step moves the page.`,
+    "cross-mid-forward": "A diagonal with 7 pt along the page moves it from 32 to 46 pt. The child under the pointer holds at 30 pt.",
+    "cross-mid-tie": page === "vertical"
+      ? "With 4 pt on each axis, the vertical page moves from 32 to 40 pt. The row holds still."
+      : "With 4 pt on each axis, the column moves from 30 to 34 pt. The horizontal page holds still.",
+  };
+}
 ---
 <section id="nested-scroll-routing" tabindex="-1" class="measurement-study">
   <h2>Where a wheel step goes</h2>
-  <p>The left lens sits over a vertical column. The right lens sits over a horizontal row. Both views sit inside a page that can scroll vertically.</p>
+  <p>The left lens covers a vertical column and the right lens covers a horizontal row. Change the page direction to see which view moves when you scroll over a child.</p>
+  <fieldset class="picker">
+    <legend>Page direction</legend>
+    <div class="air-segments">{pages.map((page, i) =>
+      <label class="air-segment"><input type="radio" name="nested-page" value={page} checked={i === 0} /><span>{page === "vertical" ? "Vertical" : "Horizontal"}</span></label>)}</div>
+  </fieldset>
   <fieldset class="picker">
     <legend>Wheel input</legend>
     <div class="air-segments">{states.map(([value, label], i) =>
       <label class="air-segment"><input type="radio" name="nested-wheel" value={value} checked={i === 0} /><span>{label}</span></label>)}</div>
   </fieldset>
-  {(["light", "dark"] as const).map(theme => {
-    const report = mac[theme];
-    return <figure class={"capture-" + theme}>
+  {pages.map(page => (["light", "dark"] as const).map(theme => {
+    const report = mac[page][theme].precise;
+    const caption = captions(page);
+    return <figure class={`capture-${theme} page-${page}`}>
       <div class="windows">
         {(["swiftui", "gpui"] as const).map(app => <div>
           <span>{app === "swiftui" ? "SwiftUI" : "Glassloom on Mac"} · 2×</span>
           <div class="viewport">
-            {states.map(([stage,,caption]) => {
-              const url = shots["../../../evidence/interaction/scroll-glass/nested/mac/" + theme + "/forward/" + app + "/" + stage + ".png"];
+            {states.map(([stage]) => {
+              const url = shots[`../../../evidence/interaction/scroll-glass/nested/diagonals/mac/${page}/${theme}/forward/${app}/${stage}.png`];
               if (!url) throw new Error("Missing nested wheel capture " + stage);
               return <img class={stage} src={url} width={1040} height={app === "gpui" ? 770 : 704}
                 style={{ marginBlockStart: (-100 * (app === "gpui" ? 64 : 32) / 520) + "%" }}
-                loading="lazy" alt={caption + " " + (app === "swiftui" ? "SwiftUI." : "Glassloom.")} />;
+                loading="lazy" alt={caption[stage] + " " + (app === "swiftui" ? "SwiftUI." : "Glassloom.")} />;
             })}
           </div>
           {states.map(([stage]) => {
-            const [page, column, row] = report[app][stage];
-            return <small class={stage}>Page {page} pt · Column {column} pt · Row {row} pt</small>;
+            const [outer, column, row] = report[app][stage];
+            return <small class={stage}>Page {outer} pt · Column {column} pt · Row {row} pt</small>;
           })}
         </div>)}
       </div>
       <figcaption>
-        {states.map(([stage,,caption]) => <span class={stage}>{caption}</span>)}
-        <p>The first build matched {before.light.compared - before.light.mismatches.length} of {before.light.compared} inputs in light appearance. Glassloom now matches {report.compared - report.mismatches.length} of {report.compared} in this appearance. The remaining differences occur during diagonals over the row.</p>
-        <span class="study-links"><a href="/source/nested-wheel-mac.txt">Mac wheel positions</a><a href={"/source/nested-wheel-linux-" + theme + ".txt"}>Linux wheel comparisons</a><a href="/guide/#scroll-variable-sized-content">Nest scroll views</a></span>
+        {states.map(([stage]) => {
+          const error = report.regular_lens_error_srgb[stage];
+          return <span class={stage}>{caption[stage]} Across both capsules, the average color difference is {error.interior.toFixed(1)}/255 inside and {error.rim.toFixed(1)}/255 at the rim.</span>;
+        })}
+        <p>Glassloom matches {report.compared - report.mismatches.length} of {report.compared} SwiftUI wheel positions for this page and appearance.</p>
+        <span class="study-links"><a href="/source/nested-wheel-diagonals.txt">Mac wheel positions</a><a href={`/source/nested-wheel-${page}-${theme}.txt`}>Linux wheel comparisons</a><a href="/guide/#scroll-variable-sized-content">Nest scroll views</a></span>
       </figcaption>
     </figure>;
-  })}
+  }))}
 </section>
 <style>
   #nested-scroll-routing:not(:has([value="inner-first"]:checked)) .inner-first,
   #nested-scroll-routing:not(:has([value="inner-edge"]:checked)) .inner-edge,
-  #nested-scroll-routing:not(:has([value="rail-small-diagonal"]:checked)) .rail-small-diagonal { display: none; }
+  #nested-scroll-routing:not(:has([value="cross-mid-forward"]:checked)) .cross-mid-forward,
+  #nested-scroll-routing:not(:has([value="cross-mid-tie"]:checked)) .cross-mid-tie,
+  #nested-scroll-routing:not(:has([name="nested-page"][value="vertical"]:checked)) .page-vertical,
+  #nested-scroll-routing:not(:has([name="nested-page"][value="horizontal"]:checked)) .page-horizontal { display: none; }
   .windows { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   .windows span, .windows small { display: block; font-size: var(--air-text-label); }
   .windows span { margin-block-end: var(--air-space-8); }
