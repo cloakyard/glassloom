@@ -32,6 +32,7 @@ def desktop(executable, output, *, inspect_controls=False):
     user.GetDpiForWindow.argtypes = [hwnd_type]
     output.mkdir(parents=True, exist_ok=True)
     states = []
+    initial_positions = {}
 
     with (output / "app.log").open("w") as log:
         app = subprocess.Popen([str(executable.resolve())], stdout=log, stderr=subprocess.STDOUT,
@@ -130,7 +131,8 @@ def desktop(executable, output, *, inspect_controls=False):
                 if active(title, count) != hwnd:
                     raise RuntimeError("Window changed during capture")
                 image.save(output / (step + ".png"))
-                states.append(dict(state=step, window=hwnd, title=title, windows=count,
+                x, y = initial_positions.setdefault(hwnd, (origin.x, origin.y))
+                states.append(dict(translation_px=[origin.x-x, origin.y-y], state=step, window=hwnd, title=title, windows=count,
                                    dpi=user.GetDpiForWindow(hwnd), size=list(image.size)))
                 if inspect_controls:
                     probe = Path(__file__).with_name("read-controls.ps1")
