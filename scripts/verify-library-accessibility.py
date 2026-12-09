@@ -10,7 +10,8 @@ EVIDENCE = ROOT / "evidence/interaction"
 WINDOWS = runpy.run_path(str(ROOT / "scripts/verify-windows-library.py"))
 ENGINE = EVIDENCE / "library-accessibility/windows/light"
 STATES = {
-    "opened": ("Lake", 4), "filtered": ("No selection", 1), "list-focus": ("No selection", 1),
+    "opened": ("Lake", 4), "filtered": ("No selection", 1), "undo-edit": ("Lake", 4),
+    "redo-edit": ("No selection", 1), "list-focus": ("No selection", 1),
     "selected": ("Pine", 1), "unfiltered": ("Larch", 4), "advanced": ("Pine", 4),
     "menu": ("Pine", 4), "confirmation": ("Pine", 4), "cancelled": ("Pine", 4),
     "after-up": ("Larch", 4), "reviewed": ("Larch", 4),
@@ -116,7 +117,7 @@ def grade(folder, nav_dir, actions_dir):
             field_and_rows(row, ["Pine"] if filtered else names, STATES[name][0], "p" if filtered else "")
         if name in ("list-focus", "selected", "cancelled", "after-up", "reviewed", "removed", "navigated"):
             assert focus(row) == ["Tree", "Places"], (name, focus(row))
-        if name == "filtered":
+        if name in ("filtered", "undo-edit", "redo-edit"):
             assert focus(row) == ["Edit", "Find places"]
         visible[name] = dict(selection=outcome["selection"], places=outcome["places"], receipts=outcome["receipts"], focus=focus(row))
     return dict(max_toolbar_rect_difference_pt=toolbar_error, navigation_focus=nav_roles, row_action_focus=receipt, assistive_actions=visible,

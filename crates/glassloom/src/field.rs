@@ -324,7 +324,13 @@ where
                 move |req, w, cx| match (req.action, req.data) {
                     (Action::Focus, _) => focus(&handle, w, cx),
                     (Action::SetValue, Some(ActionData::Value(text))) if !M => {
-                        let _ = owner.update(cx, |field, cx| field.set_text(&text, cx));
+                        let _ = owner.update(cx, |field, cx| {
+                            let end = field.len_utf16();
+                            field.editor.break_group();
+                            field.editor.replace(Some(0..end), &text, false, None);
+                            field.editor.break_group();
+                            cx.notify();
+                        });
                     }
                     _ => {}
                 },
