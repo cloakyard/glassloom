@@ -123,3 +123,39 @@ impl FieldText {
         .size_full()
     }
 }
+
+impl Editor {
+    /// Publish only the unmasked run. The caller owns the control's role, name and focus.
+    pub(crate) fn describe_windows_text(
+        &mut self,
+        parent: &mut Node,
+        id: NodeId,
+        layout: Layout,
+    ) -> impl IntoElement + use<> {
+        if self
+            .windows_text
+            .as_ref()
+            .is_none_or(|t| !t.matches(&self.text))
+        {
+            self.windows_text = Some(Rc::new(FieldText::new(&self.text)));
+        }
+        let run = self.windows_text.as_ref().unwrap();
+        run.describe(parent, self);
+        parent.set_value(self.text.clone());
+        parent.add_action(Action::SetValue);
+        run.clone().paint(id, layout)
+    }
+
+    pub(crate) fn select_windows_text(&mut self, range: TextSelection) -> bool {
+        self.windows_text
+            .clone()
+            .is_some_and(|run| run.apply(self, range))
+    }
+
+    pub(crate) fn replace_windows_value(&mut self, text: &str) {
+        let end = self.text.encode_utf16().count();
+        self.break_group();
+        self.replace(Some(0..end), text, false, None);
+        self.break_group();
+    }
+}

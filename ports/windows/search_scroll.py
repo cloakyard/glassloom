@@ -8,6 +8,8 @@ from pathlib import Path
 
 from appearance import dark_apps
 from desktop import desktop
+from field_provider import FieldProvider
+from library_workflows import operate
 
 REFERENCE = Path(__file__).resolve().parents[2] / "reference/interaction"
 KEYS = dict(down=0x28, up=0x26, enter=0x0D, backspace=0x08, escape=0x1B)
@@ -26,10 +28,46 @@ def search(executable, output):
             if args:
                 pointer(hwnd, 5, 400, 0)
             hwnd = capture(name, "Glass search", 1)
-            logs = (output / "app.log").read_text().splitlines()
+            logs = (output / "app.log").read_text(encoding="utf-8").splitlines()
             status = next(s.removeprefix("search state ") for s in reversed(logs) if s.startswith("search state "))
             states.append(f"{name} {status}")
             (output / "states.txt").write_text("\n".join(states) + "\n")
+
+
+def accessible_search(executable, output):
+    prompt = "Find places"
+    details = {}
+    with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, _):
+        hwnd = capture("initial", "Glass search", 1)
+        provider = FieldProvider(hwnd, plain=prompt, password=None)
+
+        def snap(name):
+            assert capture(name, "Glass search", 1) == hwnd
+            details[name] = provider.read()
+            lines = (output / "app.log").read_text(encoding="utf-8").splitlines()
+            details[name]["status"] = next(s.removeprefix("search state ") for s in reversed(lines)
+                                            if s.startswith("search state "))
+            (output / "ranges.json").write_text(json.dumps(details, indent=2) + "\n")
+
+        operate(hwnd, "focus", "Edit", prompt)
+        snap("focused")
+        operate(hwnd, "value", "Edit", prompt, "la🌊")
+        snap("unicode")
+        provider.select(2, "🌊", 1)
+        snap("selected")
+        key(hwnd, 0x08)
+        snap("matches")
+        key(hwnd, ord("Z"), ctrl=True)
+        snap("undo")
+        operate(hwnd, "value", "Edit", prompt, "la")
+        snap("prefix")
+        key(hwnd, 0x28)
+        key(hwnd, 0x0D)
+        snap("completed")
+        key(hwnd, 0x1B)
+        snap("dismissed")
+        operate(hwnd, "focus", "Edit", prompt)
+        snap("refocused")
 
 
 def wheel_setting(action):
@@ -68,3 +106,4 @@ if __name__ == "__main__":
         search(args.bin / "search.exe", args.output / f"search-{args.theme}")
         for page in ("vertical", "horizontal"):
             scroll(args.bin / "scroll_glass.exe", args.output / f"scroll-{page}-{args.theme}", page)
+        accessible_search(args.bin / "search.exe", args.output / f"search-{args.theme}" / "access")

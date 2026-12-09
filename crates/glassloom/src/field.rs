@@ -46,8 +46,6 @@ pub struct GlassField<const MASKED: bool> {
     pointer_focus: bool,
     was_focused: bool,
     dragging: bool,
-    #[cfg(target_os = "windows")]
-    accessible_text: Option<Rc<crate::editor::windows_text::FieldText>>,
 }
 
 impl GlassTextField {
@@ -90,8 +88,6 @@ impl<const M: bool> GlassField<M> {
             pointer_focus: false,
             was_focused: false,
             dragging: false,
-            #[cfg(target_os = "windows")]
-            accessible_text: None,
         }
     }
     pub fn private_clipboard(mut self, board: GlassFieldClipboard) -> Self {
@@ -317,20 +313,11 @@ where
             let id = node_id(&self.focus, w, cx);
             let mut field = field;
             if !M {
-                if self
-                    .accessible_text
-                    .as_ref()
-                    .is_none_or(|t| !t.matches(&self.editor.text))
-                {
-                    self.accessible_text = Some(Rc::new(
-                        crate::editor::windows_text::FieldText::new(&self.editor.text),
-                    ));
-                }
-                let text = self.accessible_text.as_ref().unwrap();
-                text.describe(&mut node, &self.editor);
-                field = field.child(text.clone().paint(id, self.layout.clone()));
-                node.set_value(self.editor.text.clone());
-                node.add_action(Action::SetValue);
+                field = field.child(self.editor.describe_windows_text(
+                    &mut node,
+                    id,
+                    self.layout.clone(),
+                ));
             }
             let owner = cx.weak_entity();
             let handle = self.focus.clone();
@@ -343,21 +330,14 @@ where
                     (Action::Focus, _) => focus(&handle, w, cx),
                     (Action::SetTextSelection, Some(ActionData::SetTextSelection(range))) if !M => {
                         let _ = owner.update(cx, |field, cx| {
-                            if field
-                                .accessible_text
-                                .as_ref()
-                                .is_some_and(|t| t.apply(&mut field.editor, range))
-                            {
+                            if field.editor.select_windows_text(range) {
                                 cx.notify();
                             }
                         });
                     }
                     (Action::SetValue, Some(ActionData::Value(text))) if !M => {
                         let _ = owner.update(cx, |field, cx| {
-                            let end = field.len_utf16();
-                            field.editor.break_group();
-                            field.editor.replace(Some(0..end), &text, false, None);
-                            field.editor.break_group();
+                            field.editor.replace_windows_value(&text);
                             cx.notify();
                         });
                     }

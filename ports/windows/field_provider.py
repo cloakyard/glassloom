@@ -5,11 +5,11 @@ UIA = comtypes.client.GetModule("UIAutomationCore.dll")
 
 
 class FieldProvider:
-    def __init__(self, hwnd):
+    def __init__(self, hwnd, plain="Enter name", password="Enter password"):
         self.client = comtypes.client.CreateObject(UIA.CUIAutomation, interface=UIA.IUIAutomation)
         self.root = self.client.ElementFromHandle(hwnd)
-        self.plain = self.field("Enter name")
-        self.password = self.field("Enter password")
+        self.plain = self.field(plain)
+        self.password = self.field(password) if password else None
 
     def field(self, name):
         label = self.client.CreatePropertyCondition(UIA.UIA_NamePropertyId, name)
@@ -48,11 +48,13 @@ class FieldProvider:
         for offset in range(0, len(coords), 4):
             x, y, w, h = coords[offset:offset + 4]
             boxes.append(dict(x=x - rect.left, y=y - rect.top, w=w, h=h))
-        password = self.password
-        return dict(value=doc.GetText(-1) or "", selected=selected.GetText(-1) or "",
+        row = dict(value=doc.GetText(-1) or "", selected=selected.GetText(-1) or "",
                     start_utf16=len((prefix.GetText(-1) or "").encode("utf-16-le")) // 2,
-                    rectangles=boxes, focus=self.client.GetFocusedElement().CurrentName,
-                    password=dict(protected=bool(password.CurrentIsPassword),
+                    rectangles=boxes, focus=self.client.GetFocusedElement().CurrentName)
+        if self.password is not None:
+            password = self.password
+            row["password"] = dict(protected=bool(password.CurrentIsPassword),
                                   has_text_pattern=bool(password.GetCurrentPropertyValue(UIA.UIA_IsTextPatternAvailablePropertyId)),
                                   has_value_pattern=bool(password.GetCurrentPropertyValue(UIA.UIA_IsValuePatternAvailablePropertyId)),
-                                  children=password.FindAll(UIA.TreeScope_Descendants, self.client.CreateTrueCondition()).Length))
+                                  children=password.FindAll(UIA.TreeScope_Descendants, self.client.CreateTrueCondition()).Length)
+        return row

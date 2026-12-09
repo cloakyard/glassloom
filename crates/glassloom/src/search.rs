@@ -376,6 +376,42 @@ impl Render for GlassSearch {
                         .child("×"),
                 )
             });
+        #[cfg(target_os = "windows")]
+        let field = {
+            use crate::windows_access::*;
+            let mut node = Node::new(Role::SearchInput);
+            node.set_label(self.prompt.as_ref());
+            node.add_action(Action::Focus);
+            let id = node_id(&self.focus, w, cx);
+            let run = self
+                .editor
+                .describe_windows_text(&mut node, id, self.layout.clone());
+            let owner = cx.weak_entity();
+            let handle = self.focus.clone();
+            field.child(run).child(control(
+                Some(id),
+                None,
+                node,
+                Some(handle.clone()),
+                move |req, w, cx| match (req.action, req.data) {
+                    (Action::Focus, _) => focus(&handle, w, cx),
+                    (Action::SetTextSelection, Some(ActionData::SetTextSelection(range))) => {
+                        let _ = owner.update(cx, |search, cx| {
+                            if search.editor.select_windows_text(range) {
+                                cx.notify();
+                            }
+                        });
+                    }
+                    (Action::SetValue, Some(ActionData::Value(text))) => {
+                        let _ = owner.update(cx, |search, cx| {
+                            search.editor.replace_windows_value(&text);
+                            search.refresh(cx);
+                        });
+                    }
+                    _ => {}
+                },
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let field = field
             .role(gpui::Role::SearchInput)

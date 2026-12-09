@@ -18,6 +18,8 @@ pub(crate) mod windows_text;
 #[derive(Default)]
 pub(crate) struct Editor {
     history: Option<history::History>,
+    #[cfg(target_os = "windows")]
+    windows_text: Option<Rc<windows_text::FieldText>>,
     pub(crate) text: String,
     pub(crate) anchor: usize,
     pub(crate) head: usize,
