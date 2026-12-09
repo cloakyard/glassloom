@@ -508,3 +508,21 @@ fn paths_and_inherited_corners() {
             .child(GlassContainerShape::concentric(container, rgb(0x00ffff)))
     }));
 }
+
+#[test]
+fn decoded_bitmap_consumer_api() {
+    let _: fn(&mut App) = |cx| {
+        let image = glassloom::GlassImage::from_rgba8(1, 1, 2., vec![12, 34, 56, 128], cx).unwrap();
+        assert_eq!(image.intrinsic_size(), size(px(0.5), px(0.5)));
+        element(image.clone());
+        element(image.clone().scaled_to_fit());
+        element(
+            image
+                .clone()
+                .scaled_to_fill()
+                .aligned(point(1., 0.))
+                .clipped(),
+        );
+        element(image.tinted(rgb(0x8946bd), cx).resizable());
+    };
+}

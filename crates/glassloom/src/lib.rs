@@ -30,6 +30,8 @@ pub use field::{
 mod focus;
 mod form;
 pub use form::{GlassForm, GlassGroup, GlassGroupBox, GlassLabeledContent};
+mod bitmap;
+pub use bitmap::GlassImage;
 mod gradient;
 pub use gradient::{GlassColor, GlassGradient};
 mod indicators;

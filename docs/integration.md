@@ -444,6 +444,32 @@ Stops are sorted and clamped to 0–1. A single color fills the frame. Empty sto
 
 Run the [glass backdrop example](../crates/glassloom/examples/gradients.rs) with `cargo run --locked -p glassloom --example gradients` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example gradients` on Linux. Press C to cycle through the fills. Append `-- --study` to see the [SwiftUI comparison](research.md#adaptive-color-and-gradients).
 
+## Draw a bitmap behind glass
+
+Prepare a `GlassImage` in your view state from decoded, tightly packed sRGB RGBA bytes with straight alpha. Supply the asset’s pixel dimensions and its pixels per logical point. The constructor returns `None` for an invalid scale, empty dimensions or a byte count that disagrees with the dimensions. This example takes a 64 × 40 source at 2×, with an intrinsic size of 32 × 20 pt.
+
+```rust
+use glassloom::{GlassImage, GlassMaterial, GlassSurface};
+use glassloom::gpui::{App, Div, div, point, prelude::*, px, rgb};
+
+fn prepare(bytes: Vec<u8>, cx: &mut App) -> Option<(GlassImage, GlassImage)> {
+    let image = GlassImage::from_rgba8(64, 40, 2., bytes, cx)?;
+    let icon = image.tinted(rgb(0x8946bd), cx);
+    Some((image, icon))
+}
+
+fn panel(image: &GlassImage) -> Div {
+    div().relative().w(px(152.)).h(px(64.))
+        .child(image.clone().scaled_to_fill().aligned(point(1., 0.5)).clipped())
+        .child(div().absolute().left(px(40.)).top(px(16.)).w(px(72.)).h(px(32.))
+            .child(GlassSurface::default_shape(GlassMaterial::Regular)))
+}
+```
+
+Use the image directly for its intrinsic size. In a sized parent, `.resizable()` stretches each axis, `.scaled_to_fit()` shows the whole image, and `.scaled_to_fill()` covers the frame. A fill can extend beyond the frame until you apply `.clipped()`. The default anchor is centered. `.tinted(...)` creates an image from the source alpha and the tint’s color and opacity. Prepare the tint once per variant and clone it when drawing. This API covers decorative single-frame artwork. Named accessibility images, symbol rendering, tiling and cap insets remain open.
+
+Run `cargo run --locked -p glassloom --example images` on macOS or use `cargo run --manifest-path ports/linux/Cargo.toml --locked --example images` on Linux after preparing its port. Press C to cycle through alignment, clipping, Regular glass and restoration. [Example scene](../crates/glassloom/examples/images/scene.rs) · [Native comparison](research.md#bitmap-layout-and-template-tint)
+
 ## Draw a path in a canvas
 
 Use `GlassPath` to describe a contour in local logical pixels. The origin is the top left of the canvas. The control points come before the destination in `quad_to` and `cubic_to`. Fill and stroke commands paint in order.

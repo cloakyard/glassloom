@@ -133,3 +133,7 @@ path = "../../crates/glassloom/examples/fields.rs"
 [[example]]
 name = "scroll_glass"
 path = "../../crates/glassloom/examples/scroll_glass.rs"
+
+[[example]]
+name = "images"
+path = "../../crates/glassloom/examples/images.rs"
