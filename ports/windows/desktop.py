@@ -113,6 +113,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     "Library Settings": [(255, 255, 255), (37, 36, 36)],
                     "Glass fields": [(240, 240, 240), (41, 41, 41)],
                     "Glass forms": [(240, 240, 240), (41, 41, 41)],
+                    "Glass stacks": [(240, 240, 240), (41, 41, 41)],
                     "Glass sidebar": [(26, 56, 82)],
                     "Glass button sizes": [(245, 245, 247), (31, 33, 38)],
                     "Glassloom Surface": [(114, 186, 177)],
@@ -125,7 +126,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
                         continue
                     image = client_image(hwnd, rect.right, rect.bottom)
-                    if title in ("Place Library", "Glass forms", "Glass sidebar", "Glass button sizes") and missing_client_band(image):
+                    if title in ("Place Library", "Glass forms", "Glass sidebar", "Glass stacks", "Glass button sizes") and missing_client_band(image):
                         continue
                     colors = image.getcolors(rect.right * rect.bottom)
                     area, rgb = max(colors)

@@ -19,6 +19,8 @@ on:
       - 'crates/glassloom/examples/button/grid.rs'
       - 'crates/glassloom/examples/forms.rs'
       - 'crates/glassloom/examples/forms/**'
+      - 'crates/glassloom/examples/stacks.rs'
+      - 'crates/glassloom/examples/stacks/**'
       - 'crates/glassloom/examples/sidebar.rs'
       - 'crates/glassloom/examples/sidebar/**'
       - 'reference/interaction/forms.points'
@@ -105,7 +107,7 @@ jobs:
           key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar --example button_sizes
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.cargo-cache.outputs.cache-hit != 'true'
         with:
@@ -130,6 +132,11 @@ jobs:
         run: |
           python ports/windows/links.py target/debug/examples/button_sizes.exe target/windows-study/links-light
           python ports/windows/links.py --dark target/debug/examples/button_sizes.exe target/windows-study/links-dark
+      - name: Compare wide and compact stacks in both appearances
+        shell: bash
+        run: |
+          python ports/windows/stacks.py target/debug/examples/stacks.exe target/windows-study/stacks-light
+          python ports/windows/stacks.py --dark target/debug/examples/stacks.exe target/windows-study/stacks-dark
       - name: Operate shared Settings controls through UI Automation
         shell: bash
         run: python ports/windows/library.py --settings-access target/debug/examples/library.exe target/windows-study/settings-access
