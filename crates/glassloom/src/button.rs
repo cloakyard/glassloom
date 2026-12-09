@@ -299,6 +299,7 @@ pub struct GlassButton {
     disabled: bool,
     presenting: Option<FocusHandle>,
     sheet_opener: bool,
+    recover_after_activation: bool,
     opaque: bool,
     strength: Option<f32>,
     circular: bool,
@@ -405,6 +406,7 @@ impl GlassButton {
             disabled: false,
             presenting: None,
             sheet_opener: false,
+            recover_after_activation: false,
             opaque: false,
             strength: None,
             shared_size: None,
@@ -512,6 +514,11 @@ impl GlassButton {
     }
 
     /// Supply a stable handle when the host needs to focus the button programmatically.
+    pub(crate) fn recover_after_activation(mut self) -> Self {
+        self.recover_after_activation = true;
+        self
+    }
+
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
         self
@@ -712,6 +719,15 @@ impl RenderOnce for GlassButton {
         }
         let tracking = state.read(cx).tracking;
         let pressed = matches!(tracking, Tracking::Pointer { inside: true });
+        if self.recover_after_activation {
+            let opener = focus.clone();
+            let activate = self.press;
+            self.press = Rc::new(move |w, cx| {
+                // Dispatch can replace the page that owns this handle.
+                Self::prepare_removal(&opener, w);
+                activate(w, cx);
+            });
+        }
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark

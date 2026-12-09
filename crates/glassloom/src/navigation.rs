@@ -60,7 +60,8 @@ impl GlassNavigationLink {
     ) -> Self {
         Self(
             GlassButton::new(id, title, move |w, cx| open(route.clone(), w, cx))
-                .control_size(GlassButtonSize::Regular),
+                .control_size(GlassButtonSize::Regular)
+                .recover_after_activation(),
         )
     }
     pub fn disabled(self, value: bool) -> Self {
