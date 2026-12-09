@@ -1,5 +1,5 @@
 //! One selectable text run for a Windows single-line editor, using its painted geometry.
-use super::{Editor, Layout, text_units::TextUnits};
+use super::{Editor, Layout, Line, text_units::TextUnits};
 use crate::windows_access::{Node, NodeId, Role, fresh_id};
 use gpui::{
     IntoElement, Styled, WindowsAccessNode, canvas,
@@ -69,18 +69,24 @@ impl FieldText {
                         .collect::<Vec<_>>(),
                 );
                 node.set_word_lengths(self.units.words.clone());
-                if let Some((line_bounds, line)) = layout.borrow().as_ref() {
+                if let Some((line_bounds, Line::Text(line))) = layout.borrow().as_ref() {
                     let scale = f64::from(w.scale_factor());
                     let px = |v: gpui::Pixels| f64::from(f32::from(v)) * scale;
-                    let edges: Vec<_> = offsets
-                        .iter()
-                        .map(|&i| {
-                            px((line_bounds.left() + line.x_for_index(i))
-                                .clamp(bounds.left(), bounds.right()))
-                        })
-                        .collect();
-                    // Logical byte offsets do not determine visual order in bidirectional runs.
-                    if edges.windows(2).all(|p| p[0] <= p[1]) {
+                    let glyphs = line.runs.iter().flat_map(|run| &run.glyphs);
+                    // Walk the shaped glyphs once. Logical byte order cannot represent
+                    // mixed-direction geometry in a single AccessKit text run.
+                    if glyphs.clone().map(|g| g.index).is_sorted()
+                        && glyphs.clone().map(|g| g.position.x).is_sorted()
+                    {
+                        let mut glyphs = glyphs.peekable();
+                        let edges: Vec<_> = offsets
+                            .iter()
+                            .map(|&i| {
+                                while glyphs.next_if(|g| g.index < i).is_some() {}
+                                let x = glyphs.peek().map_or(line.width, |g| g.position.x);
+                                px((line_bounds.left() + x).clamp(bounds.left(), bounds.right()))
+                            })
+                            .collect();
                         let left = edges[0];
                         node.set_text_direction(TextDirection::LeftToRight);
                         node.set_bounds(Rect {
