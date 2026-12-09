@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/interaction/library-settings-access/windows/light/results.json", file: "settings-access", label: "Shared Settings values, keyboard focus and control dimensions" },
   { path: "evidence/interaction/fields/ranges/windows/light/results.json", file: "windows-field-ranges", label: "Windows text ranges beside native SwiftUI selections" },
   { path: "evidence/interaction/library-accessibility/windows/light/results.json", file: "library-accessibility-windows", label: "Windows assistive actions, focus and visible receipts" },
   { path: "evidence/interaction/library/windows/light/results.json", file: "library-windows", label: "Windows selection, text and UI Automation focus" },

@@ -139,7 +139,7 @@ async function checkComponents(page) {
   assert.equal(await rows.locator(".component-evidence a").count(), 2);
   await query.fill("glassslider");
   assert.equal(await rows.locator(".component-evidence a").count(), 3);
-  assert.equal(await rows.locator(".component-evidence a").last().getAttribute("href"), "/source/library-settings-windows.txt");
+  assert.equal(await rows.locator(".component-evidence a").last().getAttribute("href"), "/source/settings-access.txt");
   assert.equal(await count.innerText(), "1 entry");
   assert.equal(await rows.locator("dt a").innerText(), "Slider");
   await page.locator("#component-clear").click();
@@ -1062,6 +1062,23 @@ async function checkCaptures(page) {
           await img.evaluate(el => el.decode());
         }
         assert.equal(await figure.locator("figcaption [data-settings]:visible").getAttribute("data-settings"), step);
+      }
+    }
+    {
+      const study = page.locator("#settings-access");
+      const url = await study.locator(".study-links a").first().getAttribute("href");
+      const report = await (await page.request.get(new URL(url, origin).href)).json();
+      assert.deepEqual(report.slider_percent, [50, 75, 80, 100]);
+      for (const state of ["slider-right", "second-return", "first-return"]) {
+        await study.locator('input[value="' + state + '"]').check();
+        const images = study.locator("img:visible");
+        assert.equal(await images.count(), 2);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-settings-access"), state);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert.equal(await study.locator("figcaption p:visible").getAttribute("data-settings-access"), state);
       }
     }
     {
