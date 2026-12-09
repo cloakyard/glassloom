@@ -146,7 +146,7 @@ A [follow-up on release](research.md#switch-release-and-final-pixels) brought me
 
 ### Bitmap images
 
-Decorative bitmaps now have SwiftUI comparisons for asset density, sizing, crop alignment, template tint and alpha on Mac and Linux. The largest measured edge difference was 0.5 pt. Use the same artwork to check Regular rim changes, then compare interpolation, tiled and cap-inset assets, symbols and named accessibility images. Native Windows rendering remains open. [Recorded bitmap study](research.md#bitmap-layout-and-template-tint)
+Decorative bitmaps now have SwiftUI comparisons for asset density, sizing, crop alignment, template tint and alpha on Mac and Linux. The largest measured edge difference was 0.5 pt. Limiting refraction in the default capsule brought the light Mac coastline rim error from 13.73 to 5.75 RGB levels. The Clear rim, two dark color boundaries, interpolation, tiled and cap-inset assets, symbols, named accessibility images and live Windows rendering remain open. [Bitmap study](research.md#bitmap-layout-and-template-tint) · [Capsule refraction](research.md#refraction-in-the-default-capsule)
 
 ### Vector drawing and nested corners
 

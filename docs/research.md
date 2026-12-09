@@ -452,6 +452,22 @@ Repeat with `./scripts/compare-images` on a 2× Mac and `./scripts/compare-linux
 
 The bitmap example and external API also passed `cargo check --locked -p glassloom --target x86_64-pc-windows-gnu --example images --test api_0_1` on the Mac, both with default features and with `--features windows-glass`. A native Windows window capture is still pending.
 
+### Refraction in the default capsule
+
+The first coastline comparison exposed a difference between the circular and continuous capsule paths. The 72 × 32 pt continuous capsule could sample artwork up to 45 pt away at its edge. At Regular strength both paths now limit that distance to the end radius, 16 pt on the coastline. The limit fades toward Clear and Frosted. Standard-contrast active windows use the correction. The face, highlight and shape formulas are the same as in the preceding renderer. [Metal change](../patches/gpui-0.2.2-glass-continuous-bend.patch) · [Portable shader](../shaders/glass.wgsl)
+
+| Coastline rim, mean absolute RGB difference from SwiftUI (0–255) | Light, before → after | Dark, before → after |
+| --- | ---: | ---: |
+| Mac Metal, 2× | 13.73 → 5.75 | 11.65 → 5.97 |
+| Linux X11 and Wayland, 2× | 13.77 → 5.84 | 11.68 → 5.75 |
+| Linux X11 and Wayland, 1× | 16.55 → 9.66 | 13.63 → 8.87 |
+
+The coastline measurement includes 2 pt on each side of the mathematical outline. For an independent test, five positions moved gray, plum and teal boundaries under a 76 × 72 pt capsule. Its rim uses the inner 2 pt of a separate SwiftUI shape mask. Across these 15 positions, mean Metal rim error fell from 13.46 to 11.97 in light mode and from 13.43 to 11.68 in dark mode. Two dark rims got worse at the +20 pt position, gray by 1.04 and teal by 0.91. The 16 pt rounded panels on the same backdrop and the stationary panels on solid colors kept identical pixels. The maximum average native repeat difference on either rim was 0.01. [Per-position and per-renderer results](../evidence/interaction/capsule-refraction/results.json)
+
+We also captured the Mac bitmap at 0%, 25%, 50%, 75%, 100% and back at 50%. The Clear and Frosted endpoints matched their earlier Glassloom pixels exactly, and returning to Regular restored the first Regular frame. SwiftUI provided native Clear and Regular plus the project's Frosted reference composition of thick material under Regular glass. The intermediate settings are Glassloom settings. In eight Linux windows, Left and Right selected the same five strengths. Each measured face was closest to its corresponding Metal capture, and returning to Regular restored the entire Linux window. Clear still has a 16.10-level rim difference from SwiftUI in dark mode. [Strength comparisons](../evidence/interaction/capsule-refraction/strengths/results.json)
+
+Reproduce the static windows with `./scripts/compare-images` and the material sweep with `./scripts/compare-images --strength`. Run `./scripts/compare-shapes` for the moving boundaries. On Linux use `./scripts/compare-linux --images` and `--shapes` in each appearance. The shape grader compares the default capsule to its recorded native error at the same density and tracks the circular control separately. An improvement to the circular control can change the ordering of their scores on a solid background. Regrade the saved pixels with `python3 scripts/verify-bitmap-refraction.py --check-recorded`.
+
 ### Adaptive color and gradients
 
 The [native SwiftUI scene](../reference/interaction/GradientReference.swift) and [GPUI scene](../crates/glassloom/examples/gradients/scene.rs) draw six 160 × 112 pt fills and three swatches. The second frame reverses the horizontal axis, moves the intermediate stop from 36% to 68%, moves the centers and rotates the full sweep. A third frame varies stop opacity independently. The fourth returns to the first. All ten GPUI windows restored the measured region exactly.

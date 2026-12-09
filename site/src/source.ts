@@ -180,6 +180,8 @@ export const sources = [
   { path: "crates/glassloom/src/bitmap.rs", file: "bitmap.rs", label: "Bitmap sizing, clipping and tint" },
   { path: "crates/glassloom/examples/images/scene.rs", file: "bitmap-scene.rs", label: "Bitmap and glass example" },
   { path: "evidence/interaction/images/results.json", file: "bitmap-mac", label: "Mac bitmap layout and template measurements" },
+  { path: "evidence/interaction/capsule-refraction/results.json", file: "bitmap-refraction", label: "Default capsule refraction over a bitmap and moving color boundaries" },
+  { path: "evidence/interaction/capsule-refraction/strengths/results.json", file: "bitmap-strength", label: "Clear, Regular and Frosted over the coastline" },
   { path: "evidence/interaction/images/linux/light/results.json", file: "bitmap-linux-light", label: "Light Linux bitmap and glass measurements" },
   { path: "evidence/interaction/images/linux/dark/results.json", file: "bitmap-linux-dark", label: "Dark Linux bitmap and glass measurements" },
   { path: "crates/glassloom/examples/gradients.rs", file: "gradients.rs", label: "Glass over changing gradients" },

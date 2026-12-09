@@ -1016,7 +1016,9 @@ async function checkCaptures(page) {
       const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
       const mac = (await (await page.request.get(links[0])).json())[appearance];
       const linux = (await (await page.request.get(links[1])).json())["wayland-2"];
-      for (const treatment of ["crop", "overflow", "tint", "glass"]) {
+      const rim = (await (await page.request.get(links[2])).json())[appearance];
+      const sources = {};
+      for (const treatment of ["crop", "overflow", "tint", "previous", "glass"]) {
         await bitmaps.locator('input[value="' + treatment + '"]').check();
         const crops = figure.locator(".bitmap-crop:visible");
         assert.equal(await crops.count(), 3);
@@ -1028,11 +1030,14 @@ async function checkCaptures(page) {
           assert(await crop.evaluate(el => el.firstElementChild.getBoundingClientRect().width > el.clientWidth));
         }
         const caption = await figure.locator("figcaption").innerText();
-        const metric = treatment === "glass"
-          ? [mac.glass_rim_mae.toFixed(1), linux.glass_rim_mae.toFixed(1)]
+        sources[treatment] = await crops.locator("img").evaluateAll(nodes => nodes.map(n => n.currentSrc));
+        const version = treatment === "previous" ? "before" : "after";
+        const metric = ["glass", "previous"].includes(treatment)
+          ? [rim.gpui.bitmap[version].rim.toFixed(1), rim["wayland-2"].bitmap[version].rim.toFixed(1)]
           : [mac.max_edge_error_pt + " pt", linux.max_edge_error_pt + " pt"];
         assert(caption.includes(metric[0] + " on Mac and " + metric[1] + " on Wayland"));
       }
+      for (const index of [1, 2]) assert.notEqual(sources.previous[index], sources.glass[index]);
     }
     {
       const fills = page.locator("#gradient-fills");

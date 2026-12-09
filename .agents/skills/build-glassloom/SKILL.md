@@ -93,6 +93,8 @@ For `GlassForm`, `GlassLabeledContent`, `GlassGroupBox` and `GlassGroup`, run `.
 
 For `GlassImage`, run `./scripts/compare-images` and `./scripts/compare-linux --images` in light and dark. Check both asset scales, anchor-dependent source colors, overhang, alpha and restoration. Grade glass rim pixels separately from the bare artwork. The [bitmap study](../../../docs/research.md#bitmap-layout-and-template-tint) links the reference inputs and measurements.
 
+For default capsule refraction, add `./scripts/compare-images --strength` and the light and dark shape replays. Regrade `python3 scripts/verify-bitmap-refraction.py --check-recorded`. Check Clear and Frosted, both quarter strengths, the return to Regular, and the individual moving-boundary positions. Compare the held-out compact capsule against its own native mask.
+
 For `GlassPath`, `GlassCanvas` and `GlassContainerShape`, run `./scripts/compare-paths` on a 2× Mac and `./scripts/compare-linux --paths` in both appearances. Check the 32 point classifications, winding reversal, nearest container, scoped clip and restored image. Report [stroke overlap](../../../docs/research.md#nested-corners-and-vector-paths) alongside the 1× grid limit. Run the paths example without `--study` to adjust the waves under live glass.
 
 For `GlassColor` and `GlassGradient`, run `./scripts/compare-gradients` and `./scripts/compare-linux --gradients` in both appearances. Normalize the embedded profiles and inspect each tile, including the single-pixel seam errors at 1×. Report the [swatch, opaque and varying-opacity errors](../../../docs/research.md#adaptive-color-and-gradients) separately. Press C in the gradients example to inspect the backdrops under glass.
