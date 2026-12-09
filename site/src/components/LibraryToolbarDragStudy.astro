@@ -23,9 +23,9 @@ const steps = [
   </fieldset>
   {(["light", "dark"] as const).map(theme => {
     const systems = [
-      { title: "SwiftUI · 2×", path: theme + "/swiftui", center: 554.5, result: mac[theme].swiftui },
-      { title: "Glassloom on Mac · 2×", path: theme + "/gpui", center: 545, result: mac[theme].gpui },
-      ...(theme === "light" ? [{ title: "Windows · 1×", path: "windows/light", center: 547, result: windows.windows }] : []),
+      { title: "SwiftUI · 2×", path: theme + "/swiftui", width: 1360, height: 800, center: 554.5, result: mac[theme].swiftui },
+      { title: "Glassloom on Mac · 2×", path: theme + "/gpui", width: 1360, height: 802, center: 545, result: mac[theme].gpui },
+      ...(theme === "light" ? [{ title: "Windows · 1×", path: "windows/light", width: 680, height: 400, center: 547, result: windows.windows }] : []),
     ];
     return <figure class={"capture-" + theme}>
       <div class="frames">{systems.map(system => <div>
@@ -36,7 +36,7 @@ const steps = [
           if (!src) throw new Error("Missing toolbar capture " + system.path + "/" + state);
           return <div data-gesture={state}>
             <div class="clip" style={'--left:' + (system.center - 67)}>
-              <img src={src} loading="lazy" alt={system.title + ", " + state + " navigation buttons"} />
+              <img src={src} width={system.width} height={system.height} loading="lazy" alt={system.title + ", " + state + " navigation buttons"} />
             </div>
             <small>Face {frame.face_luma} / 255 · {frame.selected} selected</small>
           </div>;
