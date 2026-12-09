@@ -1,0 +1,53 @@
+{
+  "sample_pt": [
+    170,
+    316
+  ],
+  "previous_reference_revision": "503cb09a",
+  "observations": {
+    "light": {
+      "swiftui": [
+        230,
+        229,
+        228
+      ],
+      "unchanged": [
+        230,
+        229,
+        228
+      ],
+      "gpui": [
+        223,
+        223,
+        224
+      ],
+      "archived_swiftui": [
+        223,
+        223,
+        224
+      ]
+    },
+    "dark": {
+      "swiftui": [
+        75,
+        74,
+        73
+      ],
+      "unchanged": [
+        75,
+        74,
+        73
+      ],
+      "gpui": [
+        69,
+        69,
+        70
+      ],
+      "archived_swiftui": [
+        69,
+        69,
+        70
+      ]
+    }
+  }
+}
