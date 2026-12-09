@@ -575,6 +575,27 @@ Run the [swatch browser](../crates/glassloom/examples/collections.rs) with `carg
 
 Run `./scripts/compare-collections` on a 2× Mac. Repeat `./scripts/compare-linux --collections` in light and with `GLASS_APPEARANCE=dark` on the Docker host. The [collection study](research.md#scrolling-and-grid-placement) describes the measured states and remaining gaps.
 
+## Scroll variable-sized content
+
+Use `GlassScrollView::content` for a row or column whose children have different sizes. Keep a `GlassScrollReader` in the host view and use the same element ID on each render. In this horizontal example the viewport is 320 pt wide and 64 pt high. The four bands add up to 400 pt, leaving 80 pt of travel.
+
+```rust
+use glassloom::{GlassScrollReader, GlassScrollView};
+use glassloom::gpui::{div, prelude::*, px, rgb};
+
+fn color_strip(reader: &GlassScrollReader) -> impl IntoElement {
+    let mut row = div().flex().flex_row().flex_none();
+    for (width, color) in [(64., 0x34538b), (92., 0xdc8d62), (128., 0x408982), (116., 0xf1ce81)] {
+        row = row.child(div().flex_none().w(px(width)).h(px(64.)).bg(rgb(color)));
+    }
+    GlassScrollView::horizontal("color-strip", reader, px(320.)).content(px(64.), row)
+}
+```
+
+For a column, pass the viewport height to `vertical`, the viewport width to `content`, and a `flex_col()` child. Both forms lay out the entire subtree. For long equal-sized collections, `items` builds visible cells and supports index jumps.
+
+Run the [scroll example](../crates/glassloom/examples/scroll_glass.rs) with `cargo run --locked -p glassloom --example scroll_glass` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example scroll_glass` on Linux. Scroll horizontally over the upper capsules and vertically over the lower ones. The [scene](../crates/glassloom/examples/scroll_glass/scene.rs) shows how to hold glass in place while content moves underneath. The [wheel study](research.md#wheel-input-behind-glass) measures direction, timing and the three materials.
+
 ## Add a glass button
 
 Use `GlassButton` for an ordinary desktop action. Give it a stable ID unique among its siblings and a label that describes the action. In a GPUI view's `render` method, capture a weak reference to the view so the same callback can handle pointer, keyboard and accessibility activation.

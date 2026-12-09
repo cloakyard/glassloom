@@ -1,0 +1,64 @@
+---
+import example from "../../../evidence/interaction/scroll-glass/example.png?url";
+import axes from "../../../evidence/interaction/scroll-glass/axes/results.json";
+import before from "../../../evidence/interaction/scroll-glass/before/results.json";
+import motion from "../../../evidence/interaction/scroll-glass/mac/results.json";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/scroll-glass/axes/**/{h-across,h-mostly-along,v-mostly-along}.png",
+  { eager: true, query: "?url", import: "default" });
+const states = [
+  ["h-across", "Across the row", "A vertical wheel event over the horizontal view leaves the bands at their starting position."],
+  ["h-mostly-along", "Along the row", "A diagonal wheel event with a larger horizontal delta moves the bands 32 pt to the left."],
+  ["v-mostly-along", "Along the column", "A diagonal wheel event with a larger vertical delta moves the bands 32 pt up."],
+] as const;
+---
+<section id="wheel-through-glass" tabindex="-1" class="measurement-study">
+  <h2>Scrolling behind glass</h2>
+  <p>Follow a colored edge through the three capsules. From left to right, they use Clear, Regular and Frosted. Each capture shows the view under the pointer after a single wheel event.</p>
+  <fieldset class="picker">
+    <legend>Wheel direction</legend>
+    <div class="air-segments">
+      {states.map(([value, label], i) => <label class="air-segment">
+        <input type="radio" name="wheel-direction" value={value} checked={i === 0} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const readings = motion[theme];
+    const range = (app: "swiftui" | "gpui") => {
+      const medians = Object.values(readings).flatMap(pair => [pair[app].h.fast.median_ms, pair[app].v.fast.median_ms]);
+      return Math.min(...medians).toFixed(1) + "–" + Math.max(...medians).toFixed(1);
+    };
+    return <figure class={"capture-" + theme}>
+      <div class="windows">
+        {(["swiftui", "gpui"] as const).map(app => <div>
+          <span>{app === "swiftui" ? "SwiftUI" : "Glassloom on Mac"} · 2×</span>
+          <div class="viewport">
+            {states.map(([value,,caption]) => {
+              const file = "../../../evidence/interaction/scroll-glass/axes/" + theme + "/forward/" + app + "/" + value + ".png";
+              if (!images[file]) throw new Error("Missing wheel capture " + file);
+              const top = (value.startsWith("v-") ? 192 : 16) + (app === "gpui" ? 32 : 0);
+              return <img class={value} src={images[file]} width={1040} height={app === "gpui" ? 770 : 704} style={{ marginBlockStart: (-100 * top / 520) + "%" }}
+                alt={caption + " " + (app === "swiftui" ? "SwiftUI." : "Glassloom.")} loading="lazy" decoding="async" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        {states.map(([state,,caption]) => <span class={state}>{caption}</span>)}
+        <p>Glassloom previously moved {before.light.gpui.h.across} pt when wheeling across the row. It now matches all {axes[theme].compared} SwiftUI direction checks in this appearance, including an exact diagonal tie.</p>
+        <p>With inputs 16 ms apart, the median delay before a visible change was {range("swiftui")} ms for SwiftUI and {range("gpui")} ms for Glassloom across both axes and launch orders. All three lenses followed the visible background in every sampled frame.</p>
+        <span class="study-links"><a href="/source/scroll-glass-axes.txt">Wheel directions</a><a href="/source/scroll-glass-motion.txt">Frame timings</a><a href={"/source/scroll-glass-linux-" + theme + ".txt"}>Linux wheel steps</a><a href="/guide/#scroll-variable-sized-content">Build a scroll view</a><a href={example}>View the running example</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #wheel-through-glass:not(:has([value="h-across"]:checked)) .h-across,
+  #wheel-through-glass:not(:has([value="h-mostly-along"]:checked)) .h-mostly-along,
+  #wheel-through-glass:not(:has([value="v-mostly-along"]:checked)) .v-mostly-along { display: none; }
+  .windows { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .windows span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
+  .viewport { overflow: hidden; aspect-ratio: 520 / 144; border-radius: var(--air-radius-control); }
+  .viewport img { display: block; width: 100%; height: auto; }
+</style>

@@ -674,6 +674,32 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const wheel = page.locator("#wheel-through-glass");
+    const wheelFigure = wheel.locator("figure:visible");
+    const wheelLinks = await wheelFigure.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+    const wheelAxes = (await (await page.request.get(wheelLinks[0])).json())[appearance];
+    const wheelMotion = (await (await page.request.get(wheelLinks[1])).json())[appearance];
+    const linuxWheel = await (await page.request.get(wheelLinks[2])).json();
+    assert((await page.request.head(wheelLinks[4])).ok());
+    assert.equal(wheelAxes.compared, 20);
+    assert.equal(wheelMotion.forward.gpui.v.fast.missing, 0);
+    assert.equal(linuxWheel["wayland-2"].h.perpendicular_pt, 0);
+    for (const [state, caption] of [["h-across", "starting position"], ["h-mostly-along", "32 pt to the left"], ["v-mostly-along", "32 pt up"]]) {
+      await wheel.locator('input[value="' + state + '"]').check();
+      const pair = wheelFigure.locator("img:visible");
+      assert.equal(await pair.count(), 2);
+      for (const img of await pair.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth === 1040, await img.elementHandle());
+        const top = await img.evaluate(el => {
+          const viewport = el.parentElement.getBoundingClientRect();
+          return (viewport.top - el.getBoundingClientRect().top) * 520 / viewport.width;
+        });
+        const titleHeight = (await img.getAttribute("height")) === "770" ? 32 : 0;
+        assert(Math.abs(top - titleHeight - (state.startsWith("v-") ? 192 : 16)) < 1);
+      }
+      assert((await wheelFigure.locator("figcaption").innerText()).includes(caption));
+    }
     const shapes = page.locator("#shape-outlines");
     const shapeFigure = shapes.locator("figure:visible");
     const shapeLinks = await shapeFigure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
