@@ -67,6 +67,10 @@ if [[ $backend == x11 ]]; then
     resize() { xdotool windowsize "$wid" "$((scale*$1))" "$((scale*$2))"; }
 elif [[ $backend == wayland ]]; then
     unset DISPLAY
+    if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 ]]; then
+        export XCURSOR_PATH="$XDG_RUNTIME_DIR/icons" XCURSOR_THEME=GlassloomCapture
+        python3 /study/ports/linux/toolbar_motion.py "$XCURSOR_PATH"
+    fi
     export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 XDG_SESSION_TYPE=wayland
     cat > "$XDG_RUNTIME_DIR/sway.conf" <<SWAY
 output * resolution ${width}x${height} scale $scale
@@ -76,6 +80,9 @@ default_border none
 for_window [title="$title"] floating enable, border none
 for_window [title="^Library Settings$"] floating enable, border none
 SWAY
+    if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 ]]; then
+        echo 'seat seat0 xcursor_theme GlassloomCapture 24' >> "$XDG_RUNTIME_DIR/sway.conf"
+    fi
     sway --unsupported-gpu -c "$XDG_RUNTIME_DIR/sway.conf" >"$out/display.log" 2>&1 &
     display_pid=$!
     for _ in {1..100}; do

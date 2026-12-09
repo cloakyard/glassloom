@@ -60,9 +60,13 @@ def record(backend, scale, geometry, rect, out, theme):
                     end = clock()
                     with Image.open(io.BytesIO(data)) as crop_image:
                         assert crop_image.size == (w, h), (backend, crop_image.size, w, h)
-                        frames.append(np.asarray(crop_image.convert("RGB")))
+                        image = np.asarray(crop_image.convert("RGB"))
+                        frames.append(image)
                     times.append((begin+end)/2)
                     time.sleep(.004)
+                glyph = frames[-1][13*scale:35*scale, 18*scale:38*scale].mean(axis=2)
+                yy, xx = np.where(glyph < 97 if theme == "light" else glyph > 161)
+                assert len(xx) and np.ptp(xx)+1 <= 10*scale and np.ptp(yy)+1 <= 16*scale, (backend, step["phase"], "obscured chevron")
                 assert origin() == original, (backend, "window moved")
         finally:
             if held:
@@ -73,3 +77,21 @@ def record(backend, scale, geometry, rect, out, theme):
         width=w, height=h, size=size, scale=scale, crop=crop, button_rect_pt=rect,
         commands=commands, frames_ms=times), indent=2)+"\n")
     (out/"observations.json").write_text(json.dumps(dict(states=[dict(state="initial"), dict(state="returned")]))+"\n")
+
+if __name__ == "__main__":
+    import struct
+    import sys
+    # A single transparent ARGB pixel in Xcursor format. The isolated compositor
+    # still delivers the complete pointer path, including while a button is down.
+    theme = Path(sys.argv[1])
+    cursors = theme/"GlassloomCapture/cursors"
+    cursors.mkdir(parents=True, exist_ok=True)
+    image_type = 0xfffd0002
+    file_header = struct.pack("<4sIII", b"Xcur", 16, 0x10000, 1)
+    toc = struct.pack("<III", image_type, 24, 28)
+    image = struct.pack("<10I", 36, image_type, 24, 1, 1, 1, 0, 0, 0, 0)
+    (cursors/"left_ptr").write_bytes(file_header+toc+image)
+    for name in ("default", "arrow", "pointer", "hand1", "hand2", "text", "xterm"):
+        (cursors/name).symlink_to("left_ptr")
+    for name in ("default", "Adwaita"):
+        (theme/name).symlink_to("GlassloomCapture")
