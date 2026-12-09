@@ -26,6 +26,9 @@ impl Render for Example {
             }
         };
         let text = format!("{} / {}", self.selection, self.actions);
+        if std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
+            println!("menu state {text}");
+        }
         let status = div().id("result").child(text.clone());
         #[cfg(gpui_accesskit)]
         let status = status.role(glassloom::gpui::Role::Label).aria_value(text);

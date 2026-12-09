@@ -1,6 +1,6 @@
 # Inspect or operate only a control belonging to the supplied library window.
 param([long]$Window, [ValidateSet("read","focus","select","invoke","value","clear","toggle","range")][string]$Operation = "read",
-      [string]$Role, [string]$Name, [string]$Value, [int]$ClientX, [int]$ClientY)
+      [string]$Role, [string]$Name, [string]$Value, [int]$ClientX, [int]$ClientY, [switch]$Patterns)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName UIAutomationClient
@@ -15,6 +15,10 @@ function Describe($node) {
     if (!$bounds.IsEmpty) {
         $item["rect"] = @([Math]::Round($bounds.X - $ClientX, 2), [Math]::Round($bounds.Y - $ClientY, 2),
                           [Math]::Round($bounds.Width, 2), [Math]::Round($bounds.Height, 2))
+    }
+    if ($Patterns) {
+        $item["invoke"] = $node.GetCurrentPropertyValue([Windows.Automation.AutomationElement]::IsInvokePatternAvailableProperty)
+        $item["expandCollapse"] = $node.GetCurrentPropertyValue([Windows.Automation.AutomationElement]::IsExpandCollapsePatternAvailableProperty)
     }
     $pattern = $null
     if ($node.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) {

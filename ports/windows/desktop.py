@@ -112,6 +112,8 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     "Place Library": [(246, 246, 248), (36, 36, 38)],
                     "Library Settings": [(255, 255, 255), (37, 36, 36)],
                     "Glass fields": [(240, 240, 240), (41, 41, 41)],
+                    "Glass menu": [(56, 143, 163)],
+                    "Glass sheet": [(56, 143, 163), (127, 159, 167), (38, 70, 78)],
                     "Glass search": [(255, 255, 255), (32, 32, 32)],
                     "Glass scroll views": [(52, 83, 139), (220, 141, 98), (64, 137, 130),
                                            (241, 206, 129), (132, 69, 111), (99, 172, 193),
@@ -131,7 +133,7 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
                         continue
                     image = client_image(hwnd, rect.right, rect.bottom)
-                    if title in ("Glass search", "Glass scroll views", "Place Library", "Glass navigation", "Glass forms", "Glass sidebar", "Glass stacks", "Glass button sizes") and missing_client_band(image):
+                    if title in ("Glass menu", "Glass sheet", "Glass search", "Glass scroll views", "Place Library", "Glass navigation", "Glass forms", "Glass sidebar", "Glass stacks", "Glass button sizes") and missing_client_band(image):
                         continue
                     colors = image.getcolors(rect.right * rect.bottom)
                     if title == "Glass scroll views":
@@ -155,7 +157,8 @@ def desktop(executable, output, *, inspect_controls=False, arguments=()):
                     probe = Path(__file__).with_name("read-controls.ps1")
                     raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
                                                    "-File", str(probe), str(hwnd), "-ClientX", str(origin.x),
-                                                   "-ClientY", str(origin.y)], timeout=20)
+                                                   "-ClientY", str(origin.y),
+                                                   *(["-Patterns"] if title in ("Glass menu", "Glass sheet") else [])], timeout=20)
                     states[-1]["automation"] = json.loads(raw.decode("utf-8-sig"))
                 (output / "observations.json").write_text(json.dumps({"states": states}, indent=2) + "\n")
                 return hwnd

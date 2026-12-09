@@ -10,6 +10,8 @@ use glassloom::{
 struct Example {
     opener: FocusHandle,
     sheet: Option<GlassSheet>,
+    study: bool,
+    opens: usize,
     applied: usize,
     cancelled: usize,
 }
@@ -19,7 +21,13 @@ impl Render for Example {
         let view = cx.weak_entity();
         let trigger = GlassButton::new("options", "Map options", move |w, cx| {
             let _ = view.update(cx, |v, cx| {
-                v.sheet = Some(GlassSheet::present(&v.opener, w, cx).strength(0.5));
+                v.opens += 1;
+                let panel = GlassSheet::present(&v.opener, w, cx);
+                v.sheet = Some(if v.study && v.opens <= 2 {
+                    panel
+                } else {
+                    panel.strength(0.5)
+                });
                 cx.notify();
             });
         })
@@ -27,6 +35,15 @@ impl Render for Example {
         .control_size(GlassButtonSize::Regular)
         .presenting_sheet(self.sheet.as_ref());
         let text = format!("Reset {} / Cancel {}", self.applied, self.cancelled);
+        if self.study {
+            println!(
+                "sheet state {} {} {} {}",
+                self.opens,
+                self.applied,
+                self.cancelled,
+                self.sheet.is_some()
+            );
+        }
         let status = div().id("result").child(text.clone());
         #[cfg(gpui_accesskit)]
         let status = status.role(glassloom::gpui::Role::Label).aria_value(text);
@@ -90,6 +107,8 @@ fn main() {
                 cx.new(|cx| Example {
                     opener: cx.focus_handle(),
                     sheet: None,
+                    study: std::env::args().any(|arg| arg == "--study"),
+                    opens: 0,
                     applied: 0,
                     cancelled: 0,
                 })
