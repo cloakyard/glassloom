@@ -527,6 +527,36 @@ The improved rim response and the small regression in interior change were consi
 
 The bottom row stays on three gray levels held out from this adjustment, with sRGB values of 48, 153 and 229 at radii of 16, 24 and 32 pt respectively. Across 30 samples, mean rim error fell from 11.326 to 6.901 against circular controls. All interiors improved. Four rims were worse, at levels 153 and 229 in light mode on both 1× Linux backends. Tone and radius vary together here, so the study cannot isolate which caused those misses.
 
+#### Clipping glass while the backdrop moves
+
+A 128 × 64 pt panel stays at its original size inside a 104 pt clip. A 4 pt green stripe crosses the cut and the exposed background. The [SwiftUI fixture](../reference/interaction/ShapeReference.swift) uses a leading-aligned frame and `.clipped()`. The [GPUI example](../crates/glassloom/examples/shapes/scene.rs) puts the original lens inside a narrower parent with `overflow_hidden()`. Below it, an unclipped compact lens responds to the same boundary and a third lens stays on a fixed gray.
+
+On a 2× M2 Max Mac, a [shared recorder](../reference/interaction/ShapeMotion.swift) requested a window stream at 120 Hz. It copied the same six horizontal rows from each complete buffer in sRGB. Five long holds establish each lens’s appearance at known offsets. The probe then moves the background in 20 pt steps from −40 to +40 pt and back, first with a 50 ms wait between commands and then with 16 ms. The timeline records actual command and presentation timestamps. The [grader](../scripts/verify-shape-motion.py) registers all three exposed boundaries and identifies the closest held position independently on three panel rims, three panel faces and three compact faces.
+
+Across [the first run](../evidence/interaction/shapes/motion/mac/results.json) and [the repeat](../evidence/interaction/shapes/motion/repeat/results.json), both apps showed all 128 commanded moves in order across both appearances and speeds. Every sampled lens cut matched the exposed position in all 1,646 complete buffers, including repeated frames. The first fast move appeared 14.1–20.9 ms after the first command in SwiftUI and 24.6–34.9 ms in GPUI across the four paired recordings. Each run uses its own command timestamps. These intervals end at the window capture presentation timestamp. Physical display latency needs a separate measurement. The sampled trailing area showed bare backdrop and the foreground stripe kept its color. At rest the visible part of the Metal panel differed from the original unclipped panel by 0.09 RGB levels in light mode and 0.18 in dark mode, averaged out of 255. The equivalent native capture differences were 0.46 and 1.23.
+
+| First run, mean absolute RGB error against SwiftUI on the held scanlines | Light | Dark |
+| --- | ---: | ---: |
+| Panel face | 5.59 | 5.60 |
+| Compact face | 6.31 | 5.21 |
+| Panel rim | 7.51 | 8.48 |
+
+On [light](../evidence/interaction/shapes/motion/linux/light/results.json) and [dark](../evidence/interaction/shapes/motion/linux/dark/results.json) software Vulkan, X11 and Wayland captured all five positions and a return at 1× and 2×. The entire visible panel region outside the stripe matched the previous unclipped GPUI capture pixel for pixel. The full cut exposed the backdrop, the stripe stayed intact and every window restored its starting image. These 48 stills measure settled paint and optical response. Timing on physical Linux GPUs, native Windows, curved and animated clips, and scroll-event-to-display latency remain open.
+
+#### Metal buffering during the reversal
+
+Eight more GPUI windows ran the same commands with two and three Metal drawables, exchanging launch order in each appearance. Each recording retained the live layer’s drawable count. [Both buffer counts](../evidence/interaction/shapes/motion/buffers/results.json) produced identical sRGB scanlines at all five held offsets in each paired launch.
+
+| Median fast-command to capture time | Three drawables | Two drawables |
+| --- | ---: | ---: |
+| Light, three first | 32.11 ms | 19.98 ms |
+| Light, two first | First step missing | 32.17 ms |
+| Dark, three first | 28.84 ms | 30.30 ms |
+| Dark, two first | 30.64 ms | 30.04 ms |
+
+The two-buffer windows showed all 64 slow and fast moves. Three buffers showed 63 of 64. In the light window opened after the two-buffer run, the exposed edge jumped from −40 to 0 pt and the captured lenses followed it. The missing −20 pt frame makes a median across all eight fast commands unavailable for that run. All eight windows returned to the starting position. With one trial per order and appearance, the timing benefit varied. Glassloom retains the per-window option and the default of three drawables. Reproduce with `./scripts/compare-shapes --motion --buffers`.
+
+
 ### Sidebar selection and disclosure
 
 The [native view](../reference/interaction/SidebarReference.swift) uses a SwiftUI sidebar list with a selection binding. It contains two sections, a mutable ForEach, an explicit DisclosureGroup, a recursive OutlineGroup and numeric badges. The [Rust view](../crates/glassloom/examples/sidebar/scene.rs) uses the public list with a flat sidebar fill calibrated to the recorded window. The example puts glass on a separate detail panel. This test covers settled sidebar behavior and placement. It does not establish live material parity.

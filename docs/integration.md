@@ -491,6 +491,16 @@ Use `.fill(rgb(0x2981fa))` for a solid face. Rounded shapes clamp each radius to
 
 Run the [example](../crates/glassloom/examples/shapes.rs) with `cargo run --locked -p glassloom --example shapes` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example shapes` on Linux. Press C to cycle through wide fills, tall mirrored corners, inside borders, continuous corners on three colors and the matching circular controls. Keep pressing C to move three color boundaries behind the glass in 20 pt steps. Watch the top two rows as the boundaries cross each lens. The bottom row stays on three fixed gray tones. Each sequence returns to its starting point before switching from continuous to circular corners or back to the original grid. Click the upper six shapes and check the terminal for the target. The [scene](../crates/glassloom/examples/shapes/scene.rs) shares its geometry with the [SwiftUI comparison](research.md#shape-outlines-and-glass).
 
+To clip a glass panel, give the lens its full size inside a smaller parent. Paint a foreground element after the clipped parent to keep its color independent of the glass. Here the rightmost 24 pt of a 128 pt lens are clipped.
+
+```rust
+let lens = div().w(px(128.)).h(px(64.)).flex_none()
+    .child(GlassSurface::new(GlassMaterial::Regular, px(16.)).continuous_corners(true));
+let clipped = div().w(px(104.)).h(px(64.)).overflow_hidden().child(lens);
+```
+
+Run the shapes example with `-- --motion` and press C to move the background. Run `./scripts/compare-shapes --motion` for the Mac recording or `./scripts/compare-linux --shape-motion` in both appearances for settled X11 and Wayland captures. Add `--buffers` after `--motion` in the Mac comparison to replay two and three Metal drawables in both launch orders. The studies page includes the rectangular clip, foreground stripe and timing plot.
+
 ## Build a sidebar
 
 Store a `GlassListState` in the host view. Give each row a unique, stable integer ID across the entire list. The selected ID and expanded branches survive sorting, insertion and collapse. Use the change callback to store the new state and notify the view.

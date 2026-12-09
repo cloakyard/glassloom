@@ -676,12 +676,12 @@ async function checkCaptures(page) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
     const shapes = page.locator("#shape-outlines");
     const shapeFigure = shapes.locator("figure:visible");
-    const shapeLinks = await shapeFigure.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+    const shapeLinks = await shapeFigure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
     const shapeMac = (await (await page.request.get(shapeLinks[0])).json())[appearance];
     const shapeLinux = await (await page.request.get(shapeLinks[1])).json();
     assert.equal(new URL(shapeLinks[2]).hash, "#draw-shapes");
     assert.deepEqual(shapeLinux["wayland-2"].hits, shapeMac.hits);
-    for (const state of ["tall", "curves", "shift", "border", "wide"]) {
+    for (const state of ["tall", "curves", "shift", "clipped", "border", "wide"]) {
       await shapes.locator('input[value="' + state + '"]').check();
       const shots = shapeFigure.locator("img:visible");
       assert.equal(await shots.count(), 4);
@@ -710,6 +710,15 @@ async function checkCaptures(page) {
         for (const mode of ["continuous", "circular"]) {
           assert(caption.includes(shapeMac.shifts[mode].changes.rim.toFixed(2)));
         }
+      } else if (state === "clipped") {
+        assert(caption.includes("32 of 32 fast moves"));
+        const url = await shapeFigure.getByText("Recorded frame checks").evaluate(link => link.href);
+        const { gpui } = (await (await page.request.get(url)).json())[appearance];
+        assert.equal(gpui.sweeps.fast.observed.length, 8);
+        assert.equal(gpui.lens_phase_checks, gpui.frames * 9);
+        const buffers = await shapeFigure.getByText("Compare buffer counts").evaluate(link => link.href);
+        const trials = (await (await page.request.get(buffers)).json())[appearance];
+        assert.equal(trials.reverse["3"].sweeps.fast.missing, appearance === "light" ? 1 : 0);
       } else if (state === "curves") {
         for (const value of Object.values(shapeMac.curves.glass_rim_mean)) {
           assert(caption.includes(value.toFixed(2)));

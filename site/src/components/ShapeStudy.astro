@@ -1,9 +1,18 @@
 ---
+import BackdropTrace from "./BackdropTrace.astro";
 import mac from "../../../evidence/interaction/shapes/results.json";
 import light from "../../../evidence/interaction/shapes/linux/light/results.json";
 import dark from "../../../evidence/interaction/shapes/linux/dark/results.json";
 
-const images = import.meta.glob<string>("../../../evidence/interaction/shapes/**/{wide,tall,border,curves,shift-[0-4]}.png",
+import motion from "../../../evidence/interaction/shapes/motion/mac/results.json";
+import buffers from "../../../evidence/interaction/shapes/motion/buffers/results.json";
+import repeat from "../../../evidence/interaction/shapes/motion/repeat/results.json";
+
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/shapes/**/{wide,tall,border,curves,shift-[0-4]}.png",
+  "../../../evidence/interaction/shapes/motion/mac/**/restored.png",
+  "../../../evidence/interaction/shapes/motion/linux/**/step-0.png",
+],
   { eager: true, query: "?url", import: "default" });
 const systems = [
   ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
@@ -14,6 +23,7 @@ const frames = [
   ["tall", "Tall", "Tall frames with mirrored corner radii and vertical glass capsules."],
   ["curves", "Colors", "Rounded panels, compact glass and opaque surfaces on gray, plum and amber."],
   ["shift", "Backdrop", "A moving boundary behind a fixed panel and compact lens above three stationary gray tones."],
+  ["clipped", "Clipped glass", "The rightmost 24 points of each top panel are clipped. A green stripe crosses the glass and exposed backdrop."],
   ["border", "Borders", "Inside borders on three rectangles, a circle, an ellipse and a capsule."],
 ] as const;
 const offsets = mac.light.shifts.offsets_pt.slice(0, -1);
@@ -44,6 +54,9 @@ const percent = (n: number) => (n * 100).toFixed(2) + "%";
     const { wide, tall } = mac[theme].states;
     const rims = mac[theme].curves.glass_rim_mean;
     const { continuous, circular } = mac[theme].shifts;
+    const fast = [motion[theme], repeat[theme]].flatMap(run => [run.swiftui, run.gpui])
+      .reduce((total, app) => total + app.sweeps.fast.observed.length, 0);
+    const trials = buffers[theme];
     const ellipse = linux["x11-1"].states.border.ellipse;
     return <figure class={"capture-" + theme}>
       <div class="comparisons">
@@ -54,7 +67,11 @@ const percent = (n: number) => (n * 100).toFixed(2) + "%";
               const prefix = folder === "swiftui" || folder === "gpui" ? "" : "linux/";
               const files = state === "shift" ? offsets.map((_, i) => "shift-" + i) : [state];
               return files.map((file, i) => {
-                const path = "../../../evidence/interaction/shapes/" + prefix + theme + "/" + folder + "/" + file + ".png";
+                const dir = theme + "/" + folder + "/";
+                const shot = state === "clipped"
+                  ? (prefix ? "motion/linux/" + dir + "step-0" : "motion/mac/" + dir + "restored")
+                  : prefix + dir + file;
+                const path = "../../../evidence/interaction/shapes/" + shot + ".png";
                 if (!images[path]) throw new Error("Missing shape capture " + path);
                 const position = state === "shift" ? " Offset " + offsets[i] + " pt." : "";
                 return <img class={state} data-frame={file} src={images[path]} width={folder === "x11-1" ? 520 : 1040}
@@ -70,9 +87,15 @@ const percent = (n: number) => (n * 100).toFixed(2) + "%";
         <span class="tall">The blue circle stays round while the red ellipse fills the taller frame. With vertical glass, the default outlines overlap by {percent(tall.default.overlap)} on Mac.</span>
         <span class="curves">The top panels have 16 pt corners. The compact shapes use the default curve. Across those six Mac samples, average rim error falls from {rims.circular.toFixed(2)} to {rims.continuous.toFixed(2)} out of 255. The bottom row shows opaque fills.</span>
         <span class="shift">Watch the color boundary through the top two rows. The bottom row stays still. Across five moves on Mac, average error in the rim’s color change falls from {circular.changes.rim.toFixed(2)} to {continuous.changes.rim.toFixed(2)} out of 255. Inside the glass it changes from {circular.changes.interior.toFixed(2)} to {continuous.changes.interior.toFixed(2)}. These are settled frames, so they don’t measure animation smoothness.</span>
+        <span class="clipped">The green stripe crosses the straight cut on each top panel. Across two recordings, SwiftUI and Glassloom showed {fast} of 32 fast moves in this appearance. Each visible rim and face followed the exposed edge. On Linux, the visible part of each clipped panel matched its full-size counterpart pixel for pixel at all five positions.</span>
+        <div class="clipped"><BackdropTrace swiftui={motion[theme].swiftui.sweeps.fast.presentations} gpui={motion[theme].gpui.sweeps.fast.presentations} /></div>
+        <p class="clipped">{theme === "light"
+          ? "In a separate buffering test, one three-buffer recording missed the first fast step. Both two-buffer recordings showed all eight."
+          : `The median fast-step time with two buffers was ${trials.forward["2"].fast_command_to_capture.median_ms.toFixed(1)} ms and ${trials.reverse["2"].fast_command_to_capture.median_ms.toFixed(1)} ms in the two launch orders. Three buffers measured ${buffers.dark.forward["3"].fast_command_to_capture.median_ms.toFixed(1)} and ${buffers.dark.reverse["3"].fast_command_to_capture.median_ms.toFixed(1)} ms in the same trials.`}
+          <a href="/source/shape-motion-buffers.txt">Compare buffer counts</a></p>
         <span class="border">At 1× on X11, the red ellipse border overlaps {percent(ellipse.overlap)} of the combined outline. The best possible match to this 2× mask on a 1× pixel grid is {percent(ellipse.grid_max)}.</span>
         <p>All {mac[theme].score.hits} clicks on the original shape grid in each window reached the same shape or background as in SwiftUI.</p>
-        <span class="study-links"><a href="/source/shapes-mac.txt">Mac measurements</a><a href={"/source/shapes-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#draw-shapes">Draw shapes</a></span>
+        <span class="study-links"><a href="/source/shapes-mac.txt">Mac measurements</a><a href={"/source/shapes-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#draw-shapes">Draw shapes</a><a class="clipped" href="/source/shape-motion-mac.txt">Recorded frame checks</a><a class="clipped" href={"/source/shape-motion-linux-" + theme + ".txt"}>Linux clip checks</a></span>
       </figcaption>
     </figure>;
   })}
@@ -87,10 +110,12 @@ const percent = (n: number) => (n * 100).toFixed(2) + "%";
   #shape-outlines:not(:has([value="wide"]:checked)) .wide,
   #shape-outlines:not(:has([value="tall"]:checked)) .tall,
   #shape-outlines:not(:has([value="curves"]:checked)) .curves,
+  #shape-outlines:not(:has([value="clipped"]:checked)) .clipped,
   #shape-outlines:not(:has([value="border"]:checked)) .border { display: none; }
   .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
   .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 520 / 120; --start: 228; }
+  #shape-outlines:has([value="clipped"]:checked) .crop,
   #shape-outlines:has([value="shift"]:checked) .crop,
   #shape-outlines:has([value="curves"]:checked) .crop,
   #shape-outlines:has([value="tall"]:checked) .crop { aspect-ratio: 520 / 336; --start: 8; }

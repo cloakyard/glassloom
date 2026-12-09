@@ -150,7 +150,7 @@ A [follow-up on release](research.md#switch-release-and-final-pixels) brought me
 
 ### Shape geometry
 
-The [shape study](research.md#shape-outlines-and-glass) compares six filled shapes, inside strokes, three live glass silhouettes and 21 pointer positions per window. Single glass surfaces now support continuous corners. Stepped backdrops now test rim and interior changes separately. Improve the 1× gray rims, the opaque inner edge and the interior response, then check frame-by-frame scrolling. Ellipses and uneven corners need live material support. Clipping, motion, assistive interaction and Windows remain open.
+The [shape study](research.md#shape-outlines-and-glass) compares six filled shapes, inside strokes, three live glass silhouettes and 21 pointer positions per window. Single glass surfaces now support continuous corners. Stepped backdrops now test rim and interior changes separately. The [clipped glass replay](research.md#clipping-glass-while-the-backdrop-moves) tracked all 128 commanded Mac moves on sampled lens rims and interiors across two runs. The first fast step reached the window capture later in all four GPUI recordings. In the [buffering follow-up](research.md#metal-buffering-during-the-reversal), two drawables showed 64 of 64 moves and three showed 63 of 64. The latency benefit varied by launch. Rectangular clips and later foreground drawing also passed on software Linux. Improve the 1× gray rims, the opaque inner edge and the interior response, then measure wheel-driven motion, animated clips and hardware timing. Ellipses and uneven corners need live material support. Curved masks, fractional clips, assistive interaction and Windows remain open.
 
 ### Sidebar lists
 

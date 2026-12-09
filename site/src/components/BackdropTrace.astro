@@ -1,0 +1,34 @@
+---
+type Sample = { ms: number; offset_pt: number };
+interface Props { swiftui: Sample[]; gpui: Sample[] }
+const { swiftui, gpui } = Astro.props;
+const end = Math.ceil(Math.max(swiftui.at(-1)!.ms, gpui.at(-1)!.ms) / 50) * 50;
+const left = 38, right = 365;
+const x = (ms: number) => left + (right-left)*ms/end;
+const y = (pt: number) => 54-pt;
+const line = (samples: Sample[]) =>
+  `M ${left} ${y(-40)} ` + samples.map(s => `H ${x(s.ms)} V ${y(s.offset_pt)}`).join(" ") + ` H ${right}`;
+---
+<div class="trace">
+  <p>Backdrop offset (pt) during the fast reversal</p>
+  <svg viewBox="0 0 390 122" role="img" aria-label="Backdrop edge position in points over time from the first command. SwiftUI and Glassloom step from minus 40 to plus 40 points and back.">
+    {[-40,0,40].map(pt => <g><line class="grid" x1={left} x2={right} y1={y(pt)} y2={y(pt)} /><text x={left-6} y={y(pt)+4} text-anchor="end">{pt}</text></g>)}
+    {[0, end/2, end].map(ms => <text x={x(ms)} y="116" text-anchor="middle">{ms} ms</text>)}
+    <path class="native" d={line(swiftui)} /><path class="metal" d={line(gpui)} />
+  </svg>
+  <div class="legend"><span>SwiftUI</span><span>Glassloom</span></div>
+  <p>In this run the first move appeared after {swiftui[0].ms.toFixed(1)} ms in SwiftUI and {gpui[0].ms.toFixed(1)} ms in Glassloom, measured from the first command to the window capture timestamp.</p>
+</div>
+<style>
+  .trace { margin-block: var(--air-space-16); max-width: 34rem; }
+  .trace p { color: var(--air-ink); }
+  svg { display: block; width: 100%; height: auto; }
+  text { font-size: 11px; fill: var(--air-ink-secondary); }
+  .grid { stroke: var(--air-line); stroke-width: 1; }
+  path { fill: none; stroke-width: 2; }
+  .native { stroke: var(--air-ink); }
+  .metal { stroke: var(--air-accent); stroke-dasharray: 5 3; }
+  .legend { display: flex; gap: var(--air-space-16); font-size: var(--air-text-label); }
+  .legend span::before { content: ""; display: inline-block; width: 1.2em; margin-inline-end: .4em; vertical-align: middle; border-top: 2px solid var(--air-ink); }
+  .legend span + span::before { border-color: var(--air-accent); border-top-style: dashed; }
+</style>
