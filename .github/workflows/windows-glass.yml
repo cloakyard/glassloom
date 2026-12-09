@@ -14,6 +14,10 @@ on:
       - 'crates/glassloom/examples/fields/**'
       - 'crates/glassloom/examples/library.rs'
       - 'crates/glassloom/examples/library/**'
+      - 'crates/glassloom/examples/indicators.rs'
+      - 'crates/glassloom/examples/indicators/**'
+      - 'crates/glassloom/examples/toolbar.rs'
+      - 'crates/glassloom/examples/toolbar/**'
       - 'crates/glassloom/examples/images.rs'
       - 'crates/glassloom/examples/images/**'
       - 'crates/glassloom/examples/gradients.rs'
@@ -165,7 +169,7 @@ jobs:
           key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.cargo-cache.outputs.cache-hit != 'true'
         with:
@@ -185,6 +189,16 @@ jobs:
           grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_renders_the_six_swiftui_tonal_fixtures ... ok' target/windows-study/warp.txt
           python scripts/verify-windows.py target/windows-study/warp --warp
+      - name: Replay progress values, waiting motion and grouped toolbar input
+        run: python ports/windows/progress_groups.py target/debug/examples target/windows-study
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-progress-groups
+          path: |
+            target/windows-study/environment.json
+            target/windows-study/indicators-*/
+            target/windows-study/groups-*/
       - name: Replay bitmap, gradient and shape examples in both appearances
         run: python ports/windows/drawing.py target/debug/examples target/windows-study
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

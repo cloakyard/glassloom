@@ -12,6 +12,7 @@ struct Toolbar {
     axis: Axis,
     uneven: bool,
     eight: bool,
+    backdrop: u32,
     diameters: &'static [f32],
 }
 impl Render for Toolbar {
@@ -24,7 +25,7 @@ impl Render for Toolbar {
             .flex()
             .items_center()
             .justify_center()
-            .bg(rgb(0x388fa3));
+            .bg(rgb(self.backdrop));
         if self.eight {
             // One shared surface, eight separate actions. Select a gap in points.
             let mut tools = GlassToolbarGroup::new("gaps", px(48.)).gap(px(gap));
@@ -107,6 +108,11 @@ fn main() {
                     motion: GlassPairMotion::new(px(if uneven { -8. } else { 8. })),
                     uneven,
                     eight,
+                    backdrop: if uneven && std::env::args().any(|arg| arg == "--study") {
+                        0x1f596b
+                    } else {
+                        0x388fa3
+                    },
                     axis: if vertical {
                         Axis::Vertical
                     } else {
