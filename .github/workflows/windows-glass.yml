@@ -15,12 +15,13 @@ on:
       - 'crates/glassloom/examples/surface.rs'
       - 'crates/glassloom/Cargo.toml'
       - 'scripts/verify-windows.py'
-      - 'scripts/verify-library-settings.py'
+      - 'scripts/verify-library*.py'
+      - 'scripts/verify-windows-library.py'
       - 'reference/interaction/LibraryActionReadback.swift'
       - 'crates/glassloom/src/**'
       - 'Cargo.lock'
       - 'evidence/macos/**/steps-*.png'
-      - 'evidence/interaction/library-settings/light/swiftui/**'
+      - 'evidence/interaction/library*/light/swiftui/**'
       - 'patches/*.patch'
 
 permissions:
@@ -126,7 +127,7 @@ jobs:
           path: target/windows-study/
           if-no-files-found: warn
 
-  settings-readback:
+  library-readback:
     needs: native
     runs-on: macos-15
     timeout-minutes: 10
@@ -136,9 +137,10 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/verify-library-settings.py
+            /scripts/verify-library*.py
+            /scripts/verify-windows-library.py
             /reference/interaction/LibraryActionReadback.swift
-            /evidence/interaction/library-settings/light/swiftui/
+            /evidence/interaction/library*/light/swiftui/
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-glass
@@ -146,13 +148,18 @@ jobs:
       - name: Read the Windows screenshots and compare with SwiftUI
         run: |
           python3 -m venv target/grading
-          target/grading/bin/pip install Pillow
+          target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
           target/read-text target/windows-study/library
           target/grading/bin/python scripts/verify-library-settings.py target/windows-study/library --windows
+          for study in navigation actions; do
+            target/read-text "target/windows-study/$study"
+            target/grading/bin/python scripts/verify-windows-library.py "$study" "target/windows-study/$study"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
         with:
-          name: settings-readback
+          name: library-readback
           path: |
-            target/windows-study/library/readback.json
-            target/windows-study/library/results.json
+            target/windows-study/*/readback.json
+            target/windows-study/*/results.json
