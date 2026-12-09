@@ -10,6 +10,10 @@ use unicode_segmentation::UnicodeSegmentation;
 #[cfg(gpui_accesskit)]
 mod accessibility;
 mod history;
+#[cfg(any(target_os = "windows", test))]
+mod text_units;
+#[cfg(target_os = "windows")]
+pub(crate) mod windows_text;
 
 #[derive(Default)]
 pub(crate) struct Editor {
@@ -32,6 +36,17 @@ fn byte(text: &str, units: usize) -> usize {
 }
 
 impl Editor {
+    #[cfg(any(gpui_accesskit, target_os = "windows"))]
+    pub(crate) fn apply_selection(&mut self, text: &str, anchor: usize, head: usize) -> bool {
+        if self.marked.is_some() || text != self.text {
+            return false;
+        }
+        self.break_group();
+        self.anchor = anchor;
+        self.head = head;
+        true
+    }
+
     pub(crate) fn selection(&self) -> Range<usize> {
         self.head.min(self.anchor)..self.head.max(self.anchor)
     }

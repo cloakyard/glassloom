@@ -93,16 +93,6 @@ impl Editor {
                 }
             })
     }
-
-    pub(crate) fn apply_selection(&mut self, text: &str, anchor: usize, head: usize) -> bool {
-        if self.marked.is_some() || text != self.text {
-            return false;
-        }
-        self.break_group();
-        self.anchor = anchor;
-        self.head = head;
-        true
-    }
 }
 
 #[cfg(test)]

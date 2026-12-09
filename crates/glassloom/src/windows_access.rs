@@ -6,10 +6,13 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-pub(crate) fn node_id(key: impl Into<ElementId>, w: &mut Window, cx: &mut App) -> NodeId {
+pub(crate) fn fresh_id() -> NodeId {
     static NEXT: AtomicU64 = AtomicU64::new(1);
-    *w.use_keyed_state(key, cx, |_, _| NodeId(NEXT.fetch_add(1, Ordering::Relaxed)))
-        .read(cx)
+    NodeId(NEXT.fetch_add(1, Ordering::Relaxed))
+}
+
+pub(crate) fn node_id(key: impl Into<ElementId>, w: &mut Window, cx: &mut App) -> NodeId {
+    *w.use_keyed_state(key, cx, |_, _| fresh_id()).read(cx)
 }
 
 pub(crate) fn control(
