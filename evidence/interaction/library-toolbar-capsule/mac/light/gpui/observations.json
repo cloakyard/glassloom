@@ -1,0 +1,125 @@
+{
+  "appearance" : "light",
+  "blank_titlebar_translation_pt" : [
+    23,
+    17
+  ],
+  "center" : [
+    545,
+    26
+  ],
+  "increaseContrast" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "previous_center" : [
+    505,
+    26
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "states" : [
+    {
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "rest",
+      "translation_pt" : [
+        0,
+        0
+      ],
+      "window" : 6786
+    },
+    {
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "pressed",
+      "translation_pt" : [
+        0,
+        0
+      ],
+      "window" : 6786
+    },
+    {
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "dragged",
+      "translation_pt" : [
+        0,
+        0
+      ],
+      "window" : 6786
+    },
+    {
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "outside",
+      "translation_pt" : [
+        0,
+        0
+      ],
+      "window" : 6786
+    },
+    {
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "cancelled",
+      "translation_pt" : [
+        0,
+        0
+      ],
+      "window" : 6786
+    },
+    {
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "outside-again",
+      "translation_pt" : [
+        0,
+        0
+      ],
+      "window" : 6786
+    },
+    {
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "reentered",
+      "translation_pt" : [
+        0,
+        0
+      ],
+      "window" : 6786
+    },
+    {
+      "scale" : 2,
+      "size" : [
+        680,
+        401
+      ],
+      "state" : "committed",
+      "translation_pt" : [
+        0,
+        0
+      ],
+      "window" : 6786
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "light": {
+    "windows-96dpi": {
+      "initial": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.5,
+          18.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.5,
+          18.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      }
+    }
+  },
+  "dark": {
+    "windows-96dpi": {
+      "initial": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.5,
+          17.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.5,
+          17.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      }
+    }
+  }
+}

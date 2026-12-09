@@ -48,6 +48,16 @@ END
 "$python" scripts/verify-library-settings-access.py --check-recorded
 "$python" scripts/verify-windows-library.py navigation evidence/interaction/library/windows/light --check-recorded
 "$python" scripts/verify-windows-library.py actions evidence/interaction/library-actions/windows/light --check-recorded
+capsule=evidence/interaction/library-toolbar-capsule
+"$python" scripts/verify-toolbar-contour.py --check-recorded
+"$python" scripts/verify-toolbar-contour.py --platform linux --check-recorded
+"$python" scripts/verify-toolbar-contour.py --platform windows --check-recorded
+"$python" scripts/verify-library-toolbar-motion.py "$capsule/motion/windows" --windows --reference "$capsule/motion/mac" --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py "$capsule/mac" --check-recorded
+"$python" scripts/verify-library-toolbar-motion.py "$capsule/motion/mac" --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-library-toolbar-motion.py "$capsule/motion/linux/$theme" --linux "$theme" --reference "$capsule/motion/mac" --check-recorded
+done
 motion=evidence/interaction/library-toolbar-motion
 "$python" scripts/verify-library-toolbar-motion.py --check-recorded
 "$python" scripts/verify-library-toolbar-motion.py "$motion/repeat/mac" --check-recorded

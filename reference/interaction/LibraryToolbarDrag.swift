@@ -7,8 +7,11 @@ func replayToolbarDrag(window: AXUIElement, running: NSRunningApplication, direc
     try resize(window, 680)
     try await pause()
     let bounds = try frame(window)
-    guard let next = tree(window).first(where: {role($0) == "AXButton" && names($0).contains("Next")})
-    else { throw Failure("Next toolbar button is missing") }
+    let buttons = tree(window).filter { role($0) == "AXButton" }
+    guard let next = buttons.first(where: { names($0).contains("Next") }),
+          let previous = buttons.first(where: { names($0).contains("Previous") })
+    else { throw Failure("Navigation toolbar buttons are missing") }
+    let previousBounds = try frame(previous)
     let target = try frame(next)
     let center = CGPoint(x: target.midX, y: target.midY)
     let inside = CGPoint(x: center.x + 8, y: center.y)
@@ -120,6 +123,7 @@ func replayToolbarDrag(window: AXUIElement, running: NSRunningApplication, direc
     try await send(.leftMouseUp, blank)
     let ws = NSWorkspace.shared
     let report: [String: Any] = ["states": states, "center": [center.x-bounds.minX, center.y-bounds.minY],
+        "previous_center": [previousBounds.midX-bounds.minX, previousBounds.midY-bounds.minY],
         "blank_titlebar_translation_pt": [after.x-before.x, after.y-before.y],
         "os": ProcessInfo.processInfo.operatingSystemVersionString,
         "appearance": ProcessInfo.processInfo.environment["STUDY_THEME"] ?? "",

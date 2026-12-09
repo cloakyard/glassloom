@@ -1,0 +1,454 @@
+{
+  "light": {
+    "rest": {
+      "before": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -12.25,
+          12.25
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.454
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.4
+      }
+    },
+    "pressed": {
+      "before": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -13.25,
+          13.25
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.315
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -19.75,
+          19.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 1.0,
+        "mean_edge_error_pt": 0.5
+      }
+    },
+    "dragged": {
+      "before": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -13.25,
+          13.25
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.315
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -19.75,
+          19.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 1.0,
+        "mean_edge_error_pt": 0.5
+      }
+    },
+    "outside": {
+      "before": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -13.25,
+          13.25
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.338
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -19.75,
+          19.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 1.0,
+        "mean_edge_error_pt": 0.477
+      }
+    },
+    "cancelled": {
+      "before": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -12.25,
+          12.25
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.454
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.4
+      }
+    },
+    "outside-again": {
+      "before": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -13.25,
+          13.25
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.338
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -19.75,
+          19.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 1.0,
+        "mean_edge_error_pt": 0.477
+      }
+    },
+    "reentered": {
+      "before": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -13.25,
+          13.25
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.315
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -19.25,
+          19.25
+        ],
+        "glassloom_midpoint_pt": [
+          -19.75,
+          19.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 1.0,
+        "mean_edge_error_pt": 0.5
+      }
+    },
+    "committed": {
+      "before": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -12.25,
+          12.25
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.454
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.4
+      }
+    }
+  },
+  "dark": {
+    "rest": {
+      "before": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -11.75,
+          11.75
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.608
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.0,
+        "mean_edge_error_pt": 0.0
+      }
+    },
+    "pressed": {
+      "before": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -12.75,
+          12.75
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.45
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.115
+      }
+    },
+    "dragged": {
+      "before": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -12.75,
+          12.75
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.446
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.119
+      }
+    },
+    "outside": {
+      "before": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -12.75,
+          12.75
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.465
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.1
+      }
+    },
+    "cancelled": {
+      "before": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -11.75,
+          11.75
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.608
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.0,
+        "mean_edge_error_pt": 0.0
+      }
+    },
+    "outside-again": {
+      "before": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -12.75,
+          12.75
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.465
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.1
+      }
+    },
+    "reentered": {
+      "before": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -12.75,
+          12.75
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.446
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.119
+      }
+    },
+    "committed": {
+      "before": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -11.75,
+          11.75
+        ],
+        "max_midpoint_error_pt": 6.0,
+        "max_edge_error_pt": 6.0,
+        "mean_edge_error_pt": 4.608
+      },
+      "current": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.0,
+        "mean_edge_error_pt": 0.0
+      }
+    }
+  }
+}

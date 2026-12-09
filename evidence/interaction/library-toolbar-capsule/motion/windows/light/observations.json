@@ -1,0 +1,62 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 131452,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "controls": [
+          {
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ],
+            "name": "Next",
+            "role": "Button"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "returned",
+      "window": 131452,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "controls": [
+          {
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ],
+            "name": "Next",
+            "role": "Button"
+          }
+        ]
+      }
+    }
+  ]
+}

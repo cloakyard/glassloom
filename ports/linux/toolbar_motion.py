@@ -10,7 +10,7 @@ from PIL import Image
 from pointer_fixture import fixture_pointer, snapshot
 
 
-def record(backend, scale, geometry, rect, out, theme):
+def record(backend, scale, geometry, rect, previous_rect, out, theme):
     target = geometry()
     x, y, width, height = rect
     cx, cy = round(x+width/2), round(y+height/2)
@@ -74,7 +74,7 @@ def record(backend, scale, geometry, rect, out, theme):
     snapshot(backend, target, str(out/"returned.png"))
     np.savez_compressed(out/"frames.npz", rgb=frames)
     (out/"timeline.json").write_text(json.dumps(dict(backend=backend, appearance=theme,
-        width=w, height=h, size=size, scale=scale, crop=crop, button_rect_pt=rect,
+        width=w, height=h, size=size, scale=scale, crop=crop, button_rect_pt=rect, previous_rect_pt=previous_rect,
         commands=commands, frames_ms=times), indent=2)+"\n")
     (out/"observations.json").write_text(json.dumps(dict(states=[dict(state="initial"), dict(state="returned")]))+"\n")
 
