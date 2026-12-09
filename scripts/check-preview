@@ -10,6 +10,8 @@ done
 "$python" scripts/verify-windows-switch-gesture.py --check-recorded
 for theme in light dark; do
     "$python" scripts/verify-windows-links.py "$theme" --check-recorded
+    "$python" scripts/verify-windows-navigation.py "$theme" --check-recorded
+    "$python" scripts/verify-navigation-focus.py "$theme" --check-recorded
     "$python" scripts/verify-stacks.py "evidence/interaction/stacks/windows/$theme" --windows "$theme" --check-recorded
 done
 "$python" - <<'END'
