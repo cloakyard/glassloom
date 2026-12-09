@@ -1036,6 +1036,26 @@ async function checkCaptures(page) {
       }
     }
     {
+      const study = page.locator("#library-settings");
+      const figure = study.locator("figure:visible");
+      const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const reports = (await (await page.request.get(links[0])).json())[appearance];
+      assert(reports.gpui.window_size_pt.every((v, i) => Math.abs(v - reports.swiftui.window_size_pt[i]) <= 1));
+      assert.equal((await (await page.request.get(links[1])).json())["wayland-2"].states, 13);
+      assert.equal(new URL(links[2]).hash, "#share-a-settings-window");
+      for (const step of ["tracking", "refocused", "second"]) {
+        await study.locator('input[value="' + step + '"]').check();
+        const images = figure.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-settings"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert.equal(await figure.locator("figcaption [data-settings]:visible").getAttribute("data-settings"), step);
+      }
+    }
+    {
       const actions = page.locator("#library-actions");
       const figure = actions.locator("figure:visible");
       const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));

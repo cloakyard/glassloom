@@ -51,6 +51,8 @@ Run `python3 scripts/verify-preferences.py evidence/macos/preferences --check-re
 
 ## Check control behavior
 
+For settings scenes, use `./scripts/compare-library --settings` and `./scripts/compare-linux --library --settings` in both appearances. The [Settings study](../../../docs/research.md#the-settings-window) distinguishes reopening a window from retaining app preferences. Test the first keystroke after close as well as the focused window.
+
 For row context menus and dialogs, run `./scripts/compare-library --actions` and `./scripts/compare-linux --library --actions` in both appearances. Retain the clicked row ID separately from selection. Verify the visible receipts after Escape, Return, an outside click and an explicit destructive action. Record Shift-F10 and focus reporting for each toolkit. Regrade the screenshots with `python3 scripts/verify-library-actions.py --check-recorded` and the Linux archives via `./scripts/check-preview`.
 
 For the must-have window workflow, run `./scripts/compare-library` on macOS and `./scripts/compare-linux --library` in both appearances. Check window identity, accessible focus, enabled actions and the visible selection after closing the second window. Grade the archived OCR and screenshot pairs with `python3 scripts/verify-library.py --check-recorded` and the Linux runs through `./scripts/check-preview`. Keep Windows runtime coverage open until measured on Windows.

@@ -256,6 +256,24 @@ Use `GlassList::on_context_menu` to receive the target row’s stable ID and a p
 
 Open a panel with `GlassSheet::alert(&list_focus, window, cx)` or `GlassSheet::destructive_confirmation(&list_focus, window, cx)`. Store it with the target ID. Render `.confirmation(title, message, action_label, callback)` last in a window-sized relative container. Disable background commands during presentation and clear the panel in the callback. Apply the change only on `SheetAction::Confirm`. The example keeps the underlying selection when a command targets a different row. [Runnable scene](../crates/glassloom/examples/library/scene.rs) · [SwiftUI comparison](research.md#actions-on-a-library-row)
 
+## Share a Settings window
+
+Create one `GlassSettingsWindow<V>` for the app and clone it into the menu command and each window’s Settings link. Call `show` from either one. The presenter activates an open window, coalesces repeated requests during opening, and constructs a fresh view after close. Keep preferences in a shared GPUI entity and observe it from the views that render them. Your app chooses the backing store if it needs preferences to survive a relaunch.
+
+```rust
+use glassloom::{GlassSettingsWindow, gpui::{App, Entity, Render, Window, WindowOptions}};
+
+fn show_settings<V: Render + 'static>(
+    presenter: &GlassSettingsWindow<V>,
+    cx: &mut App,
+    build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
+) {
+    presenter.show(cx, |_| WindowOptions::default(), build);
+}
+```
+
+Run `cargo run --locked -p glassloom --example library` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example library` on Linux. Press Command–comma or Ctrl–comma, or choose Open Settings. Type a profile, switch off previews, choose Large and drag the strength slider. The library applies the strength to its navigation buttons. Close Settings with Command–W or Ctrl–W. Find resumes search, and New Window inherits the edited preferences. The example keeps these changes for the current app session. [Example and command bindings](../crates/glassloom/examples/library/settings.rs) · [Native comparison](research.md#the-settings-window)
+
 ## Search a collection
 
 Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.

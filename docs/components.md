@@ -2,14 +2,14 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**0 of 134 verified on all three platforms. 75 partial and 59 planned.**
+**0 of 134 verified on all three platforms. 77 partial and 57 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 150 have evidence (37.3%), including 0 verified. 252 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 154 have evidence (38.3%), including 0 verified. 248 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 0 | 75 | 59 | 134 |
-| Linux | 0 | 75 | 59 | 134 |
+| macOS | 0 | 77 | 57 | 134 |
+| Linux | 0 | 77 | 57 | 134 |
 | Windows | 0 | 0 | 134 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -28,8 +28,8 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 88/135 | 135 |
-| Good to have | 53 | 0 | 52/159 | 159 |
+| Must have | 45 | 0 | 90/135 | 135 |
+| Good to have | 53 | 0 | 54/159 | 159 |
 | Post-1.0 | 36 | 0 | 10/108 | 108 |
 
 ## Glass and grouping
@@ -223,8 +223,8 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | [`UtilityWindow`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | — | Planned | Planned | Planned | Verify auxiliary window activation, floating behavior and lifetime. |
 | [`WindowVisibilityToggle`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | — | Planned | Planned | Planned | Match menu state and visibility across reopen and close. |
 | [`MenuBarExtra`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | — | Planned | Planned | Planned | Compare menu and panel styles, activation, focus and dismissal. |
-| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | Must have | — | Planned | Planned | Planned | Match settings window lifecycle, shortcuts and pane navigation. |
-| [`SettingsLink`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | — | Planned | Planned | Planned | Verify opening settings and restoring focus to the requesting view. |
+| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassSettingsWindow` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-settings/linux/light/results.json) | Planned | Compare pane navigation, keyboard traversal, assistive announcements, relaunch and Windows window behavior. |
+| [`SettingsLink`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassSettingsWindow, GlassButton` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-settings/linux/light/results.json) | Planned | Compare keyboard activation from different requesters, focus announcements and Windows. |
 | [`AlertScene`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Post-1.0 | — | Planned | Planned | Planned | Check app-level alert presentation, action roles and dismissal. |
 | [`DocumentGroup`](https://developer.apple.com/documentation/swiftui/documents) | Post-1.0 | — | Planned | Planned | Planned | Match document lifecycle, duplicate windows, saving and restoration. |
 | [`DocumentGroupLaunchScene`](https://developer.apple.com/documentation/swiftui/documents) | Post-1.0 | — | Planned | Planned | Planned | Compare recent documents, templates and creation using the supported Apple reference. |
