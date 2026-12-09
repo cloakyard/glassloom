@@ -1945,10 +1945,10 @@ The 96 DPI Windows replay compares the same linear and circular progress and cap
 
 | Style | Largest mean sRGB channel error, light / dark (out of 255) | Largest fill-mask disagreement |
 | --- | --- | --- |
-| Linear progress | 0.66 / 1.50 | 0.73% |
-| Circular progress | 5.82 / 3.88 | 1.86% |
-| Linear capacity | 0.76 / 1.01 | 0.06% |
-| Circular capacity | 2.16 / 2.16 | 0.81% |
+| Linear progress | 0.66 / 1.50 | 0.729% |
+| Circular progress | 5.82 / 3.88 | 1.855% |
+| Linear capacity | 0.76 / 1.01 | 0.052% |
+| Circular capacity | 2.16 / 2.16 | 0.803% |
 
 The comparison converts the Mac screenshot through its embedded display profile to sRGB, then averages each 2 × 2 pixel block to match the Windows grid. The solid amber linear fill measures RGB (255, 179, 51) in both apps. The circular progress tint still differs most at full amber in light appearance. The [verifier](../scripts/verify-windows-progress-groups.py) checks the fill direction, tint changes, empty states and restored pictures as well as the external values.
 
