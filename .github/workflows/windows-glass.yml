@@ -15,6 +15,8 @@ on:
       - 'crates/glassloom/examples/library.rs'
       - 'crates/glassloom/examples/library/**'
       - 'crates/glassloom/examples/surface.rs'
+      - 'crates/glassloom/examples/button_sizes.rs'
+      - 'crates/glassloom/examples/button/grid.rs'
       - 'crates/glassloom/examples/forms.rs'
       - 'crates/glassloom/examples/forms/**'
       - 'crates/glassloom/examples/sidebar.rs'
@@ -103,7 +105,7 @@ jobs:
           key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar --example button_sizes
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.cargo-cache.outputs.cache-hit != 'true'
         with:
@@ -123,6 +125,11 @@ jobs:
           grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_renders_the_six_swiftui_tonal_fixtures ... ok' target/windows-study/warp.txt
           python scripts/verify-windows.py target/windows-study/warp --warp
+      - name: Replay links and label styles in both appearances
+        shell: bash
+        run: |
+          python ports/windows/links.py target/debug/examples/button_sizes.exe target/windows-study/links-light
+          python ports/windows/links.py --dark target/debug/examples/button_sizes.exe target/windows-study/links-dark
       - name: Operate shared Settings controls through UI Automation
         shell: bash
         run: python ports/windows/library.py --settings-access target/debug/examples/library.exe target/windows-study/settings-access

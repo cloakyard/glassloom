@@ -211,6 +211,13 @@ impl Render for ButtonGrid {
                         view.set_tone(sample - 1, cx);
                         return;
                     }
+                    #[cfg(target_os = "windows")]
+                    if view.links
+                        && let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>()
+                    {
+                        view.set_tone(sample - 1, cx);
+                        return;
+                    }
                     let layout = match event.keystroke.key.as_str() {
                         "d" => Layout::Disabled,
                         "r" => Layout::Removed,
@@ -295,6 +302,15 @@ impl Render for ButtonGrid {
                 FIRST
             };
             let view = cx.weak_entity();
+            #[cfg(target_os = "windows")]
+            {
+                let container = self.container.clone();
+                root = root.on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                    if w.focused(cx).is_none() {
+                        w.focus(&container);
+                    }
+                });
+            }
             let notes = GlassLink::new("notes", "Field notes", destination)
                 .disabled(self.disable_all)
                 .track_focus(&self.stops[0])
@@ -302,6 +318,8 @@ impl Render for ButtonGrid {
                     // Intercept every activation. The weighted counter also catches
                     // stale or truncated destinations after the same ID is reused.
                     let _ = view.update(cx, |v, cx| {
+                        #[cfg(target_os = "windows")]
+                        println!("link opened {url}");
                         v.actions += match url {
                             FIRST => 1,
                             SECOND => 100,
