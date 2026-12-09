@@ -66,8 +66,9 @@ def replay(executable, output):
             current = link()
             opens = [line.removeprefix("link opened ") for line in (output / "app.log").read_text().splitlines()
                      if line.startswith("link opened ")]
+            value = current.GetCurrentPattern(UIA.UIA_ValuePatternId).QueryInterface(UIA.IUIAutomationValuePattern)
             snapshots.append(dict(name=name, opens=opens, runtime_id=list(current.GetRuntimeId()),
-                                  description=current.GetCurrentPropertyValue(UIA.UIA_FullDescriptionPropertyId),
+                                  destination=value.CurrentValue, read_only=bool(value.CurrentIsReadOnly),
                                   invoke=bool(current.GetCurrentPropertyValue(UIA.UIA_IsInvokePatternAvailablePropertyId)),
                                   cached_invoke=cached_invoke))
             (output / "links.json").write_text(json.dumps(snapshots, indent=2) + "\n")

@@ -1030,6 +1030,11 @@ impl RenderOnce for GlassButton {
             use crate::windows_access::*;
             let mut node = Node::new(if is_link { Role::Link } else { Role::Button });
             node.set_label(self.label.to_string());
+            if let Some(url) = &self.link {
+                node.set_url(url.to_string());
+                node.set_value(url.to_string());
+                node.set_read_only();
+            }
             if let Some(value) = toggle {
                 use gpui::windows_accesskit::Toggled;
                 node.set_toggled(match value {
@@ -1042,6 +1047,10 @@ impl RenderOnce for GlassButton {
                 node.set_disabled();
             } else {
                 node.add_action(Action::Focus);
+            }
+            // A disabled hyperlink still advertises Invoke. UIA rejects it
+            // while disabled, even for clients holding an earlier pattern.
+            if is_link || !disabled {
                 node.add_action(Action::Click);
             }
             let press = self.press.clone();
@@ -1052,8 +1061,8 @@ impl RenderOnce for GlassButton {
                 node,
                 Some(handle.clone()),
                 move |req, w, cx| match req.action {
-                    Action::Focus => crate::focus::focus(&handle, w, cx),
-                    Action::Click => press(w, cx),
+                    Action::Focus if !disabled => crate::focus::focus(&handle, w, cx),
+                    Action::Click if !disabled => press(w, cx),
                     _ => {}
                 },
             ))
