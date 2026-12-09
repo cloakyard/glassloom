@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 shape_motion=0
 nested_scroll=0
 nested_page=
+library_actions=0
 field_study=fields
 example=linux_glass
 clear_chart=0
@@ -75,6 +76,7 @@ elif [ "${1:-}" = --fields ]; then
 elif [ "${1:-}" = --library ]; then
     example=library
     shift
+    if [ "${1:-}" = --actions ]; then library_actions=1; shift; fi
 elif [ "${1:-}" = --search ]; then
     example=search
     shift
@@ -288,7 +290,7 @@ for backend in x11 wayland; do
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
             fields) run_window -e GLASS_FIELDS=1 -e GLASS_FIELD_STUDY="$field_study" ;;
-            library) run_window -e GLASS_LIBRARY=1 ;;
+            library) run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_ACTIONS="$library_actions" ;;
             search) run_window -e GLASS_SEARCH=1 ;;
             navigation) run_window -e GLASS_NAVIGATION=1 ;;
             forms) run_window -e GLASS_FORMS=1 ;;
@@ -311,6 +313,14 @@ for backend in x11 wayland; do
     done
 done
 if [ "$example" = library ]; then
+    if [ "$library_actions" = 1 ]; then
+        if [ "$(uname -s)" = Darwin ]; then
+            xcrun swiftc reference/interaction/LibraryActionReadback.swift -o "$out/read-actions"
+            for window in x11-1 x11-2 wayland-1 wayland-2; do "$out/read-actions" "$out/$window"; done
+        fi
+        "${PYTHON:-python3}" scripts/verify-library-actions.py "$out" --linux "$appearance"
+        exit 0
+    fi
     if [ "$(uname -s)" = Darwin ]; then
         xcrun swiftc reference/interaction/LibraryReadback.swift -o "$out/read-library-text"
         for window in x11-1 x11-2 wayland-1 wayland-2; do "$out/read-library-text" "$out/$window"; done

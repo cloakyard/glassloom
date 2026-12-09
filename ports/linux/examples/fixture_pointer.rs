@@ -65,6 +65,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
             }
+            ["right-press"] => device.button(ms, 0x111, ButtonState::Pressed),
+            ["right-release"] => device.button(ms, 0x111, ButtonState::Released),
             ["press"] => device.button(ms, 0x110, ButtonState::Pressed),
             ["release"] => device.button(ms, 0x110, ButtonState::Released),
             _ => return Err("Invalid fixture pointer event".into()),

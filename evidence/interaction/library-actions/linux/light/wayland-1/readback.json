@@ -1,0 +1,283 @@
+{
+  "alert" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Selected: Larch",
+      "4 places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Review Larch?",
+      "Mark this place for review.",
+      "Mark reviewed",
+      "Cancel"
+    ],
+    "sha256" : "070e0e0adb5a7fe7e053fc369c84d48faa607f1a591516d82354000a81eeecc2"
+  },
+  "alert-cancel" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larcr",
+      "Pine"
+    ],
+    "sha256" : "b1c20085dc8e0d97598d21e9714fcd709355082e9d9d1ee46d41eb8237877bdf"
+  },
+  "confirmation" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 1 • Removed: 0",
+      "Remove Larch?",
+      "Remove this place from this",
+      "window.",
+      "Cancel",
+      "Remove"
+    ],
+    "sha256" : "037eb648d6abcb4e9be7c42e9d0712065aefd383b6465c3f0b4e47c4046ec34d"
+  },
+  "confirmation-cancel" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 1 • Removed: 0",
+      "Places",
+      "Lake",
+      "Lagong",
+      "Larch",
+      "Pine"
+    ],
+    "sha256" : "aac9b452ef675fe59fdc673634a56db4102720c24daa60b15b77b685eaa0c7b2"
+  },
+  "confirmation-return" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 1 • Removed: 0",
+      "Remove Larch?",
+      "Remove this place from this",
+      "window.",
+      "Cancel",
+      "Remove"
+    ],
+    "sha256" : "037eb648d6abcb4e9be7c42e9d0712065aefd383b6465c3f0b4e47c4046ec34d"
+  },
+  "keyboard-menu" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Mark for review...",
+      "Remove place..."
+    ],
+    "sha256" : "5ca4bd04b6d35c56cd31f181db5d4d2763a3137b63cf67cdececbfc48d7bfc3b"
+  },
+  "keyboard-result" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Selected: Larch",
+      "4 places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Review Larch?",
+      "Mark this place for review.",
+      "Mark reviewed",
+      "Cancel"
+    ],
+    "sha256" : "070e0e0adb5a7fe7e053fc369c84d48faa607f1a591516d82354000a81eeecc2"
+  },
+  "menu" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch Mark for review....",
+      "Pine",
+      "Remove place...",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 0 • Removed: 0"
+    ],
+    "sha256" : "a98e198cf3af2543411c642c929286f096151e583ff57e0b24fa604572f8ae66"
+  },
+  "menu-cancel" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larcr",
+      "Pine"
+    ],
+    "sha256" : "b1c20085dc8e0d97598d21e9714fcd709355082e9d9d1ee46d41eb8237877bdf"
+  },
+  "navigate" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Pine",
+      "New Window",
+      "Selected: Lake",
+      "3 places",
+      "Reviews: 1 • Removed: 1"
+    ],
+    "sha256" : "24f80513be3a1bdeb025680af427ea93e926d25d72fe6968e7befcd689ad6dd6"
+  },
+  "other-alert" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "LagoL",
+      "Larch",
+      "Pine",
+      "Selected: Larch",
+      "4 places",
+      "Review Lagoon?",
+      "Mark this place for review.",
+      "Mark reviewed",
+      "Cancel"
+    ],
+    "sha256" : "01525f3ee99bf19eaf55b49996f561b74d393808ebf6f71d09693360d3f065e1"
+  },
+  "other-cancel" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Places",
+      "Lake",
+      "Lagong",
+      "Larch",
+      "Pine"
+    ],
+    "sha256" : "2a23a4d547aabba9cac1df4cba5731623046084ce786f7020daf8028a3b3d566"
+  },
+  "outside" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagol",
+      "Larch",
+      "Pine",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 1 • Removed: 0",
+      "Remove Larch?",
+      "Remove this place from this",
+      "window.",
+      "Cancel",
+      "Remove"
+    ],
+    "sha256" : "90a66195948a30279a289f2c4c77135dc65d5e87c4dabf055516d8e6c0ad159f"
+  },
+  "removed" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Pine",
+      "New Window",
+      "Selected: No selection",
+      "3 places",
+      "Reviews: 1 • Removed: 1"
+    ],
+    "sha256" : "3ef2de2251f9f979e2f7d05dfb52902ebefd551d5ec3c55c75ffdd80f3c276c5"
+  },
+  "reviewed" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 1 • Removed: 0",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larcr",
+      "Pine"
+    ],
+    "sha256" : "edfd5eb868d5623ad67f0329a1a38f9ddec556e3349d71fe9508a51bd0a22b03"
+  },
+  "selected" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larcr",
+      "Pine"
+    ],
+    "sha256" : "b1c20085dc8e0d97598d21e9714fcd709355082e9d9d1ee46d41eb8237877bdf"
+  }
+}

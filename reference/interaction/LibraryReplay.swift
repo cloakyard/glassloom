@@ -54,6 +54,10 @@ func pause(_ ms: Int = 280) async throws { try await Task.sleep(for: .millisecon
         func windows() -> [AXUIElement] { (attribute(app,kAXWindowsAttribute) as? [AXUIElement] ?? []).filter { names($0).contains("Place Library") } }
         for _ in 0..<60 { if windows().count == 1 { break }; try await pause(100) }
         guard let original = windows().first, windows().count == 1 else { throw Failure("Expected one library window") }
+        if CommandLine.arguments.dropFirst(3).first == "--actions" {
+            try await replayLibraryActions(app: app, window: original, running: running, directory: out)
+            return
+        }
         func button(_ w: AXUIElement, _ title: String) throws -> AXUIElement {
             guard let b = tree(w).first(where: { role($0) == "AXButton" && names($0).contains(title) }) else {
                 throw Failure("Missing \(title) in \(tree(w).map { [role($0)] + names($0) })")

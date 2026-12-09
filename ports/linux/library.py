@@ -52,6 +52,8 @@ def resize(wid, width):
 def key(name):
     if backend == "x11":
         command("xdotool", "key", name)
+    elif name == "shift+F10":
+        command("wtype", "-M", "shift", "-k", "F10", "-m", "shift")
     elif name == "ctrl+f":
         command("wtype", "-s", "100", "-M", "ctrl", "-k", "f", "-m", "ctrl", "-s", "100")
     else:
@@ -118,6 +120,82 @@ def snap(state, wid, root):
 original, = windows()
 root, = eventually(ax_windows, "No accessible library window")
 resize(original, 680)
+if os.environ.get("GLASS_LIBRARY_ACTIONS") == "1":
+    def record(name):
+        time.sleep(.45)
+        path = out/(name+".png")
+        snapshot(backend, windows()[original], str(path))
+        with Image.open(path) as image:
+            size = [v/scale for v in image.size]
+        entries = list(nodes(root))
+        elements = [dict(role=n.get_role_name(), names=[text(n)], rect=rect(n))
+                    for n in entries if n.get_component_iface()]
+        focus = next((n for n in entries if n.get_state_set().contains(Atspi.StateType.FOCUSED)), None)
+        states.append(dict(state=name, elements=elements, size=size, scale=scale,
+                           focusedRole=focus.get_role_name() if focus else "",
+                           focusedNames=[text(focus)] if focus else []))
+        (out/"observations.json").write_text(json.dumps(dict(backend=backend,
+            appearance=os.environ["GLASS_APPEARANCE"], states=states), indent=2)+"\n")
+
+    with fixture_pointer(backend, scale, windows()[original]) as pointer:
+        def click_row(right=False, y=202):
+            pointer("move", 60, y)
+            pointer("right-press" if right else "press")
+            pointer("right-release" if right else "release")
+            time.sleep(.25)
+
+        def open_item(label, y=202):
+            click_row(True,y)
+            item = eventually(lambda: next((n for n in nodes(root) if n.get_role() == Atspi.Role.MENU_ITEM
+                                            and n.get_name() == label), None), "Missing " + label)
+            assert item.get_action_iface().do_action(0)
+            time.sleep(.45)
+
+        click_row()
+        record("selected")
+        open_item("Mark for review…", 170)
+        record("other-alert")
+        key("Escape")
+        record("other-cancel")
+        click_row(True)
+        record("menu")
+        key("Escape")
+        record("menu-cancel")
+        key("shift+F10")
+        record("keyboard-menu")
+        key("Down")
+        key("Return")
+        record("keyboard-result")
+        key("Escape")
+        time.sleep(.45)
+        open_item("Mark for review…")
+        record("alert")
+        key("Escape")
+        record("alert-cancel")
+        open_item("Mark for review…")
+        key("Return")
+        record("reviewed")
+        open_item("Remove place…")
+        record("confirmation")
+        click_row(False,170)
+        record("outside")
+        key("Escape")
+        record("confirmation-cancel")
+        open_item("Remove place…")
+        key("Return")
+        record("confirmation-return")
+        key("Escape")
+        time.sleep(.45)
+        open_item("Remove place…")
+        x,y,width,height = rect(button(root,"Remove"))
+        pointer("move", round(x+width/2), round(y+height/2))
+        pointer("press")
+        pointer("release")
+        record("removed")
+        key("Down")
+        record("navigate")
+    sys.exit(0)
+
 snap("wide", original, root)
 press(root, "Next")
 snap("next", original, root)

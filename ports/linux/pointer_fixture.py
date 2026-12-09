@@ -12,7 +12,7 @@ def fixture_pointer(backend, scale, geometry):
                                   stdout=subprocess.PIPE, text=True)
 
     def pointer(action, x=0, y=0, *, delay=.05):
-        assert action in ("move", "press", "release", "wheel", "pixels")
+        assert action in ("move", "press", "release", "right-press", "right-release", "wheel", "pixels")
         # The startup test connects the device before the window is mapped.
         target = geometry() if callable(geometry) else geometry
         if action == "pixels":
@@ -26,7 +26,7 @@ def fixture_pointer(backend, scale, geometry):
                 button = (6 if y < 0 else 7) if x == "h" else (4 if y < 0 else 5)
                 args = ["click", str(button)]
             else:
-                args = ["mousedown" if action == "press" else "mouseup", "1"]
+                args = ["mousedown" if action.endswith("press") else "mouseup", "3" if action.startswith("right-") else "1"]
             subprocess.run(["xdotool", *args], check=True)
         else:
             cmd = action
