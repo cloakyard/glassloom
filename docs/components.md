@@ -4,13 +4,13 @@
 
 **0 of 134 verified on all three platforms. 77 partial and 57 planned.**
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 212 have evidence (52.7%), including 0 verified. 190 have no recorded comparison.
+402 of 402 component–platform pairs still need verification (100.0% pending). 215 have evidence (53.5%), including 0 verified. 187 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 77 | 57 | 134 |
 | Linux | 0 | 77 | 57 | 134 |
-| Windows | 0 | 58 | 76 | 134 |
+| Windows | 0 | 61 | 73 | 134 |
 
 Each target needs a separate check on each desktop OS. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -28,16 +28,16 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 
 | Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 133/135 | 135 |
+| Must have | 45 | 0 | 135/135 | 135 |
 | Good to have | 53 | 0 | 66/159 | 159 |
-| Post-1.0 | 36 | 0 | 13/108 | 108 |
+| Post-1.0 | 36 | 0 | 14/108 | 108 |
 
 ## Glass and grouping
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- |
 | [`glassEffect`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Partial](../evidence/macos/contrast/metal/results.json) | [Partial](../evidence/linux/windows/results.json) | [Partial](../evidence/windows/warp/summary.json) | Compare clear, regular, tinted and interactive glass across shapes, appearances and accessibility settings. |
-| [`GlassEffectContainer`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Partial](../evidence/interaction/toolbar-group/pair/results.json) | [Partial](../evidence/interaction/toolbar-group/linux/light/results.json) | Planned | GlassToolbarGroup covers circular actions. Compare arbitrary members, identity, union, morphing and interrupted separation. |
+| [`GlassEffectContainer`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Partial](../evidence/interaction/toolbar-group/pair/results.json) | [Partial](../evidence/interaction/toolbar-group/linux/light/results.json) | [Partial](../evidence/interaction/groups/windows/light/results.json) | GlassToolbarGroup covers circular actions. Compare arbitrary members, identity, union, morphing and interrupted separation. |
 | [`Material`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | — | Planned | Planned | Planned | Compare the five translucent thicknesses, vibrancy and opaque fallbacks separately from Liquid Glass. |
 | [`ControlGroup`](https://developer.apple.com/documentation/swiftui/view-groupings) | Good to have | — | Planned | Planned | Planned | Check grouped controls, compact menus, palettes, navigation and individual activation. |
 | [`GroupBox`](https://developer.apple.com/documentation/swiftui/view-groupings) | Good to have | `GlassGroupBox` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | [Partial](../evidence/interaction/forms/windows/light/results.json) | Compare unlabeled boxes, alternate materials, focus order and accessibility groups. |
@@ -80,8 +80,8 @@ Must have covers the desktop workflows required for 1.0. Good to have can ship a
 | [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassSecureField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | [Partial](../evidence/interaction/fields/ranges/windows/light/results.json) | Verify secure keyboard entry, disclosure through accessibility, autofill and composition. |
 | [`TextInputBorderShape`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | — | Planned | Planned | Planned | Compare native text input outlines, corner adaptation and focus indication. |
 | [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Good to have | — | Planned | Planned | Planned | Check multiline selection, rich text, undo, find, scrolling and composition. |
-| [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassProgressView` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Check system Reduce Motion, time labels, spoken announcements and Windows rendering. |
-| [`Gauge`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | `GlassGauge` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | Planned | Compare labeled and accessory styles, spoken range changes and Windows rendering. |
+| [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassProgressView` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | [Partial](../evidence/interaction/indicators/windows/light/results.json) | Check system Reduce Motion, time labels, spoken announcements, circular tint and hardware scaling. |
+| [`Gauge`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | `GlassGauge` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | [Partial](../evidence/interaction/indicators/windows/light/results.json) | Compare labeled and accessory styles, spoken range changes and hardware scaling. |
 | [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassContentUnavailableView` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | [Partial](../evidence/interaction/search/windows/light/results.json) | Check custom labels, actions, wrapping, localization and accessibility. |
 
 ## Menus and commands

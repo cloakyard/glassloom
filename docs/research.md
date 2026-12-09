@@ -1939,6 +1939,23 @@ SwiftUI keeps a small colored cap on the progress bar at zero. The gauge empties
 
 All four Mac readings were read-only, with the same names, limits and values. SwiftUI reported AXUnknown for both gauges on this build. Glassloom uses AXLevelIndicator. Both apps reported AXProgressIndicator for progress. Linux reported AT-SPI level bars and progress bars. The [light](../evidence/interaction/indicators/linux/light/results.json) and [dark](../evidence/interaction/indicators/linux/dark/results.json) runs used llvmpipe on X11 and Wayland at 1× and 2×. They compare the filled regions with SwiftUI at the same scale, averaging the native 2× reference down to 1× where needed. These checks cover settled frames and external value queries. Motion, spoken feedback, other tints and backdrops, hardware Vulkan and Windows need separate measurements.
 
+#### Windows progress and capacity
+
+The 96 DPI Windows replay compares the same linear and circular progress and capacity controls as the 2× SwiftUI reference. It sends 12 host value changes, including zero, one percent, completion, two rose-tinted values and two returns to zero. The four named UI Automation controls expose read-only ranges from zero to one. Waiting removes the range from the two progress controls, keeps both gauges at their last value and restores numeric progress when the total becomes known. [Windows environment](../evidence/interaction/indicators/windows/environment.json) · [Light replay](../evidence/interaction/indicators/windows/light/results.json) · [Dark replay](../evidence/interaction/indicators/windows/dark/results.json)
+
+| Style | Largest mean sRGB channel error, light / dark (out of 255) | Largest fill-mask disagreement |
+| --- | --- | --- |
+| Linear progress | 0.66 / 1.50 | 0.73% |
+| Circular progress | 5.82 / 3.88 | 1.86% |
+| Linear capacity | 0.76 / 1.01 | 0.06% |
+| Circular capacity | 2.16 / 2.16 | 0.81% |
+
+The comparison converts the Mac screenshot through its embedded display profile to sRGB, then averages each 2 × 2 pixel block to match the Windows grid. The solid amber linear fill measures RGB (255, 179, 51) in both apps. The circular progress tint still differs most at full amber in light appearance. The [verifier](../scripts/verify-windows-progress-groups.py) checks the fill direction, tint changes, empty states and restored pictures as well as the external values.
+
+The waiting spinner turned clockwise every 800 ms in both Windows appearances. The waiting bar took 1,900 ms in light appearance and 1,895 ms in dark appearance against SwiftUI’s 1,900 ms. The app’s reduced-motion override held the bar and spinner still. Across count-up and countdown, mean width error stayed within 2.28 pt on a 240 pt track. Replacing a running timer with 50% held the fill at 119 pt beyond the old deadline. Windows timings use timestamps from DWM client readbacks. The largest interval in the waiting recordings was 71.1 ms.
+
+Two independent pre-fix runs stalled a stepped timer at zero, once in each appearance. The window held its 4 pt starting cap for over three seconds and UI Automation still read zero. An early timer callback could repaint before its deadline and leave the view waiting on a task that had already finished. The timer now keeps its wake armed until the monotonic deadline. Three consecutive starts per appearance painted 4, 59, 119, 179 and 239 pt in order and finished with a read-only value of one. Fresh active and inactive Mac replays and X11 and Wayland replays at both scales also passed. System reduced motion on Windows, Narrator speech and physical hardware remain open. [Before and after](../evidence/interaction/indicators/windows/timer-wake.json) · [Regression check](../scripts/verify-timer-wake.py)
+
 ### Waiting for progress
 
 The [Mac replay](../reference/interaction/ActivityReplay.swift) changes a 25% download to an unknown total, then returns at 50%, waits again and finishes. Two gauges keep their last numeric reading during each wait. The [SwiftUI fixture](../reference/interaction/IndicatorsReference.swift) switches between `ProgressView(value:)` and `ProgressView()`. In a second run it kept the same view and changed the optional fraction to `nil`. In that run ScreenCaptureKit delivered only one complete frame after the first 500 ms of waiting in each appearance, compared with 351 light and 349 dark frames for the explicit switch. Both paths exposed the busy role. We use the explicit switch to measure motion. The sparse recording cannot establish what a physical display presented.
@@ -2605,6 +2622,20 @@ When Increase owned the press, releasing over Reset alone canceled it. Dragging 
 The [offscreen WGSL test](../evidence/interaction/gaps/offscreen.txt) sampled five gap pairs and two trios on both axes. M2 Max Metal and Mesa llvmpipe Vulkan each measured 0.133 pt mean error in light and 0.084 pt in dark across 1,920 samples per appearance. In separate Linux windows, AT-SPI moved the middle button from gaps of −8 and 8 pt to 16 and −16 pt. Minus and Reset both restored the original pixels in all 16 combinations of layout, appearance, compositor and scale. Linux pointer routing and hardware Vulkan remain unverified.
 
 [Row in Aqua](../evidence/interaction/gaps/horizontal/light.png) · [Column in Dark Aqua](../evidence/interaction/gaps/vertical/dark.png) · [Linux rows](../evidence/interaction/gaps/horizontal/linux) · [Linux columns](../evidence/interaction/gaps/vertical/linux)
+
+#### Windows grouped toolbar input
+
+The foreground Windows D3D11 replay used two 44 pt buttons at 32 pt container spacing, then three unequal circles (36, 60 and 44 pt) on each axis. Eighteen pair states and ten states per trio gave 38 captures per appearance at 96 DPI. The native reference used the same geometry and backdrop at 2× on macOS 27.2.1. Fresh SwiftUI runs reproduced all 120 original pair and unequal-gap frames pixel for pixel. [Windows environment](../evidence/interaction/groups/windows/environment.json) · [SwiftUI input paths](../reference/groups/pointers.csv)
+
+| Layout | Minimum face overlap, light / dark | Largest bridge-height difference, light / dark |
+| --- | --- | --- |
+| Two buttons | 98.57% / 98.50% | 1 / 2 pt |
+| Horizontal trio | 99.38% / 99.59% | 1 / 1 pt |
+| Vertical trio | 99.27% / 99.01% | 1 / 1 pt |
+
+Overlap measures the intersection divided by the union of the visible face masks. The verifier compares all 18 pair states and the five states per trio that have the same gaps in SwiftUI. It locates the white glyphs independently to check the other positions. At an 8 pt gap the pair formed a 24 pt bridge in both appearances. Clicking its center left both buttons unchanged. The bridge disappeared on separation and returned to its original silhouette when the controls moved back. [Light measurements](../evidence/interaction/groups/windows/light/results.json) · [Dark measurements](../evidence/interaction/groups/windows/dark/results.json)
+
+In both trio orientations, pressing inside the 8 pt overlap and releasing on the middle button canceled the action. Moving back into the front button before release activated Increase exactly once. Clicking the same overlap also activated Increase, and the middle button restored the starting gap. UI Automation exposed each action by name. These are settled geometry and dispatch measurements. Interrupted spring timing, press stretch, arbitrary noncircular members, spoken traversal and physical GPU scaling remain open.
 
 ### Toolbar rim and highlights
 

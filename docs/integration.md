@@ -194,6 +194,15 @@ done
 
 The shape report lists each missed optical target under `open_differences`. Add `--require-targets` to make those differences fail the grading command. The [Windows drawing study](research.md#windows-bitmap-color-and-shape-comparisons) describes the pixel and hit tests.
 
+To check progress, capacity and circular toolbars, run the same Windows workflow. It builds the public `indicators` and `toolbar` examples with `windows-glass`. Download the `windows-progress-groups` artifact, then grade the owned-window captures from the repository root with NumPy and Pillow installed.
+
+```sh
+python3 scripts/verify-windows-progress-groups.py light --capture target/windows-study
+python3 scripts/verify-windows-progress-groups.py dark --capture target/windows-study
+```
+
+Use `--check-recorded` in place of `--capture target/windows-study` to regrade the archived Windows runs. The indicator comparison converts native captures through their embedded display profile to sRGB and matches the 2× Mac grid to the 96 DPI Windows grid. Window readbacks provide the Windows motion samples. The grouped control check measures the visible bridge separately from the buttons that receive clicks and drags. [Progress and capacity](research.md#windows-progress-and-capacity) · [Grouped toolbar input](research.md#windows-grouped-toolbar-input)
+
 ## Put glass behind content
 
 Add the surface as the first child of a sized, positioned container. Paint something with visible detail behind the container. Later children stay sharp and receive input according to the host control’s normal GPUI behavior.
@@ -1525,7 +1534,7 @@ let storage = GlassGauge::new("storage", "Storage used", 0.0..=200., 102.)
 let indicators = div().w(px(240.)).flex().flex_col().child(download).child(storage);
 ```
 
-Bars take the available width. Use `.circular()` for a 32 pt progress ring or a 58 pt capacity ring. The gauge requires a finite increasing range. Both controls clamp out-of-range values and treat NaN as the minimum. They expose the current reading without adding an extra Tab stop. Call `cx.notify()` after a host value changes.
+Bars take the available width. Use `.circular()` for a 32 pt progress ring or a 58 pt capacity ring. The gauge requires a finite increasing range. Both controls clamp out-of-range values and treat NaN as the minimum. They expose the current reading without adding an extra Tab stop. Call `cx.notify()` after a host value changes. On Windows, supply a stable ID and a meaningful label for each indicator. UI Automation reads its name and range. An indeterminate progress indicator keeps its name and omits the numeric range until the total is known.
 
 When a total is unavailable, switch between the two constructors with the same ID and label. For example, let the host supply a fraction as an `Option<f64>`.
 
