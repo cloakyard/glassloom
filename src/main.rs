@@ -14,9 +14,13 @@ mod form_study;
 #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
 mod frame_study;
 #[cfg(target_os = "macos")]
-mod gradient_study;
+#[path = "../crates/glassloom/examples/gradients/scene.rs"]
+mod gradient_scene;
 #[cfg(target_os = "macos")]
 mod group_study;
+#[cfg(target_os = "macos")]
+#[path = "../crates/glassloom/examples/images/scene.rs"]
+mod image_scene;
 #[cfg(target_os = "macos")]
 mod navigation_study;
 #[cfg(target_os = "macos")]
@@ -37,6 +41,8 @@ mod sidebar_study;
 mod split_study;
 #[cfg(target_os = "macos")]
 mod stack_study;
+#[cfg(target_os = "macos")]
+mod still_study;
 use chart::draw_chart;
 #[cfg(target_os = "macos")]
 mod mac;
@@ -402,7 +408,28 @@ fn main() {
         && flag == "--capture-gradients"
         && matches!(appearance.as_str(), "light" | "dark")
     {
-        gradient_study::run(path.into(), appearance == "dark");
+        still_study::run(
+            path.into(),
+            appearance == "dark",
+            &gradient_scene::STATES,
+            |_| gradient_scene::study,
+        );
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-images"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        still_study::run(
+            path.into(),
+            appearance == "dark",
+            &image_scene::STATES,
+            |cx| {
+                let art = image_scene::Artwork::new(cx);
+                move |w, step| art.scene(w, step)
+            },
+        );
         return;
     }
     #[cfg(target_os = "macos")]

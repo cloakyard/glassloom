@@ -1,29 +1,16 @@
 #!/usr/bin/env python3
 """Compare whole color and gradient tiles after normalizing embedded profiles."""
 import argparse
-import io
 import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageCms
+from drawing_capture import mac_conditions, read
 
 REFERENCE = Path(__file__).resolve().parents[1]/"evidence/interaction/gradients"
 STATES = ("standard", "shifted", "translucent", "restored")
 GRADIENTS = ("horizontal", "radial", "angular", "diagonal", "ring", "partial")
 COLORS = ("blue", "adaptive", "coral")
-
-
-def read(path, scale, metal=False):
-    with Image.open(path) as im:
-        assert im.width == 560*scale and im.height in (360*scale, (360+int(metal))*scale), path
-        rgb = im.convert("RGB")
-        if "icc_profile" in im.info:
-            profile = ImageCms.getOpenProfile(io.BytesIO(im.info["icc_profile"]))
-            rgb = ImageCms.profileToProfile(rgb, profile, ImageCms.createProfile("sRGB"))
-        image = np.array(rgb, dtype=np.int16)[:360*scale]
-    # Preserve sharp edges on the reference grid. Do not smooth the angular seam.
-    return image if scale == 2 else image.repeat(2, axis=0).repeat(2, axis=1)
 
 
 def inspect(folder, scale, theme, metal=False):
@@ -77,15 +64,7 @@ def compare(native, trial, scale):
 
 def mac(root, theme):
     folder = root/theme
-    conditions = json.loads((folder/"swiftui/conditions.json").read_text())
-    assert conditions["scale"] == 2 and conditions["keyWindow"]
-    assert conditions["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
-    assert not any(conditions[k] for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
-    windows = json.loads((folder/"gpui/conditions.json").read_text())
-    for state in STATES:
-        window = windows[state+".png"]
-        assert window["applicationActive"] and window["mainWindow"]
-        assert all(window[k] == v for k, v in conditions.items())
+    conditions = mac_conditions(folder, theme, STATES)
     native = inspect(folder/"swiftui", 2, theme)
     gpui = inspect(folder/"gpui", 2, theme, True)
     return dict(os=conditions["os"], **compare(native, gpui, 2))

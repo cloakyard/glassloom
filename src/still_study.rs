@@ -1,21 +1,27 @@
 //! Replay the shared layout example inside an active, appearance-scoped GPUI window.
-#[path = "../crates/glassloom/examples/gradients/scene.rs"]
-mod scene;
 use gpui::{
-    App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, prelude::*, px,
-    size,
+    App, Application, Bounds, Context, Div, Render, Window, WindowBounds, WindowOptions,
+    prelude::*, px, size,
 };
 use std::{path::PathBuf, time::Duration};
 
-struct Example(usize);
+struct Example<F> {
+    state: usize,
+    scene: F,
+}
 
-impl Render for Example {
+impl<F: Fn(&Window, usize) -> Div + 'static> Render for Example<F> {
     fn render(&mut self, w: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        scene::study(w, self.0)
+        (self.scene)(w, self.state)
     }
 }
 
-pub fn run(dir: PathBuf, dark: bool) {
+pub fn run<F: Fn(&Window, usize) -> Div + 'static>(
+    dir: PathBuf,
+    dark: bool,
+    states: &'static [&'static str],
+    setup: impl FnOnce(&mut App) -> F + 'static,
+) {
     Application::new().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(560.), px(360.)), cx);
         let handle = cx
@@ -25,18 +31,21 @@ pub fn run(dir: PathBuf, dark: bool) {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
                 },
-                |w, cx| {
+                move |w, cx| {
                     crate::mac::set_capture_appearance(w, dark);
-                    cx.new(|_| Example(0))
+                    cx.new(|cx| Example {
+                        state: 0,
+                        scene: setup(cx),
+                    })
                 },
             )
             .unwrap();
         cx.activate(true);
         cx.spawn(async move |cx| {
-            for (step, name) in scene::STATES.iter().enumerate() {
+            for (step, name) in states.iter().enumerate() {
                 handle
                     .update(cx, |view, _, cx| {
-                        view.0 = step;
+                        view.state = step;
                         cx.notify();
                     })
                     .unwrap();

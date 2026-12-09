@@ -1,0 +1,1114 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "bounds_pt": {
+      "center": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.0,
+          136.0,
+          158.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "start": {
+        "original": [
+          24.0,
+          28.0,
+          88.0,
+          68.0
+        ],
+        "retina": [
+          204.0,
+          28.0,
+          236.0,
+          48.0
+        ],
+        "fit": [
+          24.0,
+          136.0,
+          139.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "end": {
+        "original": [
+          112.0,
+          68.0,
+          176.0,
+          108.0
+        ],
+        "retina": [
+          324.0,
+          88.0,
+          356.0,
+          108.0
+        ],
+        "fit": [
+          61.0,
+          136.0,
+          176.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "overflow": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.0,
+          136.0,
+          158.0,
+          208.0
+        ],
+        "tall_fill": [
+          203.0,
+          124.0,
+          357.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          124.0,
+          536.0,
+          219.0
+        ]
+      },
+      "glass": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.0,
+          136.0,
+          158.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "restored": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.0,
+          136.0,
+          158.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      }
+    },
+    "crop_samples": {
+      "center": 152,
+      "start": 153,
+      "end": 159,
+      "overflow": 152,
+      "glass": 152,
+      "restored": 152
+    },
+    "max_swatch_channel_error": 0.76,
+    "restored_max": 0,
+    "states": {
+      "center": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 2.399,
+        "tall_fill": 0.96,
+        "wide_fill": 1.513,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      },
+      "start": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 1.472,
+        "tall_fill": 0.905,
+        "wide_fill": 0.966,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      },
+      "end": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 1.472,
+        "tall_fill": 1.018,
+        "wide_fill": 1.134,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      },
+      "overflow": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 2.399,
+        "tall_fill": 1.4,
+        "wide_fill": 2.928,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      },
+      "glass": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 2.399,
+        "tall_fill": 0.96,
+        "wide_fill": 1.513,
+        "template": 1.224,
+        "half_template": 1.085
+      },
+      "restored": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 2.399,
+        "tall_fill": 0.96,
+        "wide_fill": 1.513,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      }
+    },
+    "max_edge_error_pt": 0.5,
+    "worst_tile_mae": 2.928,
+    "glass_face_mae": 7.888,
+    "glass_rim_mae": 16.55
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "bounds_pt": {
+      "center": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.5,
+          136.0,
+          157.5,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "start": {
+        "original": [
+          24.0,
+          28.0,
+          88.0,
+          68.0
+        ],
+        "retina": [
+          204.0,
+          28.0,
+          236.0,
+          48.0
+        ],
+        "fit": [
+          24.0,
+          136.0,
+          139.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "end": {
+        "original": [
+          112.0,
+          68.0,
+          176.0,
+          108.0
+        ],
+        "retina": [
+          324.0,
+          88.0,
+          356.0,
+          108.0
+        ],
+        "fit": [
+          61.0,
+          136.0,
+          176.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "overflow": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.5,
+          136.0,
+          157.5,
+          208.0
+        ],
+        "tall_fill": [
+          203.0,
+          124.0,
+          357.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          124.5,
+          536.0,
+          219.5
+        ]
+      },
+      "glass": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.5,
+          136.0,
+          157.5,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "restored": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.5,
+          136.0,
+          157.5,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      }
+    },
+    "crop_samples": {
+      "center": 152,
+      "start": 153,
+      "end": 159,
+      "overflow": 152,
+      "glass": 152,
+      "restored": 152
+    },
+    "max_swatch_channel_error": 0.76,
+    "restored_max": 0,
+    "states": {
+      "center": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.67,
+        "wide_fill": 0.694,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      },
+      "start": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.643,
+        "wide_fill": 0.613,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      },
+      "end": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.699,
+        "wide_fill": 0.811,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      },
+      "overflow": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.936,
+        "wide_fill": 0.892,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      },
+      "glass": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.67,
+        "wide_fill": 0.694,
+        "template": 0.779,
+        "half_template": 0.892
+      },
+      "restored": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.67,
+        "wide_fill": 0.694,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      }
+    },
+    "max_edge_error_pt": 0.0,
+    "worst_tile_mae": 1.056,
+    "glass_face_mae": 7.865,
+    "glass_rim_mae": 13.77
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "bounds_pt": {
+      "center": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.0,
+          136.0,
+          158.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "start": {
+        "original": [
+          24.0,
+          28.0,
+          88.0,
+          68.0
+        ],
+        "retina": [
+          204.0,
+          28.0,
+          236.0,
+          48.0
+        ],
+        "fit": [
+          24.0,
+          136.0,
+          139.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "end": {
+        "original": [
+          112.0,
+          68.0,
+          176.0,
+          108.0
+        ],
+        "retina": [
+          324.0,
+          88.0,
+          356.0,
+          108.0
+        ],
+        "fit": [
+          61.0,
+          136.0,
+          176.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "overflow": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.0,
+          136.0,
+          158.0,
+          208.0
+        ],
+        "tall_fill": [
+          203.0,
+          124.0,
+          357.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          124.0,
+          536.0,
+          219.0
+        ]
+      },
+      "glass": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.0,
+          136.0,
+          158.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "restored": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.0,
+          136.0,
+          158.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      }
+    },
+    "crop_samples": {
+      "center": 152,
+      "start": 153,
+      "end": 159,
+      "overflow": 152,
+      "glass": 152,
+      "restored": 152
+    },
+    "max_swatch_channel_error": 0.76,
+    "restored_max": 0,
+    "states": {
+      "center": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 2.399,
+        "tall_fill": 0.96,
+        "wide_fill": 1.513,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      },
+      "start": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 1.472,
+        "tall_fill": 0.905,
+        "wide_fill": 0.966,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      },
+      "end": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 1.472,
+        "tall_fill": 1.018,
+        "wide_fill": 1.134,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      },
+      "overflow": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 2.399,
+        "tall_fill": 1.4,
+        "wide_fill": 2.928,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      },
+      "glass": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 2.399,
+        "tall_fill": 0.96,
+        "wide_fill": 1.513,
+        "template": 1.224,
+        "half_template": 1.085
+      },
+      "restored": {
+        "original": 0.596,
+        "retina": 0.255,
+        "stretch": 1.742,
+        "fit": 2.399,
+        "tall_fill": 0.96,
+        "wide_fill": 1.513,
+        "template": 1.224,
+        "half_template": 1.085,
+        "backdrop": 1.975
+      }
+    },
+    "max_edge_error_pt": 0.5,
+    "worst_tile_mae": 2.928,
+    "glass_face_mae": 7.888,
+    "glass_rim_mae": 16.55
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "bounds_pt": {
+      "center": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.5,
+          136.0,
+          157.5,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "start": {
+        "original": [
+          24.0,
+          28.0,
+          88.0,
+          68.0
+        ],
+        "retina": [
+          204.0,
+          28.0,
+          236.0,
+          48.0
+        ],
+        "fit": [
+          24.0,
+          136.0,
+          139.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "end": {
+        "original": [
+          112.0,
+          68.0,
+          176.0,
+          108.0
+        ],
+        "retina": [
+          324.0,
+          88.0,
+          356.0,
+          108.0
+        ],
+        "fit": [
+          61.0,
+          136.0,
+          176.0,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "overflow": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.5,
+          136.0,
+          157.5,
+          208.0
+        ],
+        "tall_fill": [
+          203.0,
+          124.0,
+          357.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          124.5,
+          536.0,
+          219.5
+        ]
+      },
+      "glass": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.5,
+          136.0,
+          157.5,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      },
+      "restored": {
+        "original": [
+          68.0,
+          48.0,
+          132.0,
+          88.0
+        ],
+        "retina": [
+          264.0,
+          58.0,
+          296.0,
+          78.0
+        ],
+        "fit": [
+          42.5,
+          136.0,
+          157.5,
+          208.0
+        ],
+        "tall_fill": [
+          232.0,
+          124.0,
+          328.0,
+          220.0
+        ],
+        "wide_fill": [
+          384.0,
+          136.0,
+          536.0,
+          208.0
+        ]
+      }
+    },
+    "crop_samples": {
+      "center": 152,
+      "start": 153,
+      "end": 159,
+      "overflow": 152,
+      "glass": 152,
+      "restored": 152
+    },
+    "max_swatch_channel_error": 0.76,
+    "restored_max": 0,
+    "states": {
+      "center": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.67,
+        "wide_fill": 0.694,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      },
+      "start": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.643,
+        "wide_fill": 0.613,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      },
+      "end": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.699,
+        "wide_fill": 0.811,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      },
+      "overflow": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.936,
+        "wide_fill": 0.892,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      },
+      "glass": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.67,
+        "wide_fill": 0.694,
+        "template": 0.779,
+        "half_template": 0.892
+      },
+      "restored": {
+        "original": 0.237,
+        "retina": 0.015,
+        "stretch": 1.056,
+        "fit": 0.792,
+        "tall_fill": 0.67,
+        "wide_fill": 0.694,
+        "template": 0.779,
+        "half_template": 0.892,
+        "backdrop": 1.038
+      }
+    },
+    "max_edge_error_pt": 0.0,
+    "worst_tile_mae": 1.056,
+    "glass_face_mae": 7.865,
+    "glass_rim_mae": 13.77
+  }
+}
