@@ -224,6 +224,10 @@ def grade(reference, folder, scale, theme, metal=False):
     else:
         baseline = json.loads((REFERENCE/"linux"/theme/"results.json").read_text())[folder.name]
     hits = (folder/"hits.txt").read_text().splitlines()
+    return grade_frames(reference, folder, scale, theme, metal, hits, baseline)
+
+
+def grade_frames(reference, folder, scale, theme, metal, hits, baseline=None):
     assert hits == (reference/"hits.txt").read_text().splitlines() == HITS, (folder, hits)
     paths = json.loads((reference/"paths.json").read_text())
     assert paths == [{"continuous": True, "circular": False}]*2
@@ -246,18 +250,20 @@ def grade(reference, folder, scale, theme, metal=False):
                               {"default": trial["glass_capsule"]}, scale, name)["default"]
             current = scores[name]["default"]
             assert current["overlap"] > control["overlap"], (folder, name, current, control)
-            limit = baseline["states"][name]["default"]["rim_mae"] + .15
-            assert current["rim_mae"] <= limit, (folder, name, current, limit)
+            if baseline is not None:
+                limit = baseline["states"][name]["default"]["rim_mae"] + .15
+                assert current["rim_mae"] <= limit, (folder, name, current, limit)
             scores[name]["circular_control"] = control
     mask = read(reference/"mask.png", 2)[:, :, 0] > 127
     shifts = shift_errors(reference, folder, mask, scale, metal)
-    for metric in ("positions", "changes"):
-        for band in ("rim", "interior"):
-            limit = baseline["shifts"]["continuous"][metric][band] + .15
-            assert shifts["continuous"][metric][band] <= limit, (folder, metric, band, limit)
+    if baseline is not None:
+        for metric in ("positions", "changes"):
+            for band in ("rim", "interior"):
+                limit = baseline["shifts"]["continuous"][metric][band] + .15
+                assert shifts["continuous"][metric][band] <= limit, (folder, metric, band, limit)
     curves = curve_errors(mask, read(reference/"curves.png", 2),
                           read(folder/"circular.png", scale, metal), read(folder/"curves.png", scale, metal),
-                          baseline["curves"])
+                          baseline["curves"] if baseline is not None else None)
 
     def minimum(names, states):
         return min(scores[s][n]["overlap"] for s in states for n in names)

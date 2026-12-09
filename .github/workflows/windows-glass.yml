@@ -52,6 +52,16 @@ on:
       - 'scripts/verify-navigation-focus.py'
       - 'scripts/verify-windows-navigation.py'
       - 'scripts/verify-windows-search-scroll.py'
+      - 'scripts/verify-windows-drawing.py'
+      - 'scripts/verify-images.py'
+      - 'scripts/verify-gradients.py'
+      - 'scripts/verify-shapes.py'
+      - 'scripts/verify-shape-motion.py'
+      - 'evidence/interaction/shapes/motion/mac/*/swiftui/**'
+      - 'scripts/drawing_capture.py'
+      - 'evidence/interaction/images/*/swiftui/**'
+      - 'evidence/interaction/gradients/*/swiftui/**'
+      - 'evidence/interaction/shapes/*/swiftui/**'
       - 'scripts/verify-windows-overlays.py'
       - 'scripts/verify-menu.py'
       - 'scripts/verify-sheet.py'
@@ -304,6 +314,17 @@ jobs:
             /scripts/verify-navigation-focus.py
             /scripts/verify-windows-navigation.py
             /scripts/verify-windows-search-scroll.py
+            /scripts/verify-windows-drawing.py
+            /scripts/verify-images.py
+            /scripts/verify-gradients.py
+            /scripts/verify-shapes.py
+            /scripts/verify-shape-motion.py
+            /evidence/interaction/shapes/motion/mac/*/swiftui/
+            /scripts/drawing_capture.py
+            /evidence/interaction/images/*/swiftui/
+            /evidence/interaction/gradients/*/swiftui/
+            /evidence/interaction/shapes/*/swiftui/
+            /crates/glassloom/examples/images/coast.rgba
             /scripts/verify-windows-overlays.py
             /scripts/verify-menu.py
             /scripts/verify-sheet.py
@@ -346,6 +367,7 @@ jobs:
           target/grading/bin/pip install Pillow numpy
           xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
           for theme in light dark; do
+            target/grading/bin/python scripts/verify-windows-drawing.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-overlays.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-search-scroll.py "$theme" --capture target/windows-study
             target/grading/bin/python scripts/verify-windows-navigation.py "$theme" "target/windows-study/path-$theme"

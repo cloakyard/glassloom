@@ -26,12 +26,16 @@ def witnesses(example, stage, dark):
     return [((8, 8), (44, 44, 44)), ((510, 340), (229, 229, 229))]
 
 
-def replay(example, executable, folder, theme):
+def replay(example, executable, folder, theme, clipped=False):
     title = "Glass " + example
     args = ["--study"] if example == "gradients" else []
+    stages = STUDIES[example]
+    if clipped:
+        args = ["--motion"]
+        stages = [f"step-{i}" for i in range(6)]
     with desktop(executable, folder, arguments=args) as (capture, key, click, _, _):
         hwnd = None
-        for stage in STUDIES[example]:
+        for stage in stages:
             if hwnd is not None:
                 key(hwnd, ord("C"))
             current = capture(stage, title, 1, witness_pixels=witnesses(example, stage, theme == "dark"))
@@ -50,4 +54,8 @@ if __name__ == "__main__":
     for theme in ("light", "dark"):
         with dark_apps() if theme == "dark" else nullcontext():
             for example in STUDIES:
-                replay(example, args.bin / (example + ".exe"), args.output / f"{example}-{theme}", theme)
+                executable = args.bin / (example + ".exe")
+                folder = args.output / f"{example}-{theme}"
+                replay(example, executable, folder, theme)
+                if example == "shapes":
+                    replay(example, executable, folder / "clipped", theme, clipped=True)

@@ -143,6 +143,27 @@ def clipped_pixels(image, original):
     return float(error.mean()), int(error.max())
 
 
+def grade_clips(folder, original_folder, scale, native, stills):
+    images = np.stack([stills.read(folder / f"step-{i}.png", scale) for i in range(6)])
+    rows = images[:, ROWS]
+    assert np.array_equal(phase_from_backdrop(rows), ANCHORS), folder
+    assert np.array_equal(images[0], images[-1]), ("failed to restore", folder)
+    assert np.array_equal(images[0:1, 476:672].repeat(6, axis=0), images[:, 476:672])
+    by_band = {band: [] for band in CUTS}
+    for i, image in enumerate(images):
+        original = stills.read(original_folder / f"shift-{i}.png", scale)
+        assert clipped_pixels(image, original) == (0, 0), ("resized glass", folder, i)
+    for center in (200, 520, 840):
+        for band, (row, lo, hi) in CUTS.items():
+            actual = rows[:5, row, center+lo:center+hi]
+            expected = native[:, row, center+lo:center+hi]
+            for a, b in zip(np.diff(actual, axis=0), np.diff(expected, axis=0)):
+                assert float((a.astype(float) * b).mean()) > 0, ("lens response", band, folder)
+            by_band[band].append(float(abs(actual-expected).mean()))
+    return {"positions": len(images), "restored": True, "visible_pixels_unchanged": True,
+                    "anchor_mean_rgb_error": {b: round(float(np.mean(v)), 3) for b, v in by_band.items()}}
+
+
 def linux(root, theme, reference):
     stills = still_reader()
     _, native = grade(reference / theme / "swiftui", theme, "swiftui")
@@ -152,24 +173,7 @@ def linux(root, theme, reference):
             name = f"{backend}-{scale}"
             folder = root / name
             assert "llvmpipe" in (folder / "vulkan.txt").read_text().lower()
-            images = np.stack([stills.read(folder / f"step-{i}.png", scale) for i in range(6)])
-            rows = images[:, ROWS]
-            assert np.array_equal(phase_from_backdrop(rows), ANCHORS), name
-            assert np.array_equal(images[0], images[-1]), ("failed to restore", name)
-            assert np.array_equal(images[0:1, 476:672].repeat(6, axis=0), images[:, 476:672])
-            by_band = {band: [] for band in CUTS}
-            for i, image in enumerate(images):
-                original = stills.read(STUDY / "linux" / theme / name / f"shift-{i}.png", scale)
-                assert clipped_pixels(image, original) == (0, 0), ("resized glass", name, i)
-            for center in (200, 520, 840):
-                for band, (row, lo, hi) in CUTS.items():
-                    actual = rows[:5, row, center+lo:center+hi]
-                    expected = native[:, row, center+lo:center+hi]
-                    for a, b in zip(np.diff(actual, axis=0), np.diff(expected, axis=0)):
-                        assert float((a.astype(float) * b).mean()) > 0, ("lens response", band, name)
-                    by_band[band].append(float(abs(actual-expected).mean()))
-            report[name] = {"positions": len(images), "restored": True, "visible_pixels_unchanged": True,
-                            "anchor_mean_rgb_error": {b: round(float(np.mean(v)), 3) for b, v in by_band.items()}}
+            report[name] = grade_clips(folder, STUDY / "linux" / theme / name, scale, native, stills)
     return report
 
 
