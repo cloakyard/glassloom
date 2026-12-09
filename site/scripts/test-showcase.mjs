@@ -1065,6 +1065,21 @@ async function checkCaptures(page) {
       }
     }
     {
+      const study = page.locator("#library-accessibility");
+      const report = await (await page.request.get(new URL("/source/library-accessibility-windows.txt", origin).href)).json();
+      for (const state of ["list-focus", "reviewed", "removed"]) {
+        await study.locator('input[value="' + state + '"]').check();
+        const images = study.locator("img:visible");
+        assert.equal(await images.count(), 2);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-access"), state);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert((await study.locator("figcaption").innerText()).includes(report.assistive_actions[state].focus[1]));
+      }
+    }
+    {
       const actions = page.locator("#library-actions");
       const figure = actions.locator("figure:visible");
       const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));

@@ -51,7 +51,7 @@ const steps = [
       </div>
       <figcaption>
         {steps.map(([state, , description]) => <span data-step={state}>{description}</span>)}
-        <p>All three toolbar actions kept their centers {center} pt from the top. Their horizontal positions differed from SwiftUI by up to {mac[theme].gpui.comparison.max_toolbar_center_difference_pt[0]} pt on Mac and {linux["x11-1"].comparison.max_toolbar_center_difference_pt[0]} pt on Linux. SwiftUI and Linux reported focus moving from the search field to the list. Mac Glassloom reported the window for both.{theme === "light" && " Windows UI Automation also reported the window throughout."}</p>
+        <p>All three toolbar actions kept their centers {center} pt from the top. Their horizontal positions differed from SwiftUI by up to {mac[theme].gpui.comparison.max_toolbar_center_difference_pt[0]} pt on Mac and {linux["x11-1"].comparison.max_toolbar_center_difference_pt[0]} pt on Linux. SwiftUI and Linux reported focus moving from the search field to the list. Mac Glassloom reported the window for both.{theme === "light" && " Windows UI Automation reported Find places as an edit field and Places as a tree after Tab."}</p>
         <span class="study-links"><a href="/source/library-mac.txt">Mac measurements</a><a href={"/source/library-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#open-a-searchable-library-window">Build the window</a>{theme === "light" && <a href="/source/library-windows.txt">Windows measurements</a>}</span>
       </figcaption>
     </figure>;
