@@ -237,10 +237,47 @@ def report(root, theme, recorded):
     print("Verified 16 library selection and dialog states per configuration in", root)
 
 
+def report_settling(root, recorded):
+    raw = json.loads((root / "settling.json").read_text())
+    readback = json.loads((root / "settling-readback.json").read_text())
+    assert raw["backend"] == "wayland" and raw["scale"] == 2
+    states = raw["states"]
+    report = {"appearance": raw["appearance"], "cpu_quota": raw["cpu_quota"], "samples": {}}
+    for i, (action, expected) in enumerate((("reviewed", (1, 0)), ("removed", (1, 1)), ("navigate", (1, 1)))):
+        samples = states[3*i:3*i+3]
+        names = [s["state"] for s in samples]
+        assert names == [action, action+"-1s", action+"-2s"]
+        times = [s["elapsed_ms"] for s in samples]
+        assert times == sorted(times) and all(actual >= target for actual, target in zip(times, (450, 1000, 2000)))
+        rows = []
+        for name, ms in zip(names, times):
+            obs = readback[name]
+            assert sha256((root / (name + ".png")).read_bytes()).hexdigest() == obs["sha256"]
+            line, = [v for v in obs["lines"] if v.startswith("Reviews:")]
+            match = re.fullmatch(r"Reviews: (\d+) [·•]?\s*Removed: (\d+)", normalized(line))
+            assert match, (name, line)
+            pair = tuple(map(int, match.groups()))
+            rows.append({"ms": ms, "reviews": pair[0], "removed": pair[1], "matches": pair == expected})
+        assert rows[-1]["matches"], (root, action, rows)
+        report["samples"][action] = rows
+    assert len(states) == 9 and len(readback) == 9
+    output = root / "settling-results.json"
+    if recorded:
+        assert json.loads(output.read_text()) == report
+    else:
+        output.write_text(json.dumps(report, indent=2) + "\n")
+    missed = [k for k,v in report["samples"].items() if not v[0]["matches"]]
+    print("First receipt captures still stale:", missed, "· all three final samples matched in", root)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?", default=ARCHIVE)
     parser.add_argument("--linux", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--settling", action="store_true")
     args = parser.parse_args()
-    report(args.root, args.linux, args.check_recorded)
+    if args.settling:
+        report_settling(args.root, args.check_recorded)
+    else:
+        report(args.root, args.linux, args.check_recorded)

@@ -1,0 +1,66 @@
+{
+  "appearance": "light",
+  "cpu_quota": "unrestricted",
+  "samples": {
+    "reviewed": [
+      {
+        "ms": 505,
+        "reviews": 1,
+        "removed": 0,
+        "matches": true
+      },
+      {
+        "ms": 1053,
+        "reviews": 1,
+        "removed": 0,
+        "matches": true
+      },
+      {
+        "ms": 2051,
+        "reviews": 1,
+        "removed": 0,
+        "matches": true
+      }
+    ],
+    "removed": [
+      {
+        "ms": 504,
+        "reviews": 1,
+        "removed": 1,
+        "matches": true
+      },
+      {
+        "ms": 1053,
+        "reviews": 1,
+        "removed": 1,
+        "matches": true
+      },
+      {
+        "ms": 2054,
+        "reviews": 1,
+        "removed": 1,
+        "matches": true
+      }
+    ],
+    "navigate": [
+      {
+        "ms": 499,
+        "reviews": 1,
+        "removed": 1,
+        "matches": true
+      },
+      {
+        "ms": 1050,
+        "reviews": 1,
+        "removed": 1,
+        "matches": true
+      },
+      {
+        "ms": 2052,
+        "reviews": 1,
+        "removed": 1,
+        "matches": true
+      }
+    ]
+  }
+}

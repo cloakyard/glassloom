@@ -8,6 +8,7 @@ nested_scroll=0
 nested_page=
 library_actions=0
 library_settings=0
+library_settling=0
 field_study=fields
 example=linux_glass
 clear_chart=0
@@ -78,6 +79,7 @@ elif [ "${1:-}" = --library ]; then
     example=library
     shift
     if [ "${1:-}" = --actions ]; then library_actions=1; shift;
+        if [ "${1:-}" = --settling ]; then library_settling=1; shift; fi
     elif [ "${1:-}" = --settings ]; then library_settings=1; shift; fi
 elif [ "${1:-}" = --search ]; then
     example=search
@@ -246,6 +248,23 @@ run_window() {
             exit "$status"
         ' capture "$backend" "$binary"
 }
+if [ "$library_settling" = 1 ]; then
+    backend=wayland
+    scale=2
+    dir="$out"
+    quota=${GLASS_LIBRARY_CPUS:-1}
+    set -- -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_ACTIONS=1 -e GLASS_LIBRARY_SETTLING="$quota"
+    if [ "$quota" != unrestricted ]; then set -- "$@" --cpus="$quota"; fi
+    run_window "$@"
+    if [ "$(uname -s)" = Darwin ]; then
+        xcrun swiftc reference/interaction/LibraryActionReadback.swift -o "$out/read-receipts"
+        "$out/read-receipts" "$out" --settling
+        "${PYTHON:-python3}" scripts/verify-library-actions.py "$out" --settling
+    else
+        echo "Captured the receipt samples in $out. Use LibraryActionReadback.swift with --settling on Mac for text verification."
+    fi
+    exit 0
+fi
 if [ "$example" = slider_trace ]; then
     scale=2
     for schedule in standard early painted; do

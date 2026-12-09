@@ -217,10 +217,21 @@ if os.environ.get("GLASS_LIBRARY_SETTINGS") == "1":
     sys.exit(0)
 
 if os.environ.get("GLASS_LIBRARY_ACTIONS") == "1":
+    settling = []
     def record(name):
+        started = time.monotonic()
         time.sleep(.45)
         path = out/(name+".png")
         snapshot(backend, windows()[original], str(path))
+        if os.environ.get("GLASS_LIBRARY_SETTLING") and name in ("reviewed", "removed", "navigate"):
+            for deadline in (0, 1, 2):
+                sample = name if not deadline else f"{name}-{deadline}s"
+                if deadline:
+                    time.sleep(max(0, started + deadline - time.monotonic()))
+                    snapshot(backend, windows()[original], str(out/(sample + ".png")))
+                settling.append(dict(state=sample, elapsed_ms=round(1000 * (time.monotonic()-started))))
+            (out/"settling.json").write_text(json.dumps(dict(backend=backend, scale=scale, appearance=os.environ["GLASS_APPEARANCE"],
+                cpu_quota=os.environ["GLASS_LIBRARY_SETTLING"], states=settling), indent=2)+"\n")
         with Image.open(path) as image:
             size = [v/scale for v in image.size]
         entries = list(nodes(root))

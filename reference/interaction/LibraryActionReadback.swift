@@ -4,9 +4,10 @@ import CryptoKit
 import Vision
 
 let dir = URL(fileURLWithPath: CommandLine.arguments[1])
+let timing = CommandLine.arguments.dropFirst(2).first == "--settling"
 let report =
   try JSONSerialization.jsonObject(
-    with: Data(contentsOf: dir.appendingPathComponent("observations.json"))) as! [String: Any]
+    with: Data(contentsOf: dir.appendingPathComponent(timing ? "settling.json" : "observations.json"))) as! [String: Any]
 var result = [String: Any]()
 for state in report["states"] as! [[String: Any]] {
   let name = state["state"] as! String
@@ -25,4 +26,4 @@ for state in report["states"] as! [[String: Any]] {
   ]
 }
 try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]).write(
-  to: dir.appendingPathComponent("readback.json"))
+  to: dir.appendingPathComponent(timing ? "settling-readback.json" : "readback.json"))

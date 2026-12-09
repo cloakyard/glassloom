@@ -6,6 +6,9 @@ python=${PYTHON:-python3}
 "$python" scripts/progress.py
 "$python" scripts/verify-library-settings.py --check-recorded
 "$python" scripts/verify-library-actions.py --check-recorded
+for receipt in unrestricted/light unrestricted/dark one-cpu/light one-cpu-repeat/light; do
+    "$python" scripts/verify-library-actions.py "evidence/interaction/library-actions/settling/$receipt" --settling --check-recorded
+done
 "$python" scripts/verify-library.py --check-recorded
 for theme in light dark; do
     "$python" scripts/verify-library-settings.py "evidence/interaction/library-settings/linux/$theme" --linux "$theme" --check-recorded
