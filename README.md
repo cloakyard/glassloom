@@ -2,7 +2,7 @@
 
 **Liquid Glass surfaces and controls for native Rust apps built with GPUI.**
 
-[Get started](#getting-started) · [Integration guide](docs/integration.md) · [Showcase](site) · [Source](crates/glassloom/src/lib.rs) · [Cloakyard](https://cloakyard.com/) · [Support](https://ko-fi.com/sumitsahoo21)
+[Get started](#getting-started) · [Integration guide](docs/integration.md) · [Showcase source](site) · [0.1.0 release candidate](release/0.1.0) · [Source](crates/glassloom/src/lib.rs) · [Cloakyard](https://cloakyard.com/) · [Support](https://ko-fi.com/sumitsahoo21)
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
@@ -13,6 +13,8 @@
 <p align="center">
   <img src="evidence/comparison.png" alt="Matched native window crops showing GPUI and SwiftUI rendering Clear, Regular, and the custom Frosted composition over the same chart" width="860">
 </p>
+
+The planned showcase and integration guide will live at [glassloom.cloakyard.com](https://glassloom.cloakyard.com). The [0.1.0 release notes](release/0.1.0) track the candidate and public Cargo installation.
 
 ## Overview
 
@@ -108,11 +110,11 @@ For an existing Rust app, the guide covers the local Cargo dependency, paint ord
 
 Run `cargo run --locked -p glassloom-probe` for the interactive lab. On macOS 26 or later, compare both styles against real SwiftUI. [Measurement instructions](docs/integration.md#compare-a-change-against-swiftui)
 
-Run the showcase from this checkout with Node.js 22.23.4 or newer and pnpm. The site uses the same capture files as the native verifier.
+Run the showcase from this checkout with Node.js 22.23.4 or newer and npm. The site uses the same capture files as the native verifier.
 
 ```sh
-pnpm --dir site install --frozen-lockfile
-pnpm --dir site dev
+npm --prefix site ci
+npm --prefix site run dev
 ```
 
 ## Design and assets
@@ -134,7 +136,7 @@ The showcase follows Cloakyard Air 1.8.13. The illustrated contour map introduce
 
 ## Deployment and releases
 
-The library is a developer preview distributed as a standalone Cargo path dependency. Build the static showcase with `pnpm --dir site build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
+The library is a developer preview distributed as a standalone Cargo path dependency. Build the static showcase with `npm --prefix site run build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
 
 ## Contributing
 

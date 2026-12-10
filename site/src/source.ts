@@ -209,6 +209,7 @@ export const sources = [
   { path: "evidence/interaction/switch/braking/rim.json", file: "switch-rim", label: "Held switch reflections on teal and plum" },
   { path: "evidence/interaction/switch/travel/summary.json", file: "switch-travel", label: "Switch width, position and timing across 48 Mac crossings" },
   { path: "evidence/interaction/switch/results.json", file: "switch-results", label: "Switch motion, geometry and color measurements" },
+  { path: "release/0.1.0/slider.rs", file: "registry-slider.rs", label: "Standalone slider for the Glassloom 0.1 crate" },
   { path: "crates/glassloom/examples/slider.rs", file: "slider-example.rs", label: "Glass slider example application" },
   { path: "crates/glassloom/src/slider_control.rs", file: "slider-control.rs", label: "Glass slider control" },
   { path: "evidence/interaction/slider/motion/results.json", file: "slider-motion", label: "Slider lift, reversal, recoil and release against SwiftUI" },

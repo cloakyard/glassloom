@@ -2,6 +2,8 @@
 // Group the rendered repository Markdown into the same sections as the policy.
 // The input is trusted, build-time content from the integration guide and roadmap.
 const html = (await Astro.slots.render("default"))
+  .replaceAll('href="../release/0.1.0/slider.rs"', 'href="/source/registry-slider.rs.txt"')
+  .replaceAll('href="../release/0.1.0/README.md"', 'href="https://github.com/cloakyard/glassloom/blob/dev/release/0.1.0/README.md"')
   .replaceAll('href="research.md#windows-bitmap-color-and-shape-comparisons"', 'href="/showcase/studies/#bitmap-images"')
   .replaceAll('href="research.md#windows-sheet-dismissal"', 'href="/showcase/studies/#glass-sheet"')
   .replaceAll('href="research.md#windows-menu-activation"', 'href="/showcase/studies/#glass-menu"')

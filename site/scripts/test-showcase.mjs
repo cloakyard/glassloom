@@ -10,6 +10,7 @@ async function checkShell(page, route, width, textSize) {
   await page.evaluate(size => { document.documentElement.style.fontSize = size + "px"; }, textSize);
   assert.equal(await page.locator("h1").count(), 1);
   assert.match(await page.title(), /Glassloom/);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), new URL(route, "https://glassloom.cloakyard.com").href);
   assert.equal(await page.locator(".air-page-brand span").textContent(), "Glassloom");
   assert.equal(await page.locator(".air-page-brand").getAttribute("aria-label"), "Glassloom home");
   const repo = process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "") || "https://github.com/cloakyard/glassloom";
@@ -34,6 +35,10 @@ async function checkShell(page, route, width, textSize) {
     assert.match(await registry.innerText(), /Planned for the public release/);
     assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom");
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
+    assert.equal(await registry.locator('a[href="/source/registry-slider.rs.txt"]').count(), 1);
+    const sample = await page.request.get(new URL("/source/registry-slider.rs.txt", origin).href);
+    assert.equal(sample.status(), 200);
+    assert.match(await sample.text(), /glassloom::gpui_linux::current_platform/);
     for (const platform of ["macos", "linux", "shared"]) {
       assert.equal(await registry.locator(`a[href="/source/registry-${platform}.txt"]`).count(), 1);
     }
@@ -2398,6 +2403,8 @@ for (const engine of [chromium, webkit, firefox]) {
     }
     const missing = await page.goto(new URL("/missing-glass-example/", origin).href);
     assert.equal(missing.status(), 404);
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+    assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
