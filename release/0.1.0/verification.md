@@ -18,6 +18,14 @@ The release workspace at `61a1138e` reproduced all 13 reviewed archive hashes on
 
 On December 10 the public index returned HTTP 404 for all 13 names. The physical Vulkan and Windows GPU checks, maintainer publishing access and first public installation on each platform remain open.
 
+## First-publication preflight
+
+On December 10, macOS rebuilt the candidate from `e3afa25a`. The locked workspace publish dry run reproduced all thirteen reviewed archives. A separate single-package dry run for `glassloom-gpui-desktop` reproduced the same bytes from the retained workspace. The public sparse index returned 404 for each of the thirteen names. The signed-in crates.io account showed a verified maintainer email. The release Cargo environment still needs a token with first-publication access to the thirteen names.
+
+The fresh macOS and Linux consumers each passed all sixteen API tests. The Mac slider passed its accessibility replay. Linux matched all 56 resting images across both appearances on X11 and Wayland at 1× and 2×. Ubuntu reproduced the release hashes independently. The Windows MSVC job passed the same sixteen tests with default features and with D3D11 glass. It recorded 15,481 changed capsule pixels between glass and opaque and preserved the surface on resize and restore. The Linux and Windows adapters were software renderers. [Ubuntu package and Windows run](https://github.com/cloakyard/glassloom/actions/runs/48498999222)
+
+The [publish runbook](README.md#publish-and-verify-the-public-install) includes the new-crate rate limit and a read-only public-archive check for resuming the first upload. The first public Cargo install on each platform follows publication.
+
 ## Earlier rehearsal
 
 The platform results below describe the earlier 0.1.0 rehearsal (Glassloom SHA-256 `a6ab6128af4f0bffbdc6b907c4d2c29eebe43d41592ceed668b6e9433b0fcb4c`).
