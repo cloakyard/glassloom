@@ -1,12 +1,16 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "glassloom",
+  "main": "film-worker.js",
+  "build": { "command": "node scripts/prepare-film-worker.mjs" },
   "compatibility_date": "2026-12-10",
   "workers_dev": false,
   "preview_urls": false,
   "previews": {},
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/media/glassloom-0.1-preview.mp4"],
     "not_found_handling": "404-page"
   },
   "routes": [{ "pattern": "glassloom.cloakyard.com", "custom_domain": true }]

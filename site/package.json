@@ -14,6 +14,7 @@
     "preview": "astro preview",
     "verify": "npm run build && npm run check:worker",
     "check:worker": "wrangler deploy --dry-run",
+    "test:film-delivery": "node scripts/test-film-delivery.mjs",
     "test:docs": "node scripts/test-docs.mjs",
     "test:showcase": "node scripts/test-showcase.mjs"
   },
