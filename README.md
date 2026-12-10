@@ -72,41 +72,19 @@ The Rust material samples its own window on the GPU. The native comparison tool 
 
 ## Getting started
 
-**Planned crates.io release** · Once published, add the library to an existing Rust app with `cargo add glassloom`. Cargo will fetch the matching renderer automatically. The [same package](docs/integration.md#install-from-cratesio) passed temporary registry tests on macOS and Linux. Windows passed Rust cross-checks and still needs a native run. The developer preview still uses the checkout below.
-
-Create a standalone Rust app with an interactive Clear–Regular–Frosted slider. Start with Rust, Python 3 and either Xcode on macOS or the [Linux development libraries](docs/integration.md#use-the-linux-wgpu-port).
+Glassloom 0.1.0 is awaiting publication on crates.io. After publication, add it to your Rust app with Cargo.
 
 ```sh
-git clone --depth 1 https://github.com/cloakyard/glassloom.git
-cd glassloom
-./scripts/install ../my-glassloom-app
-cd ../my-glassloom-app
-cargo run
+cargo add glassloom@0.1.0
 ```
 
-The new app carries its own patched GPUI source in `vendor/glassloom`. Import the controls with `use glassloom::{GlassButton, GlassSlider};` and GPUI through `glassloom::gpui`. For an existing app, [install the library only](docs/integration.md#install-into-an-existing-app). See the [0.1 API compatibility policy](docs/integration.md#api-compatibility) for upgrade and test instructions.
+Import the controls and their renderer with `use glassloom::{GlassSlider, gpui};`. Cargo selects Metal on macOS and wgpu on Linux. On Windows, add `--features windows-glass` for D3D11 refraction.
 
-To run the macOS surface example from the original checkout, use the following commands.
-
-```sh
-./scripts/prepare
-cargo run --locked -p glassloom --example surface
-```
-
-On a Linux desktop with the system libraries listed in the integration guide, run the window lab.
-
-```sh
-./scripts/prepare-linux
-cargo run --locked --manifest-path ports/linux/Cargo.toml --example linux_glass
-```
-
-For an existing Rust app, the guide covers the local Cargo dependency, paint order, fallback and a complete integration example. [Integration guide](docs/integration.md) · [Example application](crates/glassloom/examples/surface.rs)
-
-[Platform support and reproducible checks](docs/integration.md#platform-support) · [Surface recovery](docs/research.md#drawing-surface-recovery) · [1080p and 4K frame times](docs/research.md#metal-frame-times) · [Metal buffering tradeoffs](docs/research.md#metal-buffering)
+Build a [first app](docs/integration.md#start-a-standalone-app) with the [standalone slider](release/0.1.0/slider.rs), or [add Glassloom to an existing window](docs/integration.md#install-into-an-existing-app). [Platform prerequisites](docs/integration.md#platform-support) · [0.1 API compatibility](docs/integration.md#api-compatibility) · [Release status](docs/roadmap.md#cratesio-release)
 
 ## Development
 
-Run `cargo run --locked -p glassloom-probe` for the interactive lab. On macOS 26 or later, compare both styles against real SwiftUI. [Measurement instructions](docs/integration.md#compare-a-change-against-swiftui)
+For renderer development, run `./scripts/prepare` in the repository (`./scripts/prepare-linux` for the Linux lab). Run `cargo run --locked -p glassloom-probe` for the interactive lab. On macOS 26 or later, compare both styles against real SwiftUI. [Measurement instructions](docs/integration.md#compare-a-change-against-swiftui)
 
 Run the showcase from this checkout with Node.js 22.23.4 or newer and npm. The site uses the same capture files as the native verifier.
 
@@ -134,7 +112,7 @@ Glassloom’s [layered prism mark](artwork/Glassloom.icon) and [social preview](
 
 ## Deployment and releases
 
-The library is a developer preview distributed as a standalone Cargo path dependency. Build the static showcase with `npm --prefix site run build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
+The 0.1.0 crates.io release candidate and publication checklist are in the [release notes](release/0.1.0/README.md). Build the static showcase with `npm --prefix site run build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
 
 ## Contributing
 

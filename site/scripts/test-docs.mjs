@@ -11,6 +11,7 @@ for (const engine of [chromium, webkit, firefox]) {
     const context = await browser.newContext({ baseURL: origin });
     const page = await context.newPage();
     await page.goto("/docs/");
+    assert.equal(await page.getByText("Local Metal dependency", { exact: true }).count(), 0);
     const menu = page.getByRole("navigation", { name: "Main" });
     for (const url of topics) assert.equal(await menu.locator(`a[href="${url}"]`).count(), 1, url);
 

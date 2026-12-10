@@ -15,7 +15,7 @@ Report [SwiftUI component coverage](../../../docs/components.md) separately from
 
 ## Build a surface
 
-Run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p glassloom --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/glassloom`. Keep changes to generated `.deps/gpui` reproducible by maintaining the ordered patches consumed by `scripts/prepare`. Check both a fresh installation and an upgrade from the previous preview.
+For an application, use the versioned crates.io dependency in [the installation guide](../../../docs/integration.md#install-from-cratesio) and the GPUI re-exports. Keep the publication status explicit until a clean public install passes. For work on Glassloom itself, run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p glassloom --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/glassloom`. Keep changes to generated `.deps/gpui` reproducible by maintaining the ordered patches consumed by `scripts/prepare`. Check both a fresh installation and an upgrade from the previous preview.
 
 Place the material after the backdrop primitives and before its foreground children. Preserve the host’s layout, hit targets, keyboard behavior and accessibility roles. Use the opaque treatment for explicit reduced transparency. Keep macOS reference code in `reference/` and the probe so applications can depend on the Rust crate alone.
 

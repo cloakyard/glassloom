@@ -3,11 +3,11 @@ title: Glassloom documentation
 description: Build a native Rust app with Glassloom, choose a glass material and integrate controls on macOS, Windows and Linux.
 ---
 
-Glassloom brings Liquid Glass surfaces and controls to native Rust apps built with GPUI. The 0.1 developer preview is available from source. Public installation from crates.io is pending.
+Glassloom brings Liquid Glass surfaces and controls to native Rust apps built with GPUI. Version 0.1.0 is awaiting publication on crates.io. Once published, add it to your app with `cargo add glassloom@0.1.0`.
 
 ## Start here
 
-1. [Run your first app](/docs/start-a-standalone-app/) on macOS or Linux, or [build the Windows example](/docs/try-windows-d3d11/).
+1. [Run your first app](/docs/start-a-standalone-app/) on macOS, Linux or Windows. On Windows you can [enable D3D11 glass](/docs/try-windows-d3d11/).
 2. [Place a glass surface](/docs/put-glass-behind-content/) between the backdrop and the foreground content.
 3. [Add a slider](/docs/add-a-glass-slider/) and [connect the appearance setting](/docs/give-users-an-appearance-setting/) to switch between Clear, Regular and Frosted.
 

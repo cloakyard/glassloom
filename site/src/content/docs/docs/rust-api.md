@@ -13,7 +13,7 @@ From an app that already builds with Glassloom, generate the API reference with 
 cargo doc --package glassloom --no-deps --open
 ```
 
-[Install the developer preview](/docs/start-a-standalone-app/) or check the [Cargo release status](/docs/install-from-cratesio/).
+[Add the crate to your app after publication](/docs/start-a-standalone-app/) or check the [Cargo release status](/docs/install-from-cratesio/).
 
 ## Find a type
 

@@ -1,118 +1,69 @@
 ## Install from crates.io
 
-**Planned for the public release.** Glassloom is a library. After publication, run [`cargo add`](https://doc.rust-lang.org/cargo/commands/cargo-add.html) in an existing Rust project.
+Glassloom 0.1.0 is awaiting publication on crates.io. Once published, add the library from your app directory.
 
 ```sh
-cargo add glassloom
+cargo add glassloom@0.1.0
 ```
 
-Import the controls and GPUI together with `use glassloom::{GlassButton, GlassSlider, gpui};`. Cargo will resolve the compatible renderer. Applications will need no Glassloom checkout, installer, vendored source, path dependency or Cargo patch. Platform build tools and system libraries still apply. The developer preview below uses local sources until the crates.io release is verified.
-
-The [0.1.0 release notes](../release/0.1.0/README.md) track publication readiness. After publication, copy the [standalone 0.1 slider](../release/0.1.0/slider.rs) into `src/main.rs` and run `cargo run`. On Windows, enable `windows-glass` to exercise the D3D11 glass renderer.
+Cargo selects the matching GPUI renderer for macOS, Linux or Windows. Import controls and GPUI through `glassloom::{GlassSlider, gpui}`. For platform setup and a complete example, follow [Start a standalone app](#start-a-standalone-app). The [release checklist](roadmap.md#cratesio-release) tracks publication and verification of the public package.
 
 ### Rehearse a registry install
 
-On a Mac with stable Rust, Xcode, Git, Accessibility access and Docker, run `./scripts/check-registry both` from the checkout. This [maintainer check](../scripts/check-registry) packages Glassloom once, removes the staging sources and installs the same archive in two external apps. Both apps use the same slider source and depend directly on Glassloom alone. Each gets a separate temporary registry. No publishing token or upload is involved.
-
-The [shared package results](../evidence/installation/0.1/registry-shared/build.txt) include archive checksums and the 0.1 API test on both hosts. Cargo selects one GPUI revision per target. Applications import `glassloom::gpui` on both systems. The packaged Linux app starts with `Application::with_platform(glassloom::gpui_linux::current_platform(false))`. The Metal app uses `Application::new()`.
-
-- **macOS** · Run `./scripts/check-registry macos` for the Metal app alone. Packaging on the host requires Python 3.11 or later. Set `PYTHON` to that interpreter if needed. The test checks the slider’s accessible name, focus, range, increment, decrement, snapping and clamping.
-- **Linux** · Run `./scripts/check-registry linux` with Docker for the Linux app alone. The test exercises slider input, accessibility, stretch and recoil under X11 and Wayland at 1× and 2× in both appearances. All 56 resting images matched a fresh build of the pinned preview on arm64 Mesa llvmpipe. An earlier 2× Wayland run lagged after Escape and during a drag. Hardware rendering remains unverified.
-- **Windows** · The Mac check inspects Cargo’s MSVC dependency selection with and without `windows-glass`. With the `x86_64-pc-windows-gnu` Rust target and a compatible C/C++ cross-toolchain, run `GLASSLOOM_CHECK_WINDOWS=1 ./scripts/check-registry macos` to type-check the slider and API in both configurations. Native checkout tests also exercise the Windows compiler and WARP. The [0.1.0 packaged consumer](../release/0.1.0/README.md) passed the native API tests and a glass-versus-opaque resize test on the Microsoft Basic Render Driver. Physical GPU checks remain open.
-
-The earlier [Mac build](../evidence/installation/0.1/registry-macos.txt) and [Linux build](../evidence/installation/0.1/registry-linux/build.txt) used separate archives. Follow the [release checklist](roadmap.md#cratesio-release) before switching the public install instructions to crates.io.
+Release maintainers can reproduce the tests in the [0.1.0 release notes](../release/0.1.0/README.md). The [packaged consumer checks](../release/0.1.0/verification.md) cover macOS Metal, Linux software Vulkan and Windows MSVC on the Microsoft Basic Render Driver.
 
 ## Start a standalone app
 
-Clone [Glassloom on GitHub](https://github.com/cloakyard/glassloom) and install the starter beside the checkout. The app opens with a working glass strength slider. Drag from Clear through Regular to Frosted to see the lens react over a stripe.
+After the [0.1.0 release on crates.io](#install-from-cratesio), create a binary project with Rust and Cargo. The example opens a window with a slider that moves the material from Clear through Regular to Frosted.
 
 ```sh
-git clone --depth 1 https://github.com/cloakyard/glassloom.git
-cd glassloom
-./scripts/install ../my-glassloom-app
-cd ../my-glassloom-app
+cargo new my-glassloom-app
+cd my-glassloom-app
+cargo add glassloom@0.1.0
+```
+
+Save the [standalone slider](../release/0.1.0/slider.rs) as `src/main.rs`, replacing Cargo’s Hello World example. Then run the app.
+
+```sh
 cargo run
 ```
 
-Use Rust, Python 3, curl, tar and patch. On macOS install Xcode. On Linux install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port). The installer selects the host renderer. Use `--platform macos` or `--platform linux` to prepare sources for a different machine. Each installation targets one platform. Windows uses a separate checkout workflow below.
-
-The [installer](../scripts/install) verifies the upstream archive, applies the renderer patches and puts the source in `vendor/glassloom`. It refuses existing destinations. The app can move independently of this checkout. Cargo still downloads third-party dependencies on a fresh machine. The first build trims the supplied lockfile to the application. Commit the resulting `Cargo.lock` and use `cargo build --locked` from then on.
+On macOS, install Xcode for Metal compilation. On Linux, install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port). On Windows, use the MSVC Rust toolchain, Visual Studio C++ build tools and the Windows SDK. To enable refraction on Windows, follow [Try Windows D3D11](#try-windows-d3d11). Commit the generated `Cargo.lock` with your app.
 
 ## Install into an existing app
 
-From the Glassloom checkout, use an unused sibling directory for the dependency. These commands leave your existing source files alone and let Cargo update your manifest.
+After publication, run `cargo add glassloom@0.1.0` in the package that owns your GPUI window. For a Cargo workspace, use `cargo add --package my-app glassloom@0.1.0`, replacing `my-app` with the member name.
 
-```sh
-./scripts/install --library-only ../glassloom-0.1
-cd ../my-app
-cargo add --path ../glassloom-0.1
-# Linux only
-cargo add --path ../glassloom-0.1/zed-linux/crates/gpui_linux
-```
-
-Import GPUI through `glassloom::gpui`. On Linux start with `Application::with_platform(gpui_linux::current_platform(false))`. If you already depend on GPUI, point that dependency and any crates.io patch to the same installed source. Use `../glassloom-0.1/gpui` on macOS and `../glassloom-0.1/zed-linux/crates/gpui` on Linux. Check `cargo tree -d` for duplicates. To upgrade, install to a new path, repoint all matching dependencies together, and rebuild before removing the old copy.
+Use `glassloom::gpui` for the window, entities and elements passed to Glassloom. On Linux the crate also exports `glassloom::gpui_linux` for platform startup. See the [standalone slider](../release/0.1.0/slider.rs) for conditional initialization and [the Cargo manifest entry](#add-the-crate-to-an-app) if you edit dependencies by hand.
 
 ## API compatibility
 
-The 0.1.x series preserves the public Rust calls in the [external consumer test](../crates/glassloom/tests/api_0_1.rs), the GPUI re-export and the material stops at 0, 0.5 and 1. Breaking changes to these calls require a new minor version and a migration guide. Pixel calibration, motion timing and the measured support of each backend can evolve. The Metal and Linux versions of GPUI have different platform APIs even though both report version 0.2.2.
-
-The [installation check](../scripts/check-consumer) moves the starter to a new path outside this checkout, builds it, runs the compatibility test and verifies that Cargo sees one local GPUI. Run the Mac check in a graphical session with Accessibility access. The Linux check uses Docker, X11 and Wayland with software Vulkan.
-
-```sh
-./scripts/check-consumer macos
-./scripts/check-consumer linux
-```
-
-The [Mac build](../evidence/installation/0.1/macos.txt) and [Linux build](../evidence/installation/0.1/linux.txt) passed. The installed slider reproduced the Mac accessibility values and the Linux interaction reports at 1× and 2× in light and dark appearances. A separate [SwiftUI slider replay](../evidence/installation/0.1/slider/slider.json) matched the thumb width at rest and after release. The maximum difference during interaction was 1 pt.
-
-The remaining examples below run from a development checkout. Use them to modify the renderer or reproduce the studies.
+The 0.1.x series preserves the public Rust calls in the [external consumer test](../crates/glassloom/tests/api_0_1.rs), the GPUI re-export and the material stops at 0, 0.5 and 1. Breaking changes to these calls require a new minor version and a migration guide. Pixel calibration, motion timing and the measured support of each backend can evolve. Use `cargo update -p glassloom` to take available updates within your app’s version requirement. The [release verification](../release/0.1.0/verification.md) records platform coverage.
 
 ## Prepare the macOS Metal preview
 
-Use a stable Rust toolchain with Cargo and Python 3 for the renderer preparation scripts. The verified macOS build used Rust 1.100.1 and Xcode 27.2. Use the default GPUI Metal backend to see refraction. Building the SwiftUI comparison also requires an Xcode SDK for macOS 26 or newer and a Mac running macOS 26 or newer to capture it.
-
-From the root of your `glassloom` checkout, run the following commands.
-
-```sh
-./scripts/prepare
-cargo run --locked -p glassloom --example surface
-```
-
-The first command downloads GPUI 0.2.2, checks its SHA-256 and applies the checked-in renderer patches. Running it in a checkout prepared for the original two-preset preview upgrades the renderer. The example opens a Rust window with a refracted stripe beneath a labeled capsule. The surface crate has no Swift compiler or screen-capture dependency. Use the probe binary when you want the Apple reference views.
+Install Xcode and a stable Rust toolchain. The macOS candidate was built with Rust 1.100.1 and Xcode 27.2. In the [first app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects the Metal renderer. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
 
 ## Add the crate to an app
 
-Assume `my-app/` and `glassloom/` are sibling directories. Prepare the Glassloom checkout first, then add this entry to your app’s `Cargo.toml`.
+After 0.1.0 is published, add this registry dependency under `[dependencies]` in your app’s `Cargo.toml`. It is equivalent to `cargo add glassloom@0.1.0`.
 
 ```toml
 [dependencies]
-glassloom = { path = "../glassloom/crates/glassloom" }
+glassloom = "0.1.0"
 ```
 
-Import GPUI through `glassloom::gpui`. An existing application that imports GPUI directly must point its direct dependency to the same `../glassloom/.deps/gpui` path. For transitive crates that depend on GPUI 0.2.2 from crates.io, add `[patch.crates-io]` with `gpui = { path = "../glassloom/.deps/gpui" }` at the consuming workspace root. Git dependencies on another GPUI revision need to be aligned separately. Check `cargo tree -d` for duplicate GPUI sources if element types fail to match. The standalone installer above packages the renderer with your app.
+Import GPUI using `glassloom::gpui` throughout code that exchanges elements, entities or window handles with Glassloom. Cargo selects the compatible renderer for the build target.
 
 ## Use the Linux wgpu port
 
-The Linux preview compiles the same Rust surface against the GPUI and wgpu crates from Zed revision `36c5ebed81ffafb8593696b29364ec3daaf1ade5`. Its separate manifest keeps each app on one compatible GPUI version. The root Metal manifest still selects the opaque fallback when built on Linux.
+The crates.io package selects wgpu on Linux. Install the Rust toolchain, a C/C++ compiler and the development libraries for X11/XCB, Wayland, xkbcommon, Fontconfig, FreeType, ALSA, OpenSSL, udev and Vulkan. The [Linux build environment](https://github.com/cloakyard/glassloom/blob/main/ports/linux/Dockerfile) lists the Debian package names. Run the [first app](#start-a-standalone-app) in an X11 or Wayland session with a working Vulkan driver.
 
-On a Linux desktop, install Rust 1.100.1 or a compatible newer stable toolchain, Python 3, curl, patch, a C/C++ toolchain and the development libraries in `ports/linux/Dockerfile`. These include X11/XCB, Wayland, xkbcommon, Fontconfig, ALSA and Vulkan. Run these commands from the repository root in an X11 or Wayland session with a Vulkan driver.
+Use `glassloom::gpui::Application::with_platform(glassloom::gpui_linux::current_platform(false))` on Linux. Cargo resolves both re-exports through your Glassloom dependency.
 
-```sh
-./scripts/prepare-linux
-cargo run --locked --manifest-path ports/linux/Cargo.toml --example linux_glass
-```
+### Linux renderer studies
 
-Press **1**, **3** and **5** for Clear, Regular and Frosted. The arrow keys adjust strength in 1% increments. Press **S** to move the chart, **T** to show tonal steps, **C** to clip the lens and **O** to add an overlapping lens.
-
-For a consuming Linux app beside this checkout, use these dependencies. Import the UI types from `glassloom::gpui` and initialize the application with `Application::with_platform(gpui_linux::current_platform(false))`. The window lab in `ports/linux/examples/linux_glass.rs` shows the full startup and paint order.
-
-```toml
-[dependencies]
-glassloom = { path = "../glassloom/ports/linux" }
-gpui_linux = { path = "../glassloom/.deps/zed-linux/crates/gpui_linux" }
-```
-
-The Linux renderer [limits each backdrop copy](research.md#linux-backdrop-copies) to the area the lens samples. On readable Vulkan surfaces it [draws directly into the window](research.md#direct-linux-rendering). Render-only surfaces use an intermediate texture automatically. Run `./scripts/prepare-linux` and rebuild an existing checkout. New installations include both paths. Application code and the strength scale stay the same.
+The Linux renderer [limits each backdrop copy](research.md#linux-backdrop-copies) to the area the lens samples. On readable Vulkan surfaces it [draws directly into the window](research.md#direct-linux-rendering). Render-only surfaces use an intermediate texture automatically.
 
 Run `./scripts/compare-linux --regions` with Docker to compare full copies, local copies and direct rendering on software Vulkan. For a controlled 2× slider test, run `./scripts/compare-linux --slider --load` with CPUs 0 and 1 available to Docker and `PYTHON` pointing to the measurement environment. This exercises both rendering paths on X11 and Wayland in both launch orders. The normal `--slider` test keeps its stricter checks on every moving frame.
 
@@ -120,7 +71,7 @@ To reproduce the visual checks on a machine with Docker, run `./scripts/compare-
 
 ## Check Clear reflections
 
-The [Clear rim comparison](research.md#clear-rim-calibration) covers the ordinary active surface below Regular strength. Existing apps get the new response after preparing and rebuilding their checkout. Standalone installations can install a fresh copy into a new directory and update their Cargo path. The appearance scale and control APIs are unchanged.
+The [Clear rim comparison](research.md#clear-rim-calibration) covers the ordinary active surface below Regular strength. The appearance scale and control APIs are unchanged.
 
 On a Mac with standard contrast and transparency, capture the eight backdrops and the strength sweep in both appearances. Keep the probe in front throughout. The second command checks the saved comparison without opening any windows.
 
@@ -145,12 +96,19 @@ The [calibration study](research.md#regular-capsule-calibration) includes the la
 
 ## Try Windows D3D11
 
-Use the checkout for the experimental Windows renderer. The standalone installer supports macOS and Linux. Windows keeps the opaque fill unless you enable the `windows-glass` feature. Native Windows tests cover the Direct3D compiler, WARP and six light and dark [SwiftUI material comparisons](research.md#native-windows-readback).
-
-Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK. In Git Bash, make sure `python3`, `git`, `curl`, `tar` and `cargo` are available. Run these commands from the repository root.
+Windows uses opaque surfaces by default. After publication, add the crate with the `windows-glass` feature to enable D3D11 refraction. Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK.
 
 ```sh
-./scripts/prepare
+cargo add glassloom@0.1.0 --features windows-glass
+```
+
+Run the [standalone slider](#start-a-standalone-app) with `cargo run`. The [Windows comparisons](research.md#native-windows-readback) cover WARP and six matched material captures in light and dark appearances.
+
+### Reproduce the Windows renderer tests
+
+For contributors working on the renderer, run these fixtures in the development workspace.
+
+```sh
 cargo test --locked -p glassloom --features windows-glass --test d3d11
 cargo run --locked -p glassloom --features windows-glass --example surface
 ```
@@ -165,13 +123,6 @@ To save the six tonal crops locally, run these commands in Git Bash. Pillow and 
 export GLASSLOOM_WARP_OUTPUT="$PWD/target/windows-study/warp"
 cargo test --locked -p glassloom --features windows-glass --test d3d11
 python scripts/verify-windows.py target/windows-study/warp --warp
-```
-
-For an existing app, use a path to the checked-out crate after preparation. Import GPUI through `glassloom::gpui` to share the same renderer.
-
-```toml
-[dependencies]
-glassloom = { path = "../glassloom/crates/glassloom", features = ["windows-glass"] }
 ```
 
 ### Compare drawing on Windows
@@ -277,7 +228,7 @@ The default clipboard belongs to the system. Pass `.private_clipboard(board.clon
 
 ## Open a searchable library window
 
-Run `cargo run --locked -p glassloom --example library` in a prepared macOS checkout. Select a place, resize the window, then press Command-F and type “p”. Choose Next to select Pine. New Window opens a fresh list with Lake selected. Close it to return to Pine. The Linux and Windows examples use Ctrl-F.
+Run `cargo run --locked -p glassloom --example library` in the macOS development workspace. Select a place, resize the window, then press Command-F and type “p”. Choose Next to select Pine. New Window opens a fresh list with Lake selected. Close it to return to Pine. The Linux and Windows examples use Ctrl-F.
 
 Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `group.open(cx)` returns a task with the new window handle or an opening error. The example calls `.detach_and_log_err(cx)` as it opens the window. Create the search field and list selection inside the view factory so each window owns its state.
 
@@ -635,7 +586,7 @@ fn shapes() -> impl IntoElement {
 
 Paint a backdrop first. The glass circle above has a diameter of 64 pt. The last surface fits a continuous capsule to its frame, following SwiftUI’s implicit glass shape. Use `GlassShape::Capsule.glass(GlassMaterial::Regular)` for circular ends.
 
-For a fixed radius, use `GlassSurface::new(GlassMaterial::Regular, px(16.)).continuous_corners(true)`. Add `.opaque(true)` to draw the curve with a solid fill. Plain `new` surfaces and joined groups keep circular corners. Call `.continuous_corners(false)` on the default shape to restore the previous contour. When upgrading a patched Mac checkout, rerun `./scripts/prepare` and rebuild so the Metal shader understands the new option.
+For a fixed radius, use `GlassSurface::new(GlassMaterial::Regular, px(16.)).continuous_corners(true)`. Add `.opaque(true)` to draw the curve with a solid fill. Plain `new` surfaces and joined groups keep circular corners. Call `.continuous_corners(false)` on the default shape to restore the previous contour.
 
 The live glass shader accepts a single corner radius. `Ellipse.glass(...)` and `UnevenRoundedRectangle { ... }.glass(...)` return `None`. Choose a fill or stroke for these two shapes.
 
@@ -788,11 +739,11 @@ A press belongs to a specific button. If the same button becomes available again
 
 This pairing covers the built-in text label. Set colors yourself for custom content. Shared toolbar surfaces and sheet openers retain their existing treatments.
 
-Use `.disabled(true)` to let the default [disabled label follow the glass color](research.md#disabled-labels-and-button-rims). When upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` for the Linux port and rebuild. No app code changes are needed. The treatment applies to standalone translucent buttons in the active window. Custom content, shared circles, sheet handoffs, inactive windows, opaque fallbacks and macOS Increase Contrast keep their existing text opacity.
+Use `.disabled(true)` to let the default [disabled label follow the glass color](research.md#disabled-labels-and-button-rims). The treatment applies to standalone translucent buttons in the active window. Custom content, shared circles, sheet handoffs, inactive windows, opaque fallbacks and macOS Increase Contrast keep their existing text opacity.
 
 To show [refraction over scrolling content](research.md#button-refraction-over-photographs-and-lines), paint the photograph or list first, then place the button above it in the same window. Keep the button fixed as the content moves. The renderer scales the bend with button height. No extra texture or scroll listener is required. The [continuous comparison](research.md#continuous-scrolling-behind-a-button) shows how the disabled label changes as each photograph passes underneath.
 
-The renderer samples across the button and adjusts narrow grayscale edges automatically. Rerun `./scripts/prepare` when upgrading the Metal renderer. To try the [optional Mac redraw request](research.md#contrast-across-a-button-and-redraw-timing), add one call after your existing state change in the scroll or drag handler.
+The renderer samples across the button and adjusts narrow grayscale edges automatically. To try the [optional Mac redraw request](research.md#contrast-across-a-button-and-redraw-timing), add one call after your existing state change in the scroll or drag handler.
 
 ```rust
 // After updating the backdrop position in your event handler
@@ -853,7 +804,7 @@ Focus follows the old tab order and wraps past missing controls. To choose a dif
 
 Try the [button grid](../crates/glassloom/examples/button/grid.rs) with Keyboard Navigation enabled on Mac or in a Linux session. P removes the Regular row. W removes the last row and the first button. H removes the Regular row and focuses Small Route. X clears the grid. E restores it. [Compare these changes with SwiftUI](research.md#focus-after-removing-several-buttons).
 
-After upgrading, rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux for the button rim renderer. Run the example below, or replace `button` with `button_sizes` to Tab through all five sizes and activate each with Space.
+Run the example below, or replace `button` with `button_sizes` to Tab through all five sizes and activate each with Space.
 
 ```sh
 # macOS
@@ -921,7 +872,7 @@ Space activates the focused button. Return, Shift-Return and repeated Return key
 
 ```sh
 cargo run --locked -p glassloom --example button_sizes -- --variants
-# Linux after ./scripts/prepare-linux
+# Linux development workspace
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example button_sizes -- --variants
 ```
 
@@ -945,7 +896,7 @@ Here `view` is a weak handle to your view, `save` is your handler and `can_save`
 
 ```sh
 cargo run --locked -p glassloom --example button_sizes -- --prominent
-# Linux after ./scripts/prepare-linux
+# Linux development workspace
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example button_sizes -- --prominent
 ```
 
@@ -989,11 +940,9 @@ Use `GlassSurface::horizontal_pair` and `GlassButton::on_shared_surface` directl
 
 ```sh
 # macOS
-./scripts/prepare
 cargo run --locked -p glassloom --example toolbar
 
 # Linux, in an X11 or Wayland session
-./scripts/prepare-linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example toolbar
 ```
 
@@ -1031,7 +980,7 @@ cargo run --locked -p glassloom --example toolbar -- --vertical
 cargo run --locked -p glassloom --example toolbar -- --mixed
 ```
 
-On Linux, replace `-p glassloom` with `--manifest-path ports/linux/Cargo.toml` after running `./scripts/prepare-linux`. Pass either layout flag to `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` for the Linux replay. [Working layout](../crates/glassloom/examples/toolbar/pair.rs) · [SwiftUI comparisons](research.md#vertical-and-mixed-size-toolbars)
+On Linux, replace `-p glassloom` with `--manifest-path ports/linux/Cargo.toml`. Pass either layout flag to `./scripts/compare-groups` on macOS or `./scripts/compare-linux --toolbar` for the Linux replay. [Working layout](../crates/glassloom/examples/toolbar/pair.rs) · [SwiftUI comparisons](research.md#vertical-and-mixed-size-toolbars)
 
 ### Set each gap independently
 
@@ -1070,7 +1019,7 @@ With NumPy and Pillow 10.1 or newer installed, run `python3 scripts/verify-conto
 
 ### Keep the toolbar rim visible
 
-Rerun `./scripts/prepare` on macOS or `./scripts/prepare-linux` on Linux and rebuild. Active Regular groups now draw a thin outer edge. The effect needs up to 1 pt of room around the group at 1× and 2×. If a parent clips the toolbar tightly, add the space to that parent. Keep the lens dimensions, button margins and hit areas unchanged.
+Active Regular groups now draw a thin outer edge. The effect needs up to 1 pt of room around the group at 1× and 2×. If a parent clips the toolbar tightly, add the space to that parent. Keep the lens dimensions, button margins and hit areas unchanged.
 
 To reproduce the [rim and highlight comparison](research.md#toolbar-rim-and-highlights), run `python3 scripts/verify-rim.py evidence/interaction/rim --linux` with NumPy and Pillow 10.1 or newer. This reads saved windows from both platforms. For a new Mac run, collect `./scripts/compare-groups` results for `--mixed`, `--vertical`, `--uneven` and `--uneven-vertical` under those four names without the leading dashes. Pass their parent directory to the verifier and omit `--linux` unless you also collected compositor captures. Compare on the same display profile as the baseline.
 
@@ -1136,7 +1085,7 @@ python3 scripts/verify-content.py evidence/interaction/live-text/repeat --live-t
 
 ### Check scroll pauses and fine lines
 
-The Regular material adapts to isolated details in the painted backdrop. Use the same surface API for layered groups. Keep the intended paint order and place any content that must stay sharp after both groups. Run `./scripts/prepare` to update an existing Metal checkout or `./scripts/prepare-linux` for the Linux renderer. Rebuild your application after updating. No extra timer or blur pass is needed.
+The Regular material adapts to isolated details in the painted backdrop. Use the same surface API for layered groups. Keep the intended paint order and place any content that must stay sharp after both groups. No extra timer or blur pass is needed.
 
 Run these commands separately in the same key 2× Mac session as the other toolbar checks. The first records both a stream and independent stills during pauses. Keep those measurements separate because SwiftUI’s light results depend on the capture method. The second compares 1, 2, 4 and 8 pt lines against backgrounds without a line. [Fine line measurements](research.md#fine-lines-through-two-layers)
 
@@ -1218,7 +1167,7 @@ An empty group has no aggregate value. This example displays it unchecked and di
 
 ```sh
 cargo run --locked -p glassloom --example checkbox
-# Linux preview after ./scripts/prepare-linux
+# Linux development workspace
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example checkbox
 ```
 
@@ -1246,7 +1195,7 @@ The regular-size button shows an accent when selected. Off and mixed look alike,
 
 ```sh
 cargo run --locked -p glassloom --example checkbox -- --button
-# Linux preview after ./scripts/prepare-linux
+# Linux development workspace
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example checkbox -- --button
 ```
 
@@ -1313,7 +1262,7 @@ for theme in light dark; do
 done
 ```
 
-On the Linux preview, a visible switch that can lift asks GPUI to prepare glass in the background after the first frame. This happens once per window renderer when no glass has drawn yet. Opaque, disabled and motion-free switches skip the request. Re-run `./scripts/prepare-linux` before rebuilding an older checkout. If a [press arrives during startup](research.md#first-switch-press-on-linux), the thumb follows the same spring and lift with a translucent fill and outline while the renderer prepares the lens. This temporary fill has no backdrop blur or refraction. On software Vulkan, the worker prepares a [smaller lens shader](research.md#faster-switch-refraction-on-software-vulkan) immediately. If the first draw stalls the window, the rising fade can take longer to complete. Pointer travel and release keep their original timing. No app timer or extra callback is needed.
+On the Linux preview, a visible switch that can lift asks GPUI to prepare glass in the background after the first frame. This happens once per window renderer when no glass has drawn yet. Opaque, disabled and motion-free switches skip the request. If a [press arrives during startup](research.md#first-switch-press-on-linux), the thumb follows the same spring and lift with a translucent fill and outline while the renderer prepares the lens. This temporary fill has no backdrop blur or refraction. On software Vulkan, the worker prepares a [smaller lens shader](research.md#faster-switch-refraction-on-software-vulkan) immediately. If the first draw stalls the window, the rising fade can take longer to complete. Pointer travel and release keep their original timing. No app timer or extra callback is needed.
 
 Use `./scripts/compare-linux --switch --first-press` to capture a first press and a repeat after the window has been visible for a second. Add `--cold` to skip preparation in the test binary. Append `--immediate` to either command to remove the pause. Use `--startup` instead to connect the pointer while the window opens, or `--startup-turn` to drag right, reverse and release before the long holds. Use `GLASS_APPEARANCE=dark` for the dark recordings. The verifier uses the measurement Python environment and the archived SwiftUI and Metal recordings.
 
@@ -1405,7 +1354,7 @@ root.when_some(self.sheet.as_ref(), |root, sheet| {
 
 Import `GlassSheet` and `SheetAction` from `glassloom`. Keep rendering the sheet during dismissal. At the end of the animation the callback receives one result and must remove the sheet. Keyboard input moves to the sheet as it opens. Cancel takes focus once the sheet settles. Tab and Shift-Tab cycle through the actions. Space activates the focused button, Return confirms and Escape cancels. Clicking outside leaves the sheet open. The opener regains focus before the callback. If your callback needs a particular destination, focus it there. Otherwise, when the opener disappears or becomes disabled, the sheet follows the original tab order to the next surviving control, wrapping once. If none of the recorded controls remain, it tries the first available stop in the repainted window. With no stops, focus clears.
 
-When upgrading an existing checkout, rerun `./scripts/prepare` on Mac or `./scripts/prepare-linux` for the Linux port. Both pinned GPUI versions need the new `FocusHandle::next_tab_stop` patch. Keep the opener’s focus handle stable and call `.presenting_sheet(self.sheet.as_ref())` on every render, including when the sheet is absent. This lets Space during dismissal reopen the sheet once. The queued action only runs if the window is active and that same opener is still focused and enabled. It never activates the fallback control.
+Keep the opener’s focus handle stable and call `.presenting_sheet(self.sheet.as_ref())` on every render, including when the sheet is absent. This lets Space during dismissal reopen the sheet once. The queued action only runs if the window is active and that same opener is still focused and enabled. It never activates the fallback control.
 
 ```sh
 # macOS
@@ -1569,7 +1518,7 @@ Run the [example](../crates/glassloom/examples/indicators.rs) and adjust the per
 
 ```sh
 cargo run --locked -p glassloom --example indicators
-# Linux, after ./scripts/prepare-linux
+# Linux development workspace
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example indicators
 ```
 
@@ -1622,7 +1571,7 @@ The default 20 × 24 pt face follows the compact Mac control. Use `.strength(fra
 
 ```sh
 cargo run --locked -p glassloom --example stepper
-# Linux, after ./scripts/prepare-linux
+# Linux development workspace
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example stepper
 ```
 
@@ -1671,11 +1620,9 @@ Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to supp
 
 ```sh
 # macOS
-./scripts/prepare
 cargo run --locked -p glassloom --example slider
 
 # Linux
-./scripts/prepare-linux
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example slider
 ```
 
@@ -2017,7 +1964,7 @@ fn tinted_surface(amount: f32, appearance: WindowAppearance) -> GlassSurface {
 }
 ```
 
-This helper leaves the desktop slider alone. At 50% tint it returns 0.75 in light mode and 0.55 in dark mode. It approximates active Regular glass. Keep `at_strength` for the full Clear through Frosted range. On Mac, Reduce Transparency takes priority over either choice, including when `.opaque(false)` is set. Use the [surface and foreground example](#put-glass-behind-content) to opt into the darker reduced Clear treatment. Rerun `./scripts/prepare` to update an existing Mac checkout.
+This helper leaves the desktop slider alone. At 50% tint it returns 0.75 in light mode and 0.55 in dark mode. It approximates active Regular glass. Keep `at_strength` for the full Clear through Frosted range. On Mac, Reduce Transparency takes priority over either choice, including when `.opaque(false)` is set. Use the [surface and foreground example](#put-glass-behind-content) to opt into the darker reduced Clear treatment.
 
 ### Replay the preference comparison
 
@@ -2029,7 +1976,7 @@ The optional live command `./scripts/compare-preferences --change-system-setting
 
 ## Test surface recovery
 
-The patched renderers automatically handle a replacement backing layer on Metal and a lost surface on Linux. Keep your view state in the application. Existing checkouts should rerun the appropriate preparation script. Standalone apps can install the updated dependency into a new directory and repoint Cargo.
+The patched renderers automatically handle a replacement backing layer on Metal and a lost surface on Linux. Keep your view state in the application.
 
 Run the [surface recovery study](research.md#drawing-surface-recovery) from the checkout. Use a 2× Mac with the same capture permissions as the native comparisons, standard contrast and transparency, and Pillow and NumPy installed. The Linux commands use the Docker window environment.
 
@@ -2048,7 +1995,7 @@ Use this matrix to choose a preview backend. The archived checks cover the confi
 | Platform | Rendering and appearance | Input and accessibility | Performance |
 | --- | --- | --- | --- |
 | macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
-| Linux wgpu | Separate port. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
+| Linux wgpu | Cargo selects the Linux renderer. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
 | Windows | Opaque by default. Opt-in D3D11 glass passed six WARP readbacks against SwiftUI. | The 96 DPI light Settings replay matched 13 SwiftUI states. Windows accessibility and physical GPU testing remain open. | Unmeasured. |
 
 To check the archived results on a clean checkout, use Python 3 with Pillow and NumPy. Run these commands from the repository root.
@@ -2068,7 +2015,6 @@ For a fresh comparison, use the [SwiftUI setup](#compare-a-change-against-swiftu
 Use a 2× Mac with a 120 Hz capable display, Xcode and a graphical session. Leave the test windows active and uncovered. The release probe opens 32 windows in sequence. Give each run a new output directory.
 
 ```sh
-./scripts/prepare
 cargo build --locked --release --features presentation-trace
 python3 scripts/frame_study.py target/my-frame-study --capture "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
 python3 scripts/frame_study.py target/my-frame-study --check-recorded

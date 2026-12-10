@@ -1,7 +1,9 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../crates/glassloom/examples/images/scene.rs"', 'href="/source/bitmap-scene.rs.txt"')
     .replaceAll('href="../release/0.1.0/slider.rs"', 'href="/source/registry-slider.rs.txt"')
+    .replaceAll('href="../release/0.1.0/verification.md"', 'href="https://github.com/cloakyard/glassloom/blob/main/release/0.1.0/verification.md"')
     .replaceAll('href="../release/0.1.0/README.md"', 'href="https://github.com/cloakyard/glassloom/blob/main/release/0.1.0/README.md"')
     .replaceAll('href="research.md#windows-bitmap-color-and-shape-comparisons"', 'href="/showcase/studies/#bitmap-images"')
     .replaceAll('href="research.md#windows-sheet-dismissal"', 'href="/showcase/studies/#glass-sheet"')
@@ -182,5 +184,6 @@ export function readingLinks(html) {
     .replaceAll('href="research.md#focus-after-removing-several-buttons"', 'href="/showcase/studies/#button-traversal"')
     .replaceAll('href="../crates/glassloom/examples/button/grid.rs"', 'href="/source/button-grid.rs.txt"')
     .replaceAll('href="research.md#press-drag-and-release"', 'href="/showcase/studies/#press-and-drag"')
-    .replaceAll('href="research.md#liquid-glass-behavior-coverage"', 'href="/source/research.md.txt"');
+    .replaceAll('href="research.md#liquid-glass-behavior-coverage"', 'href="/source/research.md.txt"')
+    .replaceAll('href="research.md#', 'href="https://github.com/cloakyard/glassloom/blob/main/docs/research.md#');
 }
