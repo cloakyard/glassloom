@@ -1,0 +1,40 @@
+{
+  "initial" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "0ccca92f7056ebafece1bc20e0ef27f1056a70ee661f27886c24577ce4e73aa3"
+  },
+  "returned" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lagoon",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Sheltered coast"
+    ],
+    "sha256" : "fec3210b397340f029f70c2113615cc2345f82ceed4945e95c80d62c25e9ff87"
+  }
+}

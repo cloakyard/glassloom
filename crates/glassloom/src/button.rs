@@ -1,11 +1,12 @@
 //! A desktop push button with a live glass face and one action shared by its input paths.
 use crate::{
-    GlassSurface,
+    CheckState, GlassSurface,
     focus::{fallback, focus, snapshot},
 };
 use gpui::{
     App, Context, ElementId, FocusHandle, HitboxBehavior, KeyDownEvent, MouseButton,
-    MouseMoveEvent, SharedString, Window, WindowAppearance, canvas, div, prelude::*, px, rgba,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, SharedString, Window, WindowAppearance, canvas,
+    div, prelude::*, px, rgba,
 };
 use std::rc::Rc;
 
@@ -25,13 +26,45 @@ fn keyboard_navigation(_cx: &App) -> bool {
     true
 }
 
+// AppKit keeps the current pointer sequence when another window of
+// this app becomes key. Losing the application still cancels tracking.
+fn same_app_handoff(window: &Window) -> bool {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    unsafe {
+        unsafe extern "C" {
+            fn gpg_button_app_active() -> bool;
+        }
+        !window.is_window_active() && gpg_button_app_active()
+    }
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    {
+        let _ = window;
+        false
+    }
+}
+
+// A small inactive button is a little brighter than an inactive panel.
+// Leave the separate system contrast treatment unchanged.
+fn inactive_face_offset() -> f32 {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    unsafe {
+        unsafe extern "C" {
+            fn gpg_button_increased_contrast() -> bool;
+        }
+        if gpg_button_increased_contrast() {
+            return 0.;
+        }
+    }
+    4. / 255.
+}
+
 fn tab_direction(key: &str, mut modifiers: gpui::Modifiers) -> Option<bool> {
     let backward = modifiers.shift;
     modifiers.shift = false;
     (key == "tab" && modifiers == Default::default()).then_some(backward)
 }
 
-#[derive(Clone, Copy, PartialEq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
 enum Tracking {
     #[default]
     Idle,
@@ -40,7 +73,27 @@ enum Tracking {
     },
 }
 
+impl Tracking {
+    fn interrupt(self, disabled: bool, blocked: bool) -> Self {
+        match self {
+            _ if blocked => Self::Idle,
+            // SwiftUI drops the highlight, but the original down can still
+            // finish if this same control is re-enabled before mouse-up.
+            Self::Pointer { .. } if disabled => Self::Pointer { inside: false },
+            _ => self,
+        }
+    }
+
+    fn moved(self, held: bool, inside: bool) -> Self {
+        match self {
+            Self::Pointer { .. } if held => Self::Pointer { inside },
+            _ => Self::Idle,
+        }
+    }
+}
+
 struct ButtonState {
+    lift: std::cell::Cell<Option<crate::toolbar_highlight::Lift>>,
     focus: FocusHandle,
     tracking: Tracking,
     target: HitTarget,
@@ -135,19 +188,124 @@ impl GlassButtonSize {
     }
 }
 
+/// Visual treatment of a standalone desktop action. Keyboard shortcuts are independent.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum GlassButtonStyle {
+    #[default]
+    Glass,
+    GlassProminent,
+    Bordered,
+    Plain,
+}
+
+impl GlassButtonStyle {
+    fn is_glass(self) -> bool {
+        matches!(self, Self::Glass | Self::GlassProminent)
+    }
+
+    // Both native flat styles use translucent ink. Plain changes only its
+    // label on press. Bordered instead changes the opacity of its capsule.
+    fn ink(self, dark: bool, pressed: bool, disabled: bool) -> u32 {
+        let alpha = match (self, disabled, pressed) {
+            (Self::Plain, true, _) => 0x70,
+            (Self::Plain, false, true) => 0xa3,
+            (_, true, _) => 0x40,
+            _ => 0xd9,
+        };
+        (if dark { 0xffffff00 } else { 0 }) | alpha
+    }
+}
+
+fn default_key(key: &str, modifiers: gpui::Modifiers) -> bool {
+    key == "enter"
+        && gpui::Modifiers {
+            shift: false,
+            ..modifiers
+        } == Default::default()
+}
+
+/// A text link. By default the operating system opens the destination.
+/// Use `on_open` to route it within the application or to enforce a URL policy.
+#[derive(IntoElement)]
+pub struct GlassLink {
+    button: GlassButton,
+    destination: SharedString,
+}
+
+impl GlassLink {
+    pub fn new(
+        id: impl Into<ElementId>,
+        title: impl Into<SharedString>,
+        destination: impl Into<SharedString>,
+    ) -> Self {
+        let destination = destination.into();
+        let url = destination.clone();
+        let button = GlassButton::new(id, title, move |_, cx| cx.open_url(&url))
+            .style(GlassButtonStyle::Plain);
+        Self {
+            button,
+            destination,
+        }
+    }
+
+    /// Replace the system opener for pointer, keyboard and accessibility activation.
+    pub fn on_open(mut self, open: impl Fn(&str, &mut Window, &mut App) + 'static) -> Self {
+        let url = self.destination.clone();
+        self.button.press = Rc::new(move |w, cx| open(&url, w, cx));
+        self
+    }
+
+    pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
+        self.button = self.button.track_focus(focus);
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.button = self.button.disabled(disabled);
+        self
+    }
+}
+
+impl RenderOnce for GlassLink {
+    fn render(mut self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        self.button.link = Some(self.destination);
+        self.button
+    }
+}
+
+fn link_ink(dark: bool, pressed: bool, disabled: bool) -> u32 {
+    // sRGB samples of SwiftUI Link over the two neutral reference backgrounds.
+    match (dark, disabled, pressed) {
+        (false, true, _) => 0x005bdc72,
+        (false, false, true) => 0x004cb4ff,
+        (false, false, false) => 0x0068daff,
+        (true, true, _) => 0x419cff80,
+        (true, false, true) => 0x6fcaffff,
+        (true, false, false) => 0x419cffff,
+    }
+}
+
 /// An ordinary desktop action button. Provide a stable ID unique among its siblings.
 #[derive(IntoElement)]
 pub struct GlassButton {
+    #[cfg(target_os = "windows")]
+    windows_parent: Option<gpui::windows_accesskit::NodeId>,
     id: ElementId,
     label: SharedString,
     press: PressAction,
+    toggle: Option<CheckState>,
+    link: Option<SharedString>,
+    style: GlassButtonStyle,
     focus: Option<FocusHandle>,
     disabled: bool,
     presenting: Option<FocusHandle>,
     sheet_opener: bool,
+    recover_after_activation: bool,
     opaque: bool,
     strength: Option<f32>,
     circular: bool,
+    pub(crate) toolbar_highlight: bool,
+    pub(crate) toolbar_lift: Option<(crate::toolbar_highlight::PairLift, usize)>,
     compact: bool,
     size: GlassButtonSize,
     shared_size: Option<gpui::Size<gpui::Pixels>>,
@@ -242,18 +400,83 @@ impl GlassButton {
             id: id.into(),
             label: label.into(),
             press: Rc::new(press),
+            #[cfg(target_os = "windows")]
+            windows_parent: None,
+            toggle: None,
+            link: None,
+            style: GlassButtonStyle::Glass,
             focus: None,
             disabled: false,
             presenting: None,
             sheet_opener: false,
+            recover_after_activation: false,
             opaque: false,
             strength: None,
             shared_size: None,
             circular: false,
+            toolbar_highlight: false,
+            toolbar_lift: None,
             compact: false,
             size: GlassButtonSize::default(),
             content: None,
         }
+    }
+
+    /// Emphasize an action with the system accent, like SwiftUI’s glassProminent.
+    /// Disabled actions return to ordinary glass. This only changes appearance.
+    /// Return-key routing stays with the host and toggles retain their own selection.
+    pub fn prominent(self, prominent: bool) -> Self {
+        self.style(if prominent {
+            GlassButtonStyle::GlassProminent
+        } else {
+            GlassButtonStyle::Glass
+        })
+    }
+
+    /// Set a standalone action’s appearance. Toggles and shared toolbar
+    /// items keep their own material and hit geometry.
+    pub fn style(mut self, style: GlassButtonStyle) -> Self {
+        self.style = style;
+        self
+    }
+
+    /// Pair this button with a bubbling key handler for its containing focus scope.
+    /// Attach the handler with `on_key_down` on a common ancestor. Rebuild both
+    /// together on each render so disabling or removing the action also retires
+    /// its shortcut. A child can consume Return before it reaches this handler.
+    pub fn into_default_action(
+        self,
+    ) -> (
+        impl IntoElement,
+        impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
+    ) {
+        let available = !self.disabled && self.presenting.is_none() && self.toggle.is_none();
+        let press = self.press.clone();
+        (
+            self,
+            move |event: &KeyDownEvent, window: &mut Window, cx: &mut App| {
+                if available && default_key(&event.keystroke.key, event.keystroke.modifiers) {
+                    window.prevent_default();
+                    cx.stop_propagation();
+                    press(window, cx);
+                }
+            },
+        )
+    }
+
+    /// A host-controlled, regular-size glass toggle. SwiftUI shows a mixed
+    /// group with the unselected face but reports it as mixed to accessibility.
+    /// Apply the requested Boolean to every item and notify the view.
+    pub fn toggle(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        value: impl Into<CheckState>,
+        on_change: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        let value = value.into();
+        let mut button = Self::new(id, label, move |w, cx| on_change(value.next_value(), w, cx));
+        button.toggle = Some(value);
+        button.control_size(GlassButtonSize::Regular)
     }
 
     /// Size the face, label and focus ring together. Shared surfaces retain
@@ -267,6 +490,12 @@ impl GlassButton {
     pub fn on_shared_surface(mut self, size: gpui::Size<gpui::Pixels>) -> Self {
         self.circular = false;
         self.shared_size = Some(size);
+        self
+    }
+
+    #[cfg(target_os = "windows")]
+    pub(crate) fn windows_parent(mut self, parent: gpui::windows_accesskit::NodeId) -> Self {
+        self.windows_parent = Some(parent);
         self
     }
 
@@ -286,6 +515,11 @@ impl GlassButton {
     /// Replace the visible label, e.g. with a toolbar icon. The accessible name is preserved.
     pub fn content(mut self, content: impl IntoElement) -> Self {
         self.content = Some(content.into_any_element());
+        self
+    }
+
+    pub(crate) fn recover_after_activation(mut self) -> Self {
+        self.recover_after_activation = true;
         self
     }
 
@@ -343,6 +577,100 @@ fn opaque_face(surface: GlassSurface, dark: bool, pressed: bool) -> (GlassSurfac
     (surface, white)
 }
 
+fn system_accent(_dark: bool) -> u32 {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    let accent = crate::picker_access::system_color(_dark, false);
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    let accent = 0x007affff;
+    accent
+}
+
+fn accent_color(accent: u32, dark: bool, pressed: bool, prominent: bool) -> gpui::Rgba {
+    // The prominent face admits some backdrop through the ordinary lens.
+    // Calibrate the default blue separately from the solid toggle selection.
+    if prominent && accent == 0x007affff {
+        return rgba(match (dark, pressed) {
+            (false, false) => 0x0066e9f3,
+            (false, true) => 0x0052d5f3,
+            (true, false) => 0x0083fffa,
+            (true, true) => 0x0098fffa,
+        });
+    }
+    // The saturated system blue lifts farther in the red channel in Dark Aqua.
+    if pressed && dark && accent == 0x007affff {
+        return rgba(0x278effff);
+    }
+    let mut color = rgba(accent);
+    if pressed {
+        let shift = if dark { 20. / 255. } else { -20. / 255. };
+        for channel in [&mut color.r, &mut color.g, &mut color.b] {
+            *channel = (*channel + shift).clamp(0., 1.);
+        }
+    }
+    color
+}
+
+fn paint_accent(
+    bounds: gpui::Bounds<gpui::Pixels>,
+    radius: gpui::Pixels,
+    dark: bool,
+    accent: Option<gpui::Rgba>,
+    window: &mut Window,
+) {
+    let reflection = |tint: gpui::Rgba, width| {
+        gpui::outline(bounds, tint, Default::default())
+            .corner_radii(radius)
+            .border_widths(gpui::Edges {
+                top: width,
+                bottom: width,
+                left: px(0.),
+                right: px(0.),
+            })
+    };
+    let highlight = if let Some(color) = accent {
+        // Match the outer half-point shadow of the unselected glass face.
+        let edge = px(0.5);
+        if color.a == 1. {
+            window.paint_quad(
+                gpui::fill(bounds.dilate(edge), rgba(0x00000070)).corner_radii(radius + edge),
+            );
+        }
+        window.paint_quad(gpui::fill(bounds, color).corner_radii(radius));
+        if color.a < 1. {
+            // Aqua has a blue keyline outside the face. Dark Aqua keeps
+            // the glass shadow. The outer half of each reflection is brighter.
+            if !dark {
+                window.paint_quad(
+                    gpui::outline(bounds.dilate(edge), rgba(0x005ac9f0), Default::default())
+                        .corner_radii(radius + edge)
+                        .border_widths(edge),
+                );
+            }
+            let blue = |lift: f32| gpui::Rgba {
+                r: 0.,
+                g: (color.g + lift / 255.).min(1.),
+                b: 1.,
+                a: 1.,
+            };
+            window.paint_quad(reflection(blue(42.), px(1.)));
+            if window.scale_factor() >= 2. {
+                window.paint_quad(reflection(blue(72.), edge));
+            }
+            return;
+        }
+        let mut highlight = color;
+        highlight.r = (color.r + 0.065).min(1.);
+        highlight.g = (color.g + 0.17).min(1.);
+        highlight.b = (color.b + 0.12).min(1.);
+        highlight
+    } else {
+        // Mute a disabled selection without losing the specular edges.
+        window.paint_quad(gpui::fill(bounds, rgba(0x80808066)).corner_radii(radius));
+        rgba(if dark { 0xffffff3a } else { 0xaeeeff62 })
+    };
+    window.paint_quad(reflection(highlight, px(1.)));
+}
+
 impl RenderOnce for GlassButton {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         self.opaque |= crate::reduced_transparency(window);
@@ -352,17 +680,20 @@ impl RenderOnce for GlassButton {
                 .focus
                 .unwrap_or_else(|| cx.focus_handle())
                 .tab_stop(true);
-            cx.on_blur(&focus, window, |state: &mut ButtonState, _, cx| {
-                state.track(Tracking::Idle, cx)
+            cx.on_blur(&focus, window, |state: &mut ButtonState, window, cx| {
+                if !same_app_handoff(window) {
+                    state.track(Tracking::Idle, cx);
+                }
             })
             .detach();
             cx.observe_window_activation(window, |state: &mut ButtonState, window, cx| {
-                if !window.is_window_active() {
+                if !window.is_window_active() && !same_app_handoff(window) {
                     state.track(Tracking::Idle, cx);
                 }
             })
             .detach();
             ButtonState {
+                lift: Default::default(),
                 focus,
                 tracking: Tracking::Idle,
                 target: HitTarget::Shared,
@@ -374,22 +705,75 @@ impl RenderOnce for GlassButton {
                 .presenting
                 .as_ref()
                 .is_some_and(|scope| scope.is_focused(window));
-        if disabled && state.read(cx).tracking != Tracking::Idle {
-            state.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+        let tracking = state.read(cx).tracking;
+        let interrupted = tracking.interrupt(self.disabled, self.presenting.is_some());
+        if interrupted != tracking {
+            state.update(cx, |s, cx| s.track(interrupted, cx));
         }
         let mut focus = state.read(cx).focus.clone();
+        // SwiftUI clears focus when a Link becomes disabled. Ordinary
+        // buttons retain their ring until the next traversal.
+        if self.link.is_some() && self.disabled && focus.is_focused(window) {
+            #[cfg(gpui_accesskit)]
+            window.blur(cx);
+            #[cfg(not(gpui_accesskit))]
+            window.blur();
+        }
         let retained = self.disabled && self.presenting.is_none() && focus.is_focused(window);
         if focus.tab_stop == self.disabled {
             focus = focus.tab_stop(!self.disabled);
         }
         let tracking = state.read(cx).tracking;
         let pressed = matches!(tracking, Tracking::Pointer { inside: true });
+        if let Some((pair, index)) = self.toolbar_lift.take() {
+            let reduced = crate::pair_motion::reduced_motion(cx);
+            let held = !disabled && matches!(tracking, Tracking::Pointer { .. });
+            let stored = &state.read(cx).lift;
+            let mut lift = stored
+                .get()
+                .unwrap_or_else(crate::toolbar_highlight::Lift::new);
+            pair.set(index, lift.update(held, reduced, window));
+            stored.set(Some(lift));
+        }
+        if self.recover_after_activation {
+            let opener = focus.clone();
+            let activate = self.press;
+            self.press = Rc::new(move |w, cx| {
+                // Dispatch can replace the page that owns this handle.
+                Self::prepare_removal(&opener, w);
+                activate(w, cx);
+            });
+        }
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let metrics = self.size.metrics();
-        let paired = self.opaque
+        let is_link = self.link.is_some();
+        let toggle = self.toggle;
+        let style = if toggle.is_some() || (self.shared_size.is_some() && !self.style.is_glass()) {
+            GlassButtonStyle::Glass
+        } else {
+            self.style
+        };
+        let mut metrics = self.size.metrics();
+        if style == GlassButtonStyle::Plain {
+            metrics.padding = 0.;
+            metrics.height = metrics.font + 3.;
+            metrics.radius = 0.;
+        }
+        let selected = toggle == Some(CheckState::On);
+        let prominent =
+            style == GlassButtonStyle::GlassProminent && !disabled && window.is_window_active();
+        let accent = (prominent || (selected && !disabled)).then(|| {
+            let color = accent_color(system_accent(dark), dark, pressed, prominent);
+            if self.opaque {
+                gpui::Rgba { a: 1., ..color }
+            } else {
+                color
+            }
+        });
+        let paired = style.is_glass()
+            && self.opaque
             && self.shared_size.is_none()
             && self.content.is_none()
             && !self.sheet_opener;
@@ -411,6 +795,18 @@ impl RenderOnce for GlassButton {
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
             && window.is_window_active();
+        let inactive_offset = if !window.is_window_active()
+            && !self.opaque
+            && !disabled
+            && self.strength.is_none()
+            && self.content.is_none()
+            && shared_size.is_none()
+            && !self.sheet_opener
+        {
+            inactive_face_offset()
+        } else {
+            0.
+        };
         let label_for_width = (shared_size.is_none()
             && self.content.is_none()
             && !self.opaque
@@ -421,6 +817,10 @@ impl RenderOnce for GlassButton {
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
             {
                 let state = state.clone();
+                #[cfg(gpui_accesskit)]
+                let keyboard_release = self.press.clone();
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                let destination = self.link.clone();
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 let (label, action, focus) =
                     (self.label.clone(), self.press.clone(), focus.clone());
@@ -430,7 +830,14 @@ impl RenderOnce for GlassButton {
                     } else if shared_size.is_some() {
                         HitTarget::Shared
                     } else {
-                        HitTarget::Face(bounds, px(self.size.hit_radius()))
+                        HitTarget::Face(
+                            bounds,
+                            px(if style == GlassButtonStyle::Plain {
+                                0.
+                            } else {
+                                self.size.hit_radius()
+                            }),
+                        )
                     };
                     if state.read(cx).target != target {
                         state.update(cx, |s, _| s.target = target);
@@ -470,7 +877,41 @@ impl RenderOnce for GlassButton {
                                 face.size.width = px(width);
                             }
                         }
-                        face_material.paint_with_brightness(face, brightness, window);
+                        if style == GlassButtonStyle::Bordered {
+                            let alpha = match (dark, disabled, pressed) {
+                                (false, true, _) => 0x09,
+                                (false, false, true) => 0x2b,
+                                (false, false, false) => 0x13,
+                                (true, true, _) => 0x0c,
+                                (true, false, true) => 0x30,
+                                (true, false, false) => 0x16,
+                            };
+                            let tint = if dark { 0xffffff00 } else { 0 };
+                            window.paint_quad(
+                                gpui::fill(face, rgba(tint | alpha)).corner_radii(radius),
+                            );
+                        } else if style.is_glass() && accent.is_none_or(|color| color.a < 1.) {
+                            face_material.paint_with_brightness(
+                                face,
+                                brightness + inactive_offset,
+                                window,
+                            );
+                        }
+                        if selected || prominent {
+                            paint_accent(face, radius, dark, accent, window);
+                        }
+                    } else if selected || prominent {
+                        paint_accent(bounds, radius, dark, accent, window);
+                    } else if self.toolbar_highlight && !disabled && window.is_window_active() {
+                        crate::toolbar_highlight::paint(
+                            bounds,
+                            matches!(tracking, Tracking::Pointer { .. }),
+                            pressed,
+                            hitbox.is_hovered(window) && target.tracks(window.mouse_position()),
+                            dark,
+                            window,
+                            cx,
+                        );
                     } else if pressed {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
@@ -479,7 +920,10 @@ impl RenderOnce for GlassButton {
                         let (width, tint) = if shared_size.is_some() {
                             (px(3.), 0x2484ff82)
                         } else {
-                            (px(3.5), if dark { 0x29aaff80 } else { 0x0067fb7e })
+                            (
+                                px(if style.is_glass() { 3.5 } else { 3. }),
+                                if dark { 0x29aaff80 } else { 0x0067fb7e },
+                            )
                         };
                         window.paint_quad(
                             gpui::outline(bounds.dilate(width), rgba(tint), Default::default())
@@ -488,16 +932,47 @@ impl RenderOnce for GlassButton {
                         );
                     }
                     if matches!(tracking, Tracking::Pointer { .. }) {
+                        // A disabled button has no bubble handlers. Retire its
+                        // original press even if the release is over a sibling.
+                        let released = state.clone();
+                        #[cfg(gpui_accesskit)]
+                        let release_hitbox = hitbox.clone();
+                        window.on_mouse_event(move |event: &MouseUpEvent, phase, window, cx| {
+                            if event.button != MouseButton::Left {
+                                return;
+                            }
+                            if phase.capture() && (disabled || !window.is_window_active()) {
+                                released.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                            }
+                            // Linux GPUI suppresses hover after a key until the next
+                            // mouse move. A stationary release still has a position.
+                            #[cfg(gpui_accesskit)]
+                            if phase.bubble() && window.last_input_was_keyboard() && !disabled {
+                                let armed = released.read(cx).tracking != Tracking::Idle
+                                    && release_hitbox.is_hovered_at(event.position, window)
+                                    && released.read(cx).target.tracks(event.position);
+                                released.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                                if armed {
+                                    keyboard_release(window, cx);
+                                }
+                            }
+                        });
+                        // A new down supersedes any release lost during a key-window change.
+                        let previous = state.clone();
+                        window.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
+                            if phase.capture() && event.button == MouseButton::Left {
+                                previous.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                            }
+                        });
                         window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
                             if phase.capture() {
-                                let next = if event.pressed_button == Some(MouseButton::Left) {
-                                    Tracking::Pointer {
-                                        inside: hitbox.is_hovered(window)
-                                            && state.read(cx).target.tracks(event.position),
-                                    }
-                                } else {
-                                    Tracking::Idle
-                                };
+                                let inside = !disabled
+                                    && hitbox.is_hovered(window)
+                                    && state.read(cx).target.tracks(event.position);
+                                let next = state
+                                    .read(cx)
+                                    .tracking
+                                    .moved(event.pressed_button == Some(MouseButton::Left), inside);
                                 state.update(cx, |s, cx| s.track(next, cx));
                             }
                         });
@@ -511,12 +986,13 @@ impl RenderOnce for GlassButton {
                         let visible = bounds.intersect(&window.content_mask().bounds);
                         peer.update(cx, |peer, _| {
                             if let Some(peer) = peer {
+                                peer.set_link(destination.as_ref().map(|url| url.as_ref()));
                                 peer.update(
                                     &label,
                                     visible,
                                     !disabled,
                                     focus.is_focused(window),
-                                    None,
+                                    toggle.map(crate::button_access::Checked::Toggle),
                                     action,
                                 );
                             }
@@ -531,6 +1007,20 @@ impl RenderOnce for GlassButton {
         .inset_0()
         .size_full();
 
+        let white_ink = if let Some(color) =
+            accent.filter(|color| self.opaque || (prominent && color.a == 1.))
+        {
+            let linear = |c: f32| {
+                if c <= 0.04045 {
+                    c / 12.92
+                } else {
+                    ((c + 0.055) / 1.055).powf(2.4)
+                }
+            };
+            0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b) < 0.179
+        } else {
+            prominent || white_ink
+        };
         let color = match (white_ink, disabled && !handoff) {
             (false, false) => 0x000000ff,
             (true, false) => 0xffffffff,
@@ -539,13 +1029,22 @@ impl RenderOnce for GlassButton {
         };
         // SwiftUI offsets the face beneath disabled text by a nearly fixed
         // amount. Keep ordinary alpha for custom content and solid fallbacks.
-        let glass_label = self.disabled
+        let color = if is_link {
+            link_ink(dark, pressed, disabled)
+        } else if style.is_glass() {
+            color
+        } else {
+            style.ink(dark, pressed, disabled)
+        };
+        let glass_label = style.is_glass()
+            && self.disabled
             && self.presenting.is_none()
             && shared_size.is_none()
             && self.content.is_none()
             && !self.opaque
             && window.is_window_active();
         let button = div()
+            .when(is_link && !disabled, |el| el.cursor_pointer())
             .when(glass_label, |button| button.disabled_glass_label(dark))
             .id(self.id)
             .relative()
@@ -568,15 +1067,71 @@ impl RenderOnce for GlassButton {
                     .unwrap_or_else(|| self.label.clone().into_any_element()),
             );
 
+        #[cfg(target_os = "windows")]
+        let button = {
+            use crate::windows_access::*;
+            let mut node = Node::new(if is_link { Role::Link } else { Role::Button });
+            node.set_label(self.label.to_string());
+            if let Some(url) = &self.link {
+                node.set_url(url.to_string());
+                node.set_value(url.to_string());
+                node.set_read_only();
+            }
+            if let Some(value) = toggle {
+                use gpui::windows_accesskit::Toggled;
+                node.set_toggled(match value {
+                    CheckState::Off => Toggled::False,
+                    CheckState::On => Toggled::True,
+                    CheckState::Mixed => Toggled::Mixed,
+                });
+            }
+            if disabled {
+                node.set_disabled();
+            } else {
+                node.add_action(Action::Focus);
+            }
+            // A disabled hyperlink still advertises Invoke. UIA rejects it
+            // while disabled, even for clients holding an earlier pattern.
+            if is_link || !disabled {
+                node.add_action(Action::Click);
+            }
+            let press = self.press.clone();
+            let handle = focus.clone();
+            button.child(control(
+                None,
+                self.windows_parent,
+                node,
+                Some(handle.clone()),
+                move |req, w, cx| match req.action {
+                    Action::Focus if !disabled => crate::focus::focus(&handle, w, cx),
+                    Action::Click if !disabled => press(w, cx),
+                    _ => {}
+                },
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let button = button
-            .role(gpui::Role::Button)
+            // Both roles map to AT-SPI toggle buttons when toggled. The
+            // pinned adapter only honors disabled state for Switch.
+            .when_some(self.link, |el, url| el.aria_description(url))
+            .role(if is_link {
+                gpui::Role::Link
+            } else if toggle.is_some() {
+                gpui::Role::Switch
+            } else {
+                gpui::Role::Button
+            })
+            .when_some(toggle, |button, value| button.aria_toggled(value.into()))
             .aria_label(self.label)
             .aria_disabled(disabled)
             .when(!disabled, |button| {
                 let press = self.press.clone();
                 button.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| press(w, cx))
             });
+
+        let button = button.when(self.toolbar_highlight, |button| {
+            button.on_hover(|_, window, _| window.refresh())
+        });
 
         // SwiftUI keeps the ring on a newly disabled button. Keep dispatch
         // attached for traversal, but never activate a disabled action.
@@ -629,7 +1184,12 @@ impl RenderOnce for GlassButton {
                     }
                     down.update(cx, |s, cx| s.track(Tracking::Pointer { inside: true }, cx));
                 })
-                .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
+                .on_mouse_up_out(MouseButton::Left, move |_, _window, cx| {
+                    #[cfg(gpui_accesskit)]
+                    if _window.last_input_was_keyboard() {
+                        // The face checks the release position during bubbling.
+                        return;
+                    }
                     out.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                 })
                 .on_mouse_up(MouseButton::Left, move |event, window, cx| {
@@ -644,7 +1204,9 @@ impl RenderOnce for GlassButton {
                     if event.keystroke.key.as_str() == "space"
                         && event.keystroke.modifiers == Default::default()
                     {
-                        (self.press)(window, cx);
+                        if toggle.is_none() || !event.is_held {
+                            (self.press)(window, cx);
+                        }
                         cx.stop_propagation();
                     }
                 })
@@ -656,6 +1218,67 @@ impl RenderOnce for GlassButton {
 mod tests {
     use super::{GlassButtonSize::*, HitTarget};
     use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn temporary_disable_suspends_only_an_existing_pointer_press() {
+        use super::Tracking::{Idle, Pointer};
+        let held = Pointer { inside: true };
+        let suspended = held.interrupt(true, false);
+        assert_eq!(suspended, Pointer { inside: false });
+        assert_eq!(suspended.interrupt(false, false), suspended);
+        assert_eq!(suspended.moved(true, true), held);
+        assert_eq!(suspended.moved(false, true), Idle);
+        assert_eq!(held.interrupt(false, true), Idle);
+        assert_eq!(Idle.interrupt(true, false), Idle);
+        assert_eq!(Idle.moved(true, true), Idle);
+    }
+
+    #[test]
+    fn default_shortcut_leaves_other_keys_and_command_modifiers_to_the_host() {
+        use gpui::Modifiers;
+        assert!(super::default_key("enter", Modifiers::default()));
+        assert!(super::default_key(
+            "enter",
+            Modifiers {
+                shift: true,
+                ..Default::default()
+            }
+        ));
+        for key in ["space", "escape", "tab"] {
+            assert!(!super::default_key(key, Modifiers::default()));
+        }
+        for modifier in [
+            Modifiers {
+                control: true,
+                ..Default::default()
+            },
+            Modifiers {
+                platform: true,
+                ..Default::default()
+            },
+            Modifiers {
+                alt: true,
+                ..Default::default()
+            },
+        ] {
+            assert!(!super::default_key("enter", modifier));
+        }
+    }
+
+    #[test]
+    fn prominent_press_reverses_with_appearance_and_preserves_custom_accents() {
+        for dark in [false, true] {
+            let face = |pressed| super::accent_color(0x007affff, dark, pressed, true);
+            assert_eq!(face(true).g > face(false).g, dark);
+            assert!((face(true).g - face(false).g).abs() >= 19. / 255.);
+            assert_eq!(face(true).a, face(false).a);
+            assert!(face(false).a < 1.);
+            assert_eq!(
+                super::accent_color(0xff3300ff, dark, false, true),
+                super::rgba(0xff3300ff)
+            );
+        }
+    }
 
     #[test]
     fn opaque_presses_keep_the_label_readable_throughout_the_strength_range() {

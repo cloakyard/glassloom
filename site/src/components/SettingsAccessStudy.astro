@@ -1,0 +1,43 @@
+---
+import type { ImageMetadata } from "astro";
+const images = import.meta.glob<ImageMetadata>(
+  "../../../evidence/interaction/library-settings-access/{light/swiftui,windows/light}/{slider-right,second-return,first-return}.png",
+  { eager: true, import: "default" },
+);
+const steps = [
+  ["slider-right", "Slider", "Both sliders started at 75%. One accessibility increment in SwiftUI and one Right-arrow press in Glassloom raised the visible value to 80%. The focus ring stays on Profile in SwiftUI and surrounds the slider on Windows."],
+  ["second-return", "Second window", "After closing Settings, the second library shows Atlas, previews off, Large labels and 100% strength. Its search is empty and all four places are visible."],
+  ["first-return", "Original search", "The original window picked up all four edits. Its search still contains “p” and Pine is the only result."],
+] as const;
+const systems = [["light/swiftui", "SwiftUI · 2×"], ["windows/light", "Windows client area · 1×"]] as const;
+---
+<section id="settings-access" tabindex="-1" class="measurement-study">
+  <h2>Editing Settings through accessibility</h2>
+  <p>Two libraries are open. An assistive client edits the profile, previews, label size and glass strength in their shared Settings window. Follow the changes back to each library.</p>
+  <fieldset class="picker"><legend>Workflow step</legend>
+    <div class="air-segments">{steps.map(([state, label]) => <label class="air-segment">
+      <input type="radio" name="settings-access-state" value={state} checked={state === "slider-right"} /><span>{label}</span>
+    </label>)}</div>
+  </fieldset>
+  <figure>
+    <div class="comparisons">{systems.map(([folder, label]) => <div><span>{label}</span>
+      {steps.map(([state, , description]) => {
+        const path = "../../../evidence/interaction/library-settings-access/" + folder + "/" + state + ".png";
+        const image = images[path];
+        if (!image) throw new Error("Missing Settings capture " + path);
+        return <img data-settings-access={state} src={image.src} width={image.width} height={image.height} alt={label + ". " + description} loading="lazy" />;
+      })}
+    </div>)}</div>
+    <figcaption>{steps.map(([state, , description]) => <p data-settings-access={state}>{description}</p>)}
+      <span class="study-links"><a href="/source/settings-access.txt">Focus, values and control sizes</a><a href="/guide/#share-a-settings-window">Integrate Settings</a></span>
+    </figcaption>
+  </figure>
+</section>
+<style>
+  #settings-access:not(:has([value="slider-right"]:checked)) [data-settings-access="slider-right"],
+  #settings-access:not(:has([value="second-return"]:checked)) [data-settings-access="second-return"],
+  #settings-access:not(:has([value="first-return"]:checked)) [data-settings-access="first-return"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .comparisons span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
+  .comparisons img { width: 100%; height: auto; border-radius: var(--air-radius-control); }
+</style>

@@ -1,0 +1,220 @@
+{
+  "increaseContrast": false,
+  "keyboardUIMode": 0,
+  "os": "Version 27.2.1 (Build 26B131)",
+  "reduceMotion": false,
+  "reduceTransparency": false,
+  "states": [
+    {
+      "buttons": {
+        "New Window": {
+          "enabled": true,
+          "rect": [
+            575,
+            0,
+            101,
+            52
+          ]
+        },
+        "Next": {
+          "enabled": true,
+          "rect": [
+            534,
+            0,
+            41,
+            52
+          ]
+        },
+        "Previous": {
+          "enabled": false,
+          "rect": [
+            494,
+            0,
+            40,
+            52
+          ]
+        }
+      },
+      "focusedName": [
+        ""
+      ],
+      "focusedRole": "AXTextField",
+      "scale": 2,
+      "size": [
+        680,
+        400
+      ],
+      "state": "wide",
+      "text": [
+        {
+          "names": [
+            "Selected: Lake"
+          ],
+          "rect": [
+            214,
+            76,
+            128.5,
+            24
+          ]
+        },
+        {
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            16,
+            129,
+            28.5,
+            16
+          ]
+        },
+        {
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            16,
+            161,
+            45,
+            16
+          ]
+        },
+        {
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            16,
+            193,
+            34,
+            16
+          ]
+        },
+        {
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            16,
+            225,
+            26.5,
+            16
+          ]
+        },
+        {
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214,
+            100,
+            51.5,
+            16
+          ]
+        },
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            92,
+            0,
+            402,
+            52
+          ]
+        }
+      ],
+      "window": 2242,
+      "windows": 1
+    },
+    {
+      "buttons": {
+        "New Window": {
+          "enabled": true,
+          "rect": [
+            395,
+            0,
+            101,
+            52
+          ]
+        },
+        "Next": {
+          "enabled": true,
+          "rect": [
+            354,
+            0,
+            41,
+            52
+          ]
+        },
+        "Previous": {
+          "enabled": false,
+          "rect": [
+            314,
+            0,
+            40,
+            52
+          ]
+        }
+      },
+      "focusedName": [
+        "p"
+      ],
+      "focusedRole": "AXTextField",
+      "scale": 2,
+      "size": [
+        500,
+        400
+      ],
+      "state": "filtered",
+      "text": [
+        {
+          "names": [
+            "Selected: No selection"
+          ],
+          "rect": [
+            214,
+            76,
+            196.5,
+            24
+          ]
+        },
+        {
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            16,
+            129,
+            26.5,
+            16
+          ]
+        },
+        {
+          "names": [
+            "1 places"
+          ],
+          "rect": [
+            214,
+            100,
+            49,
+            16
+          ]
+        },
+        {
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            92,
+            0,
+            222,
+            52
+          ]
+        }
+      ],
+      "window": 2242,
+      "windows": 1
+    }
+  ]
+}

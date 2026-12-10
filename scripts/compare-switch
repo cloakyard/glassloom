@@ -4,7 +4,30 @@ set -eu
 cd "$(dirname "$0")/.."
 verifier=scripts/verify-switch.py
 mode=
+previous=
+reverse=0
+unset GLASS_SWITCH_HOLDOUT
 case "${1:-}" in
+    --travel|--braking|--holdout|--settle)
+        export GLASS_SWITCH_INTERRUPTS=${1#--}
+        verifier=scripts/verify-switch-travel.py
+        if [ "$1" = --braking ]; then verifier=scripts/verify-switch-braking.py; fi
+        if [ "$1" = --holdout ]; then
+            export GLASS_SWITCH_INTERRUPTS=braking GLASS_SWITCH_HOLDOUT=1
+            verifier=scripts/verify-switch-braking.py
+            mode=--holdout
+        fi
+        if [ "$1" = --settle ]; then verifier=scripts/verify-switch-settle.py; fi
+        shift
+        if [ "${1:-}" = --reverse ]; then reverse=1; shift; fi
+        if [ "${1:-}" = --previous ]; then
+            previous=${2:?Supply a probe built with the selected replay and the earlier switch}
+            shift 2
+        fi ;;
+    --lifecycle)
+        export GLASS_SWITCH_INTERRUPTS=lifecycle
+        verifier=scripts/verify-switch-lifecycle.py
+        shift ;;
     --interrupts|--system-reduced)
         export GLASS_SWITCH_INTERRUPTS=1
         verifier=scripts/verify-switch-motion.py
@@ -12,7 +35,7 @@ case "${1:-}" in
         shift ;;
     *) unset GLASS_SWITCH_INTERRUPTS ;;
 esac
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-switch [--interrupts|--system-reduced] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-switch [--interrupts|--system-reduced|--lifecycle|--travel|--braking|--holdout|--settle [--reverse] [--previous PROBE]] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p glassloom-probe
@@ -24,10 +47,23 @@ export GLASS_SWITCH_AX_CLIENT="$run/ax"
 xcrun swiftc reference/interaction/ControlAX.swift -o "$GLASS_SWITCH_AX_CLIENT"
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SwitchReplay.swift \
     reference/interaction/SwitchReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
-for theme in light dark; do
-    mkdir -p "$run/$theme/swiftui"
-    "$run/native" "$run/$theme/swiftui" "$theme"
-    "$probe" --capture-switch "$run/$theme/gpui" "$theme"
+themes="light dark"
+order="swiftui previous gpui"
+if [ "$reverse" = 1 ]; then
+    themes="dark light"
+    order="gpui previous swiftui"
+fi
+for theme in $themes; do
+    for app in $order; do
+        if [ "$app" = previous ] && [ -z "$previous" ]; then continue; fi
+        out="$run/$theme/$app"
+        mkdir -p "$out"
+        case "$app" in
+            swiftui) "$run/native" "$out" "$theme" ;;
+            previous) "$previous" --capture-switch "$out" "$theme" ;;
+            gpui) "$probe" --capture-switch "$out" "$theme" ;;
+        esac
+    done
 done
 "${PYTHON:-python3}" "$verifier" "$run" $mode
 echo "SwiftUI and GPUI switches: $run"

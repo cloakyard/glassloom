@@ -1,0 +1,11 @@
+[
+  {"phase":"away",     "x":0,  "y":60,"event":"move","hold":450},
+  {"phase":"hover",    "x":0,  "y":0, "event":"move","hold":450},
+  {"phase":"press",    "x":0,  "y":0, "event":"down","hold":450},
+  {"phase":"right",    "x":8,  "y":0, "event":"drag","hold":300},
+  {"phase":"reverse",  "x":-8, "y":0, "event":"drag","hold":300},
+  {"phase":"outside",  "x":0,  "y":60,"event":"drag","hold":450},
+  {"phase":"reenter",  "x":8,  "y":0, "event":"drag","hold":350},
+  {"phase":"release",  "x":8,  "y":0, "event":"up",  "hold":600},
+  {"phase":"returned", "x":0,  "y":60,"event":"move","hold":500}
+]

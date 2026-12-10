@@ -1,0 +1,279 @@
+{
+  "swiftui_os": "Version 27.2.1 (Build 26B131)",
+  "windows_dpi": 96,
+  "bounds_pt": {
+    "center": {
+      "original": [
+        68.0,
+        48.0,
+        132.0,
+        88.0
+      ],
+      "retina": [
+        264.0,
+        58.0,
+        296.0,
+        78.0
+      ],
+      "fit": [
+        42.0,
+        136.0,
+        158.0,
+        208.0
+      ],
+      "tall_fill": [
+        232.0,
+        124.0,
+        328.0,
+        220.0
+      ],
+      "wide_fill": [
+        384.0,
+        136.0,
+        536.0,
+        208.0
+      ]
+    },
+    "start": {
+      "original": [
+        24.0,
+        28.0,
+        88.0,
+        68.0
+      ],
+      "retina": [
+        204.0,
+        28.0,
+        236.0,
+        48.0
+      ],
+      "fit": [
+        24.0,
+        136.0,
+        139.0,
+        208.0
+      ],
+      "tall_fill": [
+        232.0,
+        124.0,
+        328.0,
+        220.0
+      ],
+      "wide_fill": [
+        384.0,
+        136.0,
+        536.0,
+        208.0
+      ]
+    },
+    "end": {
+      "original": [
+        112.0,
+        68.0,
+        176.0,
+        108.0
+      ],
+      "retina": [
+        324.0,
+        88.0,
+        356.0,
+        108.0
+      ],
+      "fit": [
+        61.0,
+        136.0,
+        176.0,
+        208.0
+      ],
+      "tall_fill": [
+        232.0,
+        124.0,
+        328.0,
+        220.0
+      ],
+      "wide_fill": [
+        384.0,
+        136.0,
+        536.0,
+        208.0
+      ]
+    },
+    "overflow": {
+      "original": [
+        68.0,
+        48.0,
+        132.0,
+        88.0
+      ],
+      "retina": [
+        264.0,
+        58.0,
+        296.0,
+        78.0
+      ],
+      "fit": [
+        42.0,
+        136.0,
+        158.0,
+        208.0
+      ],
+      "tall_fill": [
+        203.0,
+        124.0,
+        357.0,
+        220.0
+      ],
+      "wide_fill": [
+        384.0,
+        125.0,
+        536.0,
+        220.0
+      ]
+    },
+    "glass": {
+      "original": [
+        68.0,
+        48.0,
+        132.0,
+        88.0
+      ],
+      "retina": [
+        264.0,
+        58.0,
+        296.0,
+        78.0
+      ],
+      "fit": [
+        42.0,
+        136.0,
+        158.0,
+        208.0
+      ],
+      "tall_fill": [
+        232.0,
+        124.0,
+        328.0,
+        220.0
+      ],
+      "wide_fill": [
+        384.0,
+        136.0,
+        536.0,
+        208.0
+      ]
+    },
+    "restored": {
+      "original": [
+        68.0,
+        48.0,
+        132.0,
+        88.0
+      ],
+      "retina": [
+        264.0,
+        58.0,
+        296.0,
+        78.0
+      ],
+      "fit": [
+        42.0,
+        136.0,
+        158.0,
+        208.0
+      ],
+      "tall_fill": [
+        232.0,
+        124.0,
+        328.0,
+        220.0
+      ],
+      "wide_fill": [
+        384.0,
+        136.0,
+        536.0,
+        208.0
+      ]
+    }
+  },
+  "crop_samples": {
+    "center": 152,
+    "start": 153,
+    "end": 159,
+    "overflow": 152,
+    "glass": 152,
+    "restored": 152
+  },
+  "max_swatch_channel_error": 0.5,
+  "restored_max": 0,
+  "states": {
+    "center": {
+      "original": 0.734,
+      "retina": 0.495,
+      "stretch": 1.314,
+      "fit": 1.604,
+      "tall_fill": 0.644,
+      "wide_fill": 1.135,
+      "template": 0.686,
+      "half_template": 0.95,
+      "backdrop": 1.464
+    },
+    "start": {
+      "original": 0.734,
+      "retina": 0.495,
+      "stretch": 1.314,
+      "fit": 1.177,
+      "tall_fill": 0.562,
+      "wide_fill": 0.742,
+      "template": 0.686,
+      "half_template": 0.95,
+      "backdrop": 1.464
+    },
+    "end": {
+      "original": 0.734,
+      "retina": 0.495,
+      "stretch": 1.314,
+      "fit": 1.177,
+      "tall_fill": 0.646,
+      "wide_fill": 0.729,
+      "template": 0.686,
+      "half_template": 0.95,
+      "backdrop": 1.464
+    },
+    "overflow": {
+      "original": 0.734,
+      "retina": 0.495,
+      "stretch": 1.314,
+      "fit": 1.604,
+      "tall_fill": 1.034,
+      "wide_fill": 1.894,
+      "template": 0.686,
+      "half_template": 0.95,
+      "backdrop": 1.464
+    },
+    "glass": {
+      "original": 0.734,
+      "retina": 0.495,
+      "stretch": 1.314,
+      "fit": 1.604,
+      "tall_fill": 0.644,
+      "wide_fill": 1.135,
+      "template": 0.686,
+      "half_template": 0.95
+    },
+    "restored": {
+      "original": 0.734,
+      "retina": 0.495,
+      "stretch": 1.314,
+      "fit": 1.604,
+      "tall_fill": 0.644,
+      "wide_fill": 1.135,
+      "template": 0.686,
+      "half_template": 0.95,
+      "backdrop": 1.464
+    }
+  },
+  "max_edge_error_pt": 0.5,
+  "worst_tile_mae": 1.894,
+  "glass_face_mae": 6.358,
+  "glass_rim_mae": 8.994
+}

@@ -1,0 +1,138 @@
+{
+  "x11-1": {
+    "states": 13,
+    "window_size_pt": [
+      440.0,
+      218.0
+    ],
+    "body_rgb": [
+      255,
+      255,
+      255
+    ],
+    "second_link_action": "AT-SPI click",
+    "repeated_shortcut_reused_window": true,
+    "reopen_retained_window_id": false,
+    "second_library_received_edits": true,
+    "strength_percent": [
+      50,
+      75,
+      100
+    ],
+    "places_after_close_typing_and_find": [
+      4,
+      4,
+      1
+    ],
+    "focus_roles": {
+      "opened": "entry",
+      "tracking": "slider",
+      "returned": "frame",
+      "refocused": "entry",
+      "second-return": "frame"
+    },
+    "screenshots_with_confirmed_text": 13
+  },
+  "x11-2": {
+    "states": 13,
+    "window_size_pt": [
+      440.0,
+      218.0
+    ],
+    "body_rgb": [
+      255,
+      255,
+      255
+    ],
+    "second_link_action": "AT-SPI click",
+    "repeated_shortcut_reused_window": true,
+    "reopen_retained_window_id": false,
+    "second_library_received_edits": true,
+    "strength_percent": [
+      50,
+      75,
+      100
+    ],
+    "places_after_close_typing_and_find": [
+      4,
+      4,
+      1
+    ],
+    "focus_roles": {
+      "opened": "entry",
+      "tracking": "slider",
+      "returned": "frame",
+      "refocused": "entry",
+      "second-return": "frame"
+    },
+    "screenshots_with_confirmed_text": 13
+  },
+  "wayland-1": {
+    "states": 13,
+    "window_size_pt": [
+      440.0,
+      218.0
+    ],
+    "body_rgb": [
+      255,
+      255,
+      255
+    ],
+    "second_link_action": "AT-SPI click",
+    "repeated_shortcut_reused_window": true,
+    "reopen_retained_window_id": false,
+    "second_library_received_edits": true,
+    "strength_percent": [
+      50,
+      75,
+      100
+    ],
+    "places_after_close_typing_and_find": [
+      4,
+      4,
+      1
+    ],
+    "focus_roles": {
+      "opened": "entry",
+      "tracking": "slider",
+      "returned": "frame",
+      "refocused": "entry",
+      "second-return": "frame"
+    },
+    "screenshots_with_confirmed_text": 13
+  },
+  "wayland-2": {
+    "states": 13,
+    "window_size_pt": [
+      440.0,
+      218.0
+    ],
+    "body_rgb": [
+      255,
+      255,
+      255
+    ],
+    "second_link_action": "AT-SPI click",
+    "repeated_shortcut_reused_window": true,
+    "reopen_retained_window_id": false,
+    "second_library_received_edits": true,
+    "strength_percent": [
+      50,
+      75,
+      100
+    ],
+    "places_after_close_typing_and_find": [
+      4,
+      4,
+      1
+    ],
+    "focus_roles": {
+      "opened": "entry",
+      "tracking": "slider",
+      "returned": "frame",
+      "refocused": "entry",
+      "second-return": "frame"
+    },
+    "screenshots_with_confirmed_text": 13
+  }
+}

@@ -1,0 +1,456 @@
+{
+  "dark": {
+    "anchor_mean_rgb_error": {
+      "compact_face": 5.211,
+      "panel_face": 5.598,
+      "panel_rim": 8.482
+    },
+    "gpui": {
+      "frames": 387,
+      "lens_phase_checks": 3483,
+      "max_mean_return_delta": {
+        "compact_face": 0,
+        "panel_face": 0,
+        "panel_rim": 0
+      },
+      "stationary_max_delta": 0,
+      "sweeps": {
+        "fast": {
+          "missing": 0,
+          "observed": [
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "presentations": [
+            {
+              "ms": 27.23,
+              "offset_pt": -20
+            },
+            {
+              "ms": 44.14,
+              "offset_pt": 0
+            },
+            {
+              "ms": 61.06,
+              "offset_pt": 20
+            },
+            {
+              "ms": 78.4,
+              "offset_pt": 40
+            },
+            {
+              "ms": 103.98,
+              "offset_pt": 20
+            },
+            {
+              "ms": 123.77,
+              "offset_pt": 0
+            },
+            {
+              "ms": 138.59,
+              "offset_pt": -20
+            },
+            {
+              "ms": 156.45,
+              "offset_pt": -40
+            }
+          ]
+        },
+        "slow": {
+          "missing": 0,
+          "observed": [
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "presentations": [
+            {
+              "ms": 28.96,
+              "offset_pt": -20
+            },
+            {
+              "ms": 90.66,
+              "offset_pt": 0
+            },
+            {
+              "ms": 136.42,
+              "offset_pt": 20
+            },
+            {
+              "ms": 198.97,
+              "offset_pt": 40
+            },
+            {
+              "ms": 253.91,
+              "offset_pt": 20
+            },
+            {
+              "ms": 318.47,
+              "offset_pt": 0
+            },
+            {
+              "ms": 371.2,
+              "offset_pt": -20
+            },
+            {
+              "ms": 423.74,
+              "offset_pt": -40
+            }
+          ]
+        }
+      },
+      "unclipped_visible_error": {
+        "max": 2,
+        "mean": 0.178
+      }
+    },
+    "swiftui": {
+      "frames": 22,
+      "lens_phase_checks": 198,
+      "max_mean_return_delta": {
+        "compact_face": 0,
+        "panel_face": 0,
+        "panel_rim": 0
+      },
+      "stationary_max_delta": 0,
+      "sweeps": {
+        "fast": {
+          "missing": 0,
+          "observed": [
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "presentations": [
+            {
+              "ms": 20.87,
+              "offset_pt": -20
+            },
+            {
+              "ms": 35.36,
+              "offset_pt": 0
+            },
+            {
+              "ms": 47.02,
+              "offset_pt": 20
+            },
+            {
+              "ms": 71.85,
+              "offset_pt": 40
+            },
+            {
+              "ms": 81.98,
+              "offset_pt": 20
+            },
+            {
+              "ms": 107.34,
+              "offset_pt": 0
+            },
+            {
+              "ms": 116.31,
+              "offset_pt": -20
+            },
+            {
+              "ms": 139.59,
+              "offset_pt": -40
+            }
+          ]
+        },
+        "slow": {
+          "missing": 0,
+          "observed": [
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "presentations": [
+            {
+              "ms": 26.79,
+              "offset_pt": -20
+            },
+            {
+              "ms": 80.57,
+              "offset_pt": 0
+            },
+            {
+              "ms": 125.11,
+              "offset_pt": 20
+            },
+            {
+              "ms": 178.07,
+              "offset_pt": 40
+            },
+            {
+              "ms": 226.66,
+              "offset_pt": 20
+            },
+            {
+              "ms": 289.61,
+              "offset_pt": 0
+            },
+            {
+              "ms": 334.05,
+              "offset_pt": -20
+            },
+            {
+              "ms": 399.26,
+              "offset_pt": -40
+            }
+          ]
+        }
+      },
+      "unclipped_visible_error": {
+        "max": 27,
+        "mean": 1.235
+      }
+    }
+  },
+  "light": {
+    "anchor_mean_rgb_error": {
+      "compact_face": 6.321,
+      "panel_face": 5.59,
+      "panel_rim": 7.537
+    },
+    "gpui": {
+      "frames": 392,
+      "lens_phase_checks": 3528,
+      "max_mean_return_delta": {
+        "compact_face": 0,
+        "panel_face": 0,
+        "panel_rim": 0
+      },
+      "stationary_max_delta": 0,
+      "sweeps": {
+        "fast": {
+          "missing": 0,
+          "observed": [
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "presentations": [
+            {
+              "ms": 34.91,
+              "offset_pt": -20
+            },
+            {
+              "ms": 44.87,
+              "offset_pt": 0
+            },
+            {
+              "ms": 62.21,
+              "offset_pt": 20
+            },
+            {
+              "ms": 81.57,
+              "offset_pt": 40
+            },
+            {
+              "ms": 103.01,
+              "offset_pt": 20
+            },
+            {
+              "ms": 128.78,
+              "offset_pt": 0
+            },
+            {
+              "ms": 137.14,
+              "offset_pt": -20
+            },
+            {
+              "ms": 154.95,
+              "offset_pt": -40
+            }
+          ]
+        },
+        "slow": {
+          "missing": 0,
+          "observed": [
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "presentations": [
+            {
+              "ms": 27.28,
+              "offset_pt": -20
+            },
+            {
+              "ms": 89.63,
+              "offset_pt": 0
+            },
+            {
+              "ms": 142.05,
+              "offset_pt": 20
+            },
+            {
+              "ms": 203.88,
+              "offset_pt": 40
+            },
+            {
+              "ms": 250.77,
+              "offset_pt": 20
+            },
+            {
+              "ms": 315.64,
+              "offset_pt": 0
+            },
+            {
+              "ms": 360.66,
+              "offset_pt": -20
+            },
+            {
+              "ms": 425.47,
+              "offset_pt": -40
+            }
+          ]
+        }
+      },
+      "unclipped_visible_error": {
+        "max": 1,
+        "mean": 0.089
+      }
+    },
+    "swiftui": {
+      "frames": 22,
+      "lens_phase_checks": 198,
+      "max_mean_return_delta": {
+        "compact_face": 3.875,
+        "panel_face": 3.667,
+        "panel_rim": 2.0
+      },
+      "stationary_max_delta": 4,
+      "sweeps": {
+        "fast": {
+          "missing": 0,
+          "observed": [
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "presentations": [
+            {
+              "ms": 18.35,
+              "offset_pt": -20
+            },
+            {
+              "ms": 34.54,
+              "offset_pt": 0
+            },
+            {
+              "ms": 45.1,
+              "offset_pt": 20
+            },
+            {
+              "ms": 62.3,
+              "offset_pt": 40
+            },
+            {
+              "ms": 77.71,
+              "offset_pt": 20
+            },
+            {
+              "ms": 95.13,
+              "offset_pt": 0
+            },
+            {
+              "ms": 110.96,
+              "offset_pt": -20
+            },
+            {
+              "ms": 128.24,
+              "offset_pt": -40
+            }
+          ]
+        },
+        "slow": {
+          "missing": 0,
+          "observed": [
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "presentations": [
+            {
+              "ms": 20.62,
+              "offset_pt": -20
+            },
+            {
+              "ms": 73.52,
+              "offset_pt": 0
+            },
+            {
+              "ms": 128.37,
+              "offset_pt": 20
+            },
+            {
+              "ms": 175.85,
+              "offset_pt": 40
+            },
+            {
+              "ms": 232.6,
+              "offset_pt": 20
+            },
+            {
+              "ms": 282.61,
+              "offset_pt": 0
+            },
+            {
+              "ms": 342.46,
+              "offset_pt": -20
+            },
+            {
+              "ms": 380.35,
+              "offset_pt": -40
+            }
+          ]
+        }
+      },
+      "unclipped_visible_error": {
+        "max": 9,
+        "mean": 0.463
+      }
+    }
+  }
+}

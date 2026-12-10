@@ -116,6 +116,33 @@ class Run(Recording):
                     overshoot_pt=round(float(max(centers*direction)-9), 2))
 
 
+def travel_error(a, b, name):
+    pairs = np.array([[rim(r.at(name, t)) for r in (a, b)] for t in range(0, 351, 10)])
+    return abs(pairs[:, 0]-pairs[:, 1]).mean(axis=0)
+
+
+def drag_repeat(root):
+    # Preserve the failed dark drag and its repeat without duplicating the
+    # entire session. Each excerpt includes the frames bracketing 0–350 ms.
+    results = {}
+    for trial in ("first", "repeat"):
+        pair = [Recording(root/trial/app, "dark", ["drag-on"]) for app in ("swiftui", "gpui")]
+        assert pair[0].os == pair[1].os
+        crossings = []
+        for run in pair:
+            times = run.times-run.events["drag-on"]["ms"]
+            assert times[0] <= 0 and times[-1] >= 350 and len(times) >= 10
+            centers = np.array([rim(frame)[0] for frame in run.frames])
+            assert centers[0] < -7 and centers[-1] > 7
+            crossings.append(round(float(times[np.flatnonzero(centers >= 0)[0]]), 1))
+        center, span = travel_error(*pair, "drag-on")
+        results[trial] = dict(os=pair[0].os, swiftui_crossing_ms=crossings[0], gpui_crossing_ms=crossings[1],
+                              center_mae_pt=round(float(center), 3), span_mae_pt=round(float(span), 3),
+                              passed=bool(center < 2 and span < 1.5))
+    assert not results["first"]["passed"] and results["repeat"]["passed"]
+    return results
+
+
 def compare(root, theme, video):
     a, b = [Run(root/theme/app, theme) for app in ("swiftui", "gpui")]
     assert a.os == b.os
@@ -131,8 +158,7 @@ def compare(root, theme, video):
                                     crop_mae=round(float(diff[16:88, 10:150].mean()), 3))
     for name, direction in (("middle", 1), ("cross-back", -1), ("drag-on", 1), ("drag-off", -1)):
         native, current = [r.motion(name, direction) for r in (a, b)]
-        pairs = np.array([[rim(r.at(name, t)) for r in (a, b)] for t in range(0, 351, 10)])
-        center, span = abs(pairs[:, 0]-pairs[:, 1]).mean(axis=0)
+        center, span = travel_error(a, b, name)
         assert center < 2 and span < 1.5, (name, center, span)
         result["motion"][name] = dict(swiftui=native, gpui=current,
                                      center_mae_pt=round(float(center), 3), span_mae_pt=round(float(span), 3))
@@ -177,8 +203,17 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true")
     parser.add_argument("--linux", choices=("light", "dark"))
+    parser.add_argument("--drag-repeat", action="store_true")
+    parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
-    results = linux(args.root, args.linux) if args.linux else {
-        theme: compare(args.root, theme, args.video) for theme in ("light", "dark")}
-    (args.root/"results.json").write_text(json.dumps(results, indent=2)+"\n")
+    if args.drag_repeat:
+        results = drag_repeat(args.root)
+    elif args.linux:
+        results = linux(args.root, args.linux)
+    else:
+        results = {theme: compare(args.root, theme, args.video) for theme in ("light", "dark")}
+    if args.check_recorded:
+        assert results == read(args.root/"results.json")
+    else:
+        (args.root/"results.json").write_text(json.dumps(results, indent=2)+"\n")
     print("Switch checks passed", args.root)

@@ -1,0 +1,91 @@
+---
+import report from "../../../evidence/interaction/switch/lifecycle/results.json";
+import lenses from "../../../evidence/interaction/switch/lens/results.json";
+import timings from "../../../evidence/interaction/switch/lift/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/switch/{lifecycle,lift,lens}/*.{mp4,png}",
+  { eager: true, query: "?url", import: "default" });
+const gestures = [
+  { id: "late-left", label: "Release left", caption: "The last drag points right, but the pointer lifts on the left. The old switch turned on. SwiftUI and Glassloom both return to off." },
+  { id: "restored", label: "Restore", caption: "The app disables the switch mid-drag, then enables it again. Watch the thumb turn white on the right, lift again and switch on when released. The old thumb drops back to the left." },
+  { id: "lift", label: "First press", caption: "Watch the white thumb fade into glass. Without preparation, the Linux switch stays white and then jumps to its final shape." },
+  { id: "startup", label: "At launch", caption: "Press as the app opens. Watch the edge of the thumb as the translucent fill gives way to refracted glass." },
+] as const;
+---
+<section id="switch-release" class="measurement-study" tabindex="-1">
+  <h2>How the switch responds</h2>
+  <p>Choose a gesture to compare the recordings. Each starts with the switch turned off.</p>
+  <fieldset class="picker">
+    <legend>Gesture</legend>
+    <div class="air-segments">
+      {gestures.map(({ id, label }) => <label class="air-segment">
+        <input type="radio" name="switch-release" value={id} checked={id === "late-left"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {gestures.map(({ id, caption }) => <div data-gesture={id}>
+    {(["light", "dark"] as const).map(theme => {
+      const firstPress = id === "lift";
+      const startup = id === "startup";
+      const path = "../../../evidence/interaction/switch/" +
+        (startup ? "lens/" + theme : firstPress ? "lift/" + theme : "lifecycle/" + theme + "-" + id);
+      const labels = firstPress ? ["SwiftUI", "Unprepared", "Prepared"] : ["SwiftUI", "Before", "Glassloom"];
+      const sample = timings[theme];
+      const cold = Math.round(sample.cold["x11-2"].first.core_gone_ms[1]);
+      const prepared = Math.round(sample.prepared["x11-2"].first.core_gone_ms[1]);
+      const early = lenses[theme].immediate["x11-2"];
+      const poster = captures[path + ".png"];
+      const clip = captures[path + ".mp4"];
+      if (!poster || !clip) throw new Error("Missing switch capture " + path);
+      const { before, gpui, cases } = report[theme];
+      return <figure class={"capture-" + theme}>
+        <div class="columns">{labels.map(label => <span>{label}</span>)}</div>
+        <video controls playsinline preload="none" width="480" height="104" poster={poster}
+               aria-label={`${labels.join(", ")} in ${theme} mode. ${caption}`}>
+          <source src={clip} type="video/mp4" />
+        </video>
+        <figcaption>
+          {caption}
+          {startup ? <>
+            <p>On X11 at 2×, the whole thumb matched the held image by {Math.round(early.first.exact_held_ms[1])} ms with the smaller shader, down from {Math.round(early.previous_exact_held_ms[1])} ms. The white center faded a little later, at {Math.round(early.first.core_gone_ms[1])} ms compared with {Math.round(early.previous_core_gone_ms[1])} ms before.</p>
+            <p>These clips play at quarter speed. Linux times mark completed screenshots on software Vulkan. SwiftUI uses Mac frame timestamps.</p>
+            <p class="study-links"><a href="/source/switch-lens.txt">Compare launch timings</a><a href="/guide/#add-a-glass-switch">Use the switch</a></p>
+          </> : firstPress ? <>
+            <p>At quarter speed, compare SwiftUI with two Linux runs on X11 at 2×. The first screenshot without a white core finished at {cold} ms without preparation and {prepared} ms with it.</p>
+            <p>These presses followed a one-second pause. Choose At launch to see what happens when input arrives during preparation.</p>
+            <p class="study-links"><a href="/source/switch-lift.txt">See all 32 Linux windows</a><a href="/guide/#add-a-glass-switch">Use the switch</a></p>
+          </> : <>
+            <p>The clips play at half speed. Glassloom matched SwiftUI on {gpui.matched} of {cases} releases in {theme} mode, up from {before.matched} of {cases}. These runs allow a drag to finish while disabled. By default, disabling cancels it.</p>
+            <p class="study-links"><a href="/source/switch-lifecycle.txt">Compare all six releases</a><a href={`/source/switch-drag-${theme}.txt`}>Inspect Linux travel</a><a href="/guide/#add-a-glass-switch">Use the switch</a></p>
+          </>}
+        </figcaption>
+      </figure>;
+    })}
+  </div>)}
+</section>
+<style>
+  #switch-release:has([value="late-left"]:checked) [data-gesture]:not([data-gesture="late-left"]),
+  #switch-release:has([value="restored"]:checked) [data-gesture]:not([data-gesture="restored"]),
+  #switch-release:has([value="startup"]:checked) [data-gesture]:not([data-gesture="startup"]),
+  #switch-release:has([value="lift"]:checked) [data-gesture]:not([data-gesture="lift"]) { display: none; }
+  @media (max-width: 28rem) {
+    #switch-release .air-segment { flex-basis: 45%; }
+  }
+  figure { container-type: inline-size; }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+    margin-block-end: var(--air-space-8);
+    font-size: var(--air-text-label);
+    overflow-wrap: anywhere;
+  }
+  .measurement-study video {
+    inline-size: 100%;
+    block-size: calc(100cqi * 104 / 480 + var(--air-space-64));
+    object-fit: contain;
+    object-position: center top;
+    background: var(--air-surface-soft);
+  }
+</style>

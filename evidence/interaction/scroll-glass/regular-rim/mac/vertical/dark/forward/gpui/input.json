@@ -1,0 +1,932 @@
+{
+  "active" : true,
+  "appearance" : "NSAppearanceNameDarkAqua",
+  "dispatch" : "system",
+  "events" : [
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -20,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -20,
+      "receiver" : "GPUIView",
+      "stage" : "inner-first",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -100,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -100,
+      "receiver" : "GPUIView",
+      "stage" : "inner-overrun",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -20,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -20,
+      "receiver" : "GPUIView",
+      "stage" : "inner-edge",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 20,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 20,
+      "receiver" : "GPUIView",
+      "stage" : "inner-reverse",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "inner-home",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 20,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 20,
+      "receiver" : "GPUIView",
+      "stage" : "inner-home-edge",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -24,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -24,
+      "receiver" : "GPUIView",
+      "stage" : "outer-first",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -20,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -20,
+      "receiver" : "GPUIView",
+      "stage" : "inner-in-shifted-parent",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "inner-reset",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "outer-reset",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -20,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -20,
+      "dy" : 0,
+      "receiver" : "GPUIView",
+      "stage" : "rail-first",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -20,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -20,
+      "receiver" : "GPUIView",
+      "stage" : "rail-across",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -8,
+        "dy" : -32,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -8,
+      "dy" : -32,
+      "receiver" : "GPUIView",
+      "stage" : "rail-diagonal-up-page",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -32,
+        "dy" : -8,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -32,
+      "dy" : -8,
+      "receiver" : "GPUIView",
+      "stage" : "rail-diagonal-along",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -12,
+        "dy" : -12,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -12,
+      "dy" : -12,
+      "receiver" : "GPUIView",
+      "stage" : "rail-tie",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -160,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -160,
+      "dy" : 0,
+      "receiver" : "GPUIView",
+      "stage" : "rail-end",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -20,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -20,
+      "dy" : 0,
+      "receiver" : "GPUIView",
+      "stage" : "rail-edge",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "rail-cross-home",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 200,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 200,
+      "dy" : 0,
+      "receiver" : "GPUIView",
+      "stage" : "rail-home",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -160,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -160,
+      "receiver" : "GPUIView",
+      "stage" : "outer-end",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -20,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -20,
+      "receiver" : "GPUIView",
+      "stage" : "outer-edge",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -20,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -20,
+      "receiver" : "GPUIView",
+      "stage" : "inner-over-parent-end",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "inner-final-home",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "outer-final-home",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -3,
+        "dy" : -8,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : -3,
+      "dy" : -8,
+      "receiver" : "GPUIView",
+      "stage" : "bare-diagonal",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "bare-diagonal-home",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -3,
+        "dy" : -8,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -3,
+      "dy" : -8,
+      "receiver" : "GPUIView",
+      "stage" : "rail-small-diagonal",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "rail-small-home",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -8,
+        "dy" : -8,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -8,
+      "dy" : -8,
+      "receiver" : "GPUIView",
+      "stage" : "rail-small-tie",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "rail-tie-home",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 3,
+        "dy" : -8,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 3,
+      "dy" : -8,
+      "receiver" : "GPUIView",
+      "stage" : "rail-opposed",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "rail-opposed-home",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -3,
+        "dy" : -8,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : -3,
+      "dy" : -8,
+      "receiver" : "GPUIView",
+      "stage" : "inner-diagonal",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "inner-diagonal-home",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -8,
+        "dy" : -3,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -8,
+      "dy" : -3,
+      "receiver" : "GPUIView",
+      "stage" : "rail-small-along",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 200,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 200,
+      "dy" : 0,
+      "receiver" : "GPUIView",
+      "stage" : "rail-final-home",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -32,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -32,
+      "receiver" : "GPUIView",
+      "stage" : "cross-prime-parent",
+      "x" : 494,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -30,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -30,
+      "dy" : 0,
+      "receiver" : "GPUIView",
+      "stage" : "cross-prime-child",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 2,
+        "dy" : -7,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 2,
+      "dy" : -7,
+      "receiver" : "GPUIView",
+      "stage" : "cross-mid-forward",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -2,
+        "dy" : 7,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -2,
+      "dy" : 7,
+      "receiver" : "GPUIView",
+      "stage" : "cross-mid-reverse",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -7,
+        "dy" : -2,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -7,
+      "dy" : -2,
+      "receiver" : "GPUIView",
+      "stage" : "cross-mid-along",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 7,
+        "dy" : 2,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 7,
+      "dy" : 2,
+      "receiver" : "GPUIView",
+      "stage" : "cross-mid-along-return",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -4,
+        "dy" : -4,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -4,
+      "dy" : -4,
+      "receiver" : "GPUIView",
+      "stage" : "cross-mid-tie",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 4,
+        "dy" : 4,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 4,
+      "dy" : 4,
+      "receiver" : "GPUIView",
+      "stage" : "cross-mid-tie-return",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -120,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -120,
+      "dy" : 0,
+      "receiver" : "GPUIView",
+      "stage" : "cross-prime-end",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -7,
+        "dy" : -2,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : -7,
+      "dy" : -2,
+      "receiver" : "GPUIView",
+      "stage" : "cross-blocked",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 7,
+        "dy" : 2,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 7,
+      "dy" : 2,
+      "receiver" : "GPUIView",
+      "stage" : "cross-blocked-reverse",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 120,
+        "dy" : 0,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 330,
+        "y" : 163
+      },
+      "dx" : 120,
+      "dy" : 0,
+      "receiver" : "GPUIView",
+      "stage" : "cross-home-again",
+      "x" : 330,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : -120,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : -120,
+      "receiver" : "GPUIView",
+      "stage" : "parallel-prime-end",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 2,
+        "dy" : -7,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 2,
+      "dy" : -7,
+      "receiver" : "GPUIView",
+      "stage" : "parallel-edge-forward",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : -2,
+        "dy" : 7,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : -2,
+      "dy" : 7,
+      "receiver" : "GPUIView",
+      "stage" : "parallel-edge-reverse",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 120,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 120,
+      "receiver" : "GPUIView",
+      "stage" : "parallel-child-home",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 2,
+        "dy" : 7,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 100,
+        "y" : 163
+      },
+      "dx" : 2,
+      "dy" : 7,
+      "receiver" : "GPUIView",
+      "stage" : "parallel-home-diagonal",
+      "x" : 100,
+      "y" : 163
+    },
+    {
+      "delivered" : {
+        "count" : 1,
+        "dx" : 0,
+        "dy" : 200,
+        "momentum_phase" : 0,
+        "phase" : 0,
+        "x" : 494,
+        "y" : 163
+      },
+      "dx" : 0,
+      "dy" : 200,
+      "receiver" : "GPUIView",
+      "stage" : "bare-home",
+      "x" : 494,
+      "y" : 163
+    }
+  ],
+  "increaseContrast" : false,
+  "key" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "page" : "vertical",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

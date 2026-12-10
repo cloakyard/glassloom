@@ -49,7 +49,13 @@ fn main() {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
             },
-            |_, cx| cx.new(|_| Example),
+            |w, cx| {
+                w.set_window_title("Glassloom Surface");
+                if std::env::var_os("GLASSLOOM_REPORT_GPU").is_some() {
+                    eprintln!("GPUI adapter: {:?}", w.gpu_specs());
+                }
+                cx.new(|_| Example)
+            },
         )
         .unwrap();
         cx.activate(true);

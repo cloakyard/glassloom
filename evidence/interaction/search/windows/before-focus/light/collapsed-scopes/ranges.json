@@ -1,0 +1,137 @@
+{
+  "focused": {
+    "value": "",
+    "selected": "",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 9.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Find places",
+    "status": "query= scope=0 count=4 submits=0 presented=false"
+  },
+  "unicode": {
+    "value": "la\ud83c\udf0a",
+    "selected": "",
+    "start_utf16": 4,
+    "rectangles": [
+      {
+        "x": 61.0,
+        "y": 9.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Find places",
+    "status": "query=la\ud83c\udf0a scope=0 count=0 submits=0 presented=true"
+  },
+  "selected": {
+    "value": "la\ud83c\udf0a",
+    "selected": "\ud83c\udf0a",
+    "start_utf16": 2,
+    "rectangles": [
+      {
+        "x": 43.0,
+        "y": 9.0,
+        "w": 17.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Find places",
+    "status": "query=la\ud83c\udf0a scope=0 count=0 submits=0 presented=true"
+  },
+  "matches": {
+    "value": "la",
+    "selected": "",
+    "start_utf16": 2,
+    "rectangles": [
+      {
+        "x": 43.0,
+        "y": 9.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Find places",
+    "status": "query=la scope=0 count=3 submits=0 presented=true"
+  },
+  "undo": {
+    "value": "la\ud83c\udf0a",
+    "selected": "\ud83c\udf0a",
+    "start_utf16": 2,
+    "rectangles": [
+      {
+        "x": 43.0,
+        "y": 9.0,
+        "w": 17.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Find places",
+    "status": "query=la\ud83c\udf0a scope=0 count=0 submits=0 presented=true"
+  },
+  "prefix": {
+    "value": "la",
+    "selected": "",
+    "start_utf16": 2,
+    "rectangles": [
+      {
+        "x": 43.0,
+        "y": 9.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Find places",
+    "status": "query=la scope=0 count=3 submits=0 presented=true"
+  },
+  "completed": {
+    "value": "Lake",
+    "selected": "",
+    "start_utf16": 4,
+    "rectangles": [
+      {
+        "x": 59.0,
+        "y": 9.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Find places",
+    "status": "query=Lake scope=0 count=1 submits=1 presented=true"
+  },
+  "dismissed": {
+    "value": "",
+    "selected": "",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 9.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Glass search",
+    "status": "query= scope=0 count=4 submits=1 presented=false"
+  },
+  "refocused": {
+    "value": "",
+    "selected": "",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 9.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Find places",
+    "status": "query= scope=0 count=4 submits=1 presented=false"
+  }
+}

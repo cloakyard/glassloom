@@ -10,6 +10,7 @@ async function checkShell(page, route, width, textSize) {
   await page.evaluate(size => { document.documentElement.style.fontSize = size + "px"; }, textSize);
   assert.equal(await page.locator("h1").count(), 1);
   assert.match(await page.title(), /Glassloom/);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), new URL(route, "https://glassloom.cloakyard.com").href);
   assert.equal(await page.locator(".air-page-brand span").textContent(), "Glassloom");
   assert.equal(await page.locator(".air-page-brand").getAttribute("aria-label"), "Glassloom home");
   const repo = process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "") || "https://github.com/cloakyard/glassloom";
@@ -34,6 +35,10 @@ async function checkShell(page, route, width, textSize) {
     assert.match(await registry.innerText(), /Planned for the public release/);
     assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom");
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
+    assert.equal(await registry.locator('a[href="/source/registry-slider.rs.txt"]').count(), 1);
+    const sample = await page.request.get(new URL("/source/registry-slider.rs.txt", origin).href);
+    assert.equal(sample.status(), 200);
+    assert.match(await sample.text(), /glassloom::gpui_linux::current_platform/);
     for (const platform of ["macos", "linux", "shared"]) {
       assert.equal(await registry.locator(`a[href="/source/registry-${platform}.txt"]`).count(), 1);
     }
@@ -60,7 +65,6 @@ async function checkShell(page, route, width, textSize) {
     const labels = await milestones.allTextContents();
     assert(labels.length > 0 && labels.every(label => ["Done", "Pending"].includes(label)));
     const done = labels.filter(label => label === "Done").length;
-    const percent = Math.round(100 * done / labels.length);
     const phases = await page.locator(".phase-progress a").evaluateAll(links => links.map(link => {
       const heading = document.getElementById(link.hash.slice(1));
       const checks = [...heading.nextElementSibling.querySelectorAll("li > strong")];
@@ -77,8 +81,11 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(phases.reduce((n, p) => n + p.count, 0), labels.length);
     const summary = page.locator('article a[href="#release-milestones"]').locator("..");
     const text = await summary.innerText();
-    assert(text.includes(`${percent}% complete · ${100-percent}% pending`));
-    assert(text.includes(`${done} of ${labels.length} release milestones verified, ${labels.length-done} remaining`));
+    assert(text.includes(`${labels.length-done} of ${labels.length} release checks remain open`));
+    assert(!(await page.locator("article").innerText()).includes("% complete"));
+    assert(labels.includes("Pending"));
+    const latency = milestones.locator("..").filter({hasText: "end-to-end p95 budgets"});
+    assert.equal(await latency.locator("strong").innerText(), "Pending");
   }
   if (route === "/") {
     const type = await page.locator("h1").evaluate(el => {
@@ -123,8 +130,21 @@ async function checkComponents(page) {
   assert(total > 130);
   assert.equal(await count.innerText(), `${total} entries`);
   assert.equal(await page.locator("#component-clear").isVisible(), false);
-  await query.fill("glassslider");
+  for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader", "Color", "Canvas", "Path"]) {
+    await query.fill("Glass" + name);
+    assert.equal(await rows.locator("dt a").innerText(), name);
+    assert.equal(await rows.locator(".component-evidence a").count(), ["Color", "Gauge", "ProgressView"].includes(name) ? 3 : 2);
+  }
+  for (const style of ["GlassCheckbox", "GlassSwitch", "GlassButton::toggle"]) {
+    await query.fill(style);
+    assert.equal(await rows.locator("dt a").innerText(), "Toggle");
+  }
+  await query.fill("glassstepper");
+  assert.equal(await rows.locator("dt a").innerText(), "Stepper");
   assert.equal(await rows.locator(".component-evidence a").count(), 2);
+  await query.fill("glassslider");
+  assert.equal(await rows.locator(".component-evidence a").count(), 3);
+  assert.equal(await rows.locator(".component-evidence a").last().getAttribute("href"), "/source/settings-access.txt");
   assert.equal(await count.innerText(), "1 entry");
   assert.equal(await rows.locator("dt a").innerText(), "Slider");
   await page.locator("#component-clear").click();
@@ -141,12 +161,61 @@ async function checkComponents(page) {
   await page.locator("#component-reset").click();
   assert.equal(await rows.count(), total);
   assert.equal(await query.inputValue(), "");
+  const platform = page.locator("#component-platform");
+  const results = await page.locator("#platform-coverage tbody tr").evaluateAll(trs =>
+    trs.map(tr => [...tr.querySelectorAll("td")].map(cell => Number(cell.textContent))));
+  assert.equal(results.length, 3);
+  let open = 0, missing = 0, pairs = 0;
+  for (const [i, [passed, started, planned, pending]] of results.entries()) {
+    await platform.selectOption(String(i));
+    assert(await status.locator('option[value="Reference"]').isDisabled());
+    assert.equal(pending, started + planned);
+    for (const [key, n] of [["open", pending], ["Verified", passed], ["Partial", started], ["Planned", planned]]) {
+      await status.selectOption(key);
+      assert.equal(await rows.count(), n);
+    }
+    open += pending;
+    missing += planned;
+    pairs += pending + passed;
+  }
+  const summary = await page.locator("#pair-summary").innerText();
+  assert(summary.includes(`${open} of ${pairs} component–platform pairs`));
+  assert(summary.includes(`${pairs - missing} have evidence (${((pairs - missing) * 100 / pairs).toFixed(1)}%)`));
+  await page.locator("#component-reset").click();
+  assert.equal(await platform.inputValue(), "");
+  assert(await status.locator('option[value="Reference"]').isEnabled());
+  assert.equal(await rows.count(), total);
+  const priority = page.getByLabel("Release priority", {exact: true});
+  const tierCounts = await page.locator("#priority-coverage tbody tr").evaluateAll(trs =>
+    trs.map(tr => [...tr.cells].map(cell => cell.textContent.trim())));
+  assert.deepEqual(tierCounts.map(row => row[0]), ["Must have", "Good to have", "Post-1.0"]);
+  for (const [name, components, fraction, pending] of tierCounts) {
+    const [verified, n] = components.split("/").map(Number);
+    await priority.selectOption({label: name});
+    assert.equal(await rows.count(), n);
+    assert(await rows.evaluateAll((rs, label) => rs.every(r => r.dataset.priority === label), name));
+    assert(await status.locator('option[value="Reference"]').isDisabled());
+    const states = await rows.evaluateAll(rs => rs.map(r => r.dataset.platforms.split(",")));
+    assert.equal(verified, states.filter(ss => ss.every(s => s === "Verified")).length);
+    assert.equal(fraction, states.flat().filter(s => s !== "Planned").length + "/" + states.flat().length);
+    assert.equal(Number(pending), states.flat().filter(s => s !== "Verified").length);
+    await platform.selectOption("2");
+    await status.selectOption("open");
+    assert.equal(await rows.count(), states.filter(ss => ss[2] !== "Verified").length);
+    await page.locator("#component-reset").click();
+  }
+  await priority.selectOption({label: "Must have"});
+  await query.fill("GlassCheckbox");
+  assert.equal(await rows.locator("dt a").innerText(), "Toggle");
+  await page.locator("#component-reset").click();
   await status.selectOption("Reference");
   assert(await rows.locator("dt a").evaluateAll(items => items.some(a => a.textContent === "PhotosPicker")));
   const noJS = await page.context().browser().newPage({javaScriptEnabled: false});
   await noJS.goto(new URL("/components/", origin).href);
   assert.equal(await noJS.locator(".component-row:visible").count(), total);
   assert.equal(await noJS.locator("#component-tools").isVisible(), false);
+  assert.equal(await noJS.locator("#priority-coverage tbody tr").count(), 3);
+  assert.equal(await noJS.locator(".component-priority").count(), tierCounts.reduce((sum, row) => sum + Number(row[1].split("/")[1]), 0));
   await noJS.close();
 }
 
@@ -540,7 +609,10 @@ async function checkCaptures(page) {
       assert.equal(files.length, 2);
       assert(files[0].includes(`${style}-swiftui`) && files[1].includes(`${style}-hlsl`));
       const href = await windows.locator("figure:visible a").first().getAttribute("href");
-      assert.equal(href, `/source/windows-${mode}.txt`);
+      assert.equal(href, "/source/windows-warp.txt");
+      const measured = (await (await page.request.get(new URL(href, origin).href)).json())[mode][style];
+      assert.deepEqual(await visible.locator(".scores strong").allTextContents(),
+        [measured.interior.toFixed(2), measured.rim.toFixed(2)]);
     }
   }
   const regions = page.locator("#linux-regions");
@@ -636,6 +708,754 @@ async function checkCaptures(page) {
   }
   for (const appearance of ["light", "dark"]) {
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
+    const nestedScroll = page.locator("#nested-scroll-routing");
+    for (const direction of ["vertical", "horizontal"]) {
+      await nestedScroll.locator(`input[name=nested-page][value=${direction}]`).check();
+      const nestedFigure = nestedScroll.locator("figure:visible");
+      assert.equal(await nestedFigure.count(), 1);
+      const nestedLinks = await nestedFigure.locator("a").evaluateAll(links => links.map(a => a.href));
+      const nestedData = (await (await page.request.get(nestedLinks[0])).json())[direction][appearance].precise;
+      const nestedLinux = await (await page.request.get(nestedLinks[1])).json();
+      const optics = (await (await page.request.get(nestedLinks[2])).json()).nested[direction][appearance];
+      for (const scale of [1, 2]) {
+        assert.equal(nestedLinux["wayland-" + scale].compared, 54);
+        assert.equal(nestedLinux["x11-" + scale].compared, 17);
+      }
+      for (const stage of ["inner-first", "inner-edge", "cross-mid-forward", "cross-mid-tie"]) {
+        await nestedScroll.locator('input[value="' + stage + '"]').check();
+        const error = nestedData.regular_lens_error_srgb[stage];
+        assert.deepEqual(optics.metal[stage].after, error);
+        const caption = await nestedFigure.locator("figcaption").innerText();
+        assert(caption.includes(`from ${optics.metal[stage].before.rim.toFixed(1)} to ${error.rim.toFixed(1)} out of 255`));
+        assert(caption.includes(`interior difference is ${error.interior.toFixed(1)}/255`));
+        const panels = nestedFigure.locator(".windows > div");
+        for (const [i, kind] of ["swiftui", "gpui"].entries()) {
+          const panel = panels.nth(i);
+          const image = panel.locator("img:visible");
+          await image.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth === 1040, await image.elementHandle());
+          const [outer, column, row] = nestedData[kind][stage];
+          assert.equal(await panel.locator("small:visible").innerText(), `Page ${outer} pt · Column ${column} pt · Row ${row} pt`);
+        }
+      }
+      const matched = nestedData.compared - nestedData.mismatches.length;
+      assert((await nestedFigure.locator("figcaption").innerText()).includes(`matches ${matched} of ${nestedData.compared}`));
+      await nestedScroll.locator('input[value="wheel-stop"]').check();
+      const win = await (await page.request.get(nestedLinks[3])).json();
+      assert.equal(win.page, direction);
+      assert((await nestedFigure.locator("figcaption").innerText()).includes(`matched ${win.steps - win.different_positions.length} of ${win.steps}`));
+      const panels = nestedFigure.locator(".windows:visible > div");
+      for (const [i, data] of [win.swiftui_positions_pt, win.positions_pt].entries()) {
+        const img = panels.nth(i).locator("img");
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        const [outer, column, row] = data["inner-edge"];
+        assert.equal(await panels.nth(i).locator("small").innerText(), `Page ${outer} pt · Column ${column} pt · Row ${row} pt`);
+      }
+    }
+    const wheel = page.locator("#wheel-through-glass");
+    const wheelFigure = wheel.locator("figure:visible");
+    const wheelLinks = await wheelFigure.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+    const wheelAxes = (await (await page.request.get(wheelLinks[0])).json())[appearance];
+    const wheelMotion = (await (await page.request.get(wheelLinks[1])).json())[appearance];
+    const linuxWheel = await (await page.request.get(wheelLinks[2])).json();
+    assert((await page.request.head(wheelLinks[4])).ok());
+    assert.equal(wheelAxes.compared, 20);
+    assert.equal(wheelMotion.forward.gpui.v.fast.missing, 0);
+    assert.equal(linuxWheel["wayland-2"].h.perpendicular_pt, 0);
+    for (const [state, caption] of [["h-across", "starting position"], ["h-mostly-along", "32 pt to the left"], ["v-mostly-along", "32 pt up"]]) {
+      await wheel.locator('input[value="' + state + '"]').check();
+      const pair = wheelFigure.locator("img:visible");
+      assert.equal(await pair.count(), 2);
+      for (const img of await pair.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth === 1040, await img.elementHandle());
+        const top = await img.evaluate(el => {
+          const viewport = el.parentElement.getBoundingClientRect();
+          return (viewport.top - el.getBoundingClientRect().top) * 520 / viewport.width;
+        });
+        const titleHeight = (await img.getAttribute("height")) === "770" ? 32 : 0;
+        assert(Math.abs(top - titleHeight - (state.startsWith("v-") ? 192 : 16)) < 1);
+      }
+      assert((await wheelFigure.locator("figcaption").innerText()).includes(caption));
+    }
+    const shapes = page.locator("#shape-outlines");
+    const shapeFigure = shapes.locator("figure:visible");
+    const shapeLinks = await shapeFigure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+    const shapeMac = (await (await page.request.get(shapeLinks[0])).json())[appearance];
+    const shapeLinux = await (await page.request.get(shapeLinks[1])).json();
+    assert.equal(new URL(shapeLinks[2]).hash, "#draw-shapes");
+    assert.deepEqual(shapeLinux["wayland-2"].hits, shapeMac.hits);
+    for (const state of ["tall", "curves", "shift", "clipped", "border", "wide"]) {
+      await shapes.locator('input[value="' + state + '"]').check();
+      const shots = shapeFigure.locator("img:visible");
+      assert.equal(await shots.count(), 4);
+      for (const img of await shots.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+        const position = await img.evaluate(el => {
+          const frame = el.parentElement.getBoundingClientRect();
+          return (frame.top - el.getBoundingClientRect().top) * 520 / frame.width - (el.parentElement.classList.contains("metal") ? 32 : 0);
+        });
+        assert(Math.abs(position - (state === "wide" ? 228 : 8)) < 1);
+      }
+      const caption = await shapeFigure.locator("figcaption").innerText();
+      if (state === "shift") {
+        const positions = shapes.locator('input[name="shape-offset"]');
+        assert.equal(await positions.count(), 5);
+        for (const i of [0, 1, 2, 3, 4, 0]) {
+          await positions.nth(i).check();
+          assert.equal(await shots.count(), 4);
+          for (const img of await shots.all()) {
+            assert.equal(await img.getAttribute("data-frame"), "shift-" + i);
+            await img.scrollIntoViewIfNeeded();
+            await img.evaluate(el => el.decode());
+          }
+        }
+        for (const mode of ["continuous", "circular"]) {
+          assert(caption.includes(shapeMac.shifts[mode].changes.rim.toFixed(2)));
+        }
+      } else if (state === "clipped") {
+        assert(caption.includes("32 of 32 fast moves"));
+        const url = await shapeFigure.getByText("Recorded frame checks").evaluate(link => link.href);
+        const { gpui } = (await (await page.request.get(url)).json())[appearance];
+        assert.equal(gpui.sweeps.fast.observed.length, 8);
+        assert.equal(gpui.lens_phase_checks, gpui.frames * 9);
+        const buffers = await shapeFigure.getByText("Compare buffer counts").evaluate(link => link.href);
+        const trials = (await (await page.request.get(buffers)).json())[appearance];
+        assert.equal(trials.reverse["3"].sweeps.fast.missing, appearance === "light" ? 1 : 0);
+      } else if (state === "curves") {
+        for (const value of Object.values(shapeMac.curves.glass_rim_mean)) {
+          assert(caption.includes(value.toFixed(2)));
+        }
+      } else {
+        const fraction = state === "border" ? shapeLinux["x11-1"].states.border.ellipse.grid_max : shapeMac.states[state].default.overlap;
+        assert(caption.includes((fraction * 100).toFixed(2) + "%"));
+      }
+      assert(caption.includes(shapeMac.score.hits + " clicks"));
+    }
+    const sidebar = page.locator("#sidebar-selection");
+    const sidebarFigure = sidebar.locator("figure:visible");
+    const sidebarLinks = await sidebarFigure.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+    const sidebarData = (await (await page.request.get(sidebarLinks[0])).json())[appearance];
+    const sidebarLinux = await (await page.request.get(sidebarLinks[1])).json();
+    assert.equal(sidebarLinux["wayland-2"].score.matched_states, sidebarData.score.matched_states);
+    assert.equal(sidebarLinux["x11-1"].access.actions, 2);
+    assert((await page.request.head(sidebarLinks[2])).ok());
+    if (appearance === "light") {
+      const report = await (await page.request.get(sidebarLinks[4])).json();
+      assert.deepEqual(report.headings, ["Favorites", "Library"]);
+      assert.equal(report.score.matched_states, sidebarData.score.matched_states);
+    }
+    for (const state of ["folded", "reopened", "inserted", "parent"]) {
+      await sidebar.locator('input[value="' + state + '"]').check();
+      const shots = sidebarFigure.locator("img:visible");
+      assert.equal(await shots.count(), appearance === "light" ? 5 : 4);
+      assert.equal(await sidebarFigure.locator("img." + state + ":visible").count(), appearance === "light" ? 5 : 4);
+      for (const img of await shots.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+        assert(await img.evaluate(el => Math.abs(el.clientWidth / el.parentElement.clientWidth - 520 / 248) < .02));
+      }
+      const description = await sidebarFigure.locator("figcaption").innerText();
+      assert(description.includes(sidebarData.score.matched_states + " stops"));
+      assert(description.includes({folded: "no visible highlight", reopened: "highlighted again", inserted: "103", parent: "Design is selected"}[state]));
+    }
+    const scrollCase = sidebar.locator(".scroll-test");
+    const lastRow = scrollCase.locator("img:visible");
+    assert.equal(await lastRow.count(), 3);
+    for (const img of await lastRow.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate(el => el.decode());
+    }
+    for (const link of await scrollCase.locator("a").all()) {
+      const url = new URL(await link.getAttribute("href"), origin);
+      const report = await (await page.request.get(url.href)).json();
+      assert.equal(report.max_offset_error, 0);
+      assert.equal(report.viewport_height - report.states.projects.windows.highlight_bottom, 10);
+    }
+    const collections = page.locator("#collection-layout");
+    const visible = collections.locator("figure:visible");
+    const collectionLinks = await visible.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+    const collectionReport = (await (await page.request.get(collectionLinks[0])).json())[appearance];
+    const grids = await (await page.request.get(collectionLinks[1])).json();
+    assert.equal(grids["wayland-2"].score.max_visible, collectionReport.score.max_visible);
+    assert((await page.request.head(collectionLinks[2])).ok());
+    for (const state of ["center", "end", "initial"]) {
+      await collections.locator('input[value="' + state + '"]').check();
+      assert.equal(await visible.locator("img:visible").count(), 4);
+      assert.equal(await visible.locator("img." + state + ":visible").count(), 4);
+      for (const img of await visible.locator("img:visible").all()) await img.evaluate(el => el.decode());
+      const caption = await visible.locator("figcaption").innerText();
+      assert(caption.includes(collectionReport.score.max_visible + " distinct cells"));
+      assert(caption.includes(collectionReport.wheel.grid_displacement_pt + " pt"));
+      assert(caption.includes({center: "item 61", end: "1,243", initial: "sixth item"}[state]));
+    }
+    const fields = page.locator("#single-line-fields");
+    const fieldsFigure = fields.locator("figure:visible");
+    const fieldLinks = await fieldsFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
+    const fieldMac = (await (await page.request.get(fieldLinks[0])).json())[appearance].score;
+    const fieldLinux = await (await page.request.get(fieldLinks[1])).json();
+    assert.equal(new URL(fieldLinks[2]).hash, "#edit-single-line-fields");
+    for (const state of ["pair", "paste", "three", "select", "previous", "extend-word", "select-word"]) {
+      await fields.locator('input[value="' + state + '"]').check();
+      const images = fieldsFigure.locator("img:visible");
+      assert.equal(await images.count(), 4);
+      for (const img of await images.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute("data-step"), state);
+        assert(await img.evaluate(el => el.naturalWidth === Number(el.getAttribute("width"))
+          && el.naturalHeight === Number(el.getAttribute("height"))));
+      }
+      const caption = await fieldsFigure.locator("figcaption").innerText();
+      assert(caption.includes(fieldMac.states + " steps"));
+      assert.equal(await fieldsFigure.locator('figcaption > span[data-step="' + state + '"]:visible').count(), 1);
+      if (state === "previous") {
+        for (const {accessibility} of Object.values(fieldLinux)) {
+          assert.equal(accessibility.matched_roles_labels_and_focus, fieldMac.states);
+          assert.deepEqual(accessibility.text_interface_states, {name: fieldMac.states, password: 0});
+          assert.equal(accessibility.matched_plain_text_and_selection, fieldMac.states + 2);
+        }
+        assert(caption.includes("AT-SPI client"));
+      }
+      if (state.endsWith("-word")) {
+        assert(caption.includes("space"));
+        for (const img of await images.all()) {
+          assert(await img.evaluate(el => {
+            const crop = el.parentElement.getBoundingClientRect();
+            const box = el.getBoundingClientRect();
+            return box.width > 2.9 * crop.width && box.left < crop.left && box.top < crop.top;
+          }));
+        }
+      }
+      if (state === "three") {
+        assert(caption.includes(fieldMac.max_mask_edge_error_pt + " pt on Mac"));
+        assert(caption.includes(Math.max(...Object.values(fieldLinux).map(r => r.score.max_mask_edge_error_pt)) + " pt on Linux"));
+      }
+    }
+    const history = page.locator("#editing-history");
+    const historyFigure = history.locator("figure:visible");
+    const historyLinks = await historyFigure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+    const historyMac = (await (await page.request.get(historyLinks[0])).json())[appearance].score;
+    const historyLinux = await (await page.request.get(historyLinks[1])).json();
+    assert.equal(historyMac.max_selection_edge_error_pt, 0);
+    for (const step of ["drag-left", "second", "append", "undo-edit", "stale-redo", "undo-delete"]) {
+      await history.locator('input[value="' + step + '"]').check();
+      const images = historyFigure.locator("img:visible");
+      assert.equal(await images.count(), 4);
+      for (const img of await images.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(node => node.decode());
+        assert.equal(await img.getAttribute("data-step"), step);
+      }
+      const caption = await historyFigure.locator("figcaption").innerText();
+      assert(caption.includes(historyMac.states + " steps"));
+      assert.equal(await historyFigure.locator('figcaption [data-step="' + step + '"]:visible').count(), 1);
+      if (step === "undo-edit") {
+        assert(caption.includes(Math.max(...Object.values(historyLinux).map(r => r.score.max_selection_edge_error_pt)) + " pt"));
+      }
+    }
+    {
+      const widths = page.locator("#field-typography");
+      const widthFigure = widths.locator("figure:visible");
+      const widthLinks = await widthFigure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const [widthMac, originalWidths, currentWidths] = await Promise.all(widthLinks.map(async url => (await page.request.get(url)).json()));
+      const original = originalWidths["wayland-2"].score;
+      const current = currentWidths["wayland-2"].score;
+      assert.equal(widthMac[appearance].score.max_selection_edge_error_pt, 0);
+      assert(current.mean_absolute_delta_pt < original.mean_absolute_delta_pt);
+      for (const key of ["email", "numbers", "narrow", "wide", "pairing"]) {
+        await widths.locator('input[value="' + key + '"]').check();
+        const rows = widthFigure.locator("[data-sample]:visible");
+        assert.equal(await rows.count(), 4);
+        for (const row of await rows.all()) {
+          assert.equal(await row.getAttribute("data-sample"), key);
+          const img = row.locator("img");
+          await img.scrollIntoViewIfNeeded();
+          await page.waitForFunction(node => node.complete && node.naturalWidth > 0, await img.elementHandle());
+          await img.evaluate(node => node.decode());
+        }
+        for (const [index, score] of [[2, original], [3, current]]) {
+          const delta = score.right_edge_delta_pt[key];
+          assert((await rows.nth(index).innerText()).includes(Math.abs(delta) + " pt " + (delta > 0 ? "longer" : "shorter")));
+        }
+      }
+    }
+    const searchStudy = page.locator("#search-completion");
+    const searchFigure = searchStudy.locator("figure:visible");
+    const searchLinks = await searchFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
+    const searchMac = (await (await page.request.get(searchLinks[0])).json())[appearance].score;
+    const searchWindows = await (await page.request.get(searchLinks[2])).json();
+    assert.equal(searchWindows.access.states, 9);
+    assert.equal(new URL(searchLinks[3]).hash, "#search-a-collection");
+    for (const state of ["prefix", "second", "complete", "filtered", "miss"]) {
+      await searchStudy.locator('input[value="' + state + '"]').check();
+      const pictures = searchFigure.locator("img:visible");
+      assert.equal(await pictures.count(), 5);
+      for (const img of await pictures.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute("class"), state);
+      }
+      const caption = await searchFigure.locator("figcaption").innerText();
+      assert(caption.includes(searchMac.query_scope_results_and_focus + " steps"));
+      assert.equal(await searchFigure.locator("figcaption > span." + state + ":visible").count(), 1);
+      if (state === "filtered") assert(caption.includes(searchMac.different_scope_highlights.length + " SwiftUI frames"));
+      if (state === "complete") assert(caption.includes("twice"));
+    }
+    const navigation = page.locator("#navigation-path");
+    const navFigure = navigation.locator("figure:visible");
+    const navLinks = await navFigure.locator(".study-links a").evaluateAll(links => links.map(a => a.href));
+    const navMac = (await (await page.request.get(navLinks[0])).json())[appearance].score;
+    const navLinux = await (await page.request.get(navLinks[1])).json();
+    const navWindows = await (await page.request.get(navLinks[2])).json();
+    const navFocus = await (await page.request.get(navLinks[3])).json();
+    assert.equal(navFocus.matched_states, 13);
+    assert.equal(new URL(navLinks[4]).hash, "#navigate-between-views");
+    for (const state of ["album", "restore", "collapsed", "library", "keyboard", "favorites"]) {
+      await navigation.locator('input[value="' + state + '"]').check();
+      const pictures = navFigure.locator("img:visible");
+      assert.equal(await pictures.count(), state === "keyboard" ? 3 : 5);
+      for (const img of await pictures.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute("class"), state);
+      }
+      const caption = await navFigure.locator("figcaption").innerText();
+      if (state === "keyboard") {
+        assert(caption.includes(navFocus.matched_states + " steps"));
+        assert(caption.includes(navFocus.shared_rings.length + " visible rings"));
+      } else {
+        assert(caption.includes(navMac.matched_events + " changes"));
+        assert(caption.includes(navMac.states + " settled views"));
+      }
+      assert.equal(await navFigure.locator("figcaption > span." + state + ":visible").count(), 1);
+      if (state === "keyboard") {
+        assert(caption.includes("moves the ring to View photo"));
+        assert((await pictures.last().getAttribute("alt")).includes("before the fix"));
+      }
+      if (state === "collapsed") {
+        for (const score of [navMac, ...Object.values(navLinux).map(row => row.score)]) {
+          assert.equal(score.shift_pt, navWindows.score.shift_pt);
+        }
+        assert(caption.includes(navWindows.score.shift_pt + " pt to the left in every capture"));
+      }
+    }
+    const forms = page.locator("#settings-form");
+    const dragStudy = forms.locator(".drag");
+    const dragShots = dragStudy.locator("img:visible");
+    assert.equal(await dragShots.count(), 3);
+    for (const shot of await dragShots.all()) {
+      await shot.scrollIntoViewIfNeeded();
+      await shot.evaluate(el => el.decode());
+    }
+    const dragWidths = await (await page.request.get(new URL(await dragStudy.locator("a").getAttribute("href"), origin).href)).json();
+    assert(dragWidths.left.windows.held_rim_pt > dragWidths.left.windows.released_face_pt);
+    assert((await dragStudy.innerText()).includes(dragWidths.left.swiftui.held_rim_pt + " pt in SwiftUI"));
+    const form = forms.locator("figure:visible");
+    const formLinks = await form.locator("a").evaluateAll(links => links.map(a => a.href));
+    const formData = (await (await page.request.get(formLinks[0])).json())[appearance];
+    const formLinux = await (await page.request.get(formLinks[1])).json();
+    assert.equal(new URL(formLinks[2]).hash, "#build-a-settings-form");
+    if (appearance === "light") {
+      const report = await (await page.request.get(formLinks[3])).json();
+      assert.equal(report.score.max_edge_error_pt, 0);
+      assert.equal(report.callbacks.length, 21);
+      assert(Math.abs(report.travel_pt.drag - 18) <= 0.5);
+    }
+    for (const state of ["wide", "compact", "mirrored", "silent", "settings"]) {
+      await forms.locator('input[value="' + state + '"]').check();
+      const pictures = form.locator("img:visible");
+      assert.equal(await pictures.count(), appearance === "light" ? 5 : 4);
+      for (const img of await pictures.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute("class"), state);
+      }
+      const text = await form.locator("figcaption").innerText();
+      assert(text.includes(formData.score.matched_events + " events"));
+      if (["settings", "silent"].includes(state)) {
+        assert(text.includes(formLinux["x11-1"].score.switch_offset_pt + " pt"));
+      } else {
+        assert(text.includes(formData.swiftui.states[state].tiles.first[state === "mirrored" ? 2 : 0] + " pt"));
+      }
+    }
+    {
+      const paths = page.locator("#vector-paths");
+      const frame = paths.locator("figure:visible");
+      for (const shape of ["15", "65", "95"]) {
+        await paths.locator('input[value="' + shape + '"]').check();
+        const example = paths.locator(".backdrop img:visible");
+        assert.equal(await example.getAttribute("data-path"), shape);
+        await example.scrollIntoViewIfNeeded();
+        await example.evaluate(el => el.decode());
+      }
+      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const scores = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#draw-a-path-in-a-canvas");
+      for (const step of ["standard", "offset", "reversed"]) {
+        await paths.locator('input[value="' + step + '"]').check();
+        const images = frame.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-path"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const text = await frame.locator("figcaption").innerText();
+        assert(text.includes(scores.score.probes + " pointer checks"));
+        assert(text.includes((linux["x11-1"].score.stroke_grid_limit * 100).toFixed(2) + "%"));
+        assert.equal(await frame.locator("figcaption [data-path]:visible").getAttribute("data-path"), step);
+      }
+    }
+    {
+      const study = page.locator("#library-settings");
+      const figure = study.locator("figure:visible");
+      const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const reports = (await (await page.request.get(links[0])).json())[appearance];
+      assert(reports.gpui.window_size_pt.every((v, i) => Math.abs(v - reports.swiftui.window_size_pt[i]) <= 1));
+      assert.equal((await (await page.request.get(links[1])).json())["wayland-2"].states, 13);
+      assert.equal(new URL(links[2]).hash, "#share-a-settings-window");
+      if (appearance === "light") {
+        const report = await (await page.request.get(links[3])).json();
+        assert.equal(report.screenshots_with_confirmed_text, 13);
+        assert.deepEqual(report.strength_percent, [50, 75, 100]);
+      }
+      for (const step of ["tracking", "refocused", "second"]) {
+        await study.locator('input[value="' + step + '"]').check();
+        const images = figure.locator("img:visible");
+        assert.equal(await images.count(), appearance === "light" ? 5 : 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-settings"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert.equal(await figure.locator("figcaption [data-settings]:visible").getAttribute("data-settings"), step);
+      }
+    }
+    {
+      const study = page.locator("#settings-access");
+      const url = await study.locator(".study-links a").first().getAttribute("href");
+      const report = await (await page.request.get(new URL(url, origin).href)).json();
+      assert.deepEqual(report.slider_percent, [50, 75, 80, 100]);
+      for (const state of ["slider-right", "second-return", "first-return"]) {
+        await study.locator('input[value="' + state + '"]').check();
+        const images = study.locator("img:visible");
+        assert.equal(await images.count(), 2);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-settings-access"), state);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert.equal(await study.locator("figcaption p:visible").getAttribute("data-settings-access"), state);
+      }
+    }
+    {
+      const study = page.locator("#field-ranges");
+      const report = await (await page.request.get(new URL("/source/windows-field-ranges.txt", origin).href)).json();
+      const undo = report.plain["unicode-undo"];
+      assert.equal(undo.selected, "🌊e\u0301");
+      assert((await study.locator("figcaption").innerText()).includes(`offset ${undo.start_utf16} with length ${undo.length_utf16}`));
+      const captures = study.locator("img");
+      assert.equal(await captures.count(), 2);
+      for (const frame of await captures.all()) {
+        await frame.scrollIntoViewIfNeeded();
+        await frame.evaluate(img => img.decode());
+      }
+    }
+    {
+      const study = page.locator("#library-accessibility");
+      const report = await (await page.request.get(new URL("/source/library-accessibility-windows.txt", origin).href)).json();
+      for (const state of ["list-focus", "reviewed", "removed"]) {
+        await study.locator('input[value="' + state + '"]').check();
+        const images = study.locator("img:visible");
+        assert.equal(await images.count(), 2);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-access"), state);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert((await study.locator("figcaption").innerText()).includes(report.assistive_actions[state].focus[1]));
+      }
+    }
+    {
+      const actions = page.locator("#library-actions");
+      const figure = actions.locator("figure:visible");
+      const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const report = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#act-on-a-library-row");
+      assert.equal(report.swiftui.shift_f10_opens, false);
+      assert.equal(linux["wayland-2"].states, 16);
+      assert.equal(linux["wayland-2"].focus_in_confirmation, "dialog");
+      for (const state of ["menu", "other-alert", "confirmation"]) {
+        await actions.locator('input[value="' + state + '"]').check();
+        const images = figure.locator("img:visible");
+        assert.equal(await images.count(), appearance === "light" ? 5 : 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.locator("..").getAttribute("data-action"), state);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert.equal(await figure.locator("figcaption [data-action]:visible").getAttribute("data-action"), state);
+      }
+    }
+    {
+      const study = page.locator("#toolbar-capsule");
+      for (const state of ["rest", "pressed"]) {
+        await study.locator(`input[value="${state}"]`).check();
+        const panel = study.locator("figure:visible [data-contour]:visible");
+        assert.equal(await panel.getAttribute("data-contour"), state);
+        const image = panel.locator("img");
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(el => el.decode());
+      }
+    }
+    {
+      const study = page.locator("#toolbar-press-motion");
+      const figure = study.locator("figure:visible");
+      const clip = figure.locator("video");
+      assert.equal(await clip.getAttribute("preload"), "none");
+      for (const asset of await clip.evaluate(v => [v.poster, v.querySelector("source").src])) {
+        assert((await page.request.head(asset)).ok());
+      }
+      for (const phase of ["press", "reverse", "outside", "release", "hover"]) {
+        await study.locator('input[value="' + phase + '"]').check();
+        assert.equal(await figure.locator('[data-phase="' + phase + '"]:visible').count(), 4);
+      }
+      for (const image of await figure.locator("img").all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(el => el.decode());
+      }
+    }
+    {
+      const study = page.locator("#toolbar-drag");
+      const figure = study.locator("figure:visible");
+      for (const state of ["rest", "pressed", "cancelled", "committed"]) {
+        await study.locator('input[value="' + state + '"]').check();
+        const images = figure.locator("img:visible");
+        assert.equal(await images.count(), appearance === "light" ? 3 : 2);
+        for (const img of await images.all()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const expected = state === "committed" ? "Lagoon" : "Lake";
+        assert((await figure.locator("small:visible").allTextContents()).every(line => line.includes(expected + " selected")));
+      }
+    }
+    {
+      const library = page.locator("#library-windows");
+      const figure = library.locator("figure:visible");
+      const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const mac = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#open-a-searchable-library-window");
+      for (const state of ["narrow", "second", "restored"]) {
+        await library.locator('input[value="' + state + '"]').check();
+        const images = figure.locator("img:visible");
+        assert.equal(await images.count(), appearance === "light" ? 5 : 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.locator("..").getAttribute("data-step"), state);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        assert.equal(await figure.locator("figcaption [data-step]:visible").getAttribute("data-step"), state);
+        const caption = await figure.locator("figcaption").innerText();
+        assert(caption.includes(mac.gpui.comparison.max_toolbar_center_difference_pt[0] + " pt on Mac"));
+        assert(caption.includes(linux["x11-1"].comparison.max_toolbar_center_difference_pt[0] + " pt on Linux"));
+      }
+    }
+    {
+      const timing = page.locator("#first-clear-draw figure:visible");
+      const evidence = await (await page.request.get(new URL("/source/clear-timing.txt", origin).href)).json();
+      const scores = evidence[appearance];
+      assert.equal(await timing.locator("tbody tr").count(), 4);
+      assert((await timing.locator("figcaption").innerText()).includes(Math.round(scores.swiftui.first.events[0].stable_ms[1])));
+      const cells = timing.locator("tbody tr").last().locator("td");
+      const runs = scores["wayland-2"];
+      assert((await cells.nth(0).innerText()).includes(Math.round(runs.repeat.general.events[0].stable_ms[1])));
+      assert((await cells.nth(1).innerText()).includes(Math.round(runs.first.ordinary.events[0].stable_ms[1])));
+    }
+    {
+      const chart = page.locator("#clear-capsules");
+      const figure = chart.locator("figure:visible");
+      const report = await (await page.request.get(new URL("/source/clear-capsules.txt", origin).href)).json();
+      for (const [size, key] of [["small", "72x32"], ["medium", "104x48"], ["large", "140x64"]]) {
+        await chart.locator('input[value="' + size + '"]').check();
+        const selected = figure.locator("[data-clear-size]:visible");
+        assert.equal(await selected.getAttribute("data-clear-size"), size);
+        const images = selected.locator("img");
+        assert.equal(await images.count(), 3);
+        for (const image of await images.all()) {
+          await image.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth === 1120, await image.elementHandle());
+          await image.evaluate(el => el.decode());
+        }
+        const scores = report[appearance].chart.gpui;
+        const caption = await selected.locator("p").innerText();
+        assert(caption.includes(scores.before[key + "/horizontal"].rim.toFixed(1) + " to " + scores.after[key + "/horizontal"].rim.toFixed(1)));
+        assert(caption.includes(size === "large" ? "face it rose" : "face it fell"));
+      }
+    }
+    {
+      const bitmaps = page.locator("#bitmap-images");
+      const figure = bitmaps.locator("figure:visible");
+      const links = await figure.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const mac = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = (await (await page.request.get(links[1])).json())["wayland-2"];
+      const rim = (await (await page.request.get(links[2])).json())[appearance];
+      const sources = {};
+      for (const treatment of ["crop", "overflow", "tint", "previous", "glass"]) {
+        await bitmaps.locator('input[value="' + treatment + '"]').check();
+        const crops = figure.locator(".bitmap-crop:visible");
+        assert.equal(await crops.count(), 3);
+        for (const crop of await crops.all()) {
+          assert.equal(await crop.getAttribute("data-bitmap"), treatment);
+          const image = crop.locator("img");
+          await crop.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth === 1120, await image.elementHandle());
+          assert(await crop.evaluate(el => el.firstElementChild.getBoundingClientRect().width > el.clientWidth));
+        }
+        const caption = await figure.locator("figcaption").innerText();
+        sources[treatment] = await crops.locator("img").evaluateAll(nodes => nodes.map(n => n.currentSrc));
+        const version = treatment === "previous" ? "before" : "after";
+        const metric = ["glass", "previous"].includes(treatment)
+          ? [rim.gpui.bitmap[version].rim.toFixed(1), rim["wayland-2"].bitmap[version].rim.toFixed(1)]
+          : [mac.max_edge_error_pt + " pt", linux.max_edge_error_pt + " pt"];
+        assert(caption.includes(metric[0] + " on Mac and " + metric[1] + " on Wayland"));
+      }
+      for (const index of [1, 2]) assert.notEqual(sources.previous[index], sources.glass[index]);
+    }
+    {
+      const fills = page.locator("#gradient-fills");
+      const frame = fills.locator("figure:visible");
+      for (const shape of ["angular", "radial", "linear"]) {
+        await fills.locator('input[value="' + shape + '"]').check();
+        const example = fills.locator(".backdrop img:visible");
+        assert.equal(await example.getAttribute("data-fill"), shape);
+        await example.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await example.elementHandle());
+        await example.evaluate(el => el.decode());
+      }
+      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const scores = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#place-color-behind-glass");
+      for (const step of ["standard", "shifted", "translucent"]) {
+        await fills.locator('input[value="' + step + '"]').check();
+        const images = frame.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-fill"), step);
+          await img.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+          await img.evaluate(el => el.decode());
+        }
+        const text = await frame.locator("figcaption").innerText();
+        const key = step === "translucent" ? "translucent" : "opaque";
+        const worst = Math.max(scores.score[key], ...Object.values(linux).map(r => r.score[key]));
+        assert(text.includes(worst.toFixed(2) + " out of 255"));
+      }
+    }
+    for (const [id, study, stages, width] of [
+      ["bitmap-images", "images", ["start", "end", "overflow", "edge", "glass"], 560],
+      ["gradient-fills", "gradients", ["standard", "shifted", "translucent"], 560],
+      ["shape-outlines", "shapes", ["tall", "border", "curves", "shift-2", "clipped"], 520],
+    ]) {
+      const section = page.locator("#" + id);
+      await section.locator('input[value="Windows"]').check();
+      const figure = section.locator("figure:visible");
+      assert.equal(await figure.count(), 1);
+      const url = await figure.getByText("Windows measurements").evaluate(a => a.href);
+      const data = await (await page.request.get(url)).json();
+      assert.equal(data.windows_dpi, 96);
+      for (const stage of stages) {
+        await section.locator(`input[name="${study}-windows-frame"][value="win-${stage}"]`).check();
+        const pair = figure.locator("img:visible");
+        assert.equal(await pair.count(), stage === "edge" ? 3 : 2);
+        for (const [index, img] of (await pair.all()).entries()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+          assert.equal(await img.evaluate(el => el.naturalWidth), width * (index ? 1 : 2));
+          assert.equal(await img.evaluate(el => el.closest("a").href), await img.evaluate(el => el.currentSrc));
+        }
+        assert.equal(await figure.locator("figcaption > span." + stage + ":visible").count(), 1);
+      }
+      const caption = await figure.locator("figcaption").innerText();
+      if (study === "shapes") assert(caption.includes(data.clipped.positions + " stops"));
+      if (study === "gradients") assert(caption.includes(data.score.swatches.toFixed(2) + "/255"));
+      if (study === "images") assert(caption.includes(data.glass_rim_mae.toFixed(2) + "/255"));
+      await section.locator('input[value="Mac and Linux"]').check();
+    }
+    {
+      const adaptive = page.locator("#adaptive-layout");
+      const frame = adaptive.locator("figure:visible");
+      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const scores = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#adapt-to-available-space");
+      for (const run of Object.values(linux)) assert.deepEqual(run.hits, scores.swiftui.hits);
+      for (const step of ["exact", "narrow", "short", "compact", "fallback"]) {
+        await adaptive.locator('input[value="' + step + '"]').check();
+        const images = frame.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-adaptive"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const caption = await frame.locator("figcaption").innerText();
+        const { ancestor, window } = scores.swiftui.states[step].bars;
+        assert(caption.includes(ancestor[2] + " pt from its parent") && caption.includes(window[2] + " pt from the window"));
+        assert(caption.includes(scores.score.hits + " hits per run"));
+      }
+    }
+    {
+      const split = page.locator("#split-views");
+      const frame = split.locator("figure:visible");
+      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
+      const scores = (await (await page.request.get(links[0])).json())[appearance];
+      const linux = await (await page.request.get(links[1])).json();
+      assert.equal(new URL(links[2]).hash, "#resize-two-panes");
+      assert.equal(linux["wayland-2"].accessibility.external_changes, 2);
+      for (const step of ["initial", "grip", "leading", "trailing", "top", "bottom"]) {
+        await split.locator('input[value="' + step + '"]').check();
+        const images = frame.locator("img:visible");
+        assert.equal(await images.count(), 4);
+        for (const img of await images.all()) {
+          assert.equal(await img.getAttribute("data-split"), step);
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
+        const caption = await frame.locator("figcaption").innerText();
+        const [width, height] = scores.swiftui.leading_sizes_pt[step];
+        assert(caption.includes(width + " pt wide") && caption.includes(height + " pt tall"));
+        assert(caption.includes(scores.score.pointer_states + " pointer states"));
+      }
+    }
+    const stacks = page.locator("#stack-layout");
+    const figure = stacks.locator("figure:visible");
+    const reports = await figure.locator("a").evaluateAll(links => links.map(a => a.href));
+    const native = (await (await page.request.get(reports[0])).json())[appearance];
+    const linux = await (await page.request.get(reports[1])).json();
+    const windowsStacks = await (await page.request.get(reports[3])).json();
+    assert.deepEqual(windowsStacks.hits, native.swiftui.hits);
+    for (const size of ["compact", "wide"]) {
+      await stacks.locator('input[value="' + size + '"]').check();
+      assert.equal(await figure.locator("img:visible").count(), 5);
+      assert.equal(await figure.locator("img." + size + ":visible").count(), 5);
+      for (const image of await figure.locator("img:visible").all()) {
+        await image.scrollIntoViewIfNeeded();
+        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
+        await image.evaluate(el => el.decode());
+      }
+      const text = await figure.innerText();
+      assert(text.includes(native.swiftui.states[size].spacers_pt[0].toString()));
+      assert(text.includes(linux["wayland-1"].score.max_edge_error_pt + " pt"));
+    }
     const travel = await checkClip(page, page.locator("#slider-travel"), appearance);
     assert(await travel.locator("video").evaluate(el => el.clientHeight - el.clientWidth * 684 / 848 >= 50));
     const travelURL = await travel.locator("a").first().evaluate(link => link.href);
@@ -646,6 +1466,19 @@ async function checkCaptures(page) {
     }
     assert(summary.smooth.intermediate > 0 && summary["smooth-double"].intermediate === 0);
     assert(summary.smooth.travel_mae_pt < summary.layer.travel_mae_pt);
+    const stepped = page.locator("#stepped-slider figure:visible");
+    assert.equal(await stepped.count(), 1);
+    assert(await stepped.evaluate((el, theme) => el.classList.contains("capture-" + theme), appearance));
+    assert.equal(await stepped.locator("img").count(), 3);
+    for (const img of await stepped.locator("img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 280);
+    }
+    const steppedURL = await stepped.locator("a").first().evaluate(link => link.href);
+    const steppedReport = await (await page.request.get(steppedURL)).json();
+    assert((await stepped.innerText()).includes(steppedReport.summary.smooth.center_mae_pt.toFixed(2)));
     const tracking = page.locator("#slider-tracking figure:visible");
     assert.equal(await tracking.count(), 1);
     assert(await tracking.evaluate((el, theme) => el.classList.contains("capture-" + theme), appearance));
@@ -706,6 +1539,170 @@ async function checkCaptures(page) {
         assert.deepEqual(await image.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1400, 794]);
       }
     }
+    const waiting = page.locator("#waiting-progress figure:visible");
+    assert.equal(await waiting.count(), 1);
+    const activityClip = waiting.locator("video");
+    assert((await activityClip.getAttribute("aria-label")).includes(appearance + " mode"));
+    assert(await activityClip.evaluate(el => el.controls && el.paused && !el.autoplay && el.clientHeight >= el.clientWidth / 2 + 50));
+    for (const asset of [await activityClip.getAttribute("poster"), await activityClip.locator("source").getAttribute("src")]) {
+      assert((await page.request.head(new URL(asset, origin).href)).ok());
+    }
+    const activity = await (await page.request.get(new URL("/source/activity.txt", origin).href)).json();
+    const activityTiming = activity[appearance];
+    for (const value of [activityTiming.gpui.barMs + " ms", activityTiming.swiftui.spinnerMs + " ms", activityTiming.rgbMAE.spinner.toFixed(2)]) {
+      assert((await waiting.innerText()).includes(value));
+    }
+    const timerStudy = page.locator("#timed-progress");
+    for (const state of ["active", "inactive"]) {
+      await timerStudy.locator(`input[value="${state}"]`).check();
+      const panel = timerStudy.locator("figure:visible");
+      assert.equal(await panel.count(), 1);
+      const timerFilm = panel.locator("video");
+      assert((await timerFilm.getAttribute("aria-label")).includes(`in ${state} windows in ${appearance} mode`));
+      assert(await timerFilm.evaluate(el => el.controls && el.paused && !el.autoplay));
+      for (const asset of [await timerFilm.getAttribute("poster"), await timerFilm.locator("source").getAttribute("src")]) {
+        assert((await page.request.head(new URL(asset, origin).href)).ok());
+      }
+      const scores = await (await page.request.get(new URL(`/source/timed-${state}.txt`, origin).href)).json();
+      assert.equal(scores[appearance].key, state === "active");
+      for (const score of Object.values(scores[appearance].meanErrorPt)) {
+        assert((await panel.innerText()).includes(score.toFixed(2) + " pt"));
+      }
+    }
+    await timerStudy.locator('input[value="windows"]').check();
+    const wakeDetails = timerStudy.locator("figure:visible");
+    for (const img of await wakeDetails.locator("img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 360);
+    }
+    assert.equal(await wakeDetails.locator("img").count(), 2);
+    const wakeReport = await (await page.request.get(new URL("/source/timer-wake.txt", origin).href)).json();
+    assert((await wakeDetails.innerText()).includes(`${wakeReport.before[appearance].samples} samples`));
+    await timerStudy.locator('input[value="active"]').check();
+    const indicators = page.locator("#glass-indicators");
+    const indicatorReport = await (await page.request.get(new URL("/source/indicators.txt", origin).href)).json();
+    for (const i of [0, 3, 6, 9]) {
+      await indicators.locator(`input[value="${i}"]`).check();
+      const figure = indicators.locator("figure:visible");
+      assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
+      await figure.scrollIntoViewIfNeeded();
+      assert.equal(await figure.locator("img").count(), 2);
+      for (const img of await figure.locator("img").all()) {
+        await img.evaluate(el => el.decode());
+        assert((await img.getAttribute("alt")).includes(indicatorReport.levels[i] + "%"));
+        assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+      }
+      assert(await figure.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return [...el.querySelectorAll(".crop")].every(crop => {
+          const bounds = crop.getBoundingClientRect();
+          return bounds.height > 40 && bounds.top >= box.top && bounds.bottom <= box.bottom;
+        });
+      }));
+      const text = await figure.locator("figcaption").innerText();
+      for (const style of Object.values(indicatorReport[appearance].comparisons))
+        assert(text.includes(style.rgbMAE[i].toFixed(2)));
+    }
+    await indicators.locator('input[value="Windows"]').check();
+    const winIndicators = await (await page.request.get(new URL(`/source/indicators-windows-${appearance}.txt`, origin).href)).json();
+    for (const i of [0, 3, 6, 9]) {
+      await indicators.locator(`input[value="${i}"]`).check();
+      const figure = indicators.locator("figure:visible");
+      const images = figure.locator("img");
+      assert.equal(await images.count(), 2);
+      const sizes = await images.evaluateAll(async imgs => Promise.all(imgs.map(async img => {
+        await img.decode();
+        return img.naturalWidth;
+      })));
+      assert.deepEqual(sizes, [720, 360]);
+      const caption = await figure.locator("figcaption").innerText();
+      for (const style of Object.values(winIndicators.comparisons)) assert(caption.includes(style.rgbMAE[i].toFixed(2)));
+    }
+    await indicators.locator('input[value="macOS"]').check();
+    const winGroups = page.locator("#windows-toolbar");
+    for (const i of [0, 1, 2, 3]) {
+      await winGroups.locator(`input[value="${i}"]`).check();
+      const figures = winGroups.locator("figure:visible");
+      assert.equal(await figures.count(), 1);
+      assert.equal(await figures.locator("img").count(), 2);
+      for (const img of await figures.locator("img").all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+      }
+      assert((await figures.innerText()).includes("Windows measured"));
+    }
+    for (const [selector, phases] of [
+      ["#glass-toggle-button", ["off", "mixed", "on", "on-down", "disabled-on"]],
+      ["#links-and-labels", ["rest", "held", "focus", "disabled", "changed-ax"]],
+      ["#button-variants", ["Browse", "Details", "Remove", "Save"]],
+      ["#prominent-glass-button", ["rest", "held", "drag-out", "reentered", "disabled"]],
+    ]) {
+      const study = page.locator(selector);
+      for (const phase of phases) {
+        await study.locator(`input[value="${phase}"]`).check();
+        const figure = study.locator("figure:visible");
+        assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
+        assert.equal(await figure.getAttribute("data-state"), phase);
+        const links = selector === "#links-and-labels";
+        assert.equal(await figure.locator("img").count(), links ? 4 : 3);
+        if (links && phase === "disabled") {
+          const url = await figure.getByRole("link", {name: "Windows results"}).getAttribute("href");
+          const report = await (await page.request.get(new URL(url, origin).href)).json();
+          assert.equal(report.appearance, appearance);
+          assert.equal(report.states["disabled-ax"].enabled, false);
+          assert.equal(report.states["changed-ax"].opens, 4);
+          assert.equal(report.states["changed-ax"].focused, false);
+          assert.equal(report.states["default-ax"].focused, true);
+          assert.equal(new URL(report.states.reopened.destination).hash, "#top");
+        }
+        for (const img of await figure.locator("img").all()) {
+          // A checked radio can be in view while its lazy capture is still offscreen.
+          await img.scrollIntoViewIfNeeded();
+          await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+          await img.evaluate(el => el.decode());
+          const windowsLink = links && (await img.getAttribute("alt")).startsWith("Glassloom on Windows,");
+          assert.equal(await img.evaluate(el => el.naturalWidth), windowsLink ? 360 : 720);
+        }
+      }
+    }
+    const checkbox = page.locator("#glass-checkbox figure:visible");
+    assert.equal(await checkbox.getAttribute("class"), "capture-" + appearance);
+    await checkbox.scrollIntoViewIfNeeded();
+    assert.equal(await checkbox.locator("img").count(), 12);
+    for (const img of await checkbox.locator("img").all()) {
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+    }
+    const stepper = page.locator("#glass-stepper figure:visible");
+    const timings = (await (await page.request.get(new URL("/source/stepper.txt", origin).href)).json())[appearance];
+    assert.equal(await stepper.getAttribute("class"), "capture-" + appearance);
+    await stepper.scrollIntoViewIfNeeded();
+    assert.equal(await stepper.locator("img").count(), 8);
+    for (const img of await stepper.locator("img").all()) {
+      await img.evaluate(el => el.decode());
+      assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+    }
+    const caption = await stepper.locator("figcaption").innerText();
+    for (const { timing } of [timings.swiftui, timings.gpui]) {
+      assert(caption.includes(timing.firstRepeatMs + " ms"));
+      assert(caption.includes(timing.medianIntervalMs + " ms"));
+    }
+    const interruptedButton = page.locator("#button-interruptions");
+    for (const kind of ["reenabled", "reinserted", "window"]) {
+      await interruptedButton.locator(`input[value="${kind}"]`).check();
+      const figure = interruptedButton.locator("figure:visible");
+      assert.equal(await figure.count(), 1);
+      assert.equal(await figure.getAttribute("class"), "capture-" + appearance);
+      assert.equal(await figure.locator("strong").textContent(),
+        kind === "reinserted" ? "Both cancelled the click." : "Both fired once.");
+      await figure.scrollIntoViewIfNeeded();
+      assert.equal(await figure.locator("img").count(), 6);
+      for (const img of await figure.locator("img").all()) {
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.evaluate(el => el.naturalWidth), 720);
+      }
+    }
     const solid = page.locator("#opaque-button");
     const solidReport = await (await page.request.get(new URL("/source/opaque-button.txt", origin).href)).json();
     for (const [style, stop] of [["clear", 0], ["regular", 50]]) {
@@ -743,7 +1740,7 @@ async function checkCaptures(page) {
       await still.evaluate(img => img.decode());
       assert.equal(await still.evaluate(img => img.naturalWidth), 1400);
     }
-    const sheet = page.locator(`#glass-sheet .capture-${appearance}`);
+    const sheet = page.locator(`#glass-sheet .mac-panel .capture-${appearance}`);
     const [sheetURL, sheetExample] = await sheet.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const sheetData = (await (await page.request.get(sheetURL)).json())[appearance];
     assert.equal(sheetData.stops, 18);
@@ -1079,7 +2076,7 @@ async function checkCaptures(page) {
       assert((await transition.innerText()).includes(timingData[mode].ring_error_ms.toFixed(1)));
     }
     assert((await (await page.request.get(motionCode)).text()).includes("enum Motion"));
-    const menu = page.locator(`#glass-menu .capture-${appearance}`);
+    const menu = page.locator(`#glass-menu .mac-panel .capture-${appearance}`);
     const [reportURL, exampleURL] = await menu.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
     const menuData = (await (await page.request.get(reportURL)).json())[appearance];
     assert.equal(menuData.stops, 30);
@@ -1087,22 +2084,105 @@ async function checkCaptures(page) {
     assert.equal(menuData.highlight_centers_pt.drag, 205);
     assert((await menu.innerText()).includes(menuData.panel_mae.toFixed(2)));
     assert((await (await page.request.get(exampleURL)).text()).includes("GlassMenu::new"));
+    for (const [kind, stages, matched] of [["menu", ["skip", "drag", "drop-outside"], 30], ["sheet", ["open", "tab", "escape"], 18]]) {
+      const study = page.locator("#glass-" + kind);
+      await study.locator('input[value="Windows"]').check();
+      const figure = study.locator("figure:visible");
+      assert.equal(await figure.count(), 1);
+      const url = await figure.getByText("Windows measurements").getAttribute("href");
+      const data = await (await page.request.get(new URL(url, origin).href)).json();
+      assert.equal(data.matched_states, matched);
+      for (const stage of stages) {
+        await study.locator(`input[name="${kind}-input"][value="${stage}"]`).check();
+        const frames = figure.locator("img:visible");
+        assert.equal(await frames.count(), 2);
+        for (const [index, img] of (await frames.all()).entries()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+          assert.equal(await img.evaluate(el => el.naturalWidth), index ? 360 : 720);
+        }
+        assert.equal(await figure.locator("figcaption > ." + stage + ":visible").count(), 1);
+        assert(data.results[stage].focus);
+      }
+      await study.locator('input[value="Mac"]').check();
+    }
     const toggle = switchStudy.locator(`.capture-${appearance}`);
     assert.equal(await switchStudy.locator("video:visible").count(), 1);
-    const clip = toggle.locator("video");
-    assert(await clip.isVisible());
-    assert(await clip.evaluate(el => el.controls && !el.autoplay && el.paused));
-    for (const asset of [await clip.getAttribute("poster"), await clip.locator("source").getAttribute("src")]) {
-      assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+    const [releaseURL, scores, holdout, example, rimURL] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
+    const releaseData = await (await page.request.get(releaseURL)).json();
+    assert.equal(releaseData.summary.gpui.count, 20);
+    for (const app of ["swiftui", "previous", "gpui"]) {
+      assert((await toggle.innerText()).includes(Math.round(releaseData.summary[app].median_ms) + " ms"));
     }
-    const [scores, example] = await toggle.locator("a").evaluateAll(links => links.map(a => a.href));
-    const sample = (await (await page.request.get(scores)).json())[appearance];
-    assert.equal(sample.changes, 7);
-    const passes = Object.values(sample.motion);
-    assert.equal(passes.length, 4);
-    const switchMean = passes.reduce((sum, pass) => sum + pass.center_mae_pt, 0) / passes.length;
-    assert((await toggle.innerText()).includes(switchMean.toFixed(2)));
+    for (const mode of ["settle", "motion", "holdout"]) {
+      await switchStudy.locator('input[value="' + mode + '"]').check();
+      const panel = toggle.locator("video:visible");
+      assert.equal(await panel.getAttribute("class"), mode);
+      assert(await panel.evaluate(el => el.controls && !el.autoplay && el.paused));
+      for (const asset of [await panel.getAttribute("poster"), await panel.locator("source").getAttribute("src")]) {
+        assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+      }
+      if (mode === "settle") continue;
+      const { summary } = await (await page.request.get(mode === "motion" ? scores : holdout)).json();
+      const caption = await toggle.innerText();
+      for (const app of ["previous", "gpui"]) {
+        const row = summary[app];
+        assert.equal(row.all.count, 24);
+        assert(caption.includes(row.all.center_mae_pt.toFixed(3)));
+        assert(caption.includes(row.all.span_mae_pt.toFixed(3)));
+        assert(caption.includes(row.delays[mode === "motion" ? "150" : "120"].center_mae_pt.toFixed(3)));
+      }
+    }
+    await switchStudy.locator('input[value="edge"]').check();
+    assert.equal(await toggle.locator("video:visible").count(), 0);
+    assert.equal(await toggle.locator("img:visible").count(), 3);
+    for (const img of await toggle.locator("img").all()) await img.evaluate(el => el.decode());
+    const colors = await (await page.request.get(rimURL)).json();
+    assert((await toggle.innerText()).includes(colors[appearance].plum.gpui.reflection.toFixed(2)));
+    await switchStudy.locator('input[value="settle"]').check();
+    assert(await toggle.locator("video.settle").isVisible());
     assert((await (await page.request.get(example)).text()).includes("GlassSwitch::new"));
+    const releases = page.locator("#switch-release");
+    for (const gesture of ["late-left", "restored", "lift", "startup"]) {
+      await releases.locator(`input[value="${gesture}"]`).check();
+      const panel = releases.locator("figure:visible");
+      assert.equal(await panel.count(), 1);
+      assert.equal(await panel.getAttribute("class"), "capture-" + appearance);
+      const movie = panel.locator("video");
+      assert(await movie.evaluate(el => el.controls && el.paused && !el.autoplay));
+      for (const asset of [await movie.getAttribute("poster"), await movie.locator("source").getAttribute("src")]) {
+        assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
+      }
+      const [mac, linux] = await panel.locator("a").evaluateAll(links => links.map(a => a.href));
+      const data = (await (await page.request.get(mac)).json())[appearance];
+      if (gesture === "startup") {
+        const { first, previous_exact_held_ms: previous, previous_core_gone_ms: fade } = data.immediate["x11-2"];
+        assert(first.exact_held_ms[1] < previous[0]);
+        const caption = await panel.innerText();
+        for (const ms of [first.core_gone_ms[1], first.exact_held_ms[1], previous[1], fade[1]]) {
+          assert(caption.includes(Math.round(ms) + " ms"));
+        }
+        for (const row of Object.values(data.startup)) {
+          assert(row.reused && row.first.intermediate_deciles >= 2);
+        }
+        continue;
+      }
+      if (gesture === "lift") {
+        const before = data.cold["x11-2"].first.core_gone_ms[1];
+        const after = data.prepared["x11-2"].first.core_gone_ms[1];
+        assert(before > after);
+        assert.equal(Object.keys(data.early).length, 4);
+        const caption = await panel.innerText();
+        for (const ms of [before, after]) assert(caption.includes(Math.round(ms) + " ms"));
+        continue;
+      }
+      assert.equal(data.gpui.matched, data.cases);
+      assert.notEqual(data.before.releases[gesture], data.swiftui.releases[gesture]);
+      assert((await panel.innerText()).includes(`${data.before.matched} of ${data.cases}`));
+      const travel = await (await page.request.get(linux)).json();
+      assert.equal(travel.appearance, appearance);
+      assert.equal(Object.keys(travel.windows).length, 4);
+    }
     const reversal = turns.locator(`.capture-${appearance}`);
     assert.equal(await turns.locator("video:visible").count(), 1);
     const replay = reversal.locator("video");
@@ -1178,7 +2258,7 @@ async function checkCaptures(page) {
       assert((await page.request.head(new URL(asset, origin).href)).ok(), asset);
     }
     for (const study of studies) {
-      const image = study.locator(`.capture-${appearance} img`);
+      const image = study.locator(`.capture-${appearance} img:visible`);
       assert(await image.isVisible());
       await image.scrollIntoViewIfNeeded();
       await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
@@ -1323,6 +2403,8 @@ for (const engine of [chromium, webkit, firefox]) {
     }
     const missing = await page.goto(new URL("/missing-glass-example/", origin).href);
     assert.equal(missing.status(), 404);
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+    assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
@@ -1351,6 +2433,13 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('main a[href="/showcase/studies/"]').click();
     await fallback.waitForURL("**/showcase/studies/");
     await fallback.locator('input[name=appearance][value="dark"]').check();
+    const bitmap = fallback.locator("#bitmap-images");
+    await bitmap.locator('input[value="overflow"]').check();
+    assert.equal(await bitmap.locator('figure.capture-dark .bitmap-crop[data-bitmap="overflow"]:visible').count(), 3);
+    await bitmap.locator('input[value="Windows"]').check();
+    await bitmap.locator('input[value="win-glass"]').check();
+    assert.equal(await bitmap.locator(".windows-drawing figure:visible img:visible").count(), 2);
+    await bitmap.locator('input[value="Mac and Linux"]').check();
     await fallback.locator('input[name=display-app][value=updates-direct]').check();
     await fallback.locator('input[name=display-frame][value=Before]').check();
     assert.equal(await fallback.locator("#display-step figure:visible").count(), 1);

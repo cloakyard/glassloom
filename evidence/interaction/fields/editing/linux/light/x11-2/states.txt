@@ -1,0 +1,37 @@
+initial name= masked=0 focus=none selection=0+0 clip=empty submits=0
+name name= masked=0 focus=name selection=0+0 clip=empty submits=0
+letter name=l masked=0 focus=name selection=1+0 clip=empty submits=0
+word name=la masked=0 focus=name selection=2+0 clip=empty submits=0
+third name=lak masked=0 focus=name selection=3+0 clip=empty submits=0
+fourth name=lake masked=0 focus=name selection=4+0 clip=empty submits=0
+space name=lake  masked=0 focus=name selection=5+0 clip=empty submits=0
+next-l name=lake l masked=0 focus=name selection=6+0 clip=empty submits=0
+next-la name=lake la masked=0 focus=name selection=7+0 clip=empty submits=0
+next-lak name=lake lak masked=0 focus=name selection=8+0 clip=empty submits=0
+two-words name=lake lake masked=0 focus=name selection=9+0 clip=empty submits=0
+undo-typing name= masked=0 focus=name selection=0+0 clip=empty submits=0
+redo-typing name=lake lake masked=0 focus=name selection=9+0 clip=empty submits=0
+drag-right name=lake lake masked=0 focus=name selection=0+2 clip=empty submits=0
+drag-left name=lake lake masked=0 focus=name selection=2+7 clip=empty submits=0
+reset name=lake lake masked=0 focus=name selection=9+0 clip=empty submits=0
+second name=lake lake masked=0 focus=name selection=5+4 clip=empty submits=0
+replace name=lake l masked=0 focus=name selection=6+0 clip=empty submits=0
+append name=lake la masked=0 focus=name selection=7+0 clip=empty submits=0
+undo-edit name=lake lake masked=0 focus=name selection=5+4 clip=empty submits=0
+redo-edit name=lake la masked=0 focus=name selection=7+0 clip=empty submits=0
+restore name=lake lake masked=0 focus=name selection=5+4 clip=empty submits=0
+branch name=lake k masked=0 focus=name selection=6+0 clip=empty submits=0
+stale-redo name=lake k masked=0 focus=name selection=6+0 clip=empty submits=0
+undo-branch name=lake lake masked=0 focus=name selection=5+4 clip=empty submits=0
+first name=lake lake masked=0 focus=name selection=0+4 clip=empty submits=0
+whole name=lake lake masked=0 focus=name selection=0+9 clip=empty submits=0
+cut-all name= masked=0 focus=name selection=0+0 clip=phrase submits=0
+undo-cut name=lake lake masked=0 focus=name selection=0+9 clip=phrase submits=0
+redo-cut name= masked=0 focus=name selection=0+0 clip=phrase submits=0
+paste-all name=lake lake masked=0 focus=name selection=9+0 clip=phrase submits=0
+undo-paste name= masked=0 focus=name selection=0+0 clip=phrase submits=0
+redo-paste name=lake lake masked=0 focus=name selection=9+0 clip=phrase submits=0
+remove name=lake lak masked=0 focus=name selection=8+0 clip=phrase submits=0
+remove-again name=lake la masked=0 focus=name selection=7+0 clip=phrase submits=0
+undo-delete name=lake lake masked=0 focus=name selection=7+2 clip=phrase submits=0
+redo-delete name=lake la masked=0 focus=name selection=7+0 clip=phrase submits=0

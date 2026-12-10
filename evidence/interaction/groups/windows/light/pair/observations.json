@@ -1,0 +1,1138 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "joined",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              112,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              164,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "empty-bridge",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              112,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              164,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "closing-4",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              114,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              162,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "closing-0",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              116,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              160,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opening-4",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              114,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              162,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opening-8",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              112,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              164,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opening-12",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              110,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              166,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opening-16",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              108,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              168,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opening-20",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              106,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              170,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opening-24",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              104,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              172,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opening-28",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              102,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              174,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opening-32",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              100,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              176,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return-28",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              102,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              174,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return-24",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              104,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              172,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return-20",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              106,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              170,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return-16",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              108,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              168,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return-12",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              110,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              166,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return-8",
+      "window": 262646,
+      "title": "Glass toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        320,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass toolbar",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            336,
+            239
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Decrease",
+            "enabled": true,
+            "rect": [
+              112,
+              78,
+              44,
+              44
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Increase",
+            "enabled": true,
+            "rect": [
+              164,
+              78,
+              44,
+              44
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+---
+interface Props { kind: "menu" | "sheet" }
+const { kind } = Astro.props;
+const root = "../../../evidence/interaction/";
+const screenshots = import.meta.glob<string>([
+  "../../../evidence/interaction/menu/{light/swiftui,dark/swiftui,windows/light,windows/dark}/{skip,drag,drop-outside}.png",
+  "../../../evidence/interaction/sheet/{light/swiftui,dark/swiftui,windows/light,windows/dark}/{open,tab,escape}.png",
+], { eager: true, query: "?url", import: "default" });
+const reports = import.meta.glob<{matched_states: number; results: {
+  skip?: { highlight_pt: number[]; swiftui_highlight_pt: number[] };
+}; panel_size_pt?: number[]}>(
+  "../../../evidence/interaction/{menu,sheet}/windows/{light,dark}/results.json", { eager: true, import: "default" });
+const steps = kind === "menu" ? [
+  ["skip", "Skip disabled", "Down skips Currents and highlights Soundings."],
+  ["drag", "Drag", "Reset view takes the highlight during the drag. Depth contours remains the last command until release."],
+  ["drop-outside", "Release outside", "Releasing outside clears the highlight and leaves the menu open. The command count stays at four."],
+] : [
+  ["open", "Open", "Cancel gets the focus ring. The sheet covers the opener."],
+  ["tab", "Tab", "Tab moves focus to Reset. A second Tab wraps to Cancel."],
+  ["escape", "Escape", "Escape cancels once and returns focus to Map options. Space can open the sheet again."],
+];
+---
+<div class="overlay-comparison">
+  <fieldset class="picker">
+    <legend>Compare with SwiftUI</legend>
+    <div class="air-segments">{["Mac", "Windows"].map(platform => <label class="air-segment">
+      <input type="radio" name={kind + "-platform"} value={platform} checked={platform === "Mac"} />
+      <span>{platform}</span>
+    </label>)}</div>
+  </fieldset>
+  <div class="mac-panel"><slot /></div>
+  <div class="windows-panel">
+    <fieldset class="picker">
+      <legend>{kind === "menu" ? "Menu input" : "Sheet input"}</legend>
+      <div class="air-segments">{steps.map(([stage, label], index) => <label class="air-segment">
+        <input type="radio" name={kind + "-input"} value={stage} checked={index === 0} />
+        <span>{label}</span>
+      </label>)}</div>
+    </fieldset>
+    {(["light", "dark"] as const).map(theme => {
+      const report = reports[root + kind + "/windows/" + theme + "/results.json"];
+      return <figure class={"capture-" + theme}>
+        <div class="overlay-pair">
+          {[[theme + "/swiftui", "SwiftUI · 2×"], ["windows/" + theme, "Windows · 96 DPI"]].map(([dir, label]) =>
+            <div><span>{label}</span>
+              {steps.map(([stage, , description]) => {
+                const url = screenshots[root + kind + "/" + dir + "/" + stage + ".png"];
+                if (!url) throw new Error("Missing " + kind + " capture for " + dir + "/" + stage);
+                return <a class={stage} href={url}><img src={url} width={360} height={340} loading="lazy"
+                  alt={label + ". " + description} /></a>;
+              })}
+            </div>)}
+        </div>
+        <figcaption>
+          {steps.map(([stage, , description]) => <span class={stage}>{description}</span>)}
+          {report.results.skip ? <p>The highlighted command and callback count matched across {report.matched_states} steps.
+            The highlight is {report.results.skip.highlight_pt[2]} pt wide on Windows and {report.results.skip.swiftui_highlight_pt[2]} pt in SwiftUI.</p>
+            : <p>The focus target and callback counts matched across {report.matched_states} steps.
+              Both panels measured {report.panel_size_pt?.join(" × ")} pt. Only the dialog and its two buttons were exposed to Windows assistive tools while open.</p>}
+          <span class="study-links"><a href={`/source/${kind}-windows-${theme}.txt`}>Windows measurements</a></span>
+        </figcaption>
+      </figure>;
+    })}
+  </div>
+</div>
+<style>
+  .overlay-comparison:has([value="Mac"]:checked) .windows-panel,
+  .overlay-comparison:has([value="Windows"]:checked) .mac-panel,
+  .windows-panel:not(:has([value="skip"]:checked)) .skip,
+  .windows-panel:not(:has([value="drag"]:checked)) .drag,
+  .windows-panel:not(:has([value="drop-outside"]:checked)) .drop-outside,
+  .windows-panel:not(:has([value="open"]:checked)) .open,
+  .windows-panel:not(:has([value="tab"]:checked)) .tab,
+  .windows-panel:not(:has([value="escape"]:checked)) .escape { display: none; }
+  .overlay-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--air-space-16); }
+  .overlay-pair div > span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
+  .overlay-pair img { border-radius: var(--air-radius-control); }
+</style>

@@ -1,0 +1,400 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "states": {
+      "standard": {
+        "horizontal": {
+          "mae": 0.739,
+          "p99": 6,
+          "peak": 14
+        },
+        "radial": {
+          "mae": 0.64,
+          "p99": 4,
+          "peak": 17
+        },
+        "angular": {
+          "mae": 0.757,
+          "p99": 6,
+          "peak": 15
+        },
+        "diagonal": {
+          "mae": 0.733,
+          "p99": 6,
+          "peak": 14
+        },
+        "ring": {
+          "mae": 0.747,
+          "p99": 4,
+          "peak": 17
+        },
+        "partial": {
+          "mae": 0.662,
+          "p99": 6,
+          "peak": 15
+        },
+        "blue": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        },
+        "adaptive": {
+          "mae": 7.333,
+          "p99": 20,
+          "peak": 20
+        },
+        "coral": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        }
+      },
+      "shifted": {
+        "horizontal": {
+          "mae": 0.9,
+          "p99": 8,
+          "peak": 15
+        },
+        "radial": {
+          "mae": 0.993,
+          "p99": 7,
+          "peak": 17
+        },
+        "angular": {
+          "mae": 0.766,
+          "p99": 5,
+          "peak": 17
+        },
+        "diagonal": {
+          "mae": 0.903,
+          "p99": 8,
+          "peak": 17
+        },
+        "ring": {
+          "mae": 1.369,
+          "p99": 5,
+          "peak": 18
+        },
+        "partial": {
+          "mae": 0.531,
+          "p99": 4,
+          "peak": 15
+        },
+        "blue": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        },
+        "adaptive": {
+          "mae": 7.333,
+          "p99": 20,
+          "peak": 20
+        },
+        "coral": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        }
+      },
+      "translucent": {
+        "horizontal": {
+          "mae": 3.258,
+          "p99": 25,
+          "peak": 28
+        },
+        "radial": {
+          "mae": 2.101,
+          "p99": 25,
+          "peak": 28
+        },
+        "angular": {
+          "mae": 3.3,
+          "p99": 25,
+          "peak": 28
+        },
+        "diagonal": {
+          "mae": 2.943,
+          "p99": 25,
+          "peak": 28
+        },
+        "ring": {
+          "mae": 2.108,
+          "p99": 24,
+          "peak": 28
+        },
+        "partial": {
+          "mae": 2.535,
+          "p99": 25,
+          "peak": 28
+        },
+        "blue": {
+          "mae": 0.667,
+          "p99": 1,
+          "peak": 1
+        },
+        "adaptive": {
+          "mae": 6.0,
+          "p99": 16,
+          "peak": 16
+        },
+        "coral": {
+          "mae": 2.0,
+          "p99": 2,
+          "peak": 2
+        }
+      },
+      "restored": {
+        "horizontal": {
+          "mae": 0.739,
+          "p99": 6,
+          "peak": 14
+        },
+        "radial": {
+          "mae": 0.64,
+          "p99": 4,
+          "peak": 17
+        },
+        "angular": {
+          "mae": 0.757,
+          "p99": 6,
+          "peak": 15
+        },
+        "diagonal": {
+          "mae": 0.733,
+          "p99": 6,
+          "peak": 14
+        },
+        "ring": {
+          "mae": 0.747,
+          "p99": 4,
+          "peak": 17
+        },
+        "partial": {
+          "mae": 0.662,
+          "p99": 6,
+          "peak": 15
+        },
+        "blue": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        },
+        "adaptive": {
+          "mae": 7.333,
+          "p99": 20,
+          "peak": 20
+        },
+        "coral": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        }
+      }
+    },
+    "score": {
+      "opaque": 1.369,
+      "translucent": 3.3,
+      "swatches": 7.333,
+      "restored": true
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "states": {
+      "standard": {
+        "horizontal": {
+          "mae": 0.759,
+          "p99": 6,
+          "peak": 13
+        },
+        "radial": {
+          "mae": 0.654,
+          "p99": 4,
+          "peak": 15
+        },
+        "angular": {
+          "mae": 0.79,
+          "p99": 6,
+          "peak": 16
+        },
+        "diagonal": {
+          "mae": 0.776,
+          "p99": 6,
+          "peak": 13
+        },
+        "ring": {
+          "mae": 0.692,
+          "p99": 4,
+          "peak": 15
+        },
+        "partial": {
+          "mae": 0.649,
+          "p99": 5,
+          "peak": 16
+        },
+        "blue": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        },
+        "adaptive": {
+          "mae": 1.333,
+          "p99": 4,
+          "peak": 4
+        },
+        "coral": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        }
+      },
+      "shifted": {
+        "horizontal": {
+          "mae": 0.914,
+          "p99": 7,
+          "peak": 12
+        },
+        "radial": {
+          "mae": 0.957,
+          "p99": 6,
+          "peak": 16
+        },
+        "angular": {
+          "mae": 0.799,
+          "p99": 6,
+          "peak": 16
+        },
+        "diagonal": {
+          "mae": 0.922,
+          "p99": 7,
+          "peak": 15
+        },
+        "ring": {
+          "mae": 1.335,
+          "p99": 5,
+          "peak": 15
+        },
+        "partial": {
+          "mae": 0.539,
+          "p99": 4,
+          "peak": 16
+        },
+        "blue": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        },
+        "adaptive": {
+          "mae": 1.333,
+          "p99": 4,
+          "peak": 4
+        },
+        "coral": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        }
+      },
+      "translucent": {
+        "horizontal": {
+          "mae": 1.408,
+          "p99": 10,
+          "peak": 13
+        },
+        "radial": {
+          "mae": 1.12,
+          "p99": 7,
+          "peak": 13
+        },
+        "angular": {
+          "mae": 1.41,
+          "p99": 11,
+          "peak": 13
+        },
+        "diagonal": {
+          "mae": 1.329,
+          "p99": 10,
+          "peak": 13
+        },
+        "ring": {
+          "mae": 1.452,
+          "p99": 8,
+          "peak": 13
+        },
+        "partial": {
+          "mae": 1.237,
+          "p99": 10,
+          "peak": 13
+        },
+        "blue": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        },
+        "adaptive": {
+          "mae": 1.667,
+          "p99": 3,
+          "peak": 3
+        },
+        "coral": {
+          "mae": 1.667,
+          "p99": 3,
+          "peak": 3
+        }
+      },
+      "restored": {
+        "horizontal": {
+          "mae": 0.759,
+          "p99": 6,
+          "peak": 13
+        },
+        "radial": {
+          "mae": 0.654,
+          "p99": 4,
+          "peak": 15
+        },
+        "angular": {
+          "mae": 0.79,
+          "p99": 6,
+          "peak": 16
+        },
+        "diagonal": {
+          "mae": 0.776,
+          "p99": 6,
+          "peak": 13
+        },
+        "ring": {
+          "mae": 0.692,
+          "p99": 4,
+          "peak": 15
+        },
+        "partial": {
+          "mae": 0.649,
+          "p99": 5,
+          "peak": 16
+        },
+        "blue": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        },
+        "adaptive": {
+          "mae": 1.333,
+          "p99": 4,
+          "peak": 4
+        },
+        "coral": {
+          "mae": 0.0,
+          "p99": 0,
+          "peak": 0
+        }
+      }
+    },
+    "score": {
+      "opaque": 1.335,
+      "translucent": 1.452,
+      "swatches": 1.667,
+      "restored": true
+    }
+  }
+}

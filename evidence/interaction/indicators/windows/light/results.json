@@ -1,0 +1,229 @@
+{
+  "dpi": 96,
+  "colorSpace": "sRGB",
+  "levels": [
+    0,
+    1,
+    25,
+    50,
+    73,
+    99,
+    100,
+    37,
+    0,
+    73,
+    25,
+    0
+  ],
+  "comparisons": {
+    "Download": {
+      "maskMismatchPercent": [
+        0.104,
+        0.104,
+        0.0,
+        0.0,
+        0.104,
+        0.104,
+        0.0,
+        0.208,
+        0.104,
+        0.729,
+        0.0,
+        0.104
+      ],
+      "rgbMAE": [
+        0.332,
+        0.332,
+        0.177,
+        0.129,
+        0.155,
+        0.127,
+        0.103,
+        0.41,
+        0.297,
+        0.657,
+        0.172,
+        0.332
+      ]
+    },
+    "Sync": {
+      "maskMismatchPercent": [
+        0.0,
+        0.391,
+        0.684,
+        0.977,
+        1.367,
+        1.172,
+        1.172,
+        0.879,
+        0.0,
+        1.855,
+        0.879,
+        0.0
+      ],
+      "rgbMAE": [
+        1.042,
+        1.443,
+        2.732,
+        3.808,
+        4.951,
+        5.798,
+        5.82,
+        3.15,
+        1.042,
+        3.424,
+        2.143,
+        1.042
+      ]
+    },
+    "Capacity": {
+      "maskMismatchPercent": [
+        0.0,
+        0.052,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rgbMAE": [
+        0.736,
+        0.764,
+        0.603,
+        0.436,
+        0.283,
+        0.108,
+        0.101,
+        0.522,
+        0.736,
+        0.246,
+        0.585,
+        0.736
+      ]
+    },
+    "Reserve": {
+      "maskMismatchPercent": [
+        0.0,
+        0.119,
+        0.238,
+        0.416,
+        0.713,
+        0.803,
+        0.713,
+        0.386,
+        0.0,
+        0.743,
+        0.327,
+        0.0
+      ],
+      "rgbMAE": [
+        2.122,
+        2.16,
+        1.99,
+        1.809,
+        1.658,
+        1.482,
+        1.458,
+        1.933,
+        2.122,
+        1.505,
+        1.9,
+        2.122
+      ]
+    }
+  },
+  "motion": {
+    "waiting": {
+      "samples": 88,
+      "spanMs": 4767.3,
+      "maxSampleGapMs": 63.3,
+      "barAndWheelChange": [
+        205,
+        81
+      ],
+      "barMs": 1900,
+      "spinnerMs": 800,
+      "clockwiseTurns": 5.875,
+      "swiftuiBarMs": 1900,
+      "swiftuiSpinnerMs": 800
+    },
+    "reduced": {
+      "samples": 41,
+      "spanMs": 981.9,
+      "maxSampleGapMs": 35.6,
+      "barAndWheelChange": [
+        0,
+        0
+      ]
+    },
+    "resume": {
+      "samples": 18,
+      "spanMs": 954.1,
+      "maxSampleGapMs": 63.1,
+      "barAndWheelChange": [
+        205,
+        80
+      ]
+    },
+    "restart": {
+      "samples": 19,
+      "spanMs": 976.1,
+      "maxSampleGapMs": 70.7,
+      "barAndWheelChange": [
+        205,
+        81
+      ]
+    }
+  },
+  "timers": {
+    "up": {
+      "settleMs": 2500,
+      "spinnerMs": 800,
+      "meanWidthErrorPt": 2.006,
+      "swiftuiSettleMs": 2500
+    },
+    "down": {
+      "settleMs": 2467,
+      "spinnerMs": 800,
+      "meanWidthErrorPt": 2.273,
+      "swiftuiSettleMs": 2483
+    },
+    "stepped": {
+      "widthsPt": [
+        4.0,
+        59.0,
+        119.0,
+        179.0,
+        239.0
+      ]
+    },
+    "stepped-again": {
+      "widthsPt": [
+        4.0,
+        59.0,
+        119.0,
+        179.0,
+        239.0
+      ]
+    },
+    "stepped-third": {
+      "widthsPt": [
+        4.0,
+        59.0,
+        119.0,
+        179.0,
+        239.0
+      ]
+    },
+    "idle": {
+      "heldWidthPt": 119.0,
+      "durationMs": 2688
+    }
+  },
+  "automation": "Four named read-only ranges; waiting progress omits RangeValue."
+}

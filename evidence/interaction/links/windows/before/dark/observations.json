@@ -1,0 +1,1704 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rest",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "hover",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "held",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "release",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "beyond",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "labels",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first-ax",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Hyperlink",
+          "name": "Field notes",
+          "enabled": true,
+          "rect": [
+            149,
+            42,
+            63,
+            16
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "focus",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Hyperlink",
+          "name": "Field notes",
+          "enabled": true,
+          "rect": [
+            149,
+            42,
+            63,
+            16
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "space",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Hyperlink",
+          "name": "Field notes",
+          "enabled": true,
+          "rect": [
+            149,
+            42,
+            63,
+            16
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Hyperlink",
+          "name": "Field notes",
+          "enabled": true,
+          "rect": [
+            149,
+            42,
+            63,
+            16
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": false,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled-ax",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": false,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled-click",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": false,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled-space",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": false,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "changed",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "changed-ax",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Hyperlink",
+          "name": "Field notes",
+          "enabled": true,
+          "rect": [
+            149,
+            42,
+            63,
+            16
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopened",
+      "window": 197072,
+      "title": "Glass button sizes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass button sizes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ]
+        },
+        "focused": {
+          "role": "Hyperlink",
+          "name": "Field notes",
+          "enabled": true,
+          "rect": [
+            149,
+            42,
+            63,
+            16
+          ]
+        },
+        "controls": [
+          {
+            "role": "Hyperlink",
+            "name": "Field notes",
+            "enabled": true,
+            "rect": [
+              149,
+              42,
+              63,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Bookmarks",
+            "enabled": true,
+            "rect": [
+              137,
+              112,
+              86,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Downloads",
+            "enabled": true,
+            "rect": [
+              148,
+              182,
+              65,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              173,
+              253,
+              14,
+              14
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

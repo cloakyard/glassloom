@@ -1,0 +1,474 @@
+{
+  "x11-1": {
+    "states": 13,
+    "readback_lines": 26,
+    "toolbar_centers_from_right_top_pt": [
+      [
+        176.0,
+        26.0
+      ],
+      [
+        140.0,
+        26.0
+      ],
+      [
+        60.0,
+        26.0
+      ]
+    ],
+    "resize_drift_pt": 0.0,
+    "focus_after_find_and_tab": [
+      "entry",
+      "tree"
+    ],
+    "detail_ink_pt": {
+      "wide": [
+        215.0,
+        80.0,
+        145.0,
+        15.0
+      ],
+      "next": [
+        215.0,
+        80.0,
+        171.0,
+        19.0
+      ],
+      "row": [
+        215.0,
+        80.0,
+        152.0,
+        15.0
+      ],
+      "down": [
+        215.0,
+        80.0,
+        140.0,
+        15.0
+      ],
+      "previous": [
+        215.0,
+        80.0,
+        152.0,
+        15.0
+      ],
+      "narrow": [
+        215.0,
+        80.0,
+        152.0,
+        15.0
+      ],
+      "filtered": [
+        215.0,
+        80.0,
+        221.0,
+        15.0
+      ],
+      "tab": [
+        215.0,
+        80.0,
+        221.0,
+        15.0
+      ],
+      "pine": [
+        215.0,
+        80.0,
+        140.0,
+        15.0
+      ],
+      "second": [
+        215.0,
+        80.0,
+        145.0,
+        15.0
+      ],
+      "second-changed": [
+        215.0,
+        80.0,
+        152.0,
+        15.0
+      ],
+      "restored": [
+        215.0,
+        80.0,
+        140.0,
+        15.0
+      ],
+      "wide-again": [
+        215.0,
+        80.0,
+        140.0,
+        15.0
+      ]
+    },
+    "initially_black": [
+      "wide"
+    ],
+    "disabled_enabled_flags": 11,
+    "comparison": {
+      "max_toolbar_center_difference_pt": [
+        14.5,
+        0.0
+      ],
+      "max_detail_ink_difference_pt": [
+        0.0,
+        0.0,
+        26.5,
+        0.5
+      ]
+    }
+  },
+  "x11-2": {
+    "states": 13,
+    "readback_lines": 26,
+    "toolbar_centers_from_right_top_pt": [
+      [
+        176.0,
+        26.0
+      ],
+      [
+        140.0,
+        26.0
+      ],
+      [
+        60.0,
+        26.0
+      ]
+    ],
+    "resize_drift_pt": 0.0,
+    "focus_after_find_and_tab": [
+      "entry",
+      "tree"
+    ],
+    "detail_ink_pt": {
+      "wide": [
+        215.5,
+        80.0,
+        144.0,
+        15.0
+      ],
+      "next": [
+        215.5,
+        80.0,
+        170.0,
+        19.0
+      ],
+      "row": [
+        215.5,
+        80.0,
+        151.5,
+        15.0
+      ],
+      "down": [
+        215.5,
+        80.0,
+        139.5,
+        15.0
+      ],
+      "previous": [
+        215.5,
+        80.0,
+        151.5,
+        15.0
+      ],
+      "narrow": [
+        215.5,
+        80.0,
+        151.5,
+        15.0
+      ],
+      "filtered": [
+        215.5,
+        80.0,
+        220.0,
+        15.0
+      ],
+      "tab": [
+        215.5,
+        80.0,
+        220.0,
+        15.0
+      ],
+      "pine": [
+        215.5,
+        80.0,
+        139.5,
+        15.0
+      ],
+      "second": [
+        215.5,
+        80.0,
+        144.0,
+        15.0
+      ],
+      "second-changed": [
+        215.5,
+        80.0,
+        151.5,
+        15.0
+      ],
+      "restored": [
+        215.5,
+        80.0,
+        139.5,
+        15.0
+      ],
+      "wide-again": [
+        215.5,
+        80.0,
+        139.5,
+        15.0
+      ]
+    },
+    "initially_black": [
+      "wide"
+    ],
+    "disabled_enabled_flags": 11,
+    "comparison": {
+      "max_toolbar_center_difference_pt": [
+        14.5,
+        0.0
+      ],
+      "max_detail_ink_difference_pt": [
+        0.5,
+        0.0,
+        25.5,
+        0.5
+      ]
+    }
+  },
+  "wayland-1": {
+    "states": 13,
+    "readback_lines": 26,
+    "toolbar_centers_from_right_top_pt": [
+      [
+        176.0,
+        26.0
+      ],
+      [
+        140.0,
+        26.0
+      ],
+      [
+        60.0,
+        26.0
+      ]
+    ],
+    "resize_drift_pt": 0.0,
+    "focus_after_find_and_tab": [
+      "entry",
+      "tree"
+    ],
+    "detail_ink_pt": {
+      "wide": [
+        215.0,
+        80.0,
+        145.0,
+        15.0
+      ],
+      "next": [
+        215.0,
+        80.0,
+        171.0,
+        19.0
+      ],
+      "row": [
+        215.0,
+        80.0,
+        152.0,
+        15.0
+      ],
+      "down": [
+        215.0,
+        80.0,
+        140.0,
+        15.0
+      ],
+      "previous": [
+        215.0,
+        80.0,
+        152.0,
+        15.0
+      ],
+      "narrow": [
+        215.0,
+        80.0,
+        152.0,
+        15.0
+      ],
+      "filtered": [
+        215.0,
+        80.0,
+        221.0,
+        15.0
+      ],
+      "tab": [
+        215.0,
+        80.0,
+        221.0,
+        15.0
+      ],
+      "pine": [
+        215.0,
+        80.0,
+        140.0,
+        15.0
+      ],
+      "second": [
+        215.0,
+        80.0,
+        145.0,
+        15.0
+      ],
+      "second-changed": [
+        215.0,
+        80.0,
+        152.0,
+        15.0
+      ],
+      "restored": [
+        215.0,
+        80.0,
+        140.0,
+        15.0
+      ],
+      "wide-again": [
+        215.0,
+        80.0,
+        140.0,
+        15.0
+      ]
+    },
+    "initially_black": [],
+    "disabled_enabled_flags": 11,
+    "comparison": {
+      "max_toolbar_center_difference_pt": [
+        14.5,
+        0.0
+      ],
+      "max_detail_ink_difference_pt": [
+        0.0,
+        0.0,
+        26.5,
+        0.5
+      ]
+    }
+  },
+  "wayland-2": {
+    "states": 13,
+    "readback_lines": 26,
+    "toolbar_centers_from_right_top_pt": [
+      [
+        176.0,
+        26.0
+      ],
+      [
+        140.0,
+        26.0
+      ],
+      [
+        60.0,
+        26.0
+      ]
+    ],
+    "resize_drift_pt": 0.0,
+    "focus_after_find_and_tab": [
+      "entry",
+      "tree"
+    ],
+    "detail_ink_pt": {
+      "wide": [
+        215.5,
+        80.0,
+        144.0,
+        15.0
+      ],
+      "next": [
+        215.5,
+        80.0,
+        170.0,
+        19.0
+      ],
+      "row": [
+        215.5,
+        80.0,
+        151.5,
+        15.0
+      ],
+      "down": [
+        215.5,
+        80.0,
+        139.5,
+        15.0
+      ],
+      "previous": [
+        215.5,
+        80.0,
+        151.5,
+        15.0
+      ],
+      "narrow": [
+        215.5,
+        80.0,
+        151.5,
+        15.0
+      ],
+      "filtered": [
+        215.5,
+        80.0,
+        220.0,
+        15.0
+      ],
+      "tab": [
+        215.5,
+        80.0,
+        220.0,
+        15.0
+      ],
+      "pine": [
+        215.5,
+        80.0,
+        139.5,
+        15.0
+      ],
+      "second": [
+        215.5,
+        80.0,
+        144.0,
+        15.0
+      ],
+      "second-changed": [
+        215.5,
+        80.0,
+        151.5,
+        15.0
+      ],
+      "restored": [
+        215.5,
+        80.0,
+        139.5,
+        15.0
+      ],
+      "wide-again": [
+        215.5,
+        80.0,
+        139.5,
+        15.0
+      ]
+    },
+    "initially_black": [],
+    "disabled_enabled_flags": 11,
+    "comparison": {
+      "max_toolbar_center_difference_pt": [
+        14.5,
+        0.0
+      ],
+      "max_detail_ink_difference_pt": [
+        0.5,
+        0.0,
+        25.5,
+        0.5
+      ]
+    }
+  }
+}

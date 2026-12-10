@@ -1,0 +1,2041 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "root",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Open album",
+            "enabled": true,
+            "rect": [
+              262,
+              230,
+              96,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": false,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": false,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled-back",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Open album",
+            "enabled": true,
+            "rect": [
+              262,
+              230,
+              96,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": false,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": false,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Open album",
+            "enabled": true,
+            "rect": [
+              262,
+              230,
+              96,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": false,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": false,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "album",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "View photo",
+            "enabled": true,
+            "rect": [
+              265,
+              230,
+              90,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": true,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": true,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "photo",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "End of album",
+            "enabled": false,
+            "rect": [
+              260,
+              230,
+              101,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": true,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": true,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled-link",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "End of album",
+            "enabled": false,
+            "rect": [
+              260,
+              230,
+              101,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": true,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": true,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "View photo",
+            "enabled": true,
+            "rect": [
+              265,
+              230,
+              90,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": true,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": true,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopen",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "End of album",
+            "enabled": false,
+            "rect": [
+              260,
+              230,
+              101,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": true,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": true,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "home",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Open album",
+            "enabled": true,
+            "rect": [
+              262,
+              230,
+              96,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": false,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": false,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": true,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restore",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "End of album",
+            "enabled": false,
+            "rect": [
+              260,
+              230,
+              101,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": true,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": true,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "folders",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Landscapes",
+            "enabled": false,
+            "rect": [
+              46,
+              180,
+              90,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Favorites",
+            "enabled": true,
+            "rect": [
+              53,
+              220,
+              76,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Hide sidebar",
+            "enabled": true,
+            "rect": [
+              350,
+              359,
+              97,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Folders"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "favorites",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Landscapes",
+            "enabled": true,
+            "rect": [
+              46,
+              180,
+              90,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Favorites",
+            "enabled": false,
+            "rect": [
+              53,
+              220,
+              76,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Hide sidebar",
+            "enabled": true,
+            "rect": [
+              350,
+              359,
+              97,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Folders"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "collapsed",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show sidebar",
+            "enabled": true,
+            "rect": [
+              260,
+              359,
+              101,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Folders"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "expanded",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Landscapes",
+            "enabled": true,
+            "rect": [
+              46,
+              180,
+              90,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Favorites",
+            "enabled": false,
+            "rect": [
+              53,
+              220,
+              76,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Hide sidebar",
+            "enabled": true,
+            "rect": [
+              350,
+              359,
+              97,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Folders"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reselect",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Landscapes",
+            "enabled": true,
+            "rect": [
+              46,
+              180,
+              90,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Favorites",
+            "enabled": false,
+            "rect": [
+              53,
+              220,
+              76,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Hide sidebar",
+            "enabled": true,
+            "rect": [
+              350,
+              359,
+              97,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Folders"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "library",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "End of album",
+            "enabled": false,
+            "rect": [
+              260,
+              230,
+              101,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Back",
+            "enabled": true,
+            "rect": [
+              173,
+              353,
+              51,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Home",
+            "enabled": true,
+            "rect": [
+              281,
+              353,
+              59,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Restore",
+            "enabled": false,
+            "rect": [
+              388,
+              353,
+              68,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Library"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "retained",
+      "window": 655584,
+      "title": "Glass navigation",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        620,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass navigation",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            636,
+            439
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Landscapes",
+            "enabled": true,
+            "rect": [
+              46,
+              180,
+              90,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Favorites",
+            "enabled": false,
+            "rect": [
+              53,
+              220,
+              76,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Hide sidebar",
+            "enabled": true,
+            "rect": [
+              350,
+              359,
+              97,
+              24
+            ]
+          },
+          {
+            "role": "Tab",
+            "name": "",
+            "enabled": true,
+            "rect": [
+              238,
+              0,
+              144,
+              23
+            ],
+            "selection": [
+              "Folders"
+            ]
+          },
+          {
+            "role": "TabItem",
+            "name": "Library",
+            "enabled": true,
+            "rect": [
+              240,
+              2,
+              69,
+              19
+            ],
+            "selected": false,
+            "container": "ControlType.Tab"
+          },
+          {
+            "role": "TabItem",
+            "name": "Folders",
+            "enabled": true,
+            "rect": [
+              311,
+              2,
+              69,
+              19
+            ],
+            "selected": true,
+            "container": "ControlType.Tab"
+          }
+        ]
+      }
+    }
+  ]
+}

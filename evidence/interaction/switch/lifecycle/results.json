@@ -1,0 +1,862 @@
+{
+  "light": {
+    "phases": 33,
+    "cases": 6,
+    "swiftui": {
+      "releases": {
+        "escape": 1,
+        "disabled": 1,
+        "restored": 1,
+        "replaced": 0,
+        "late-left": 0,
+        "late-right": 1
+      },
+      "changes": 8,
+      "stops": {
+        "escape-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "escape-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "escape-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 50.5
+        },
+        "escape": {
+          "center_pt": 8.75,
+          "rim_span_pt": 51.0
+        },
+        "escape-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "disabled-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 50.5
+        },
+        "disabled-disable": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-idle": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "restored-drag": {
+          "center_pt": 10.25,
+          "rim_span_pt": 50.0
+        },
+        "restored-disable": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-held": {
+          "center_pt": 9.0,
+          "rim_span_pt": 50.5
+        },
+        "restored-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "replaced-drag": {
+          "center_pt": 10.25,
+          "rim_span_pt": 50.0
+        },
+        "remount": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "late-left-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 49.5
+        },
+        "late-left-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "late-right-drag": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "late-right-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "fresh-press": {
+          "center_pt": 9.0,
+          "rim_span_pt": 50.5
+        },
+        "fresh-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        }
+      },
+      "matched": 6
+    },
+    "before": {
+      "releases": {
+        "escape": 1,
+        "disabled": 0,
+        "restored": 0,
+        "replaced": 0,
+        "late-left": 1,
+        "late-right": 0
+      },
+      "changes": 5,
+      "stops": {
+        "escape-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "escape-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "escape-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "escape": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "escape-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "disabled-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "disabled-disable": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-idle": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "restored-drag": {
+          "center_pt": 9.75,
+          "rim_span_pt": 51.0
+        },
+        "restored-disable": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-held": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "replaced-drag": {
+          "center_pt": 10.25,
+          "rim_span_pt": 51.0
+        },
+        "remount": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-left-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "late-left-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-right-drag": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-right-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "fresh-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "fresh-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        }
+      },
+      "matched": 2
+    },
+    "gpui": {
+      "releases": {
+        "escape": 1,
+        "disabled": 1,
+        "restored": 1,
+        "replaced": 0,
+        "late-left": 0,
+        "late-right": 1
+      },
+      "changes": 8,
+      "stops": {
+        "escape-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "escape-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "escape-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "escape": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "escape-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "disabled-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "disabled-disable": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-idle": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "restored-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "restored-disable": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-held": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "restored-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "replaced-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "remount": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-left-drag": {
+          "center_pt": 9.75,
+          "rim_span_pt": 51.0
+        },
+        "late-left-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-right-drag": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-right-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "fresh-press": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "fresh-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        }
+      },
+      "matched": 6
+    }
+  },
+  "dark": {
+    "phases": 33,
+    "cases": 6,
+    "swiftui": {
+      "releases": {
+        "escape": 1,
+        "disabled": 1,
+        "restored": 1,
+        "replaced": 0,
+        "late-left": 0,
+        "late-right": 1
+      },
+      "changes": 8,
+      "stops": {
+        "escape-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "escape-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "escape-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 50.5
+        },
+        "escape": {
+          "center_pt": 8.75,
+          "rim_span_pt": 51.0
+        },
+        "escape-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "disabled-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 50.5
+        },
+        "disabled-disable": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-idle": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "restored-drag": {
+          "center_pt": 10.25,
+          "rim_span_pt": 50.0
+        },
+        "restored-disable": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-held": {
+          "center_pt": 9.0,
+          "rim_span_pt": 50.5
+        },
+        "restored-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "replaced-drag": {
+          "center_pt": 10.25,
+          "rim_span_pt": 50.0
+        },
+        "remount": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "late-left-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 49.5
+        },
+        "late-left-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "late-right-drag": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "late-right-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "fresh-press": {
+          "center_pt": 9.0,
+          "rim_span_pt": 50.5
+        },
+        "fresh-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        }
+      },
+      "matched": 6
+    },
+    "before": {
+      "releases": {
+        "escape": 1,
+        "disabled": 0,
+        "restored": 0,
+        "replaced": 0,
+        "late-left": 1,
+        "late-right": 0
+      },
+      "changes": 5,
+      "stops": {
+        "escape-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "escape-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "escape-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "escape": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "escape-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "disabled-drag": {
+          "center_pt": 9.75,
+          "rim_span_pt": 51.0
+        },
+        "disabled-disable": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-idle": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "restored-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "restored-disable": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-held": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "replaced-drag": {
+          "center_pt": 9.75,
+          "rim_span_pt": 51.0
+        },
+        "remount": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-left-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "late-left-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-right-drag": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-right-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "fresh-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "fresh-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        }
+      },
+      "matched": 2
+    },
+    "gpui": {
+      "releases": {
+        "escape": 1,
+        "disabled": 1,
+        "restored": 1,
+        "replaced": 0,
+        "late-left": 0,
+        "late-right": 1
+      },
+      "changes": 8,
+      "stops": {
+        "escape-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "escape-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "escape-drag": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "escape": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "escape-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "disabled-drag": {
+          "center_pt": 9.75,
+          "rim_span_pt": 51.0
+        },
+        "disabled-disable": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "disabled-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-idle": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "restored-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "restored-drag": {
+          "center_pt": 9.75,
+          "rim_span_pt": 51.0
+        },
+        "restored-disable": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "enable-held": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "restored-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "replaced-drag": {
+          "center_pt": 9.75,
+          "rim_span_pt": 51.0
+        },
+        "remount": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "replaced-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-left-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-left-drag": {
+          "center_pt": 9.75,
+          "rim_span_pt": 51.0
+        },
+        "late-left-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-off": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "late-right-press": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-right-drag": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "late-right-release": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "fresh-press": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "fresh-release": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        }
+      },
+      "matched": 6
+    }
+  }
+}

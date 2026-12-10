@@ -4,6 +4,7 @@ import SwiftUI
 private final class Model: ObservableObject {
     @Published var selection = false { didSet { if selection != oldValue { changes += 1 } } }
     @Published var disabled = false
+    @Published var removed = false
     @Published var alternate = false
     var changes = 0
 }
@@ -13,8 +14,10 @@ private struct Specimen: View {
     var body: some View {
         ZStack {
             (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
-            Toggle("Soundings", isOn: $model.selection)
-                .labelsHidden().toggleStyle(.switch).disabled(model.disabled)
+            if !model.removed {
+                Toggle("Soundings", isOn: $model.selection)
+                    .labelsHidden().toggleStyle(.switch).disabled(model.disabled)
+            }
         }
     }
 }
@@ -48,7 +51,11 @@ private final class FixtureWindow: NSWindow {
                       window.makeFirstResponder(control) else { return -1 }
             case 2: model.disabled = true
             case 3: model.disabled = false; model.alternate = true
+            case 4: model.removed = true
+            case 7: model.disabled = false; model.removed = false
+            case 8: model.selection = false
             case 5: return Int32(model.changes)
+            case 14: return -1 // Only GPUI counts root view evaluations.
             default: break
             }
             return model.selection ? 1 : 0

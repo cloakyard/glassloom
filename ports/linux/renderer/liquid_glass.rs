@@ -81,7 +81,11 @@ pub(crate) struct GlassTarget {
     sampler: gpu::Sampler,
     mips: Vec<(gpu::BindGroup, gpu::TextureView)>,
     copy: gpu::RenderPipeline,
-    lens: gpu::RenderPipeline,
+    // Software renderers can warm only the single-lens shader. Keep the
+    // general pipeline lazy in that case and share both across resizes.
+    lens: std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>,
+    lifted: Option<gpu::RenderPipeline>,
+    ordinary: Option<std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>>,
 }
 
 fn pipeline(
@@ -90,6 +94,7 @@ fn pipeline(
     source: &str,
     format: gpu::TextureFormat,
     blend: Option<gpu::BlendState>,
+    constants: &[(&str, f64)],
 ) -> gpu::RenderPipeline {
     let shader = device.create_shader_module(gpu::ShaderModuleDescriptor {
         label: Some(name),
@@ -112,7 +117,10 @@ fn pipeline(
                 blend,
                 write_mask: gpu::ColorWrites::ALL,
             })],
-            compilation_options: Default::default(),
+            compilation_options: gpu::PipelineCompilationOptions {
+                constants,
+                ..Default::default()
+            },
         }),
         primitive: Default::default(),
         depth_stencil: None,
@@ -172,7 +180,57 @@ fn pass<'a>(
     })
 }
 
+fn lens_pipeline(
+    device: &gpu::Device,
+    format: gpu::TextureFormat,
+    source: &str,
+    ordinary: bool,
+) -> gpu::RenderPipeline {
+    let alpha = gpu::BlendComponent {
+        src_factor: gpu::BlendFactor::Constant,
+        dst_factor: gpu::BlendFactor::OneMinusConstant,
+        operation: gpu::BlendOperation::Add,
+    };
+    #[cfg(debug_assertions)]
+    let trace = std::env::var_os("GLASS_CLEAR_TIMING").map(|_| std::time::Instant::now());
+    let pipeline = pipeline(
+        device,
+        "liquid glass",
+        source,
+        format,
+        Some(gpu::BlendState {
+            color: alpha,
+            alpha,
+        }),
+        if ordinary {
+            &[("ordinary_surface", 1.)]
+        } else {
+            &[]
+        },
+    );
+    #[cfg(debug_assertions)]
+    if let Some(start) = trace {
+        eprintln!(
+            "glass-pipeline ordinary={ordinary} build_us={}",
+            start.elapsed().as_micros()
+        );
+    }
+    pipeline
+}
+
+fn standalone(lens: &GlassBackdrop) -> bool {
+    !lens.button
+        && !lens.inactive
+        && lens.members == 1
+        && lens.center_offset == 0.
+        && lens.diameters == [0.; 3]
+}
+
 impl GlassTarget {
+    pub(crate) fn ordinary_scene(lenses: &[GlassBackdrop]) -> bool {
+        lenses.iter().all(standalone)
+    }
+
     pub(crate) fn matches(
         &self,
         (width, height): (u32, u32),
@@ -190,6 +248,8 @@ impl GlassTarget {
         (width, height): (u32, u32),
         format: gpu::TextureFormat,
         direct: bool,
+        allow_ordinary: bool,
+        previous: Option<&Self>,
     ) -> Self {
         let levels = (width.max(height).ilog2() + 1).min(MAX_LEVELS as u32);
         let texture = |label, mip_level_count, extra| {
@@ -218,28 +278,35 @@ impl GlassTarget {
             mipmap_filter: gpu::MipmapFilterMode::Linear,
             ..Default::default()
         });
-        let copy = pipeline(
-            device,
-            "glass mip and present",
-            include_str!("copy.wgsl"),
-            format,
-            None,
-        );
-        let alpha = gpu::BlendComponent {
-            src_factor: gpu::BlendFactor::Constant,
-            dst_factor: gpu::BlendFactor::OneMinusConstant,
-            operation: gpu::BlendOperation::Add,
-        };
-        let lens = pipeline(
-            device,
-            "liquid glass",
-            include_str!("glass.wgsl"),
-            format,
-            Some(gpu::BlendState {
-                color: alpha,
-                alpha,
-            }),
-        );
+        // The render pipelines depend on format, not resolution or copy strategy.
+        let (copy, lens, lifted, ordinary) =
+            if let Some(old) = previous.filter(|g| g.snapshot.format() == format) {
+                (
+                    old.copy.clone(),
+                    old.lens.clone(),
+                    old.lifted.clone(),
+                    old.ordinary
+                        .as_ref()
+                        .filter(|cell| allow_ordinary || cell.get().is_some())
+                        .cloned(),
+                )
+            } else {
+                let copy = pipeline(
+                    device,
+                    "glass mip and present",
+                    include_str!("copy.wgsl"),
+                    format,
+                    None,
+                    &[],
+                );
+                let lens = std::sync::Arc::default();
+                (
+                    copy,
+                    lens,
+                    None,
+                    allow_ordinary.then(std::sync::Arc::default),
+                )
+            };
         let intermediate = (!direct).then(|| {
             let color = texture("glass scene", 1, gpu::TextureUsages::COPY_SRC);
             let view = color.create_view(&Default::default());
@@ -269,7 +336,80 @@ impl GlassTarget {
             mips,
             copy,
             lens,
+            lifted,
+            ordinary,
         }
+    }
+
+    // Some Vulkan drivers compile at the first actual draw. Submit both
+    // passes on a private 16 px scene (all five mip levels), never a surface
+    // view. No readback, poll, extra presentation or animation frame.
+    pub(crate) fn prepare(
+        device: &gpu::Device,
+        queue: &gpu::Queue,
+        format: gpu::TextureFormat,
+        software: bool,
+    ) -> Self {
+        let mut target = Self::new(device, (16, 16), format, false, software, None);
+        if software {
+            let (shared, _) = include_str!("glass.wgsl")
+                .split_once("@fragment fn fragment(")
+                .expect("glass fragment entry point");
+            let source = [shared, include_str!("lifted.wgsl")].concat();
+            target.lifted = Some(lens_pipeline(device, format, &source, false));
+        }
+        let scene = &target.intermediate.as_ref().unwrap().0;
+        let mut encoder = device.create_command_encoder(&Default::default());
+        drop(pass(
+            &mut encoder,
+            scene,
+            gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
+        ));
+        let bounds = gpui::Bounds::new(
+            Default::default(),
+            gpui::size(gpui::ScaledPixels(16.), gpui::ScaledPixels(16.)),
+        );
+        target.draw(
+            device,
+            &mut encoder,
+            scene,
+            &GlassBackdrop {
+                order: 0,
+                bounds,
+                content_mask: gpui::ContentMask { bounds },
+                viewport: bounds,
+                radius: 8.,
+                scale: 1.,
+                bend: -3.,
+                frost: 0.45,
+                strength: 0.,
+                brightness: 0.,
+                center_offset: 0.,
+                spacing: 0.,
+                members: 1,
+                vertical: false,
+                diameters: [0.; 3],
+                button: false,
+                dark: false,
+                inactive: false,
+                opacity: 1.,
+            },
+        );
+        let commands = encoder.finish();
+        // Bracket only the submit call. The replay process uses the same
+        // system clock to bracket dispatch, and monotonic time for motion.
+        #[cfg(debug_assertions)]
+        let start = std::env::var_os("GLASS_SWITCH_SUBMIT").map(|_| std::time::SystemTime::now());
+        let _ = queue.submit([commands]);
+        #[cfg(debug_assertions)]
+        if let Some(start) = start {
+            let micros = |t: std::time::SystemTime| {
+                t.duration_since(std::time::UNIX_EPOCH).unwrap().as_micros()
+            };
+            let end = std::time::SystemTime::now();
+            eprintln!("switch submit_us={}..{}", micros(start), micros(end));
+        }
+        target
     }
 
     pub(crate) fn target<'a>(&'a self, frame: &'a gpu::TextureView) -> &'a gpu::TextureView {
@@ -301,7 +441,7 @@ impl GlassTarget {
         regions: &[Region; MAX_LEVELS],
     ) {
         // Match the Metal raster extent while keeping the original lens and clip.
-        let paint = if (lens.members > 1 || lens.button) && !lens.inactive {
+        let paint = if (lens.members > 1 || lens.button || lens.spacing < 0.) && !lens.inactive {
             lens.bounds.dilate(gpui::ScaledPixels(lens.scale.ceil()))
         } else {
             lens.bounds
@@ -388,15 +528,37 @@ impl GlassTarget {
             contents: bytemuck::cast_slice(&params),
             usage: gpu::BufferUsages::UNIFORM,
         });
+        let standalone = standalone(lens);
+        let selected = if let Some(lifted) = &self.lifted
+            && standalone
+            && !lens.vertical
+            && lens.bend < 0.
+        {
+            lifted
+        } else {
+            // Reuse a previously built general pipeline if this is the first ordinary surface.
+            let ordinary = self
+                .ordinary
+                .as_ref()
+                .filter(|cell| standalone && (cell.get().is_some() || self.lens.get().is_none()));
+            ordinary.unwrap_or(&self.lens).get_or_init(|| {
+                lens_pipeline(
+                    device,
+                    self.snapshot.format(),
+                    include_str!("glass.wgsl"),
+                    ordinary.is_some(),
+                )
+            })
+        };
         let group = group(
             device,
-            &self.lens,
+            selected,
             &self.snapshot_view,
             &self.sampler,
             Some(&buffer),
         );
         let mut pass = pass(encoder, scene, gpu::LoadOp::Load);
-        pass.set_pipeline(&self.lens);
+        pass.set_pipeline(selected);
         let a = f64::from(lens.opacity);
         pass.set_blend_constant(gpu::Color {
             r: a,

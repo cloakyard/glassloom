@@ -1,0 +1,69 @@
+---
+import mac from "../../../evidence/interaction/library/results.json";
+import linuxLight from "../../../evidence/interaction/library/linux/light/results.json";
+import linuxDark from "../../../evidence/interaction/library/linux/dark/results.json";
+
+const pictures = import.meta.glob<string>([
+  "../../../evidence/interaction/library/{light,dark}/{gpui,swiftui}/{narrow,second,restored}.png",
+  "../../../evidence/interaction/library/windows/light/{narrow,second,restored}.png",
+  "../../../evidence/interaction/library/linux/{light,dark}/{wayland-2,x11-1}/{narrow,second,restored}.png",
+], { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const steps = [
+  ["narrow", "Resize", "Larch stays selected when the first window narrows from 680 to 500 pt."],
+  ["second", "New window", "The first window was filtered to Pine. The new window opens with Lake selected and all four places available."],
+  ["restored", "Return", "After choosing Larch in the second window and closing it, the first window still shows Pine and one matching place."],
+] as const;
+---
+<section id="library-windows" tabindex="-1" class="measurement-study">
+  <h2>One library, two windows</h2>
+  <p>Follow the selection and toolbar as you resize the library, open another window and return to the first. Each window keeps its own search and selection.</p>
+  <fieldset class="picker">
+    <legend>Window action</legend>
+    <div class="air-segments">
+      {steps.map(([state, label]) => <label class="air-segment">
+        <input type="radio" name="library-window-action" value={state} checked={state === "narrow"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "light" ? linuxLight : linuxDark;
+    const center = mac[theme].swiftui.toolbar_centers_from_right_top_pt[0][1];
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {(theme === "light" ? [...systems, ["windows", "Windows · 1×"]] : systems).map(([engine, title]) => <div>
+          <span>{title}</span>
+          {steps.map(([state, , description]) => {
+            const platform = engine === "gpui" || engine === "swiftui" ? "" : "linux/";
+            const folder = engine === "windows" ? "windows/light" : platform + theme + "/" + engine;
+            const path = "../../../evidence/interaction/library/" + folder + "/" + state + ".png";
+            if (!pictures[path]) throw new Error("Missing library capture " + path);
+            const scale = (engine === "x11-1" || engine === "windows") ? 1 : 2;
+            return <div class="window" data-step={state}>
+              <img src={pictures[path]} alt={title + " in " + theme + " mode. " + description}
+                width={(state === "second" ? 680 : 500) * scale} height={(engine === "gpui" ? 401 : 400) * scale} loading="lazy" />
+            </div>;
+          })}
+        </div>)}
+      </div>
+      <figcaption>
+        {steps.map(([state, , description]) => <span data-step={state}>{description}</span>)}
+        <p>All three toolbar actions kept their centers {center} pt from the top. Their horizontal positions differed from SwiftUI by up to {mac[theme].gpui.comparison.max_toolbar_center_difference_pt[0]} pt on Mac and {linux["x11-1"].comparison.max_toolbar_center_difference_pt[0]} pt on Linux. SwiftUI and Linux reported focus moving from the search field to the list. Mac Glassloom reported the window for both.{theme === "light" && " Windows UI Automation reported Find places as an edit field and Places as a tree after Tab."}</p>
+        <span class="study-links"><a href="/source/library-mac.txt">Mac measurements</a><a href={"/source/library-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#open-a-searchable-library-window">Build the window</a>{theme === "light" && <a href="/source/library-windows.txt">Windows measurements</a>}</span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #library-windows:not(:has([value="narrow"]:checked)) [data-step="narrow"],
+  #library-windows:not(:has([value="second"]:checked)) [data-step="second"],
+  #library-windows:not(:has([value="restored"]:checked)) [data-step="restored"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
+  .window { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 500 / 252; }
+  .window[data-step="second"] { aspect-ratio: 680 / 252; }
+  .window img { display: block; width: 100%; height: auto; }
+</style>

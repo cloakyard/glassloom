@@ -1,0 +1,63 @@
+---
+import mac from "../../../evidence/interaction/library-toolbar-capsule/mac/results.json";
+import windows from "../../../evidence/interaction/library-toolbar-capsule/windows/light/results.json";
+
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/library-toolbar-capsule/mac/{dark,light}/{swiftui,gpui}/{rest,pressed,cancelled,committed}.png",
+  "../../../evidence/interaction/library-toolbar-capsule/windows/light/{rest,pressed,cancelled,committed}.png",
+], { eager: true, query: "?url", import: "default" });
+const steps = [
+  ["rest", "Rest", "Lake is selected before the pointer goes down."],
+  ["pressed", "Press", "The face changes as the pointer holds Next. Lake stays selected."],
+  ["cancelled", "Release outside", "Releasing 60 pt below Next leaves Lake selected, even after the pointer moves back over the button."],
+  ["committed", "Release inside", "Dragging back inside before releasing advances the selection once to Lagoon."],
+] as const;
+---
+<section id="toolbar-drag" tabindex="-1" class="measurement-study">
+  <h2>Dragging a toolbar button</h2>
+  <p>Press Next, drag away, then choose where to release. Follow the visible selection as the calibrated face returns to rest.</p>
+  <fieldset class="picker"><legend>Pointer gesture</legend>
+    <div class="air-segments">{steps.map(([state, label]) => <label class="air-segment">
+      <input type="radio" name="toolbar-gesture" value={state} checked={state === "pressed"} /><span>{label}</span>
+    </label>)}</div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const systems = [
+      { title: "SwiftUI · 2×", path: theme + "/swiftui", width: 1360, height: 800, center: mac[theme].swiftui.center_pt[0], result: mac[theme].swiftui },
+      { title: "Glassloom on Mac · 2×", path: theme + "/gpui", width: 1360, height: 802, center: mac[theme].gpui.center_pt[0], result: mac[theme].gpui },
+      ...(theme === "light" ? [{ title: "Windows · 1×", path: "windows/light", width: 680, height: 400, center: windows.windows.center_pt[0], result: windows.windows }] : []),
+    ];
+    return <figure class={"capture-" + theme}>
+      <div class="frames">{systems.map(system => <div>
+        <span>{system.title}</span>
+        {steps.map(([state]) => {
+          const frame = system.result.states[state];
+          const series = system.path.startsWith("windows/") ? "library-toolbar-capsule" : "library-toolbar-capsule/mac";
+          const src = images[`../../../evidence/interaction/${series}/${system.path}/${state}.png`];
+          if (!src) throw new Error("Missing toolbar capture " + system.path + "/" + state);
+          return <div data-gesture={state}>
+            <div class="clip" style={'--left:' + (system.center - 67)}>
+              <img src={src} width={system.width} height={system.height} loading="lazy" alt={system.title + ", " + state + " navigation buttons"} />
+            </div>
+            <small>Face {frame.face_luma} / 255 · {frame.selected} selected</small>
+          </div>;
+        })}
+      </div>)}</div>
+      <figcaption>{steps.map(([state, , caption]) => <span data-gesture={state}>{caption}</span>)}
+        <p>Dragging the button kept the window stationary. Dragging blank titlebar space moved both Mac windows by 23 × 17 pt.</p>
+        <span class="study-links"><a href="/source/toolbar-capsule-actions.txt">Mac measurements</a>{theme === "light" && <a href="/source/toolbar-capsule-actions-windows.txt">Windows measurements</a>}</span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #toolbar-drag:not(:has([value="rest"]:checked)) [data-gesture="rest"],
+  #toolbar-drag:not(:has([value="pressed"]:checked)) [data-gesture="pressed"],
+  #toolbar-drag:not(:has([value="cancelled"]:checked)) [data-gesture="cancelled"],
+  #toolbar-drag:not(:has([value="committed"]:checked)) [data-gesture="committed"] { display: none; }
+  .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--air-space-16); }
+  .frames span, small { display: block; font-size: var(--air-text-label); }
+  .clip { margin-block: var(--air-space-8); overflow: hidden; aspect-ratio: 96 / 46; border-radius: var(--air-radius-control); }
+  .clip img { display: block; width: calc(100% * 680 / 96); max-width: none; max-inline-size: none; height: auto;
+    margin-inline-start: calc(-100% * var(--left) / 96); margin-block-start: calc(-100% * 3 / 96); }
+</style>

@@ -1,0 +1,598 @@
+//! Shared single-line editing in UTF-8 with UTF-16 platform ranges.
+use gpui::{
+    Bounds, ElementInputHandler, Entity, EntityInputHandler, FocusHandle, Pixels, Point,
+    ShapedLine, SharedString, WindowAppearance, canvas, fill, point, prelude::*, px, rgb, rgba,
+    size,
+};
+use std::{cell::RefCell, ops::Range, rc::Rc};
+use unicode_segmentation::UnicodeSegmentation;
+
+#[cfg(gpui_accesskit)]
+mod accessibility;
+mod history;
+#[cfg(any(target_os = "windows", test))]
+mod text_units;
+#[cfg(target_os = "windows")]
+pub(crate) mod windows_text;
+
+#[derive(Default)]
+pub(crate) struct Editor {
+    history: Option<history::History>,
+    #[cfg(target_os = "windows")]
+    windows_text: Option<Rc<windows_text::FieldText>>,
+    pub(crate) text: String,
+    pub(crate) anchor: usize,
+    pub(crate) head: usize,
+    pub(crate) marked: Option<Range<usize>>,
+}
+
+fn byte(text: &str, units: usize) -> usize {
+    let mut offset = 0;
+    for (i, c) in text.char_indices() {
+        if offset >= units {
+            return i;
+        }
+        offset += c.len_utf16();
+    }
+    text.len()
+}
+
+impl Editor {
+    #[cfg(any(gpui_accesskit, target_os = "windows"))]
+    pub(crate) fn apply_selection(&mut self, text: &str, anchor: usize, head: usize) -> bool {
+        if self.marked.is_some() || text != self.text {
+            return false;
+        }
+        self.break_group();
+        self.anchor = anchor;
+        self.head = head;
+        true
+    }
+
+    pub(crate) fn selection(&self) -> Range<usize> {
+        self.head.min(self.anchor)..self.head.max(self.anchor)
+    }
+    pub(crate) fn bytes(&self, range: Range<usize>) -> Range<usize> {
+        byte(&self.text, range.start)..byte(&self.text, range.end.max(range.start))
+    }
+    pub(crate) fn units(&self, range: Range<usize>) -> Range<usize> {
+        let start = self.text[..range.start].encode_utf16().count();
+        start..start + self.text[range].encode_utf16().count()
+    }
+    pub(crate) fn select(&mut self, range: Range<usize>) {
+        self.break_group();
+        self.anchor = range.start;
+        self.head = range.end;
+    }
+    pub(crate) fn replace(
+        &mut self,
+        range: Option<Range<usize>>,
+        value: &str,
+        marking: bool,
+        relative: Option<Range<usize>>,
+    ) {
+        let composing = self.marked.is_some();
+        if (marking || range.is_some()) && !composing {
+            self.break_group();
+        }
+        let target = range
+            .map(|r| self.bytes(r))
+            .or_else(|| self.marked.take())
+            .unwrap_or_else(|| self.selection());
+        let value = value.replace(['\r', '\n', '\t'], " ");
+        let start = target.start;
+        let end = start + value.len();
+        if let Some(history) = &mut self.history {
+            history.record(&self.text, target.clone(), &value, composing);
+        }
+        self.text.replace_range(target, &value);
+        self.marked = (marking && !value.is_empty()).then_some(start..end);
+        let selection = match relative {
+            Some(r) => start + byte(&value, r.start)..start + byte(&value, r.end.max(r.start)),
+            None => end..end,
+        };
+        self.anchor = selection.start;
+        self.head = selection.end;
+        if composing && !marking {
+            self.break_group();
+        }
+    }
+    /// Option on Mac and Ctrl on the other desktops. Move backward to a
+    /// word start or forward to a word end, preserving a Shift anchor.
+    pub(crate) fn word_key(&mut self, key: &str, mods: &gpui::Modifiers, masked: bool) -> bool {
+        let word = if cfg!(target_os = "macos") {
+            mods.alt && !mods.control
+        } else {
+            mods.control && !mods.alt
+        };
+        if !word || mods.platform || !matches!(key, "left" | "right" | "backspace" | "delete") {
+            return false;
+        }
+        self.word(
+            matches!(key, "right" | "delete"),
+            mods.shift,
+            matches!(key, "backspace" | "delete"),
+            masked,
+        );
+        true
+    }
+    fn word(&mut self, right: bool, extend: bool, delete: bool, masked: bool) {
+        if !delete {
+            self.break_group();
+        }
+        if !delete || self.selection().is_empty() {
+            // Masked navigation must never reveal internal word boundaries.
+            self.head = match (right, masked) {
+                (true, true) => self.text.len(),
+                (false, true) => 0,
+                (true, false) => self
+                    .text
+                    .unicode_word_indices()
+                    .map(|(i, word)| i + word.len())
+                    .find(|&end| end > self.head)
+                    .unwrap_or(self.text.len()),
+                (false, false) => self
+                    .text
+                    .unicode_word_indices()
+                    .rev()
+                    .find(|&(i, _)| i < self.head)
+                    .map_or(0, |(i, _)| i),
+            };
+        }
+        if delete {
+            self.replace(None, "", false, None);
+        } else if !extend {
+            self.anchor = self.head;
+        }
+    }
+    pub(crate) fn pointer(&mut self, index: usize, clicks: usize, extend: bool, masked: bool) {
+        self.break_group();
+        if clicks >= 3 || (clicks == 2 && masked) {
+            self.select(0..self.text.len());
+        } else if clicks == 2 {
+            if let Some((start, word)) = self
+                .text
+                .split_word_bound_indices()
+                .find(|(i, word)| i + word.len() > index || i + word.len() == self.text.len())
+            {
+                self.select(start..start + word.len());
+            }
+        } else {
+            if !extend {
+                self.anchor = index;
+            }
+            self.head = index;
+        }
+    }
+
+    pub(crate) fn delete(&mut self, right: bool) {
+        if self.selection().is_empty() {
+            self.move_head(right, true);
+        }
+        self.replace(None, "", false, None);
+    }
+
+    pub(crate) fn step(&mut self, right: bool, extend: bool) {
+        self.break_group();
+        self.move_head(right, extend);
+    }
+
+    fn move_head(&mut self, right: bool, extend: bool) {
+        let range = self.selection();
+        self.head = if !range.is_empty() && !extend {
+            if right { range.end } else { range.start }
+        } else if right {
+            self.head
+                + self.text[self.head..]
+                    .graphemes(true)
+                    .next()
+                    .map_or(0, str::len)
+        } else {
+            self.text[..self.head]
+                .grapheme_indices(true)
+                .next_back()
+                .map_or(0, |(i, _)| i)
+        };
+        if !extend {
+            self.anchor = self.head;
+        }
+    }
+}
+
+pub(crate) type Layout = Rc<RefCell<Option<(Bounds<Pixels>, Line)>>>;
+
+// Match the regular SwiftUI field only when GPUI fell back to DejaVu Sans.
+// Shape at the adjusted size so selection, hit testing and input-method
+// bounds all use the same advances. Leave application fonts alone.
+#[cfg(any(target_os = "linux", test))]
+fn linux_size(font: &gpui::Font, resolved: impl FnOnce() -> Option<gpui::Font>) -> Pixels {
+    if *font == gpui::font(".SystemUIFont")
+        && resolved().is_some_and(|f| f.family.as_ref() == "DejaVu Sans")
+    {
+        px(12.)
+    } else {
+        px(13.)
+    }
+}
+
+// SwiftUI's regular SecureField places 5.5 pt dots on 8 pt centers.
+// Never send the secret to shaping, font fallback, or the glyph cache.
+const ADVANCE: f32 = 8.;
+pub(crate) enum Line {
+    Text(ShapedLine),
+    Mask(usize),
+}
+impl Line {
+    pub(crate) fn x_for_index(&self, index: usize) -> Pixels {
+        match self {
+            Self::Text(line) => line.x_for_index(index),
+            Self::Mask(count) => px(index.min(*count) as f32 * ADVANCE),
+        }
+    }
+    fn closest_index_for_x(&self, x: Pixels) -> usize {
+        match self {
+            Self::Text(line) => line.closest_index_for_x(x),
+            Self::Mask(count) => ((f32::from(x) / ADVANCE).round() as usize).min(*count),
+        }
+    }
+}
+
+impl Editor {
+    fn display_index(&self, pos: usize, masked: bool) -> usize {
+        if masked {
+            self.text[..pos].graphemes(true).count()
+        } else {
+            pos
+        }
+    }
+    pub(crate) fn display_range(&self, r: Range<usize>, masked: bool) -> Range<usize> {
+        self.display_index(r.start, masked)..self.display_index(r.end, masked)
+    }
+    pub(crate) fn index(&self, layout: &Layout, p: Point<Pixels>, masked: bool) -> Option<usize> {
+        let layout = layout.borrow();
+        let (bounds, line) = layout.as_ref()?;
+        let i = line.closest_index_for_x(p.x - bounds.left());
+        // A previous layout can outlive a platform edit by one frame.
+        Some(if masked {
+            self.text
+                .grapheme_indices(true)
+                .nth(i)
+                .map_or(self.text.len(), |(j, _)| j)
+        } else {
+            self.text
+                .grapheme_indices(true)
+                .find(|(j, _)| *j >= i)
+                .map_or(self.text.len(), |(j, _)| j)
+        })
+    }
+
+    pub(crate) fn line<T: EntityInputHandler>(
+        &self,
+        layout: &Layout,
+        focus: &FocusHandle,
+        prompt: &SharedString,
+        masked: bool,
+        active: bool,
+        owner: Entity<T>,
+    ) -> impl IntoElement + use<T> {
+        let layout = layout.clone();
+        let focus_handle = focus.clone();
+        let empty = self.text.is_empty();
+        let display: Option<SharedString> = if empty {
+            Some(prompt.clone())
+        } else if masked {
+            None
+        } else {
+            Some(self.text.clone().into())
+        };
+        let count = self.display_index(self.text.len(), masked);
+        let selection = self.display_range(self.selection(), masked);
+        let head = self.display_index(self.head, masked);
+        let marked = self.marked.clone().map(|r| self.display_range(r, masked));
+        canvas(
+            |_, _, _| (),
+            move |bounds, _, w, cx| {
+                let night = matches!(
+                    w.appearance(),
+                    WindowAppearance::Dark | WindowAppearance::VibrantDark
+                );
+                let text = rgba(if night { 0xffffffee } else { 0x000000dd });
+                let hint = rgba(if night { 0xffffff90 } else { 0x00000080 });
+                let line = if let Some(display) = display {
+                    let mut run = w.text_style().to_run(display.len());
+                    run.color = if empty { hint } else { text }.into();
+                    let system = w.text_system();
+                    #[cfg(target_os = "linux")]
+                    let size = linux_size(&run.font, || {
+                        system.get_font_for_id(system.resolve_font(&run.font))
+                    });
+                    #[cfg(not(target_os = "linux"))]
+                    let size = px(13.);
+                    Line::Text(system.shape_line(display, size, &[run], None))
+                } else {
+                    Line::Mask(count)
+                };
+                let caret = line.x_for_index(head);
+                let scroll = (caret - bounds.size.width + px(2.)).max(px(0.));
+                let origin = bounds.origin - point(scroll, px(0.));
+                let adjusted = Bounds::new(origin, bounds.size);
+                w.handle_input(&focus_handle, ElementInputHandler::new(adjusted, owner), cx);
+                let quad = |range: Range<usize>, y, h| {
+                    let start = line.x_for_index(range.start);
+                    Bounds::new(
+                        origin + point(start, px(y)),
+                        size((line.x_for_index(range.end) - start).max(px(1.5)), px(h)),
+                    )
+                };
+                if active && !selection.is_empty() {
+                    w.paint_quad(fill(
+                        quad(selection.clone(), 0., 19.),
+                        rgb(if night { 0x476288 } else { 0xbad6fb }),
+                    ));
+                }
+                match &line {
+                    Line::Text(line) => {
+                        #[cfg(gpui_accesskit)]
+                        let _ = line.paint(origin, px(19.), gpui::TextAlign::Left, None, w, cx);
+                        #[cfg(not(gpui_accesskit))]
+                        let _ = line.paint(origin, px(19.), w, cx);
+                    }
+                    Line::Mask(count) => {
+                        let first = (f32::from(scroll) / ADVANCE).floor() as usize;
+                        let visible = (f32::from(bounds.size.width) / ADVANCE).ceil() as usize + 1;
+                        for i in first..(*count).min(first + visible) {
+                            let dot = Bounds::new(
+                                origin + point(px(i as f32 * ADVANCE + 1.25), px(6.75)),
+                                size(px(5.5), px(5.5)),
+                            );
+                            w.paint_quad(fill(dot, text).corner_radii(px(2.75)));
+                        }
+                    }
+                }
+                if active && selection.is_empty() {
+                    w.paint_quad(fill(quad(selection, 2., 15.), rgb(0x007aff)));
+                }
+                if let Some(marked) = marked {
+                    w.paint_quad(fill(quad(marked, 18., 1.), text));
+                }
+                *layout.borrow_mut() = Some((adjusted, line));
+            },
+        )
+        .size_full()
+    }
+}
+
+// Both pinned GPUI versions require this foreign trait on the actual entity.
+// Keeping the conversions together prevents secure and plain edits from drifting.
+macro_rules! impl_input {
+    ($ty:ty,$masked:expr) => {
+        impl gpui::EntityInputHandler for $ty {
+            fn text_for_range(
+                &mut self,
+                range: std::ops::Range<usize>,
+                actual: &mut Option<std::ops::Range<usize>>,
+                _: &mut Window,
+                _: &mut Context<Self>,
+            ) -> Option<String> {
+                if $masked {
+                    return None;
+                }
+                let r = self.editor.bytes(range);
+                *actual = Some(self.editor.units(r.clone()));
+                Some(self.editor.text[r].to_string())
+            }
+            fn selected_text_range(
+                &mut self,
+                _: bool,
+                _: &mut Window,
+                _: &mut Context<Self>,
+            ) -> Option<gpui::UTF16Selection> {
+                Some(gpui::UTF16Selection {
+                    range: self.editor.units(self.editor.selection()),
+                    reversed: self.editor.head < self.editor.anchor,
+                })
+            }
+            fn marked_text_range(
+                &self,
+                _: &mut Window,
+                _: &mut Context<Self>,
+            ) -> Option<std::ops::Range<usize>> {
+                self.editor.marked.clone().map(|r| self.editor.units(r))
+            }
+            fn unmark_text(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+                self.editor.marked = None;
+                self.editor.break_group();
+                self.refresh(cx);
+            }
+            fn replace_text_in_range(
+                &mut self,
+                range: Option<std::ops::Range<usize>>,
+                text: &str,
+                _: &mut Window,
+                cx: &mut Context<Self>,
+            ) {
+                self.editor.replace(range, text, false, None);
+                self.refresh(cx);
+            }
+            fn replace_and_mark_text_in_range(
+                &mut self,
+                range: Option<std::ops::Range<usize>>,
+                text: &str,
+                selection: Option<std::ops::Range<usize>>,
+                _: &mut Window,
+                cx: &mut Context<Self>,
+            ) {
+                self.editor.replace(range, text, true, selection);
+                self.refresh(cx);
+            }
+            fn bounds_for_range(
+                &mut self,
+                range: std::ops::Range<usize>,
+                _: gpui::Bounds<gpui::Pixels>,
+                _: &mut Window,
+                _: &mut Context<Self>,
+            ) -> Option<gpui::Bounds<gpui::Pixels>> {
+                let r = self.editor.bytes(range);
+                let r = self.editor.display_range(r, $masked);
+                let layout = self.layout.borrow();
+                let (bounds, line) = layout.as_ref()?;
+                let start = line.x_for_index(r.start);
+                Some(gpui::Bounds::new(
+                    bounds.origin + gpui::point(start, px(0.)),
+                    gpui::size(
+                        (line.x_for_index(r.end) - start).max(px(1.)),
+                        bounds.size.height,
+                    ),
+                ))
+            }
+            fn character_index_for_point(
+                &mut self,
+                p: gpui::Point<gpui::Pixels>,
+                _: &mut Window,
+                _: &mut Context<Self>,
+            ) -> Option<usize> {
+                self.editor
+                    .index(&self.layout, p, $masked)
+                    .map(|i| self.editor.units(i..i).start)
+            }
+
+            #[cfg(gpui_accesskit)]
+            fn text_length_utf16(
+                &mut self,
+                _: &mut Window,
+                _: &mut Context<Self>,
+            ) -> Option<usize> {
+                Some(self.editor.text.encode_utf16().count())
+            }
+            #[cfg(gpui_accesskit)]
+            fn set_selected_text_range(
+                &mut self,
+                range: std::ops::Range<usize>,
+                _: &mut Window,
+                cx: &mut Context<Self>,
+            ) {
+                self.editor.select(self.editor.bytes(range));
+                cx.notify();
+            }
+        }
+    };
+}
+pub(crate) use impl_input;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn linux_typography_only_adjusts_the_measured_fallback() {
+        let default = gpui::font(".SystemUIFont");
+        let fallback = || Some(gpui::font("DejaVu Sans"));
+        assert_eq!(linux_size(&default, fallback), px(12.));
+        assert_eq!(linux_size(&default, || None), px(13.));
+        assert_eq!(
+            linux_size(&default, || Some(gpui::font("Noto Sans"))),
+            px(13.)
+        );
+        assert_eq!(
+            linux_size(&gpui::font("DejaVu Sans"), || unreachable!()),
+            px(13.)
+        );
+    }
+
+    #[test]
+    fn utf16_offsets_round_trip_and_never_split_surrogates() {
+        let mut e = Editor::default();
+        e.replace(None, "a🌏水", false, None);
+        assert_eq!(e.bytes(1..3), 1..5);
+        assert_eq!(e.units(1..5), 1..3);
+        assert_eq!(e.bytes(2..usize::MAX), 5..8);
+        e.replace(Some(1..3), "b", false, None);
+        assert_eq!(e.text, "ab水");
+        assert_eq!(e.selection(), 2..2);
+    }
+
+    #[test]
+    fn composition_replaces_only_marked_text_and_tracks_relative_selection() {
+        let mut e = Editor::default();
+        e.replace(None, "xy", false, None);
+        e.replace(Some(1..1), "え", true, Some(1..1));
+        assert_eq!(e.marked, Some(1..4));
+        e.replace(None, "🌏い", true, Some(2..3));
+        assert_eq!(&e.text[e.selection()], "い");
+        e.replace(None, "駅", false, None);
+        assert_eq!(e.text, "x駅y");
+        assert!(e.marked.is_none());
+    }
+
+    #[test]
+    fn reverse_selection_and_single_line_replacement() {
+        let mut e = Editor::default();
+        e.replace(None, "low🌿", false, None);
+        e.step(false, true);
+        assert_eq!(&e.text[e.selection()], "🌿");
+        e.replace(None, "\nland", false, None);
+        assert_eq!(e.text, "low land");
+        e.select(0..3);
+        e.step(true, false);
+        assert_eq!(e.selection(), 3..3);
+    }
+
+    #[test]
+    fn one_mask_cell_per_grapheme_and_whole_cluster_deletion() {
+        let mut e = Editor::default();
+        e.replace(None, "e\u{301}👩‍💻a", false, None);
+        e.step(false, false);
+        e.step(false, true);
+        assert_eq!(e.units(e.selection()), 2..7);
+        assert_eq!(e.display_range(e.selection(), true), 1..2);
+        e.replace(None, "", false, None);
+        assert_eq!(e.text, "e\u{301}a");
+        e.step(false, false);
+        assert_eq!(e.selection(), 0..0);
+        e.step(true, true);
+        assert_eq!(e.units(e.selection()), 0..2);
+    }
+
+    #[test]
+    fn mask_hit_testing_uses_the_same_advance_as_paint() {
+        let line = Line::Mask(3);
+        assert_eq!(line.closest_index_for_x(px(-2.)), 0);
+        assert_eq!(line.closest_index_for_x(px(11.)), 1);
+        assert_eq!(line.closest_index_for_x(px(13.)), 2);
+        assert_eq!(line.closest_index_for_x(px(900.)), 3);
+        assert_eq!(line.x_for_index(3), px(24.));
+    }
+
+    #[test]
+    fn word_steps_include_separators_only_between_boundaries() {
+        let mut e = Editor::default();
+        e.replace(None, "lake lake", false, None);
+        e.word(false, true, false, false);
+        assert_eq!(e.selection(), 5..9);
+        e.word(false, true, false, false);
+        assert_eq!(e.selection(), 0..9);
+        e.word(true, true, false, false);
+        assert_eq!(e.selection(), 4..9);
+        e.word(true, false, true, false);
+        assert_eq!(e.text, "lake");
+        e.word(false, false, true, false);
+        assert!(e.text.is_empty());
+    }
+
+    #[test]
+    fn word_editing_respects_utf8_and_does_not_leak_masked_boundaries() {
+        let mut e = Editor::default();
+        e.replace(None, "cafe\u{301}  l’été", false, None);
+        e.word(false, false, true, false);
+        assert_eq!(e.text, "cafe\u{301}  ");
+        e.word(false, false, false, false);
+        assert_eq!(e.head, 0);
+        e.word(true, false, true, false);
+        assert_eq!(e.text, "  ");
+        e.replace(None, "two words", false, None);
+        e.word(false, true, false, true);
+        assert_eq!(e.head, 0);
+        e.word(true, false, false, true);
+        assert_eq!(e.head, e.text.len());
+    }
+}

@@ -1,0 +1,39 @@
+---
+import report from "../../../evidence/interaction/activity/results.json";
+import lightMovie from "../../../evidence/interaction/activity/light.mp4?url";
+import darkMovie from "../../../evidence/interaction/activity/dark.mp4?url";
+import lightPoster from "../../../evidence/interaction/activity/light.png?url";
+import darkPoster from "../../../evidence/interaction/activity/dark.png?url";
+---
+<section id="waiting-progress" class="measurement-study" tabindex="-1">
+  <h2>Waiting for a total</h2>
+  <p>Watch the bar shorten as it changes direction. The spinner keeps turning clockwise. SwiftUI is on top and Glassloom is below, each starting from a download at 25%.</p>
+  {(["light", "dark"] as const).map(theme => {
+    const { gpui, swiftui, rgbMAE, beforeRgbMAE } = report[theme];
+    return <figure class={"capture-" + theme}>
+      <video controls playsinline preload="none" width="512" height="256"
+             aria-label={"SwiftUI above Glassloom, each showing a moving progress bar and spinner in " + theme + " mode"}
+             poster={theme === "light" ? lightPoster : darkPoster}>
+        <source src={theme === "light" ? lightMovie : darkMovie} type="video/mp4" />
+      </video>
+      <figcaption>
+        {gpui.barMs === swiftui.barMs && gpui.spinnerMs === swiftui.spinnerMs
+          ? `Both bars took ${gpui.barMs} ms for a round trip. Both spinners turned once every ${gpui.spinnerMs} ms.`
+          : `SwiftUI took ${swiftui.barMs} ms per sweep and ${swiftui.spinnerMs} ms per turn. Glassloom took ${gpui.barMs} ms and ${gpui.spinnerMs} ms.`}
+        Adjusting the starting position brought the average color difference down from {beforeRgbMAE.bar.toFixed(2)} to {rgbMAE.bar.toFixed(2)} for the bar and from {beforeRgbMAE.spinner.toFixed(2)} to {rgbMAE.spinner.toFixed(2)} for the spinner, on a 255-point scale.
+      </figcaption>
+    </figure>;
+  })}
+  <p>When the download size becomes available, the same control can show a percentage again. With reduced motion, a still segment and a stationary spinner signal that the app is waiting.</p>
+  <p class="study-links"><a href="/source/activity.txt">Read the Mac measurements</a><a href="/guide/#show-progress-and-capacity">Try the waiting state</a></p>
+</section>
+<style>
+  figure { container-type: inline-size; }
+  .measurement-study video {
+    inline-size: 100%;
+    block-size: calc(50cqi + var(--air-space-64));
+    object-fit: contain;
+    object-position: center top;
+    background: var(--air-surface-soft);
+  }
+</style>

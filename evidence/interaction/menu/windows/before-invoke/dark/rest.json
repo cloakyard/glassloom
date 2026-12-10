@@ -1,0 +1,58 @@
+{
+  "translation_px": [
+    0,
+    0
+  ],
+  "state": "rest",
+  "window": 1180104,
+  "title": "Glass menu",
+  "windows": 1,
+  "dpi": 96,
+  "size": [
+    360,
+    340
+  ],
+  "automation": {
+    "root": {
+      "role": "Window",
+      "name": "Glass menu",
+      "enabled": true,
+      "rect": [
+        -8,
+        -31,
+        376,
+        379
+      ],
+      "invoke": false,
+      "expandCollapse": false
+    },
+    "focused": {
+      "role": "Button",
+      "name": "Layers",
+      "enabled": true,
+      "rect": [
+        138,
+        78,
+        84,
+        24
+      ],
+      "invoke": false,
+      "expandCollapse": false
+    },
+    "controls": [
+      {
+        "role": "Button",
+        "name": "Layers",
+        "enabled": true,
+        "rect": [
+          138,
+          78,
+          84,
+          24
+        ],
+        "invoke": false,
+        "expandCollapse": false
+      }
+    ]
+  }
+}

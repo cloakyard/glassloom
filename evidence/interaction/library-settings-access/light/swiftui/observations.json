@@ -1,0 +1,2173 @@
+{
+  "appearance" : "light",
+  "increaseContrast" : false,
+  "keyboardUIMode" : 0,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "secondLinkAX" : "pending",
+  "states" : [
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            ""
+          ],
+          "rect" : [
+            8,
+            60,
+            174,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : ""
+        }
+      ],
+      "focusedNames" : [
+        ""
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "Place Library",
+        "",
+        "Selected: Lake",
+        "Sidebar",
+        "Places",
+        "Lake",
+        "Lagoon",
+        "Larch",
+        "Pine",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "Home · Previews on · Medium · 50%",
+        "Open Settings",
+        "Still water",
+        "Previous",
+        "Next",
+        "New Window",
+        "Place Library"
+      ],
+      "scale" : 2,
+      "state" : "first",
+      "title" : "Place Library",
+      "window" : 5184,
+      "windows" : 1
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "p"
+          ],
+          "rect" : [
+            8,
+            60,
+            174,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "p"
+        }
+      ],
+      "focusedNames" : [
+        "p"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "Place Library",
+        "p",
+        "Selected: No selection",
+        "Sidebar",
+        "Places",
+        "Pine",
+        "1 place",
+        "Reviews: 0 · Removed: 0",
+        "Home · Previews on · Medium · 50%",
+        "Open Settings",
+        "Previous",
+        "Next",
+        "New Window",
+        "Place Library"
+      ],
+      "scale" : 2,
+      "state" : "filtered",
+      "title" : "Place Library",
+      "window" : 5184,
+      "windows" : 1
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            ""
+          ],
+          "rect" : [
+            8,
+            60,
+            174,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : ""
+        }
+      ],
+      "focusedNames" : [
+        ""
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "Place Library",
+        "",
+        "Selected: Lake",
+        "Sidebar",
+        "Places",
+        "Lake",
+        "Lagoon",
+        "Larch",
+        "Pine",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "Home · Previews on · Medium · 50%",
+        "Open Settings",
+        "Still water",
+        "Previous",
+        "Next",
+        "New Window",
+        "Place Library"
+      ],
+      "scale" : 2,
+      "state" : "second",
+      "title" : "Place Library",
+      "window" : 5197,
+      "windows" : 2
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Home"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Home"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 0.5
+        }
+      ],
+      "focusedNames" : [
+        "Home"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Home",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Home · Previews on · Medium · 50%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "opened",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Home"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Home"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 0.5
+        }
+      ],
+      "focusedNames" : [
+        "Home"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Home",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Home · Previews on · Medium · 50%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "reused",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 0.5
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews on · Medium · 50%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "profile",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 0.5
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Medium · 50%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "previews",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 0.5
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 50%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "large",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 0.5
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Medium · 50%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "medium",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 0.75
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 75%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "strength",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 0.80000000000000004
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 80%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "slider-right",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 1
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 100%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "edited",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 1
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 100%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "tab-start",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 1
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 100%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "tab-1",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 1
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 100%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "tab-2",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 1
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 100%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "tab-3",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 1
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 100%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "tab-4",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            ""
+          ],
+          "rect" : [
+            8,
+            60,
+            174,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : ""
+        }
+      ],
+      "focusedNames" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "",
+        "Selected: Lake",
+        "Sidebar",
+        "Places",
+        "Lake",
+        "Lagoon",
+        "Larch",
+        "Pine",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "Atlas · Previews off · Large · 100%",
+        "Open Settings",
+        "Previous",
+        "Next",
+        "New Window",
+        "Place Library"
+      ],
+      "scale" : 2,
+      "state" : "second-return",
+      "title" : "Place Library",
+      "window" : 5197,
+      "windows" : 2
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "Atlas"
+          ],
+          "rect" : [
+            16,
+            72,
+            408,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "Atlas"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+
+          ],
+          "rect" : [
+            114.5,
+            104,
+            54,
+            24
+          ],
+          "role" : "AXCheckBox",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Label size"
+          ],
+          "rect" : [
+            16,
+            136,
+            217.5,
+            24
+          ],
+          "role" : "AXRadioGroup"
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Small"
+          ],
+          "rect" : [
+            16,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Medium"
+          ],
+          "rect" : [
+            88.5,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 0
+        },
+        {
+          "enabled" : true,
+          "names" : [
+            "Large"
+          ],
+          "rect" : [
+            161,
+            136,
+            72.5,
+            24
+          ],
+          "role" : "AXRadioButton",
+          "value" : 1
+        },
+        {
+          "enabled" : true,
+          "max" : 1,
+          "min" : 0,
+          "names" : [
+            "Glass strength"
+          ],
+          "rect" : [
+            16,
+            192,
+            408,
+            16
+          ],
+          "role" : "AXSlider",
+          "value" : 1
+        }
+      ],
+      "focusedNames" : [
+        "Atlas"
+      ],
+      "focusedRole" : "AXTextField",
+      "labels" : [
+        "native Settings",
+        "Profile",
+        "Atlas",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Atlas · Previews off · Large · 100%",
+        "native Settings"
+      ],
+      "scale" : 2,
+      "state" : "reopened",
+      "title" : "native Settings",
+      "window" : 5201,
+      "windows" : 3
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            ""
+          ],
+          "rect" : [
+            8,
+            60,
+            174,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : ""
+        }
+      ],
+      "focusedNames" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "",
+        "Selected: Lake",
+        "Sidebar",
+        "Places",
+        "Lake",
+        "Lagoon",
+        "Larch",
+        "Pine",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "Atlas · Previews off · Large · 100%",
+        "Open Settings",
+        "Previous",
+        "Next",
+        "New Window",
+        "Place Library"
+      ],
+      "scale" : 2,
+      "state" : "second-close",
+      "title" : "Place Library",
+      "window" : 5197,
+      "windows" : 2
+    },
+    {
+      "controls" : [
+        {
+          "enabled" : true,
+          "names" : [
+            "p"
+          ],
+          "rect" : [
+            8,
+            60,
+            174,
+            24
+          ],
+          "role" : "AXTextField",
+          "value" : "p"
+        }
+      ],
+      "focusedNames" : [
+        "Place Library"
+      ],
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "p",
+        "Selected: No selection",
+        "Sidebar",
+        "Places",
+        "Pine",
+        "1 place",
+        "Reviews: 0 · Removed: 0",
+        "Atlas · Previews off · Large · 100%",
+        "Open Settings",
+        "Previous",
+        "Next",
+        "New Window",
+        "Place Library"
+      ],
+      "scale" : 2,
+      "state" : "first-return",
+      "title" : "Place Library",
+      "window" : 5184,
+      "windows" : 1
+    }
+  ]
+}

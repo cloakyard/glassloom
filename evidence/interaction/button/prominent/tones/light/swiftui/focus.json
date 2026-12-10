@@ -1,0 +1,51 @@
+{
+  "dark" : false,
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : [
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "teal-enabled"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "teal-disabled"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "graphite-enabled"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "graphite-disabled"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "ivory-enabled"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "ivory-disabled"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "plum-enabled"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "plum-disabled"
+    }
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

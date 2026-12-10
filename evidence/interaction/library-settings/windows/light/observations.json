@@ -1,0 +1,147 @@
+{
+  "states": [
+    {
+      "state": "library",
+      "window": 327770,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ]
+    },
+    {
+      "state": "opened",
+      "window": 196886,
+      "title": "Library Settings",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ]
+    },
+    {
+      "state": "reused",
+      "window": 196886,
+      "title": "Library Settings",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ]
+    },
+    {
+      "state": "tracking",
+      "window": 196886,
+      "title": "Library Settings",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ]
+    },
+    {
+      "state": "edited",
+      "window": 196886,
+      "title": "Library Settings",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ]
+    },
+    {
+      "state": "returned",
+      "window": 327770,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ]
+    },
+    {
+      "state": "typed",
+      "window": 327770,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ]
+    },
+    {
+      "state": "refocused",
+      "window": 327770,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ]
+    },
+    {
+      "state": "linked",
+      "window": 262422,
+      "title": "Library Settings",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ]
+    },
+    {
+      "state": "closed",
+      "window": 327770,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ]
+    },
+    {
+      "state": "second",
+      "window": 327958,
+      "title": "Place Library",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ]
+    },
+    {
+      "state": "second-link",
+      "window": 196948,
+      "title": "Library Settings",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        440,
+        218
+      ]
+    },
+    {
+      "state": "second-return",
+      "window": 327958,
+      "title": "Place Library",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ]
+    }
+  ]
+}

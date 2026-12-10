@@ -1,0 +1,31 @@
+{
+  "opened": {
+    "lines": [
+      "Library Settings",
+      "Profile",
+      "Home",
+      "Show previews",
+      "Small",
+      "Medium",
+      "Glass strength",
+      "Large",
+      "Home \u2022 Previews on \u2022 Medium \u2022 50%"
+    ],
+    "sha256": "3b963886f041db619ef5ba1c30a1c168af7270e354d1c2b50055ddf3382027f6"
+  },
+  "typed": {
+    "lines": [
+      "Place Library",
+      "New Window",
+      "p",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 \u2022 Removed: 0",
+      "atlas \u2022 Previews off \u2022 Large \u2022 100%",
+      "Open Settings"
+    ],
+    "sha256": "b6345f36309cc64aa7ebe1f7738cb1bcb8a458888cfcd263352d17e4b1522f00"
+  }
+}

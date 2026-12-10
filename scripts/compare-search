@@ -1,0 +1,18 @@
+#!/bin/sh
+# Compare search, scope, completion and dismissal using the same inputs.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/search-comparison.XXXXXX")
+echo "Search captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SearchReference.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
+    STUDY_OUT="$run/$theme/swiftui" STUDY_THEME="$theme" STUDY_STEPS=reference/interaction/search.steps "$run/native"
+    test -s "$run/$theme/swiftui/states.txt"
+    "$probe" --capture-search "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+done
+"${PYTHON:-python3}" scripts/verify-search.py "$run"

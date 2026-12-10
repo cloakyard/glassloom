@@ -1,0 +1,79 @@
+---
+import mac from "../../../evidence/interaction/fields/typography/results.json";
+import light from "../../../evidence/interaction/fields/typography/linux/light/results.json";
+import dark from "../../../evidence/interaction/fields/typography/linux/dark/results.json";
+import originalLight from "../../../evidence/interaction/fields/typography/before/light/results.json";
+import originalDark from "../../../evidence/interaction/fields/typography/before/dark/results.json";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/fields/typography/**/{email,wide,pairing,narrow,numbers}.png",
+  { eager: true, query: "?url", import: "default" });
+const samples = [
+  ["email", "Email", "user@example.org"],
+  ["numbers", "Digits", "0123456789"],
+  ["narrow", "Narrow", "illimitable"],
+  ["wide", "Wide", "WWWM"],
+  ["pairing", "Capitals", "AVATAR"],
+] as const;
+const describe = (delta: number) => delta === 0 ? "aligned" : Math.abs(delta) + " pt " + (delta > 0 ? "longer" : "shorter");
+---
+<section id="field-typography" tabindex="-1" class="measurement-study">
+  <h2>Where the highlight ends</h2>
+  <p>Follow the right edge of the selection. Adjusting the Linux fallback font brought eight of ten samples closer to SwiftUI. Try Wide and Capitals to see where the gap grew.</p>
+  <fieldset class="picker">
+    <legend>Selected text</legend>
+    <div class="air-segments">
+      {samples.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name="width-sample" value={value} checked={value === "email"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const before = (theme === "dark" ? originalDark : originalLight)["wayland-2"].score;
+    const after = (theme === "dark" ? dark : light)["wayland-2"].score;
+    const rows = [
+      ["SwiftUI", theme + "/swiftui", null],
+      ["Glassloom on Mac", theme + "/gpui", mac[theme].score],
+      ["Wayland before", "before/" + theme + "/wayland-2", before],
+      ["Wayland now", "linux/" + theme + "/wayland-2", after],
+    ] as const;
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {rows.map(([label, folder, score]) => <div>
+          {samples.map(([key, , text]) => {
+            const path = "../../../evidence/interaction/fields/typography/" + folder + "/" + key + ".png";
+            if (!images[path]) throw new Error("Missing width sample " + path);
+            const metal = folder.endsWith("/gpui");
+            return <div data-sample={key}>
+              <span>{label} · {score ? describe(score.right_edge_delta_pt[key]) : "reference"}</span>
+              <div class:list={["crop", {metal}]}>
+                <img src={images[path]} width="832" height={metal ? 478 : 412}
+                  alt={label + " in " + theme + " mode with “" + text + "” selected."} loading="lazy" />
+              </div>
+            </div>;
+          })}
+        </div>)}
+      </div>
+      <figcaption>
+        At 2× on Wayland, the average distance from SwiftUI fell from {before.mean_absolute_delta_pt} pt to {after.mean_absolute_delta_pt} pt. The Linux field uses DejaVu Sans at 12 pt, down from 13 pt.
+        <span class="study-links"><a href="/source/typography-mac.txt">Mac measurements</a><a href={"/source/typography-before-" + theme + ".txt"}>Linux before</a><a href={"/source/typography-linux-" + theme + ".txt"}>Linux now</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #field-typography:not(:has([value="email"]:checked)) [data-sample="email"],
+  #field-typography:not(:has([value="numbers"]:checked)) [data-sample="numbers"],
+  #field-typography:not(:has([value="narrow"]:checked)) [data-sample="narrow"],
+  #field-typography:not(:has([value="wide"]:checked)) [data-sample="wide"],
+  #field-typography:not(:has([value="pairing"]:checked)) [data-sample="pairing"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 168 / 70; }
+  .metal { --chrome: 32; }
+  .crop img {
+    max-inline-size: none;
+    inline-size: calc(100% * 416 / 168);
+    margin-inline-start: calc(-100% * 45 / 168);
+    margin-block-start: calc(-100% * (39 + var(--chrome, 0)) / 168);
+  }
+</style>

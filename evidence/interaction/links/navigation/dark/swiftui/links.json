@@ -1,0 +1,110 @@
+{
+  "increaseContrast" : false,
+  "keyboardNavigation" : true,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : [
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rest"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "hover"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "held"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "outside"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "cancel"
+    },
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "back"
+    },
+    {
+      "actions" : 1,
+      "focus" : -1,
+      "name" : "release"
+    },
+    {
+      "actions" : 1,
+      "focus" : -1,
+      "name" : "beyond"
+    },
+    {
+      "actions" : 1,
+      "focus" : -1,
+      "name" : "labels"
+    },
+    {
+      "actions" : 2,
+      "focus" : -1,
+      "name" : "first-ax"
+    },
+    {
+      "actions" : 2,
+      "focus" : 0,
+      "name" : "focus"
+    },
+    {
+      "actions" : 3,
+      "focus" : 0,
+      "name" : "space"
+    },
+    {
+      "actions" : 3,
+      "focus" : 0,
+      "name" : "return"
+    },
+    {
+      "actions" : 3,
+      "focus" : -1,
+      "name" : "disabled"
+    },
+    {
+      "actions" : 3,
+      "focus" : -1,
+      "name" : "disabled-ax"
+    },
+    {
+      "actions" : 3,
+      "focus" : -1,
+      "name" : "disabled-click"
+    },
+    {
+      "actions" : 3,
+      "focus" : -1,
+      "name" : "disabled-space"
+    },
+    {
+      "actions" : 3,
+      "focus" : -1,
+      "name" : "changed"
+    },
+    {
+      "actions" : 103,
+      "focus" : -1,
+      "name" : "changed-ax"
+    },
+    {
+      "actions" : 203,
+      "focus" : -1,
+      "name" : "reopened"
+    }
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

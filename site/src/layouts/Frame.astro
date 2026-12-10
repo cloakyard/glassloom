@@ -4,6 +4,7 @@ import "../styles/site.css";
 import Icon from "../components/Icon.astro";
 const { noindex = false, title = "Glassloom", description = "Glassloom brings Liquid Glass surfaces and controls to Rust apps built with GPUI. Explore the materials and compare them with SwiftUI." } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canonical = new URL(Astro.url.pathname, Astro.site);
 const repository = import.meta.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "");
 const source = repository || "https://github.com/cloakyard/glassloom";
 const links = [["/showcase/", "Showcase"], ["/guide/", "Integration"], ["/components/", "Components"], ["/roadmap/", "Roadmap"], [source, "Source"]];
@@ -16,7 +17,7 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafbfc" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101216" />
     <link rel="icon" href="/cloakyard-mark.svg" type="image/svg+xml" />

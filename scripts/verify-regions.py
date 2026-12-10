@@ -65,6 +65,12 @@ def verify(data, require_direct=False):
                                direct_faster_pairs=sum(r["direct_us"] < r["bounded_us"] for r in rows),
                                scene_bytes_saved=w*h*4)
     report = dict(adapter=data["adapter"], comparisons=comparisons, windows=results)
+    if "ordinary_checks" in data:
+        checks = data["ordinary_checks"]
+        for row, size in zip(checks, CHECKS[-3:], strict=True):
+            assert row["size"] == size and row["comparisons"] == row["direct_comparisons"] == 48
+            assert row["different_channels"] == 0 and 0 < row["changed_images"] <= 48
+        report["ordinary_comparisons"] = sum(row["comparisons"] for row in checks)
     if direct:
         report["direct_comparisons"] = comparisons
     return report
@@ -75,14 +81,19 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--direct", action="store_true")
+    parser.add_argument("--ordinary", action="store_true", help="require the standalone-surface sweep")
     args = parser.parse_args()
     report = verify(json.loads((args.directory/"regions.json").read_text()), args.direct)
+    if args.ordinary:
+        assert report.get("ordinary_comparisons") == 144, "Missing standalone surface sweep"
     path = args.directory/"summary.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text())
     else:
         path.write_text(json.dumps(report, indent=2)+"\n")
     print(f'{report["adapter"]} · {report["comparisons"]} identical offscreen comparisons')
+    if "ordinary_comparisons" in report:
+        print(f'{report["ordinary_comparisons"]} additional standalone and mixed comparisons matched')
     for row in report["windows"]:
         print(f'{row["width"]}×{row["height"]} · {row["copy_reduction_pct"]}% less copied · '
               f'median {row["full"]["median_us"]/1000:.2f} → {row["bounded"]["median_us"]/1000:.2f} ms')

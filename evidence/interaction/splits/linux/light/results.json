@@ -1,0 +1,450 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "pointer_states": 15,
+      "max_column_error_pt": 0.5,
+      "max_row_error_pt": 0.5,
+      "divider_thickness_pt": 1
+    },
+    "leading_sizes_pt": {
+      "initial": [
+        199.0,
+        103.0
+      ],
+      "miss": [
+        199.0,
+        103.0
+      ],
+      "grip": [
+        230.0,
+        103.0
+      ],
+      "reverse": [
+        199.0,
+        103.0
+      ],
+      "miss-vertical": [
+        199.0,
+        103.0
+      ],
+      "grip-vertical": [
+        199.0,
+        122.0
+      ],
+      "reverse-vertical": [
+        199.0,
+        103.0
+      ],
+      "wider": [
+        262.0,
+        103.0
+      ],
+      "leading": [
+        88.0,
+        103.0
+      ],
+      "trailing": [
+        287.0,
+        103.0
+      ],
+      "centered": [
+        200.0,
+        103.0
+      ],
+      "taller": [
+        200.0,
+        132.0
+      ],
+      "top": [
+        200.0,
+        48.0
+      ],
+      "bottom": [
+        200.0,
+        143.0
+      ],
+      "restored": [
+        200.0,
+        104.0
+      ],
+      "up": [
+        200.0,
+        96.0
+      ],
+      "wrong-axis": [
+        200.0,
+        96.0
+      ],
+      "end": [
+        200.0,
+        143.0
+      ],
+      "home": [
+        200.0,
+        48.0
+      ],
+      "tab": [
+        200.0,
+        48.0
+      ],
+      "left": [
+        192.0,
+        48.0
+      ],
+      "right": [
+        200.0,
+        48.0
+      ],
+      "ax-column": [
+        156.0,
+        48.0
+      ],
+      "ax-row": [
+        156.0,
+        120.0
+      ]
+    },
+    "accessibility": {
+      "checked_states": 24,
+      "keyboard_states": 7,
+      "external_changes": 2
+    }
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "pointer_states": 15,
+      "max_column_error_pt": 0.0,
+      "max_row_error_pt": 0.0,
+      "divider_thickness_pt": 1
+    },
+    "leading_sizes_pt": {
+      "initial": [
+        199.5,
+        103.5
+      ],
+      "miss": [
+        199.5,
+        103.5
+      ],
+      "grip": [
+        229.5,
+        103.5
+      ],
+      "reverse": [
+        199.5,
+        103.5
+      ],
+      "miss-vertical": [
+        199.5,
+        103.5
+      ],
+      "grip-vertical": [
+        199.5,
+        121.5
+      ],
+      "reverse-vertical": [
+        199.5,
+        103.5
+      ],
+      "wider": [
+        261.5,
+        103.5
+      ],
+      "leading": [
+        88.0,
+        103.5
+      ],
+      "trailing": [
+        287.0,
+        103.5
+      ],
+      "centered": [
+        200.0,
+        103.5
+      ],
+      "taller": [
+        200.0,
+        131.5
+      ],
+      "top": [
+        200.0,
+        48.0
+      ],
+      "bottom": [
+        200.0,
+        143.0
+      ],
+      "restored": [
+        200.0,
+        104.0
+      ],
+      "up": [
+        200.0,
+        96.0
+      ],
+      "wrong-axis": [
+        200.0,
+        96.0
+      ],
+      "end": [
+        200.0,
+        143.0
+      ],
+      "home": [
+        200.0,
+        48.0
+      ],
+      "tab": [
+        200.0,
+        48.0
+      ],
+      "left": [
+        192.0,
+        48.0
+      ],
+      "right": [
+        200.0,
+        48.0
+      ],
+      "ax-column": [
+        156.0,
+        48.0
+      ],
+      "ax-row": [
+        156.0,
+        120.0
+      ]
+    },
+    "accessibility": {
+      "checked_states": 24,
+      "keyboard_states": 7,
+      "external_changes": 2
+    }
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "pointer_states": 15,
+      "max_column_error_pt": 0.5,
+      "max_row_error_pt": 0.5,
+      "divider_thickness_pt": 1
+    },
+    "leading_sizes_pt": {
+      "initial": [
+        199.0,
+        103.0
+      ],
+      "miss": [
+        199.0,
+        103.0
+      ],
+      "grip": [
+        229.0,
+        103.0
+      ],
+      "reverse": [
+        199.0,
+        103.0
+      ],
+      "miss-vertical": [
+        199.0,
+        103.0
+      ],
+      "grip-vertical": [
+        199.0,
+        121.0
+      ],
+      "reverse-vertical": [
+        199.0,
+        103.0
+      ],
+      "wider": [
+        261.0,
+        103.0
+      ],
+      "leading": [
+        88.0,
+        103.0
+      ],
+      "trailing": [
+        287.0,
+        103.0
+      ],
+      "centered": [
+        200.0,
+        103.0
+      ],
+      "taller": [
+        200.0,
+        131.0
+      ],
+      "top": [
+        200.0,
+        48.0
+      ],
+      "bottom": [
+        200.0,
+        143.0
+      ],
+      "restored": [
+        200.0,
+        104.0
+      ],
+      "up": [
+        200.0,
+        96.0
+      ],
+      "wrong-axis": [
+        200.0,
+        96.0
+      ],
+      "end": [
+        200.0,
+        143.0
+      ],
+      "home": [
+        200.0,
+        48.0
+      ],
+      "tab": [
+        200.0,
+        48.0
+      ],
+      "left": [
+        192.0,
+        48.0
+      ],
+      "right": [
+        200.0,
+        48.0
+      ],
+      "ax-column": [
+        156.0,
+        48.0
+      ],
+      "ax-row": [
+        156.0,
+        120.0
+      ]
+    },
+    "accessibility": {
+      "checked_states": 24,
+      "keyboard_states": 7,
+      "external_changes": 2
+    }
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "score": {
+      "pointer_states": 15,
+      "max_column_error_pt": 0.0,
+      "max_row_error_pt": 0.0,
+      "divider_thickness_pt": 1
+    },
+    "leading_sizes_pt": {
+      "initial": [
+        199.5,
+        103.5
+      ],
+      "miss": [
+        199.5,
+        103.5
+      ],
+      "grip": [
+        229.5,
+        103.5
+      ],
+      "reverse": [
+        199.5,
+        103.5
+      ],
+      "miss-vertical": [
+        199.5,
+        103.5
+      ],
+      "grip-vertical": [
+        199.5,
+        121.5
+      ],
+      "reverse-vertical": [
+        199.5,
+        103.5
+      ],
+      "wider": [
+        261.5,
+        103.5
+      ],
+      "leading": [
+        88.0,
+        103.5
+      ],
+      "trailing": [
+        287.0,
+        103.5
+      ],
+      "centered": [
+        200.0,
+        103.5
+      ],
+      "taller": [
+        200.0,
+        131.5
+      ],
+      "top": [
+        200.0,
+        48.0
+      ],
+      "bottom": [
+        200.0,
+        143.0
+      ],
+      "restored": [
+        200.0,
+        104.0
+      ],
+      "up": [
+        200.0,
+        96.0
+      ],
+      "wrong-axis": [
+        200.0,
+        96.0
+      ],
+      "end": [
+        200.0,
+        143.0
+      ],
+      "home": [
+        200.0,
+        48.0
+      ],
+      "tab": [
+        200.0,
+        48.0
+      ],
+      "left": [
+        192.0,
+        48.0
+      ],
+      "right": [
+        200.0,
+        48.0
+      ],
+      "ax-column": [
+        156.0,
+        48.0
+      ],
+      "ax-row": [
+        156.0,
+        120.0
+      ]
+    },
+    "accessibility": {
+      "checked_states": 24,
+      "keyboard_states": 7,
+      "external_changes": 2
+    }
+  }
+}

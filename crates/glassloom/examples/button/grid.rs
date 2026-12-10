@@ -1,6 +1,6 @@
 //! Two labels at each control size, in row-major tab order.
 use glassloom::{
-    GlassButton, GlassButtonSize,
+    GlassButton, GlassButtonSize, GlassButtonStyle, GlassLabel, GlassLabelStyle, GlassLink,
     gpui::{
         Context, FocusHandle, KeyDownEvent, MouseButton, Render, Window, div, prelude::*, px, rgb,
     },
@@ -34,6 +34,9 @@ pub struct ButtonGrid {
     pub actions: i32,
     pub backdrop: u32,
     disable_all: bool,
+    prominent: bool,
+    variants: bool,
+    links: bool,
     detail: Option<usize>,
     scroll_offset: Option<usize>,
     pub on_scroll_render: Option<fn(usize)>,
@@ -49,12 +52,34 @@ impl ButtonGrid {
             actions: 0,
             backdrop: 0x388fa3,
             disable_all: false,
+            links: std::env::var("GLASS_BUTTON_LINKS").as_deref() == Ok("1")
+                || std::env::args_os().any(|arg| arg == "--links"),
+            variants: std::env::var("GLASS_BUTTON_VARIANTS").as_deref() == Ok("1")
+                || std::env::args_os().any(|arg| arg == "--variants"),
+            prominent: std::env::var("GLASS_BUTTON_PROMINENT").as_deref() == Ok("1")
+                || std::env::args_os().any(|arg| arg == "--prominent"),
             detail: None,
             scroll_offset: None,
             on_scroll_render: None,
             photos: Vec::new(),
             container: cx.focus_handle().tab_stop(false),
             layout: Layout::All,
+        }
+    }
+
+    pub fn initial_focus(&self, window: &mut Window, cx: &mut glassloom::gpui::App) {
+        if self.variants || self.links {
+            #[cfg(gpui_accesskit)]
+            window.focus(&self.container, cx);
+            #[cfg(not(gpui_accesskit))]
+            {
+                window.focus(&self.container);
+                if !self.links {
+                    GlassButton::focus_for_navigation(&self.stops[0], window, cx);
+                }
+            }
+        } else {
+            GlassButton::focus_for_navigation(&self.stops[0], window, cx);
         }
     }
 
@@ -136,7 +161,7 @@ impl ButtonGrid {
 }
 
 impl Render for ButtonGrid {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if let (Some(report), Some(offset)) = (self.on_scroll_render, self.scroll_offset) {
             report(offset);
         }
@@ -183,6 +208,13 @@ impl Render for ButtonGrid {
                     #[cfg(gpui_accesskit)]
                     if let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>() {
                         window.focus(&view.container, cx);
+                        view.set_tone(sample - 1, cx);
+                        return;
+                    }
+                    #[cfg(target_os = "windows")]
+                    if view.links
+                        && let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>()
+                    {
                         view.set_tone(sample - 1, cx);
                         return;
                     }
@@ -256,6 +288,113 @@ impl Render for ButtonGrid {
                     .child(status),
             );
         }
+        if self.links {
+            use glassloom::gpui::WindowAppearance;
+            const FIRST: &str = "https://example.invalid/notes";
+            const SECOND: &str = "https://example.invalid/second?view=map#top";
+            let dark = matches!(
+                window.appearance(),
+                WindowAppearance::Dark | WindowAppearance::VibrantDark
+            );
+            let destination = if self.backdrop == 0xa3617a {
+                SECOND
+            } else {
+                FIRST
+            };
+            let view = cx.weak_entity();
+            #[cfg(target_os = "windows")]
+            {
+                let container = self.container.clone();
+                root = root.on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                    if w.focused(cx).is_none() {
+                        w.focus(&container);
+                    }
+                });
+            }
+            let notes = GlassLink::new("notes", "Field notes", destination)
+                .disabled(self.disable_all)
+                .track_focus(&self.stops[0])
+                .on_open(move |url, _, cx| {
+                    // Intercept every activation. The weighted counter also catches
+                    // stale or truncated destinations after the same ID is reused.
+                    let _ = view.update(cx, |v, cx| {
+                        #[cfg(target_os = "windows")]
+                        println!("link opened {url}");
+                        v.actions += match url {
+                            FIRST => 1,
+                            SECOND => 100,
+                            _ => -10000,
+                        };
+                        cx.notify();
+                    });
+                });
+            let row = |y: f32| {
+                div()
+                    .absolute()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .top(px(y - 25.))
+                    .w_full()
+                    .h(px(50.))
+            };
+            root = root
+                .bg(rgb(if dark { 0x1f2126 } else { 0xf5f5f7 }))
+                .child(row(50.).child(notes));
+            for (i, (title, style)) in [
+                ("Bookmarks", GlassLabelStyle::TitleAndIcon),
+                ("Downloads", GlassLabelStyle::TitleOnly),
+                ("Favorites", GlassLabelStyle::IconOnly),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let marker = div().size(px(14.)).rounded_full().bg(rgb(0xf25c2e));
+                root = root.child(
+                    row(120. + i as f32 * 70.)
+                        .child(GlassLabel::new(title, title, marker).style(style)),
+                );
+            }
+            return root;
+        }
+        if self.variants {
+            use GlassButtonStyle::*;
+            // A destructive action keeps the ordinary glass treatment in the
+            // SwiftUI fixture. The example only counts activations.
+            let entries = [
+                ("Browse", Bordered),
+                ("Details", Plain),
+                ("Remove", Glass),
+                ("Save", Glass),
+            ];
+            for (i, (label, style)) in entries.into_iter().enumerate() {
+                let view = cx.weak_entity();
+                let button = GlassButton::new(label, label, move |_, cx| {
+                    let _ = view.update(cx, |v, cx| {
+                        v.actions += 1 << i;
+                        cx.notify();
+                    });
+                })
+                .style(style)
+                .track_focus(&self.stops[i])
+                .disabled(self.disable_all);
+                let row = div()
+                    .absolute()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .top(px(10. + 80. * i as f32))
+                    .w_full()
+                    .h(px(80.));
+                if i == 3 {
+                    let (save, on_return) = button.into_default_action();
+                    root = root.on_key_down(on_return).child(row.child(save));
+                } else {
+                    root = root.child(row.child(button));
+                }
+            }
+            return root;
+        }
         use GlassButtonSize::*;
         let sizes = [Mini, Small, Regular, Large, ExtraLarge];
         for (i, focus) in self.stops.iter().enumerate() {
@@ -270,6 +409,7 @@ impl Render for ButtonGrid {
                     cx.notify();
                 });
             })
+            .prominent(self.prominent)
             .control_size(sizes[i / 2])
             .disabled(self.disable_all || (i == 4 && self.layout == Layout::Disabled))
             .track_focus(focus);

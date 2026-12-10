@@ -1,0 +1,295 @@
+{
+  "appearance": "dark",
+  "prepared": true,
+  "immediate": true,
+  "mac": {
+    "swiftui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "first": {
+        "core_gone_ms": [
+          67.7,
+          67.7
+        ],
+        "halfway_ms": [
+          119.49,
+          119.49
+        ],
+        "near_held_ms": [
+          183.04,
+          183.04
+        ],
+        "intermediate_samples": 12,
+        "rim_span_pt": 50.5
+      },
+      "repeat": {
+        "core_gone_ms": [
+          78.6,
+          78.6
+        ],
+        "halfway_ms": [
+          133.21,
+          133.21
+        ],
+        "near_held_ms": [
+          197.93,
+          197.93
+        ],
+        "intermediate_samples": 12,
+        "rim_span_pt": 50.5
+      }
+    },
+    "gpui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "first": {
+        "core_gone_ms": [
+          62.06,
+          62.06
+        ],
+        "halfway_ms": [
+          117.86,
+          117.86
+        ],
+        "near_held_ms": [
+          186.85,
+          186.85
+        ],
+        "intermediate_samples": 14,
+        "rim_span_pt": 51.5
+      },
+      "repeat": {
+        "core_gone_ms": [
+          91.72,
+          91.72
+        ],
+        "halfway_ms": [
+          137.2,
+          137.2
+        ],
+        "near_held_ms": [
+          218.38,
+          218.38
+        ],
+        "intermediate_samples": 14,
+        "rim_span_pt": 51.5
+      }
+    }
+  },
+  "windows": {
+    "x11-1": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "worker_launch_us": 61,
+      "prepare_submit_us": 153131,
+      "reused": true,
+      "visible_ms": [
+        567.683,
+        579.269
+      ],
+      "press_after_observation_ms": 66.07,
+      "other_appearance": 0,
+      "first": {
+        "core_gone_ms": [
+          79.56,
+          92.71
+        ],
+        "halfway_ms": [
+          138.38,
+          152.62
+        ],
+        "near_held_ms": [
+          203.78,
+          217.9
+        ],
+        "intermediate_samples": 6,
+        "rim_span_pt": 51.0,
+        "intermediate_deciles": 6,
+        "exact_held_ms": [
+          224.381,
+          237.014
+        ]
+      },
+      "repeat": {
+        "core_gone_ms": [
+          66.18,
+          79.65
+        ],
+        "halfway_ms": [
+          107.7,
+          121.8
+        ],
+        "near_held_ms": [
+          194.53,
+          208.5
+        ],
+        "intermediate_samples": 6,
+        "rim_span_pt": 51.0,
+        "intermediate_deciles": 5,
+        "exact_held_ms": [
+          215.057,
+          230.088
+        ]
+      }
+    },
+    "x11-2": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "worker_launch_us": 37,
+      "prepare_submit_us": 153132,
+      "reused": true,
+      "visible_ms": [
+        543.614,
+        561.47
+      ],
+      "press_after_observation_ms": 73.87,
+      "other_appearance": 0,
+      "first": {
+        "core_gone_ms": [
+          79.77,
+          97.85
+        ],
+        "halfway_ms": [
+          133.26,
+          155.25
+        ],
+        "near_held_ms": [
+          196.54,
+          219.0
+        ],
+        "intermediate_samples": 4,
+        "rim_span_pt": 51.5,
+        "intermediate_deciles": 4,
+        "exact_held_ms": [
+          230.289,
+          251.606
+        ]
+      },
+      "repeat": {
+        "core_gone_ms": [
+          58.25,
+          78.32
+        ],
+        "halfway_ms": [
+          114.55,
+          138.87
+        ],
+        "near_held_ms": [
+          180.12,
+          204.0
+        ],
+        "intermediate_samples": 4,
+        "rim_span_pt": 51.5,
+        "intermediate_deciles": 4,
+        "exact_held_ms": [
+          213.537,
+          238.111
+        ]
+      }
+    },
+    "wayland-1": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "worker_launch_us": 77,
+      "prepare_submit_us": 157443,
+      "reused": true,
+      "visible_ms": [
+        859.628,
+        863.486
+      ],
+      "press_after_observation_ms": 61.2,
+      "other_appearance": 0,
+      "first": {
+        "core_gone_ms": [
+          76.79,
+          85.81
+        ],
+        "halfway_ms": [
+          126.51,
+          137.01
+        ],
+        "near_held_ms": [
+          196.64,
+          206.42
+        ],
+        "intermediate_samples": 8,
+        "rim_span_pt": 51.0,
+        "intermediate_deciles": 7,
+        "exact_held_ms": [
+          232.362,
+          239.955
+        ]
+      },
+      "repeat": {
+        "core_gone_ms": [
+          72.63,
+          80.96
+        ],
+        "halfway_ms": [
+          126.14,
+          137.27
+        ],
+        "near_held_ms": [
+          196.46,
+          208.0
+        ],
+        "intermediate_samples": 7,
+        "rim_span_pt": 51.0,
+        "intermediate_deciles": 7,
+        "exact_held_ms": [
+          215.272,
+          224.534
+        ]
+      }
+    },
+    "wayland-2": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "worker_launch_us": 57,
+      "prepare_submit_us": 150838,
+      "reused": true,
+      "visible_ms": [
+        746.388,
+        764.933
+      ],
+      "press_after_observation_ms": 79.96,
+      "other_appearance": 0,
+      "first": {
+        "core_gone_ms": [
+          75.34,
+          101.4
+        ],
+        "halfway_ms": [
+          144.72,
+          170.6
+        ],
+        "near_held_ms": [
+          216.24,
+          243.93
+        ],
+        "intermediate_samples": 4,
+        "rim_span_pt": 51.5,
+        "intermediate_deciles": 4,
+        "exact_held_ms": [
+          254.729,
+          279.026
+        ]
+      },
+      "repeat": {
+        "core_gone_ms": [
+          53.51,
+          84.19
+        ],
+        "halfway_ms": [
+          125.86,
+          154.13
+        ],
+        "near_held_ms": [
+          196.11,
+          222.8
+        ],
+        "intermediate_samples": 4,
+        "rim_span_pt": 51.5,
+        "intermediate_deciles": 4,
+        "exact_held_ms": [
+          231.221,
+          262.149
+        ]
+      }
+    }
+  }
+}

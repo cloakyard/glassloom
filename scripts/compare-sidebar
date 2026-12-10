@@ -1,0 +1,26 @@
+#!/bin/sh
+# Replay the same sidebar edits and input sequence in each active appearance.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p target
+run=$(mktemp -d "$PWD/target/sidebar-comparison.XXXXXX")
+echo "Sidebar captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SidebarReference.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+if [ "${1:-}" = --scroll ]; then
+    for height in 192 215; do
+        dest="$run/$height/light/swiftui"
+        mkdir -p "$dest"
+        "$run/native" "$dest" light reference/interaction/sidebar-scroll.steps "--height=$height"
+    done
+    exit 0
+fi
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
+    "$run/native" "$run/$theme/swiftui" "$theme" reference/interaction/sidebar.steps
+    "$probe" --capture-sidebar "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+    sed -n 's/^sidebar //p' "$run/$theme/window.log" >"$run/$theme/gpui/state.txt"
+done
+"${PYTHON:-python3}" scripts/verify-sidebar.py "$run"

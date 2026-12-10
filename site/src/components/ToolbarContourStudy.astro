@@ -1,0 +1,34 @@
+---
+import scores from "../../../evidence/interaction/library-toolbar-capsule/results.json";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/library-toolbar-capsule/mac/{light,dark}/{rest,pressed}-comparison.png", { eager: true, query: "?url", import: "default" });
+const states = [["rest", "At rest"], ["pressed", "Held down"]] as const;
+---
+<section id="toolbar-capsule" tabindex="-1" class="measurement-study">
+  <h2>The join between two toolbar buttons</h2>
+  <p>Look midway between the arrows. SwiftUI gives the buttons a shared rim. The earlier Glassloom toolbar drew two circles that curved inward at the join.</p>
+  <fieldset class="picker"><legend>Button state</legend>
+    <div class="air-segments">{states.map(([state, label]) => <label class="air-segment">
+      <input type="radio" name="toolbar-contour" value={state} checked={state === "rest"} /><span>{label}</span>
+    </label>)}</div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => <figure class={"capture-" + theme}>
+    <div class="labels"><span>SwiftUI</span><span>Before</span><span>After</span></div>
+    {states.map(([state, label]) => {
+      const score = scores[theme][state];
+      return <div data-contour={state}>
+        <img src={images[`../../../evidence/interaction/library-toolbar-capsule/mac/${theme}/${state}-comparison.png`]} loading="lazy" width="528" height="92" alt={`${label} on Mac. The earlier toolbar narrows between the arrows. SwiftUI and the current toolbar have a continuous edge.`} />
+        <p>At the midpoint, the earlier edge was {score.before.max_midpoint_error_pt} pt inside SwiftUI’s. {score.current.max_midpoint_error_pt === 0 ? "The current edges land on the same pixels." : `The current edges are ${score.current.max_midpoint_error_pt} pt from SwiftUI’s.`}</p>
+      </div>;
+    })}
+    <figcaption>Each panel shows the same 88 × 46 pt area on Mac at 2×. Clicking 3 pt either side of the midpoint activates the neighboring arrow. Clicking within 2 pt of the middle keeps the selection. Glassloom and SwiftUI agreed at all 17 sampled positions.
+      <span class="study-links"><a href="/source/toolbar-capsule.txt">All eight Mac states</a><a href="/source/toolbar-capsule-hit.txt">Click positions and actions</a><a href="/source/toolbar-capsule-linux.txt">Linux at both scales</a><a href="/source/toolbar-capsule-windows.txt">Windows at 96 DPI</a></span>
+    </figcaption>
+  </figure>)}
+</section>
+<style>
+  .labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-end: var(--air-space-8); text-align: center; font-size: var(--air-text-label); }
+  img { display: block; width: 100%; height: auto; }
+  #toolbar-capsule:has([value="rest"]:checked) [data-contour="pressed"],
+  #toolbar-capsule:has([value="pressed"]:checked) [data-contour="rest"] { display: none; }
+</style>

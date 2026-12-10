@@ -1,0 +1,162 @@
+{
+  "cancelled" : {
+    "lines" : [
+      "Place Library",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "6f4b5072dd896c7f5b7f536db9ac5d0cba1821f9345d9a90d811d60a43c28949"
+  },
+  "committed" : {
+    "lines" : [
+      "Place Library",
+      "<",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lagoon",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Sheltered coast"
+    ],
+    "sha256" : "a0e4e6adaeb86ee4657b76129b8e8eab8817dbc19fd27c72085757e0d73aacf2"
+  },
+  "dragged" : {
+    "lines" : [
+      "Place Library",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "b11f8df20ecf9b483010bf1c2c0e4ec701cbbaf7b94d7598870334cd1ee563cd"
+  },
+  "outside" : {
+    "lines" : [
+      "Place Library",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "860bb03fb1356f06823380d70d48cef2a94815868fa83ab68c51a68b8a401cfd"
+  },
+  "outside-again" : {
+    "lines" : [
+      "Place Library",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "860bb03fb1356f06823380d70d48cef2a94815868fa83ab68c51a68b8a401cfd"
+  },
+  "pressed" : {
+    "lines" : [
+      "Place Library",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "f1667ff19b902a16c83c216f67e0abe577d21674ddfcff29c854d9be7ecade2d"
+  },
+  "reentered" : {
+    "lines" : [
+      "Place Library",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "39e7eaca45d522da129692572ca8c7a91f12ce926da98515d54f5e451baa6846"
+  },
+  "rest" : {
+    "lines" : [
+      "Place Library",
+      ">",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "8bb45f612267ec0241cee1270fa724540270fd5b6f3ecbb39297195032eb541c"
+  }
+}

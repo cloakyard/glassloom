@@ -1,0 +1,894 @@
+{
+  "light": {
+    "chart": {
+      "gpui": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 17.673,
+            "face": 2.567
+          },
+          "72x32/horizontal": {
+            "rim": 50.727,
+            "face": 6.571
+          },
+          "72x32/diagonal": {
+            "rim": 31.127,
+            "face": 5.493
+          },
+          "104x48/vertical": {
+            "rim": 9.64,
+            "face": 5.593
+          },
+          "104x48/horizontal": {
+            "rim": 39.039,
+            "face": 10.65
+          },
+          "104x48/diagonal": {
+            "rim": 20.48,
+            "face": 3.565
+          },
+          "140x64/vertical": {
+            "rim": 13.332,
+            "face": 3.871
+          },
+          "140x64/horizontal": {
+            "rim": 11.086,
+            "face": 4.736
+          },
+          "140x64/diagonal": {
+            "rim": 10.149,
+            "face": 2.26
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 4.315,
+            "face": 2.568
+          },
+          "72x32/horizontal": {
+            "rim": 9.992,
+            "face": 3.123
+          },
+          "72x32/diagonal": {
+            "rim": 9.195,
+            "face": 2.389
+          },
+          "104x48/vertical": {
+            "rim": 8.664,
+            "face": 4.042
+          },
+          "104x48/horizontal": {
+            "rim": 11.691,
+            "face": 7.408
+          },
+          "104x48/diagonal": {
+            "rim": 10.25,
+            "face": 2.579
+          },
+          "140x64/vertical": {
+            "rim": 12.777,
+            "face": 4.243
+          },
+          "140x64/horizontal": {
+            "rim": 10.418,
+            "face": 6.224
+          },
+          "140x64/diagonal": {
+            "rim": 10.44,
+            "face": 2.492
+          }
+        }
+      },
+      "x11-1": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 20.843,
+            "face": 3.513
+          },
+          "72x32/horizontal": {
+            "rim": 51.985,
+            "face": 6.949
+          },
+          "72x32/diagonal": {
+            "rim": 31.513,
+            "face": 5.459
+          },
+          "104x48/vertical": {
+            "rim": 15.495,
+            "face": 6.428
+          },
+          "104x48/horizontal": {
+            "rim": 39.74,
+            "face": 11.025
+          },
+          "104x48/diagonal": {
+            "rim": 21.97,
+            "face": 3.639
+          },
+          "140x64/vertical": {
+            "rim": 17.102,
+            "face": 4.87
+          },
+          "140x64/horizontal": {
+            "rim": 14.064,
+            "face": 5.295
+          },
+          "140x64/diagonal": {
+            "rim": 14.669,
+            "face": 2.491
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 9.459,
+            "face": 3.513
+          },
+          "72x32/horizontal": {
+            "rim": 15.376,
+            "face": 3.509
+          },
+          "72x32/diagonal": {
+            "rim": 13.521,
+            "face": 2.514
+          },
+          "104x48/vertical": {
+            "rim": 14.73,
+            "face": 4.875
+          },
+          "104x48/horizontal": {
+            "rim": 16.293,
+            "face": 7.889
+          },
+          "104x48/diagonal": {
+            "rim": 14.27,
+            "face": 2.638
+          },
+          "140x64/vertical": {
+            "rim": 17.233,
+            "face": 5.118
+          },
+          "140x64/horizontal": {
+            "rim": 14.195,
+            "face": 6.65
+          },
+          "140x64/diagonal": {
+            "rim": 14.816,
+            "face": 2.644
+          }
+        }
+      },
+      "x11-2": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 17.715,
+            "face": 2.563
+          },
+          "72x32/horizontal": {
+            "rim": 50.748,
+            "face": 6.594
+          },
+          "72x32/diagonal": {
+            "rim": 31.377,
+            "face": 5.341
+          },
+          "104x48/vertical": {
+            "rim": 9.63,
+            "face": 5.618
+          },
+          "104x48/horizontal": {
+            "rim": 39.035,
+            "face": 10.661
+          },
+          "104x48/diagonal": {
+            "rim": 20.64,
+            "face": 3.502
+          },
+          "140x64/vertical": {
+            "rim": 13.253,
+            "face": 3.849
+          },
+          "140x64/horizontal": {
+            "rim": 11.155,
+            "face": 4.75
+          },
+          "140x64/diagonal": {
+            "rim": 10.215,
+            "face": 2.274
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 4.315,
+            "face": 2.559
+          },
+          "72x32/horizontal": {
+            "rim": 10.147,
+            "face": 3.141
+          },
+          "72x32/diagonal": {
+            "rim": 9.287,
+            "face": 2.273
+          },
+          "104x48/vertical": {
+            "rim": 8.721,
+            "face": 4.093
+          },
+          "104x48/horizontal": {
+            "rim": 11.747,
+            "face": 7.453
+          },
+          "104x48/diagonal": {
+            "rim": 10.325,
+            "face": 2.487
+          },
+          "140x64/vertical": {
+            "rim": 12.819,
+            "face": 4.212
+          },
+          "140x64/horizontal": {
+            "rim": 10.45,
+            "face": 6.235
+          },
+          "140x64/diagonal": {
+            "rim": 10.481,
+            "face": 2.495
+          }
+        }
+      },
+      "wayland-1": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 20.843,
+            "face": 3.513
+          },
+          "72x32/horizontal": {
+            "rim": 51.985,
+            "face": 6.949
+          },
+          "72x32/diagonal": {
+            "rim": 31.513,
+            "face": 5.459
+          },
+          "104x48/vertical": {
+            "rim": 15.495,
+            "face": 6.428
+          },
+          "104x48/horizontal": {
+            "rim": 39.74,
+            "face": 11.025
+          },
+          "104x48/diagonal": {
+            "rim": 21.97,
+            "face": 3.639
+          },
+          "140x64/vertical": {
+            "rim": 17.102,
+            "face": 4.87
+          },
+          "140x64/horizontal": {
+            "rim": 14.064,
+            "face": 5.295
+          },
+          "140x64/diagonal": {
+            "rim": 14.669,
+            "face": 2.491
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 9.459,
+            "face": 3.513
+          },
+          "72x32/horizontal": {
+            "rim": 15.376,
+            "face": 3.509
+          },
+          "72x32/diagonal": {
+            "rim": 13.521,
+            "face": 2.514
+          },
+          "104x48/vertical": {
+            "rim": 14.73,
+            "face": 4.875
+          },
+          "104x48/horizontal": {
+            "rim": 16.293,
+            "face": 7.889
+          },
+          "104x48/diagonal": {
+            "rim": 14.27,
+            "face": 2.638
+          },
+          "140x64/vertical": {
+            "rim": 17.233,
+            "face": 5.118
+          },
+          "140x64/horizontal": {
+            "rim": 14.195,
+            "face": 6.65
+          },
+          "140x64/diagonal": {
+            "rim": 14.816,
+            "face": 2.644
+          }
+        }
+      },
+      "wayland-2": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 17.715,
+            "face": 2.563
+          },
+          "72x32/horizontal": {
+            "rim": 50.748,
+            "face": 6.594
+          },
+          "72x32/diagonal": {
+            "rim": 31.377,
+            "face": 5.341
+          },
+          "104x48/vertical": {
+            "rim": 9.63,
+            "face": 5.618
+          },
+          "104x48/horizontal": {
+            "rim": 39.035,
+            "face": 10.661
+          },
+          "104x48/diagonal": {
+            "rim": 20.64,
+            "face": 3.502
+          },
+          "140x64/vertical": {
+            "rim": 13.253,
+            "face": 3.849
+          },
+          "140x64/horizontal": {
+            "rim": 11.155,
+            "face": 4.75
+          },
+          "140x64/diagonal": {
+            "rim": 10.215,
+            "face": 2.274
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 4.315,
+            "face": 2.559
+          },
+          "72x32/horizontal": {
+            "rim": 10.147,
+            "face": 3.141
+          },
+          "72x32/diagonal": {
+            "rim": 9.287,
+            "face": 2.273
+          },
+          "104x48/vertical": {
+            "rim": 8.721,
+            "face": 4.093
+          },
+          "104x48/horizontal": {
+            "rim": 11.747,
+            "face": 7.453
+          },
+          "104x48/diagonal": {
+            "rim": 10.325,
+            "face": 2.487
+          },
+          "140x64/vertical": {
+            "rim": 12.819,
+            "face": 4.212
+          },
+          "140x64/horizontal": {
+            "rim": 10.45,
+            "face": 6.235
+          },
+          "140x64/diagonal": {
+            "rim": 10.481,
+            "face": 2.495
+          }
+        }
+      }
+    },
+    "coast": {
+      "gpui": {
+        "before": {
+          "rim": 15.695,
+          "face": 3.45
+        },
+        "after": {
+          "rim": 6.243,
+          "face": 2.734
+        }
+      },
+      "x11-1": {
+        "before": {
+          "rim": 16.444,
+          "face": 3.693
+        },
+        "after": {
+          "rim": 9.357,
+          "face": 2.903
+        }
+      },
+      "x11-2": {
+        "before": {
+          "rim": 15.735,
+          "face": 3.483
+        },
+        "after": {
+          "rim": 6.263,
+          "face": 2.773
+        }
+      },
+      "wayland-1": {
+        "before": {
+          "rim": 16.444,
+          "face": 3.693
+        },
+        "after": {
+          "rim": 9.357,
+          "face": 2.903
+        }
+      },
+      "wayland-2": {
+        "before": {
+          "rim": 15.735,
+          "face": 3.483
+        },
+        "after": {
+          "rim": 6.263,
+          "face": 2.773
+        }
+      }
+    }
+  },
+  "dark": {
+    "chart": {
+      "gpui": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 17.673,
+            "face": 2.567
+          },
+          "72x32/horizontal": {
+            "rim": 50.725,
+            "face": 6.571
+          },
+          "72x32/diagonal": {
+            "rim": 31.126,
+            "face": 5.494
+          },
+          "104x48/vertical": {
+            "rim": 9.638,
+            "face": 5.593
+          },
+          "104x48/horizontal": {
+            "rim": 39.039,
+            "face": 10.65
+          },
+          "104x48/diagonal": {
+            "rim": 20.48,
+            "face": 3.565
+          },
+          "140x64/vertical": {
+            "rim": 13.333,
+            "face": 3.87
+          },
+          "140x64/horizontal": {
+            "rim": 11.088,
+            "face": 4.735
+          },
+          "140x64/diagonal": {
+            "rim": 10.149,
+            "face": 2.26
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 4.315,
+            "face": 2.568
+          },
+          "72x32/horizontal": {
+            "rim": 9.994,
+            "face": 3.123
+          },
+          "72x32/diagonal": {
+            "rim": 9.195,
+            "face": 2.389
+          },
+          "104x48/vertical": {
+            "rim": 8.665,
+            "face": 4.043
+          },
+          "104x48/horizontal": {
+            "rim": 11.691,
+            "face": 7.408
+          },
+          "104x48/diagonal": {
+            "rim": 10.249,
+            "face": 2.579
+          },
+          "140x64/vertical": {
+            "rim": 12.776,
+            "face": 4.243
+          },
+          "140x64/horizontal": {
+            "rim": 10.417,
+            "face": 6.224
+          },
+          "140x64/diagonal": {
+            "rim": 10.441,
+            "face": 2.492
+          }
+        }
+      },
+      "x11-1": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 20.843,
+            "face": 3.513
+          },
+          "72x32/horizontal": {
+            "rim": 51.983,
+            "face": 6.949
+          },
+          "72x32/diagonal": {
+            "rim": 31.513,
+            "face": 5.459
+          },
+          "104x48/vertical": {
+            "rim": 15.494,
+            "face": 6.428
+          },
+          "104x48/horizontal": {
+            "rim": 39.74,
+            "face": 11.025
+          },
+          "104x48/diagonal": {
+            "rim": 21.969,
+            "face": 3.639
+          },
+          "140x64/vertical": {
+            "rim": 17.104,
+            "face": 4.87
+          },
+          "140x64/horizontal": {
+            "rim": 14.065,
+            "face": 5.295
+          },
+          "140x64/diagonal": {
+            "rim": 14.67,
+            "face": 2.491
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 9.459,
+            "face": 3.513
+          },
+          "72x32/horizontal": {
+            "rim": 15.377,
+            "face": 3.509
+          },
+          "72x32/diagonal": {
+            "rim": 13.521,
+            "face": 2.514
+          },
+          "104x48/vertical": {
+            "rim": 14.731,
+            "face": 4.876
+          },
+          "104x48/horizontal": {
+            "rim": 16.293,
+            "face": 7.889
+          },
+          "104x48/diagonal": {
+            "rim": 14.269,
+            "face": 2.638
+          },
+          "140x64/vertical": {
+            "rim": 17.234,
+            "face": 5.117
+          },
+          "140x64/horizontal": {
+            "rim": 14.194,
+            "face": 6.65
+          },
+          "140x64/diagonal": {
+            "rim": 14.817,
+            "face": 2.644
+          }
+        }
+      },
+      "x11-2": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 17.715,
+            "face": 2.563
+          },
+          "72x32/horizontal": {
+            "rim": 50.746,
+            "face": 6.594
+          },
+          "72x32/diagonal": {
+            "rim": 31.377,
+            "face": 5.341
+          },
+          "104x48/vertical": {
+            "rim": 9.629,
+            "face": 5.618
+          },
+          "104x48/horizontal": {
+            "rim": 39.035,
+            "face": 10.661
+          },
+          "104x48/diagonal": {
+            "rim": 20.64,
+            "face": 3.502
+          },
+          "140x64/vertical": {
+            "rim": 13.254,
+            "face": 3.849
+          },
+          "140x64/horizontal": {
+            "rim": 11.157,
+            "face": 4.75
+          },
+          "140x64/diagonal": {
+            "rim": 10.215,
+            "face": 2.274
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 4.315,
+            "face": 2.559
+          },
+          "72x32/horizontal": {
+            "rim": 10.149,
+            "face": 3.141
+          },
+          "72x32/diagonal": {
+            "rim": 9.287,
+            "face": 2.272
+          },
+          "104x48/vertical": {
+            "rim": 8.722,
+            "face": 4.094
+          },
+          "104x48/horizontal": {
+            "rim": 11.747,
+            "face": 7.453
+          },
+          "104x48/diagonal": {
+            "rim": 10.324,
+            "face": 2.487
+          },
+          "140x64/vertical": {
+            "rim": 12.819,
+            "face": 4.212
+          },
+          "140x64/horizontal": {
+            "rim": 10.449,
+            "face": 6.235
+          },
+          "140x64/diagonal": {
+            "rim": 10.481,
+            "face": 2.495
+          }
+        }
+      },
+      "wayland-1": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 20.843,
+            "face": 3.513
+          },
+          "72x32/horizontal": {
+            "rim": 51.983,
+            "face": 6.949
+          },
+          "72x32/diagonal": {
+            "rim": 31.513,
+            "face": 5.459
+          },
+          "104x48/vertical": {
+            "rim": 15.494,
+            "face": 6.428
+          },
+          "104x48/horizontal": {
+            "rim": 39.74,
+            "face": 11.025
+          },
+          "104x48/diagonal": {
+            "rim": 21.969,
+            "face": 3.639
+          },
+          "140x64/vertical": {
+            "rim": 17.104,
+            "face": 4.87
+          },
+          "140x64/horizontal": {
+            "rim": 14.065,
+            "face": 5.295
+          },
+          "140x64/diagonal": {
+            "rim": 14.67,
+            "face": 2.491
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 9.459,
+            "face": 3.513
+          },
+          "72x32/horizontal": {
+            "rim": 15.377,
+            "face": 3.509
+          },
+          "72x32/diagonal": {
+            "rim": 13.521,
+            "face": 2.514
+          },
+          "104x48/vertical": {
+            "rim": 14.731,
+            "face": 4.876
+          },
+          "104x48/horizontal": {
+            "rim": 16.293,
+            "face": 7.889
+          },
+          "104x48/diagonal": {
+            "rim": 14.269,
+            "face": 2.638
+          },
+          "140x64/vertical": {
+            "rim": 17.234,
+            "face": 5.117
+          },
+          "140x64/horizontal": {
+            "rim": 14.194,
+            "face": 6.65
+          },
+          "140x64/diagonal": {
+            "rim": 14.817,
+            "face": 2.644
+          }
+        }
+      },
+      "wayland-2": {
+        "before": {
+          "72x32/vertical": {
+            "rim": 17.715,
+            "face": 2.563
+          },
+          "72x32/horizontal": {
+            "rim": 50.746,
+            "face": 6.594
+          },
+          "72x32/diagonal": {
+            "rim": 31.377,
+            "face": 5.341
+          },
+          "104x48/vertical": {
+            "rim": 9.629,
+            "face": 5.618
+          },
+          "104x48/horizontal": {
+            "rim": 39.035,
+            "face": 10.661
+          },
+          "104x48/diagonal": {
+            "rim": 20.64,
+            "face": 3.502
+          },
+          "140x64/vertical": {
+            "rim": 13.254,
+            "face": 3.849
+          },
+          "140x64/horizontal": {
+            "rim": 11.157,
+            "face": 4.75
+          },
+          "140x64/diagonal": {
+            "rim": 10.215,
+            "face": 2.274
+          }
+        },
+        "after": {
+          "72x32/vertical": {
+            "rim": 4.315,
+            "face": 2.559
+          },
+          "72x32/horizontal": {
+            "rim": 10.149,
+            "face": 3.141
+          },
+          "72x32/diagonal": {
+            "rim": 9.287,
+            "face": 2.272
+          },
+          "104x48/vertical": {
+            "rim": 8.722,
+            "face": 4.094
+          },
+          "104x48/horizontal": {
+            "rim": 11.747,
+            "face": 7.453
+          },
+          "104x48/diagonal": {
+            "rim": 10.324,
+            "face": 2.487
+          },
+          "140x64/vertical": {
+            "rim": 12.819,
+            "face": 4.212
+          },
+          "140x64/horizontal": {
+            "rim": 10.449,
+            "face": 6.235
+          },
+          "140x64/diagonal": {
+            "rim": 10.481,
+            "face": 2.495
+          }
+        }
+      }
+    },
+    "coast": {
+      "gpui": {
+        "before": {
+          "rim": 16.102,
+          "face": 3.45
+        },
+        "after": {
+          "rim": 6.785,
+          "face": 2.734
+        }
+      },
+      "x11-1": {
+        "before": {
+          "rim": 16.841,
+          "face": 3.693
+        },
+        "after": {
+          "rim": 10.046,
+          "face": 2.903
+        }
+      },
+      "x11-2": {
+        "before": {
+          "rim": 16.163,
+          "face": 3.483
+        },
+        "after": {
+          "rim": 6.825,
+          "face": 2.773
+        }
+      },
+      "wayland-1": {
+        "before": {
+          "rim": 16.841,
+          "face": 3.693
+        },
+        "after": {
+          "rim": 10.046,
+          "face": 2.903
+        }
+      },
+      "wayland-2": {
+        "before": {
+          "rim": 16.163,
+          "face": 3.483
+        },
+        "after": {
+          "rim": 6.825,
+          "face": 2.773
+        }
+      }
+    }
+  }
+}

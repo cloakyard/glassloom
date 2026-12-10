@@ -1,0 +1,745 @@
+{
+  "runs": {
+    "light": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "swiftui": {
+        "click-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 488.43,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "click-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 491.51,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "early-right": {
+          "outward_ms": 97.16,
+          "visible_ms": 466.24,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "early-left": {
+          "outward_ms": 95.18,
+          "visible_ms": 456.0,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "turn-right": {
+          "outward_ms": 232.07,
+          "visible_ms": 487.13,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "turn-left": {
+          "outward_ms": 232.18,
+          "visible_ms": 503.81,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "late-right": {
+          "outward_ms": 232.14,
+          "visible_ms": 533.14,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "late-left": {
+          "outward_ms": 232.21,
+          "visible_ms": 484.54,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "repeat-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 495.58,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "repeat-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 484.48,
+          "last_error": 0,
+          "error_ms": 0.0
+        }
+      },
+      "short": {
+        "click-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 518.44,
+          "last_error": 0,
+          "exact_ms": 538.61,
+          "renders": 61,
+          "idle": 0,
+          "error_ms": 30.01
+        },
+        "click-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 526.3,
+          "last_error": 0,
+          "exact_ms": 546.01,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 34.79
+        },
+        "early-right": {
+          "outward_ms": 97.17,
+          "visible_ms": 429.5,
+          "last_error": 0,
+          "exact_ms": 439.22,
+          "renders": 46,
+          "idle": 0,
+          "error_ms": 36.74
+        },
+        "early-left": {
+          "outward_ms": 97.12,
+          "visible_ms": 422.13,
+          "last_error": 0,
+          "exact_ms": 443.07,
+          "renders": 46,
+          "idle": 0,
+          "error_ms": 33.87
+        },
+        "turn-right": {
+          "outward_ms": 232.13,
+          "visible_ms": 456.71,
+          "last_error": 0,
+          "exact_ms": 475.65,
+          "renders": 50,
+          "idle": 0,
+          "error_ms": 30.42
+        },
+        "turn-left": {
+          "outward_ms": 232.11,
+          "visible_ms": 466.91,
+          "last_error": 0,
+          "exact_ms": 476.68,
+          "renders": 50,
+          "idle": 0,
+          "error_ms": 36.9
+        },
+        "late-right": {
+          "outward_ms": 232.11,
+          "visible_ms": 291.01,
+          "last_error": 0,
+          "exact_ms": 299.76,
+          "renders": 31,
+          "idle": 0,
+          "error_ms": 242.13
+        },
+        "late-left": {
+          "outward_ms": 232.17,
+          "visible_ms": 285.35,
+          "last_error": 0,
+          "exact_ms": 303.71,
+          "renders": 29,
+          "idle": 0,
+          "error_ms": 199.19
+        },
+        "repeat-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 519.37,
+          "last_error": 0,
+          "exact_ms": 538.98,
+          "renders": 61,
+          "idle": 0,
+          "error_ms": 23.79
+        },
+        "repeat-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 505.63,
+          "last_error": 0,
+          "exact_ms": 531.63,
+          "renders": 61,
+          "idle": 0,
+          "error_ms": 21.15
+        }
+      },
+      "previous": {
+        "click-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 743.4,
+          "last_error": 0,
+          "exact_ms": 743.4,
+          "renders": 81,
+          "idle": 0,
+          "error_ms": 254.97
+        },
+        "click-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 742.67,
+          "last_error": 0,
+          "exact_ms": 742.67,
+          "renders": 79,
+          "idle": 0,
+          "error_ms": 251.16
+        },
+        "early-right": {
+          "outward_ms": 96.92,
+          "visible_ms": 631.7,
+          "last_error": 0,
+          "exact_ms": 631.7,
+          "renders": 71,
+          "idle": 0,
+          "error_ms": 165.46
+        },
+        "early-left": {
+          "outward_ms": 97.18,
+          "visible_ms": 644.06,
+          "last_error": 0,
+          "exact_ms": 644.06,
+          "renders": 70,
+          "idle": 0,
+          "error_ms": 188.06
+        },
+        "turn-right": {
+          "outward_ms": 231.07,
+          "visible_ms": 671.96,
+          "last_error": 0,
+          "exact_ms": 671.96,
+          "renders": 74,
+          "idle": 0,
+          "error_ms": 184.83
+        },
+        "turn-left": {
+          "outward_ms": 232.15,
+          "visible_ms": 665.11,
+          "last_error": 0,
+          "exact_ms": 665.11,
+          "renders": 71,
+          "idle": 0,
+          "error_ms": 161.3
+        },
+        "late-right": {
+          "outward_ms": 232.25,
+          "visible_ms": 508.42,
+          "last_error": 0,
+          "exact_ms": 508.42,
+          "renders": 53,
+          "idle": 0,
+          "error_ms": 24.72
+        },
+        "late-left": {
+          "outward_ms": 231.62,
+          "visible_ms": 484.46,
+          "last_error": 0,
+          "exact_ms": 484.46,
+          "renders": 57,
+          "idle": 0,
+          "error_ms": 0.08
+        },
+        "repeat-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 742.07,
+          "last_error": 0,
+          "exact_ms": 742.07,
+          "renders": 83,
+          "idle": 0,
+          "error_ms": 246.49
+        },
+        "repeat-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 730.66,
+          "last_error": 0,
+          "exact_ms": 730.66,
+          "renders": 80,
+          "idle": 0,
+          "error_ms": 246.18
+        }
+      },
+      "gpui": {
+        "click-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 485.03,
+          "last_error": 0,
+          "exact_ms": 493.29,
+          "renders": 58,
+          "idle": 0,
+          "error_ms": 3.4
+        },
+        "click-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 480.08,
+          "last_error": 0,
+          "exact_ms": 490.04,
+          "renders": 58,
+          "idle": 0,
+          "error_ms": 11.43
+        },
+        "early-right": {
+          "outward_ms": 95.65,
+          "visible_ms": 471.76,
+          "last_error": 0,
+          "exact_ms": 498.73,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 5.52
+        },
+        "early-left": {
+          "outward_ms": 97.05,
+          "visible_ms": 467.48,
+          "last_error": 0,
+          "exact_ms": 504.18,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 11.48
+        },
+        "turn-right": {
+          "outward_ms": 232.06,
+          "visible_ms": 469.76,
+          "last_error": 0,
+          "exact_ms": 496.12,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 17.37
+        },
+        "turn-left": {
+          "outward_ms": 232.05,
+          "visible_ms": 479.39,
+          "last_error": 0,
+          "exact_ms": 496.28,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 24.42
+        },
+        "late-right": {
+          "outward_ms": 230.75,
+          "visible_ms": 494.93,
+          "last_error": 0,
+          "exact_ms": 494.93,
+          "renders": 57,
+          "idle": 0,
+          "error_ms": 38.21
+        },
+        "late-left": {
+          "outward_ms": 232.05,
+          "visible_ms": 487.78,
+          "last_error": 0,
+          "exact_ms": 487.78,
+          "renders": 57,
+          "idle": 0,
+          "error_ms": 3.24
+        },
+        "repeat-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 488.05,
+          "last_error": 0,
+          "exact_ms": 497.9,
+          "renders": 58,
+          "idle": 0,
+          "error_ms": 7.53
+        },
+        "repeat-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 491.83,
+          "last_error": 0,
+          "exact_ms": 501.78,
+          "renders": 58,
+          "idle": 0,
+          "error_ms": 7.35
+        }
+      }
+    },
+    "dark": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "swiftui": {
+        "click-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 490.14,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "click-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 486.46,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "early-right": {
+          "outward_ms": 97.18,
+          "visible_ms": 566.69,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "early-left": {
+          "outward_ms": 97.23,
+          "visible_ms": 456.05,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "turn-right": {
+          "outward_ms": 231.99,
+          "visible_ms": 485.9,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "turn-left": {
+          "outward_ms": 232.19,
+          "visible_ms": 504.44,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "late-right": {
+          "outward_ms": 232.14,
+          "visible_ms": 523.31,
+          "last_error": 1,
+          "error_ms": 0.0
+        },
+        "late-left": {
+          "outward_ms": 232.34,
+          "visible_ms": 479.63,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "repeat-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 492.99,
+          "last_error": 0,
+          "error_ms": 0.0
+        },
+        "repeat-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 492.32,
+          "last_error": 0,
+          "error_ms": 0.0
+        }
+      },
+      "short": {
+        "click-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 509.28,
+          "last_error": 0,
+          "exact_ms": 509.28,
+          "renders": 61,
+          "idle": 0,
+          "error_ms": 19.14
+        },
+        "click-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 520.15,
+          "last_error": 0,
+          "exact_ms": 537.02,
+          "renders": 60,
+          "idle": 0,
+          "error_ms": 33.69
+        },
+        "early-right": {
+          "outward_ms": 97.14,
+          "visible_ms": 430.02,
+          "last_error": 0,
+          "exact_ms": 438.33,
+          "renders": 47,
+          "idle": 0,
+          "error_ms": 136.67
+        },
+        "early-left": {
+          "outward_ms": 95.4,
+          "visible_ms": 411.84,
+          "last_error": 0,
+          "exact_ms": 438.86,
+          "renders": 49,
+          "idle": 0,
+          "error_ms": 44.21
+        },
+        "turn-right": {
+          "outward_ms": 230.73,
+          "visible_ms": 448.81,
+          "last_error": 0,
+          "exact_ms": 468.61,
+          "renders": 49,
+          "idle": 0,
+          "error_ms": 37.09
+        },
+        "turn-left": {
+          "outward_ms": 232.07,
+          "visible_ms": 463.0,
+          "last_error": 0,
+          "exact_ms": 473.21,
+          "renders": 49,
+          "idle": 0,
+          "error_ms": 41.44
+        },
+        "late-right": {
+          "outward_ms": 232.1,
+          "visible_ms": 284.65,
+          "last_error": 0,
+          "exact_ms": 304.1,
+          "renders": 30,
+          "idle": 0,
+          "error_ms": 238.66
+        },
+        "late-left": {
+          "outward_ms": 232.13,
+          "visible_ms": 292.11,
+          "last_error": 0,
+          "exact_ms": 310.92,
+          "renders": 31,
+          "idle": 0,
+          "error_ms": 187.52
+        },
+        "repeat-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 532.59,
+          "last_error": 0,
+          "exact_ms": 542.09,
+          "renders": 57,
+          "idle": 0,
+          "error_ms": 39.6
+        },
+        "repeat-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 514.15,
+          "last_error": 0,
+          "exact_ms": 532.43,
+          "renders": 55,
+          "idle": 0,
+          "error_ms": 21.83
+        }
+      },
+      "previous": {
+        "click-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 732.77,
+          "last_error": 0,
+          "exact_ms": 732.77,
+          "renders": 83,
+          "idle": 0,
+          "error_ms": 242.63
+        },
+        "click-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 728.59,
+          "last_error": 0,
+          "exact_ms": 728.59,
+          "renders": 78,
+          "idle": 0,
+          "error_ms": 242.13
+        },
+        "early-right": {
+          "outward_ms": 96.22,
+          "visible_ms": 636.25,
+          "last_error": 0,
+          "exact_ms": 636.25,
+          "renders": 73,
+          "idle": 0,
+          "error_ms": 69.56
+        },
+        "early-left": {
+          "outward_ms": 97.11,
+          "visible_ms": 651.34,
+          "last_error": 0,
+          "exact_ms": 651.34,
+          "renders": 72,
+          "idle": 0,
+          "error_ms": 195.29
+        },
+        "turn-right": {
+          "outward_ms": 232.14,
+          "visible_ms": 675.47,
+          "last_error": 0,
+          "exact_ms": 675.47,
+          "renders": 74,
+          "idle": 0,
+          "error_ms": 189.57
+        },
+        "turn-left": {
+          "outward_ms": 232.1,
+          "visible_ms": 661.88,
+          "last_error": 0,
+          "exact_ms": 661.88,
+          "renders": 75,
+          "idle": 0,
+          "error_ms": 157.44
+        },
+        "late-right": {
+          "outward_ms": 232.1,
+          "visible_ms": 523.06,
+          "last_error": 0,
+          "exact_ms": 523.06,
+          "renders": 56,
+          "idle": 0,
+          "error_ms": 0.25
+        },
+        "late-left": {
+          "outward_ms": 232.1,
+          "visible_ms": 504.72,
+          "last_error": 0,
+          "exact_ms": 504.72,
+          "renders": 56,
+          "idle": 0,
+          "error_ms": 25.09
+        },
+        "repeat-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 714.31,
+          "last_error": 0,
+          "exact_ms": 714.31,
+          "renders": 85,
+          "idle": 0,
+          "error_ms": 221.32
+        },
+        "repeat-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 739.25,
+          "last_error": 0,
+          "exact_ms": 739.25,
+          "renders": 85,
+          "idle": 0,
+          "error_ms": 246.93
+        }
+      },
+      "gpui": {
+        "click-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 484.47,
+          "last_error": 0,
+          "exact_ms": 493.96,
+          "renders": 58,
+          "idle": 0,
+          "error_ms": 5.67
+        },
+        "click-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 478.74,
+          "last_error": 0,
+          "exact_ms": 495.7,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 7.72
+        },
+        "early-right": {
+          "outward_ms": 97.04,
+          "visible_ms": 469.54,
+          "last_error": 0,
+          "exact_ms": 499.17,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 97.15
+        },
+        "early-left": {
+          "outward_ms": 97.05,
+          "visible_ms": 471.7,
+          "last_error": 0,
+          "exact_ms": 499.1,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 15.65
+        },
+        "turn-right": {
+          "outward_ms": 230.48,
+          "visible_ms": 467.26,
+          "last_error": 0,
+          "exact_ms": 494.21,
+          "renders": 58,
+          "idle": 0,
+          "error_ms": 18.64
+        },
+        "turn-left": {
+          "outward_ms": 230.7,
+          "visible_ms": 482.7,
+          "last_error": 0,
+          "exact_ms": 500.77,
+          "renders": 58,
+          "idle": 0,
+          "error_ms": 21.74
+        },
+        "late-right": {
+          "outward_ms": 232.05,
+          "visible_ms": 491.6,
+          "last_error": 0,
+          "exact_ms": 491.6,
+          "renders": 57,
+          "idle": 0,
+          "error_ms": 31.71
+        },
+        "late-left": {
+          "outward_ms": 232.05,
+          "visible_ms": 481.85,
+          "last_error": 0,
+          "exact_ms": 481.85,
+          "renders": 57,
+          "idle": 0,
+          "error_ms": 2.22
+        },
+        "repeat-right": {
+          "outward_ms": 0.0,
+          "visible_ms": 487.14,
+          "last_error": 0,
+          "exact_ms": 504.14,
+          "renders": 59,
+          "idle": 0,
+          "error_ms": 5.85
+        },
+        "repeat-left": {
+          "outward_ms": 0.0,
+          "visible_ms": 478.98,
+          "last_error": 0,
+          "exact_ms": 491.52,
+          "renders": 58,
+          "idle": 0,
+          "error_ms": 13.34
+        }
+      }
+    }
+  },
+  "summary": {
+    "swiftui": {
+      "count": 20,
+      "median_ms": 489.28,
+      "mean_error_ms": 0.0,
+      "by_kind_ms": {
+        "click": 489.28,
+        "early": 461.14,
+        "turn": 495.47,
+        "late": 503.92,
+        "repeat": 492.65
+      }
+    },
+    "short": {
+      "count": 20,
+      "median_ms": 459.86,
+      "mean_error_ms": 74.44,
+      "by_kind_ms": {
+        "click": 519.3,
+        "early": 425.81,
+        "turn": 459.86,
+        "late": 288.18,
+        "repeat": 516.76
+      },
+      "renders": 982,
+      "idle": 0,
+      "latest_exact_ms": 546.01
+    },
+    "previous": {
+      "count": 20,
+      "median_ms": 668.54,
+      "mean_error_ms": 165.67,
+      "by_kind_ms": {
+        "click": 737.72,
+        "early": 640.15,
+        "turn": 668.54,
+        "late": 506.57,
+        "repeat": 734.95
+      },
+      "renders": 1456,
+      "idle": 0,
+      "latest_exact_ms": 743.4
+    },
+    "gpui": {
+      "count": 20,
+      "median_ms": 480.97,
+      "mean_error_ms": 17.48,
+      "by_kind_ms": {
+        "click": 482.27,
+        "early": 470.62,
+        "turn": 474.57,
+        "late": 489.69,
+        "repeat": 487.6
+      },
+      "renders": 1164,
+      "idle": 0,
+      "latest_exact_ms": 504.18
+    }
+  }
+}

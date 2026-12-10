@@ -1,0 +1,15 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1398,5 +1398,11 @@
+       && radius == min(memberHalf.x, memberHalf.y) && !q.glass_inactive && !q.glass_increased_contrast;
+   float capsuleWeight = capsule ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
+-  if (capsuleWeight > 0.0) {
++  if (capsule && continuous && q.glass_strength < 0.5 && q.glass_bend > 1.25 * radius) {
++    // Clear has a shorter edge ray and a broader transition into the flat face.
++    float limit = 1.25 * radius / q.glass_bend;
++    float t = saturate(-distance * sqrt(limit) / max(0.55 * radius, q.glass_scale));
++    float clearReach = limit * (1.0 - sqrt(t * (2.0 - t)));
++    reach = mix(clearReach, reach * radius / q.glass_bend, 2.0 * q.glass_strength);
++  } else if (capsuleWeight > 0.0) {
+     // At Regular strength a small capsule samples at most one cap radius away.
+     reach *= mix(1.0, min(1.0, radius / q.glass_bend), capsuleWeight);

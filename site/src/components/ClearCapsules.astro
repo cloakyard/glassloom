@@ -1,0 +1,54 @@
+---
+import scores from "../../../evidence/interaction/clear-capsules/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/clear-capsules/{before,after}/*/{gpui,swiftui}/clear.png",
+  { query: "?url", import: "default", eager: true });
+const sizes = [
+  { id: "small", key: "72x32/horizontal", w: 72, h: 32, y: 60 },
+  { id: "medium", key: "104x48/horizontal", w: 104, h: 48, y: 180 },
+  { id: "large", key: "140x64/horizontal", w: 140, h: 64, y: 300 },
+] as const;
+const draws = [["SwiftUI", "after", "swiftui"], ["Earlier Glassloom", "before", "gpui"], ["Current Glassloom", "after", "gpui"]] as const;
+---
+<section id="clear-capsules" class="measurement-study" tabindex="-1">
+  <h2>How far does Clear glass bend a stripe?</h2>
+  <p>Follow the blue and gold bands through the top and bottom of each capsule. These Mac captures use the same backdrop at three sizes.</p>
+  <fieldset class="picker">
+    <legend>Capsule size in points</legend>
+    <div class="air-segments">{sizes.map(({id, w, h}) => <label class="air-segment">
+      <input type="radio" name="clear-size" value={id} checked={id === "small"} /><span>{w} × {h}</span>
+    </label>)}</div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => <figure class={"capture-" + theme}>
+    {sizes.map(({id, key, w, h, y}) => {
+      const {before, after} = scores[theme].chart.gpui;
+      const width = w + 20, height = h + 20;
+      return <div data-clear-size={id}>
+        <div class="capsules">{draws.map(([label, version, app]) => {
+          const file = captures[`../../../evidence/interaction/clear-capsules/${version}/${theme}/${app}/clear.png`];
+          if (!file) throw new Error("Missing Clear capture for " + label);
+          return <div><span>{label}</span>
+            <div class="crop" style={`aspect-ratio:${width}/${height};--w:${560/width*100}%;--x:${50-280/width*100}%;--y:${50-y/height*100}%`}>
+              <img src={file} width="1120" height={app === "gpui" ? 722 : 720} loading="lazy"
+                   alt={`${label}, ${w} × ${h} pt Clear capsule over horizontal bands in ${theme} appearance`} />
+            </div>
+          </div>;
+        })}</div>
+        <p>Along the rim, the average difference from SwiftUI fell from <strong>{before[key].rim.toFixed(1)}</strong> to <strong>{after[key].rim.toFixed(1)}</strong> out of 255. Across the face it {after[key].face > before[key].face ? "rose" : "fell"} from {before[key].face.toFixed(1)} to {after[key].face.toFixed(1)}.</p>
+      </div>;
+    })}
+    <figcaption>The rim covers the outer 2 pt inside a separately recorded SwiftUI capsule. The measurements also cover vertical bars and diagonal color boundaries on Mac, X11 and Wayland.
+      <span class="study-links"><a href="/source/clear-capsules.txt">Compare all nine targets</a></span>
+    </figcaption>
+  </figure>)}
+</section>
+<style>
+  #clear-capsules:not(:has([value="small"]:checked)) [data-clear-size="small"],
+  #clear-capsules:not(:has([value="medium"]:checked)) [data-clear-size="medium"],
+  #clear-capsules:not(:has([value="large"]:checked)) [data-clear-size="large"] { display: none; }
+  .air-segments { flex-wrap: wrap; }
+  .capsules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--air-space-12); }
+  .capsules span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
+  .crop { position: relative; overflow: hidden; border-radius: var(--air-radius-control); }
+  .crop img { position: absolute; inline-size: var(--w); max-inline-size: none; block-size: auto; left: var(--x); top: var(--y); }
+</style>

@@ -1,0 +1,294 @@
+{
+  "x11-1": {
+    "states": 16,
+    "independently_read_frames": 16,
+    "controls_pt": {
+      "menu": {
+        "Mark for review\u2026": [
+          65.0,
+          207.0,
+          137.0,
+          24.0
+        ],
+        "Remove place\u2026": [
+          65.0,
+          231.0,
+          137.0,
+          24.0
+        ]
+      },
+      "alert": {
+        "Mark reviewed": [
+          226.0,
+          200.0,
+          228.0,
+          28.0
+        ],
+        "Cancel": [
+          226.0,
+          234.0,
+          228.0,
+          28.0
+        ]
+      },
+      "confirmation": {
+        "Cancel": [
+          226.0,
+          225.0,
+          110.0,
+          28.0
+        ],
+        "Remove": [
+          344.0,
+          225.0,
+          110.0,
+          28.0
+        ]
+      }
+    },
+    "focus_after_cancel": "tree item",
+    "focus_in_confirmation": "dialog",
+    "focus_in_menu": "menu",
+    "focus_in_alert": "alert",
+    "shift_f10_opens": true,
+    "reviews": 1,
+    "removals": 1,
+    "shadow_darkening": [
+      27.0,
+      24.0,
+      20.0,
+      14.0,
+      7.0
+    ],
+    "comparison": {
+      "max_center_error_pt": [
+        0.0,
+        0.0
+      ],
+      "max_size_error_pt": [
+        2.0,
+        2.0
+      ],
+      "shadow_mae": 3.4
+    }
+  },
+  "x11-2": {
+    "states": 16,
+    "independently_read_frames": 16,
+    "controls_pt": {
+      "menu": {
+        "Mark for review\u2026": [
+          65.0,
+          207.0,
+          137.0,
+          24.0
+        ],
+        "Remove place\u2026": [
+          65.0,
+          231.0,
+          137.0,
+          24.0
+        ]
+      },
+      "alert": {
+        "Mark reviewed": [
+          226.0,
+          200.0,
+          228.0,
+          28.0
+        ],
+        "Cancel": [
+          226.0,
+          234.0,
+          228.0,
+          28.0
+        ]
+      },
+      "confirmation": {
+        "Cancel": [
+          226.0,
+          225.0,
+          110.0,
+          28.0
+        ],
+        "Remove": [
+          344.0,
+          225.0,
+          110.0,
+          28.0
+        ]
+      }
+    },
+    "focus_after_cancel": "tree item",
+    "focus_in_confirmation": "dialog",
+    "focus_in_menu": "menu",
+    "focus_in_alert": "alert",
+    "shift_f10_opens": true,
+    "reviews": 1,
+    "removals": 1,
+    "shadow_darkening": [
+      27.0,
+      24.0,
+      20.0,
+      13.5,
+      7.0
+    ],
+    "comparison": {
+      "max_center_error_pt": [
+        0.0,
+        0.0
+      ],
+      "max_size_error_pt": [
+        2.0,
+        2.0
+      ],
+      "shadow_mae": 3.3
+    }
+  },
+  "wayland-1": {
+    "states": 16,
+    "independently_read_frames": 16,
+    "controls_pt": {
+      "menu": {
+        "Mark for review\u2026": [
+          65.0,
+          207.0,
+          137.0,
+          24.0
+        ],
+        "Remove place\u2026": [
+          65.0,
+          231.0,
+          137.0,
+          24.0
+        ]
+      },
+      "alert": {
+        "Mark reviewed": [
+          226.0,
+          200.0,
+          228.0,
+          28.0
+        ],
+        "Cancel": [
+          226.0,
+          234.0,
+          228.0,
+          28.0
+        ]
+      },
+      "confirmation": {
+        "Cancel": [
+          226.0,
+          225.0,
+          110.0,
+          28.0
+        ],
+        "Remove": [
+          344.0,
+          225.0,
+          110.0,
+          28.0
+        ]
+      }
+    },
+    "focus_after_cancel": "tree item",
+    "focus_in_confirmation": "dialog",
+    "focus_in_menu": "menu",
+    "focus_in_alert": "alert",
+    "shift_f10_opens": true,
+    "reviews": 1,
+    "removals": 1,
+    "shadow_darkening": [
+      27.0,
+      24.0,
+      20.0,
+      14.0,
+      7.0
+    ],
+    "comparison": {
+      "max_center_error_pt": [
+        0.0,
+        0.0
+      ],
+      "max_size_error_pt": [
+        2.0,
+        2.0
+      ],
+      "shadow_mae": 3.4
+    }
+  },
+  "wayland-2": {
+    "states": 16,
+    "independently_read_frames": 16,
+    "controls_pt": {
+      "menu": {
+        "Mark for review\u2026": [
+          65.0,
+          207.0,
+          137.0,
+          24.0
+        ],
+        "Remove place\u2026": [
+          65.0,
+          231.0,
+          137.0,
+          24.0
+        ]
+      },
+      "alert": {
+        "Mark reviewed": [
+          226.0,
+          200.0,
+          228.0,
+          28.0
+        ],
+        "Cancel": [
+          226.0,
+          234.0,
+          228.0,
+          28.0
+        ]
+      },
+      "confirmation": {
+        "Cancel": [
+          226.0,
+          225.0,
+          110.0,
+          28.0
+        ],
+        "Remove": [
+          344.0,
+          225.0,
+          110.0,
+          28.0
+        ]
+      }
+    },
+    "focus_after_cancel": "tree item",
+    "focus_in_confirmation": "dialog",
+    "focus_in_menu": "menu",
+    "focus_in_alert": "alert",
+    "shift_f10_opens": true,
+    "reviews": 1,
+    "removals": 1,
+    "shadow_darkening": [
+      27.0,
+      24.0,
+      20.0,
+      13.5,
+      7.0
+    ],
+    "comparison": {
+      "max_center_error_pt": [
+        0.0,
+        0.0
+      ],
+      "max_size_error_pt": [
+        2.0,
+        2.0
+      ],
+      "shadow_mae": 3.3
+    }
+  }
+}

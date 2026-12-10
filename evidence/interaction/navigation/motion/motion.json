@@ -1,0 +1,656 @@
+{
+  "light": {
+    "swiftui": {
+      "album-20": {
+        "request_ms": 21.6,
+        "returned_ms": 58.89,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "album-100": {
+        "request_ms": 102.86,
+        "returned_ms": 140.36,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "album-200": {
+        "request_ms": 200.57,
+        "returned_ms": 232.49,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "album-350": {
+        "request_ms": 357.93,
+        "returned_ms": 388.13,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-20": {
+        "request_ms": 22.1,
+        "returned_ms": 61.76,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-100": {
+        "request_ms": 102.62,
+        "returned_ms": 139.88,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-200": {
+        "request_ms": 204.14,
+        "returned_ms": 244.15,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-350": {
+        "request_ms": 356.72,
+        "returned_ms": 405.81,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "collapsed-20": {
+        "request_ms": 22.08,
+        "returned_ms": 63.87,
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ]
+      },
+      "collapsed-100": {
+        "request_ms": 102.51,
+        "returned_ms": 141.54,
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ]
+      },
+      "collapsed-200": {
+        "request_ms": 202.01,
+        "returned_ms": 240.78,
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ]
+      },
+      "collapsed-350": {
+        "request_ms": 350.48,
+        "returned_ms": 394.71,
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ]
+      },
+      "expanded-20": {
+        "request_ms": 20.16,
+        "returned_ms": 53.42,
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "expanded-100": {
+        "request_ms": 102.22,
+        "returned_ms": 135.08,
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "expanded-200": {
+        "request_ms": 204.4,
+        "returned_ms": 236.24,
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "expanded-350": {
+        "request_ms": 357.71,
+        "returned_ms": 399.52,
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      }
+    },
+    "gpui": {
+      "album-20": {
+        "request_ms": 25.09,
+        "returned_ms": 74.22,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "album-100": {
+        "request_ms": 102.04,
+        "returned_ms": 150.03,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "album-200": {
+        "request_ms": 202.29,
+        "returned_ms": 249.12,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "album-350": {
+        "request_ms": 358.07,
+        "returned_ms": 399.45,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "back-20": {
+        "request_ms": 24.66,
+        "returned_ms": 75.68,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "back-100": {
+        "request_ms": 107.5,
+        "returned_ms": 158.55,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "back-200": {
+        "request_ms": 207.67,
+        "returned_ms": 265.83,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "back-350": {
+        "request_ms": 357.73,
+        "returned_ms": 415.91,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "collapsed-20": {
+        "request_ms": 26.37,
+        "returned_ms": 91.21,
+        "card_pt": [
+          260.0,
+          160.5,
+          360.0,
+          228.5
+        ]
+      },
+      "collapsed-100": {
+        "request_ms": 107.88,
+        "returned_ms": 158.7,
+        "card_pt": [
+          260.0,
+          160.5,
+          360.0,
+          228.5
+        ]
+      },
+      "collapsed-200": {
+        "request_ms": 207.91,
+        "returned_ms": 257.85,
+        "card_pt": [
+          260.0,
+          160.5,
+          360.0,
+          228.5
+        ]
+      },
+      "collapsed-350": {
+        "request_ms": 359.31,
+        "returned_ms": 416.22,
+        "card_pt": [
+          260.0,
+          160.5,
+          360.0,
+          228.5
+        ]
+      },
+      "expanded-20": {
+        "request_ms": 22.79,
+        "returned_ms": 80.09,
+        "card_pt": [
+          348.0,
+          160.5,
+          448.0,
+          228.5
+        ]
+      },
+      "expanded-100": {
+        "request_ms": 106.35,
+        "returned_ms": 150.12,
+        "card_pt": [
+          348.0,
+          160.5,
+          448.0,
+          228.5
+        ]
+      },
+      "expanded-200": {
+        "request_ms": 205.87,
+        "returned_ms": 256.11,
+        "card_pt": [
+          348.0,
+          160.5,
+          448.0,
+          228.5
+        ]
+      },
+      "expanded-350": {
+        "request_ms": 355.9,
+        "returned_ms": 414.32,
+        "card_pt": [
+          348.0,
+          160.5,
+          448.0,
+          228.5
+        ]
+      }
+    },
+    "max_card_edge_error_pt": 0.5
+  },
+  "dark": {
+    "swiftui": {
+      "album-20": {
+        "request_ms": 21.19,
+        "returned_ms": 50.88,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "album-100": {
+        "request_ms": 103.43,
+        "returned_ms": 137.59,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "album-200": {
+        "request_ms": 201.0,
+        "returned_ms": 238.83,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "album-350": {
+        "request_ms": 356.29,
+        "returned_ms": 393.11,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-20": {
+        "request_ms": 22.08,
+        "returned_ms": 61.73,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-100": {
+        "request_ms": 102.71,
+        "returned_ms": 141.41,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-200": {
+        "request_ms": 201.39,
+        "returned_ms": 242.28,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-350": {
+        "request_ms": 357.3,
+        "returned_ms": 403.38,
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "collapsed-20": {
+        "request_ms": 20.08,
+        "returned_ms": 54.69,
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ]
+      },
+      "collapsed-100": {
+        "request_ms": 103.17,
+        "returned_ms": 141.52,
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ]
+      },
+      "collapsed-200": {
+        "request_ms": 203.98,
+        "returned_ms": 248.37,
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ]
+      },
+      "collapsed-350": {
+        "request_ms": 350.11,
+        "returned_ms": 383.05,
+        "card_pt": [
+          260.0,
+          160.0,
+          360.0,
+          228.0
+        ]
+      },
+      "expanded-20": {
+        "request_ms": 21.14,
+        "returned_ms": 64.55,
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "expanded-100": {
+        "request_ms": 102.44,
+        "returned_ms": 140.21,
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "expanded-200": {
+        "request_ms": 204.07,
+        "returned_ms": 244.03,
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "expanded-350": {
+        "request_ms": 357.17,
+        "returned_ms": 403.2,
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      }
+    },
+    "gpui": {
+      "album-20": {
+        "request_ms": 20.26,
+        "returned_ms": 74.03,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "album-100": {
+        "request_ms": 102.07,
+        "returned_ms": 157.96,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "album-200": {
+        "request_ms": 201.43,
+        "returned_ms": 250.05,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "album-350": {
+        "request_ms": 353.59,
+        "returned_ms": 407.78,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "back-20": {
+        "request_ms": 24.21,
+        "returned_ms": 75.05,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "back-100": {
+        "request_ms": 107.65,
+        "returned_ms": 157.47,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "back-200": {
+        "request_ms": 207.44,
+        "returned_ms": 258.45,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "back-350": {
+        "request_ms": 357.56,
+        "returned_ms": 408.44,
+        "card_pt": [
+          260.0,
+          106.5,
+          360.0,
+          174.5
+        ]
+      },
+      "collapsed-20": {
+        "request_ms": 25.09,
+        "returned_ms": 68.17,
+        "card_pt": [
+          260.0,
+          160.5,
+          360.0,
+          228.5
+        ]
+      },
+      "collapsed-100": {
+        "request_ms": 102.05,
+        "returned_ms": 143.66,
+        "card_pt": [
+          260.0,
+          160.5,
+          360.0,
+          228.5
+        ]
+      },
+      "collapsed-200": {
+        "request_ms": 202.52,
+        "returned_ms": 243.86,
+        "card_pt": [
+          260.0,
+          160.5,
+          360.0,
+          228.5
+        ]
+      },
+      "collapsed-350": {
+        "request_ms": 352.52,
+        "returned_ms": 399.29,
+        "card_pt": [
+          260.0,
+          160.5,
+          360.0,
+          228.5
+        ]
+      },
+      "expanded-20": {
+        "request_ms": 20.7,
+        "returned_ms": 74.73,
+        "card_pt": [
+          348.0,
+          160.5,
+          448.0,
+          228.5
+        ]
+      },
+      "expanded-100": {
+        "request_ms": 102.04,
+        "returned_ms": 145.36,
+        "card_pt": [
+          348.0,
+          160.5,
+          448.0,
+          228.5
+        ]
+      },
+      "expanded-200": {
+        "request_ms": 202.12,
+        "returned_ms": 248.88,
+        "card_pt": [
+          348.0,
+          160.5,
+          448.0,
+          228.5
+        ]
+      },
+      "expanded-350": {
+        "request_ms": 352.13,
+        "returned_ms": 395.36,
+        "card_pt": [
+          348.0,
+          160.5,
+          448.0,
+          228.5
+        ]
+      }
+    },
+    "max_card_edge_error_pt": 0.5
+  }
+}

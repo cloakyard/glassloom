@@ -1,0 +1,274 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wide",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tall",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "border",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "curves",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "circular",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-0",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-1",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-2",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-3",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-4",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-5",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-0",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-1",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-2",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-3",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-4",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-5",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 786838,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    }
+  ]
+}

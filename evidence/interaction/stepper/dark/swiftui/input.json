@@ -1,0 +1,87 @@
+{
+  "increaseContrast" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "repeat" : [
+    {
+      "ms" : 9,
+      "value" : 12
+    },
+    {
+      "ms" : 507,
+      "value" : 14
+    },
+    {
+      "ms" : 608,
+      "value" : 16
+    },
+    {
+      "ms" : 709,
+      "value" : 18
+    },
+    {
+      "ms" : 808,
+      "value" : 20
+    }
+  ],
+  "scale" : 2,
+  "states" : {
+    "accessible" : {
+      "actions" : 12,
+      "value" : 10
+    },
+    "blocked-disabled" : {
+      "actions" : 2,
+      "value" : 10
+    },
+    "blocked-high" : {
+      "actions" : 2,
+      "value" : 20
+    },
+    "blocked-low" : {
+      "actions" : 2,
+      "value" : 0
+    },
+    "cancelled" : {
+      "actions" : 8,
+      "value" : 8
+    },
+    "disabled" : {
+      "actions" : 2,
+      "value" : 10
+    },
+    "down" : {
+      "actions" : 2,
+      "value" : 10
+    },
+    "minimum" : {
+      "actions" : 2,
+      "value" : 0
+    },
+    "outside" : {
+      "actions" : 8,
+      "value" : 8
+    },
+    "pressed" : {
+      "actions" : 1,
+      "value" : 12
+    },
+    "released" : {
+      "actions" : 1,
+      "value" : 12
+    },
+    "repeat-end" : {
+      "actions" : 7,
+      "value" : 20
+    },
+    "rest" : {
+      "actions" : 0,
+      "value" : 10
+    },
+    "restored" : {
+      "actions" : 8,
+      "value" : 10
+    }
+  }
+}

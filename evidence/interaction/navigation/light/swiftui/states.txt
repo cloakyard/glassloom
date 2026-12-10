@@ -1,0 +1,17 @@
+root tab=0 path= folder=0 split=all
+disabled-back tab=0 path= folder=0 split=all
+cancel tab=0 path= folder=0 split=all
+album tab=0 path=1 folder=0 split=all
+photo tab=0 path=1/2 folder=0 split=all
+disabled-link tab=0 path=1/2 folder=0 split=all
+back tab=0 path=1 folder=0 split=all
+reopen tab=0 path=1/2 folder=0 split=all
+home tab=0 path= folder=0 split=all
+restore tab=0 path=1/2 folder=0 split=all
+folders tab=1 path=1/2 folder=0 split=all
+favorites tab=1 path=1/2 folder=1 split=all
+collapsed tab=1 path=1/2 folder=1 split=detail
+expanded tab=1 path=1/2 folder=1 split=all
+reselect tab=1 path=1/2 folder=1 split=all
+library tab=0 path=1/2 folder=1 split=all
+retained tab=1 path=1/2 folder=1 split=all

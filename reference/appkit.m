@@ -155,7 +155,7 @@ void probe_native_glass(void *view, int kind, uint8_t strength, double x, double
 }
 
 // Exercise pointer handling in this probe's own event queue during capture checks.
-void probe_strength_pointer(void *view, uint8_t phase, double x, double y) {
+void probe_strength_pointer(void *view, uint8_t phase, double x, double y, uint8_t clicks) {
     NSView *host = (__bridge NSView *)view;
     NSWindow *window = host.window;
     NSEventType types[] = {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseDragged, NSEventTypeLeftMouseUp};
@@ -163,8 +163,24 @@ void probe_strength_pointer(void *view, uint8_t phase, double x, double y) {
     NSPoint point = NSMakePoint(x, NSHeight(window.contentView.bounds) - y);
     NSEvent *event = [NSEvent mouseEventWithType:types[phase] location:point modifierFlags:0
         timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:window.windowNumber
-        context:nil eventNumber:0 clickCount:1 pressure:phase == 2 ? 0 : 1];
+        context:nil eventNumber:0 clickCount:clicks pressure:phase == 2 ? 0 : 1];
     [NSApp postEvent:event atStart:NO];
+}
+
+// Deliver only to the fixture's GPUI view, outside its current update.
+bool probe_collection_wheel(void *view, double x, double y, int32_t dx, int32_t dy) {
+    NSView *host = (__bridge NSView *)view;
+    if (!host.window.isKeyWindow) return false;
+    NSPoint point = NSMakePoint(x, NSHeight(host.window.contentView.bounds) - y);
+    CGEventRef wheel = CGEventCreateScrollWheelEvent(NULL, kCGScrollEventUnitPixel, 2, dy, dx);
+    if (!wheel) return false;
+    CGEventSetLocation(wheel, CGPointMake(x, NSMaxY(NSScreen.screens.firstObject.frame) - point.y));
+    NSEvent *event = [NSEvent eventWithCGEvent:wheel];
+    CFRelease(wheel);
+    if (!event.hasPreciseScrollingDeltas || !NSEqualPoints(event.locationInWindow, point) ||
+        event.scrollingDeltaX != dx || event.scrollingDeltaY != dy) return false;
+    dispatch_async(dispatch_get_main_queue(), ^{ [host scrollWheel:event]; });
+    return true;
 }
 
 // Request a distinct backing surface from the actual GPUI view. The old layer

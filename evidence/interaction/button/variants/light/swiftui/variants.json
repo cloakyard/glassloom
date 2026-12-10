@@ -1,0 +1,215 @@
+{
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : [
+    {
+      "actions" : 0,
+      "focus" : -1,
+      "name" : "rest"
+    },
+    {
+      "actions" : 8,
+      "focus" : -1,
+      "name" : "return"
+    },
+    {
+      "actions" : 16,
+      "focus" : -1,
+      "name" : "shift-return"
+    },
+    {
+      "actions" : 32,
+      "focus" : -1,
+      "name" : "repeat-return"
+    },
+    {
+      "actions" : 32,
+      "focus" : -1,
+      "name" : "Browse-held"
+    },
+    {
+      "actions" : 32,
+      "focus" : -1,
+      "name" : "Browse-outside"
+    },
+    {
+      "actions" : 32,
+      "focus" : -1,
+      "name" : "Browse-cancel"
+    },
+    {
+      "actions" : 32,
+      "focus" : -1,
+      "name" : "Browse-back"
+    },
+    {
+      "actions" : 33,
+      "focus" : -1,
+      "name" : "Browse-release"
+    },
+    {
+      "actions" : 34,
+      "focus" : -1,
+      "name" : "Browse-ax"
+    },
+    {
+      "actions" : 34,
+      "focus" : -1,
+      "name" : "Details-held"
+    },
+    {
+      "actions" : 34,
+      "focus" : -1,
+      "name" : "Details-outside"
+    },
+    {
+      "actions" : 34,
+      "focus" : -1,
+      "name" : "Details-cancel"
+    },
+    {
+      "actions" : 34,
+      "focus" : -1,
+      "name" : "Details-back"
+    },
+    {
+      "actions" : 36,
+      "focus" : -1,
+      "name" : "Details-release"
+    },
+    {
+      "actions" : 38,
+      "focus" : -1,
+      "name" : "Details-ax"
+    },
+    {
+      "actions" : 38,
+      "focus" : -1,
+      "name" : "Remove-held"
+    },
+    {
+      "actions" : 38,
+      "focus" : -1,
+      "name" : "Remove-outside"
+    },
+    {
+      "actions" : 38,
+      "focus" : -1,
+      "name" : "Remove-cancel"
+    },
+    {
+      "actions" : 38,
+      "focus" : -1,
+      "name" : "Remove-back"
+    },
+    {
+      "actions" : 42,
+      "focus" : -1,
+      "name" : "Remove-release"
+    },
+    {
+      "actions" : 46,
+      "focus" : -1,
+      "name" : "Remove-ax"
+    },
+    {
+      "actions" : 46,
+      "focus" : -1,
+      "name" : "Save-held"
+    },
+    {
+      "actions" : 46,
+      "focus" : -1,
+      "name" : "Save-outside"
+    },
+    {
+      "actions" : 46,
+      "focus" : -1,
+      "name" : "Save-cancel"
+    },
+    {
+      "actions" : 46,
+      "focus" : -1,
+      "name" : "Save-back"
+    },
+    {
+      "actions" : 54,
+      "focus" : -1,
+      "name" : "Save-release"
+    },
+    {
+      "actions" : 62,
+      "focus" : -1,
+      "name" : "Save-ax"
+    },
+    {
+      "actions" : 62,
+      "focus" : -1,
+      "name" : "plain-side"
+    },
+    {
+      "actions" : 62,
+      "focus" : -1,
+      "name" : "plain-top"
+    },
+    {
+      "actions" : 64,
+      "focus" : -1,
+      "name" : "plain-inside"
+    },
+    {
+      "actions" : 64,
+      "focus" : -1,
+      "name" : "border-corner"
+    },
+    {
+      "actions" : 65,
+      "focus" : -1,
+      "name" : "border-inside"
+    },
+    {
+      "actions" : 65,
+      "focus" : -1,
+      "name" : "disabled"
+    },
+    {
+      "actions" : 65,
+      "focus" : -1,
+      "name" : "Browse-blocked"
+    },
+    {
+      "actions" : 65,
+      "focus" : -1,
+      "name" : "Details-blocked"
+    },
+    {
+      "actions" : 65,
+      "focus" : -1,
+      "name" : "Remove-blocked"
+    },
+    {
+      "actions" : 65,
+      "focus" : -1,
+      "name" : "Save-blocked"
+    },
+    {
+      "actions" : 65,
+      "focus" : -1,
+      "name" : "disabled-return"
+    },
+    {
+      "actions" : 65,
+      "focus" : -1,
+      "name" : "plum"
+    },
+    {
+      "actions" : 73,
+      "focus" : -1,
+      "name" : "restored-return"
+    }
+  ],
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

@@ -26,7 +26,7 @@ def crop(frame, i, scale):
     return frame[y-25*scale:y+25*scale, x-64*scale:x+64*scale]
 
 
-def record(path, theme, scale=2, previous=False, linux=False):
+def record(path, theme, scale=2, previous=False, linux=False, prominent=False):
     if linux:
         for i in range(10):
             receipt = read(path/f"focus-{i}.json")
@@ -46,7 +46,7 @@ def record(path, theme, scale=2, previous=False, linux=False):
         # the focus ring even in Dark Aqua where the face nearly matches teal.
         diff = focused-rest
         text = rest[20*scale:30*scale, 54*scale:74*scale]
-        assert (text.min() < 15 if theme == "light" else text.max() > 235), (path, theme, i)
+        assert (text.min() < 15 if theme == "light" and not prominent else text.max() > 235), (path, theme, i)
         mask = np.abs(diff).max(2) > 15
         y, x = np.where(mask)
         assert len(x) > 50*scale, (path, i, "no focus ring")

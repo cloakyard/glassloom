@@ -1,0 +1,434 @@
+{
+  "score": {
+    "max_edge_error_pt": 0,
+    "max_fill_error": 1,
+    "max_text_edge_error_pt": 9.5,
+    "switch_offset_pt": 5.0,
+    "travel_pt": 18.0,
+    "matched_events": 17,
+    "restored": true
+  },
+  "states": {
+    "wide": {
+      "tiles": {
+        "outer": [
+          34.0,
+          16.0,
+          106.0,
+          30.0
+        ],
+        "group-a": [
+          196.0,
+          105.0,
+          230.0,
+          117.0
+        ],
+        "first-label": [
+          76.0,
+          154.0,
+          120.0,
+          166.0
+        ],
+        "third-label": [
+          56.0,
+          208.0,
+          120.0,
+          222.0
+        ],
+        "label": [
+          186.0,
+          304.0,
+          266.0,
+          318.0
+        ],
+        "inner": [
+          39.0,
+          38.0,
+          87.0,
+          50.0
+        ],
+        "group-b": [
+          244.0,
+          102.0,
+          290.0,
+          120.0
+        ],
+        "second-label": [
+          24.0,
+          174.0,
+          120.0,
+          194.0
+        ],
+        "value": [
+          274.0,
+          300.0,
+          334.0,
+          322.0
+        ],
+        "nested": [
+          34.0,
+          58.0,
+          90.0,
+          76.0
+        ],
+        "sibling": [
+          300.0,
+          104.0,
+          328.0,
+          118.0
+        ],
+        "first": [
+          128.0,
+          142.0,
+          200.0,
+          166.0
+        ],
+        "second": [
+          128.0,
+          178.0,
+          168.0,
+          194.0
+        ],
+        "third": [
+          128.0,
+          202.0,
+          180.0,
+          222.0
+        ]
+      },
+      "background_edges_pt": [
+        33.0,
+        53.0,
+        81.0,
+        86.0
+      ],
+      "sides_pt": [
+        24.0,
+        496.0,
+        29.0,
+        491.0
+      ],
+      "levels": [
+        240,
+        232,
+        225
+      ]
+    },
+    "compact": {
+      "tiles": {
+        "outer": [
+          34.0,
+          16.0,
+          106.0,
+          30.0
+        ],
+        "group-a": [
+          88.0,
+          105.0,
+          122.0,
+          117.0
+        ],
+        "first-label": [
+          48.0,
+          154.0,
+          92.0,
+          166.0
+        ],
+        "third-label": [
+          28.0,
+          208.0,
+          92.0,
+          222.0
+        ],
+        "label": [
+          78.0,
+          304.0,
+          158.0,
+          318.0
+        ],
+        "inner": [
+          39.0,
+          38.0,
+          87.0,
+          50.0
+        ],
+        "group-b": [
+          136.0,
+          102.0,
+          182.0,
+          120.0
+        ],
+        "second-label": [
+          24.0,
+          174.0,
+          92.0,
+          194.0
+        ],
+        "value": [
+          166.0,
+          300.0,
+          226.0,
+          322.0
+        ],
+        "nested": [
+          34.0,
+          58.0,
+          90.0,
+          76.0
+        ],
+        "sibling": [
+          192.0,
+          104.0,
+          220.0,
+          118.0
+        ],
+        "first": [
+          100.0,
+          142.0,
+          172.0,
+          166.0
+        ],
+        "second": [
+          100.0,
+          178.0,
+          140.0,
+          194.0
+        ],
+        "third": [
+          100.0,
+          202.0,
+          152.0,
+          222.0
+        ]
+      },
+      "background_edges_pt": [
+        33.0,
+        53.0,
+        81.0,
+        86.0
+      ],
+      "sides_pt": [
+        24.0,
+        280.0,
+        29.0,
+        275.0
+      ],
+      "levels": [
+        240,
+        232,
+        225
+      ]
+    },
+    "mirrored": {
+      "tiles": {
+        "outer": [
+          414.0,
+          16.0,
+          486.0,
+          30.0
+        ],
+        "group-a": [
+          290.0,
+          105.0,
+          324.0,
+          117.0
+        ],
+        "first-label": [
+          400.0,
+          154.0,
+          444.0,
+          166.0
+        ],
+        "third-label": [
+          400.0,
+          208.0,
+          464.0,
+          222.0
+        ],
+        "label": [
+          254.0,
+          304.0,
+          334.0,
+          318.0
+        ],
+        "inner": [
+          433.0,
+          38.0,
+          481.0,
+          50.0
+        ],
+        "group-b": [
+          230.0,
+          102.0,
+          276.0,
+          120.0
+        ],
+        "second-label": [
+          400.0,
+          174.0,
+          496.0,
+          194.0
+        ],
+        "value": [
+          186.0,
+          300.0,
+          246.0,
+          322.0
+        ],
+        "nested": [
+          430.0,
+          58.0,
+          486.0,
+          76.0
+        ],
+        "sibling": [
+          192.0,
+          104.0,
+          220.0,
+          118.0
+        ],
+        "first": [
+          320.0,
+          142.0,
+          392.0,
+          166.0
+        ],
+        "second": [
+          352.0,
+          178.0,
+          392.0,
+          194.0
+        ],
+        "third": [
+          340.0,
+          202.0,
+          392.0,
+          222.0
+        ]
+      },
+      "background_edges_pt": [
+        33.0,
+        53.0,
+        81.0,
+        86.0
+      ],
+      "sides_pt": [
+        24.0,
+        496.0,
+        29.0,
+        491.0
+      ],
+      "levels": [
+        240,
+        232,
+        225
+      ]
+    }
+  },
+  "thumb_centers": {
+    "settings": 209.0,
+    "tab": 209.0,
+    "key-off": 191.0,
+    "key-on": 209.0,
+    "silent": 191.0,
+    "silent-late": 191.0,
+    "enabled": 209.0,
+    "enabled-late": 209.0,
+    "released-left": 191.0,
+    "released-right": 209.0
+  },
+  "travel_pt": {
+    "keyboard": 18.0,
+    "click": 18.0,
+    "first_click_capture": 18.0,
+    "drag": 18.0
+  },
+  "text_bounds": {
+    "title": [
+      91.0,
+      122.0,
+      151.0,
+      130.0
+    ],
+    "delivery": [
+      119.0,
+      155.0,
+      164.0,
+      168.0
+    ],
+    "immediately": [
+      174.0,
+      155.0,
+      243.0,
+      168.0
+    ],
+    "preview": [
+      121.0,
+      171.0,
+      164.0,
+      181.0
+    ],
+    "unlocked": [
+      173.0,
+      171.0,
+      261.0,
+      181.0
+    ],
+    "sounds": [
+      98.0,
+      199.0,
+      164.0,
+      212.0
+    ]
+  },
+  "callbacks": [
+    "sounds-false",
+    "sounds-true",
+    "sounds-false",
+    "sounds-true",
+    "sounds-false",
+    "sounds-true",
+    "outer",
+    "inner",
+    "nested",
+    "group-a",
+    "group-a",
+    "group-b",
+    "sibling",
+    "first-label",
+    "first",
+    "second-label",
+    "second",
+    "third-label",
+    "third",
+    "label",
+    "value"
+  ],
+  "windows_frames": {
+    "compact": "12160a44cc9ab7b741c5abb57bd82af2f2f3d14ca01dd534b6eab32d469b44ec",
+    "enabled-late": "0400098b5555d33825bc3ce4167e4e649df1af23f64ea42d1b793362edfe89bc",
+    "enabled": "0400098b5555d33825bc3ce4167e4e649df1af23f64ea42d1b793362edfe89bc",
+    "held-left": "c8cfa0651d9addb502b863994225436df1aa7f4ef9603c1e1585e3b33f761c51",
+    "held-right": "36409c188c287f6d8a579ce5eefd513a68bea4cffea79ebb2cdc9513bd609715",
+    "key-off": "cfa9be08e596a1829f42f1db6002e6c24208f26a747b29f470bf49abaef5c3d0",
+    "key-on": "0400098b5555d33825bc3ce4167e4e649df1af23f64ea42d1b793362edfe89bc",
+    "mirrored": "12626c41c0826850dd2aa86d34e87263cec2871fbe38225217d80f235241470d",
+    "released-left": "cfa9be08e596a1829f42f1db6002e6c24208f26a747b29f470bf49abaef5c3d0",
+    "released-right": "0400098b5555d33825bc3ce4167e4e649df1af23f64ea42d1b793362edfe89bc",
+    "restored": "3a272cf9dad7240d574386b4b4e866f8c4580f0796035f778743a946f0d469ef",
+    "settings": "27485bce678802c2459cefe5971805441f362f25a9270ba75a652d2f1a14ce79",
+    "silent-late": "cfa9be08e596a1829f42f1db6002e6c24208f26a747b29f470bf49abaef5c3d0",
+    "silent": "cfa9be08e596a1829f42f1db6002e6c24208f26a747b29f470bf49abaef5c3d0",
+    "tab": "0400098b5555d33825bc3ce4167e4e649df1af23f64ea42d1b793362edfe89bc",
+    "wide": "3a272cf9dad7240d574386b4b4e866f8c4580f0796035f778743a946f0d469ef"
+  },
+  "swiftui_frames": {
+    "compact": "1d0c0a17efd9cca71c888af70677615bf82b0b9838d5b3da7cc943d1689bd715",
+    "enabled": "b05b07d5f3c665f6451ccf0f2a43c385edc383abd6c5f2d768dee78184b929cc",
+    "mirrored": "a5543a841e1ba7ec12c2fae08bef0e90ce86df46f86dfd3a06e923a8db223159",
+    "restored": "d1ead2674963f1685727b73d4548c1880c8f53e11186661c5694027619d0a83f",
+    "settings": "8aa1f64f4c0c80bcef410f19ef10d086c1f54db512732bbd231261aa911e7f2e",
+    "silent": "9be9166a6676f7e0607bed775a5f3e03653d2700a8ec32dd47e39904890fa472",
+    "wide": "d1ead2674963f1685727b73d4548c1880c8f53e11186661c5694027619d0a83f"
+  }
+}

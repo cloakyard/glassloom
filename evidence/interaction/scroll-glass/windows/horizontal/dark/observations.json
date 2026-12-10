@@ -1,0 +1,274 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inner-first",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inner-overrun",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inner-edge",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inner-reverse",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inner-home",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inner-home-edge",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outer-first",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inner-in-shifted-parent",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inner-reset",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outer-reset",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rail-first",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rail-across",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rail-end",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rail-edge",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rail-cross-home",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rail-back",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rail-home",
+      "window": 590310,
+      "title": "Glass scroll views",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ]
+    }
+  ]
+}

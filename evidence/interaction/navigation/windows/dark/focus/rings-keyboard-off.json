@@ -1,0 +1,204 @@
+{
+  "theme": "dark",
+  "swiftui_keyboard_navigation": false,
+  "windows": {
+    "root": {
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "focused-open": {
+      "focus": [
+        "Button",
+        "Open album"
+      ],
+      "rings_pt": {
+        "link": [
+          258.0,
+          226.0,
+          361.0,
+          257.0
+        ],
+        "back": null
+      }
+    },
+    "opened-space": {
+      "focus": [
+        "Button",
+        "View photo"
+      ],
+      "rings_pt": {
+        "link": [
+          261.0,
+          226.0,
+          358.0,
+          257.0
+        ],
+        "back": null
+      }
+    },
+    "focused-back": {
+      "focus": [
+        "Button",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          169.0,
+          349.0,
+          227.0,
+          380.0
+        ]
+      }
+    },
+    "back-space": {
+      "focus": [
+        "Button",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          169.0,
+          349.0,
+          227.0,
+          380.0
+        ]
+      }
+    },
+    "reopen": {
+      "focus": [
+        "Button",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          169.0,
+          349.0,
+          227.0,
+          380.0
+        ]
+      }
+    },
+    "focused-photo": {
+      "focus": [
+        "Button",
+        "View photo"
+      ],
+      "rings_pt": {
+        "link": [
+          261.0,
+          226.0,
+          358.0,
+          257.0
+        ],
+        "back": null
+      }
+    },
+    "photo-space": {
+      "focus": [
+        "Button",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          169.0,
+          349.0,
+          227.0,
+          380.0
+        ]
+      }
+    }
+  },
+  "swiftui": {
+    "root": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "focused-open": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "opened-space": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "focused-back": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "back-space": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "reopen": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "focused-photo": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "photo-space": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    }
+  },
+  "shared_rings": []
+}

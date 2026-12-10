@@ -1,0 +1,794 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "city": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          113.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          112.0,
+          88.0
+        ]
+      },
+      "surname": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          127.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          126.5,
+          88.0
+        ]
+      },
+      "file": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          134.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          134.0,
+          90.5
+        ]
+      },
+      "numbers": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          140.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          139.0,
+          88.0
+        ]
+      },
+      "wide": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          111.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          110.0,
+          88.0
+        ]
+      },
+      "narrow": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          119.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          118.5,
+          88.0
+        ]
+      },
+      "mixed": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          151.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          150.5,
+          88.0
+        ]
+      },
+      "pairing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          109.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          109.0,
+          88.0
+        ]
+      },
+      "email": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          174.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          173.5,
+          90.5
+        ]
+      },
+      "path": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          128.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          128.0,
+          90.5
+        ]
+      }
+    },
+    "gpui": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "city": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          113.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          112.0,
+          88.5
+        ]
+      },
+      "surname": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          127.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          126.5,
+          88.5
+        ]
+      },
+      "file": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          134.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          134.0,
+          90.5
+        ]
+      },
+      "numbers": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          140.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          139.0,
+          88.5
+        ]
+      },
+      "wide": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          111.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          79.0,
+          110.0,
+          88.0
+        ]
+      },
+      "narrow": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          119.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          118.5,
+          88.5
+        ]
+      },
+      "mixed": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          151.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          150.5,
+          88.5
+        ]
+      },
+      "pairing": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          109.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          79.0,
+          109.0,
+          88.0
+        ]
+      },
+      "email": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          174.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          173.5,
+          90.5
+        ]
+      },
+      "path": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          128.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          128.0,
+          90.5
+        ]
+      }
+    },
+    "score": {
+      "states": 12,
+      "max_ring_edge_error_pt": 0.5,
+      "max_selection_edge_error_pt": 0,
+      "max_text_edge_error_pt": 0.5,
+      "right_edge_delta_pt": {
+        "city": 0.0,
+        "surname": 0.0,
+        "file": 0.0,
+        "numbers": 0.0,
+        "wide": 0.0,
+        "narrow": 0.0,
+        "mixed": 0.0,
+        "pairing": 0.0,
+        "email": 0.0,
+        "path": 0.0
+      },
+      "mean_absolute_delta_pt": 0.0
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          67.0,
+          99.0
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "city": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          113.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          112.0,
+          88.0
+        ]
+      },
+      "surname": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          127.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          126.5,
+          88.0
+        ]
+      },
+      "file": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          134.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          134.0,
+          90.5
+        ]
+      },
+      "numbers": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          140.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          139.0,
+          88.5
+        ]
+      },
+      "wide": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          111.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          110.0,
+          88.0
+        ]
+      },
+      "narrow": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          119.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          118.5,
+          88.0
+        ]
+      },
+      "mixed": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          151.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          151.0,
+          88.0
+        ]
+      },
+      "pairing": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          109.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          109.0,
+          88.0
+        ]
+      },
+      "email": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          174.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          173.5,
+          90.5
+        ]
+      },
+      "path": {
+        "ring_pt": [
+          68.0,
+          98.0
+        ],
+        "selection_pt": [
+          62.0,
+          128.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          128.5,
+          90.5
+        ]
+      }
+    },
+    "gpui": {
+      "initial": {
+        "ring_pt": [],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "name": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [],
+        "mask_pt": [],
+        "text_pt": []
+      },
+      "city": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          113.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          112.0,
+          88.5
+        ]
+      },
+      "surname": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          127.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          126.5,
+          88.5
+        ]
+      },
+      "file": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          134.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          134.0,
+          90.5
+        ]
+      },
+      "numbers": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          140.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          139.0,
+          88.5
+        ]
+      },
+      "wide": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          111.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          110.0,
+          88.0
+        ]
+      },
+      "narrow": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          119.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          119.0,
+          88.5
+        ]
+      },
+      "mixed": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          151.0
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.0,
+          150.5,
+          88.5
+        ]
+      },
+      "pairing": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          109.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.5,
+          109.0,
+          88.0
+        ]
+      },
+      "email": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          174.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          63.0,
+          78.5,
+          173.5,
+          90.5
+        ]
+      },
+      "path": {
+        "ring_pt": [
+          68.5,
+          98.5
+        ],
+        "selection_pt": [
+          62.0,
+          128.5
+        ],
+        "mask_pt": [],
+        "text_pt": [
+          62.5,
+          78.0,
+          128.0,
+          90.5
+        ]
+      }
+    },
+    "score": {
+      "states": 12,
+      "max_ring_edge_error_pt": 1.5,
+      "max_selection_edge_error_pt": 0,
+      "max_text_edge_error_pt": 0.5,
+      "right_edge_delta_pt": {
+        "city": 0.0,
+        "surname": 0.0,
+        "file": 0.0,
+        "numbers": 0.0,
+        "wide": 0.0,
+        "narrow": 0.0,
+        "mixed": 0.0,
+        "pairing": 0.0,
+        "email": 0.0,
+        "path": 0.0
+      },
+      "mean_absolute_delta_pt": 0.0
+    }
+  }
+}

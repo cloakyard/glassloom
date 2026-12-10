@@ -5,8 +5,9 @@ import { sources } from "../source";
 import catalog from "../../../docs/swiftui-components.json";
 
 const platforms = ["macOS", "Linux", "Windows"] as const;
+const priorities = ["Must have", "Good to have", "Post-1.0"] as const;
 type Coverage = { status: string; evidence: string };
-type Item = { name: string; check: string; topic?: string; rust?: string } & Partial<Record<typeof platforms[number], Coverage>>;
+type Item = { name: string; check: string; topic?: string; rust?: string; priority?: string } & Partial<Record<typeof platforms[number], Coverage>>;
 function evidence(path: string) {
   const source = sources.find(s => s.path === path);
   if (!source) throw new Error(`Missing component evidence: ${path}`);
@@ -26,15 +27,49 @@ const groups = catalog.map(group => ({
 const targets = groups.flatMap(g => g.rows).filter(r => r.progress !== "Reference");
 const verified = targets.filter(r => r.progress === "Verified").length;
 const partial = targets.filter(r => r.progress === "Partial").length;
+const breakdown = platforms.map((name, i) => {
+  const passed = targets.filter(row => row.states[i] === "Verified").length;
+  const started = targets.filter(row => row.states[i] === "Partial").length;
+  return { name, passed, started, planned: targets.length - passed - started };
+});
+const pairs = targets.length * platforms.length;
+const open = pairs - breakdown.reduce((sum, row) => sum + row.passed, 0);
+const missing = breakdown.reduce((sum, row) => sum + row.planned, 0);
 const references = groups.flatMap(g => g.rows).length - targets.length;
-const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
+const tiers = priorities.map(name => {
+  const rows = targets.filter(row => row.item.priority === name);
+  const states = rows.flatMap(row => row.states);
+  return {name, count: rows.length, verified: rows.filter(row => row.progress === "Verified").length,
+    total: states.length, evidence: states.filter(s => s !== "Planned").length, open: states.filter(s => s !== "Verified").length};
+});
+const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-priorities", text: "Release priorities"}, ...groups];
 ---
 <Reading title="SwiftUI components" lead="Look up a SwiftUI component, its Rust equivalent and the next comparison." headings={headings} collapseContents>
   <section aria-labelledby="coverage">
     <h2 id="coverage" tabindex="-1">Coverage</h2>
     <p><strong>{partial} partial · {targets.length-partial-verified} planned · {verified} verified</strong></p>
     <p>We track {targets.length} desktop targets separately from the <a href="/roadmap/">release roadmap</a>. Full parity requires visual, motion, input, focus and accessibility checks on macOS, Linux and Windows.</p>
+    <p id="pair-summary"><strong>{open} of {pairs} component–platform pairs still need verification.</strong> {pairs - missing} have evidence ({((pairs - missing) * 100 / pairs).toFixed(1)}%). The other {missing} have no recorded comparison.</p>
+    <div class="table-scroll" role="region" aria-label="Verification by platform" tabindex="0">
+      <table id="platform-coverage">
+        <thead><tr><th scope="col">Platform</th><th scope="col">Verified</th><th scope="col">Partial</th><th scope="col">Planned</th><th scope="col">Still to verify</th></tr></thead>
+        <tbody>{breakdown.map(row => <tr>
+          <th scope="row">{row.name}</th><td>{row.passed}</td><td>{row.started}</td><td>{row.planned}</td><td>{row.started + row.planned}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p>Partial results stay open. Linux comparisons currently use software Vulkan. Each row counts one check per component, regardless of the engineering time needed.</p>
     <p>Styles are grouped by control. The {references} additional references cover specialized Apple experiences, legacy APIs and companion frameworks.</p>
+  </section>
+  <section aria-labelledby="release-priorities">
+    <h2 id="release-priorities" tabindex="-1">Release priorities</h2>
+    <p>Must-haves support the window, navigation and settings workflows planned for 1.0. Good-to-haves can ship as their checks pass. Post-1.0 targets stay in the full parity backlog. <a href="/roadmap/#component-priorities-for-10">See the work order</a>.</p>
+    <div class="table-scroll" role="region" aria-label="Coverage by release priority" tabindex="0">
+      <table id="priority-coverage">
+        <thead><tr><th scope="col">Priority</th><th scope="col">Components verified</th><th scope="col">Pairs with evidence</th><th scope="col">Open pairs</th></tr></thead>
+        <tbody>{tiers.map(t => <tr><th scope="row">{t.name}</th><td>{t.verified}/{t.count}</td><td>{t.evidence}/{t.total}</td><td>{t.open}</td></tr>)}</tbody>
+      </table>
+    </div>
     <div id="component-tools" hidden>
       <div class="component-filters">
         <div>
@@ -45,10 +80,25 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
           </div>
         </div>
         <div>
-          <label class="air-label" for="component-status">Coverage</label>
+          <label class="air-label" for="component-priority">Release priority</label>
+          <select id="component-priority" class="air-field">
+            <option value="">All priorities</option>
+            {priorities.map(p => <option>{p}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="air-label" for="component-platform">Platform</label>
+          <select id="component-platform" class="air-field">
+            <option value="">All platforms</option>
+            {platforms.map((name, index) => <option value={String(index)}>{name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="air-label" for="component-status">Status</label>
           <select id="component-status" class="air-field">
             <option value="">All entries</option>
-            {["Partial", "Planned", "Verified", "Reference"].map(s => <option>{s}</option>)}
+            <option value="open">Still to verify</option>
+            {["Partial", "Planned", "Verified", "Reference"].map(s => <option value={s}>{s}</option>)}
           </select>
         </div>
       </div>
@@ -61,9 +111,10 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
   {groups.map(({slug, text, rows}) => <section aria-labelledby={slug} class="component-section">
     <h2 id={slug} tabindex="-1">{text}</h2>
     <dl>
-      {rows.map(({item, apple, states, progress}) => <div class="component-row" data-status={progress}>
+      {rows.map(({item, apple, states, progress}) => <div class="component-row" data-priority={item.priority} data-status={progress} data-platforms={progress === "Reference" ? "" : states.join(",")}>
         <dt><a href={apple}>{item.name}</a><span>{progress}</span></dt>
         <dd>
+          {item.priority && <div class="component-priority">{item.priority}</div>}
           {item.rust && <div class="component-evidence">
             <code>{item.rust}</code>
             {platforms.map((p, i) => item[p]
@@ -79,6 +130,8 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
 <script>
   const query = document.querySelector<HTMLInputElement>("#component-query")!;
   const status = document.querySelector<HTMLSelectElement>("#component-status")!;
+  const priority = document.querySelector<HTMLSelectElement>("#component-priority")!;
+  const platform = document.querySelector<HTMLSelectElement>("#component-platform")!;
   const clear = document.querySelector<HTMLButtonElement>("#component-clear")!;
   const reset = document.querySelector<HTMLButtonElement>("#component-reset")!;
   const matches = document.querySelector("#matches")!;
@@ -96,27 +149,44 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
     for (const {section, link, rows} of sections) {
       const before = count;
       for (const {row, text} of rows) {
-        row.hidden = !text.includes(term) || (!!status.value && status.value !== row.dataset.status);
+        const local = platform.value !== "";
+        const state = local ? row.dataset.platforms!.split(",")[Number(platform.value)] : row.dataset.status;
+        const match = status.value === "open" ? state === "Planned" || state === "Partial"
+          : !status.value || status.value === state;
+        row.hidden = !state || !text.includes(term) || !match || (!!priority.value && row.dataset.priority !== priority.value);
+        row.querySelector("dt span")!.textContent = local && state
+          ? platform.selectedOptions[0].text + " · " + state : row.dataset.status!;
         if (!row.hidden) count++;
       }
       section.hidden = link.hidden = count === before;
     }
     clear.hidden = !query.value;
-    reset.hidden = !query.value && !status.value;
+    reset.hidden = !query.value && !status.value && !platform.value && !priority.value;
     matches.textContent = count ? `${count} ${count === 1 ? "entry" : "entries"}` : "No matches. Try another name or reset the filters.";
   }
   query.addEventListener("input", event => { if (!(event as InputEvent).isComposing) filter(); });
   query.addEventListener("compositionend", filter);
   status.addEventListener("change", filter);
+  function updateScope() {
+    const reference = status.querySelector<HTMLOptionElement>('[value="Reference"]')!;
+    reference.disabled = !!platform.value || !!priority.value;
+    if (reference.disabled && reference.selected) status.value = "";
+    filter();
+  }
+  priority.addEventListener("change", updateScope);
+  platform.addEventListener("change", updateScope);
   clear.addEventListener("click", () => { query.value = ""; filter(); query.focus(); });
-  reset.addEventListener("click", () => { status.value = ""; clear.click(); });
+  reset.addEventListener("click", () => { status.value = ""; platform.value = ""; priority.value = ""; query.value = ""; updateScope(); query.focus(); });
   document.querySelector<HTMLElement>("#component-tools")!.hidden = false;
   const contents = document.querySelector<HTMLDetailsElement>(".air-contents")!;
   if (matchMedia("(min-width: 64rem)").matches) contents.open = true;
   filter();
 </script>
 <style>
-  .component-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 32%); gap: var(--air-space-16); }
+  :is(#platform-coverage, #priority-coverage) :is(td, th:not(:first-child)) { text-align: end; font-variant-numeric: tabular-nums; }
+  #priority-coverage :is(td, th) { min-inline-size: auto; overflow-wrap: normal; }
+  .component-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-16); margin-block-start: var(--air-space-24); }
+  .component-priority { font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
   .component-filters > div { min-inline-size: 0; }
   .component-filters select { min-block-size: 46px; }
   .component-count, dt, .component-evidence { display: flex; align-items: center; gap: 0 var(--air-space-16); flex-wrap: wrap; }
@@ -131,5 +201,6 @@ const headings = [{slug: "coverage", text: "Coverage"}, ...groups];
   .component-evidence code { color: var(--air-ink); }
   @container (max-width: 38rem) {
     .component-filters { grid-template-columns: minmax(0, 1fr); }
+    #priority-coverage :is(td, th) { padding-inline: var(--air-space-8); }
   }
 </style>

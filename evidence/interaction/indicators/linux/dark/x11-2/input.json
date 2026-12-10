@@ -1,0 +1,318 @@
+{
+  "backend": "x11",
+  "frames": [
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.0
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.0
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.0
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.0
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.01
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.01
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.01
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.01
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.25
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.25
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.5
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.5
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.5
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.5
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.73
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.73
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.73
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.73
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.99
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.99
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.99
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.99
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 1.0
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 1.0
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 1.0
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 1.0
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.37
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.37
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.37
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.37
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.0
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.0
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.0
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.0
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.73
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.73
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.73
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.73
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.25
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.25
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.25
+      }
+    },
+    {
+      "Capacity": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.0
+      },
+      "Download": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.0
+      },
+      "Reserve": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "level bar",
+        "value": 0.0
+      },
+      "Sync": {
+        "max": 1.0,
+        "min": 0.0,
+        "role": "progress bar",
+        "value": 0.0
+      }
+    }
+  ],
+  "scale": 2
+}

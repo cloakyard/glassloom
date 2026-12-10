@@ -1,0 +1,32 @@
+#!/bin/bash
+# Capture the native progress and capacity styles and their Rust counterparts in matched windows.
+set -eu
+cd "$(dirname "$0")/.."
+verifier=verify-indicators.py
+if [ "${1:-}" = --timed ]; then
+    shift
+    export GLASS_INDICATOR_ACTIVITY=timed
+    verifier=verify-timed.py
+elif [ "${1:-}" = --activity ]; then
+    shift
+    export GLASS_INDICATOR_ACTIVITY=1
+    verifier=verify-activity.py
+fi
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/indicators.XXXXXX")
+echo "Indicators captures: $run"
+xcrun swiftc reference/interaction/IndicatorsAX.swift -o "$run/ax"
+xcrun swiftc reference/interaction/{ControlRecording,ActivityReplay,IndicatorsReplay,IndicatorsReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+export GLASS_INDICATORS_AX_CLIENT="$run/ax"
+for theme in light dark; do
+    mkdir -p "$run/$theme"/{swiftui,gpui}
+    "$run/native" "$run/$theme/swiftui" "$theme"
+    if [ "$verifier" = verify-activity.py ]; then
+        mkdir -p "$run/$theme/optional"
+        GLASS_SWIFTUI_OPTIONAL=1 "$run/native" "$run/$theme/optional" "$theme"
+    fi
+    "$probe" --capture-indicators "$run/$theme/gpui" "$theme"
+done
+"${PYTHON:-python3}" scripts/"$verifier" "$run"

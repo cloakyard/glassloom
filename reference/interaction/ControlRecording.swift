@@ -35,10 +35,10 @@ struct ControlRecording {
         }
         CFRunLoopWakeUp(loop)
     }
-    func mouse(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat) {
+    func mouse(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat, clicks: Int = 1) {
         post(NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: height-y), modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: windowID, context: nil,
-            eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!)
+            eventNumber: 0, clickCount: clicks, pressure: type == .leftMouseUp ? 0 : 1)!)
     }
     func key(_ down: Bool, _ character: String, _ code: UInt16, repeatEvent: Bool = false, modifiers: NSEvent.ModifierFlags = []) {
         post(NSEvent.keyEvent(with: down ? .keyDown : .keyUp, location: .zero, modifierFlags: modifiers,
@@ -60,7 +60,11 @@ final class ControlFrames: NSObject, SCStreamOutput {
     let queue = DispatchQueue(label: "control.frames")
     let width, height, x, y, sourceWidth: Int
 
-    init(x: Int, y: Int, width: Int, height: Int, sourceWidth: Int) {
+    let rows: [Int]
+
+    init(x: Int, y: Int, width: Int, height: Int, sourceWidth: Int, sampledRows: [Int]? = nil) {
+        rows = sampledRows ?? Array(y..<(y + height))
+        precondition(rows.allSatisfy { (y..<(y + height)).contains($0) })
         self.x = x
         self.y = y
         self.width = width
@@ -83,7 +87,7 @@ final class ControlFrames: NSObject, SCStreamOutput {
         defer { CVPixelBufferUnlockBaseAddress(frame, .readOnly) }
         let base = CVPixelBufferGetBaseAddress(frame)!.assumingMemoryBound(to: UInt8.self)
         let stride = CVPixelBufferGetBytesPerRow(frame)
-        for row in y..<(y + height) {
+        for row in rows {
             pixels.append(base + row * stride + x * 4, count: width * 4)
         }
         times.append(buffer.presentationTimeStamp.seconds)

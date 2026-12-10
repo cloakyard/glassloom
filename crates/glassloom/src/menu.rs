@@ -11,6 +11,7 @@ use gpui::{
 };
 use std::rc::Rc;
 
+#[derive(Clone)]
 struct Item {
     label: SharedString,
     action: Option<PressAction>,
@@ -49,9 +50,35 @@ struct State {
     tracking: Tracking,
     scroll: ScrollHandle,
     trigger_y: gpui::Pixels,
+    return_focus: Option<FocusHandle>,
 }
 
 impl State {
+    fn new(
+        focus: FocusHandle,
+        return_focus: Option<FocusHandle>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        cx.on_blur(&focus, w, |s: &mut Self, _, cx| {
+            s.set(Tracking::default(), cx)
+        })
+        .detach();
+        cx.observe_window_activation(w, |s: &mut Self, w, cx| {
+            if !w.is_window_active() {
+                s.set(Tracking::default(), cx);
+            }
+        })
+        .detach();
+        Self {
+            focus,
+            return_focus,
+            tracking: Tracking::default(),
+            scroll: ScrollHandle::new(),
+            trigger_y: px(0.),
+        }
+    }
+
     fn set(&mut self, tracking: Tracking, cx: &mut Context<Self>) {
         if tracking != self.tracking {
             self.tracking = tracking;
@@ -64,9 +91,21 @@ fn dismiss(state: &Entity<State>, cx: &mut App) {
     state.update(cx, |s, cx| s.set(Tracking::default(), cx));
 }
 
+fn close(state: &Entity<State>, w: &mut Window, cx: &mut App) {
+    let s = state.read(cx);
+    let restore = s
+        .return_focus
+        .clone()
+        .filter(|target| s.focus.is_focused(w) && target.is_rendered(w));
+    dismiss(state, cx);
+    if let Some(handle) = restore {
+        crate::focus::focus(&handle, w, cx);
+    }
+}
+
 fn activate(state: &Entity<State>, action: &PressAction, w: &mut Window, cx: &mut App) {
     if state.read(cx).tracking.open {
-        dismiss(state, cx);
+        close(state, w, cx);
         action(w, cx);
     }
 }
@@ -85,7 +124,7 @@ fn open(state: &Entity<State>, pressed: bool, w: &mut Window, cx: &mut App) {
 
 /// A menu of commands. Keep its ID stable and give each item a single-line label.
 /// Each enabled item owns its action. Closing the menu never invokes a fallback item.
-#[derive(IntoElement)]
+#[derive(Clone, IntoElement)]
 pub struct GlassMenu {
     id: ElementId,
     label: SharedString,
@@ -96,6 +135,7 @@ pub struct GlassMenu {
     opaque: bool,
     strength: f32,
     accent: Option<Hsla>,
+    popup: Option<(Entity<State>, gpui::Point<gpui::Pixels>)>,
 }
 
 impl GlassMenu {
@@ -110,8 +150,27 @@ impl GlassMenu {
             opaque: false,
             strength: 0.5,
             accent: None,
+            popup: None,
         }
     }
+    /// Present commands at a window-relative point. Keep the returned menu in the view
+    /// and render it as an overlay. Escape or activation restores the previous focus.
+    pub fn open_at(
+        mut self,
+        position: gpui::Point<gpui::Pixels>,
+        w: &mut Window,
+        cx: &mut App,
+    ) -> Self {
+        let restore = w.focused(cx);
+        let state = cx.new(|cx| State::new(cx.focus_handle(), restore, w, cx));
+        w.observe(&state, cx, |_, w, _| w.refresh()).detach();
+        if !self.disabled && !self.items.is_empty() {
+            open(&state, false, w, cx);
+        }
+        self.popup = Some((state, position));
+        self
+    }
+
     pub fn item(
         self,
         label: impl Into<SharedString>,
@@ -198,25 +257,16 @@ fn peer(
 impl RenderOnce for GlassMenu {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         self.opaque |= crate::reduced_transparency(window);
-        let state = window.use_keyed_state(self.id.clone(), cx, |w, cx| {
-            let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
-            cx.on_blur(&focus, w, |s: &mut State, _, cx| {
-                s.set(Tracking::default(), cx)
-            })
-            .detach();
-            cx.observe_window_activation(w, |s: &mut State, w, cx| {
-                if !w.is_window_active() {
-                    s.set(Tracking::default(), cx)
-                }
-            })
-            .detach();
-            State {
-                focus,
-                tracking: Tracking::default(),
-                scroll: ScrollHandle::new(),
-                trigger_y: px(0.),
-            }
-        });
+        let (state, position) = match self.popup {
+            Some((ref state, point)) => (state.clone(), Some(point)),
+            None => (
+                window.use_keyed_state(self.id.clone(), cx, |w, cx| {
+                    let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
+                    State::new(focus, None, w, cx)
+                }),
+                None,
+            ),
+        };
         let disabled = self.disabled || self.items.is_empty();
         if disabled
             || state
@@ -229,6 +279,9 @@ impl RenderOnce for GlassMenu {
         }
         let focus = state.read(cx).focus.clone();
         let tracking = state.read(cx).tracking;
+        if position.is_some() && !tracking.open {
+            return div().id(self.id).absolute().size_0();
+        }
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let dark = matches!(
             window.appearance(),
@@ -248,7 +301,11 @@ impl RenderOnce for GlassMenu {
                 .width
                 .ceil()
         };
-        let width = measure(&self.label) + px(48.);
+        let width = if position.is_some() {
+            px(0.)
+        } else {
+            measure(&self.label) + px(48.)
+        };
         let panel_width = (self
             .items
             .iter()
@@ -270,57 +327,61 @@ impl RenderOnce for GlassMenu {
             }
         };
         let geometry = state.clone();
-        let mut trigger = div()
-            .id(self.id)
-            .relative()
-            .flex_none()
-            .w(width)
-            .h(px(24.))
-            .rounded(px(6.))
-            .bg(rgba(tint))
-            .text_size(px(13.))
-            .line_height(px(24.))
-            .text_color(foreground)
-            .when(disabled, |el| el.opacity(0.45))
-            .child(div().pl(px(12.)).child(self.label.clone()))
-            .child(
-                canvas(
-                    |_, _, _| (),
-                    move |bounds, _, w, cx| {
-                        if geometry.read(cx).trigger_y != bounds.top() {
-                            geometry.update(cx, |s, cx| {
-                                s.trigger_y = bounds.top();
-                                if s.tracking.open {
-                                    cx.notify();
-                                }
-                            });
-                        }
-                        let c = bounds.center();
-                        let mut path = PathBuilder::stroke(px(1.6));
-                        path.move_to(c + point(px(-3.4), px(-1.6)));
-                        path.line_to(c + point(px(0.), px(1.6)));
-                        path.line_to(c + point(px(3.4), px(-1.6)));
-                        if let Ok(path) = path.build() {
-                            w.paint_path(path, foreground);
-                        }
-                    },
+        let mut trigger = if position.is_some() {
+            div().id(self.id).absolute().top_0().left_0().size_0()
+        } else {
+            div()
+                .id(self.id)
+                .relative()
+                .flex_none()
+                .w(width)
+                .h(px(24.))
+                .rounded(px(6.))
+                .bg(rgba(tint))
+                .text_size(px(13.))
+                .line_height(px(24.))
+                .text_color(foreground)
+                .when(disabled, |el| el.opacity(0.45))
+                .child(div().pl(px(12.)).child(self.label.clone()))
+                .child(
+                    canvas(
+                        |_, _, _| (),
+                        move |bounds, _, w, cx| {
+                            if geometry.read(cx).trigger_y != bounds.top() {
+                                geometry.update(cx, |s, cx| {
+                                    s.trigger_y = bounds.top();
+                                    if s.tracking.open {
+                                        cx.notify();
+                                    }
+                                });
+                            }
+                            let c = bounds.center();
+                            let mut path = PathBuilder::stroke(px(1.6));
+                            path.move_to(c + point(px(-3.4), px(-1.6)));
+                            path.line_to(c + point(px(0.), px(1.6)));
+                            path.line_to(c + point(px(3.4), px(-1.6)));
+                            if let Ok(path) = path.build() {
+                                w.paint_path(path, foreground);
+                            }
+                        },
+                    )
+                    .absolute()
+                    .right(px(8.))
+                    .top_0()
+                    .w(px(10.))
+                    .h_full(),
                 )
-                .absolute()
-                .right(px(8.))
-                .top_0()
-                .w(px(10.))
-                .h_full(),
-            )
-            .when(focused, |el| {
-                el.child(
-                    div()
-                        .absolute()
-                        .inset(px(-3.))
-                        .border(px(3.))
-                        .border_color(rgba(0x2484ff82))
-                        .rounded(px(9.)),
-                )
-            });
+                .when(focused, |el| {
+                    el.child(
+                        div()
+                            .absolute()
+                            .inset(px(-3.))
+                            .border(px(3.))
+                            .border_color(rgba(0x2484ff82))
+                            .rounded(px(9.)),
+                    )
+                })
+        };
         let opener = state.clone();
         let toggle: PressAction = Rc::new(move |w, cx| {
             if opener.read(cx).tracking.open {
@@ -331,26 +392,60 @@ impl RenderOnce for GlassMenu {
         });
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         {
-            trigger = trigger.child(peer(
-                self.label.clone(),
-                focus.clone(),
-                (!disabled).then(|| toggle.clone()),
-                false,
-                tracking.open,
-                focused,
-            ));
+            if position.is_none() {
+                trigger = trigger.child(peer(
+                    self.label.clone(),
+                    focus.clone(),
+                    (!disabled).then(|| toggle.clone()),
+                    false,
+                    tracking.open,
+                    focused,
+                ));
+            }
         }
         #[cfg(gpui_accesskit)]
         {
             let action = toggle.clone();
-            trigger = trigger
-                .role(gpui::Role::Button)
-                .aria_label(self.label.clone())
-                .aria_expanded(tracking.open)
-                .aria_disabled(disabled)
-                .when(!disabled, |el| {
-                    el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| action(w, cx))
-                });
+            if position.is_none() {
+                trigger = trigger
+                    .role(gpui::Role::Button)
+                    .aria_label(self.label.clone())
+                    .aria_expanded(tracking.open)
+                    .aria_disabled(disabled)
+                    .when(!disabled, |el| {
+                        el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {
+                            action(w, cx)
+                        })
+                    });
+            }
+        }
+        #[cfg(target_os = "windows")]
+        if position.is_none() {
+            use crate::windows_access::*;
+            let mut node = Node::new(Role::Button);
+            node.set_label(self.label.to_string());
+            // The pinned UIA adapter has Invoke for popup buttons, but no
+            // ExpandCollapse provider. The open popup exposes its own Menu tree.
+            node.set_has_popup(gpui::windows_accesskit::HasPopup::Menu);
+            if disabled {
+                node.set_disabled()
+            } else {
+                node.add_action(Action::Click);
+                node.add_action(Action::Focus);
+            }
+            let handle = focus.clone();
+            let toggle = toggle.clone();
+            trigger = trigger.child(control(
+                None,
+                None,
+                node,
+                Some(handle.clone()),
+                move |req, w, cx| match req.action {
+                    Action::Focus => crate::focus::focus(&handle, w, cx),
+                    Action::Click => toggle(w, cx),
+                    _ => {}
+                },
+            ));
         }
         if disabled {
             return trigger;
@@ -360,14 +455,16 @@ impl RenderOnce for GlassMenu {
             let outside = state.clone();
             let release = state.clone();
             let drop_outside = state.clone();
-            let top = state.read(cx).trigger_y;
+            let top = position.map_or(state.read(cx).trigger_y, |point| point.y);
             let height = px(10.
                 + self
                     .items
                     .iter()
                     .map(|item| if item.divider { 35. } else { 24. })
                     .sum::<f32>());
-            let below = window.viewport_size().height - top - px(31.);
+            let below = window.viewport_size().height
+                - top
+                - if position.is_some() { px(4.) } else { px(31.) };
             let above = top - px(7.);
             let flip = height > below && above > below;
             let max_height = (if flip { above } else { below }).max(px(1.));
@@ -417,7 +514,7 @@ impl RenderOnce for GlassMenu {
                     release.update(cx, |s, _| s.tracking.pressed = false);
                 })
                 .on_mouse_down_out(move |_, w, cx| {
-                    dismiss(&outside, cx);
+                    close(&outside, w, cx);
                     w.prevent_default();
                     cx.stop_propagation();
                 })
@@ -425,8 +522,22 @@ impl RenderOnce for GlassMenu {
                     w.prevent_default();
                     cx.stop_propagation();
                 });
+            #[cfg(target_os = "windows")]
+            let menu_id = crate::windows_access::node_id(&focus, window, cx);
+            #[cfg(target_os = "windows")]
+            let panel = {
+                use crate::windows_access::*;
+                let mut node = Node::new(Role::Menu);
+                node.set_label(self.label.to_string());
+                node.set_modal();
+                let menu_focus = tracking.active.is_none().then(|| focus.clone());
+                panel.child(control(Some(menu_id), None, node, menu_focus, |_, _, _| {}))
+            };
             #[cfg(gpui_accesskit)]
-            let panel = panel.role(gpui::Role::Menu).aria_label(self.label);
+            let panel = panel
+                .role(gpui::Role::Menu)
+                .aria_label(self.label)
+                .when(position.is_some(), |el| el.track_focus(&focus));
             let mut list = div()
                 .id("menu-list")
                 .flex()
@@ -532,6 +643,47 @@ impl RenderOnce for GlassMenu {
                         }
                         cx.stop_propagation();
                     });
+                #[cfg(target_os = "windows")]
+                {
+                    use crate::windows_access::*;
+                    let mut node = Node::new(Role::MenuItem);
+                    node.set_label(item.label.to_string());
+                    if enabled {
+                        node.add_action(Action::Focus);
+                        node.add_action(Action::Click);
+                    } else {
+                        node.set_disabled();
+                    }
+                    let accessible_action = action.clone();
+                    let menu = state.clone();
+                    row = row.child(control(
+                        None,
+                        Some(menu_id),
+                        node,
+                        selected.then(|| focus.clone()),
+                        move |request, w, cx| match request.action {
+                            Action::Focus if enabled && menu.read(cx).tracking.open => {
+                                crate::focus::focus(&menu.read(cx).focus.clone(), w, cx);
+                                menu.update(cx, |s, cx| {
+                                    s.scroll.scroll_to_item(i);
+                                    s.set(
+                                        Tracking {
+                                            active: Some(i),
+                                            ..s.tracking
+                                        },
+                                        cx,
+                                    );
+                                });
+                            }
+                            Action::Click => {
+                                if let Some(choose) = &accessible_action {
+                                    choose(w, cx);
+                                }
+                            }
+                            _ => {}
+                        },
+                    ));
+                }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
                     row = row.child(peer(
@@ -576,9 +728,12 @@ impl RenderOnce for GlassMenu {
                 } else {
                     Anchor::TopLeft
                 })
-                .snap_to_window_with_margin(px(4.))
-                .offset(point(px(-5.), if flip { px(-3.) } else { px(27.) }))
-                .child(panel.child(list));
+                .snap_to_window_with_margin(px(4.));
+            let popup = match position {
+                Some(point) => popup.position(point),
+                None => popup.offset(point(px(-5.), if flip { px(-3.) } else { px(27.) })),
+            }
+            .child(panel.child(list));
             trigger = trigger.child(
                 div()
                     .absolute()
@@ -591,15 +746,19 @@ impl RenderOnce for GlassMenu {
         let up = state.clone();
         let items = self.items;
         trigger
-            .track_focus(&focus)
-            .tab_stop(true)
-            .on_mouse_down(MouseButton::Left, move |_, w, cx| {
-                open(&down, true, w, cx);
-                w.prevent_default();
-                cx.stop_propagation();
+            .when(!cfg!(gpui_accesskit) || position.is_none(), |el| {
+                el.track_focus(&focus)
             })
-            .on_mouse_up(MouseButton::Left, move |_, _, cx| {
-                up.update(cx, |s, _| s.tracking.pressed = false)
+            .tab_stop(position.is_none())
+            .when(position.is_none(), |el| {
+                el.on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                    open(&down, true, w, cx);
+                    w.prevent_default();
+                    cx.stop_propagation();
+                })
+                .on_mouse_up(MouseButton::Left, move |_, _, cx| {
+                    up.update(cx, |s, _| s.tracking.pressed = false)
+                })
             })
             .on_key_down(move |event: &KeyDownEvent, w, cx| {
                 if event.keystroke.modifiers != Default::default() {
@@ -617,11 +776,11 @@ impl RenderOnce for GlassMenu {
                             {
                                 activate(&state, action, w, cx);
                             }
-                        } else {
+                        } else if position.is_none() {
                             toggle(w, cx);
                         }
                     }
-                    "escape" if next.open => dismiss(&state, cx),
+                    "escape" if next.open => close(&state, w, cx),
                     "up" | "down" => {
                         next.open = true;
                         next.step(&items, key == "down");

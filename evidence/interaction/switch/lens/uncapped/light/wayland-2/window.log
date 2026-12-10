@@ -1,0 +1,5 @@
+glass-worker launch_us=43
+switch submit_us=1796725831588922..1796725831695531
+glass-prepared 16x16 submit_us=134283
+glass-ready true
+glass-target 720x400 direct=true

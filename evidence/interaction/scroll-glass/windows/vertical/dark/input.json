@@ -1,0 +1,126 @@
+{
+  "page": "vertical",
+  "lines": 3,
+  "chars": 3,
+  "events": [
+    {
+      "stage": "inner-first",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "delta": -120
+    },
+    {
+      "stage": "inner-overrun",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "delta": -120
+    },
+    {
+      "stage": "inner-edge",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "delta": -120
+    },
+    {
+      "stage": "inner-reverse",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "delta": 120
+    },
+    {
+      "stage": "inner-home",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "delta": 120
+    },
+    {
+      "stage": "inner-home-edge",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "delta": 120
+    },
+    {
+      "stage": "outer-first",
+      "x": 494,
+      "y": 163,
+      "axis": "v",
+      "delta": -120
+    },
+    {
+      "stage": "inner-in-shifted-parent",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "delta": -120
+    },
+    {
+      "stage": "inner-reset",
+      "x": 100,
+      "y": 163,
+      "axis": "v",
+      "delta": 120
+    },
+    {
+      "stage": "outer-reset",
+      "x": 494,
+      "y": 163,
+      "axis": "v",
+      "delta": 120
+    },
+    {
+      "stage": "rail-first",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "delta": 120
+    },
+    {
+      "stage": "rail-across",
+      "x": 330,
+      "y": 163,
+      "axis": "v",
+      "delta": -120
+    },
+    {
+      "stage": "rail-end",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "delta": 120
+    },
+    {
+      "stage": "rail-edge",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "delta": 120
+    },
+    {
+      "stage": "rail-cross-home",
+      "x": 330,
+      "y": 163,
+      "axis": "v",
+      "delta": 120
+    },
+    {
+      "stage": "rail-back",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "delta": -120
+    },
+    {
+      "stage": "rail-home",
+      "x": 330,
+      "y": 163,
+      "axis": "h",
+      "delta": -120
+    }
+  ]
+}

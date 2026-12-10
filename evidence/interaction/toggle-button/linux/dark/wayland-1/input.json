@@ -1,0 +1,190 @@
+{
+  "backend": "wayland",
+  "scale": 1,
+  "name": "Soundings",
+  "role": "toggle button",
+  "states": {
+    "off": {
+      "checked": false,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "pressed": {
+      "checked": false,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "outside": {
+      "checked": false,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "cancel": {
+      "checked": false,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "on": {
+      "checked": true,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "on-down": {
+      "checked": true,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "on-out": {
+      "checked": true,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "on-back": {
+      "checked": true,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "off-again": {
+      "checked": false,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "mixed": {
+      "checked": false,
+      "mixed": true,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "mixed-down": {
+      "checked": false,
+      "mixed": true,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "mixed-out": {
+      "checked": false,
+      "mixed": true,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "mixed-back": {
+      "checked": false,
+      "mixed": true,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "mixed-release": {
+      "checked": true,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "reverse": {
+      "checked": false,
+      "mixed": true,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "reverse-release": {
+      "checked": true,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "ax": {
+      "checked": false,
+      "mixed": true,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "ax-release": {
+      "checked": true,
+      "mixed": false,
+      "focused": false,
+      "enabled": true,
+      "click": true
+    },
+    "focus": {
+      "checked": false,
+      "mixed": true,
+      "focused": true,
+      "enabled": true,
+      "click": true
+    },
+    "space": {
+      "checked": true,
+      "mixed": false,
+      "focused": true,
+      "enabled": true,
+      "click": true
+    },
+    "disabled": {
+      "checked": false,
+      "mixed": true,
+      "focused": true,
+      "enabled": false,
+      "click": false
+    },
+    "blocked": {
+      "checked": false,
+      "mixed": true,
+      "focused": true,
+      "enabled": false,
+      "click": false
+    },
+    "disabled-off": {
+      "checked": false,
+      "mixed": false,
+      "focused": true,
+      "enabled": false,
+      "click": false
+    },
+    "disabled-on": {
+      "checked": true,
+      "mixed": false,
+      "focused": true,
+      "enabled": false,
+      "click": false
+    },
+    "label": {
+      "checked": false,
+      "mixed": true,
+      "focused": true,
+      "enabled": true,
+      "click": true
+    },
+    "label-release": {
+      "checked": true,
+      "mixed": false,
+      "focused": true,
+      "enabled": true,
+      "click": true
+    }
+  }
+}

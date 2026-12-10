@@ -1,0 +1,230 @@
+{
+  "backend": "wayland",
+  "scale": 1,
+  "events": [
+    {
+      "name": "click-right-120",
+      "beginMs": 120.66,
+      "endMs": 134.33,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "click-right-600",
+      "beginMs": 602.01,
+      "endMs": 610.52,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "click-right-1000",
+      "beginMs": 1005.4,
+      "endMs": 1012.8,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "click-left-120",
+      "beginMs": 120.8,
+      "endMs": 143.82,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "click-left-600",
+      "beginMs": 608.28,
+      "endMs": 617.84,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "click-left-1000",
+      "beginMs": 1008.35,
+      "endMs": 1018.56,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "early-right-120",
+      "beginMs": 120.27,
+      "endMs": 140.33,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "early-right-600",
+      "beginMs": 605.71,
+      "endMs": 617.06,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "early-right-1000",
+      "beginMs": 1003.48,
+      "endMs": 1015.72,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "early-left-120",
+      "beginMs": 122.19,
+      "endMs": 129.99,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "early-left-600",
+      "beginMs": 606.69,
+      "endMs": 618.16,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "early-left-1000",
+      "beginMs": 1010.3,
+      "endMs": 1020.89,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "turn-right-120",
+      "beginMs": 121.79,
+      "endMs": 129.89,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "turn-right-600",
+      "beginMs": 601.79,
+      "endMs": 612.41,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "turn-right-1000",
+      "beginMs": 1004.05,
+      "endMs": 1014.58,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "reset-right",
+      "beginMs": 780.58,
+      "endMs": 789.91,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "turn-left-120",
+      "beginMs": 124.83,
+      "endMs": 147.37,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "turn-left-600",
+      "beginMs": 601.41,
+      "endMs": 612.25,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "turn-left-1000",
+      "beginMs": 1000.6,
+      "endMs": 1012.05,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "reset-left",
+      "beginMs": 786.88,
+      "endMs": 796.78,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "late-right-120",
+      "beginMs": 120.97,
+      "endMs": 141.73,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "late-right-600",
+      "beginMs": 603.99,
+      "endMs": 616.71,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "late-right-1000",
+      "beginMs": 1007.87,
+      "endMs": 1019.18,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "late-left-120",
+      "beginMs": 120.11,
+      "endMs": 139.39,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "late-left-600",
+      "beginMs": 610.18,
+      "endMs": 621.8,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "late-left-1000",
+      "beginMs": 1010.3,
+      "endMs": 1020.77,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "repeat-right-120",
+      "beginMs": 121.74,
+      "endMs": 131.74,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "repeat-right-600",
+      "beginMs": 603.19,
+      "endMs": 616.07,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "repeat-right-1000",
+      "beginMs": 1003.25,
+      "endMs": 1010.97,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "repeat-left-120",
+      "beginMs": 122.36,
+      "endMs": 128.57,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "repeat-left-600",
+      "beginMs": 601.69,
+      "endMs": 610.31,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "repeat-left-1000",
+      "beginMs": 1000.42,
+      "endMs": 1006.13,
+      "checked": false,
+      "click": true
+    }
+  ]
+}

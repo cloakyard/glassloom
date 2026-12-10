@@ -1,0 +1,70 @@
+---
+const states = [
+  ["off", "Off", "Both items are off. The glass picks up the teal background."],
+  ["mixed", "Mixed", "One item is selected. The button still looks off, but accessibility reports a mixed value. One click selects both items."],
+  ["on", "On", "Both items are selected. The accent now fills the button, with a narrow reflection along each horizontal edge."],
+  ["on-down", "Held", "Pressing the selected button changes its shade. Drag outside to restore the accent without changing the selection."],
+  ["disabled-on", "Disabled", "Disabling a selected button softens the accent. The selection stays on and the button stops accepting clicks."],
+] as const;
+const sources = [
+  ["SwiftUI", "{theme}/swiftui", 680],
+  ["Mac", "{theme}/gpui", 682],
+  ["Linux", "linux/{theme}/x11-2", 400],
+] as const;
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/toggle-button/{light,dark}/{swiftui,gpui}/{off,mixed,on,on-down,disabled-on}.png",
+  "../../../evidence/interaction/toggle-button/linux/{light,dark}/x11-2/{off,mixed,on,on-down,disabled-on}.png",
+], { eager: true, query: "?url", import: "default" });
+---
+<section id="glass-toggle-button" class="measurement-study" tabindex="-1">
+  <h2>A button that stays selected</h2>
+  <p>Soundings controls two map layers. Compare the SwiftUI toggle with Glassloom on macOS and Linux. Each image comes from a window captured at 2×.</p>
+  <fieldset class="picker">
+    <legend>Button state</legend>
+    <div class="air-segments">
+      {states.map(([id, label]) => <label class="air-segment">
+        <input type="radio" name="toggle-button" value={id} checked={id === "on"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {states.map(([id, label, caption]) => <div data-phase={id}>
+    {(["light", "dark"] as const).map(theme => (
+      <figure class={"capture-" + theme} data-state={id}>
+        <div class="comparison">
+          {sources.map(([name, folder, height]) => {
+            const path = folder.replace("{theme}", theme);
+            const src = images[`../../../evidence/interaction/toggle-button/${path}/${id}.png`];
+            if (!src) throw new Error("Missing toggle button " + path + "/" + id);
+            return <div class="sample">
+              <span>{name}</span>
+              <div class="crop">
+                <img src={src} width="720" height={height} loading="lazy"
+                  alt={`${name === "SwiftUI" ? name : "Glassloom on " + name} toggle button in ${theme} mode, ${label.toLowerCase()}`} />
+              </div>
+            </div>;
+          })}
+        </div>
+        <figcaption>{caption} The Linux font makes the button a few points wider.</figcaption>
+        <p class="study-links"><a href="/source/toggle-button.txt">Mac results</a><a href={`/source/toggle-button-linux-${theme}.txt`}>Linux results</a><a href="/guide/#add-a-toggle-button">Use the toggle button</a></p>
+      </figure>
+    ))}
+  </div>)}
+  <p>With Keyboard Navigation on, both buttons kept their focus ring when disabled. On this Mac, Space still changed the SwiftUI selection. Glassloom blocked the change. <a href="/source/toggle-button-navigation.txt">Compare the keyboard replay</a></p>
+</section>
+<style>
+  #glass-toggle-button:has([value="off"]:checked) [data-phase]:not([data-phase="off"]),
+  #glass-toggle-button:has([value="mixed"]:checked) [data-phase]:not([data-phase="mixed"]),
+  #glass-toggle-button:has([value="on"]:checked) [data-phase]:not([data-phase="on"]),
+  #glass-toggle-button:has([value="on-down"]:checked) [data-phase]:not([data-phase="on-down"]),
+  #glass-toggle-button:has([value="disabled-on"]:checked) [data-phase]:not([data-phase="disabled-on"]) { display: none; }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); }
+  .sample { text-align: center; font-size: var(--air-text-label); }
+  .crop { margin-block-start: var(--air-space-8); aspect-ratio: 144 / 76; position: relative; overflow: hidden; }
+  .crop img { position: absolute; inline-size: 250%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  @media (max-width: 36rem) {
+    .comparison { grid-template-columns: 1fr; }
+    .sample { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; text-align: start; }
+    .crop { margin: 0; aspect-ratio: 144 / 48; }
+  }
+</style>

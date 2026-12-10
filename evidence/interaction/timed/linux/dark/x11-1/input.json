@@ -1,0 +1,578 @@
+{
+  "backend": "x11",
+  "samples": {
+    "down-0": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 1.0
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 0.22435504200001333,
+      "seconds": 0.20202958300001228
+    },
+    "down-1": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.8928308806981599
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 0.7232504170000311,
+      "seconds": 0.7003209590000097
+    },
+    "down-2": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.6458207237707787
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 1.2258221260000255,
+      "seconds": 1.2005230010000218
+    },
+    "down-3": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.3984538744756616
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 1.7254384590000313,
+      "seconds": 1.7020540839999967
+    },
+    "down-4": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.1746144534956101
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 2.1744231680000325,
+      "seconds": 2.1502965840000456
+    },
+    "down-5": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.0
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 2.7239485850000165,
+      "seconds": 2.7003255430000195
+    },
+    "idle": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.5
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.5
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.5
+        },
+        "Sync": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.5
+        }
+      },
+      "readEnd": 2.1318880840000247,
+      "seconds": 2.1051453339999853
+    },
+    "interrupt": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.5
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.5
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.5
+        },
+        "Sync": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.5
+        }
+      },
+      "readEnd": 0.27231599999998934,
+      "seconds": 0.25048508399999037
+    },
+    "known": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.25
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.25
+        }
+      },
+      "readEnd": 0.2570338340000262,
+      "seconds": 0.23509866699998838
+    },
+    "restart": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.16084287164497563
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 0.8028479170000082,
+      "seconds": 0.7803437089999647
+    },
+    "stepped-0": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.0
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 0.22400833299997203,
+      "seconds": 0.20268333299998176
+    },
+    "stepped-1": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.25
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 0.7243997919999856,
+      "seconds": 0.7029601670000147
+    },
+    "stepped-2": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.5
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 1.2235351260000016,
+      "seconds": 1.2000815420000208
+    },
+    "stepped-3": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.75
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 1.723175208999976,
+      "seconds": 1.7002668760000006
+    },
+    "stepped-4": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 1.0
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 2.1725795429999835,
+      "seconds": 2.1501036679999856
+    },
+    "stepped-5": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 1.0
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 2.7262087510000015,
+      "seconds": 2.701550542999996
+    },
+    "up-0": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.0
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 0.22529975000003333,
+      "seconds": 0.20291858400003093
+    },
+    "up-1": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.10754582790083625
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 0.7214534590000312,
+      "seconds": 0.7001315420000083
+    },
+    "up-2": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.3547082878639354
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 1.222147667999991,
+      "seconds": 1.2001262510000288
+    },
+    "up-3": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.601650826475212
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 1.7235987509999973,
+      "seconds": 1.7013918760000024
+    },
+    "up-4": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 0.8146813831522466
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 2.1743605430000343,
+      "seconds": 2.1519382930000006
+    },
+    "up-5": {
+      "nodes": {
+        "Capacity": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Download": {
+          "busy": false,
+          "role": "progress bar",
+          "value": 1.0
+        },
+        "Reserve": {
+          "busy": false,
+          "role": "level bar",
+          "value": 0.25
+        },
+        "Sync": {
+          "busy": true,
+          "role": "progress bar",
+          "value": null
+        }
+      },
+      "readEnd": 2.721789751000017,
+      "seconds": 2.7001425430000268
+    }
+  },
+  "scale": 1
+}

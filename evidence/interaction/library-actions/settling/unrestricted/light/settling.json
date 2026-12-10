@@ -1,0 +1,44 @@
+{
+  "backend": "wayland",
+  "scale": 2,
+  "appearance": "light",
+  "cpu_quota": "unrestricted",
+  "states": [
+    {
+      "state": "reviewed",
+      "elapsed_ms": 505
+    },
+    {
+      "state": "reviewed-1s",
+      "elapsed_ms": 1053
+    },
+    {
+      "state": "reviewed-2s",
+      "elapsed_ms": 2051
+    },
+    {
+      "state": "removed",
+      "elapsed_ms": 504
+    },
+    {
+      "state": "removed-1s",
+      "elapsed_ms": 1053
+    },
+    {
+      "state": "removed-2s",
+      "elapsed_ms": 2054
+    },
+    {
+      "state": "navigate",
+      "elapsed_ms": 499
+    },
+    {
+      "state": "navigate-1s",
+      "elapsed_ms": 1050
+    },
+    {
+      "state": "navigate-2s",
+      "elapsed_ms": 2052
+    }
+  ]
+}

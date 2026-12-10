@@ -43,7 +43,9 @@ impl DirectXRenderer {
 
 impl GlassPass {
     fn draw_lens(&self, context: &ID3D11DeviceContext, resources: &DirectXResources, q: &Quad) {
-        let paint = if (q.glass_members > 1 || q.glass_button != 0) && q.glass_inactive == 0 {
+        let paint = if (q.glass_members > 1 || q.glass_button != 0 || q.glass_spacing < 0.)
+            && q.glass_inactive == 0
+        {
             q.bounds.dilate(ScaledPixels(q.glass_scale.ceil()))
         } else {
             q.bounds

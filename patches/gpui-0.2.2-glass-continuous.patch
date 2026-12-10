@@ -1,0 +1,78 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -75,5 +75,5 @@
+   Quad quad = quads[quad_id];
+   // Leave room for the thin outside edge without moving the lens or its content mask.
+-  if ((quad.glass_members > 1 || quad.glass_button) && !quad.glass_inactive && !quad.glass_increased_contrast) {
++  if ((quad.glass_members > 1 || quad.glass_button || quad.glass_spacing < 0.0) && !quad.glass_inactive && !quad.glass_increased_contrast) {
+     float pad = ceil(quad.glass_scale);
+     quad.bounds.origin.x -= pad;
+@@ -1258,2 +1258,38 @@
++// SwiftUI's continuous corner has three cubic segments per quadrant.
++// Fold around the diagonal so only a shoulder or the center arc is needed.
++// Coordinates are in radii, measured from the circular corner's center.
++static float3 continuous_member(float2 local, float2 half_size, float radius, float3 circular) {
++  auto q = (abs(local) - half_size) / radius + 1.0;
++  auto swap_axes = q.x > q.y;
++  auto p = swap_axes ? q.yx : q;
++  auto room = swap_axes ? half_size.y : half_size.x;
++  auto extension = clamp(room / radius - 1.0, 0.0, 0.528665);
++  if (p.x <= -extension || p.y < 0.30) { return circular; }
++
++  auto join = float2(0.368506, 0.925089);
++  auto middle = (p.x - join.x) * 0.925089 > (p.y - join.y) * 0.368506;
++  auto a = middle ? join : float2(-extension, 1.0);
++  auto b = middle ? float2(0.627176, 0.83094) : float2(0.04 - 0.24307 * extension, 1.0);
++  auto c = middle ? float2(0.83094, 0.627176) : float2(0.18 - 0.09154 * extension, 1.0);
++  auto d = middle ? join.yx : join;
++  // Project onto the cubic, starting at the chord and refining twice.
++  auto u = 3.0 * (b - a);
++  auto v = 3.0 * (c - b) - u;
++  auto w = d - a - u - v;
++  auto chord = d - a;
++  auto t0 = clamp(dot(p - a, chord) / dot(chord, chord), 0.0, 1.0);
++  auto g0 = u + t0 * (2.0 * v + t0 * 3.0 * w);
++  auto e0 = p - a - t0 * (u + t0 * (v + t0 * w));
++  auto t1 = clamp(t0 + dot(e0, g0) / dot(g0, g0), 0.0, 1.0);
++  auto g1 = u + t1 * (2.0 * v + t1 * 3.0 * w);
++  auto e1 = p - a - t1 * (u + t1 * (v + t1 * w));
++  auto t = clamp(t1 + dot(e1, g1) / dot(g1, g1), 0.0, 1.0);
++  auto g = u + t * (2.0 * v + t * 3.0 * w);
++  auto n = normalize(float2(-g.y, g.x));
++  auto delta = p - a - t * (u + t * (v + t * w));
++  auto normal = (swap_axes ? n.yx : n) * sign(local);
++  return float3(normal, dot(delta, n) * radius);
++}
++
+ // In-window material probe. The texture is the GPUI scene up to this quad.
+ fragment float4 glass_fragment(QuadFragmentInput input [[stage_in]],
+@@ -1298,4 +1334,9 @@
+   }
+   float3 member = glass_member(relative, memberHalf, radius);
++  // A single lens has no join. Negative spacing requests continuous corners.
++  bool continuous = q.glass_members == 1 && q.glass_spacing < 0.0 && radius > 0.0;
++  if (continuous) {
++    member = continuous_member(relative, memberHalf, radius, member);
++  }
+   float distance = member.z;
+   float2 normal = q.glass_vertical != 0 ? member.yx : member.xy;
+@@ -1319,5 +1360,9 @@
+   float groupWeight = group ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
+   bool button = q.glass_button && !q.glass_inactive && !q.glass_increased_contrast;
++  // Continuous Regular glass keeps the backdrop hue in the narrow crest.
+   float rimWeight = button ? 1.0 : groupWeight;
++  if (continuous && !q.glass_inactive && !q.glass_increased_contrast) {
++    rimWeight = saturate(1.0 - abs(2.0 * q.glass_strength - 1.0));
++  }
+   // The outside keyline is strongest on vertical sides. Only the uncovered fraction shows.
+   float shadow = 0.0;
+@@ -1616,4 +1661,9 @@
+     float halo = (q.glass_dark ? 0.16 : 0.11) * facing * facing * exp(-inset / 3.0);
+     float3 tint = q.glass_dark && !button ? mix(color, float3(0.42), 0.28) : color;
++    if (continuous) {
++      peak = q.glass_dark ? 0.58 : 0.35;
++      reflection = peak * vertical * vertical * saturate(2.0 * (1.05 - inset));
++      halo = (q.glass_dark ? 0.21 : 0.095) * facing * facing * exp(-inset / 2.1);
++    }
+     if (button && q.glass_dark) {
+       // A neutral reflection stays visible on charcoal. Colored faces carry

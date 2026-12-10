@@ -4,7 +4,7 @@ import ScreenCaptureKit
 typealias SliderCommand = @MainActor (Int32) -> Int32
 
 @available(macOS 26, *)
-private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, command: @escaping SliderCommand) async throws {
+private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped: Bool, command: @escaping SliderCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
     let config = recording.config
     guard scale == 2, config.width == 720, [680, 682].contains(config.height) else {
@@ -20,7 +20,7 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, command
     let start = CMClockGetTime(CMClockGetHostTimeClock()).seconds
     func elapsed() -> Double { (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000 }
     var events = [[String: Any]]()
-    var x: CGFloat = 180
+    var x: CGFloat = stepped ? 205 : 180
     func phase(_ name: String, _ type: NSEvent.EventType?, _ to: CGFloat,
                steps: Int = 1, interval: Int = 0, hold: Int = 400) async throws {
         let from = x
@@ -34,16 +34,26 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, command
         try await Task.sleep(for: .milliseconds(hold))
         events.append(["name": name, "from": from, "to": to, "times": times, "end": elapsed()])
     }
-    try await phase("rest", nil, 180)
-    try await phase("lift", .leftMouseDown, 180)
-    try await phase("slow", .leftMouseDragged, 240, steps: 12, interval: 40)
-    try await phase("fast", .leftMouseDragged, 120, steps: 12, interval: 16)
-    try await phase("out", .leftMouseDragged, 216, steps: 8, interval: 16, hold: 16)
-    try await phase("back", .leftMouseDragged, 144, steps: 6, interval: 16)
-    try await phase("release", .leftMouseUp, 144, hold: 500)
-    try await phase("relift", .leftMouseDown, 144)
-    try await phase("return", .leftMouseDragged, 180, steps: 6, interval: 20, hold: 20)
-    try await phase("drop", .leftMouseUp, 180, hold: 600)
+    if stepped {
+        try await phase("rest", nil, 205)
+        try await phase("lift", .leftMouseDown, 205)
+        for leg in 0..<8 {
+            try await phase("drag-\(leg)", .leftMouseDragged, leg.isMultiple(of: 2) ? 105 : 205,
+                            steps: 10, interval: 16, hold: 500)
+        }
+        try await phase("release", .leftMouseUp, 205, hold: 500)
+    } else {
+        try await phase("rest", nil, 180)
+        try await phase("lift", .leftMouseDown, 180)
+        try await phase("slow", .leftMouseDragged, 240, steps: 12, interval: 40)
+        try await phase("fast", .leftMouseDragged, 120, steps: 12, interval: 16)
+        try await phase("out", .leftMouseDragged, 216, steps: 8, interval: 16, hold: 16)
+        try await phase("back", .leftMouseDragged, 144, steps: 6, interval: 16)
+        try await phase("release", .leftMouseUp, 144, hold: 500)
+        try await phase("relift", .leftMouseDown, 144)
+        try await phase("return", .leftMouseDragged, 180, steps: 6, interval: 20, hold: 20)
+        try await phase("drop", .leftMouseUp, 180, hold: 600)
+    }
     try await stream.stopCapture()
     try frames.queue.sync { try frames.save(directory) }
     let ws = NSWorkspace.shared
@@ -54,6 +64,12 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, command
         "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
         "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
         "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast]
+    if stepped {
+        let count = await command(5)
+        var values = [Int32]()
+        for i in 0..<count { values.append(await command(100 + i)) }
+        receipt["edits"] = values
+    }
     if let mode = ProcessInfo.processInfo.environment["GLASS_SLIDER_SCHEDULE"] {
         receipt["schedule"] = mode
         if mode != "swiftui" {
@@ -67,13 +83,13 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, command
         .write(to: directory.appendingPathComponent("timeline.json"))
 }
 @available(macOS 26, *)
-@MainActor func startSliderReplay(window: NSWindow, directory: URL, command: @escaping SliderCommand) {
+@MainActor func startSliderReplay(window: NSWindow, directory: URL, stepped: Bool = false, command: @escaping SliderCommand) {
     Task { @MainActor in
         do {
             try await Task.sleep(for: .milliseconds(900))
             guard window.isKeyWindow else { throw ReplayError(message: "Slider window must be key") }
             try await recordSlider(windowID: window.windowNumber, scale: window.backingScaleFactor,
-                                   directory: directory, command: command)
+                                   directory: directory, stepped: stepped, command: command)
             guard window.isKeyWindow else { throw ReplayError(message: "Slider window lost focus") }
             _ = command(9)
             NSApp.terminate(nil)
@@ -90,7 +106,8 @@ public func startGPUISliderReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
         _ command: @escaping @convention(c) (UnsafeMutableRawPointer, Int32) -> Int32) {
     guard #available(macOS 26, *) else { fatalError("Slider comparison requires macOS 26 or newer") }
     let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
-    startSliderReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) {
+    let stepped = ProcessInfo.processInfo.environment["GLASS_SLIDER_STEPPED"] == "1"
+    startSliderReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path)), stepped: stepped) {
         command(context, $0)
     }
 }

@@ -8,20 +8,57 @@
 //! positions. Breaking changes require a new minor version. Pin the matching
 //! renderer for each platform. Pixel calibration and timing can change.
 
+mod activity;
+mod adaptive;
+pub use adaptive::{GlassGeometry, GlassGeometryReader, GlassViewThatFits};
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
+mod checkbox;
+mod collection;
+pub use checkbox::{CheckState, GlassCheckbox};
+pub use collection::{
+    GlassGrid, GlassGridRow, GlassScrollAnchor, GlassScrollReader, GlassScrollView,
+};
+mod drawing;
+pub use drawing::{GlassCanvas, GlassContainerShape, GlassDrawing, GlassPath};
+mod editor;
+mod field;
+pub use field::{
+    GlassField, GlassFieldClipboard, GlassFieldSubmit, GlassSecureField, GlassTextField,
+};
 mod focus;
+mod form;
+pub use form::{GlassForm, GlassGroup, GlassGroupBox, GlassLabeledContent};
+mod bitmap;
+pub use bitmap::GlassImage;
+mod gradient;
+pub use gradient::{GlassColor, GlassGradient};
+mod indicators;
+mod progress_timer;
+pub use indicators::{GlassGauge, GlassProgressView};
 mod frame;
 pub use frame::{GlassBuffering, request_glass_frame};
+mod label;
+pub use label::{GlassLabel, GlassLabelStyle, GlassText};
+mod list;
+pub use list::{GlassList, GlassListRow, GlassListSection, GlassListState};
 mod menu;
+mod navigation;
 pub use menu::GlassMenu;
+pub use navigation::{
+    GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack, GlassTab, GlassTabView,
+};
 mod pair_motion;
 pub use pair_motion::GlassPairMotion;
 mod picker;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod picker_access;
 pub use picker::GlassSegmentedPicker;
+mod search;
+pub use search::{GlassContentUnavailableView, GlassSearch, GlassSearchSubmit};
+mod shape;
+pub use shape::GlassShape;
 mod sheet;
 mod sheet_motion;
 pub use sheet::{GlassSheet, SheetAction};
@@ -30,14 +67,29 @@ mod slider;
 mod slider_access;
 mod slider_control;
 pub use slider_control::GlassSlider;
+mod split;
+pub use split::GlassSplitView;
+mod stack;
+pub use stack::{GlassLayers, GlassStack};
+mod stepper;
+pub use stepper::GlassStepper;
+mod settings_window;
 mod switch;
+mod toolbar;
 mod toolbar_group;
-pub use button::{GlassButton, GlassButtonSize};
+mod toolbar_highlight;
+mod window_group;
+#[cfg(target_os = "windows")]
+mod windows_access;
+pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle, GlassLink};
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
+pub use settings_window::GlassSettingsWindow;
 pub use slider::GlassSliderThumb;
 pub use switch::GlassSwitch;
+pub use toolbar::GlassToolbar;
 pub use toolbar_group::GlassToolbarGroup;
+pub use window_group::GlassWindowGroup;
 
 // Read the per-window snapshot once per control. GPUI refreshes idle windows
 // from NSWorkspace display notifications, including when the theme is unchanged.
@@ -100,6 +152,7 @@ pub struct GlassSurface {
     paired_tones: Option<[u8; 2]>,
     refracts: bool,
     button_rim: bool,
+    continuous: bool,
     axis: Axis,
     diameters: [Pixels; 3],
     explicit_gaps: Option<[Pixels; 2]>,
@@ -137,6 +190,7 @@ impl GlassSurface {
             paired_tones: None,
             refracts: true,
             button_rim: false,
+            continuous: false,
             axis: Axis::Horizontal,
             diameters: [Pixels::ZERO; 3],
             explicit_gaps: None,
@@ -376,7 +430,7 @@ impl GlassSurface {
                 self.strength,
                 brightness,
                 geometry.offset,
-                self.spacing,
+                self.join_spacing(),
                 self.members,
                 self.axis == Axis::Vertical,
                 self.diameters.map(f32::from),
@@ -415,6 +469,7 @@ impl GlassSurface {
                 };
                 let member = Bounds::new(bounds.origin + gpui::point(x, y), gpui::size(w, h));
                 let mut quad = fill(member, color).corner_radii(radius);
+                let mut rim = None;
                 if let Some([_, edge]) = self.paired_tones {
                     // Reduced SwiftUI glass keeps a bright horizontal rim.
                     // Use the quad's own border, tapering around the caps.
@@ -426,6 +481,7 @@ impl GlassSurface {
                         0.6 * (self.strength * 2.).min(1.)
                     };
                     let width = px(0.8 + extra).min(h * 0.5);
+                    rim = Some((width, rgb(u32::from(edge) * 0x010101)));
                     quad = quad
                         .border_widths(gpui::Edges {
                             top: width,
@@ -433,6 +489,13 @@ impl GlassSurface {
                             ..Default::default()
                         })
                         .border_color(rgb(u32::from(edge) * 0x010101));
+                }
+                if self.continuous
+                    && self.members == 1
+                    && radius > Pixels::ZERO
+                    && shape::paint_continuous(member, radius, color, rim, window)
+                {
+                    return false;
                 }
                 window.paint_quad(quad);
                 let gap = match (i, self.explicit_gaps) {

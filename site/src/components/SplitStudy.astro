@@ -1,0 +1,74 @@
+---
+import mac from "../../../evidence/interaction/splits/results.json";
+import light from "../../../evidence/interaction/splits/linux/light/results.json";
+import dark from "../../../evidence/interaction/splits/linux/dark/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/splits/**/{initial,grip,leading,trailing,top,bottom}.png",
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const steps = [
+  ["initial", "Equal", "Each divider takes one point between equal panes."],
+  ["grip", "Drag", "A drag starting 2 pt off center moves the divider 30 pt without a jump."],
+  ["leading", "Left", "The blue pane stops shrinking at its minimum width."],
+  ["trailing", "Right", "The orange pane keeps its last 112 pt."],
+  ["top", "Up", "The green pane stops shrinking at its minimum height."],
+  ["bottom", "Down", "The purple pane keeps its last 64 pt."],
+] as const;
+---
+<section id="split-views" tabindex="-1" class="measurement-study">
+  <h2>Resizing two panes</h2>
+  <p>Move the divider between the columns, then try the rows. Each pane has a minimum size, even when the pointer travels beyond the frame.</p>
+  <fieldset class="picker">
+    <legend>Divider position</legend>
+    <div class="air-segments">
+      {steps.map(([key, label]) => <label class="air-segment">
+        <input type="radio" name="split-frame" value={key} checked={key === "leading"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const report = mac[theme];
+    const delta = Math.max(...Object.values(linux).flatMap(({score}) => [score.max_column_error_pt, score.max_row_error_pt]));
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class="crop">
+            {steps.map(([key, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/splits/" + prefix + theme + "/" + folder + "/" + key + ".png";
+              if (!captures[path]) throw new Error("Missing split capture " + path);
+              return <img data-split={key} src={captures[path]} width={folder === "x11-1" ? 448 : 896}
+                height={folder === "x11-1" ? 352 : folder === "gpui" ? 706 : 704}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        {steps.map(([key, , description]) => {
+          const [width, height] = report.swiftui.leading_sizes_pt[key];
+          return <span data-split={key}>{description} In SwiftUI the blue pane is {width} pt wide and the green pane is {height} pt tall.</span>;
+        })}
+        <p>Both divider positions matched SwiftUI at 2× across {report.score.pointer_states} pointer states. At 1× on Linux, rounding moved an edge by up to {delta} pt.</p>
+        <span class="study-links"><a href="/source/splits-mac.txt">Mac measurements</a><a href={"/source/splits-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#resize-two-panes">Build a split view</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #split-views:not(:has([value="initial"]:checked)) [data-split="initial"],
+  #split-views:not(:has([value="grip"]:checked)) [data-split="grip"],
+  #split-views:not(:has([value="leading"]:checked)) [data-split="leading"],
+  #split-views:not(:has([value="trailing"]:checked)) [data-split="trailing"],
+  #split-views:not(:has([value="top"]:checked)) [data-split="top"],
+  #split-views:not(:has([value="bottom"]:checked)) [data-split="bottom"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; aspect-ratio: 448 / 320; border-radius: var(--air-radius-control); }
+  .crop img { display: block; margin-block-start: -6.25%; }
+</style>

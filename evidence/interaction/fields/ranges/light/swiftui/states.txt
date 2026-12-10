@@ -1,0 +1,24 @@
+name name= masked=0 focus=name selection=0+0 clip=empty submits=0
+phrase name=lake lake masked=0 focus=name selection=0+9 clip=empty submits=0
+two-words name=lake lake masked=0 focus=name selection=9+0 clip=empty submits=0
+second name=lake lake masked=0 focus=name selection=5+4 clip=empty submits=0
+replace name=lake l masked=0 focus=name selection=6+0 clip=empty submits=0
+undo-edit name=lake lake masked=0 focus=name selection=5+4 clip=empty submits=0
+first name=lake lake masked=0 focus=name selection=0+4 clip=empty submits=0
+whole name=lake lake masked=0 focus=name selection=0+9 clip=empty submits=0
+unicode name=a🌊é lake masked=0 focus=name selection=0+10 clip=empty submits=0
+start name=a🌊é lake masked=0 focus=name selection=0+0 clip=empty submits=0
+after-a name=a🌊é lake masked=0 focus=name selection=1+0 clip=empty submits=0
+wave name=a🌊é lake masked=0 focus=name selection=1+2 clip=empty submits=0
+unicode-pair name=a🌊é lake masked=0 focus=name selection=1+4 clip=empty submits=0
+unicode-replaced name=ap lake masked=0 focus=name selection=2+0 clip=empty submits=0
+unicode-undo name=a🌊é lake masked=0 focus=name selection=1+4 clip=empty submits=0
+copy-range name=a🌊é lake masked=0 focus=name selection=0+10 clip=empty submits=0
+copy-marker name=a🌊é lake masked=0 focus=name selection=0+10 clip=unicode submits=0
+password name=a🌊é lake masked=0 focus=password selection=0+0 clip=unicode submits=0
+mask name=a🌊é lake masked=1 focus=password selection=1+0 clip=unicode submits=0
+more name=a🌊é lake masked=2 focus=password selection=2+0 clip=unicode submits=0
+masked-three name=a🌊é lake masked=3 focus=password selection=3+0 clip=unicode submits=0
+select-mask name=a🌊é lake masked=3 focus=password selection=0+3 clip=unicode submits=0
+blocked-cut name=a🌊é lake masked=3 focus=password selection=0+3 clip=unicode submits=0
+blocked-copy name=a🌊é lake masked=3 focus=password selection=0+3 clip=unicode submits=0

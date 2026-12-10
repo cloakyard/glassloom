@@ -1,0 +1,1876 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "states": {
+        "wide": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                24.0,
+                40.0,
+                60.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                168.0,
+                34.0,
+                196.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                304.0,
+                38.0,
+                344.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                92.0,
+                242.0,
+                116.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                100.0,
+                150.0,
+                116.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                452.0,
+                131.0,
+                496.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                472.0,
+                32.0,
+                496.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                464.0,
+                160.0,
+                496.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            92.0,
+            92.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 23.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 23.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.33
+            }
+          }
+        },
+        "compact": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                160.0,
+                40.0,
+                196.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                104.0,
+                34.0,
+                132.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                24.0,
+                38.0,
+                64.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                84.0,
+                242.0,
+                108.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                84.0,
+                150.0,
+                100.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                384.0,
+                131.0,
+                428.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                384.0,
+                32.0,
+                408.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                384.0,
+                160.0,
+                416.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            24.0,
+            12.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 23.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 23.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.33
+            }
+          }
+        },
+        "restored": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                24.0,
+                40.0,
+                60.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                168.0,
+                34.0,
+                196.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                304.0,
+                38.0,
+                344.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                92.0,
+                242.0,
+                116.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                100.0,
+                150.0,
+                116.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                452.0,
+                131.0,
+                496.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                472.0,
+                32.0,
+                496.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                464.0,
+                160.0,
+                496.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            92.0,
+            92.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 23.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 23.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.33
+            }
+          }
+        }
+      },
+      "hits": [
+        "mint",
+        "blue",
+        "coral",
+        "mint"
+      ],
+      "restoration_max_rgb": 0
+    },
+    "gpui": {
+      "states": {
+        "wide": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                24.0,
+                40.0,
+                60.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                168.0,
+                34.0,
+                196.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                304.0,
+                38.0,
+                344.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                92.0,
+                242.0,
+                116.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                100.0,
+                150.0,
+                116.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                452.0,
+                131.0,
+                496.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                472.0,
+                32.0,
+                496.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                464.0,
+                160.0,
+                496.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            92.0,
+            92.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 24.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 24.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.0
+            }
+          }
+        },
+        "compact": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                160.0,
+                40.0,
+                196.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                104.0,
+                34.0,
+                132.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                24.0,
+                38.0,
+                64.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                84.0,
+                242.0,
+                108.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                84.0,
+                150.0,
+                100.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                384.0,
+                131.0,
+                428.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                384.0,
+                32.0,
+                408.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                384.0,
+                160.0,
+                416.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            24.0,
+            12.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 24.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 24.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.0
+            }
+          }
+        },
+        "restored": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                24.0,
+                40.0,
+                60.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                168.0,
+                34.0,
+                196.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                304.0,
+                38.0,
+                344.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                92.0,
+                242.0,
+                116.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                100.0,
+                150.0,
+                116.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                452.0,
+                131.0,
+                496.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                472.0,
+                32.0,
+                496.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                464.0,
+                160.0,
+                496.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            92.0,
+            92.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 24.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 24.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.0
+            }
+          }
+        }
+      },
+      "hits": [
+        "mint",
+        "blue",
+        "coral",
+        "mint"
+      ],
+      "restoration_max_rgb": 0
+    },
+    "score": {
+      "max_edge_error_pt": 0,
+      "max_divider_error_pt": 0,
+      "max_contrast_error": 1.0,
+      "restored": true
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "states": {
+        "wide": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                24.0,
+                40.0,
+                60.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                168.0,
+                34.0,
+                196.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                304.0,
+                38.0,
+                344.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                92.0,
+                242.0,
+                116.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                100.0,
+                150.0,
+                116.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                452.0,
+                131.0,
+                496.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                472.0,
+                32.0,
+                496.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                464.0,
+                160.0,
+                496.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            92.0,
+            92.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.33
+            }
+          }
+        },
+        "compact": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                160.0,
+                40.0,
+                196.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                104.0,
+                34.0,
+                132.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                24.0,
+                38.0,
+                64.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                84.0,
+                242.0,
+                108.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                84.0,
+                150.0,
+                100.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                384.0,
+                131.0,
+                428.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                384.0,
+                32.0,
+                408.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                384.0,
+                160.0,
+                416.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            24.0,
+            12.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.33
+            }
+          }
+        },
+        "restored": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                24.0,
+                40.0,
+                60.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                168.0,
+                34.0,
+                196.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                304.0,
+                38.0,
+                344.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                92.0,
+                242.0,
+                116.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                100.0,
+                150.0,
+                116.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                452.0,
+                131.0,
+                496.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                472.0,
+                32.0,
+                496.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                464.0,
+                160.0,
+                496.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            92.0,
+            92.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 15.33
+            }
+          }
+        }
+      },
+      "hits": [
+        "mint",
+        "blue",
+        "coral",
+        "mint"
+      ],
+      "restoration_max_rgb": 2
+    },
+    "gpui": {
+      "states": {
+        "wide": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                24.0,
+                40.0,
+                60.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                168.0,
+                34.0,
+                196.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                304.0,
+                38.0,
+                344.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                92.0,
+                242.0,
+                116.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                100.0,
+                150.0,
+                116.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                452.0,
+                131.0,
+                496.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                472.0,
+                32.0,
+                496.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                464.0,
+                160.0,
+                496.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            92.0,
+            92.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 14.0
+            }
+          }
+        },
+        "compact": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                160.0,
+                40.0,
+                196.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                104.0,
+                34.0,
+                132.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                24.0,
+                38.0,
+                64.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                84.0,
+                242.0,
+                108.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                84.0,
+                150.0,
+                100.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                384.0,
+                131.0,
+                428.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                384.0,
+                32.0,
+                408.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                384.0,
+                160.0,
+                416.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            24.0,
+            12.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 14.0
+            }
+          }
+        },
+        "restored": {
+          "tiles": {
+            "spacers-coral": {
+              "bounds": [
+                24.0,
+                40.0,
+                60.0,
+                56.0
+              ],
+              "area": 576.0
+            },
+            "spacers-mint": {
+              "bounds": [
+                168.0,
+                34.0,
+                196.0,
+                62.0
+              ],
+              "area": 784.0
+            },
+            "spacers-blue": {
+              "bounds": [
+                304.0,
+                38.0,
+                344.0,
+                58.0
+              ],
+              "area": 800.0
+            },
+            "aligned-coral": {
+              "bounds": [
+                160.0,
+                84.0,
+                200.0,
+                116.0
+              ],
+              "area": 1280.0
+            },
+            "aligned-mint": {
+              "bounds": [
+                210.0,
+                92.0,
+                242.0,
+                116.0
+              ],
+              "area": 768.0
+            },
+            "aligned-blue": {
+              "bounds": [
+                126.0,
+                100.0,
+                150.0,
+                116.0
+              ],
+              "area": 384.0
+            },
+            "separated-coral": {
+              "bounds": [
+                145.5,
+                146.0,
+                173.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "separated-blue": {
+              "bounds": [
+                194.5,
+                146.0,
+                222.5,
+                170.0
+              ],
+              "area": 672.0
+            },
+            "column-coral": {
+              "bounds": [
+                452.0,
+                131.0,
+                496.0,
+                147.0
+              ],
+              "area": 704.0
+            },
+            "column-mint": {
+              "bounds": [
+                472.0,
+                32.0,
+                496.0,
+                52.0
+              ],
+              "area": 480.0
+            },
+            "column-blue": {
+              "bounds": [
+                464.0,
+                160.0,
+                496.0,
+                178.0
+              ],
+              "area": 576.0
+            },
+            "layers-coral": {
+              "bounds": [
+                220.0,
+                254.0,
+                300.0,
+                286.0
+              ],
+              "area": 1152.0
+            },
+            "layers-mint": {
+              "bounds": [
+                250.0,
+                260.0,
+                270.0,
+                280.0
+              ],
+              "area": 400.0
+            },
+            "layers-blue": {
+              "bounds": [
+                238.0,
+                234.0,
+                282.0,
+                306.0
+              ],
+              "area": 2768.0
+            }
+          },
+          "spacers_pt": [
+            92.0,
+            92.0
+          ],
+          "dividers": {
+            "row": {
+              "center_pt": 184.0,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "column": {
+              "center_pt": 153.5,
+              "thickness_pt": 1.0,
+              "contrast": 21.0
+            },
+            "glass": {
+              "center_pt": 270.0,
+              "thickness_pt": 1.0,
+              "contrast": 14.0
+            }
+          }
+        }
+      },
+      "hits": [
+        "mint",
+        "blue",
+        "coral",
+        "mint"
+      ],
+      "restoration_max_rgb": 0
+    },
+    "score": {
+      "max_edge_error_pt": 0,
+      "max_divider_error_pt": 0,
+      "max_contrast_error": 1.33,
+      "restored": true
+    }
+  }
+}

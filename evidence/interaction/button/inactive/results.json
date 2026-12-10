@@ -1,0 +1,470 @@
+{
+  "dark": {
+    "calibration": {
+      "before": {
+        "face": 4.75,
+        "rim": 4.845
+      },
+      "gpui": {
+        "face": 3.667,
+        "rim": 3.851
+      }
+    },
+    "scores": {
+      "blue-early": {
+        "before": {
+          "face": 3.333,
+          "rim": 3.457
+        },
+        "gpui": {
+          "face": 3.0,
+          "rim": 3.236
+        }
+      },
+      "blue-idle": {
+        "before": {
+          "face": 4.333,
+          "rim": 4.318
+        },
+        "gpui": {
+          "face": 2.333,
+          "rim": 2.473
+        }
+      },
+      "blue-settled": {
+        "before": {
+          "face": 3.333,
+          "rim": 3.457
+        },
+        "gpui": {
+          "face": 3.0,
+          "rim": 3.236
+        }
+      },
+      "gold-early": {
+        "before": {
+          "face": 5.0,
+          "rim": 4.966
+        },
+        "gpui": {
+          "face": 2.0,
+          "rim": 2.095
+        }
+      },
+      "gold-idle": {
+        "before": {
+          "face": 4.333,
+          "rim": 4.282
+        },
+        "gpui": {
+          "face": 0.667,
+          "rim": 0.706
+        }
+      },
+      "gold-settled": {
+        "before": {
+          "face": 5.0,
+          "rim": 4.966
+        },
+        "gpui": {
+          "face": 2.0,
+          "rim": 2.095
+        }
+      },
+      "graphite-early": {
+        "before": {
+          "face": 1.333,
+          "rim": 1.636
+        },
+        "gpui": {
+          "face": 5.333,
+          "rim": 5.636
+        }
+      },
+      "graphite-idle": {
+        "before": {
+          "face": 0.333,
+          "rim": 0.539
+        },
+        "gpui": {
+          "face": 4.333,
+          "rim": 4.539
+        }
+      },
+      "graphite-settled": {
+        "before": {
+          "face": 1.333,
+          "rim": 1.636
+        },
+        "gpui": {
+          "face": 5.333,
+          "rim": 5.636
+        }
+      },
+      "gray-early": {
+        "before": {
+          "face": 4.0,
+          "rim": 4.029
+        },
+        "gpui": {
+          "face": 0.0,
+          "rim": 0.247
+        }
+      },
+      "gray-idle": {
+        "before": {
+          "face": 5.0,
+          "rim": 4.927
+        },
+        "gpui": {
+          "face": 1.0,
+          "rim": 1.091
+        }
+      },
+      "gray-settled": {
+        "before": {
+          "face": 4.0,
+          "rim": 4.029
+        },
+        "gpui": {
+          "face": 0.0,
+          "rim": 0.247
+        }
+      },
+      "ivory-early": {
+        "before": {
+          "face": 11.0,
+          "rim": 10.974
+        },
+        "gpui": {
+          "face": 7.0,
+          "rim": 6.974
+        }
+      },
+      "ivory-idle": {
+        "before": {
+          "face": 12.0,
+          "rim": 12.071
+        },
+        "gpui": {
+          "face": 8.0,
+          "rim": 8.071
+        }
+      },
+      "ivory-settled": {
+        "before": {
+          "face": 11.0,
+          "rim": 10.974
+        },
+        "gpui": {
+          "face": 7.0,
+          "rim": 6.974
+        }
+      },
+      "plum-early": {
+        "before": {
+          "face": 4.0,
+          "rim": 4.064
+        },
+        "gpui": {
+          "face": 0.667,
+          "rim": 0.95
+        }
+      },
+      "plum-idle": {
+        "before": {
+          "face": 5.0,
+          "rim": 4.938
+        },
+        "gpui": {
+          "face": 1.0,
+          "rim": 1.143
+        }
+      },
+      "plum-settled": {
+        "before": {
+          "face": 4.0,
+          "rim": 4.064
+        },
+        "gpui": {
+          "face": 0.667,
+          "rim": 0.95
+        }
+      },
+      "teal-early": {
+        "before": {
+          "face": 2.333,
+          "rim": 2.445
+        },
+        "gpui": {
+          "face": 1.667,
+          "rim": 1.922
+        }
+      },
+      "teal-idle": {
+        "before": {
+          "face": 2.333,
+          "rim": 2.359
+        },
+        "gpui": {
+          "face": 1.333,
+          "rim": 1.493
+        }
+      },
+      "teal-settled": {
+        "before": {
+          "face": 2.333,
+          "rim": 2.445
+        },
+        "gpui": {
+          "face": 1.667,
+          "rim": 1.922
+        }
+      }
+    },
+    "validation": {
+      "before": {
+        "face": 4.259,
+        "rim": 4.27
+      },
+      "gpui": {
+        "face": 1.556,
+        "rim": 1.714
+      }
+    }
+  },
+  "light": {
+    "calibration": {
+      "before": {
+        "face": 4.556,
+        "rim": 4.641
+      },
+      "gpui": {
+        "face": 2.528,
+        "rim": 2.785
+      }
+    },
+    "scores": {
+      "blue-early": {
+        "before": {
+          "face": 7.0,
+          "rim": 7.047
+        },
+        "gpui": {
+          "face": 4.333,
+          "rim": 4.523
+        }
+      },
+      "blue-idle": {
+        "before": {
+          "face": 7.0,
+          "rim": 7.103
+        },
+        "gpui": {
+          "face": 4.333,
+          "rim": 4.588
+        }
+      },
+      "blue-settled": {
+        "before": {
+          "face": 7.0,
+          "rim": 7.047
+        },
+        "gpui": {
+          "face": 4.333,
+          "rim": 4.523
+        }
+      },
+      "gold-early": {
+        "before": {
+          "face": 6.0,
+          "rim": 6.014
+        },
+        "gpui": {
+          "face": 5.0,
+          "rim": 5.136
+        }
+      },
+      "gold-idle": {
+        "before": {
+          "face": 5.333,
+          "rim": 5.433
+        },
+        "gpui": {
+          "face": 4.333,
+          "rim": 4.566
+        }
+      },
+      "gold-settled": {
+        "before": {
+          "face": 6.0,
+          "rim": 6.014
+        },
+        "gpui": {
+          "face": 5.0,
+          "rim": 5.136
+        }
+      },
+      "graphite-early": {
+        "before": {
+          "face": 6.333,
+          "rim": 6.451
+        },
+        "gpui": {
+          "face": 2.333,
+          "rim": 2.682
+        }
+      },
+      "graphite-idle": {
+        "before": {
+          "face": 6.333,
+          "rim": 6.542
+        },
+        "gpui": {
+          "face": 2.333,
+          "rim": 2.778
+        }
+      },
+      "graphite-settled": {
+        "before": {
+          "face": 6.333,
+          "rim": 6.451
+        },
+        "gpui": {
+          "face": 2.333,
+          "rim": 2.682
+        }
+      },
+      "gray-early": {
+        "before": {
+          "face": 4.0,
+          "rim": 4.062
+        },
+        "gpui": {
+          "face": 0.0,
+          "rim": 0.31
+        }
+      },
+      "gray-idle": {
+        "before": {
+          "face": 4.0,
+          "rim": 4.154
+        },
+        "gpui": {
+          "face": 0.0,
+          "rim": 0.407
+        }
+      },
+      "gray-settled": {
+        "before": {
+          "face": 4.0,
+          "rim": 4.062
+        },
+        "gpui": {
+          "face": 0.0,
+          "rim": 0.31
+        }
+      },
+      "ivory-early": {
+        "before": {
+          "face": 1.667,
+          "rim": 1.641
+        },
+        "gpui": {
+          "face": 2.333,
+          "rim": 2.394
+        }
+      },
+      "ivory-idle": {
+        "before": {
+          "face": 1.667,
+          "rim": 1.721
+        },
+        "gpui": {
+          "face": 2.333,
+          "rim": 2.489
+        }
+      },
+      "ivory-settled": {
+        "before": {
+          "face": 1.667,
+          "rim": 1.641
+        },
+        "gpui": {
+          "face": 2.333,
+          "rim": 2.394
+        }
+      },
+      "plum-early": {
+        "before": {
+          "face": 6.0,
+          "rim": 6.025
+        },
+        "gpui": {
+          "face": 2.667,
+          "rim": 2.895
+        }
+      },
+      "plum-idle": {
+        "before": {
+          "face": 6.0,
+          "rim": 6.112
+        },
+        "gpui": {
+          "face": 2.667,
+          "rim": 2.988
+        }
+      },
+      "plum-settled": {
+        "before": {
+          "face": 6.0,
+          "rim": 6.025
+        },
+        "gpui": {
+          "face": 2.667,
+          "rim": 2.895
+        }
+      },
+      "teal-early": {
+        "before": {
+          "face": 4.333,
+          "rim": 4.441
+        },
+        "gpui": {
+          "face": 3.0,
+          "rim": 3.263
+        }
+      },
+      "teal-idle": {
+        "before": {
+          "face": 4.0,
+          "rim": 4.199
+        },
+        "gpui": {
+          "face": 2.333,
+          "rim": 2.693
+        }
+      },
+      "teal-settled": {
+        "before": {
+          "face": 4.333,
+          "rim": 4.441
+        },
+        "gpui": {
+          "face": 3.0,
+          "rim": 3.263
+        }
+      }
+    },
+    "validation": {
+      "before": {
+        "face": 5.593,
+        "rim": 5.66
+      },
+      "gpui": {
+        "face": 3.037,
+        "rim": 3.278
+      }
+    }
+  }
+}

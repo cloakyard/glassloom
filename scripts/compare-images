@@ -1,0 +1,39 @@
+#!/bin/sh
+# Compare bitmap scale, placement, alpha masks and artwork beneath Regular glass.
+set -eu
+cd "$(dirname "$0")/.."
+mode=--capture-images
+if [ "${1:-}" = --strength ]; then mode=--capture-image-strength; shift; fi
+if [ "${1:-}" = --clear-chart ]; then mode=--capture-clear-chart; shift; fi
+first_draw=0
+if [ "$mode" = --capture-clear-chart ] && [ "${1:-}" = --first-draw ]; then first_draw=1; shift; fi
+if [ "$first_draw" = 0 ] && [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/images-comparison.XXXXXX")
+echo "Bitmap captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/ClearTiming.swift reference/interaction/BitmapReference.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
+    set -- "$run/$theme/swiftui" "$theme" crates/glassloom/examples/images/coast.rgba
+    if [ "$mode" = --capture-image-strength ]; then set -- "$@" --strength; fi
+    if [ "$mode" = --capture-clear-chart ]; then
+        set -- "$run/$theme/swiftui" "$theme" crates/glassloom/examples/images/refraction.rgba --clear-chart
+    fi
+    if [ "$first_draw" = 1 ]; then
+        "$run/native" "$@" --first-draw
+        continue
+    fi
+    "$run/native" "$@"
+    "$probe" "$mode" "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+done
+if [ "$first_draw" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-clear-timing.py "$run" --mac
+elif [ "$mode" = --capture-images ]; then
+    "${PYTHON:-python3}" scripts/verify-images.py "$run"
+elif [ "$mode" = --capture-image-strength ]; then
+    "${PYTHON:-python3}" scripts/verify-bitmap-refraction.py --strength-run "$run"
+else
+    "${PYTHON:-python3}" scripts/verify-clear-capsules.py --run "$run"
+fi

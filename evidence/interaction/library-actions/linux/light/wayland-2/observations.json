@@ -1,0 +1,3710 @@
+{
+  "backend": "wayland",
+  "appearance": "light",
+  "states": [
+    {
+      "state": "selected",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "tree item",
+      "focusedNames": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "other-alert",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "alert",
+          "names": [
+            "Review Lagoon?"
+          ],
+          "rect": [
+            210.0,
+            122.0,
+            260.0,
+            156.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Review Lagoon?"
+          ],
+          "rect": [
+            232.0,
+            141.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Mark this place for review."
+          ],
+          "rect": [
+            232.0,
+            165.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Mark reviewed"
+          ],
+          "rect": [
+            226.0,
+            200.0,
+            228.0,
+            28.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Cancel"
+          ],
+          "rect": [
+            226.0,
+            234.0,
+            228.0,
+            28.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "alert",
+      "focusedNames": [
+        "Review Lagoon?"
+      ]
+    },
+    {
+      "state": "other-cancel",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "tree item",
+      "focusedNames": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "menu",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "menu",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            60.0,
+            202.0,
+            147.0,
+            58.0
+          ]
+        },
+        {
+          "role": "menu item",
+          "names": [
+            "Mark for review\u2026"
+          ],
+          "rect": [
+            65.0,
+            207.0,
+            137.0,
+            24.0
+          ]
+        },
+        {
+          "role": "menu item",
+          "names": [
+            "Remove place\u2026"
+          ],
+          "rect": [
+            65.0,
+            231.0,
+            137.0,
+            24.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "menu",
+      "focusedNames": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "menu-cancel",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "tree item",
+      "focusedNames": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "keyboard-menu",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "menu",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            95.0,
+            204.0,
+            147.0,
+            58.0
+          ]
+        },
+        {
+          "role": "menu item",
+          "names": [
+            "Mark for review\u2026"
+          ],
+          "rect": [
+            100.0,
+            209.0,
+            137.0,
+            24.0
+          ]
+        },
+        {
+          "role": "menu item",
+          "names": [
+            "Remove place\u2026"
+          ],
+          "rect": [
+            100.0,
+            233.0,
+            137.0,
+            24.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "menu",
+      "focusedNames": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "keyboard-result",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "alert",
+          "names": [
+            "Review Larch?"
+          ],
+          "rect": [
+            210.0,
+            122.0,
+            260.0,
+            156.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Review Larch?"
+          ],
+          "rect": [
+            232.0,
+            141.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Mark this place for review."
+          ],
+          "rect": [
+            232.0,
+            165.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Mark reviewed"
+          ],
+          "rect": [
+            226.0,
+            200.0,
+            228.0,
+            28.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Cancel"
+          ],
+          "rect": [
+            226.0,
+            234.0,
+            228.0,
+            28.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "alert",
+      "focusedNames": [
+        "Review Larch?"
+      ]
+    },
+    {
+      "state": "alert",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "alert",
+          "names": [
+            "Review Larch?"
+          ],
+          "rect": [
+            210.0,
+            122.0,
+            260.0,
+            156.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Review Larch?"
+          ],
+          "rect": [
+            232.0,
+            141.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Mark this place for review."
+          ],
+          "rect": [
+            232.0,
+            165.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Mark reviewed"
+          ],
+          "rect": [
+            226.0,
+            200.0,
+            228.0,
+            28.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Cancel"
+          ],
+          "rect": [
+            226.0,
+            234.0,
+            228.0,
+            28.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "alert",
+      "focusedNames": [
+        "Review Larch?"
+      ]
+    },
+    {
+      "state": "alert-cancel",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 0 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "tree item",
+      "focusedNames": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "reviewed",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 1 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "tree item",
+      "focusedNames": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "confirmation",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 1 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "dialog",
+          "names": [
+            "Remove Larch?"
+          ],
+          "rect": [
+            210.0,
+            131.0,
+            260.0,
+            138.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Remove Larch?"
+          ],
+          "rect": [
+            232.0,
+            150.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Remove this place from this window."
+          ],
+          "rect": [
+            232.0,
+            174.0,
+            192.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Cancel"
+          ],
+          "rect": [
+            226.0,
+            225.0,
+            110.0,
+            28.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Remove"
+          ],
+          "rect": [
+            344.0,
+            225.0,
+            110.0,
+            28.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "dialog",
+      "focusedNames": [
+        "Remove Larch?"
+      ]
+    },
+    {
+      "state": "outside",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 1 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "dialog",
+          "names": [
+            "Remove Larch?"
+          ],
+          "rect": [
+            210.0,
+            131.0,
+            260.0,
+            138.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Remove Larch?"
+          ],
+          "rect": [
+            232.0,
+            150.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Remove this place from this window."
+          ],
+          "rect": [
+            232.0,
+            174.0,
+            192.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Cancel"
+          ],
+          "rect": [
+            226.0,
+            225.0,
+            110.0,
+            28.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Remove"
+          ],
+          "rect": [
+            344.0,
+            225.0,
+            110.0,
+            28.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "dialog",
+      "focusedNames": [
+        "Remove Larch?"
+      ]
+    },
+    {
+      "state": "confirmation-cancel",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 1 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "tree item",
+      "focusedNames": [
+        "Larch"
+      ]
+    },
+    {
+      "state": "confirmation-return",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Larch"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            220.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Larch"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "4 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 1 \u00b7 Removed: 0"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "dialog",
+          "names": [
+            "Remove Larch?"
+          ],
+          "rect": [
+            210.0,
+            131.0,
+            260.0,
+            138.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Remove Larch?"
+          ],
+          "rect": [
+            232.0,
+            150.0,
+            216.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Remove this place from this window."
+          ],
+          "rect": [
+            232.0,
+            174.0,
+            192.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Cancel"
+          ],
+          "rect": [
+            226.0,
+            225.0,
+            110.0,
+            28.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Remove"
+          ],
+          "rect": [
+            344.0,
+            225.0,
+            110.0,
+            28.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "dialog",
+      "focusedNames": [
+        "Remove Larch?"
+      ]
+    },
+    {
+      "state": "removed",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: No selection"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "3 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 1 \u00b7 Removed: 1"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "tree",
+      "focusedNames": [
+        ""
+      ]
+    },
+    {
+      "state": "navigate",
+      "elements": [
+        {
+          "role": "frame",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            -0.5,
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        },
+        {
+          "role": "tool bar",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            680.0,
+            52.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Place Library"
+          ],
+          "rect": [
+            12.0,
+            13.0,
+            464.0,
+            26.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Previous"
+          ],
+          "rect": [
+            488.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "Next"
+          ],
+          "rect": [
+            524.0,
+            10.0,
+            32.0,
+            32.0
+          ]
+        },
+        {
+          "role": "button",
+          "names": [
+            "New Window"
+          ],
+          "rect": [
+            564.0,
+            12.0,
+            112.0,
+            28.0
+          ]
+        },
+        {
+          "role": "entry",
+          "names": [
+            "Find places"
+          ],
+          "rect": [
+            8.0,
+            60.0,
+            174.0,
+            24.0
+          ]
+        },
+        {
+          "role": "tree",
+          "names": [
+            ""
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            300.0
+          ]
+        },
+        {
+          "role": "heading",
+          "names": [
+            "Places"
+          ],
+          "rect": [
+            0.0,
+            92.0,
+            190.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lake"
+          ],
+          "rect": [
+            10.0,
+            124.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Lagoon"
+          ],
+          "rect": [
+            10.0,
+            156.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "tree item",
+          "names": [
+            "Pine"
+          ],
+          "rect": [
+            10.0,
+            188.0,
+            170.0,
+            32.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Selected: Lake"
+          ],
+          "rect": [
+            214.0,
+            76.0,
+            442.0,
+            24.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "3 places"
+          ],
+          "rect": [
+            214.0,
+            100.0,
+            442.0,
+            16.0
+          ]
+        },
+        {
+          "role": "label",
+          "names": [
+            "Reviews: 1 \u00b7 Removed: 1"
+          ],
+          "rect": [
+            214.0,
+            116.0,
+            442.0,
+            16.0
+          ]
+        }
+      ],
+      "size": [
+        680.0,
+        400.0
+      ],
+      "scale": 2,
+      "focusedRole": "tree item",
+      "focusedNames": [
+        "Lake"
+      ]
+    }
+  ]
+}

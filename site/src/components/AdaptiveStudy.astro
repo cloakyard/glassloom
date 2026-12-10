@@ -1,0 +1,72 @@
+---
+import mac from "../../../evidence/interaction/adaptive/results.json";
+import light from "../../../evidence/interaction/adaptive/linux/light/results.json";
+import dark from "../../../evidence/interaction/adaptive/linux/dark/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/adaptive/**/{exact,narrow,short,compact,fallback}.png",
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const steps = [
+  ["exact", "Exact fit", "At 240 × 52 pt, all three tests accept the large blue tile."],
+  ["narrow", "1 pt narrower", "At 239 × 52 pt, only the height test keeps the blue tile."],
+  ["short", "1 pt shorter", "At 240 × 51 pt, only the width test keeps the blue tile."],
+  ["compact", "Compact", "At 144 × 32 pt, the green tile fits exactly."],
+  ["fallback", "No fit", "At 60 × 16 pt, even the smallest tile overflows. The final choice stays visible."],
+] as const;
+---
+<section id="adaptive-layout" tabindex="-1" class="measurement-study">
+  <h2>When the layout changes</h2>
+  <p>Take one point away from a perfect fit. The top tile checks width, the lower left checks height and the lower right checks both. Each tries blue, then green, then red.</p>
+  <fieldset class="picker">
+    <legend>Available space</legend>
+    <div class="air-segments">
+      {steps.map(([key, label]) => <label class="air-segment">
+        <input type="radio" name="adaptive-frame" value={key} checked={key === "narrow"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const report = mac[theme];
+    const delta = Math.max(report.score.max_edge_error_pt, ...Object.values(linux).map(({score}) => score.max_edge_error_pt));
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class="crop">
+            {steps.map(([key, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/adaptive/" + prefix + theme + "/" + folder + "/" + key + ".png";
+              if (!captures[path]) throw new Error("Missing adaptive capture " + path);
+              return <img data-adaptive={key} src={captures[path]} width={folder === "x11-1" ? 584 : 1168}
+                height={folder === "x11-1" ? 364 : folder === "gpui" ? 730 : 728}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        {steps.map(([key, , description]) => {
+          const { ancestor, window } = report.swiftui.states[key].bars;
+          return <span data-adaptive={key}>{description} The inset panel starts {ancestor[2]} pt from its parent’s left edge and {window[2]} pt from the window’s. The red and blue bars show those distances.</span>;
+        })}
+        <p>Across eight sizes and positions, the largest measured edge difference was {delta} pt. All {report.score.hits} hits per run went to the same targets as in SwiftUI. The white line stayed one physical pixel thick.</p>
+        <span class="study-links"><a href="/source/adaptive-mac.txt">Mac measurements</a><a href={"/source/adaptive-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#adapt-to-available-space">Build an adaptive view</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #adaptive-layout:not(:has([value="exact"]:checked)) [data-adaptive="exact"],
+  #adaptive-layout:not(:has([value="narrow"]:checked)) [data-adaptive="narrow"],
+  #adaptive-layout:not(:has([value="short"]:checked)) [data-adaptive="short"],
+  #adaptive-layout:not(:has([value="compact"]:checked)) [data-adaptive="compact"],
+  #adaptive-layout:not(:has([value="fallback"]:checked)) [data-adaptive="fallback"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; aspect-ratio: 584 / 322; border-radius: var(--air-radius-control); }
+  .crop img { display: block; margin-block-start: -5.137%; }
+</style>

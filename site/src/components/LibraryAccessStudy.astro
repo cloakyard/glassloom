@@ -1,0 +1,51 @@
+---
+import result from "../../../evidence/interaction/library-accessibility/windows/light/results.json";
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/library/light/swiftui/tab.png",
+  "../../../evidence/interaction/library-actions/light/swiftui/{reviewed,removed}.png",
+  "../../../evidence/interaction/library-accessibility/windows/light/{list-focus,reviewed,removed}.png",
+], { eager: true, query: "?url", import: "default" });
+const steps = [
+  ["list-focus", "Focus the list", "library/light/swiftui/tab", "After filtering to Pine, the search value stays in the field and keyboard focus moves to the list. Neither window has a selected row."],
+  ["reviewed", "Review Larch", "library-actions/light/swiftui/reviewed", "The review count advances to one. Larch stays selected and focus returns to the list."],
+  ["removed", "Remove Larch", "library-actions/light/swiftui/removed", "After choosing Remove, the receipt shows one deletion. Three places remain and the selection clears."],
+] as const;
+const image = (path: string) => {
+  const url = images["../../../evidence/interaction/" + path + ".png"];
+  if (!url) throw new Error("Missing library accessibility capture " + path);
+  return url;
+};
+---
+<section id="library-accessibility" tabindex="-1" class="measurement-study">
+  <h2>Using the library through assistive controls</h2>
+  <p>A Windows UI Automation client sets the search value, selects rows and invokes dialog buttons. Compare what appears in the window with the SwiftUI reference. Both runs use light appearance.</p>
+  <fieldset class="picker"><legend>Library action</legend>
+    <div class="air-segments">{steps.map(([state, label]) => <label class="air-segment">
+      <input type="radio" name="library-assistive" value={state} checked={state === "list-focus"} /><span>{label}</span>
+    </label>)}</div>
+  </fieldset>
+  <figure>
+    <div class="comparisons">
+      <div><span>SwiftUI · 2×</span>
+        {steps.map(([state, , reference, caption]) => <img data-access={state} src={image(reference)}
+          width={state === "list-focus" ? 1000 : 1360} height="800" loading="lazy" alt={"SwiftUI. " + caption} />)}
+      </div>
+      <div><span>Windows · 1×</span>
+        {steps.map(([state, , , caption]) => <img data-access={state} src={image("library-accessibility/windows/light/" + state)}
+          width="680" height="400" loading="lazy" alt={"Windows UI Automation. " + caption} />)}
+      </div>
+    </div>
+    <figcaption>{steps.map(([state, , , caption]) => <div data-access={state}>{caption}
+      <p>SwiftUI reports focus on the outline. Windows reports the {result.assistive_actions[state].focus[1]} {result.assistive_actions[state].focus[0].toLowerCase()}.</p></div>)}
+      <span class="study-links"><a href="/source/library-accessibility-windows.txt">Focus and selection measurements</a><a href="/guide/#act-on-a-library-row">Integrate row actions</a></span>
+    </figcaption>
+  </figure>
+</section>
+<style>
+  #library-accessibility:not(:has([value="list-focus"]:checked)) [data-access="list-focus"],
+  #library-accessibility:not(:has([value="reviewed"]:checked)) [data-access="reviewed"],
+  #library-accessibility:not(:has([value="removed"]:checked)) [data-access="removed"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .comparisons span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
+  .comparisons img { width: 100%; height: auto; border-radius: var(--air-radius-control); }
+</style>

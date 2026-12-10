@@ -1,18 +1,20 @@
 ---
-import scores from "../../../evidence/windows/offscreen/summary.json";
-const files = import.meta.glob("../../../evidence/windows/offscreen/*/*.png", {
+import scores from "../../../evidence/windows/warp/summary.json";
+const files = import.meta.glob(["../../../evidence/windows/offscreen/*/*-swiftui.png", "../../../evidence/windows/warp/*/*-hlsl.png"], {
   query: "?url", import: "default", eager: true,
 }) as Record<string, string>;
+import glassWindow from "../../../evidence/windows/surface/glass/initial.png";
+import opaqueWindow from "../../../evidence/windows/surface/opaque/initial.png";
 const styles = ["clear", "regular", "frosted"] as const;
 const themes = ["light", "dark"] as const;
 const image = (theme: string, style: string, source: string) =>
-  files[`../../../evidence/windows/offscreen/${theme}/${style}-${source}.png`];
+  files[`../../../evidence/windows/${source === "swiftui" ? "offscreen" : "warp"}/${theme}/${style}-${source}.png`];
 ---
 
 <section id="windows-shader" class="measurement-study" tabindex="-1">
-  <h2>Where does the Windows shader differ?</h2>
+  <h2>Liquid Glass on Windows and SwiftUI</h2>
   <p>Follow the outline across the dark and light stripes. Clear now has the smallest rim error of the three treatments here. Regular has the largest.</p>
-  <p>We ran the Windows shader offscreen on an Apple M2 Max through Metal. A live Windows comparison is still pending.</p>
+  <p>The Windows column shows pixels read back from Direct3D 11 on Windows Server 2022. WARP rendered these capsules in software at 2×.</p>
   <fieldset class="picker">
     <legend>Glass material</legend>
     <div class="air-segments">
@@ -29,17 +31,28 @@ const image = (theme: string, style: string, source: string) =>
         <div class="windows-pair">
           {["swiftui", "hlsl"].map(source => <div>
             <img loading="lazy" width="544" height="192" src={image(theme, style, source)}
-              alt={`${style} capsule over tonal steps, ${theme} appearance, ${source === "swiftui" ? "SwiftUI" : "offscreen Windows shader"}`} />
-            <span>{source === "swiftui" ? "SwiftUI" : "Offscreen HLSL"}</span>
+              alt={`${style} capsule over tonal steps, ${theme} appearance, ${source === "swiftui" ? "SwiftUI" : "Windows D3D11 WARP"}`} />
+            <span>{source === "swiftui" ? "SwiftUI" : "Windows · D3D11 WARP"}</span>
           </div>)}
         </div>
         <p class="scores">Interior <strong>{score.interior.toFixed(2)}</strong> · Rim <strong>{score.rim.toFixed(2)}</strong></p>
       </div>;
     })}
     <figcaption>Mean absolute difference per color channel, out of 255. Lower is closer. We exclude the label and measure the outer 2 pt separately. The Frosted reference combines SwiftUI thick material with Regular glass.
-      <span class="study-links"><a href={`/source/windows-${theme}.txt`}>Read the results</a><a href="/source/glass.hlsl.txt">View the shader</a><a href="/guide/#try-windows-d3d11">Test on Windows</a></span>
+      <span class="study-links"><a href="/source/windows-warp.txt">Read the results</a><a href="/source/glass.hlsl.txt">View the shader</a><a href="/guide/#try-windows-d3d11">Test on Windows</a></span>
     </figcaption>
   </figure>)}
+  <h3>Through the same Windows window</h3>
+  <figure>
+    <div class="windows-pair">
+      {([[glassWindow, "Clear glass"], [opaqueWindow, "Opaque fallback"]] as const).map(([img, label]) =>
+        <div><img src={img.src} width={img.width} height={img.height} loading="lazy" alt={label + " over the orange stripe on a green backdrop"} /><span>{label}</span></div>)}
+    </div>
+    <figcaption>The stripe stays visible through Clear. The opaque capsule has the same fill on both sides of the stripe.
+      The runner rendered these live windows at 100% scaling. Enlarging and restoring the window preserved the capsule pixels in each build.
+      <span class="study-links"><a href="/source/windows-surface.txt">Read the pixel measurements</a></span>
+    </figcaption>
+  </figure>
 </section>
 
 <style>

@@ -1,0 +1,23 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1394,4 +1394,11 @@
+     float t = saturate(-distance / max(0.49 * r, q.glass_scale));
+     reach = min(1.0, r / (45.0 * q.glass_scale)) * (1.0 - sqrt(t * (2.0 - t)));
++  }
++  bool capsule = q.glass_members == 1 && !continuous && !button && q.glass_bend > 0.0
++      && radius == min(memberHalf.x, memberHalf.y) && !q.glass_inactive && !q.glass_increased_contrast;
++  float capsuleWeight = capsule ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
++  if (capsuleWeight > 0.0) {
++    // At Regular strength a small capsule samples at most one cap radius away.
++    reach *= mix(1.0, min(1.0, radius / q.glass_bend), capsuleWeight);
+   }
+   // Negative bend specifies outward displacement at the edge of a minifying lens.
+@@ -1634,4 +1641,8 @@
+     color = clear;
+   }
++  if (capsuleWeight > 0.0) {
++    // Keep the hue of the face in the outer two points of the reflection.
++    rimWeight = capsuleWeight * (1.0 - smoothstep(1.0, 2.0, -distance / q.glass_scale));
++  }
+   float3 faceColor = color;
+   color *= 1.0 - 0.06 * (1.0 - rimWeight) * (1.0 - facing) * line;

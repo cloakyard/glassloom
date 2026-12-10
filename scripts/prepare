@@ -10,7 +10,9 @@ mkdir -p "$deps"
 stage=$(mktemp -d "$deps/stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 apply_patches() {
-    python3 scripts/renderer-patches.py "$1" "$patchfile" "$strength_patch" "$PWD/patches/gpui-0.2.2-glass-appearance.patch" \
+    tree=$1
+    shift
+    python3 scripts/renderer-patches.py "$@" "$tree" "$patchfile" "$strength_patch" "$PWD/patches/gpui-0.2.2-glass-appearance.patch" \
         "$PWD/patches/gpui-0.2.2-glass-activation.patch" "$PWD/patches/gpui-0.2.2-glass-contrast.patch" "$PWD/patches/gpui-0.2.2-glass-button.patch" "$PWD/patches/gpui-0.2.2-glass-pair.patch" "$PWD/patches/gpui-0.2.2-glass-group.patch" "$PWD/patches/gpui-0.2.2-glass-layout.patch" "$PWD/patches/gpui-0.2.2-glass-contour.patch" "$PWD/patches/gpui-0.2.2-glass-gaps.patch" "$PWD/patches/gpui-0.2.2-glass-rim.patch" "$PWD/patches/gpui-0.2.2-glass-texture.patch" "$PWD/patches/gpui-0.2.2-glass-content.patch" "$PWD/patches/gpui-0.2.2-glass-shadows.patch" "$PWD/patches/gpui-0.2.2-glass-lines.patch" "$PWD/patches/gpui-0.2.2-glass-switch.patch" "$PWD/patches/gpui-0.2.2-glass-focus.patch" "$PWD/patches/gpui-0.2.2-glass-next.patch" "$PWD/patches/gpui-0.2.2-glass-button-rim.patch" "$PWD/patches/gpui-0.2.2-glass-button-tones.patch" "$PWD/patches/gpui-0.2.2-glass-button-detail.patch" "$PWD/patches/gpui-0.2.2-glass-button-scroll.patch" "$PWD/patches/gpui-0.2.2-glass-button-contrast.patch" "$PWD/patches/gpui-0.2.2-glass-button-chroma.patch" "$PWD/patches/gpui-0.2.2-glass-button-gray.patch" "$PWD/patches/gpui-0.2.2-glass-button-flank.patch" \
         "$PWD/patches/gpui-0.2.2-glass-presentation.patch" \
         "$PWD/patches/gpui-0.2.2-glass-repeats.patch" \
@@ -18,9 +20,14 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glass-transparency.patch" "$PWD/patches/gpui-0.2.2-glass-d3d11.patch" \
         "$PWD/patches/gpui-0.2.2-glass-clear-rim.patch" \
         "$PWD/patches/gpui-0.2.2-glass-button-exposure.patch" \
-        "$PWD/patches/gpui-0.2.2-glass-queued.patch"
-    for file in liquid_glass.rs glass_d3d11.rs glass.hlsl; do
-        target="$1/src/platform/windows/$file"
+        "$PWD/patches/gpui-0.2.2-glass-queued.patch" "$PWD/patches/gpui-0.2.2-glass-continuous.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-neutral.patch" "$PWD/patches/gpui-0.2.2-glass-capsule.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-continuous-bend.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-clear-capsule.patch" "$PWD/patches/gpui-0.2.2-windows-accessibility.patch" \
+        "$PWD/patches/gpui-0.2.2-windows-bitmap.patch" \
+        "$PWD/patches/gpui-0.2.2-windows-atlas-edges.patch"
+    for file in accessibility.rs liquid_glass.rs glass_d3d11.rs glass.hlsl; do
+        target="$tree/src/platform/windows/$file"
         cmp -s "ports/windows/renderer/$file" "$target" || cp "ports/windows/renderer/$file" "$target"
     done
 }
@@ -39,5 +46,5 @@ actual=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(sys.stdin.buffer.
     exit 1
 }
 tar -xzf "$archive" -C "$stage"
-apply_patches "$stage/gpui-0.2.2"
+apply_patches "$stage/gpui-0.2.2" --pristine
 mv "$stage/gpui-0.2.2" "$destination"

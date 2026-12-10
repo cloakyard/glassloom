@@ -1,0 +1,1259 @@
+{
+  "theme": "light",
+  "dpi": 96,
+  "score": {
+    "matched_events": 12,
+    "states": 17,
+    "shift_pt": 88.0,
+    "max_card_edge_error_pt": 1.0,
+    "max_tab_sample_error": 1,
+    "max_heading_edge_error_pt": 4.0
+  },
+  "pointer": {
+    "root": {
+      "selected": "Library",
+      "buttons": {
+        "Open album": true,
+        "Back": false,
+        "Home": false,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "disabled-back": {
+      "selected": "Library",
+      "buttons": {
+        "Open album": true,
+        "Back": false,
+        "Home": false,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "cancel": {
+      "selected": "Library",
+      "buttons": {
+        "Open album": true,
+        "Back": false,
+        "Home": false,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "album": {
+      "selected": "Library",
+      "buttons": {
+        "View photo": true,
+        "Back": true,
+        "Home": true,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "photo": {
+      "selected": "Library",
+      "buttons": {
+        "End of album": false,
+        "Back": true,
+        "Home": true,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "disabled-link": {
+      "selected": "Library",
+      "buttons": {
+        "End of album": false,
+        "Back": true,
+        "Home": true,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "back": {
+      "selected": "Library",
+      "buttons": {
+        "View photo": true,
+        "Back": true,
+        "Home": true,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "reopen": {
+      "selected": "Library",
+      "buttons": {
+        "End of album": false,
+        "Back": true,
+        "Home": true,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "home": {
+      "selected": "Library",
+      "buttons": {
+        "Open album": true,
+        "Back": false,
+        "Home": false,
+        "Restore": true
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "restore": {
+      "selected": "Library",
+      "buttons": {
+        "End of album": false,
+        "Back": true,
+        "Home": true,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "folders": {
+      "selected": "Folders",
+      "buttons": {
+        "Landscapes": false,
+        "Favorites": true,
+        "Hide sidebar": true
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "favorites": {
+      "selected": "Folders",
+      "buttons": {
+        "Landscapes": true,
+        "Favorites": false,
+        "Hide sidebar": true
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "collapsed": {
+      "selected": "Folders",
+      "buttons": {
+        "Show sidebar": true
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "expanded": {
+      "selected": "Folders",
+      "buttons": {
+        "Landscapes": true,
+        "Favorites": false,
+        "Hide sidebar": true
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "reselect": {
+      "selected": "Folders",
+      "buttons": {
+        "Landscapes": true,
+        "Favorites": false,
+        "Hide sidebar": true
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "library": {
+      "selected": "Library",
+      "buttons": {
+        "End of album": false,
+        "Back": true,
+        "Home": true,
+        "Restore": false
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    },
+    "retained": {
+      "selected": "Folders",
+      "buttons": {
+        "Landscapes": true,
+        "Favorites": false,
+        "Hide sidebar": true
+      },
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ]
+    }
+  },
+  "link_face": {
+    "swiftui": {
+      "root": {
+        "backdrop": [
+          233.0,
+          233.0,
+          233.0
+        ],
+        "upper": [
+          241.0,
+          241.0,
+          241.0
+        ],
+        "lower": [
+          242.0,
+          242.0,
+          242.0
+        ]
+      },
+      "album": {
+        "backdrop": [
+          233.0,
+          233.0,
+          233.0
+        ],
+        "upper": [
+          241.0,
+          241.0,
+          241.0
+        ],
+        "lower": [
+          242.0,
+          242.0,
+          242.0
+        ]
+      },
+      "photo": {
+        "backdrop": [
+          233.0,
+          233.0,
+          233.0
+        ],
+        "upper": [
+          241.0,
+          241.0,
+          241.0
+        ],
+        "lower": [
+          242.0,
+          242.0,
+          242.0
+        ]
+      }
+    },
+    "windows": {
+      "root": {
+        "backdrop": [
+          233.0,
+          233.0,
+          233.0
+        ],
+        "upper": [
+          244.0,
+          244.0,
+          244.0
+        ],
+        "lower": [
+          242.0,
+          242.0,
+          242.0
+        ]
+      },
+      "album": {
+        "backdrop": [
+          233.0,
+          233.0,
+          233.0
+        ],
+        "upper": [
+          244.0,
+          244.0,
+          244.0
+        ],
+        "lower": [
+          242.0,
+          242.0,
+          242.0
+        ]
+      },
+      "photo": {
+        "backdrop": [
+          233.0,
+          233.0,
+          233.0
+        ],
+        "upper": [
+          244.0,
+          244.0,
+          244.0
+        ],
+        "lower": [
+          242.0,
+          242.0,
+          242.0
+        ]
+      }
+    },
+    "max_channel_error": 3.0
+  },
+  "windows": {
+    "events": [
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=0 path= folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=detail",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=0 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=all"
+    ],
+    "frames": {
+      "root": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          281.0,
+          191.0,
+          341.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          281.0,
+          191.0,
+          341.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "cancel": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          281.0,
+          191.0,
+          341.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "album": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          260.0,
+          191.0,
+          361.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "photo": {
+        "card_pt": [
+          261.0,
+          106.0,
+          361.0,
+          174.0
+        ],
+        "heading_pt": [
+          260.0,
+          191.0,
+          360.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "disabled-link": {
+        "card_pt": [
+          261.0,
+          106.0,
+          361.0,
+          174.0
+        ],
+        "heading_pt": [
+          260.0,
+          191.0,
+          360.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "back": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          260.0,
+          191.0,
+          361.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "reopen": {
+        "card_pt": [
+          261.0,
+          106.0,
+          361.0,
+          174.0
+        ],
+        "heading_pt": [
+          260.0,
+          191.0,
+          360.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "home": {
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ],
+        "heading_pt": [
+          281.0,
+          191.0,
+          341.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "restore": {
+        "card_pt": [
+          261.0,
+          106.0,
+          361.0,
+          174.0
+        ],
+        "heading_pt": [
+          260.0,
+          191.0,
+          360.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "folders": {
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ],
+        "heading_pt": [
+          348.0,
+          245.0,
+          449.0,
+          265.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          82.0,
+          241.0
+        ]
+      },
+      "favorites": {
+        "card_pt": [
+          349.0,
+          160.0,
+          449.0,
+          228.0
+        ],
+        "heading_pt": [
+          348.0,
+          245.0,
+          448.0,
+          265.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          82.0
+        ]
+      },
+      "collapsed": {
+        "card_pt": [
+          261.0,
+          160.0,
+          361.0,
+          228.0
+        ],
+        "heading_pt": [
+          260.0,
+          245.0,
+          360.0,
+          265.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "expanded": {
+        "card_pt": [
+          349.0,
+          160.0,
+          449.0,
+          228.0
+        ],
+        "heading_pt": [
+          348.0,
+          245.0,
+          448.0,
+          265.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          82.0
+        ]
+      },
+      "reselect": {
+        "card_pt": [
+          349.0,
+          160.0,
+          449.0,
+          228.0
+        ],
+        "heading_pt": [
+          348.0,
+          245.0,
+          448.0,
+          265.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          82.0
+        ]
+      },
+      "library": {
+        "card_pt": [
+          261.0,
+          106.0,
+          361.0,
+          174.0
+        ],
+        "heading_pt": [
+          260.0,
+          191.0,
+          360.0,
+          211.0
+        ],
+        "tab_levels": [
+          236,
+          222
+        ],
+        "sidebar_contrast": [
+          0.0,
+          0.0
+        ]
+      },
+      "retained": {
+        "card_pt": [
+          349.0,
+          160.0,
+          449.0,
+          228.0
+        ],
+        "heading_pt": [
+          348.0,
+          245.0,
+          448.0,
+          265.0
+        ],
+        "tab_levels": [
+          222,
+          236
+        ],
+        "sidebar_contrast": [
+          241.0,
+          82.0
+        ]
+      }
+    },
+    "shift_pt": 88.0
+  },
+  "focus_windows": {
+    "states": {
+      "root": {
+        "selected": "Library",
+        "buttons": {
+          "Open album": true,
+          "Back": false,
+          "Home": false,
+          "Restore": false
+        },
+        "focus": [
+          "Window",
+          "Glass navigation"
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "focused-open": {
+        "selected": "Library",
+        "buttons": {
+          "Open album": true,
+          "Back": false,
+          "Home": false,
+          "Restore": false
+        },
+        "focus": [
+          "Button",
+          "Open album"
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "opened-space": {
+        "selected": "Library",
+        "buttons": {
+          "View photo": true,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "Button",
+          "View photo"
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "focused-back": {
+        "selected": "Library",
+        "buttons": {
+          "View photo": true,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "Button",
+          "Back"
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-space": {
+        "selected": "Library",
+        "buttons": {
+          "Open album": true,
+          "Back": false,
+          "Home": false,
+          "Restore": false
+        },
+        "focus": [
+          "Button",
+          "Back"
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "reopen": {
+        "selected": "Library",
+        "buttons": {
+          "View photo": true,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "Button",
+          "Back"
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "focused-photo": {
+        "selected": "Library",
+        "buttons": {
+          "View photo": true,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "Button",
+          "View photo"
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "photo-space": {
+        "selected": "Library",
+        "buttons": {
+          "End of album": false,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "Button",
+          "Back"
+        ],
+        "card_pt": [
+          261.0,
+          106.0,
+          361.0,
+          174.0
+        ]
+      },
+      "folders": {
+        "selected": "Folders",
+        "buttons": {
+          "Landscapes": false,
+          "Favorites": true,
+          "Hide sidebar": true
+        },
+        "focus": [
+          "Window",
+          "Glass navigation"
+        ],
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "favorites": {
+        "selected": "Folders",
+        "buttons": {
+          "Landscapes": true,
+          "Favorites": false,
+          "Hide sidebar": true
+        },
+        "focus": [
+          "Window",
+          "Glass navigation"
+        ],
+        "card_pt": [
+          349.0,
+          160.0,
+          449.0,
+          228.0
+        ]
+      },
+      "library": {
+        "selected": "Library",
+        "buttons": {
+          "End of album": false,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "Window",
+          "Glass navigation"
+        ],
+        "card_pt": [
+          261.0,
+          106.0,
+          361.0,
+          174.0
+        ]
+      },
+      "retained": {
+        "selected": "Folders",
+        "buttons": {
+          "Landscapes": true,
+          "Favorites": false,
+          "Hide sidebar": true
+        },
+        "focus": [
+          "Window",
+          "Glass navigation"
+        ],
+        "card_pt": [
+          349.0,
+          160.0,
+          449.0,
+          228.0
+        ]
+      },
+      "reselect": {
+        "selected": "Folders",
+        "buttons": {
+          "Landscapes": true,
+          "Favorites": false,
+          "Hide sidebar": true
+        },
+        "focus": [
+          "Window",
+          "Glass navigation"
+        ],
+        "card_pt": [
+          349.0,
+          160.0,
+          449.0,
+          228.0
+        ]
+      }
+    },
+    "events": [
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path= folder=0 split=all",
+      "tab=0 path=1 folder=0 split=all",
+      "tab=0 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=0 split=all",
+      "tab=1 path=1/2 folder=1 split=all",
+      "tab=0 path=1/2 folder=1 split=all",
+      "tab=1 path=1/2 folder=1 split=all"
+    ]
+  },
+  "focus_swiftui_keyboard_off": {
+    "states": {
+      "root": {
+        "selected": "Library",
+        "buttons": {
+          "Open album": true,
+          "Back": false,
+          "Home": false,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "focused-open": {
+        "selected": "Library",
+        "buttons": {
+          "Open album": true,
+          "Back": false,
+          "Home": false,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "opened-space": {
+        "selected": "Library",
+        "buttons": {
+          "Open album": true,
+          "Back": false,
+          "Home": false,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "focused-back": {
+        "selected": "Library",
+        "buttons": {
+          "Open album": true,
+          "Back": false,
+          "Home": false,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "back-space": {
+        "selected": "Library",
+        "buttons": {
+          "Open album": true,
+          "Back": false,
+          "Home": false,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "reopen": {
+        "selected": "Library",
+        "buttons": {
+          "View photo": true,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "focused-photo": {
+        "selected": "Library",
+        "buttons": {
+          "View photo": true,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "photo-space": {
+        "selected": "Library",
+        "buttons": {
+          "View photo": true,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "folders": {
+        "selected": "Folders",
+        "buttons": {
+          "Landscapes": false,
+          "Favorites": true,
+          "Hide sidebar": true
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "favorites": {
+        "selected": "Folders",
+        "buttons": {
+          "Landscapes": true,
+          "Favorites": false,
+          "Hide sidebar": true
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "library": {
+        "selected": "Library",
+        "buttons": {
+          "View photo": true,
+          "Back": true,
+          "Home": true,
+          "Restore": false
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          260.0,
+          106.0,
+          360.0,
+          174.0
+        ]
+      },
+      "retained": {
+        "selected": "Folders",
+        "buttons": {
+          "Landscapes": true,
+          "Favorites": false,
+          "Hide sidebar": true
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      },
+      "reselect": {
+        "selected": "Folders",
+        "buttons": {
+          "Landscapes": true,
+          "Favorites": false,
+          "Hide sidebar": true
+        },
+        "focus": [
+          "AXWindow",
+          ""
+        ],
+        "card_pt": [
+          348.0,
+          160.0,
+          448.0,
+          228.0
+        ]
+      }
+    },
+    "events": [
+      "tab=0 path=1 folder=0 split=all",
+      "tab=1 path=1 folder=0 split=all",
+      "tab=1 path=1 folder=1 split=all",
+      "tab=0 path=1 folder=1 split=all",
+      "tab=1 path=1 folder=1 split=all"
+    ]
+  },
+  "frames": {
+    "root": "0112a1640066179770ed0fb98dcf520a045b11a01d449ab84e72a692f09bfee6",
+    "disabled-back": "0112a1640066179770ed0fb98dcf520a045b11a01d449ab84e72a692f09bfee6",
+    "cancel": "0112a1640066179770ed0fb98dcf520a045b11a01d449ab84e72a692f09bfee6",
+    "album": "e38579d715f2ec6a7adee5b8bb0875f35e821a60ecf09e07bec006646dac4dc8",
+    "photo": "95bd0835f9675f2c4afaff7b10a3e6ab644f0e685ed0a4d597148bd5571a5dea",
+    "disabled-link": "95bd0835f9675f2c4afaff7b10a3e6ab644f0e685ed0a4d597148bd5571a5dea",
+    "back": "e38579d715f2ec6a7adee5b8bb0875f35e821a60ecf09e07bec006646dac4dc8",
+    "reopen": "95bd0835f9675f2c4afaff7b10a3e6ab644f0e685ed0a4d597148bd5571a5dea",
+    "home": "1ebc7b4f3acc486276046b45b9f3926a66e975ab2012cccdc0eba118ae28c4c9",
+    "restore": "95bd0835f9675f2c4afaff7b10a3e6ab644f0e685ed0a4d597148bd5571a5dea",
+    "folders": "ff69a66bd7ea131db7ba8c29dd2a9c1e46868d1768b39924510fb5e5fe5a0fd8",
+    "favorites": "38b08df216e4b8688f52c39b34f8e43d4039b651e5f691d867639b009b3024fe",
+    "collapsed": "9b6581e8f3e6ea5b07341ac65f55bfbd6d50eeed4ea4ee54145e7130e52635a3",
+    "expanded": "38b08df216e4b8688f52c39b34f8e43d4039b651e5f691d867639b009b3024fe",
+    "reselect": "38b08df216e4b8688f52c39b34f8e43d4039b651e5f691d867639b009b3024fe",
+    "library": "95bd0835f9675f2c4afaff7b10a3e6ab644f0e685ed0a4d597148bd5571a5dea",
+    "retained": "38b08df216e4b8688f52c39b34f8e43d4039b651e5f691d867639b009b3024fe"
+  }
+}

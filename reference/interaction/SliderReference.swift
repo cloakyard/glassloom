@@ -2,17 +2,31 @@ import AppKit
 import SwiftUI
 
 private final class SliderModel: ObservableObject {
-    @Published var value = 0.5
+    var edits = [Int32]()
+    private let stepped: Bool
+    @Published var value: Double {
+        didSet {
+            if stepped && oldValue != value { edits.append(Int32((value * 10000).rounded())) }
+        }
+    }
+    init(stepped: Bool) {
+        self.stepped = stepped
+        value = stepped ? 0.6 : 0.5
+    }
 }
 
 private struct SliderSpecimen: View {
     @ObservedObject var model: SliderModel
+    let stepped: Bool
     var body: some View {
         ZStack {
             Color(red: 0.22, green: 0.56, blue: 0.64)
-            Slider(value: $model.value, in: 0...1)
+            Group {
+                if stepped { Slider(value: $model.value, in: 0...1, step: 0.05) }
+                else { Slider(value: $model.value, in: 0...1) }
+            }
                 .accessibilityLabel("Distance")
-                .frame(width: 252)
+                .frame(width: stepped ? 272 : 252)
         }
     }
 }
@@ -26,16 +40,19 @@ private final class SliderWindow: NSWindow {
     @MainActor static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
-        let model = SliderModel()
+        let stepped = CommandLine.arguments.contains("--stepped")
+        let model = SliderModel(stepped: stepped)
         let window = SliderWindow(contentRect: CGRect(x: 0, y: 0, width: 360, height: 340),
                                   styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: CommandLine.arguments[2] == "dark" ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: SliderSpecimen(model: model))
+        window.contentView = NSHostingView(rootView: SliderSpecimen(model: model, stepped: stepped))
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
-        startSliderReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1])) { _ in
-            Int32((model.value * 10000).rounded())
+        startSliderReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1]), stepped: stepped) { op in
+            if stepped && op == 5 { return Int32(model.edits.count) }
+            if stepped && op >= 100 { return model.edits[Int(op - 100)] }
+            return Int32((model.value * 10000).rounded())
         }
         app.run()
     }

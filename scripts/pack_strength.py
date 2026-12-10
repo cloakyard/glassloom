@@ -10,8 +10,7 @@ from fixture import ATLAS_COLUMNS, STRENGTHS, center_y, strength_crop, tile_posi
 from verify import check
 
 
-def pack(source, destination):
-    check(source, require_strength=True)
+def pack_atlas(source, destination):
     with Image.open(source / "backdrop.png") as bare, Image.open(source / "glass.png") as glass:
         crop = strength_crop(bare.width, center_y(np.asarray(bare), np.asarray(glass)))
         profile = bare.info.get("icc_profile")
@@ -23,6 +22,11 @@ def pack(source, destination):
             strip.paste(img.convert("RGB").crop(crop), tile_position(index, w, h))
     destination.mkdir(parents=True, exist_ok=True)
     strip.save(destination / "gpui-strength.webp", lossless=True, method=6, icc_profile=profile)
+
+
+def pack(source, destination):
+    check(source, require_strength=True)
+    pack_atlas(source, destination)
     for name in ["swiftui-frosted.png", "steps-swiftui-frosted.png", "steps-gpui-frosted.png", "conditions.json"]:
         shutil.copyfile(source / name, destination / name)
 

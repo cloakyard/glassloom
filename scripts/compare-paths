@@ -1,0 +1,18 @@
+#!/bin/sh
+# Compare nested corners, path fill rules and clipped canvas drawing.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/paths-comparison.XXXXXX")
+echo "Path captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/PathReference.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
+    "$run/native" "$run/$theme/swiftui" "$theme"
+    "$probe" --capture-paths "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+    sed -n 's/^path hit //p' "$run/$theme/window.log" >"$run/$theme/gpui/hits.txt"
+done
+"${PYTHON:-python3}" scripts/verify-paths.py "$run"

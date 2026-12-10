@@ -1,0 +1,37 @@
+initial
+name 220 76
+letter l
+word a
+third k
+fourth e
+space space
+next-l l
+next-la a
+next-lak k
+two-words e
+undo-typing mod-z
+redo-typing mod-shift-z
+drag-right drag 60 73
+drag-left drag 142 73
+reset 145 83
+second double 102 83
+replace l
+append a
+undo-edit mod-z
+redo-edit mod-shift-z
+restore mod-z
+branch k
+stale-redo mod-shift-z
+undo-branch mod-z
+first double 74 83
+whole triple 101 83
+cut-all mod-x
+undo-cut mod-z
+redo-cut mod-shift-z
+paste-all mod-v
+undo-paste mod-z
+redo-paste mod-shift-z
+remove backspace
+remove-again backspace
+undo-delete mod-z
+redo-delete mod-shift-z

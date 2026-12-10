@@ -1,0 +1,12 @@
+initial name= masked=0 focus=none selection=0+0 clip=empty submits=0
+name name= masked=0 focus=name selection=0+0 clip=empty submits=0
+city name=Portland masked=0 focus=name selection=0+8 clip=empty submits=0
+surname name=Williamson masked=0 focus=name selection=0+10 clip=empty submits=0
+file name=Report2026 masked=0 focus=name selection=0+10 clip=empty submits=0
+numbers name=0123456789 masked=0 focus=name selection=0+10 clip=empty submits=0
+wide name=WWWM masked=0 focus=name selection=0+4 clip=empty submits=0
+narrow name=illimitable masked=0 focus=name selection=0+11 clip=empty submits=0
+mixed name=Mountain View masked=0 focus=name selection=0+13 clip=empty submits=0
+pairing name=AVATAR masked=0 focus=name selection=0+6 clip=empty submits=0
+email name=user@example.org masked=0 focus=name selection=0+16 clip=empty submits=0
+path name=src/main.rs masked=0 focus=name selection=0+11 clip=empty submits=0

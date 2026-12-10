@@ -8,6 +8,19 @@ import time
 from atspi_fixture import Atspi, descendants, eventually, example_application
 from pointer_fixture import fixture_pointer, snapshot
 
+
+def wait_for_paint(log, after, value):
+    deadline = time.monotonic() + 2
+    while time.monotonic() < deadline:
+        for line in log.readlines():
+            parts = line.split()
+            if (len(parts) == 5 and parts[0] == "slider-trace" and parts[2] == "paint"
+                    and int(parts[1]) >= after and float(parts[4]) == value):
+                return
+        time.sleep(.001)
+    raise TimeoutError(f"missing target paint for {value}%")
+
+
 pid, backend, scale, geometry, out = sys.argv[1:]
 app = example_application(int(pid))
 slider = next(n for n in descendants(app) if n.get_role() == Atspi.Role.SLIDER
@@ -62,27 +75,38 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
     pointer("press")
     time.sleep(.4)
     load = os.environ.get("GLASS_SLIDER_LOAD") == "1"
+    trace = os.environ.get("GLASS_SLIDER_TRACE") == "1"
+    schedule = os.environ.get("GLASS_SLIDER_TRACE_SCHEDULE", "standard")
+    early = schedule in ("early", "painted")
     legs = [("left", 205, 105), ("right", 105, 205)]
     for leg, (direction, start, end) in enumerate(legs * (4 if load else 1)):
         prefix = str(leg) if load else direction
         moves = []
         for i in range(1, 11):
             moves.append(time.monotonic())
-            pointer("move", start + (end - start) * i // 10, 90, delay=.016)
+            pointer("move", start + (end - start) * i // 10, 90,
+                    delay=0 if early and i == 10 else .016)
         last = moves[-1]
+        if schedule == "painted":
+            with open(f"{out}/window.log") as log:
+                wait_for_paint(log, round(last * 1_000_000_000), 20 if direction == "left" else 60)
         shots = []
-        for offset in (.032, .060, .155, .205, .440):
+        for offset in (0 if early else .032, .060, .155, .205, .440):
             time.sleep(max(0, last + offset - time.monotonic()))
             before = time.monotonic()
             snapshot(backend, geometry, f"{out}/{prefix}-{len(shots)}.png")
             shots.append([round((t-last)*1000, 2) for t in (before, time.monotonic())])
         samples.append(dict(direction=direction, moves=[round((t-last)*1000, 2) for t in moves],
                             shots=shots, value=value.get_current_value()))
+        if trace:
+            samples[-1]["last_command_ns"] = round(last * 1_000_000_000)
     pointer("release")
     time.sleep(.35)
     snapshot(backend, geometry, f"{out}/settled.png")
     with open(f"{out}/motion.json", "w") as file:
         report = dict(samples=samples, value=value.get_current_value())
+        if trace:
+            report["schedule"] = schedule
         if load:
             report.update(cpus=sorted(os.sched_getaffinity(int(pid))),
                           appearance=os.environ["GLASS_APPEARANCE"],

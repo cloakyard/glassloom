@@ -1,0 +1,398 @@
+{
+  "x11-1": {
+    "compared": 17,
+    "positions": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        78.0,
+        0.0
+      ],
+      "inner-overrun": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "inner-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "inner-reverse": [
+        60.0,
+        2.0,
+        0.0
+      ],
+      "inner-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        60.0,
+        78.0,
+        0.0
+      ],
+      "inner-reset": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        0.0,
+        78.0
+      ],
+      "rail-across": [
+        60.0,
+        0.0,
+        78.0
+      ],
+      "rail-end": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-edge": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "rail-back": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0
+    }
+  },
+  "x11-2": {
+    "compared": 17,
+    "positions": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        78.0,
+        0.0
+      ],
+      "inner-overrun": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "inner-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "inner-reverse": [
+        60.0,
+        2.0,
+        0.0
+      ],
+      "inner-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        60.0,
+        78.0,
+        0.0
+      ],
+      "inner-reset": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        0.0,
+        78.0
+      ],
+      "rail-across": [
+        60.0,
+        0.0,
+        78.0
+      ],
+      "rail-end": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-edge": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "rail-back": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0
+    }
+  },
+  "wayland-1": {
+    "compared": 17,
+    "positions": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        78.0,
+        0.0
+      ],
+      "inner-overrun": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "inner-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "inner-reverse": [
+        60.0,
+        2.0,
+        0.0
+      ],
+      "inner-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        60.0,
+        78.0,
+        0.0
+      ],
+      "inner-reset": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        0.0,
+        78.0
+      ],
+      "rail-across": [
+        60.0,
+        0.0,
+        78.0
+      ],
+      "rail-end": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-edge": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "rail-back": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0
+    }
+  },
+  "wayland-2": {
+    "compared": 17,
+    "positions": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        78.0,
+        0.0
+      ],
+      "inner-overrun": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "inner-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "inner-reverse": [
+        60.0,
+        2.0,
+        0.0
+      ],
+      "inner-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        60.0,
+        78.0,
+        0.0
+      ],
+      "inner-reset": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        0.0,
+        78.0
+      ],
+      "rail-across": [
+        60.0,
+        0.0,
+        78.0
+      ],
+      "rail-end": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-edge": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "rail-back": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0
+    }
+  }
+}

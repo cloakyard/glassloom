@@ -1,0 +1,1 @@
+	deviceName         = llvmpipe (LLVM 19.1.7, 128 bits)

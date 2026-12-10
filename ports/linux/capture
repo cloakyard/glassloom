@@ -5,6 +5,24 @@ backend=${1:?expected x11 or wayland}
 out=${2:?expected an output directory}
 binary=${3:-/build/debug/examples/linux_glass}
 title='GPUI Linux Glass'
+if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then title='Glass scroll views'; fi
+if [[ ${GLASS_SHAPES:-0} == 1 ]]; then title='Glass shapes'; fi
+if [[ ${GLASS_SIDEBAR:-0} == 1 ]]; then title='Glass sidebar'; fi
+if [[ ${GLASS_COLLECTIONS:-0} == 1 ]]; then title='Glass collections'; fi
+if [[ ${GLASS_FIELDS:-0} == 1 ]]; then title='Glass fields'; fi
+if [[ ${GLASS_LIBRARY:-0} == 1 ]]; then title="Place Library"; fi
+if [[ ${GLASS_SEARCH:-0} == 1 ]]; then title='Glass search'; fi
+if [[ ${GLASS_NAVIGATION:-0} == 1 ]]; then title='Glass navigation'; fi
+if [[ ${GLASS_FORMS:-0} == 1 ]]; then title='Glass forms'; fi
+if [[ ${GLASS_SPLITS:-0} == 1 ]]; then title='Glass splits'; fi
+if [[ ${GLASS_IMAGES:-0} == 1 ]]; then title='Glass images'; fi
+if [[ ${GLASS_GRADIENTS:-0} == 1 ]]; then title='Glass gradients'; fi
+if [[ ${GLASS_PATHS:-0} == 1 ]]; then title='Glass paths'; fi
+if [[ ${GLASS_ADAPTIVE:-0} == 1 ]]; then title='Glass adaptive'; fi
+if [[ ${GLASS_STACKS:-0} == 1 ]]; then title='Glass stacks'; fi
+if [[ ${GLASS_INDICATORS:-0} == 1 ]]; then title='Glass indicators'; fi
+if [[ ${GLASS_CHECKBOX:-0} == 1 ]]; then title='Glass checkbox'; fi
+if [[ ${GLASS_STEPPER:-0} == 1 ]]; then title='Glass stepper'; fi
 if [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then title='Glass opaque buttons'; fi
 if [[ ${GLASS_SLIDER:-0} == 1 ]]; then title='Glass slider'; fi
 if [[ ${GLASS_BUTTON_SIZES:-0} == 1 ]]; then title='Glass button sizes'; fi
@@ -49,6 +67,10 @@ if [[ $backend == x11 ]]; then
     resize() { xdotool windowsize "$wid" "$((scale*$1))" "$((scale*$2))"; }
 elif [[ $backend == wayland ]]; then
     unset DISPLAY
+    if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 ]]; then
+        export XCURSOR_PATH="$XDG_RUNTIME_DIR/icons" XCURSOR_THEME=GlassloomCapture
+        python3 /study/ports/linux/toolbar_motion.py "$XCURSOR_PATH"
+    fi
     export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 XDG_SESSION_TYPE=wayland
     cat > "$XDG_RUNTIME_DIR/sway.conf" <<SWAY
 output * resolution ${width}x${height} scale $scale
@@ -56,7 +78,11 @@ xwayland disable
 seat seat0 fallback true
 default_border none
 for_window [title="$title"] floating enable, border none
+for_window [title="^Library Settings$"] floating enable, border none
 SWAY
+    if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 ]]; then
+        echo 'seat seat0 xcursor_theme GlassloomCapture 24' >> "$XDG_RUNTIME_DIR/sway.conf"
+    fi
     sway --unsupported-gpu -c "$XDG_RUNTIME_DIR/sway.conf" >"$out/display.log" 2>&1 &
     display_pid=$!
     for _ in {1..100}; do
@@ -113,7 +139,7 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
     gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
@@ -121,7 +147,22 @@ else
     set_appearance light
 fi
 options=()
+if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then options+=(--clear-chart); fi
+if [[ ${GLASS_NESTED_SCROLL:-0} == 1 ]]; then options+=(--nested); fi
+if [[ ${GLASS_NESTED_PAGE:-} == horizontal ]]; then options+=(--horizontal-page); fi
+if [[ -n ${GLASS_NESTED_PAGE:-} && $backend == wayland ]]; then options+=(--record-wheel); fi
+if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then options+=(--study); fi
+if [[ ${GLASS_SHAPE_MOTION:-0} == 1 ]]; then options+=(--motion); fi
+if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi
+if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
+if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then
+    export GLASS_LAUNCH=$(python3 -c 'import time; print(time.monotonic())')
+    if [[ ${GLASS_STARTUP:-0} == 1 ]]; then
+        python3 /study/ports/linux/switch-lift.py "$backend" "$scale" - "$out" >"$out/lift.json" &
+        companion_pid=$!
+    fi
+fi
 GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" "${options[@]}" >"$out/window.log" 2>&1 &
 app_pid=$!
 for _ in {1..200}; do
@@ -135,14 +176,220 @@ for _ in {1..200}; do
     sleep .1
 done
 focus_fixture
-if [[ ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
+if [[ ${GLASS_LIBRARY:-0} == 1 ]]; then
+    python3 /study/ports/linux/library.py "$app_pid" "$backend" "$scale" "$out"
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
+if [[ ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
     sleep 1
     if [[ $backend == x11 ]]; then
         geometry="$wid"
     else
         geometry=$(rect)
     fi
-    if [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
+    if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; fi
+        script=scroll_glass
+        if [[ ${GLASS_NESTED_SCROLL:-0} == 1 ]]; then script=nested_scroll; fi
+        python3 "/study/ports/linux/$script.py" "$backend" "$scale" "$geometry" "$out"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_SHAPES:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        if [[ ${GLASS_SHAPE_MOTION:-0} == 1 ]]; then
+            for step in 0 1 2 3 4 5; do
+                if [[ $step != 0 ]]; then key c; sleep .4; fi
+                capture "step-$step"
+            done
+            vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+            exit 0
+        fi
+        for state in wide tall border curves circular shift-{0..5} control-{0..5} restored; do
+            if [[ $state != wide ]]; then key c; sleep .45; fi
+            capture "$state"
+        done
+        python3 - "$backend" "$scale" "$geometry" <<'PYTHON'
+from pathlib import Path
+import sys
+sys.path.insert(0, "/study/ports/linux")
+from pointer_fixture import fixture_pointer
+with fixture_pointer(sys.argv[1], int(sys.argv[2]), sys.argv[3]) as pointer:
+    for line in Path("/study/reference/interaction/shapes.points").read_text().splitlines():
+        x, y = map(int, line.split())
+        pointer("move", x, y)
+        pointer("press")
+        pointer("release")
+PYTHON
+        sed -n 's/^shape hit //p' "$out/window.log" >"$out/hits.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_SIDEBAR:-0} == 1 ]]; then
+        python3 /study/ports/linux/sidebar.py "$app_pid" "$backend" "$scale" "$geometry" "$out"
+        sed -n 's/^sidebar //p' "$out/window.log" >"$out/state.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_COLLECTIONS:-0} == 1 ]]; then
+        for state in initial center end leading restored; do
+            if [[ $state != initial ]]; then key c; sleep .4; fi
+            capture "$state"
+            python3 - "$backend" "$scale" "$geometry" <<'PYTHON'
+import sys
+sys.path.insert(0, "/study/ports/linux")
+from pointer_fixture import fixture_pointer
+with fixture_pointer(sys.argv[1], int(sys.argv[2]), sys.argv[3]) as pointer:
+    for x, y in [(44, 164), (152, 164), (372, 56), (372, 160)]:
+        pointer("move", x, y)
+        pointer("press")
+        pointer("release", delay=.08)
+PYTHON
+        done
+        sed -n 's/^hit //p' "$out/window.log" >"$out/hits.txt"
+        sed -n 's/^build //p' "$out/window.log" | LC_ALL=C sort -u >"$out/built.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_FIELDS:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        python3 /study/ports/linux/fields.py "$app_pid" "$backend" "$scale" "$geometry" "$out" "${GLASS_FIELD_STUDY:-fields}"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_SEARCH:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        python3 /study/ports/linux/search.py "$backend" "$scale" "$geometry" "$out"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_NAVIGATION:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        python3 /study/ports/linux/navigation.py "$backend" "$scale" "$geometry" "$out"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_FORMS:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        capture wide
+        for state in compact mirrored settings; do key c; sleep .55; capture "$state"; done
+        python3 - "$backend" "$scale" "$geometry" "$out" <<'PYTHON'
+import sys
+from pathlib import Path
+sys.path.insert(0, "/study/ports/linux")
+from pointer_fixture import fixture_pointer, snapshot
+with fixture_pointer(sys.argv[1], int(sys.argv[2]), sys.argv[3]) as pointer:
+    for name in ("silent", "enabled"):
+        pointer("move", 204, 204)
+        pointer("press")
+        pointer("release")
+        pointer("move", 16, 16, delay=.75)
+        snapshot(sys.argv[1], sys.argv[3], Path(sys.argv[4])/(name+".png"))
+PYTHON
+        key c; sleep .55; capture restored
+        python3 - "$backend" "$scale" "$geometry" <<'PYTHON'
+from pathlib import Path
+import sys
+sys.path.insert(0, "/study/ports/linux")
+from pointer_fixture import fixture_pointer
+with fixture_pointer(sys.argv[1], int(sys.argv[2]), sys.argv[3]) as pointer:
+    for line in Path("/study/reference/interaction/forms.points").read_text().splitlines():
+        x, y = map(int, line.split())
+        pointer("move", x, y)
+        pointer("press")
+        pointer("release")
+PYTHON
+        sed -n 's/^form hit //p' "$out/window.log" >"$out/hits.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_SPLITS:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        python3 /study/ports/linux/splits.py "$app_pid" "$backend" "$scale" "$geometry" "$out"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        if [[ ${GLASS_CLEAR_TIMING:-0} == 1 ]]; then
+            python3 /study/ports/linux/clear-timing.py "$backend" "$scale" "$geometry" "$out"
+            vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+            exit 0
+        fi
+        states=(standard shifted translucent restored)
+        if [[ ${GLASS_IMAGES:-0} == 1 ]]; then states=(center start end overflow glass restored); fi
+        if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then states=(bare clear quarter regular frosted return); fi
+        for state in "${states[@]}"; do
+            if [[ $state != "${states[0]}" ]]; then key c; sleep .45; fi
+            capture "$state"
+            if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then
+                # The first pipeline draw may arrive after the fixed sample on software Vulkan.
+                # Preserve stale samples, then wait for the input to appear without resending it.
+                signature=$(identify -format '%#' "$out/$state.png")
+                retries=0
+                while [[ $signature == "${previous_signature:-}" && $retries -lt 20 ]]; do
+                    if [[ $retries == 0 ]]; then cp "$out/$state.png" "$out/$state-first.png"; fi
+                    sleep .1
+                    capture "$state"
+                    signature=$(identify -format '%#' "$out/$state.png")
+                    retries=$((retries+1))
+                done
+                printf '%s\t%s\n' "$state" "$retries" >> "$out/chart-settle.tsv"
+                if [[ $signature == "${previous_signature:-}" ]]; then
+                    echo "$backend $scale× did not present the $state chart" >&2
+                    exit 1
+                fi
+                previous_signature=$signature
+            fi
+        done
+        if [[ ${GLASS_IMAGES:-0} == 1 && ${GLASS_CLEAR_CHART:-0} != 1 ]]; then
+            strength() {
+                for ((i=0; i<$2; i++)); do key "$1"; done
+                sleep .45
+                capture "strength-$3"
+            }
+            strength Left 11 clear
+            strength Right 5 quarter
+            strength Right 5 glass
+            strength Right 5 three-quarter
+            strength Right 5 frosted
+            strength Left 10 return
+        fi
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_PATHS:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        python3 /study/ports/linux/paths.py "$backend" "$scale" "$geometry" "$out"
+        sed -n 's/^path hit //p' "$out/window.log" >"$out/hits.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_ADAPTIVE:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        python3 /study/ports/linux/adaptive.py "$backend" "$scale" "$geometry" "$out"
+        sed -n 's/^adaptive hit //p' "$out/window.log" >"$out/hits.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_STACKS:-0} == 1 ]]; then
+        capture wide
+        key c
+        sleep .45
+        capture compact
+        key c
+        sleep .45
+        capture restored
+        python3 - "$backend" "$scale" "$geometry" <<'PYTHON'
+import sys
+sys.path.insert(0, "/study/ports/linux")
+from pointer_fixture import fixture_pointer
+with fixture_pointer(sys.argv[1], int(sys.argv[2]), sys.argv[3]) as pointer:
+    for x in [260, 244, 228, 214, 260]:
+        pointer("move", x, 270)
+        pointer("press")
+        pointer("release", delay=.15)
+PYTHON
+        sed -n 's/^stack hit //p' "$out/window.log" >"$out/hits.txt"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    elif [[ ${GLASS_INDICATORS:-0} == 1 ]]; then
+        python3 /study/ports/linux/"${GLASS_INDICATOR_TEST:-indicators}".py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
+    elif [[ ${GLASS_CHECKBOX:-0} == 1 ]]; then
+        python3 /study/ports/linux/checkbox.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
+        grep '^checkbox change ' "$out/window.log" >"$out/changes.txt"
+    elif [[ ${GLASS_STEPPER:-0} == 1 ]]; then
+        python3 /study/ports/linux/stepper.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
+    elif [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then
         python3 /study/ports/linux/opaque-button.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
     elif [[ ${GLASS_BUTTON_SCROLL:-0} == 1 ]]; then
         key s
@@ -277,6 +524,20 @@ if [[ ${GLASS_SLIDER:-0} == 1 ]]; then
     exit 0
 fi
 if [[ ${GLASS_SWITCH:-0} == 1 ]]; then
+    if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then
+        if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+        if [[ ${GLASS_STARTUP:-0} == 1 ]]; then
+            echo "$geometry" >"$XDG_RUNTIME_DIR/mapping"
+            mv "$XDG_RUNTIME_DIR/mapping" "$XDG_RUNTIME_DIR/mapped"
+            wait "$companion_pid"
+            companion_pid=
+        else
+            python3 /study/ports/linux/switch-lift.py "$backend" "$scale" "$geometry" "$out" >"$out/lift.json"
+        fi
+        if grep -q '^switch change ' "$out/window.log"; then exit 1; fi
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    fi
     sleep 1
     capture off
     python3 /study/ports/linux/verify-switch.py "$app_pid" off >"$out/enable.json"
@@ -285,6 +546,11 @@ if [[ ${GLASS_SWITCH:-0} == 1 ]]; then
     python3 /study/ports/linux/verify-switch.py "$app_pid" on >"$out/disable.json"
     sleep .8
     capture restored
+    if [[ ${GLASS_SWITCH_DRAG:-0} == 1 ]]; then
+        if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+        python3 /study/ports/linux/switch-drag.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/drag.json"
+        grep '^switch change ' "$out/window.log" >"$out/changes.txt"
+    fi
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi

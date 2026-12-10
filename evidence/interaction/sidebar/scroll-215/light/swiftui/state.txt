@@ -1,0 +1,12 @@
+initial 1 0
+saved 2 0
+local 3 0
+expanded 3 1
+recent 4 1
+archive 5 1
+projects 6 1
+previous 5 1
+recent-again 4 1
+local-again 3 1
+saved-again 2 1
+inbox 1 1

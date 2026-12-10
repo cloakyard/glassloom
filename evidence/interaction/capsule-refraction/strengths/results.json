@@ -1,0 +1,342 @@
+{
+  "light": {
+    "before": {
+      "clear": {
+        "rim": 15.695,
+        "face": 3.45
+      },
+      "glass": {
+        "rim": 13.728,
+        "face": 7.551
+      },
+      "frosted": {
+        "rim": 7.848,
+        "face": 4.257
+      }
+    },
+    "after": {
+      "clear": {
+        "rim": 15.695,
+        "face": 3.45
+      },
+      "glass": {
+        "rim": 5.745,
+        "face": 5.713
+      },
+      "frosted": {
+        "rim": 7.848,
+        "face": 4.257
+      }
+    },
+    "changes": {
+      "clear": {
+        "rim": 0.0,
+        "face": 0.0
+      },
+      "quarter": {
+        "rim": 5.951,
+        "face": 1.67
+      },
+      "glass": {
+        "rim": 11.298,
+        "face": 2.921
+      },
+      "three-quarter": {
+        "rim": 2.702,
+        "face": 0.673
+      },
+      "frosted": {
+        "rim": 0.0,
+        "face": 0.0
+      },
+      "return": {
+        "rim": 11.298,
+        "face": 2.921
+      }
+    },
+    "linux": {
+      "x11-1": {
+        "clear": {
+          "metal_face": 1.095,
+          "rim": 16.444,
+          "face": 3.693
+        },
+        "quarter": {
+          "metal_face": 1.183
+        },
+        "glass": {
+          "metal_face": 0.944,
+          "rim": 9.66,
+          "face": 6.183
+        },
+        "three-quarter": {
+          "metal_face": 2.311
+        },
+        "frosted": {
+          "metal_face": 1.947,
+          "rim": 10.362,
+          "face": 4.36
+        },
+        "return": {
+          "metal_face": 0.944,
+          "rim": 9.66,
+          "face": 6.183
+        }
+      },
+      "x11-2": {
+        "clear": {
+          "metal_face": 0.298,
+          "rim": 15.735,
+          "face": 3.483
+        },
+        "quarter": {
+          "metal_face": 0.971
+        },
+        "glass": {
+          "metal_face": 0.605,
+          "rim": 5.832,
+          "face": 5.97
+        },
+        "three-quarter": {
+          "metal_face": 0.542
+        },
+        "frosted": {
+          "metal_face": 0.514,
+          "rim": 7.846,
+          "face": 4.07
+        },
+        "return": {
+          "metal_face": 0.605,
+          "rim": 5.832,
+          "face": 5.97
+        }
+      },
+      "wayland-1": {
+        "clear": {
+          "metal_face": 1.095,
+          "rim": 16.444,
+          "face": 3.693
+        },
+        "quarter": {
+          "metal_face": 1.183
+        },
+        "glass": {
+          "metal_face": 0.944,
+          "rim": 9.66,
+          "face": 6.183
+        },
+        "three-quarter": {
+          "metal_face": 2.311
+        },
+        "frosted": {
+          "metal_face": 1.947,
+          "rim": 10.362,
+          "face": 4.36
+        },
+        "return": {
+          "metal_face": 0.944,
+          "rim": 9.66,
+          "face": 6.183
+        }
+      },
+      "wayland-2": {
+        "clear": {
+          "metal_face": 0.298,
+          "rim": 15.735,
+          "face": 3.483
+        },
+        "quarter": {
+          "metal_face": 0.971
+        },
+        "glass": {
+          "metal_face": 0.605,
+          "rim": 5.832,
+          "face": 5.97
+        },
+        "three-quarter": {
+          "metal_face": 0.542
+        },
+        "frosted": {
+          "metal_face": 0.514,
+          "rim": 7.846,
+          "face": 4.07
+        },
+        "return": {
+          "metal_face": 0.605,
+          "rim": 5.832,
+          "face": 5.97
+        }
+      }
+    }
+  },
+  "dark": {
+    "before": {
+      "clear": {
+        "rim": 16.102,
+        "face": 3.45
+      },
+      "glass": {
+        "rim": 11.645,
+        "face": 7.947
+      },
+      "frosted": {
+        "rim": 7.958,
+        "face": 4.252
+      }
+    },
+    "after": {
+      "clear": {
+        "rim": 16.102,
+        "face": 3.45
+      },
+      "glass": {
+        "rim": 5.973,
+        "face": 6.332
+      },
+      "frosted": {
+        "rim": 7.958,
+        "face": 4.252
+      }
+    },
+    "changes": {
+      "clear": {
+        "rim": 0.0,
+        "face": 0.0
+      },
+      "quarter": {
+        "rim": 5.838,
+        "face": 1.568
+      },
+      "glass": {
+        "rim": 9.474,
+        "face": 2.34
+      },
+      "three-quarter": {
+        "rim": 2.556,
+        "face": 0.681
+      },
+      "frosted": {
+        "rim": 0.0,
+        "face": 0.0
+      },
+      "return": {
+        "rim": 9.474,
+        "face": 2.34
+      }
+    },
+    "linux": {
+      "x11-1": {
+        "clear": {
+          "metal_face": 1.095,
+          "rim": 16.841,
+          "face": 3.693
+        },
+        "quarter": {
+          "metal_face": 1.233
+        },
+        "glass": {
+          "metal_face": 1.14,
+          "rim": 8.873,
+          "face": 6.268
+        },
+        "three-quarter": {
+          "metal_face": 2.929
+        },
+        "frosted": {
+          "metal_face": 3.01,
+          "rim": 8.503,
+          "face": 5.153
+        },
+        "return": {
+          "metal_face": 1.14,
+          "rim": 8.873,
+          "face": 6.268
+        }
+      },
+      "x11-2": {
+        "clear": {
+          "metal_face": 0.298,
+          "rim": 16.163,
+          "face": 3.483
+        },
+        "quarter": {
+          "metal_face": 1.038
+        },
+        "glass": {
+          "metal_face": 0.988,
+          "rim": 5.753,
+          "face": 6.11
+        },
+        "three-quarter": {
+          "metal_face": 0.798
+        },
+        "frosted": {
+          "metal_face": 0.587,
+          "rim": 7.944,
+          "face": 4.322
+        },
+        "return": {
+          "metal_face": 0.988,
+          "rim": 5.753,
+          "face": 6.11
+        }
+      },
+      "wayland-1": {
+        "clear": {
+          "metal_face": 1.095,
+          "rim": 16.841,
+          "face": 3.693
+        },
+        "quarter": {
+          "metal_face": 1.233
+        },
+        "glass": {
+          "metal_face": 1.14,
+          "rim": 8.873,
+          "face": 6.268
+        },
+        "three-quarter": {
+          "metal_face": 2.929
+        },
+        "frosted": {
+          "metal_face": 3.01,
+          "rim": 8.503,
+          "face": 5.153
+        },
+        "return": {
+          "metal_face": 1.14,
+          "rim": 8.873,
+          "face": 6.268
+        }
+      },
+      "wayland-2": {
+        "clear": {
+          "metal_face": 0.298,
+          "rim": 16.163,
+          "face": 3.483
+        },
+        "quarter": {
+          "metal_face": 1.038
+        },
+        "glass": {
+          "metal_face": 0.988,
+          "rim": 5.753,
+          "face": 6.11
+        },
+        "three-quarter": {
+          "metal_face": 0.798
+        },
+        "frosted": {
+          "metal_face": 0.587,
+          "rim": 7.944,
+          "face": 4.322
+        },
+        "return": {
+          "metal_face": 0.988,
+          "rim": 5.753,
+          "face": 6.11
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,14 @@ bool gpg_reduce_motion(void) {
     return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
 }
 
+bool gpg_button_increased_contrast(void) {
+    return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast;
+}
+
+bool gpg_button_app_active(void) {
+    return NSApp.isActive;
+}
+
 bool gpg_keyboard_navigation(void) {
     return NSApp.isFullKeyboardAccessEnabled;
 }
@@ -21,20 +29,24 @@ typedef void (*GlassAXAction)(void *, bool);
 @property(nonatomic) BOOL menuButton;
 @property(nonatomic) BOOL menuItem;
 @property(nonatomic) BOOL expanded;
-@property(nonatomic) BOOL checked;
+@property(nonatomic) BOOL checkbox;
+@property(nonatomic) uint8_t checked;
 @property(nonatomic, copy) NSString *name;
+@property(nonatomic, copy) NSURL *destination;
 @end
 
 @implementation GPGGlassButtonPeer
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 - (BOOL)isAccessibilityElement { return !self.hidden; }
 - (NSString *)accessibilityRole {
+    if (self.destination) return NSAccessibilityLinkRole;
     if (self.menuButton) return NSAccessibilityMenuButtonRole;
     if (self.menuItem) return NSAccessibilityMenuItemRole;
     return self.toggle ? NSAccessibilityCheckBoxRole : NSAccessibilityButtonRole;
 }
+- (NSURL *)accessibilityURL { return self.destination; }
 - (BOOL)isAccessibilityExpanded { return self.expanded; }
-- (NSString *)accessibilitySubrole { return self.toggle ? @"AXToggle" : nil; }
+- (NSString *)accessibilitySubrole { return self.toggle && !self.checkbox ? @"AXToggle" : nil; }
 - (id)accessibilityValue { return self.toggle ? @(self.checked) : nil; }
 - (NSString *)accessibilityLabel { return self.name; }
 - (BOOL)isAccessibilityFocused { return self.keyboardFocused; }
@@ -58,11 +70,12 @@ void *gpg_button_peer_new(void *host, void *context, GlassAXAction action) {
 }
 
 void gpg_button_peer_update(void *ptr, const uint8_t *label, size_t length,
-                            double x, double y, double w, double h, bool enabled, bool focused, bool toggle, bool checked) {
+                            double x, double y, double w, double h, bool enabled, bool focused, bool toggle, bool checkbox, uint8_t checked) {
     GPGGlassButtonPeer *peer = (__bridge GPGGlassButtonPeer *)ptr;
     NSString *name = [[NSString alloc] initWithBytes:label length:length encoding:NSUTF8StringEncoding];
     peer.name = name;
     peer.toggle = toggle;
+    peer.checkbox = checkbox;
     BOOL changed = peer.checked != checked;
     peer.checked = checked;
     peer.available = enabled;
@@ -73,6 +86,14 @@ void gpg_button_peer_update(void *ptr, const uint8_t *label, size_t length,
     peer.keyboardFocused = focused;
     if (toggle && changed) NSAccessibilityPostNotification(peer, NSAccessibilityValueChangedNotification);
 }
+void gpg_button_peer_link(void *ptr, const uint8_t *url, size_t length) {
+    GPGGlassButtonPeer *peer = (__bridge GPGGlassButtonPeer *)ptr;
+    NSString *value = length ? [[NSString alloc] initWithBytes:url length:length encoding:NSUTF8StringEncoding] : nil;
+    if (value == nil && !peer.destination) return;
+    if ([peer.destination.absoluteString isEqualToString:value]) return;
+    peer.destination = value ? [NSURL URLWithString:value] : nil;
+    NSAccessibilityPostNotification(peer, NSAccessibilityValueChangedNotification);
+}
 void gpg_button_peer_menu(void *ptr, bool item, bool expanded) {
     GPGGlassButtonPeer *peer = (__bridge GPGGlassButtonPeer *)ptr;
     peer.menuItem = item;
@@ -82,5 +103,39 @@ void gpg_button_peer_menu(void *ptr, bool item, bool expanded) {
 void gpg_button_peer_drop(void *ptr) {
     GPGGlassButtonPeer *peer = (__bridge_transfer GPGGlassButtonPeer *)ptr;
     peer.bridge = NULL;
+    [peer removeFromSuperview];
+}
+
+// A standalone label has no actions and never takes pointer or keyboard focus.
+@interface GlassLabelPeer : NSView
+@property(nonatomic, copy) NSString *title;
+@end
+
+@implementation GlassLabelPeer
+- (NSView *)hitTest:(NSPoint)point { return nil; }
+- (BOOL)isAccessibilityElement { return !self.hidden; }
+- (NSString *)accessibilityRole { return NSAccessibilityStaticTextRole; }
+- (id)accessibilityValue { return self.title; }
+@end
+
+void *glass_label_new(void *host) {
+    GlassLabelPeer *peer = [[GlassLabelPeer alloc] initWithFrame:NSZeroRect];
+    [(__bridge NSView *)host addSubview:peer];
+    return (__bridge_retained void *)peer;
+}
+void glass_label_update(void *ptr, const uint8_t *title, size_t length, const double *rect) {
+    GlassLabelPeer *peer = (__bridge GlassLabelPeer *)ptr;
+    NSString *name = [[NSString alloc] initWithBytes:title length:length encoding:NSUTF8StringEncoding];
+    BOOL changed = peer.title && ![peer.title isEqualToString:name];
+    peer.title = name;
+    peer.hidden = rect[2] <= 0 || rect[3] <= 0;
+    NSView *host = peer.superview;
+    NSRect frame = NSMakeRect(rect[0], host.isFlipped ? rect[1] : NSHeight(host.bounds)-rect[1]-rect[3],
+                              MAX(0, rect[2]), MAX(0, rect[3]));
+    if (!NSEqualRects(frame, peer.frame)) peer.frame = frame;
+    if (changed) NSAccessibilityPostNotification(peer, NSAccessibilityValueChangedNotification);
+}
+void glass_label_drop(void *ptr) {
+    GlassLabelPeer *peer = (__bridge_transfer GlassLabelPeer *)ptr;
     [peer removeFromSuperview];
 }

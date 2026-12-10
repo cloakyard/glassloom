@@ -1,0 +1,9 @@
+navigation initial tab=0 path= folder=0 split=all
+navigation event tab=0 path=1 folder=0 split=all
+navigation event tab=0 path= folder=0 split=all
+navigation event tab=0 path=1 folder=0 split=all
+navigation event tab=0 path=1/2 folder=0 split=all
+navigation event tab=1 path=1/2 folder=0 split=all
+navigation event tab=1 path=1/2 folder=1 split=all
+navigation event tab=0 path=1/2 folder=1 split=all
+navigation event tab=1 path=1/2 folder=1 split=all

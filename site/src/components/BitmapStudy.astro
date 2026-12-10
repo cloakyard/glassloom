@@ -1,0 +1,72 @@
+---
+import DrawingComparison from "./DrawingComparison.astro";
+import mac from "../../../evidence/interaction/images/results.json";
+import light from "../../../evidence/interaction/images/linux/light/results.json";
+import dark from "../../../evidence/interaction/images/linux/dark/results.json";
+import refraction from "../../../evidence/interaction/capsule-refraction/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/images/**/{center,overflow,glass}.png",
+  { eager: true, query: "?url", import: "default" });
+const calibrated = import.meta.glob<string>("../../../evidence/interaction/capsule-refraction/images/**/glass.png",
+  { eager: true, query: "?url", import: "default" });
+const stages = [
+  { key: "crop", label: "Crop", state: "center", rect: [186, 113, 188, 120], text: "The 96 pt square crops both ends of the coastline." },
+  { key: "overflow", label: "Show overflow", state: "overflow", rect: [186, 113, 188, 120], text: "With the clip removed, the same image extends about 29 pt past each side of the frame." },
+  { key: "tint", label: "Template tint", state: "center", rect: [14, 260, 352, 80], text: "The two templates use the same alpha mask. The right one applies the tint at half opacity." },
+  { key: "previous", label: "Earlier rim", state: "glass", rect: [376, 260, 168, 80], text: "The earlier capsule pulled distant colors into the waterline." },
+  { key: "glass", label: "Regular glass", state: "glass", rect: [376, 260, 168, 80], text: "The 16 pt end radius now limits how far the rim samples the coastline." },
+] as const;
+const systems = [["SwiftUI", "swiftui"], ["Glassloom on Mac", "gpui"], ["Glassloom on Wayland", "wayland-2"]] as const;
+---
+<section id="bitmap-images" tabindex="-1" class="measurement-study">
+  <h2>A bitmap under glass</h2>
+  <p>Follow the same coastline through a crop, a tint and a glass overlay. Compare the original SwiftUI window with the same artwork on each desktop.</p>
+  <DrawingComparison study="images">
+  <fieldset class="picker">
+    <legend>Image treatment</legend>
+    <div class="air-segments">{stages.map(({ key, label }) => <label class="air-segment">
+      <input type="radio" name="bitmap-treatment" value={key} checked={key === "crop"} /><span>{label}</span>
+    </label>)}</div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "light" ? light : dark;
+    const rim = refraction[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="bitmaps">{systems.map(([label, engine]) => <div>
+        <span>{label}</span>
+        {stages.map(({ key, state, rect: [x, y, width, height], text }) => {
+          const dir = engine === "wayland-2" ? "linux/" + theme : theme;
+          const file = `${dir}/${engine}/${state}.png`;
+          const url = key === "glass"
+            ? calibrated[`../../../evidence/interaction/capsule-refraction/images/${file}`]
+            : captures[`../../../evidence/interaction/images/${file}`];
+          if (!url) throw new Error("Missing bitmap capture " + dir + "/" + engine + "/" + state);
+          return <div data-bitmap={key} class="bitmap-crop" style={`aspect-ratio:${width}/${height};--w:${560/width*100}%;--x:${-100*x/width}%;--y:${-100*y/height}%`}>
+            <img src={url} alt={label + " in " + theme + " mode. " + text} width="1120"
+                 height={engine === "gpui" ? 722 : 720} loading="lazy" />
+          </div>;
+        })}
+      </div>)}</div>
+      <figcaption>{stages.map(({key, text}) => {
+        const version = key === "previous" ? "before" : "after";
+        return <span data-bitmap={key}>{text} {key === "glass" || key === "previous"
+          ? `Across the rim, the average RGB difference from SwiftUI was ${rim.gpui.bitmap[version].rim.toFixed(1)} on Mac and ${rim["wayland-2"].bitmap[version].rim.toFixed(1)} on Wayland, on a 0–255 scale.`
+          : `The measured bitmap edges differed from SwiftUI by at most ${mac[theme].max_edge_error_pt} pt on Mac and ${linux["wayland-2"].max_edge_error_pt} pt on Wayland at this scale.`}</span>;
+      })}
+        <span class="study-links"><a href="/source/bitmap-mac.txt">Mac measurements</a><a href={"/source/bitmap-linux-" + theme + ".txt"}>Linux measurements</a><a href="/source/bitmap-refraction.txt">Rim comparison</a><a href="/guide/#draw-a-bitmap-behind-glass">Use a bitmap</a></span>
+      </figcaption>
+    </figure>;
+  })}
+  </DrawingComparison>
+</section>
+<style>
+  #bitmap-images:not(:has([value="crop"]:checked)) [data-bitmap="crop"],
+  #bitmap-images:not(:has([value="overflow"]:checked)) [data-bitmap="overflow"],
+  #bitmap-images:not(:has([value="tint"]:checked)) [data-bitmap="tint"],
+  #bitmap-images:not(:has([value="previous"]:checked)) [data-bitmap="previous"],
+  #bitmap-images:not(:has([value="glass"]:checked)) [data-bitmap="glass"] { display: none; }
+  .bitmaps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--air-space-12); }
+  .bitmaps span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
+  .bitmap-crop { overflow: hidden; position: relative; border-radius: var(--air-radius-control); }
+  .bitmap-crop img { position: absolute; inline-size: var(--w); max-inline-size: none; block-size: auto; left: var(--x); top: var(--y); }
+</style>

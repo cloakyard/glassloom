@@ -1,0 +1,94 @@
+---
+import DrawingComparison from "./DrawingComparison.astro";
+import mac from "../../../evidence/interaction/gradients/results.json";
+import light from "../../../evidence/interaction/gradients/linux/light/results.json";
+import dark from "../../../evidence/interaction/gradients/linux/dark/results.json";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/gradients/**/{linear,radial,angular,standard,shifted,translucent}.png",
+  { eager: true, query: "?url", import: "default" });
+const image = (file: string) => {
+  const url = captures["../../../evidence/interaction/gradients/" + file + ".png"];
+  if (!url) throw new Error("Missing gradient capture " + file);
+  return url;
+};
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const examples = ["linear", "radial", "angular"];
+const steps = [
+  ["standard", "Original", "The middle color sits 36% of the way along each gradient."],
+  ["shifted", "Shifted", "The middle stop moves to 68%. The center moves down and left, and the full sweep rotates 45°."],
+  ["translucent", "Translucent", "The blue, green and red stops use 20%, 85% and 45% opacity."],
+] as const;
+---
+<section id="gradient-fills" tabindex="-1" class="measurement-study">
+  <h2>Color behind glass</h2>
+  <p>Change the backdrop and watch the boundary between colors bend under the Regular sample. These three captures come from the Glassloom example on Mac.</p>
+  <fieldset class="picker">
+    <legend>Backdrop</legend>
+    <div class="air-segments">
+      {examples.map(key => <label class="air-segment">
+        <input type="radio" name="gradient-backdrop" value={key} checked={key === "angular"} /><span>{key[0].toUpperCase()+key.slice(1)}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <div class="backdrop">
+    {examples.map(key => <img data-fill={key} src={image("example/" + key)} width="1120" height="786"
+      alt={"Clear, Regular and Frosted glass over a " + key + " gradient in the Mac example."} loading="lazy" />)}
+  </div>
+  <p>To isolate color differences, we measured the fills before adding glass. Each capture shows linear, radial and angular gradients above three solid swatches.</p>
+  <DrawingComparison study="gradients">
+  <fieldset class="picker">
+    <legend>SwiftUI comparison</legend>
+    <div class="air-segments">
+      {steps.map(([key, label]) => <label class="air-segment">
+        <input type="radio" name="gradient-frame" value={key} checked={key === "standard"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const reports = [mac[theme], ...Object.values(linux)];
+    const worst = (key: "translucent" | "opaque" | "swatches") => Math.max(...reports.map(r => r.score[key])).toFixed(2);
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class="crop">
+            {steps.map(([key, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              return <img data-fill={key} src={image(prefix + theme + "/" + folder + "/" + key)}
+                width={folder === "x11-1" ? 560 : 1120} height={folder === "x11-1" ? 360 : folder === "gpui" ? 722 : 720}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        {steps.map(([key, , description]) => {
+          const kind = key === "translucent" ? "translucent" : "opaque";
+          return <span data-fill={key}>{description} Across all {kind} gradient tests in this appearance, the largest average difference from SwiftUI was {worst(kind)} out of 255 per color channel.</span>;
+        })}
+        <p>Swatches reached {worst("swatches")} out of 255. At 1×, a single pixel can fall on the other side of the angular seam.</p>
+        <span class="study-links"><a href="/source/gradients-mac.txt">Mac measurements</a><a href={"/source/gradients-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#place-color-behind-glass">Build a backdrop</a></span>
+      </figcaption>
+    </figure>;
+  })}
+  </DrawingComparison>
+</section>
+<style>
+  #gradient-fills:not(:has([value="linear"]:checked)) [data-fill="linear"],
+  #gradient-fills:not(:has([value="radial"]:checked)) [data-fill="radial"],
+  #gradient-fills:not(:has([value="angular"]:checked)) [data-fill="angular"],
+  #gradient-fills:not(:has([value="standard"]:checked)) [data-fill="standard"],
+  #gradient-fills:not(:has([value="shifted"]:checked)) [data-fill="shifted"],
+  #gradient-fills:not(:has([value="translucent"]:checked)) [data-fill="translucent"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop, .backdrop { overflow: hidden; border-radius: var(--air-radius-control); }
+  .crop { aspect-ratio: 560 / 318; }
+  .crop img { display: block; margin-block-start: -5.36%; }
+  .backdrop { aspect-ratio: 560 / 208; margin-block: var(--air-space-16); }
+  .backdrop img { display: block; width: 100%; height: auto; margin-block-start: -19.3%; }
+</style>

@@ -1,0 +1,400 @@
+//! Small vector drawings in local logical pixels. No offscreen bitmap is required.
+use crate::{GlassGeometry, shape::paint_continuous};
+use gpui::{
+    App, Bounds, Canvas, ContentMask, FillRule, Hsla, PathBuilder, PathStyle, Pixels, Point, Rgba,
+    Size, Window, canvas, fill, point, prelude::*, px,
+};
+
+type Position = Point<Pixels>;
+
+fn finite(p: Position) -> bool {
+    f32::from(p.x).is_finite() && f32::from(p.y).is_finite()
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Command {
+    Move(Position),
+    Line(Position),
+    Quad(Position, Position),
+    Cubic(Position, Position, Position),
+    Close,
+}
+
+/// A reusable outline in local coordinates. Start each contour with `move_to`.
+/// Coordinates grow down and to the right. Nonfinite commands are ignored.
+#[derive(Clone, Default, Debug)]
+pub struct GlassPath {
+    commands: Vec<Command>,
+}
+
+impl GlassPath {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn rect(bounds: Bounds<Pixels>) -> Self {
+        let mut p = Self::new();
+        p.move_to(bounds.origin);
+        p.line_to(point(bounds.right(), bounds.top()));
+        p.line_to(bounds.bottom_right());
+        p.line_to(point(bounds.left(), bounds.bottom()));
+        p.close();
+        p
+    }
+
+    pub fn move_to(&mut self, to: Position) {
+        if finite(to) {
+            self.commands.push(Command::Move(to));
+        }
+    }
+    pub fn line_to(&mut self, to: Position) {
+        if finite(to) && !self.commands.is_empty() {
+            self.commands.push(Command::Line(to));
+        }
+    }
+    pub fn quad_to(&mut self, control: Position, to: Position) {
+        if finite(control) && finite(to) && !self.commands.is_empty() {
+            self.commands.push(Command::Quad(control, to));
+        }
+    }
+    pub fn cubic_to(&mut self, a: Position, b: Position, to: Position) {
+        if finite(a) && finite(b) && finite(to) && !self.commands.is_empty() {
+            self.commands.push(Command::Cubic(a, b, to));
+        }
+    }
+    pub fn close(&mut self) {
+        if matches!(
+            self.commands.last(),
+            Some(Command::Line(_) | Command::Quad(..) | Command::Cubic(..))
+        ) {
+            self.commands.push(Command::Close);
+        }
+    }
+
+    fn paint(&self, mut builder: PathBuilder, origin: Position, color: Hsla, window: &mut Window) {
+        if self.commands.is_empty() || !finite(origin) {
+            return;
+        }
+        for &command in &self.commands {
+            match command {
+                Command::Move(to) => builder.move_to(origin + to),
+                Command::Line(to) => builder.line_to(origin + to),
+                Command::Quad(c, to) => builder.curve_to(origin + to, origin + c),
+                Command::Cubic(a, b, to) => {
+                    builder.cubic_bezier_to(origin + to, origin + a, origin + b)
+                }
+                Command::Close => builder.close(),
+            }
+        }
+        if let Ok(path) = builder.build() {
+            window.paint_path(path, color);
+        }
+    }
+
+    /// Test a point in path coordinates. Open subpaths are implicitly closed
+    /// for filling. The host owns pointer dispatch and accessibility.
+    pub fn contains(&self, p: Position, rule: FillRule) -> bool {
+        if !finite(p) {
+            return false;
+        }
+        let mut winding = 0i64;
+        let mut edge = |a: Position, b: Position| {
+            // Half-open vertical intervals count a shared vertex only once.
+            if (a.y > p.y) != (b.y > p.y) {
+                let t = f32::from(p.y - a.y) / f32::from(b.y - a.y);
+                if a.x + (b.x - a.x) * t > p.x {
+                    winding += if b.y > a.y { 1 } else { -1 };
+                }
+            }
+        };
+        let mut start = Position::default();
+        let mut last = start;
+        for &command in &self.commands {
+            match command {
+                Command::Move(to) => {
+                    edge(last, start);
+                    start = to;
+                    last = to;
+                }
+                Command::Line(to) => {
+                    edge(last, to);
+                    last = to;
+                }
+                Command::Quad(c, to) => {
+                    // Degree elevation preserves the quadratic exactly.
+                    flatten(
+                        [
+                            last,
+                            last + (c - last) * (2. / 3.),
+                            to + (c - to) * (2. / 3.),
+                            to,
+                        ],
+                        0,
+                        &mut edge,
+                    );
+                    last = to;
+                }
+                Command::Cubic(a, b, to) => {
+                    flatten([last, a, b, to], 0, &mut edge);
+                    last = to;
+                }
+                Command::Close => {
+                    edge(last, start);
+                    last = start;
+                }
+            }
+        }
+        edge(last, start);
+        match rule {
+            FillRule::EvenOdd => winding % 2 != 0,
+            FillRule::NonZero => winding != 0,
+        }
+    }
+}
+
+// Subdivide only curves near which the control polygon departs from the chord.
+// The depth limit bounds work even for pathological coordinates.
+fn flatten([a, b, c, d]: [Position; 4], depth: u8, emit: &mut impl FnMut(Position, Position)) {
+    let flat = |v: Position| v.x.abs().max(v.y.abs()) <= px(0.0625);
+    if depth >= 12 || (flat(b - a - (d - a) * (1. / 3.)) && flat(c - a - (d - a) * (2. / 3.))) {
+        emit(a, d);
+        return;
+    }
+    let mid = |p: Position, q: Position| p * 0.5 + q * 0.5;
+    let (ab, bc, cd) = (mid(a, b), mid(b, c), mid(c, d));
+    let (abc, bcd) = (mid(ab, bc), mid(bc, cd));
+    let center = mid(abc, bcd);
+    flatten([a, ab, abc, center], depth + 1, emit);
+    flatten([center, bcd, cd, d], depth + 1, emit);
+}
+
+/// Draw into a bounded parent in insertion order, clipped to the canvas.
+#[derive(IntoElement)]
+pub struct GlassCanvas<F: FnOnce(&mut GlassDrawing<'_>, Size<Pixels>) + 'static>(F);
+
+impl<F: FnOnce(&mut GlassDrawing<'_>, Size<Pixels>) + 'static> GlassCanvas<F> {
+    pub fn new(draw: F) -> Self {
+        Self(draw)
+    }
+}
+
+impl<F: FnOnce(&mut GlassDrawing<'_>, Size<Pixels>) + 'static> RenderOnce for GlassCanvas<F> {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        canvas(
+            |_, _, _| (),
+            move |bounds, _, window, _| {
+                window.with_content_mask(Some(ContentMask { bounds }), |window| {
+                    (self.0)(
+                        &mut GlassDrawing {
+                            window,
+                            origin: bounds.origin,
+                        },
+                        bounds.size,
+                    );
+                });
+            },
+        )
+        .size_full()
+    }
+}
+
+/// Local drawing context. Clip and translation scopes leave siblings unchanged.
+pub struct GlassDrawing<'a> {
+    window: &'a mut Window,
+    origin: Position,
+}
+
+impl GlassDrawing<'_> {
+    pub fn fill(&mut self, path: &GlassPath, color: impl Into<Hsla>, rule: FillRule) {
+        let mut builder = PathBuilder::fill();
+        if let PathStyle::Fill(options) = &mut builder.style {
+            options.fill_rule = rule;
+            #[cfg(not(gpui_accesskit))]
+            {
+                options.tolerance = 0.05;
+            }
+        }
+        path.paint(builder, self.origin, color.into(), self.window);
+    }
+
+    /// Center a solid stroke on the path.
+    pub fn stroke(&mut self, path: &GlassPath, color: impl Into<Hsla>, width: Pixels) {
+        if width > px(0.) && f32::from(width).is_finite() {
+            path.paint(
+                PathBuilder::stroke(width),
+                self.origin,
+                color.into(),
+                self.window,
+            );
+        }
+    }
+
+    pub fn translated(&mut self, offset: Position, draw: impl FnOnce(&mut GlassDrawing<'_>)) {
+        if finite(offset) {
+            draw(&mut GlassDrawing {
+                window: self.window,
+                origin: self.origin + offset,
+            });
+        }
+    }
+
+    pub fn clipped(
+        &mut self,
+        mut bounds: Bounds<Pixels>,
+        draw: impl FnOnce(&mut GlassDrawing<'_>),
+    ) {
+        if !finite(bounds.origin)
+            || !finite(bounds.bottom_right())
+            || bounds.size.width <= px(0.)
+            || bounds.size.height <= px(0.)
+        {
+            return;
+        }
+        bounds.origin += self.origin;
+        let origin = self.origin;
+        self.window
+            .with_content_mask(Some(ContentMask { bounds }), |window| {
+                draw(&mut GlassDrawing { window, origin });
+            });
+    }
+}
+
+/// A circular rounded-rectangle container captured during the current layout.
+/// Pass the nearest container to descendants. Use equal padding on all edges.
+#[derive(Clone, Copy, Debug)]
+pub struct GlassContainerShape {
+    frame: Bounds<Pixels>,
+    radius: Pixels,
+}
+
+impl GlassContainerShape {
+    pub fn new(container: GlassGeometry, radius: Pixels) -> Self {
+        let frame = container.frame;
+        let limit = frame.size.width.min(frame.size.height) * 0.5;
+        Self {
+            frame,
+            radius: radius.min(limit).max(px(0.)),
+        }
+    }
+
+    /// Resolve a uniform inset from actual window coordinates. Uneven layouts
+    /// use the smallest edge gap and still produce one radius.
+    pub fn radius_in(self, child: Bounds<Pixels>) -> Pixels {
+        let gap = (child.left() - self.frame.left())
+            .min(child.top() - self.frame.top())
+            .min(self.frame.right() - child.right())
+            .min(self.frame.bottom() - child.bottom())
+            .max(px(0.));
+        (self.radius - gap)
+            .min(child.size.width.min(child.size.height) * 0.5)
+            .max(px(0.))
+    }
+
+    /// Inherit the circular corner profile of this container.
+    pub fn relative(self, color: impl Into<Rgba>) -> Canvas<()> {
+        self.draw(color.into(), false)
+    }
+
+    /// Use continuous corners with the same inset-adjusted radius.
+    pub fn concentric(self, color: impl Into<Rgba>) -> Canvas<()> {
+        self.draw(color.into(), true)
+    }
+
+    fn draw(self, color: Rgba, continuous: bool) -> Canvas<()> {
+        canvas(
+            |_, _, _| (),
+            move |bounds, _, w, _| {
+                let r = self.radius_in(bounds);
+                if continuous && r > px(0.) && paint_continuous(bounds, r, color, None, w) {
+                    return;
+                }
+                w.paint_quad(fill(bounds, color).corner_radii(r));
+            },
+        )
+        .size_full()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::size;
+
+    fn p(x: f32, y: f32) -> Position {
+        point(px(x), px(y))
+    }
+    fn square(x: f32, y: f32, side: f32) -> Bounds<Pixels> {
+        Bounds::new(p(x, y), size(px(side), px(side)))
+    }
+
+    #[test]
+    fn winding_counts_direction_and_even_odd_counts_crossings() {
+        for reverse in [false, true] {
+            let mut path = GlassPath::rect(square(0., 0., 40.));
+            let (a, b) = if reverse { (30., 10.) } else { (10., 30.) };
+            path.move_to(p(a, 10.));
+            path.line_to(p(b, 10.));
+            path.line_to(p(b, 30.));
+            path.line_to(p(a, 30.));
+            // The final contour stays open. Fill must implicitly close it.
+            assert_eq!(path.contains(p(20., 20.), FillRule::NonZero), !reverse);
+            assert!(!path.contains(p(20., 20.), FillRule::EvenOdd));
+            assert!(path.contains(p(4., 10.), FillRule::EvenOdd));
+            assert!(!path.contains(p(-1., 10.), FillRule::NonZero));
+        }
+    }
+
+    #[test]
+    fn curves_and_shared_vertices_follow_the_drawn_contour() {
+        let mut path = GlassPath::new();
+        path.move_to(p(0., 20.));
+        path.cubic_to(p(0., 0.), p(40., 0.), p(40., 20.));
+        path.quad_to(p(20., 60.), p(0., 20.));
+        path.close();
+        for rule in [FillRule::EvenOdd, FillRule::NonZero] {
+            for y in [6., 20., 39.] {
+                assert!(path.contains(p(20., y), rule));
+            }
+            for y in [4., 41.] {
+                assert!(!path.contains(p(20., y), rule));
+            }
+            assert!(!path.contains(p(-1., 20.), rule));
+            assert!(!path.contains(p(1., 7.), rule));
+        }
+    }
+
+    #[test]
+    fn empty_and_nonfinite_points_are_ignored() {
+        let mut path = GlassPath::new();
+        path.close();
+        path.move_to(p(f32::NAN, 4.));
+        path.line_to(p(20., 10.));
+        assert!(!path.contains(p(0., 0.), FillRule::NonZero));
+        let mut path = GlassPath::rect(square(5., 5., 10.));
+        path.quad_to(p(f32::INFINITY, 0.), p(100., 100.));
+        assert!(path.contains(p(10., 10.), FillRule::EvenOdd));
+        assert!(!path.contains(p(f32::NAN, 10.), FillRule::EvenOdd));
+    }
+
+    #[test]
+    fn corner_radius_follows_the_nearest_frame_and_clamps_to_the_child() {
+        let parent = GlassContainerShape::new(
+            GlassGeometry {
+                frame: square(20., 40., 128.),
+                scale_factor: 2.,
+            },
+            px(38.),
+        );
+        assert_eq!(parent.radius_in(square(28., 48., 112.)), px(30.));
+        assert_eq!(parent.radius_in(square(60., 80., 48.)), px(0.));
+        assert_eq!(parent.radius_in(square(22., 42., 16.)), px(8.));
+        let nested = GlassContainerShape::new(
+            GlassGeometry {
+                frame: square(28., 48., 112.),
+                scale_factor: 1.,
+            },
+            px(26.),
+        );
+        assert_eq!(nested.radius_in(square(34., 54., 100.)), px(20.));
+    }
+}

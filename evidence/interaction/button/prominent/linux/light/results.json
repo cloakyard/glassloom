@@ -1,0 +1,210 @@
+{
+  "x11-1": {
+    "faceMAE": {
+      "teal-enabled": {
+        "mean": 1.8,
+        "worst": 2.0
+      },
+      "teal-disabled": {
+        "mean": 4.07,
+        "worst": 4.67
+      },
+      "graphite-enabled": {
+        "mean": 11.0,
+        "worst": 11.0
+      },
+      "graphite-disabled": {
+        "mean": 0.67,
+        "worst": 0.67
+      },
+      "ivory-enabled": {
+        "mean": 15.33,
+        "worst": 15.33
+      },
+      "ivory-disabled": {
+        "mean": 1.08,
+        "worst": 1.33
+      },
+      "plum-enabled": {
+        "mean": 3.87,
+        "worst": 4.0
+      },
+      "plum-disabled": {
+        "mean": 5.47,
+        "worst": 6.0
+      }
+    },
+    "pressDeltaRGB": [
+      -1.0,
+      -20.0,
+      -20.0
+    ],
+    "actions": {
+      "held": 0,
+      "drag-out": 0,
+      "reentered": 0,
+      "released": 128,
+      "cancelled": 128,
+      "focused": 128,
+      "space": 129,
+      "accessible": 257,
+      "disabled-input": 257
+    }
+  },
+  "x11-2": {
+    "faceMAE": {
+      "teal-enabled": {
+        "mean": 1.8,
+        "worst": 2.0
+      },
+      "teal-disabled": {
+        "mean": 4.07,
+        "worst": 4.67
+      },
+      "graphite-enabled": {
+        "mean": 11.0,
+        "worst": 11.0
+      },
+      "graphite-disabled": {
+        "mean": 0.67,
+        "worst": 0.67
+      },
+      "ivory-enabled": {
+        "mean": 15.33,
+        "worst": 15.33
+      },
+      "ivory-disabled": {
+        "mean": 1.08,
+        "worst": 1.33
+      },
+      "plum-enabled": {
+        "mean": 3.87,
+        "worst": 4.0
+      },
+      "plum-disabled": {
+        "mean": 5.47,
+        "worst": 6.0
+      }
+    },
+    "pressDeltaRGB": [
+      -1.0,
+      -20.0,
+      -20.0
+    ],
+    "actions": {
+      "held": 0,
+      "drag-out": 0,
+      "reentered": 0,
+      "released": 128,
+      "cancelled": 128,
+      "focused": 128,
+      "space": 129,
+      "accessible": 257,
+      "disabled-input": 257
+    }
+  },
+  "wayland-1": {
+    "faceMAE": {
+      "teal-enabled": {
+        "mean": 1.8,
+        "worst": 2.0
+      },
+      "teal-disabled": {
+        "mean": 4.07,
+        "worst": 4.67
+      },
+      "graphite-enabled": {
+        "mean": 11.0,
+        "worst": 11.0
+      },
+      "graphite-disabled": {
+        "mean": 0.67,
+        "worst": 0.67
+      },
+      "ivory-enabled": {
+        "mean": 15.33,
+        "worst": 15.33
+      },
+      "ivory-disabled": {
+        "mean": 1.08,
+        "worst": 1.33
+      },
+      "plum-enabled": {
+        "mean": 3.87,
+        "worst": 4.0
+      },
+      "plum-disabled": {
+        "mean": 5.47,
+        "worst": 6.0
+      }
+    },
+    "pressDeltaRGB": [
+      -1.0,
+      -20.0,
+      -20.0
+    ],
+    "actions": {
+      "held": 0,
+      "drag-out": 0,
+      "reentered": 0,
+      "released": 128,
+      "cancelled": 128,
+      "focused": 128,
+      "space": 129,
+      "accessible": 257,
+      "disabled-input": 257
+    }
+  },
+  "wayland-2": {
+    "faceMAE": {
+      "teal-enabled": {
+        "mean": 1.8,
+        "worst": 2.0
+      },
+      "teal-disabled": {
+        "mean": 4.07,
+        "worst": 4.67
+      },
+      "graphite-enabled": {
+        "mean": 11.0,
+        "worst": 11.0
+      },
+      "graphite-disabled": {
+        "mean": 0.67,
+        "worst": 0.67
+      },
+      "ivory-enabled": {
+        "mean": 15.33,
+        "worst": 15.33
+      },
+      "ivory-disabled": {
+        "mean": 1.08,
+        "worst": 1.33
+      },
+      "plum-enabled": {
+        "mean": 3.87,
+        "worst": 4.0
+      },
+      "plum-disabled": {
+        "mean": 5.47,
+        "worst": 6.0
+      }
+    },
+    "pressDeltaRGB": [
+      -1.0,
+      -20.0,
+      -20.0
+    ],
+    "actions": {
+      "held": 0,
+      "drag-out": 0,
+      "reentered": 0,
+      "released": 128,
+      "cancelled": 128,
+      "focused": 128,
+      "space": 129,
+      "accessible": 257,
+      "disabled-input": 257
+    }
+  }
+}

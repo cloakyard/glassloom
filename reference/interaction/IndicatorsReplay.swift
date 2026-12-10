@@ -1,0 +1,65 @@
+import AppKit
+import ScreenCaptureKit
+
+@available(macOS 26, *)
+@MainActor func startIndicatorsReplay(window: NSWindow, directory: URL, command: @escaping @MainActor (Int32) -> Int32) {
+    Task {
+        do {
+            let mode = ProcessInfo.processInfo.environment["GLASS_INDICATOR_ACTIVITY"]
+            let background = mode == "timed" && ProcessInfo.processInfo.environment["GLASS_TIMER_BACKGROUND"] == "1"
+            try await Task.sleep(for: .milliseconds(400))
+            if background { NSApp.deactivate() }
+            try await Task.sleep(for: .milliseconds(300))
+            guard window.isKeyWindow != background else { throw ReplayError(message: "Unexpected indicator window activation") }
+            let scale = window.backingScaleFactor
+            let recording = try await ControlRecording(windowID: window.windowNumber, scale: scale)
+            if mode == "1" || mode == "timed" {
+                try await recordActivity(recording, window: window, directory: directory, scale: scale, timed: mode == "timed", command: command)
+                _ = command(9)
+                NSApp.terminate(nil)
+                return
+            }
+            var levels = [Int32]()
+            let steps = [0, 1, 25, 50, 73, 99, 100, 37, 0, 73, 25, 0]
+            for (index, percent) in steps.enumerated() {
+                // 100...200 selects amber. 300...400 selects rose.
+                let base = (9...10).contains(index) ? 300 : 100
+                _ = command(Int32(base + percent))
+                try await Task.sleep(for: .milliseconds(450))
+                try await recording.capture(to: directory.appendingPathComponent("frame-\(index).png"))
+                levels.append(command(0))
+                if let client = ProcessInfo.processInfo.environment["GLASS_INDICATORS_AX_CLIENT"] {
+                    let process = Process()
+                    process.executableURL = URL(fileURLWithPath: client)
+                    process.arguments = [String(getpid()), directory.appendingPathComponent("ax-\(index).json").path]
+                    try process.run()
+                    process.waitUntilExit()
+                    guard process.terminationStatus == 0 else { throw ReplayError(message: "Indicator AX failed") }
+                }
+            }
+            guard window.isKeyWindow else { throw ReplayError(message: "Indicator window lost focus") }
+            let ws = NSWorkspace.shared
+            let data: [String: Any] = ["levels": levels, "scale": scale,
+                "os": ProcessInfo.processInfo.operatingSystemVersionString,
+                "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
+                "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+                "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+            try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
+                .write(to: directory.appendingPathComponent("input.json"))
+            _ = command(9)
+            NSApp.terminate(nil)
+        } catch {
+            FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
+            exit(1)
+        }
+    }
+}
+@MainActor @_cdecl("probe_start_indicators_replay")
+public func startGPUIIndicatorsReplay(_ view: UnsafeRawPointer, _ path: UnsafePointer<CChar>,
+        _ context: UnsafeMutableRawPointer, _ command: @escaping @convention(c) (UnsafeMutableRawPointer, Int32) -> Int32) {
+    guard #available(macOS 26, *) else { fatalError("Requires macOS 26") }
+    let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
+    startIndicatorsReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path))) { op in
+        command(context, op)
+    }
+}

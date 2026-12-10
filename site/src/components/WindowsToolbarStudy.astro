@@ -1,0 +1,61 @@
+---
+import light from "../../../evidence/interaction/groups/windows/light/results.json";
+import dark from "../../../evidence/interaction/groups/windows/dark/results.json";
+
+const reports = { light, dark };
+const pictures = import.meta.glob<string>([
+  "../../../evidence/interaction/groups/{light,dark}/swiftui/{approach-8,approach-32}.png",
+  "../../../evidence/interaction/gaps/horizontal/{light,dark}/swiftui/hit-{first,last}.png",
+  "../../../evidence/interaction/groups/windows/{light,dark}/pair/{joined,opening-32}.png",
+  "../../../evidence/interaction/groups/windows/{light,dark}/horizontal/{joined,gap-8}.png",
+], { eager: true, query: "?url", import: "default" });
+const stages = [
+  ["Separated", "pair", "opening-32", "approach-32"],
+  ["Joined", "pair", "joined", "approach-8"],
+  ["Left overlap", "horizontal", "joined", "hit-first"],
+  ["Right overlap", "horizontal", "gap-8", "hit-last"],
+] as const;
+---
+<section id="windows-toolbar" class="measurement-study" tabindex="-1">
+  <h2>Which button owns the overlap?</h2>
+  <p>Two buttons can share a glass bridge while the space between them ignores clicks. When three circles overlap, a click in the shared area activates the button drawn in front. Compare the same layouts on SwiftUI and Windows.</p>
+  <fieldset class="picker"><legend>Button layout</legend>
+    <div class="air-segments">{stages.map(([label], i) => <label class="air-segment">
+      <input type="radio" name="windows-toolbar-state" value={i} checked={i === 2} /><span>{label}</span>
+    </label>)}</div>
+  </fieldset>
+  {stages.map(([, layout, state, native], i) => <div data-stage={i}>
+    {(["light", "dark"] as const).map(theme => {
+      const result = reports[theme][layout].states[state];
+      const pair = layout === "pair";
+      const frames = [
+        [`/${pair ? "groups" : "gaps/horizontal"}/${theme}/swiftui/${native}`, "SwiftUI · 2×", pair ? 320 : 448, pair ? 200 : 120, 2, 640],
+        [`/groups/windows/${theme}/${layout}/${state}`, "Windows · 96 DPI", 320, 100, 1, 200],
+      ] as const;
+      return <figure class={"capture-" + theme}><div class="toolbar-samples">
+        {frames.map(([file, label, width, cy, scale, height]) => <div>
+          <span>{label}</span><div class="crop">
+            <img src={pictures["../../../evidence/interaction" + file + ".png"]} loading="lazy" width={width * scale} height={height}
+                 style={`width:${100*width/192}%;left:${50-50*width/192}%;top:${50-100*cy/68}%`}
+                 alt={`${label}, ${stages[i][0].toLowerCase()} in ${theme} appearance`} />
+          </div>
+        </div>)}</div>
+        <figcaption>{pair ? "Bridge height" : "Left and right bridge heights"} in SwiftUI measured {result.swiftuiBridgePt.join(" and ")} pt.
+          Windows measured {result.bridgePt.join(" and ")} pt.
+          <span class="study-links"><a href={`/source/groups-windows-${theme}.txt`}>Inspect both axes and the click results</a></span>
+        </figcaption>
+      </figure>;
+    })}
+  </div>)}
+</section>
+<style>
+  .air-segments { flex-wrap: wrap; }
+  .toolbar-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-8); }
+  .toolbar-samples span { display: block; text-align: center; font-size: .875rem; margin-block-end: var(--air-space-8); }
+  .crop { overflow: hidden; position: relative; aspect-ratio: 192 / 68; }
+  .crop img { position: absolute; max-inline-size: none; }
+  #windows-toolbar:has([value="0"]:checked) [data-stage]:not([data-stage="0"]),
+  #windows-toolbar:has([value="1"]:checked) [data-stage]:not([data-stage="1"]),
+  #windows-toolbar:has([value="2"]:checked) [data-stage]:not([data-stage="2"]),
+  #windows-toolbar:has([value="3"]:checked) [data-stage]:not([data-stage="3"]) { display: none; }
+</style>

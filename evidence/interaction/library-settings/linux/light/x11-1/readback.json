@@ -1,0 +1,197 @@
+{
+  "closed" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "p",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "04259afba43bc0eda0eb1606ae9f8162c9dec88365a67b2371564741b57b25d2"
+  },
+  "edited" : {
+    "lines" : [
+      "Profile",
+      "atlas",
+      "Show previews",
+      "Small Medium",
+      "Glass strength",
+      "Large",
+      "atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "c77a58e3c32f9e173d05f15aeec2b2934e245261290a2d1bfe7384df5cc37014"
+  },
+  "library" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "039f09bdf450ce084a42a27f4df8b143d031a3a01f19d4f60a27941dcbb92121"
+  },
+  "linked" : {
+    "lines" : [
+      "Profile",
+      "atlas",
+      "Show previews",
+      "Small Medium",
+      "Glass strength",
+      "Large",
+      "atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "c85540ee0732c9fae7b11798fcf1c7c23b41d9f3bb1a6ca5b8f7a6f301c3ab90"
+  },
+  "opened" : {
+    "lines" : [
+      "Profile",
+      "Home",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Home • Previews on • Medium • 50%"
+    ],
+    "sha256" : "20ecaf03ae9d18efdd6f4b0e0a42819bd7ea7fa0a961a5cc81349946ef0ffb46"
+  },
+  "refocused" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "pl",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "9719009c88dfb673357de6f87c835a0b2acde3942bc14afa8f10990652f8fd6a"
+  },
+  "returned" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "fc8293a40f084af65442cfdcb6eb1f226414fb6393996678b8d61bd2f339352f"
+  },
+  "reused" : {
+    "lines" : [
+      "Profile",
+      "Home",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Home • Previews on • Medium • 50%"
+    ],
+    "sha256" : "20ecaf03ae9d18efdd6f4b0e0a42819bd7ea7fa0a961a5cc81349946ef0ffb46"
+  },
+  "second" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "538ff0a15890d7faf2593fb812df22f8e830afd0cd137a77584ea6f8a47511e9"
+  },
+  "second-link" : {
+    "lines" : [
+      "Profile",
+      "atlas",
+      "Show previews",
+      "Small Medium",
+      "Glass strength",
+      "Large",
+      "atlas • Previews off • Large • 100%"
+    ],
+    "sha256" : "c85540ee0732c9fae7b11798fcf1c7c23b41d9f3bb1a6ca5b8f7a6f301c3ab90"
+  },
+  "second-return" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "fc8293a40f084af65442cfdcb6eb1f226414fb6393996678b8d61bd2f339352f"
+  },
+  "tracking" : {
+    "lines" : [
+      "Profile",
+      "atlas",
+      "Show previews",
+      "Small Medium",
+      "Glass strength",
+      "Large",
+      "atlas • Previews off • Large • 75%"
+    ],
+    "sha256" : "86be9f7094039f611c37ddfcc341652ef6eabc4c08395a08f59c49beae1145f4"
+  },
+  "typed" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "atlas • Previews off • Large • 100%",
+      "Open Settings"
+    ],
+    "sha256" : "fc8293a40f084af65442cfdcb6eb1f226414fb6393996678b8d61bd2f339352f"
+  }
+}

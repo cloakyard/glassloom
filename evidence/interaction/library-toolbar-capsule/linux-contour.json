@@ -1,0 +1,230 @@
+{
+  "light": {
+    "x11-1": {
+      "initial": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.5,
+          18.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.5,
+          18.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      }
+    },
+    "x11-2": {
+      "initial": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.423
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.423
+      }
+    },
+    "wayland-1": {
+      "initial": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.5,
+          18.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.5,
+          18.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      }
+    },
+    "wayland-2": {
+      "initial": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.423
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -18.25,
+          18.25
+        ],
+        "glassloom_midpoint_pt": [
+          -18.75,
+          18.75
+        ],
+        "max_midpoint_error_pt": 0.5,
+        "max_edge_error_pt": 0.5,
+        "mean_edge_error_pt": 0.423
+      }
+    }
+  },
+  "dark": {
+    "x11-1": {
+      "initial": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.5,
+          17.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.5,
+          17.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      }
+    },
+    "x11-2": {
+      "initial": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.0,
+        "mean_edge_error_pt": 0.0
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.0,
+        "mean_edge_error_pt": 0.0
+      }
+    },
+    "wayland-1": {
+      "initial": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.5,
+          17.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.5,
+          17.5
+        ],
+        "max_midpoint_error_pt": 0.25,
+        "max_edge_error_pt": 0.25,
+        "mean_edge_error_pt": 0.25
+      }
+    },
+    "wayland-2": {
+      "initial": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.0,
+        "mean_edge_error_pt": 0.0
+      },
+      "returned": {
+        "native_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "glassloom_midpoint_pt": [
+          -17.75,
+          17.75
+        ],
+        "max_midpoint_error_pt": 0.0,
+        "max_edge_error_pt": 0.0,
+        "mean_edge_error_pt": 0.0
+      }
+    }
+  }
+}

@@ -3,9 +3,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 tracking=
-case "${1:-}" in --tracking|--travel) tracking=$1; shift ;; esac
-unset GLASS_SLIDER_SCHEDULE
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking|--travel] [built-probe]" >&2; exit 2; fi
+case "${1:-}" in --tracking|--travel|--stepped) tracking=$1; shift ;; esac
+unset GLASS_SLIDER_SCHEDULE GLASS_SLIDER_STEPPED
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking|--travel|--stepped] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p glassloom-probe
@@ -16,6 +16,33 @@ run=$(mktemp -d "$PWD/target/slider-motion.XXXXXX")
 echo "Slider motion captures: $run"
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SliderReplay.swift \
     reference/interaction/SliderReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+if [ "$tracking" = --stepped ]; then
+    export GLASS_SLIDER_STEPPED=1
+    for order in first reverse; do
+        for theme in light dark; do
+            case "$order-$theme" in
+                first-light|reverse-dark) modes="swiftui layer smooth smooth-double" ;;
+                *) modes="smooth-double smooth layer swiftui" ;;
+            esac
+            for mode in $modes; do
+                dir="$run/$order/$theme/$mode"
+                mkdir -p "$dir"
+                echo "$order $theme $mode"
+                if [ "$mode" = swiftui ]; then
+                    GLASS_SLIDER_SCHEDULE=$mode "$run/native" "$dir" "$theme" --stepped
+                else
+                    GLASS_SLIDER_SCHEDULE=$mode "$probe" --capture-slider-motion "$dir" "$theme"
+                fi
+            done
+        done
+    done
+    for theme in light dark; do
+        dir="$run/reduced/$theme"
+        mkdir -p "$dir"
+        GLASS_SLIDER_SCHEDULE=smooth-reduced "$probe" --capture-slider-motion "$dir" "$theme"
+    done
+    exec "${PYTHON:-python3}" scripts/verify-stepped-swiftui.py "$run"
+fi
 if [ -n "$tracking" ]; then
     forward="swiftui normal layer both double"
     backward="double both layer normal swiftui"

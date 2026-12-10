@@ -24,18 +24,32 @@ The header and footer link to [Glassloom on GitHub](https://github.com/cloakyard
 From the repository root, build the site and start a static preview.
 
 ```sh
-pnpm --dir site install --frozen-lockfile
-pnpm --dir site build
-pnpm --dir site preview --host 127.0.0.1 --port 4357
+npm --prefix site ci
+npm --prefix site run build
+npm --prefix site run preview -- --host 127.0.0.1 --port 4357
 ```
 
 Install the test browsers once. Run the checks against the preview.
 
 ```sh
-pnpm --dir site exec playwright install chromium webkit firefox
-SITE_URL=http://127.0.0.1:4357 pnpm --dir site test:showcase
+npm --prefix site exec -- playwright install chromium webkit firefox
+SITE_URL=http://127.0.0.1:4357 npm --prefix site run test:showcase
 ```
 
 The browser checks cover both appearances, desktop and compact navigation, enlarged text, keyboard entry, saved strength, preset comparisons and operation without JavaScript. Inspect the resting hero and actual captures visually in both appearances after changing the artwork or crop. Refresh family assets together from one source revision, update the manifest, and rerun the checks.
 
 The December 5, 2026 review exercised the built site in Chromium, WebKit and Firefox. The upstream link audit covered the five public destinations and the missing-page response at 11 viewport sizes, with both appearances, keyboard focus, open menus and enlarged text. It recorded 664 layout and link-state checks, 236 keyboard checks and zero page errors. [Upstream link audit](https://github.com/cloakyard/cloakyard/blob/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/scripts/test-air-links.mjs)
+
+## Production domain
+
+The production hostname is [glassloom.cloakyard.com](https://glassloom.cloakyard.com). Astro generates canonical links for the public pages. The 404 page is excluded from indexing. Cloudflare Workers serves the static build and uses the custom domain in [wrangler.jsonc](wrangler.jsonc).
+
+Workers Builds uses `/site` as its root directory. Leave automatic dependency installation enabled so Cloudflare reads the committed npm lockfile. Set the build command to `npm run build`. It checks the Cloakyard Air assets and renders the Astro site. To reproduce the build locally from `site/` and check the deployment bundle, run the following commands.
+
+```sh
+npm ci
+npm run build
+npm run check:worker
+```
+
+The production deploy command is `npx wrangler deploy`. For a pull request, Workers Builds runs `npx wrangler preview`. The empty `previews` configuration shares the static assets and requires no bindings. Wrangler uses the pinned version in this project and serves `dist/`. An authorized production deployment replaces the starter Worker at the configured hostname. Verify the homepage, `/guide/`, `/source/registry-slider.rs.txt` and an unknown path returning HTTP 404 over HTTPS. [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)

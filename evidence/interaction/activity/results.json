@@ -1,0 +1,64 @@
+{
+  "dark": {
+    "beforeRgbMAE": {
+      "bar": 7.437,
+      "spinner": 3.311
+    },
+    "gpui": {
+      "barMs": 1900,
+      "clockwiseTurns": 4.5,
+      "lateFrames": 352,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "spinnerMs": 800,
+      "waitingFrames": 390
+    },
+    "optional": {
+      "lateFrames": 1,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "waitingFrames": 12
+    },
+    "rgbMAE": {
+      "bar": 5.741,
+      "spinner": 1.236
+    },
+    "swiftui": {
+      "barMs": 1900,
+      "clockwiseTurns": 4.5,
+      "lateFrames": 349,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "spinnerMs": 800,
+      "waitingFrames": 386
+    }
+  },
+  "light": {
+    "beforeRgbMAE": {
+      "bar": 7.587,
+      "spinner": 3.451
+    },
+    "gpui": {
+      "barMs": 1900,
+      "clockwiseTurns": 4.375,
+      "lateFrames": 347,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "spinnerMs": 800,
+      "waitingFrames": 384
+    },
+    "optional": {
+      "lateFrames": 1,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "waitingFrames": 11
+    },
+    "rgbMAE": {
+      "bar": 6.336,
+      "spinner": 1.288
+    },
+    "swiftui": {
+      "barMs": 1900,
+      "clockwiseTurns": 4.375,
+      "lateFrames": 351,
+      "os": "Version 27.2.1 (Build 26B131)",
+      "spinnerMs": 800,
+      "waitingFrames": 390
+    }
+  }
+}

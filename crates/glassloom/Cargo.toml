@@ -4,13 +4,19 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/cloakyard/glassloom"
+homepage = "https://glassloom.cloakyard.com"
+documentation = "https://glassloom.cloakyard.com/guide/"
 description = "Liquid Glass surfaces and controls for native Rust apps built with GPUI"
+keywords = ["gpui", "gui", "liquid-glass", "graphics"]
+categories = ["gui", "graphics"]
 publish = false
 
 [features]
 windows-glass = ["gpui/windows-glass"]
 
 [dependencies]
+image = { version = "0.25", default-features = false }
+unicode-segmentation = "1.12"
 gpui = { path = "../../.deps/gpui", features = ["runtime_shaders"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -21,6 +27,7 @@ cc = "1"
 
 [target.'cfg(target_os = "windows")'.dev-dependencies]
 anyhow = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
 windows = { version = "0.61", features = [
     "Win32_Graphics_Direct3D_Fxc",
     "Win32_Graphics_Direct3D11",

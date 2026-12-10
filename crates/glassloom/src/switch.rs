@@ -1,9 +1,9 @@
 //! A controlled desktop switch. The host owns the value, the thumb owns only its preview.
 use crate::{GlassSurface, pair_motion::reduced_motion};
 use gpui::{
-    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
-    MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill, point,
-    prelude::*, px, rgb, rgba, size,
+    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Window, WindowAppearance, canvas,
+    div, fill, point, prelude::*, px, rgb, rgba, size,
 };
 use std::{rc::Rc, time::Instant};
 
@@ -13,16 +13,84 @@ struct Transition {
     to: f32,
     start: Instant,
     velocity: f32,
+    strain: f32,
+    strain_rate: f32,
+    spring_end: f32,
 }
 
 impl Transition {
+    const HELD_END: f32 = 0.70;
+    const FINISH: f32 = 0.14;
+
     fn at(value: f32, now: Instant) -> Self {
         Self {
             from: value,
             to: value,
             start: now,
             velocity: 0.,
+            strain: 0.,
+            strain_rate: 0.,
+            spring_end: Self::HELD_END,
         }
+    }
+
+    // A fresh drag starts with an impulse. On reversal, dissipate more
+    // of the incoming speed for a short excursion. A return from the far
+    // edge can take up the full impulse of a fresh drag.
+    fn preview(&mut self, to: f32, at: Instant, dragging: bool, instant: bool) {
+        let drag = dragging && self.to != to && !instant;
+        let moving = drag && self.sample(at, true).1;
+        self.target(to, at, true, instant);
+        if drag {
+            let distance = to - self.from;
+            if moving {
+                let remaining = (1. - distance.abs()).max(0.);
+                self.velocity *= 1. - remaining * remaining;
+                // As the thumb approaches the midpoint, start the return
+                // progressively. Short excursions can still coast outward.
+                let across = ((distance.abs() - 0.45) / 0.4).clamp(0., 1.);
+                self.velocity +=
+                    1.6 * distance.clamp(-1., 1.) * across * across * (3. - 2. * across);
+            } else {
+                self.velocity = 1.6 * distance;
+            }
+        }
+    }
+
+    // The lifted glass keeps its long recoil. Once released, settle the
+    // white thumb before the spring can start a second visible oscillation.
+    // Count from release, preserving any earlier natural stop on a long drag.
+    fn release(&mut self, now: Instant) {
+        let t = now.saturating_duration_since(self.start).as_secs_f32();
+        self.spring_end = self.spring_end.min(t + 0.48);
+    }
+
+    fn stretch(self, now: Instant) -> f32 {
+        self.deformation(now).0
+    }
+
+    // Finish the incoming stretch through a turn. A lens still under
+    // tension briefly narrows before it can extend in the other direction.
+    fn deformation(self, now: Instant) -> (f32, f32) {
+        let t = now.saturating_duration_since(self.start).as_secs_f32();
+        const DURATION: f32 = 0.33;
+        const RELAX: f32 = 0.15;
+        if t >= DURATION {
+            return (0., 0.);
+        }
+        // Cubic Hermite decay to zero strain and zero strain rate.
+        let u = (t / RELAX).min(1.);
+        let v = 1. - u;
+        let carry = self.strain * v * v * (1. + 2. * u) + self.strain_rate * t * v * v;
+        let rate = -6. * self.strain * u * v / RELAX + self.strain_rate * v * (1. - 3. * u);
+        let tension = self.strain.clamp(0., 1.);
+        let amplitude = (self.from - self.to).abs() * (1. - tension) - 0.55 * tension;
+        let frequency = std::f32::consts::PI / DURATION;
+        let (sin, cos) = (frequency * t).sin_cos();
+        (
+            carry + amplitude * sin * sin,
+            rate + 2. * amplitude * frequency * sin * cos,
+        )
     }
 
     // Damped displacement and its derivative, in track lengths and lengths/second.
@@ -35,12 +103,21 @@ impl Transition {
         let b = (self.velocity + DECAY * a) / RATE;
         let offset = envelope * (a * cos + b * sin);
         let speed = envelope * RATE * (b * cos - a * sin) - DECAY * offset;
+        let left = self.spring_end - t;
+        if self.spring_end < Self::HELD_END && left < Self::FINISH {
+            // Differentiate the envelope as well as the spring. A new drag
+            // interrupting the finish inherits the actual attenuated speed.
+            let u = (left / Self::FINISH).max(0.);
+            let weight = u * u * (3. - 2. * u);
+            let slope = -6. * u * (1. - u) / Self::FINISH;
+            return (self.to + weight * offset, weight * speed + slope * offset);
+        }
         (self.to + offset, speed)
     }
 
     fn sample(self, now: Instant, spring: bool) -> (f32, bool) {
         let t = now.saturating_duration_since(self.start).as_secs_f32();
-        let end = if spring { 0.70 } else { 0.205 };
+        let end = if spring { self.spring_end } else { 0.205 };
         if (self.from == self.to && self.velocity == 0.) || t >= end {
             return (self.to, false);
         }
@@ -50,6 +127,17 @@ impl Transition {
         let u = t / end;
         let progress = u * u * (3. - 2. * u);
         (self.from + (self.to - self.from) * progress, true)
+    }
+
+    // If software Vulkan held the queue across a paint, preserve the middle
+    // of the 205 ms fade. Only the rising lens can borrow time. Horizontal
+    // travel, release and subsequent warm frames keep their input timestamps.
+    #[cfg(any(test, all(target_os = "linux", gpui_accesskit)))]
+    fn resume_lift(&mut self, last: Instant, now: Instant) {
+        if self.to == 1. && last >= self.start {
+            let gap = now.saturating_duration_since(last);
+            self.start += gap.saturating_sub(std::time::Duration::from_millis(50));
+        }
     }
 
     fn target(&mut self, to: f32, now: Instant, spring: bool, reduced: bool) {
@@ -65,11 +153,19 @@ impl Transition {
             } else {
                 0.
             };
+            let (strain, strain_rate) = if spring && moving {
+                self.deformation(now)
+            } else {
+                (0., 0.)
+            };
             *self = Self {
                 from,
                 to,
                 start: now,
                 velocity,
+                spring_end: Self::HELD_END,
+                strain,
+                strain_rate,
             };
         }
     }
@@ -79,16 +175,30 @@ impl Transition {
 enum Gesture {
     #[default]
     Idle,
-    Press,
+    Press(Point<Pixels>),
     Drag(bool),
 }
 
 impl Gesture {
-    fn release(self, checked: bool) -> Option<bool> {
+    fn moved(self, position: Point<Pixels>, center: Pixels) -> Self {
+        match self {
+            Self::Idle => Self::Idle,
+            Self::Press(start) if position == start => self,
+            _ => Self::Drag(position.x >= center),
+        }
+    }
+
+    fn survives_disable(self, finish_drag: bool) -> bool {
+        finish_drag && matches!(self, Self::Drag(_))
+    }
+
+    fn release(self, checked: bool, right: bool) -> Option<bool> {
         match self {
             Self::Idle => None,
-            Self::Press => Some(!checked),
-            Self::Drag(next) => (next != checked).then_some(next),
+            Self::Press(_) => Some(!checked),
+            // A final move may be coalesced with mouse-up. Only a real drag
+            // uses the release coordinate. An ordinary click always toggles.
+            Self::Drag(_) => (right != checked).then_some(right),
         }
     }
 }
@@ -121,7 +231,10 @@ struct State {
     focus: FocusHandle,
     checked: bool,
     gesture: Gesture,
+    finishing_disabled_drag: bool,
     changed_at: Option<Instant>,
+    #[cfg(all(target_os = "linux", gpui_accesskit))]
+    preparing_at: Option<Instant>,
     lift: Transition,
     position: Transition,
 }
@@ -142,7 +255,7 @@ impl State {
         motion: Motion,
         now: Instant,
     ) -> (f32, f32, f32, bool) {
-        if self.checked != checked || disabled {
+        if self.checked != checked || (disabled && !self.finishing_disabled_drag) {
             self.gesture = Gesture::Idle;
             self.checked = checked;
         }
@@ -159,19 +272,18 @@ impl State {
             false,
             !lift_enabled,
         );
-        self.position
-            .target(preview as u8 as f32, start, true, motion == Motion::Instant);
+        self.position.preview(
+            preview as u8 as f32,
+            start,
+            lift_enabled && matches!(self.gesture, Gesture::Drag(_)),
+            motion == Motion::Instant,
+        );
+        if self.gesture == Gesture::Idle && motion == Motion::Glass {
+            self.position.release(start);
+        }
         let (lift, rising) = self.lift.sample(now, false);
         let (position, moving) = self.position.sample(now, true);
-        let t = now
-            .saturating_duration_since(self.position.start)
-            .as_secs_f32();
-        let stretch = if moving {
-            let strain = (std::f32::consts::PI * (t / 0.30).min(1.)).sin().max(0.);
-            (self.position.from - self.position.to).abs() * strain * lift
-        } else {
-            0.
-        };
+        let stretch = self.position.stretch(now) * lift;
         (lift, position, stretch, rising || moving)
     }
 }
@@ -186,6 +298,7 @@ pub struct GlassSwitch {
     change: Rc<dyn Fn(bool, &mut Window, &mut App)>,
     focus: Option<FocusHandle>,
     disabled: bool,
+    finish_drag_when_disabled: bool,
     opaque: bool,
     strength: f32,
     accent: Option<Hsla>,
@@ -206,6 +319,7 @@ impl GlassSwitch {
             change: Rc::new(on_change),
             focus: None,
             disabled: false,
+            finish_drag_when_disabled: false,
             opaque: false,
             strength: 0.,
             accent: None,
@@ -218,6 +332,14 @@ impl GlassSwitch {
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+    /// Opt in to SwiftUI's handling of a drag that began while enabled.
+    /// Disabling normally cancels it. With this option the existing drag can
+    /// still invoke the callback on release, even while disabled. New presses,
+    /// keyboard input and accessibility actions stay blocked.
+    pub fn finish_drag_when_disabled(mut self, finish: bool) -> Self {
+        self.finish_drag_when_disabled = finish;
         self
     }
     pub fn opaque(mut self, opaque: bool) -> Self {
@@ -248,9 +370,17 @@ impl RenderOnce for GlassSwitch {
         let disabled = self.disabled;
         let now = Instant::now();
         let state = window.use_keyed_state(self.id.clone(), cx, |w, cx| {
-            let focus = self.focus.unwrap_or_else(|| cx.focus_handle());
-            cx.on_blur(&focus, w, |s: &mut State, _, cx| s.track(Gesture::Idle, cx))
-                .detach();
+            let focus = self
+                .focus
+                .unwrap_or_else(|| cx.focus_handle())
+                .tab_stop(true);
+            cx.on_blur(&focus, w, |s: &mut State, _, cx| {
+                // Disabling removes keyboard focus even during pointer capture.
+                if !s.finishing_disabled_drag {
+                    s.track(Gesture::Idle, cx);
+                }
+            })
+            .detach();
             cx.observe_window_activation(w, |s: &mut State, w, cx| {
                 if !w.is_window_active() {
                     s.track(Gesture::Idle, cx);
@@ -261,12 +391,19 @@ impl RenderOnce for GlassSwitch {
                 focus,
                 checked,
                 gesture: Gesture::Idle,
+                finishing_disabled_drag: false,
                 changed_at: None,
+                #[cfg(all(target_os = "linux", gpui_accesskit))]
+                preparing_at: None,
                 lift: Transition::at(0., now),
                 position: Transition::at(checked as u8 as f32, now),
             }
         });
         let focus = state.read(cx).focus.clone();
+        state.update(cx, |s, _| {
+            s.finishing_disabled_drag =
+                disabled && s.gesture.survives_disable(self.finish_drag_when_disabled);
+        });
         if disabled && focus.is_focused(window) {
             #[cfg(gpui_accesskit)]
             window.blur(cx);
@@ -274,8 +411,27 @@ impl RenderOnce for GlassSwitch {
             window.blur();
         }
         let motion = Motion::resolve(disabled, self.reduce_motion, reduced_motion(cx));
-        let (lift, position, stretch, animating) =
-            state.update(cx, |s, _| s.sample(checked, disabled, motion, now));
+        #[cfg(all(target_os = "linux", gpui_accesskit))]
+        let preparing = !self.opaque && window.preparing_interactive_glass();
+        #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
+        let preparing = false;
+        let (lift, position, stretch, animating) = state.update(cx, |s, _| {
+            #[cfg(all(target_os = "linux", gpui_accesskit))]
+            if let Some(last) = s.preparing_at.take()
+                && !self.opaque
+                && motion == Motion::Glass
+                && s.gesture != Gesture::Idle
+                && checked == s.checked
+            {
+                s.lift.resume_lift(last, now);
+            }
+            let sample = s.sample(checked, disabled, motion, now);
+            #[cfg(all(target_os = "linux", gpui_accesskit))]
+            if preparing && s.lift.to == 1. && sample.0 < 1. {
+                s.preparing_at = Some(now);
+            }
+            sample
+        });
         if animating {
             window.request_animation_frame();
         }
@@ -296,11 +452,16 @@ impl RenderOnce for GlassSwitch {
         });
         let action = self.change;
         let tracking = state.clone();
+        let release = action.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), action.clone());
         let face = canvas(
             |_, _, _| (),
             move |bounds: Bounds<Pixels>, _, w, _cx| {
+                #[cfg(all(target_os = "linux", gpui_accesskit))]
+                if motion == Motion::Glass && !self.opaque && lift == 0. {
+                    w.prepare_interactive_glass(bounds);
+                }
                 let center = bounds.center();
                 if focused {
                     w.paint_quad(
@@ -321,18 +482,28 @@ impl RenderOnce for GlassSwitch {
                 let amount =
                     (position + 0.16 * stretch).clamp(0., 1.) * if disabled { 0.5 } else { 1. };
                 w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
-                let width = 32. + 20. * lift + 1.5 * stretch;
-                let height = 20. + 12. * lift - stretch;
+                let width = 32. + 20. * lift + 1.3 * stretch;
+                let height = 20. + 12. * lift - stretch * 0.75;
                 let thumb = Bounds::new(
                     center + point(px(18. * position - 9. - width / 2.), px(-height / 2.)),
                     size(px(width), px(height)),
                 );
                 let radius = px(height / 2.);
                 if lift > 0. {
-                    if !GlassSurface::at_strength(self.strength, radius)
-                        .opaque(self.opaque)
-                        .paint_lens(thumb, 0., -5.25 * lift, w)
-                    {
+                    // A press can arrive before Linux finishes preparing the
+                    // shader. Keep the same lift, stretch and pointer trajectory
+                    // using a tinted quad until the real backdrop can take over.
+                    if preparing {
+                        let tint = if dark { 0xffffff18 } else { 0x0000001a };
+                        w.paint_quad(fill(thumb, rgba(tint)).corner_radii(radius));
+                        if !animating {
+                            w.request_animation_frame();
+                        }
+                    }
+                    let glass =
+                        GlassSurface::at_strength(self.strength, radius).opaque(self.opaque);
+                    let clear = lift * (1. - glass.strength * 2.).max(0.);
+                    if preparing || !glass.paint_lens(thumb, 0., -5.25 * lift, w) {
                         w.paint_quad(
                             gpui::outline(
                                 thumb,
@@ -342,6 +513,23 @@ impl RenderOnce for GlassSwitch {
                             .corner_radii(radius)
                             .border_widths(px(0.85)),
                         );
+                    } else if dark && clear > 0. && w.is_window_active() {
+                        // The reflected band of a dark Clear lens has a fine
+                        // outer stroke above and below it. Leave the two dark
+                        // flanks to the lens shader, including during stretch.
+                        w.paint_quad(
+                            gpui::outline(
+                                thumb.dilate(px(0.5)),
+                                Hsla::from(rgba(0x00182745)).opacity(clear),
+                                Default::default(),
+                            )
+                            .corner_radii(radius + px(0.5))
+                            .border_widths(gpui::Edges {
+                                top: px(1.),
+                                bottom: px(1.),
+                                ..Default::default()
+                            }),
+                        );
                     }
                 }
                 if lift < 1. {
@@ -350,18 +538,44 @@ impl RenderOnce for GlassSwitch {
                             .corner_radii(radius),
                     );
                 }
-                if !disabled {
-                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                        if phase.capture() && tracking.read(cx).gesture != Gesture::Idle {
-                            let next = if e.pressed_button == Some(MouseButton::Left) {
-                                Gesture::Drag(e.position.x >= center.x)
-                            } else {
-                                Gesture::Idle
-                            };
-                            tracking.update(cx, |s, cx| s.track(next, cx));
-                        }
+                let up = tracking.clone();
+                w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
+                    if !phase.capture()
+                        || e.button != MouseButton::Left
+                        || up.read(cx).gesture == Gesture::Idle
+                    {
+                        return;
+                    }
+                    let value = up.update(cx, |s, cx| {
+                        let value = s.gesture.release(checked, e.position.x >= center.x);
+                        s.track(Gesture::Idle, cx);
+                        value
                     });
-                }
+                    if w.is_window_active()
+                        && let Some(value) = value
+                    {
+                        release(value, w, cx);
+                    }
+                });
+                let previous = tracking.clone();
+                w.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
+                    if phase.capture()
+                        && e.button == MouseButton::Left
+                        && previous.read(cx).gesture != Gesture::Idle
+                    {
+                        previous.update(cx, |s, cx| s.track(Gesture::Idle, cx));
+                    }
+                });
+                w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
+                    if phase.capture() && tracking.read(cx).gesture != Gesture::Idle {
+                        let next = if e.pressed_button == Some(MouseButton::Left) {
+                            tracking.read(cx).gesture.moved(e.position, center.x)
+                        } else {
+                            Gesture::Idle
+                        };
+                        tracking.update(cx, |s, cx| s.track(next, cx));
+                    }
+                });
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
                     let (label, focus, change) = peer_spec;
@@ -377,7 +591,7 @@ impl RenderOnce for GlassSwitch {
                                 bounds.intersect(&w.content_mask().bounds),
                                 !disabled,
                                 focused,
-                                Some(checked),
+                                Some(crate::button_access::Checked::Switch(checked)),
                                 press,
                             );
                         }
@@ -395,6 +609,32 @@ impl RenderOnce for GlassSwitch {
             .w(px(54.))
             .h(px(24.))
             .child(face);
+        #[cfg(target_os = "windows")]
+        let control = {
+            use crate::windows_access::{self, Action, Node, Role};
+            let mut node = Node::new(Role::Switch);
+            node.set_label(self.label.to_string());
+            node.set_toggled(checked.into());
+            if disabled {
+                node.set_disabled();
+            } else {
+                node.add_action(Action::Focus);
+                node.add_action(Action::Click);
+            }
+            let handle = focus.clone();
+            let change = action.clone();
+            control.child(windows_access::control(
+                None,
+                None,
+                node,
+                Some(handle.clone()),
+                move |request, w, cx| match request.action {
+                    Action::Focus => crate::focus::focus(&handle, w, cx),
+                    Action::Click => change(!checked, w, cx),
+                    _ => {}
+                },
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let control = control
             .role(gpui::Role::Switch)
@@ -408,27 +648,16 @@ impl RenderOnce for GlassSwitch {
                 })
             });
         control.when(!disabled, |el| {
-            let up = state.clone();
-            let change = action.clone();
-            let release = move |_: &MouseUpEvent, w: &mut Window, cx: &mut App| {
-                let value = up.read(cx).gesture.release(checked);
-                up.update(cx, |s, cx| s.track(Gesture::Idle, cx));
-                if let Some(value) = value {
-                    change(value, w, cx);
-                }
-            };
             el.track_focus(&focus)
                 .tab_stop(true)
-                .on_mouse_down(MouseButton::Left, move |_, _w, cx| {
+                .on_mouse_down(MouseButton::Left, move |event, _w, cx| {
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                     if !crate::picker_access::pointer_takes_focus() {
                         _w.prevent_default();
                     }
-                    state.update(cx, |s, cx| s.track(Gesture::Press, cx));
+                    state.update(cx, |s, cx| s.track(Gesture::Press(event.position), cx));
                     cx.stop_propagation();
                 })
-                .on_mouse_up(MouseButton::Left, release.clone())
-                .on_mouse_up_out(MouseButton::Left, release)
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
                     if event.keystroke.key.as_str() == "space"
                         && event.keystroke.modifiers == Default::default()
@@ -449,13 +678,63 @@ mod tests {
     use std::time::Duration;
 
     #[test]
+    fn queue_delay_preserves_lift_without_retiming_release() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut lift = Transition::at(0., start);
+        lift.target(1., start, false, false);
+        lift.resume_lift(start, at(16));
+        assert_eq!(lift.start, start);
+        let expected = lift.sample(at(66), false);
+        lift.resume_lift(at(16), at(136));
+        assert_eq!(lift.sample(at(136), false), expected);
+        assert_eq!(lift.sample(at(275), false), (1., false));
+        lift.target(0., at(275), false, false);
+        lift.resume_lift(at(280), at(400));
+        assert_eq!(lift.sample(at(480), false), (0., false));
+    }
+
+    #[test]
     fn click_toggles_and_drag_commits_only_a_changed_preview() {
         for initial in [false, true] {
-            assert_eq!(Gesture::Idle.release(initial), None);
-            assert_eq!(Gesture::Press.release(initial), Some(!initial));
-            assert_eq!(Gesture::Drag(initial).release(initial), None);
-            assert_eq!(Gesture::Drag(!initial).release(initial), Some(!initial));
+            assert_eq!(Gesture::Idle.release(initial, !initial), None);
+            assert_eq!(
+                Gesture::Press(Default::default()).release(initial, initial),
+                Some(!initial)
+            );
+            assert_eq!(Gesture::Drag(initial).release(initial, initial), None);
+            assert_eq!(
+                Gesture::Drag(!initial).release(initial, !initial),
+                Some(!initial)
+            );
         }
+    }
+
+    #[test]
+    fn a_move_at_the_press_position_keeps_a_click() {
+        let right = point(px(31.), px(12.));
+        let left = point(px(10.), px(12.));
+        let center = px(27.);
+        let press = Gesture::Press(right);
+        assert_eq!(press.moved(right, center).release(true, true), Some(false));
+        let drag = press.moved(left, center);
+        assert_eq!(drag.release(true, false), Some(false));
+        assert_eq!(drag.moved(right, center).release(true, true), None);
+    }
+
+    #[test]
+    fn last_pointer_position_wins_even_without_a_final_move() {
+        for checked in [false, true] {
+            assert_eq!(Gesture::Drag(!checked).release(checked, checked), None);
+            assert_eq!(
+                Gesture::Drag(checked).release(checked, !checked),
+                Some(!checked)
+            );
+            assert!(!Gesture::Drag(checked).survives_disable(false));
+            assert!(Gesture::Drag(checked).survives_disable(true));
+        }
+        assert!(!Gesture::Idle.survives_disable(true));
+        assert!(!Gesture::Press(Default::default()).survives_disable(true));
     }
 
     #[test]
@@ -472,6 +751,183 @@ mod tests {
         position.target(0., at(120), true, false);
         assert_eq!(position.sample(at(120), true).0, middle);
         assert_eq!(position.sample(at(820), true), (0., false));
+    }
+
+    #[test]
+    fn held_drags_start_faster_without_restarting_the_same_leg() {
+        for initial in [0., 1.] {
+            let start = Instant::now();
+            let target = 1. - initial;
+            let mut drag = Transition::at(initial, start);
+            let mut click = drag;
+            drag.preview(target, start, true, false);
+            click.preview(target, start, false, false);
+            let sample = start + Duration::from_millis(105);
+            let distance = |x: Transition| (x.sample(sample, true).0 - initial).abs();
+            assert!(distance(drag) > distance(click));
+            assert_eq!(click.velocity, 0.);
+            let before = drag.sample(sample, true);
+            drag.preview(target, sample, true, false);
+            assert_eq!(drag.sample(sample, true), before);
+            assert_eq!(drag.start, start);
+            drag.preview(initial, sample, true, true);
+            assert_eq!(drag.sample(sample, true), (initial, false));
+            assert_eq!(drag.stretch(sample), 0.);
+        }
+    }
+
+    #[test]
+    fn turns_preserve_stretch_and_settle_with_the_thumb() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for initial in [0., 1.] {
+            for delay in [90, 150, 230] {
+                let mut x = Transition::at(initial, start);
+                x.preview(1. - initial, start, true, false);
+                assert_eq!(x.stretch(start), 0.);
+                assert!((x.stretch(at(165)) - 1.).abs() < 0.001);
+                let turn = at(delay);
+                let center = x.sample(turn, true).0;
+                let stretch = x.stretch(turn);
+                assert!(stretch > 0.25);
+                x.preview(initial, turn, true, false);
+                assert!((x.sample(turn, true).0 - center).abs() < f32::EPSILON);
+                assert_eq!(x.stretch(turn), stretch);
+                assert_eq!(x.stretch(at(delay + 330)), 0.);
+                assert_eq!(x.sample(at(delay + 700), true), (initial, false));
+            }
+        }
+    }
+
+    #[test]
+    fn short_turns_coast_while_late_turns_start_the_return() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for initial in [0., 1.] {
+            for delay in [90, 150, 230] {
+                let mut drag = Transition::at(initial, start);
+                drag.preview(1. - initial, start, true, false);
+                let turn = at(delay);
+                let mut passive = drag;
+                passive.preview(initial, turn, false, false);
+                drag.preview(initial, turn, true, false);
+                let signed_speed = drag.velocity * (1. - 2. * initial);
+                let fraction = signed_speed / passive.velocity.abs();
+                match delay {
+                    90 => assert!((0.6..0.75).contains(&fraction)),
+                    150 => assert!(signed_speed.abs() < 0.15),
+                    _ => assert!((-1.65..-1.45).contains(&signed_speed)),
+                }
+                let later = at(delay + 100);
+                assert!(
+                    (drag.sample(later, true).0 - initial).abs()
+                        < (passive.sample(later, true).0 - initial).abs()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn reversing_a_stretched_lens_preserves_its_rate_then_narrows_it() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for initial in [0., 1.] {
+            for delay in [90, 120, 150, 190, 230, 280] {
+                let mut x = Transition::at(initial, start);
+                x.preview(1. - initial, start, true, false);
+                let incoming = x.deformation(at(delay));
+                x.preview(initial, at(delay), true, false);
+                assert_eq!(x.deformation(at(delay)), incoming);
+                if delay == 150 {
+                    assert!(x.stretch(at(delay + 165)) < -0.4);
+                }
+                for t in [15, 65, 135, 155, 220, 300] {
+                    let now = at(delay + t);
+                    let dt = Duration::from_micros(250);
+                    let measured = (x.stretch(now + dt) - x.stretch(now - dt)) / 0.0005;
+                    assert!((measured - x.deformation(now).1).abs() < 0.002);
+                }
+                assert_eq!(x.deformation(at(delay + 330)), (0., 0.));
+            }
+        }
+    }
+
+    #[test]
+    fn repeated_turns_keep_lens_deformation_bounded() {
+        for period in [8, 16, 45, 90, 130, 180, 260] {
+            let start = Instant::now();
+            let mut x = Transition::at(0., start);
+            for i in 0..64 {
+                let turn = start + Duration::from_millis(i * period);
+                x.preview((1 - i % 2) as f32, turn, true, false);
+                for t in (0..period).step_by(4) {
+                    let (strain, rate) = x.deformation(turn + Duration::from_millis(t));
+                    assert!((-0.6..=1.2).contains(&strain), "{period} {strain}");
+                    assert!(rate.abs() < 20.);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn white_thumb_finishes_from_release_without_extending_a_held_spring() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for delay in [0, 65, 95, 230, 650] {
+            let mut x = Transition::at(0., start);
+            x.preview(1., start, delay > 0, false);
+            let held = x;
+            x.release(at(delay));
+            let end = (delay + 480).min(700);
+            assert_eq!(x.sample(at(delay), true), held.sample(at(delay), true));
+            assert!(x.sample(at(end - 1), true).1);
+            x.release(at(end - 1));
+            assert_eq!(x.sample(at(end + 1), true), (1., false));
+            assert_eq!(x.sample(at(1200), true), (1., false));
+            assert!(held.sample(at(699), true).1);
+        }
+    }
+
+    #[test]
+    fn interrupted_finish_inherits_the_visible_position_and_derivative() {
+        let start = Instant::now();
+        let mut x = Transition::at(0., start);
+        x.preview(1., start, false, false);
+        x.release(start);
+        // Keep each difference on a single side of the envelope boundary.
+        for t in [0.339, 0.341, 0.39, 0.43, 0.475] {
+            let numerical = (x.spring(t + 0.0005).0 - x.spring(t - 0.0005).0) / 0.001;
+            assert!((x.spring(t).1 - numerical).abs() < 0.001, "{t}");
+        }
+        let now = start + Duration::from_millis(405);
+        let position = x.sample(now, true).0;
+        x.preview(0., now, true, false);
+        assert!((x.sample(now, true).0 - position).abs() < 1e-6);
+        assert!(x.sample(now + Duration::from_millis(600), true).1);
+        assert_eq!(
+            x.sample(now + Duration::from_millis(700), true),
+            (0., false)
+        );
+    }
+
+    #[test]
+    fn successive_drag_turns_are_continuous_and_do_not_accumulate_speed() {
+        let start = Instant::now();
+        let mut drag = Transition::at(0., start);
+        for n in 0..24 {
+            let now = start + Duration::from_millis(45 * n);
+            let center = drag.sample(now, true).0;
+            let span = drag.stretch(now);
+            drag.preview((1 - n % 2) as f32, now, true, false);
+            assert!((drag.sample(now, true).0 - center).abs() < 1e-6);
+            assert_eq!(drag.stretch(now), span);
+            assert!((0. ..=1.).contains(&center));
+            assert!(drag.velocity.abs() < 4.);
+        }
+        assert_eq!(
+            drag.sample(start + Duration::from_secs(2), true),
+            (0., false)
+        );
     }
 
     #[test]

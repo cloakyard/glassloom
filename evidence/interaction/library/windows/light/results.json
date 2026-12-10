@@ -1,0 +1,152 @@
+{
+  "states": 13,
+  "selection_and_count": {
+    "wide": [
+      "Selected: Lake",
+      "4 places"
+    ],
+    "next": [
+      "Selected: Lagoon",
+      "4 places"
+    ],
+    "row": [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "down": [
+      "Selected: Pine",
+      "4 places"
+    ],
+    "previous": [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "narrow": [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "filtered": [
+      "Selected: No selection",
+      "1 place"
+    ],
+    "tab": [
+      "Selected: No selection",
+      "1 place"
+    ],
+    "pine": [
+      "Selected: Pine",
+      "1 place"
+    ],
+    "second": [
+      "Selected: Lake",
+      "4 places"
+    ],
+    "second-changed": [
+      "Selected: Larch",
+      "4 places"
+    ],
+    "restored": [
+      "Selected: Pine",
+      "1 place"
+    ],
+    "wide-again": [
+      "Selected: Pine",
+      "1 place"
+    ]
+  },
+  "max_detail_ink_difference_pt": [
+    0.0,
+    1.0,
+    5.0,
+    0.5
+  ],
+  "automation": {
+    "focus_by_state": {
+      "wide": [
+        "Edit",
+        "Find places"
+      ],
+      "next": [
+        "Edit",
+        "Find places"
+      ],
+      "row": [
+        "Tree",
+        "Places"
+      ],
+      "down": [
+        "Tree",
+        "Places"
+      ],
+      "previous": [
+        "Tree",
+        "Places"
+      ],
+      "narrow": [
+        "Tree",
+        "Places"
+      ],
+      "filtered": [
+        "Edit",
+        "Find places"
+      ],
+      "tab": [
+        "Tree",
+        "Places"
+      ],
+      "pine": [
+        "Tree",
+        "Places"
+      ],
+      "second": [
+        "Edit",
+        "Find places"
+      ],
+      "second-changed": [
+        "Edit",
+        "Find places"
+      ],
+      "restored": [
+        "Tree",
+        "Places"
+      ],
+      "wide-again": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "descendant_roles": [
+      "Button",
+      "Edit",
+      "Text",
+      "Tree",
+      "TreeItem"
+    ],
+    "named_descendants": [
+      "1 place",
+      "4 places",
+      "Deciduous conifer",
+      "Evergreen conifer",
+      "Find places",
+      "Home · Previews on · Medium · 50%",
+      "Lagoon",
+      "Lake",
+      "Larch",
+      "New Window",
+      "Next",
+      "Open Settings",
+      "Pine",
+      "Place Library",
+      "Places",
+      "Previous",
+      "Reviews: 0 · Removed: 0",
+      "Selected: Lagoon",
+      "Selected: Lake",
+      "Selected: Larch",
+      "Selected: No selection",
+      "Selected: Pine",
+      "Sheltered coast",
+      "Still water"
+    ]
+  }
+}

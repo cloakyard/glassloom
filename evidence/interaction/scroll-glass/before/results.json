@@ -1,0 +1,51 @@
+{
+  "light": {
+    "compared": 12,
+    "gpui": {
+      "h": {
+        "across": 20.0,
+        "across-bare": 20.0,
+        "along": 20.0,
+        "mostly-across": 8.0,
+        "mostly-along": 32.0,
+        "opposed": 16.0
+      },
+      "v": {
+        "across": 20.0,
+        "across-bare": 20.0,
+        "along": 20.0,
+        "mostly-across": 8.0,
+        "mostly-along": 32.0,
+        "opposed": 16.0
+      }
+    },
+    "mismatches": [
+      "h-across",
+      "h-mostly-across",
+      "h-opposed",
+      "h-across-bare",
+      "v-across",
+      "v-mostly-across",
+      "v-opposed",
+      "v-across-bare"
+    ],
+    "swiftui": {
+      "h": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0
+      },
+      "v": {
+        "across": 0.0,
+        "across-bare": 0.0,
+        "along": 20.0,
+        "mostly-across": 0.0,
+        "mostly-along": 32.0,
+        "opposed": 0.0
+      }
+    }
+  }
+}

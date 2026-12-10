@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Grade settings lifetime, application state, keyboard routing and slider input."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+
+from PIL import Image
+
+ARCHIVE = Path(__file__).resolve().parents[1] / "evidence/interaction/library-settings"
+LINUX = ("x11-1", "x11-2", "wayland-1", "wayland-2")
+# Window count includes both libraries while the second one has Settings open.
+STATES = {
+    "library": 1, "opened": 2, "reused": 2, "tracking": 2, "edited": 2, "returned": 1,
+    "typed": 1, "refocused": 1, "linked": 2, "closed": 1, "second": 2,
+    "second-link": 3, "second-return": 2,
+}
+INITIAL = "Home · Previews on · Medium · 50%"
+EDITED = "atlas · Previews off · Large · 100%"
+
+
+def normalized(line):
+    return re.sub(r"\s*[·•]\s*", " · ", line.strip())
+
+
+def grade(folder, theme, engine, require_pixels):
+    raw = json.loads((folder / "observations.json").read_text())
+    windows = engine == "windows"
+    if not windows:
+        assert raw["appearance"] == theme
+    if engine in LINUX:
+        assert raw["backend"] == engine.split("-")[0]
+    elif not windows:
+        assert raw["secondLinkAX"] == "AXPress 0", (folder, raw["secondLinkAX"])
+        assert raw["os"] and all(isinstance(raw[k], bool) for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
+    states = raw["states"]
+    assert [row["state"] for row in states] == list(STATES), (folder, "incomplete replay")
+    by_name = {s["state"]: s for s in states}
+    ocr = folder / "readback.json"
+    readback = json.loads(ocr.read_text()) if ocr.exists() else {}
+    if require_pixels or readback:
+        assert readback.keys() == STATES.keys(), (folder, "missing screenshot readback")
+
+    def same_window(*names):
+        assert len({by_name[n]["window"] for n in names}) == 1, (folder, names)
+
+    same_window("library", "returned", "typed", "refocused", "closed")
+    same_window("opened", "reused", "tracking", "edited")
+    same_window("second", "second-return")
+    original = by_name["library"]["window"]
+    second = by_name["second"]["window"]
+    assert second != original
+    for n in ("opened", "linked", "second-link"):
+        assert by_name[n]["window"] not in (original, second)
+    for row in states:
+        state = row["state"]
+        assert row["windows"] == STATES[state]
+        scale = row["dpi"] / 96 if windows else row["scale"]
+        expected_scale = int(engine[-1]) if engine in LINUX else (1 if windows else 2)
+        assert scale == expected_scale
+        is_library = row["title"] == "Place Library"
+        assert is_library == (state in ("library", "returned", "typed", "refocused", "closed", "second", "second-return"))
+        expected = INITIAL if state in ("library", "opened", "reused") else EDITED
+        if state == "tracking":
+            expected = EDITED.replace("100%", "75%")
+        required = [expected]
+        if is_library:
+            required.append("1 place" if state in ("refocused", "closed") else "4 places")
+        if not windows:
+            labels = row["labels"]
+            assert all(value in labels for value in required), (folder, state, required, labels)
+            assert ("Still water" in labels) == (state == "library"), (folder, state, "preview visibility")
+        png = folder / (state + ".png")
+        with Image.open(png) as img:
+            low, high = img.convert("L").getextrema()
+            assert img.format == "PNG" and low < high, png
+            if state == "tracking":
+                settings_size = [v / scale for v in img.size]
+                body = img.convert("RGB").crop((22, 86, img.width - 22, img.height - 24))
+                background = list(max(body.getcolors(body.width * body.height))[1])
+        if readback:
+            image_text = [normalized(v) for v in readback[state]["lines"]]
+            assert readback[state]["sha256"] == sha256(png.read_bytes()).hexdigest(), png
+            assert all(v in image_text for v in required), (folder, state, required, image_text)
+            assert ("Still water" in image_text) == (state == "library"), (png, image_text)
+    return {
+        "states": len(states),
+        "window_size_pt": settings_size,
+        "body_rgb": background,
+        "second_link_action": "pointer click" if windows else ("AT-SPI click" if engine in LINUX else raw["secondLinkAX"]),
+        "repeated_shortcut_reused_window": True,
+        "reopen_retained_window_id": by_name["opened"]["window"] == by_name["linked"]["window"],
+        "second_library_received_edits": True,
+        "strength_percent": [50, 75, 100],
+        "places_after_close_typing_and_find": [4, 4, 1],
+        "focus_roles": None if windows else {n: by_name[n]["focusedRole"] for n in ("opened", "tracking", "returned", "refocused", "second-return")},
+        "screenshots_with_confirmed_text": len(readback),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path, nargs="?", default=ARCHIVE)
+    platform = parser.add_mutually_exclusive_group()
+    platform.add_argument("--linux", choices=("light", "dark"))
+    platform.add_argument("--windows", action="store_true", help="check the 96 DPI desktop replay against the light SwiftUI reference")
+    parser.add_argument("--check-recorded", action="store_true")
+    args = parser.parse_args()
+    if args.windows:
+        report = grade(args.root, "light", "windows", True)
+        reference = grade(ARCHIVE / "light/swiftui", "light", "swiftui", True)
+        for field in ("states", "strength_percent", "places_after_close_typing_and_find",
+                      "body_rgb", "repeated_shortcut_reused_window", "second_library_received_edits"):
+            assert report[field] == reference[field], field
+        # Win32 captures the client rectangle. The SwiftUI image includes the title bar.
+        report["client_size_dip"] = report.pop("window_size_pt")
+        assert report["client_size_dip"][0] == reference["window_size_pt"][0]
+    elif args.linux:
+        report = {e: grade(args.root / e, args.linux, e, args.check_recorded) for e in LINUX}
+    else:
+        report = {t: {e: grade(args.root / t / e, t, e, True) for e in ("swiftui", "gpui")} for t in ("light", "dark")}
+    if not args.linux and not args.windows:
+        for theme, runs in report.items():
+            before = args.root / "before" / theme
+            if before.exists():
+                data = json.loads((before / "readback.json").read_text())
+                for state, line in (("opened", INITIAL), ("typed", "1 place")):
+                    path = before / (state + ".png")
+                    assert sha256(path.read_bytes()).hexdigest() == data[state]["sha256"]
+                    assert line in map(normalized, data[state]["lines"])
+                with Image.open(before / "opened.png") as im:
+                    runs["before"] = {"window_size_pt": [v / 2 for v in im.size], "places_after_typing": 1}
+            native_size = runs["swiftui"]["window_size_pt"]
+            assert all(abs(x-y) <= 1 for x,y in zip(runs["gpui"]["window_size_pt"], native_size)), theme
+            assert runs["gpui"]["body_rgb"] == runs["swiftui"]["body_rgb"], theme
+    output = args.root / "results.json"
+    if args.check_recorded:
+        assert json.loads(output.read_text()) == report, output
+    else:
+        output.write_text(json.dumps(report, indent=2) + "\n")
+    print("Verified 13 settings states per configuration in", args.root)
+
+
+if __name__ == "__main__":
+    main()

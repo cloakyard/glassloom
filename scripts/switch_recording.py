@@ -14,6 +14,24 @@ def rim(image):
     return (left+right+1-160)/4, (right-left)/2
 
 
+def edge_error(native, other, right):
+    def average(values):
+        return round(float(np.mean(values)), 3)
+
+    # In the 2× crop the nominal held capsule is 52 × 32 pt. Measure the
+    # upper and lower arcs separately from the flanks and the interior.
+    y, x = np.ogrid[:104, :160]
+    dx = abs(x + .5 - (98 if right else 62))
+    dy = abs(y + .5 - 52)
+    distance = np.hypot(np.maximum(dx - 20, 0), dy) - 32
+    rim_band = abs(distance) < 4
+    delta = abs(native.astype(float) - other)
+    return dict(reflection=average(delta[rim_band & (dy > 26)]),
+                flanks=average(delta[rim_band & (dy <= 26)]),
+                interior=average(delta[distance <= -4]),
+                crop=average(delta[16:88, 10:150]))
+
+
 class Recording:
     def __init__(self, folder, theme, phases, reduced=False):
         info = json.loads((folder/"timeline.json").read_text())

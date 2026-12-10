@@ -1,0 +1,54 @@
+---
+import report from "../../../evidence/interaction/stepper/results.json";
+
+const phases = [["rest", "Idle"], ["pressed", "Held"], ["minimum", "At zero"], ["disabled", "Disabled"]] as const;
+const images = import.meta.glob<string>(
+  "../../../evidence/interaction/stepper/{light,dark}/{swiftui,gpui}/{rest,pressed,minimum,disabled}.png",
+  { eager: true, query: "?url", import: "default" },
+);
+---
+<section id="glass-stepper" class="measurement-study" tabindex="-1">
+  <h2>Holding a stepper</h2>
+  <p>Press the upper arrow and the value moves from 10 to 12 immediately. Keep holding and it climbs to 20 in steps of two. At zero, only the lower arrow dims.</p>
+  {(["light", "dark"] as const).map(theme => {
+    const { swiftui, gpui } = report[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="samples">
+        <span></span>{phases.map(([, label]) => <span>{label}</span>)}
+        {(["swiftui", "gpui"] as const).map(source => {
+          const name = source === "swiftui" ? "SwiftUI" : "Glassloom";
+          return <>
+            <span class="renderer">{name}</span>
+            {phases.map(([phase, label]) => {
+              const src = images[`../../../evidence/interaction/stepper/${theme}/${source}/${phase}.png`];
+              if (!src) throw new Error("Missing stepper frame " + phase);
+              return <div class="crop">
+                <img src={src} width="720" height={source === "swiftui" ? 680 : 682} loading="lazy"
+                     alt={`${name} stepper in ${theme} mode, ${label.toLowerCase()}`} />
+              </div>;
+            })}
+          </>;
+        })}
+      </div>
+      <figcaption>
+        SwiftUI first repeated at {swiftui.timing.firstRepeatMs} ms and Glassloom at {gpui.timing.firstRepeatMs} ms.
+        The median gap between later steps was {swiftui.timing.medianIntervalMs} ms and {gpui.timing.medianIntervalMs} ms respectively.
+        Dragging away stopped both controls and kept the first change.
+      </figcaption>
+    </figure>;
+  })}
+  <p class="study-links"><a href="/source/stepper.txt">Compare all 14 states</a><a href="/source/stepper-linux-light.txt">Linux input results</a><a href="/guide/#add-a-stepper">Use GlassStepper</a></p>
+</section>
+<style>
+  .samples { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: var(--air-space-8); align-items: center; }
+  .samples span { text-align: center; font-weight: 500; font-size: .875rem; }
+  .samples .renderer { text-align: start; padding-inline-end: var(--air-space-8); }
+  .crop { aspect-ratio: 120 / 96; overflow: hidden; position: relative; }
+  .crop img { position: absolute; inline-size: 600%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  @media (max-width: 42rem) {
+    .samples { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .samples > :first-child { display: none; }
+    .samples .renderer { grid-column: 1 / -1; }
+    .samples span { overflow-wrap: anywhere; }
+  }
+</style>

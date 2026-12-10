@@ -1,0 +1,50 @@
+---
+import type { ImageMetadata } from "astro";
+import mac from "../../../evidence/interaction/library-settings/results.json";
+
+const images = import.meta.glob<ImageMetadata>([
+  "../../../evidence/interaction/library-settings/{light,dark}/{swiftui,gpui}/{tracking,refocused,second}.png",
+  "../../../evidence/interaction/library-settings/windows/light/{tracking,refocused,second}.png",
+  "../../../evidence/interaction/library-settings/linux/{light,dark}/{wayland-2,x11-1}/{tracking,refocused,second}.png",
+], { eager: true, import: "default" });
+const systems = [["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"]] as const;
+const steps = [
+  ["tracking", "Drag", "The pointer is down. The strength reads 75% on its way from Regular to Frosted."],
+  ["refocused", "Search", "Closing Settings returns to the library. Find followed by P narrows four places to one."],
+  ["second", "New window", "A second library starts with all four places and inherits the profile, preview choice, label size and 100% strength."],
+] as const;
+---
+<section id="library-settings" tabindex="-1" class="measurement-study">
+  <h2>One Settings window for the library</h2>
+  <p>Open Settings twice, change four preferences, then open a second library. Both windows share the edits. Each keeps its own search.</p>
+  <fieldset class="picker"><legend>Settings workflow</legend>
+    <div class="air-segments">{steps.map(([step, label]) => <label class="air-segment">
+      <input type="radio" name="settings-step" value={step} checked={step === "tracking"} /><span>{label}</span>
+    </label>)}</div>
+  </fieldset>
+  {(["light","dark"] as const).map(theme => <figure class={"capture-" + theme}>
+    <div class="comparisons">{(theme === "light" ? [...systems, ["windows", "Windows · 1×"]] : systems).map(([engine,label]) => <div><span>{label}</span>
+      {steps.map(([step, , caption]) => {
+        const os = engine === "x11-1" || engine === "wayland-2" ? "linux/" : "";
+        const folder = engine === "windows" ? "windows/light" : os + theme + "/" + engine;
+        const path = "../../../evidence/interaction/library-settings/" + folder + "/" + step + ".png";
+        const image = images[path];
+        if (!image) throw new Error("Missing settings capture " + path);
+        return <img data-settings={step} src={image.src} width={image.width} height={image.height} alt={label + ". " + caption} loading="lazy" />;
+      })}</div>)}</div>
+    <figcaption>
+      {steps.map(([step, , caption]) => <span data-settings={step}>{caption}</span>)}
+      <p>SwiftUI measures {mac[theme].swiftui.window_size_pt.join(" × ")} pt and Glassloom on Mac measures {mac[theme].gpui.window_size_pt.join(" × ")} pt. The SwiftUI field keeps its focus ring while the pointer moves the slider. Glassloom moves the ring to the slider.</p>
+      <span class="study-links"><a href="/source/library-settings-mac.txt">Mac measurements</a><a href={"/source/library-settings-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#share-a-settings-window">Integrate Settings</a>{theme === "light" && <a href="/source/library-settings-windows.txt">Windows measurements</a>}</span>
+    </figcaption>
+  </figure>)}
+</section>
+<style>
+  #library-settings:not(:has([value="tracking"]:checked)) [data-settings="tracking"],
+  #library-settings:not(:has([value="refocused"]:checked)) [data-settings="refocused"],
+  #library-settings:not(:has([value="second"]:checked)) [data-settings="second"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
+  .comparisons img { display: block; width: 100%; height: auto; border-radius: var(--air-radius-control); }
+</style>

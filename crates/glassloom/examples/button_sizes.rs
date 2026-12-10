@@ -1,9 +1,11 @@
+//! Pass --links for a locally intercepted link and the three label layouts.
+//! Pass --variants for bordered, plain, destructive and default actions.
+//! Pass --prominent for the accented action style.
 //! Tab through two labels at each of the five desktop button sizes.
 #[path = "button/grid.rs"]
 mod grid;
-use glassloom::{
-    GlassButton,
-    gpui::{App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size},
+use glassloom::gpui::{
+    App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size,
 };
 
 fn main() {
@@ -21,7 +23,7 @@ fn main() {
             |window, cx| {
                 window.set_window_title("Glass button sizes");
                 let view = cx.new(grid::ButtonGrid::new);
-                GlassButton::focus_for_navigation(&view.read(cx).stops[0].clone(), window, cx);
+                view.update(cx, |grid, cx| grid.initial_focus(window, cx));
                 view
             },
         );

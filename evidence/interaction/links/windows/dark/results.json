@@ -1,0 +1,246 @@
+{
+  "appearance": "dark",
+  "states": {
+    "rest": {
+      "opens": 0,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "hover": {
+      "opens": 0,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "held": {
+      "opens": 0,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "outside": {
+      "opens": 0,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "cancel": {
+      "opens": 0,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "back": {
+      "opens": 0,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "release": {
+      "opens": 1,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "beyond": {
+      "opens": 1,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "labels": {
+      "opens": 1,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "first-ax": {
+      "opens": 2,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": true
+    },
+    "focus": {
+      "opens": 2,
+      "destination": "https://example.invalid/notes",
+      "focused": true,
+      "enabled": true
+    },
+    "space": {
+      "opens": 3,
+      "destination": "https://example.invalid/notes",
+      "focused": true,
+      "enabled": true
+    },
+    "return": {
+      "opens": 3,
+      "destination": "https://example.invalid/notes",
+      "focused": true,
+      "enabled": true
+    },
+    "disabled": {
+      "opens": 3,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": false
+    },
+    "disabled-ax": {
+      "opens": 3,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": false
+    },
+    "disabled-click": {
+      "opens": 3,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": false
+    },
+    "disabled-space": {
+      "opens": 3,
+      "destination": "https://example.invalid/notes",
+      "focused": false,
+      "enabled": false
+    },
+    "changed": {
+      "opens": 3,
+      "destination": "https://example.invalid/second?view=map#top",
+      "focused": false,
+      "enabled": true
+    },
+    "changed-ax": {
+      "opens": 4,
+      "destination": "https://example.invalid/second?view=map#top",
+      "focused": false,
+      "enabled": true
+    },
+    "reopened": {
+      "opens": 5,
+      "destination": "https://example.invalid/second?view=map#top",
+      "focused": false,
+      "enabled": true
+    },
+    "default-ax": {
+      "opens": 6,
+      "destination": "https://example.invalid/second?view=map#top",
+      "focused": true,
+      "enabled": true
+    }
+  },
+  "opens": {
+    "initial": 3,
+    "replacement": 2
+  },
+  "disabled_invoke": "UIA_E_ELEMENTNOTENABLED",
+  "matched_native_states": 20,
+  "names": [
+    "Field notes",
+    "Bookmarks",
+    "Downloads",
+    "Favorites"
+  ],
+  "labelBoundsPt": {
+    "BookmarksIcon": [
+      -43.0,
+      -29.0,
+      -7.0,
+      7.0
+    ],
+    "BookmarksTitle": [
+      -20.0,
+      42.0,
+      -5.0,
+      5.0
+    ],
+    "DownloadsTitle": [
+      -31.0,
+      32.0,
+      -5.0,
+      5.0
+    ],
+    "FavoritesIcon": [
+      -7.0,
+      7.0,
+      -7.0,
+      7.0
+    ]
+  },
+  "focusBoundsPt": [
+    -34.0,
+    35.0,
+    -11.0,
+    11.0
+  ],
+  "sRGB": {
+    "rest": [
+      65.0,
+      156.0,
+      255.0
+    ],
+    "held": [
+      111.0,
+      202.0,
+      255.0
+    ],
+    "disabled": [
+      48.0,
+      95.0,
+      147.0
+    ]
+  },
+  "errors": {
+    "peakChannel": {
+      "rest": 0.0,
+      "held": 1.0,
+      "disabled": 2.0
+    },
+    "labelBoundsPt": 2.5,
+    "focusBoundsPt": 2.0
+  },
+  "windows_frames": {
+    "rest": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "hover": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "held": "871b316383576b6898a270b9a7b2065ac61b08b70d6e54149f14c8c8ff7eb1c4",
+    "outside": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "cancel": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "back": "871b316383576b6898a270b9a7b2065ac61b08b70d6e54149f14c8c8ff7eb1c4",
+    "release": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "beyond": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "labels": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "first-ax": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "focus": "23d1936fdc50db72d5d3b5f7fb6d346b5d67049ece7b8ad7b7a0eaf7c3a290f1",
+    "space": "23d1936fdc50db72d5d3b5f7fb6d346b5d67049ece7b8ad7b7a0eaf7c3a290f1",
+    "return": "23d1936fdc50db72d5d3b5f7fb6d346b5d67049ece7b8ad7b7a0eaf7c3a290f1",
+    "disabled": "8d037c592b932847149fe81ac5973b09013c1154db4b2f5cb002f32b4e42c437",
+    "disabled-ax": "8d037c592b932847149fe81ac5973b09013c1154db4b2f5cb002f32b4e42c437",
+    "disabled-click": "8d037c592b932847149fe81ac5973b09013c1154db4b2f5cb002f32b4e42c437",
+    "disabled-space": "8d037c592b932847149fe81ac5973b09013c1154db4b2f5cb002f32b4e42c437",
+    "changed": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "changed-ax": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "reopened": "c3b77affe5a216defd40cb92fa5a680ccc15e5c8ba92103524f00f04a550f6cc",
+    "default-ax": "23d1936fdc50db72d5d3b5f7fb6d346b5d67049ece7b8ad7b7a0eaf7c3a290f1"
+  },
+  "swiftui_frames": {
+    "rest": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "hover": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "held": "863c8e66c3dc6b77988430108eda710b4a173e95f9b3404c2e0d57ee25201de2",
+    "outside": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "cancel": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "back": "863c8e66c3dc6b77988430108eda710b4a173e95f9b3404c2e0d57ee25201de2",
+    "release": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "beyond": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "labels": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "first-ax": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "focus": "0fb3b6d08a0f508d11ad7037e7acc7cfc09338c147788c266ccb157ff7b0fc49",
+    "space": "1210cce428d8a68168f37fb4294390a522b91ff5c82bf87980eee44f17c2d16c",
+    "return": "0fb3b6d08a0f508d11ad7037e7acc7cfc09338c147788c266ccb157ff7b0fc49",
+    "disabled": "9b96f64d4870741da49c411c152a175f7807a63cbe0f2b1f9b9cbee1dfc58330",
+    "disabled-ax": "9b96f64d4870741da49c411c152a175f7807a63cbe0f2b1f9b9cbee1dfc58330",
+    "disabled-click": "9b96f64d4870741da49c411c152a175f7807a63cbe0f2b1f9b9cbee1dfc58330",
+    "disabled-space": "9b96f64d4870741da49c411c152a175f7807a63cbe0f2b1f9b9cbee1dfc58330",
+    "changed": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "changed-ax": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03",
+    "reopened": "3a5fb77f365939f7e634a5f2c959725e5e1c67d33c486490955ebb7ca40c6e03"
+  }
+}

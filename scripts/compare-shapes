@@ -1,0 +1,49 @@
+#!/bin/sh
+# Shape fills, tall mirrored corners, inside borders and restoration in each active appearance.
+set -eu
+cd "$(dirname "$0")/.."
+motion=0
+if [ "${1:-}" = --motion ]; then motion=1; shift; fi
+buffers=0
+if [ "$motion" = 1 ] && [ "${1:-}" = --buffers ]; then buffers=1; shift; fi
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/shape-comparison.XXXXXX")
+echo "Shape captures: $run"
+if [ "$buffers" = 1 ]; then
+    for theme in light dark; do
+        for order in forward reverse; do
+            limits="3 2"
+            if [ "$order" = reverse ]; then limits="2 3"; fi
+            for limit in $limits; do
+                flag=--capture-shape-motion
+                if [ "$limit" = 2 ]; then flag=--capture-shape-motion-double; fi
+                dst="$run/$theme/$order/$limit"
+                mkdir -p "$dst"
+                "$probe" "$flag" "$dst" "$theme"
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-shape-motion.py "$run" --buffers --pack
+    exit 0
+fi
+xcrun swift reference/interaction/ContinuousCorners.swift
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/ShapeMotion.swift reference/interaction/ShapeReference.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
+    if [ "$motion" = 1 ]; then
+        "$probe" --capture-shape-motion "$run/$theme/gpui" "$theme"
+        "$run/native" "$run/$theme/swiftui" "$theme" --motion
+        continue
+    fi
+    "$run/native" "$run/$theme/swiftui" "$theme" reference/interaction/shapes.points
+    "$probe" --capture-shapes "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+    sed -n 's/^shape hit //p' "$run/$theme/window.log" >"$run/$theme/gpui/hits.txt"
+done
+if [ "$motion" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-shape-motion.py "$run" --pack
+else
+    "${PYTHON:-python3}" scripts/verify-shapes.py "$run"
+fi

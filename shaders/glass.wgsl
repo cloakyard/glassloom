@@ -36,6 +36,45 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     return vec3f(normal * sign(local), length(arc) + min(max(q.x, q.y), 0) - radius);
 }
 
+// SwiftUI's continuous corner has three cubic segments per quadrant.
+// Fold around the diagonal so only a shoulder or the center arc is needed.
+// Coordinates are in radii, measured from the circular corner's center.
+fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3f) -> vec3f {
+    let q = (abs(local) - half_size) / radius + 1.0;
+    let swap_axes = q.x > q.y;
+    let p = select(q, q.yx, swap_axes);
+    let room = select(half_size.x, half_size.y, swap_axes);
+    let extension = clamp(room / radius - 1.0, 0.0, 0.528665);
+    if p.x <= -extension || p.y < 0.30 { return circular; }
+
+    let join = vec2f(0.368506, 0.925089);
+    let middle = (p.x - join.x) * 0.925089 > (p.y - join.y) * 0.368506;
+    let a = select(vec2f(-extension, 1.0), join, middle);
+    let b = select(vec2f(0.04 - 0.24307 * extension, 1.0), vec2f(0.627176, 0.83094), middle);
+    let c = select(vec2f(0.18 - 0.09154 * extension, 1.0), vec2f(0.83094, 0.627176), middle);
+    let d = select(join, join.yx, middle);
+    // Project onto the cubic, starting at the chord and refining twice.
+    let u = 3.0 * (b - a);
+    let v = 3.0 * (c - b) - u;
+    let w = d - a - u - v;
+    let chord = d - a;
+    let t0 = clamp(dot(p - a, chord) / dot(chord, chord), 0.0, 1.0);
+    let g0 = u + t0 * (2.0 * v + t0 * 3.0 * w);
+    let e0 = p - a - t0 * (u + t0 * (v + t0 * w));
+    let t1 = clamp(t0 + dot(e0, g0) / dot(g0, g0), 0.0, 1.0);
+    let g1 = u + t1 * (2.0 * v + t1 * 3.0 * w);
+    let e1 = p - a - t1 * (u + t1 * (v + t1 * w));
+    let t = clamp(t1 + dot(e1, g1) / dot(g1, g1), 0.0, 1.0);
+    let g = u + t * (2.0 * v + t * 3.0 * w);
+    let n = normalize(vec2f(-g.y, g.x));
+    let delta = p - a - t * (u + t * (v + t * w));
+    let normal = select(n, n.yx, swap_axes) * sign(local);
+    return vec3f(normal, dot(delta, n) * radius);
+}
+
+// The Linux CPU renderer can compile away control and group shading for an active standalone surface.
+override ordinary_surface: bool = false;
+
 @fragment fn fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
     let uv_scale = vec2f(textureDimensions(backdrop));
     let original = textureSampleLevel(backdrop, filtering, position.xy / uv_scale, 0.0);
@@ -44,7 +83,7 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     let local = select(screen, screen.yx, vertical);
     let half_size = select(material.half_size, material.half_size.yx, vertical);
     // Uniform groups carry a half-span. Explicit circles carry the middle shift instead.
-    let trio = material.diameters.x > 0.0;
+    let trio = !ordinary_surface && material.diameters.x > 0.0;
     let offset = vec2f(select(material.center_offset, 0.0, trio), 0);
     var member_half = half_size - offset;
     // Evaluate the adjacent pair, independent of the total number of tools.
@@ -70,10 +109,15 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         relative.x = local.x - start;
         pitch = select(half_size.x - r.z, center, left) - start;
     }
-    let member = glass_member(relative, member_half, radius);
+    var member = glass_member(relative, member_half, radius);
+    // A single lens has no join. Negative spacing requests continuous corners.
+    let continuous = material.members == 1.0 && material.spacing < 0.0 && radius > 0.0;
+    if continuous {
+        member = continuous_member(relative, member_half, radius, member);
+    }
     var distance = member.z;
     var normal = select(member.xy, member.yx, vertical);
-    if material.center_offset > 0.0 || trio {
+    if !ordinary_surface && (material.center_offset > 0.0 || trio) {
         let other = glass_member(relative - vec2f(pitch, 0), other_half, other_radius);
         // Keep lens depth continuous across the join, with lighting in screen coordinates.
         radius = mix(radius, other_radius, smoothstep(-material.scale, material.scale, member.z - other.z));
@@ -88,10 +132,14 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         // Restore a pixel-wide antialiased contour near the saddle between members.
         distance /= clamp(length(gradient), 0.15, 1.0);
     }
-    let group = material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let group = !ordinary_surface && material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let group_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), group);
-    let button = material.button > 0.5 && material.inactive < 0.5 && material.increased_contrast < 0.5;
-    let rim_weight = select(group_weight, 1.0, button);
+    let button = !ordinary_surface && material.button > 0.5 && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    // Continuous Regular glass keeps the backdrop hue in the narrow crest.
+    var rim_weight = select(group_weight, 1.0, button);
+    if continuous && material.inactive < 0.5 && material.increased_contrast < 0.5 {
+        rim_weight = saturate(1.0 - abs(2.0 * material.strength - 1.0));
+    }
     // The outside keyline is strongest on vertical sides. Only the uncovered fraction shows.
     var coverage = saturate(0.5 - distance);
     var under = original;
@@ -120,6 +168,19 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         let t = saturate(-distance / max(0.49 * r, material.scale));
         reach = min(1.0, r / (45.0 * material.scale)) * (1.0 - sqrt(t * (2.0 - t)));
     }
+    let capsule = material.members == 1.0 && !button && material.bend > 0.0
+        && radius == min(member_half.x, member_half.y) && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let capsule_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), capsule);
+    if capsule && continuous && material.strength < 0.5 && material.bend > 1.25 * radius {
+        // Clear has a shorter edge ray and a broader transition into the flat face.
+        let limit = 1.25 * radius / material.bend;
+        let t = saturate(-distance * sqrt(limit) / max(0.55 * radius, material.scale));
+        let clear_reach = limit * (1.0 - sqrt(t * (2.0 - t)));
+        reach = mix(clear_reach, reach * radius / material.bend, 2.0 * material.strength);
+    } else if capsule_weight > 0.0 {
+        // At Regular strength a small capsule samples at most one cap radius away.
+        reach *= mix(1.0, min(1.0, radius / material.bend), capsule_weight);
+    }
     // Negative bend specifies outward displacement at the edge of a minifying lens.
     let minify = material.bend < 0.0;
     let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
@@ -147,7 +208,7 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
             }
         }
     }
-    if material.inactive > 0.5 {
+    if !ordinary_surface && material.inactive > 0.5 {
         let luma = vec3f(0.2126, 0.7152, 0.0722);
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, log2(max(4.0 * material.scale, 1.0))).rgb;
         let w = dot(color, luma);
@@ -353,6 +414,10 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
     } else {
         color = clear;
     }
+    if !continuous && capsule_weight > 0.0 {
+        // Keep the hue of the face in the outer two points of the reflection.
+        rim_weight = capsule_weight * (1.0 - smoothstep(1.0, 2.0, -distance / material.scale));
+    }
     let face_color = color;
     color *= 1.0 - 0.06 * (1.0 - rim_weight) * (1.0 - facing) * line;
     var lit = mix(color, vec3f(1), strength * facing * max(line, glow));
@@ -378,8 +443,29 @@ fn glass_member(local: vec2f, half_size: vec2f, radius: f32) -> vec3f {
         var peak = select(0.245, 0.36 - 0.025 * normal.y, material.dark > 0.5);
         if button { peak = select(0.31, 0.47, material.dark > 0.5); }
         var reflection = peak * normal.y * normal.y * saturate(2.5 * (1.10 - inset));
-        let halo = select(0.11, 0.16, material.dark > 0.5) * facing * facing * exp(-inset / 3.0);
+        var halo = select(0.11, 0.16, material.dark > 0.5) * facing * facing * exp(-inset / 3.0);
         var tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5 && !button);
+        if continuous {
+            // Short shoulders spread the neutral crest over the first point.
+            // At 1x the first pixel integrates the full width of the crest.
+            let chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+            let gray = 1.0 - smoothstep(0.015, 0.105, chroma);
+            let roundness = 1.0 - smoothstep(1.0, 1.55, max(member_half.x, member_half.y) / radius);
+            let coarse = saturate(2.0 - material.scale);
+            let level = select(-0.020, 0.009, material.dark > 0.5);
+            let compact = select(0.0, gray * roundness, material.dark > 0.5);
+            // Keep a partially covered shoulder visible beside the dark keyline.
+            coverage += 0.42 * coarse * compact * coverage * (1.0 - coverage);
+            let n2 = normal.y * normal.y;
+            color += vec3f(gray * level - compact * 0.008 * saturate(2.5 - inset));
+            tint = mix(tint, color, gray);
+            peak = select(0.35, 0.58, material.dark > 0.5);
+            let neutral_peak = select(0.37 - 0.13 * roundness, 0.54 - 0.13 * roundness, material.dark > 0.5);
+            peak = mix(peak, neutral_peak * (1.0 - 0.17 * coarse * (1.0 - roundness)), gray);
+            reflection = peak * normal.y * normal.y * saturate(2.0 * (1.05 + 0.11 * gray * roundness - inset));
+            reflection *= mix(1.0, n2, compact);
+            halo = select(0.095, 0.21, material.dark > 0.5) * facing * facing * exp(-inset / 2.1) * mix(1.0, n2, compact);
+        }
         if button && material.dark > 0.5 {
             // A neutral reflection stays visible on charcoal. Colored faces carry
             // their hue into the crest, which falls away inside the first point.

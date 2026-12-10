@@ -1,20 +1,40 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**80% complete · 20% pending** · [24 of 30 release milestones verified, 6 remaining](#release-milestones).
+**[SwiftUI component parity](components.md)** · 0 of 134 verified on all three platforms. 77 partial and 57 planned.
 
-[SwiftUI component parity](components.md) · 0 of 134 verified across all three platforms (0% complete, 100% pending). 8 partial and 126 planned.
+402 of 402 component–platform pairs still need verification (100.0% pending). 215 have evidence (53.5%), including 0 verified. 187 have no recorded comparison.
+
+**1.0 must-haves** · 0 of 45 components verified on all three platforms. 135/135 pairs have evidence (100.0%). 135 pairs still need verification.
+
+[7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
 
-Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. The Windows D3D11 pass is opt-in and awaits its first native run. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
+Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. The opt-in Windows D3D11 pass has run on Windows Server 2022 and passed six software-rendered comparisons with SwiftUI. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
 
 | Phase | Work | Evidence required to advance |
 | --- | --- | --- |
 | 0 · Feasibility — complete for the baseline | Render one live surface, isolate refraction, compare both materials with SwiftUI and AppKit. | Eighteen matched macOS captures, six material comparisons against SwiftUI, two line-position tests and timings for one capsule. |
 | 1 · Developer preview — available | Share the calibrated Rust surface, a consuming example, integration instructions, contributor skill and an Astro showcase of the genuine captures. | Clean checkout builds, example consumes the same GPUI, and the extracted API reproduces the native comparison scores. |
-| 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Metal and Linux now pass the live surface replacement checks. Next, exercise hardware Vulkan and device loss, measure larger shared groups, and verify Windows D3D11 on WARP and hardware. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
+| 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Metal and Linux now pass the live surface replacement checks. Next, exercise hardware Vulkan and device loss, measure larger shared groups, and verify Windows D3D11 on hardware. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
 | 3 · Controls and system behavior — in progress | Compare buttons, pickers, switches, menus, sheets and grouped surfaces with native controls. See the [control measurements](#control-measurements) for the results and open differences. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
 | 4 · Public release — in progress | Keep the 0.1 consumer API compatible and verify a versioned distribution against the published installation instructions. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
+
+## Component priorities for 1.0
+
+Build first for people navigating a window, acting on a selection and editing settings. **Must have** covers the components those everyday desktop tasks depend on. **Good to have** covers additional workflows such as editing documents, choosing dates, importing files and using data tables. These can ship as their checks pass. **Post-1.0** covers specialized scenes, platform-specific conveniences and advanced animation. The [component inventory](components.md#release-priorities) assigns each desktop target one tier and keeps its native comparisons visible.
+
+Work through the must-haves in this order. Replay each workflow against SwiftUI on all three desktop platforms.
+
+1. **Open and navigate a window.** The [searchable library comparison](research.md#searchable-library-windows) gives `WindowGroup`, `Text`, `toolbar`, `ToolbarItem` and `ToolbarItemGroup` recorded Mac, Linux and Windows comparisons. Selection survived resize and closing a second window. Follow up on Mac focus reporting, Linux disabled state, wider text and toolbar overflow. Existing grouped-glass measurements provide the optical baseline.
+2. **Act on a selection.** The [row-action comparison](research.md#actions-on-a-library-row) covers `contextMenu`, `alert` and `confirmationDialog` across the three desktop platforms. Secondary clicks target the clicked row, Return accepts the review alert and leaves the destructive choice pending, and cancellation preserves selection. At 2× on one-CPU Wayland, the review count could remain stale in the first capture after dismissal. Measure loaded redraw latency alongside assistive announcements, long labels and motion.
+3. **Edit settings and return.** The [Settings comparison](research.md#the-settings-window) covers an app shortcut, a settings link, four edits and the return to each of two library windows. The shortcut reuses the open window. Both libraries see the same preferences, and typing after close leaves search alone until Find is invoked again. The [Windows replay](research.md#the-settings-window) now covers all 13 states at 100% scaling.
+
+All 45 must-have components now have a first comparison on macOS, Windows and Linux. Every must-have still needs full verification.
+
+Windows now covers navigation and row actions at 96 DPI. The [Windows assistive replay](research.md#windows-assistive-controls) follows field edits, row selection, dialog actions and restored list focus. The [field study](research.md#windows-text-ranges) compares Windows text selection, undo and password protection with SwiftUI. The [Settings comparison](research.md#assistive-editing-in-settings) exercises assistive edits in two already-open libraries. Windows now has [column form measurements](research.md#settings-forms) and [sidebar sections at three viewport heights](research.md#keyboard-scrolling-between-sections). The [link replay](research.md#links-and-labels) covers routing and client-directed focus, and the [stack study](research.md#stack-spacing-and-layer-order) covers row and column spacing, dividers and overlapping clicks. The [Windows navigation replay](research.md#windows-navigation-and-keyboard-focus) now covers stack paths, split detail and tab selection by pointer and assistive input. The [Windows search and wheel replay](research.md#windows-search-and-nested-scrolling) covers result filtering, Escape, assistive text selection and wheel handoff on both page axes. Windows now has [standalone menu and sheet comparisons](research.md#windows-menu-and-sheet-focus) covering keyboard dismissal, command tracking and restored focus. The [Windows drawing comparisons](research.md#windows-bitmap-color-and-shape-comparisons) cover bitmap placement, colors, four must-have shapes, contour hits and clipping. The [Windows progress comparison](research.md#windows-progress-and-capacity) covers values, waiting and timers. The [grouped toolbar replay](research.md#windows-grouped-toolbar-input) covers bridge geometry and overlapping hit targets in both orientations.
+
+Next, check field, list and Settings announcements with Narrator. The [toolbar press comparison](research.md#toolbar-press-and-recoil) covers a 32 pt pair on all three desktops. The [shared toolbar capsule](research.md#shared-toolbar-capsule) adds before-and-after measurements of the join and a separate check of the moving rim. On Mac all 17 tested centerline clicks selected the same neighbor as SwiftUI or left selection alone. Trackpad and touch input, reduced motion, interrupted releases and presentation timing on physical Windows and Linux GPUs remain open. On Mac and Linux, finish keyboard traversal and assistive focus reporting for the form controls, then compare the moving thumb and recoil against SwiftUI. Keep pane navigation and durable preference storage as separate Settings checks.
 
 ## The parity test
 
@@ -32,13 +52,13 @@ Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to
 
 | Platform | Verified | Next measurement |
 | --- | --- | --- |
-| macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, in key windows, inactive windows and background apps. Verified 21 strength stops in each state in Aqua and Dark Aqua at 2×. The Metal material follows Increase Contrast across 21 strengths in key and inactive windows. Idle windows followed Increase Contrast and Reduce Transparency in both directions. Calibrated Regular at five tint positions in both appearances. | The [opaque label comparison](research.md#opaque-surfaces-and-labels) covers a standalone capsule on two backdrops. Verify the paired treatment on controls and repeat the contrast and rim checks on another GPU and OS build. Measure larger groups, overlapping controls and animation timing. |
+| macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, in key windows, inactive windows and background apps. Verified 21 strength stops in each state in Aqua and Dark Aqua at 2×. The Metal material follows Increase Contrast across 21 strengths in key and inactive windows. Idle windows followed Increase Contrast and Reduce Transparency in both directions. Calibrated Regular at five tint positions in both appearances. [Circular-ended capsules](research.md#regular-capsule-calibration) now have paired rim and interior measurements at 40 and 76 pt heights. | The [opaque label comparison](research.md#opaque-surfaces-and-labels) covers a standalone capsule on two backdrops. Verify the paired treatment on controls and repeat the contrast and rim checks on another GPU and OS build. Measure larger groups, overlapping controls and animation timing. |
 | Linux | Wayland and X11 GPUI windows rendered the same 18 states in light and dark at 1× and 2× on Mesa llvmpipe Vulkan, including an idle-window theme round trip. A second client took and returned keyboard focus for all three presets. Paint order, clipping, overlapping lenses, backdrop motion, fine strength adjustment and resize were checked. Controlled surface loss and replacement passed at both scales. | Connect desktop contrast preferences and measure on hardware Vulkan, including fractional desktop scaling, suspend/resume or device loss, scroll and grouped-surface cost. |
-| Windows | The opt-in D3D11 pass cross-checks for Windows. The [HLSL comparison](research.md#windows-d3d11) ran on Metal. Opaque remains the default. | Run the Windows shader compiler and WARP readback test, then verify GPUI windows on hardware. |
+| Windows | The opt-in D3D11 pass compiled and ran on native Windows. WARP passed clipping, opacity and stacked draws, with six [tonal comparisons against SwiftUI](research.md#native-windows-readback). The 100% desktop run compared live glass with the default opaque treatment through resize and replayed all four Settings edits across two windows. The library replay covered 13 navigation and 16 row-action states. | Verify optics, clipping, resize and display scaling on a physical GPU. |
 
 ## Release milestones
 
-Each item counts once. Partial work stays pending until the stated check passes. The percentage tracks coverage of this release plan. It does not estimate time, engineering effort or visual similarity to SwiftUI. The platform table and [behavior study](research.md#liquid-glass-behavior-coverage) describe the limits of the recordings.
+Each item counts once. Partial work stays pending until the stated check passes. Running a benchmark records evidence. Meeting a performance target requires a passing result. We report open checks separately from component verification to avoid counting the same work twice. The platform table and [behavior study](research.md#liquid-glass-behavior-coverage) describe the limits of the recordings.
 
 ### 0 · Feasibility
 
@@ -81,16 +101,16 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 - **Done** Stabilize the [0.1 Rust API](integration.md#api-compatibility) and install GPUI from clean macOS and Linux consumer projects.
 - **Done** Measure [end-to-end frame times](research.md#metal-frame-times) for 1, 8 and 24 controls at 1080p and 4K on Metal.
-- **Done** Check idle redraws and estimated missed refreshes against the 60 Hz and 120 Hz targets on Metal. All 32 runs exceeded the latency budget.
+- **Pending** Meet the Metal end-to-end p95 budgets of 16.7 ms at 60 Hz and 8.3 ms at 120 Hz while keeping idle submissions at zero. The [32 recorded runs](research.md#metal-frame-times) passed the idle check and missed both latency budgets.
 - **Done** Publish a [support matrix](integration.md#platform-support) with reproducible visual, accessibility and performance checks.
 - **Pending** Publish Glassloom to crates.io and verify [`cargo add glassloom`](integration.md#install-from-cratesio) in a clean app on each supported platform.
 
 ## crates.io release
 
-The maintainer has created a crates.io account. Publication and the public install check are pending. Keep the probe private. The goal is one dependency for app developers, with no local Glassloom or GPUI setup.
+The [0.1.0 candidate](../release/0.1.0/README.md) has a locked workspace and 13 checksummed archives. The maintainer has created a crates.io account. Publication and the public install check are pending. Keep the probe private. The goal is one dependency for app developers, with no local Glassloom or GPUI setup.
 
 1. Keep the [shared registry rehearsal](../scripts/check-registry) passing. One archive installed on macOS and Linux with distinct GPUI packages selected per target. Both apps passed the frozen 0.1 API test. Preserve the Apache-2.0 attribution and Glassloom’s MIT license. [Cargo’s registry rules](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#multiple-locations) require published dependencies to resolve on crates.io.
-2. Run the same package on Linux hardware and native Windows. The [shared archive checks](../evidence/installation/0.1/registry-shared/build.txt) cover software Vulkan, Windows MSVC dependency selection and GNU Rust cross-checks with and without D3D11 glass. Verify actual shader compilation, window behavior and scaling. Review Cargo’s future compatibility warnings for `block` and `proc-macro-error2`.
+2. Run the same package on Linux and Windows hardware. The [native Windows candidate](../release/0.1.0/README.md) passed its API and window resize checks on the Microsoft Basic Render Driver. The [shared archive checks](../evidence/installation/0.1/registry-shared/build.txt) cover software Vulkan, Windows MSVC dependency selection and GNU Rust cross-checks with and without D3D11 glass. Verify actual shader compilation, window behavior and scaling. Review Cargo’s future compatibility warnings for `block` and `proc-macro-error2`.
 3. Confirm the package names, ownership and release versions. Review the archive contents and run Cargo’s publishing dry run before publishing the renderer dependencies and then Glassloom.
 4. Outside the checkout, create a new app with a clean Cargo home, run `cargo add glassloom` against crates.io and build the documented example. Verify one renderer, run the 0.1 API tests and exercise the slider. Record the versions and platform results, then promote the verified command to the README and guide.
 
@@ -102,7 +122,7 @@ The [Linux backdrop comparison](research.md#linux-backdrop-copies) matched 192 o
 
 ## Launch video
 
-Once the [SwiftUI component inventory](components.md) shows full parity on macOS, Windows and Linux, produce a short launch film for the public release. Show one Rust app running on all three platforms. Follow a drag as the switch stretches, bring toolbar buttons together, then open a sheet and follow keyboard focus. Pair selected moments with native SwiftUI at the same speed and scale.
+Once the [full SwiftUI component inventory](components.md) shows parity on macOS, Windows and Linux, produce the full-parity showcase film. This follows the post-1.0 component work. Show one Rust app running on all three platforms. Follow a drag as the switch stretches, bring toolbar buttons together, then open a sheet and follow keyboard focus. Pair selected moments with native SwiftUI at the same speed and scale.
 
 Use real release-build footage, label any slow motion and include captions and a transcript. Feature the film on the landing page and link to the underlying comparisons. This is a launch deliverable after parity, separate from the engineering milestones.
 
@@ -110,7 +130,7 @@ Use real release-build footage, label any slow motion and include captions and a
 
 ### Sliders and pickers
 
-SwiftUI button, picker and slider fixtures run on Mac and iPhone simulator. The [public slider](research.md#desktop-glass-slider) stayed within 1 pt of the SwiftUI thumb width in five Mac snapshots. Mean width error over nine motion phases fell to 0.37 pt in Aqua and 0.40 pt in Dark Aqua. The stepped example passed Mac accessibility actions and Linux keyboard, AT-SPI, reversal, Escape and outside release checks. All 16 Linux drags showed stretch and recoil on software Vulkan. After the [slider redraw fix](research.md#slider-position-after-a-reversal), all 20 Mac recordings ended centered at 19 pt. In a separate [continuous tracking comparison](research.md#continuous-slider-travel), smoothing brought mean position error from 4.33 to 3.18 pt with early redraw enabled. The Linux grader caught a late step on Wayland under load. Fast turns, hardware timing, Windows and touch behavior remain open. The desktop glass button has measured press, cancellation, keyboard and accessibility behavior on macOS. The GPUI segmented picker now matches the sampled Mac drag, reversal, release and keyboard selection. Its radio group has live macOS, X11 and Wayland checks.
+SwiftUI button, picker and slider fixtures run on Mac and iPhone simulator. The [public slider](research.md#desktop-glass-slider) stayed within 1 pt of the SwiftUI thumb width in five Mac snapshots. Mean width error over nine motion phases fell to 0.37 pt in Aqua and 0.40 pt in Dark Aqua. The stepped example passed Mac accessibility actions and Linux keyboard, AT-SPI, reversal, Escape and outside release checks. All 16 Linux drags showed stretch and recoil on software Vulkan. After the [slider redraw fix](research.md#slider-position-after-a-reversal), all 20 Mac recordings ended centered at 19 pt. In a separate [continuous tracking comparison](research.md#continuous-slider-travel), smoothing brought mean position error from 4.33 to 3.18 pt with early redraw enabled. The [stepped comparison](research.md#stepped-slider-travel) reduced mean thumb position error from 4.70 to 2.92 pt while preserving the full value sequence. [Linux frame tags](research.md#linux-slider-input-and-readback) located older X11 captures after the target paint. The earlier late Wayland step remains open. Fast turns, hardware timing, Windows and touch behavior remain open. The desktop glass button has measured press, cancellation, keyboard and accessibility behavior on macOS. The GPUI segmented picker now matches the sampled Mac drag, reversal, release and keyboard selection. Its radio group has live macOS, X11 and Wayland checks.
 
 ### Toolbar geometry
 
@@ -120,15 +140,91 @@ Rows, columns and mixed-size circle trios share one backdrop on Metal and Linux 
 
 On solid colors, [toolbar rim error](research.md#toolbar-rim-and-highlights) fell from 8.05 to 2.92 out of 255. On [moving stripes](research.md#refraction-under-moving-content), displacement error fell from 8.58 to 0.27 pt. GPUI missed one dark scroll position on the first run and showed all positions on the repeat. With [moving text and a photo](research.md#scrolling-text-photographs-and-separate-groups), face error fell in all four Mac comparisons. Separate pairs follow the SwiftUI stacking order. On [two held-out photographs](research.md#live-type-and-layered-glass), dark overlap error fell from 8.32 to 7.97 out of 255. The light SwiftUI return change appeared only in streamed captures. For [fine lines through two layers](research.md#fine-lines-through-two-layers), error fell from 10.75 to 5.71 in light and 10.28 to 6.01 in dark.
 
+### Progress and capacity
+
+[ProgressView and Gauge](research.md#progress-and-capacity) have linear and circular implementations. Both passed settled value and appearance checks in light and dark on Mac, X11 and Wayland. [Waiting and restart](research.md#waiting-for-progress) passed for linear bars and spinners across the same platforms. The Mac replay measures cycle lengths and pixel differences. Linux checks sampled motion and both fresh and persistent accessibility clients. [Timers](research.md#timed-progress) passed fill, countdown and interruption checks in active and inactive Mac windows and on Linux. System Reduce Motion, labeled gauge styles, spoken announcements, hardware Vulkan and native Windows checks remain open.
+
+### Steppers
+
+The [desktop stepper](research.md#desktop-stepper) matched SwiftUI’s value and callback count in 14 states in both appearances. X11 and Wayland passed pointer, keyboard and AT-SPI checks at 1× and 2× on software Vulkan. The Mac accessibility client operated both the parent and its two arrow buttons. Check spoken values, focus recovery and a Windows window next.
+
 ### Switches and menus
 
-The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value changes through press, reversal, release, Space and accessibility actions. Its lifted lens stretches and settles on Mac. Both Linux desktops passed resting and accessibility checks. [Rapid reversals and Reduce Motion](research.md#switch-reversals-and-reduce-motion) now have paired Mac recordings and a separate SwiftUI touch reference on the iPhone simulator. The latest reversal still varies between runs. [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. Linux exposes the disabled row without a click action but still reports it as enabled.
+The [glass toggle button](research.md#glass-toggle-button) rounds out the three Toggle styles in the preview. SwiftUI uses the unselected face for a mixed group and exposes its state through accessibility. Compare more fonts, sizes and accents, then verify the button with a screen reader and on Windows.
+
+The [desktop checkbox](research.md#desktop-checkbox) covers single values and mixed selections. Its face stays fixed while pressed. SwiftUI and Glassloom agreed on selecting all items from either mixed order. Linux checks include label clicks, Tab, Space and AT-SPI activation. Keep disabled focus, spoken output, hardware Vulkan and Windows open.
+
+The [desktop switch](research.md#desktop-glass-switch) matched SwiftUI’s value changes through press, reversal, release, Space and accessibility actions. Its lifted lens stretches and settles on Mac. The [release study](research.md#switch-release-and-interruption) covers six Mac interruptions and Linux pointer travel across X11 and Wayland. Preparing the shader restored [first-press motion](research.md#first-switch-press-on-linux) in eight software Vulkan windows after a one-second pause. The [smaller lens shader](research.md#faster-switch-refraction-on-software-vulkan) cut median time to exact held pixels from 571 to 246 ms across 16 early presses. The white center took 14 ms longer to fade at the median. Five presses overlapped queue submission and eight reversals returned to off. Across [48 Mac crossings](research.md#repeated-switch-crossings), mean timing error fell from 12.46 to 8.94 ms and rim span error fell from 0.499 to 0.348 pt. The next [24 turns from both sides](research.md#short-switch-turns-and-reflections) reduced mean error at 90 ms from 0.582 to 0.333 pt. At 230 ms it rose by 0.050 pt. The dark rim improved on both teal and plum.
+
+A [follow-up on release](research.md#switch-release-and-final-pixels) brought mean settling-time error from 166 to 17 ms across 20 Mac releases. All 80 Linux releases matched independent clicks at 600 and 1,000 ms on software Vulkan. In a fresh set of 24 turns, position error at 230 ms fell from 0.501 to 0.371 pt, while error at 150 ms grew by 0.015 pt. The next [48 turns](research.md#switch-stretch-through-a-turn) reduced width error at all six delays. At 150 ms, position error fell from 0.623 to 0.411 pt. The additional 120 ms case lost 0.033 pt and the worst turn grew by 0.074 pt. Check early turns, timing outliers, the first dark frame, final redraws on other paths, hardware Vulkan, physical touch and Windows before closing the drag milestone. [Rapid reversals and Reduce Motion](research.md#switch-reversals-and-reduce-motion) now have paired Mac recordings and a separate SwiftUI touch reference on the iPhone simulator. The latest reversal still varies between runs. [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. Linux exposes the disabled row without a click action but still reports it as enabled.
+
+### Background colors and gradients
+
+[Adaptive color and gradients](research.md#adaptive-color-and-gradients) covers sRGB swatches and six linear, radial and angular fills in both appearances. The Windows 96 DPI replay now includes the same six fills and three swatches. Compare gamut, half-opacity blends, angular seams at 1× and animated backgrounds on hardware. Measure the effect of a changing backdrop on the glass pass.
+
+### Bitmap images
+
+Decorative bitmaps now have SwiftUI comparisons for asset density, sizing, crop alignment, template tint and alpha on all three desktops. The largest measured edge difference was 0.5 pt. Limiting refraction in the default capsule brought the light Mac coastline rim error from 13.73 to 5.75 RGB levels. The compact Clear coastline rim now measures 6.24 in light mode and 6.79 in dark mode on Metal. The 140 × 64 pt Clear face, cold-frame latency on software Vulkan, two dark Regular color boundaries, interpolation, tiled and cap-inset assets, symbols, named accessibility images and fractional Windows display scales remain open. [Bitmap study](research.md#bitmap-layout-and-template-tint) · [Regular capsule refraction](research.md#refraction-in-the-default-capsule) · [Clear capsule sizes](research.md#clear-refraction-across-capsule-sizes) · [First Clear draw](research.md#first-clear-draw-on-software-vulkan)
+
+### Vector drawing and nested corners
+
+[Nested corners and vector paths](research.md#nested-corners-and-vector-paths) covers uniform padding, nearest-parent geometry, both fill rules, curve hits, clipped translations and drawing order. Test uneven margins, transformed contours, arbitrary masks, stroke caps and joins, accessibility and native Windows before verification.
+
+### Shape geometry
+
+The [shape study](research.md#shape-outlines-and-glass) compares six filled shapes, inside strokes, three live glass silhouettes and 21 pointer positions per window. Single glass surfaces now support continuous corners. Stepped backdrops now test rim and interior changes separately. The [clipped glass replay](research.md#clipping-glass-while-the-backdrop-moves) tracked all 128 commanded Mac moves on sampled lens rims and interiors across two runs. The first fast step reached the window capture later in all four GPUI recordings. In the [buffering follow-up](research.md#metal-buffering-during-the-reversal), two drawables showed 64 of 64 moves and three showed 63 of 64. The latency benefit varied by launch. Rectangular clips and later foreground drawing also passed on software Linux. Improve the 1× gray rims, the opaque inner edge and the interior response, then measure wheel-driven motion, animated clips and hardware timing. Ellipses and uneven corners need live material support. Curved masks, fractional clips, assistive interaction and Windows remain open.
+
+### Sidebar lists
+
+[Selection and disclosure](research.md#sidebar-selection-and-disclosure) covers a single-selection list with two sections, stable row IDs, badges and nested folders. Clicks, arrow keys and three types of data edits matched the native sequence. Linux exposes working disclosure and selection actions but lacks the expanded flag. Mac accessibility, transition timing, multiple selection, pinned headers and Windows remain open.
+
+### Scrolling and grids
+
+[Scrolling and grid placement](research.md#scrolling-and-grid-placement) covers fixed-size lazy stacks and grids on both axes, index jumps, clipped cells, explicit rows and a two-column span. The Mac and Linux runs matched all 200 pointer targets. Mac also matched a 48 pt wheel step and reversal. [Wheel input behind glass](research.md#wheel-input-behind-glass) adds eager variable-size content, 40 Mac direction checks and settled Linux wheel steps through all three materials. [Nested wheel routing](research.md#nested-wheel-routing) matches all 54 precise SwiftUI positions for both vertical and horizontal pages in light and dark. Linux matched 432 precise Wayland positions and 136 discrete X11 positions. Open work includes phased trackpad handoff, input-to-display latency, momentum, variable-size lazy collections, adaptive tracks, focus and accessibility across recycled cells, and Windows runtime comparison.
+
+### Single-line fields
+
+The [field comparison](research.md#single-line-fields) covers word editing, focus, masking and clipboard behavior on Mac and software Linux. Linux AT-SPI can read the name, select a word and move the caret. The [pointer and undo study](research.md#pointer-selection-and-undo) covers dragging within the field and grouped edits. The [Linux typography comparison](research.md#linux-field-typography) reduced the two-word selection gap to 1 pt. Check the two uppercase regressions, additional scripts and fonts, drag selection across a scrolling edge, undo across focus changes, validation, input methods, native clipboard commands, secure keyboard entry, autofill, assistive edits in mixed-direction text and higher Windows display scales before treating these fields as verified.
+
+### Search and completion
+
+The [search study](research.md#search-and-completion) covers 19 states including arrow-key completion, Return, scope filtering, dismissal and an empty result on Mac and software Linux. Investigate the two native differences in submission counts and painted scope. Test pointer completion, composition, screen readers, window integration and Windows.
+
+### Navigation and tabs
+
+The [navigation replay](research.md#navigation-and-restoration) covers a typed two-level path, cancelled and disabled links, in-memory restoration, tab selection and a two-column split on Mac and software Linux. Interactive transitions, focus and assistive navigation, automatic collapse, three columns, tab customization and native Windows tests remain open.
+
+### Settings forms
+
+The [column form study](research.md#settings-forms) covers shared labels, nested group boxes, per-child padding, mirrored layout and switch input on Mac and software Linux. Windows now covers column alignment, mirrored rows, group modifiers and switch input at 96 DPI. Check long labels, grouped form styles, accessible label associations and additional scales. The Linux label column still moves the switch 5 pt to the right.
+
+### Stack layouts
+
+[Stack spacing and layer order](research.md#stack-spacing-and-layer-order) covers horizontal, vertical and overlapping groups, flexible space and dividers. All measured edges matched at 2× in both appearances on Mac and software Vulkan. Windows reproduced the five pointer outcomes and spacer minimums in light and dark at 96 DPI. On Windows and Linux, some 1× edges differed by half a point. Baselines, layout priorities, focus and automatic direction changes remain open.
+
+### Adaptive layout
+
+The [adaptive layout study](research.md#adaptive-layout-and-coordinates) covers exact fits, one-point reductions, overflow, pointer routing and three coordinate spaces on Mac and software Linux. Next compare flexible content, focus after replacement, safe areas, transforms and native Windows.
+
+### Resizable panes
+
+The [split view study](research.md#resizable-split-views) covers both axes, off-center grabs, missed drags, reversals and all four minimums on Mac and software Linux. Linux also covers keyboard input and AT-SPI resizing. Compare live drag timing, parent resize, nested panes, persisted positions, Mac accessibility and native Windows before verification.
 
 ### Sheets
 
 [Confirmation sheets](research.md#desktop-confirmation-sheet) match 18 settled Mac checkpoints per appearance. X11 and Wayland cover keyboard focus and accessible actions. [Sheet motion](research.md#sheet-motion-and-focus) now has frame-by-frame Mac comparisons with both motion settings. [Interrupted sheets](research.md#interrupted-sheet-presentation) match early Escape, rapid reopening and focus recovery with one surviving button on Mac. [Nested review sheets](research.md#nested-review-and-confirmation) match settled focus, dismissal and opener removal on Mac, X11 and Wayland. [Nested transitions](research.md#nested-sheet-motion) have Mac frame comparisons with both motion settings. [Interrupted confirmations](research.md#interrupted-nested-sheets) cover Escape and Space at two delays. [Focus recovery](research.md#focus-after-multiple-removals) skips a missing opener and successor.
 
+### Link activation and label layouts
+
+[Links and labels](research.md#links-and-labels) have Mac, Linux and Windows comparisons for destination changes, disabled actions, focus and all three title and icon arrangements. Windows exposes the destination through a read-only UI Automation value. Spoken names, additional accents, right-to-left layout and scaling remain open. The Mac icon-only accessibility roles still differ.
+
 ### Button interaction and focus
+
+[Button styles and default actions](research.md#button-variants) cover bordered, plain, destructive glass and default glass actions on macOS and Linux. Space followed focus and Return activated the default across all four stops. Early Wayland frames, additional control sizes, destructive actions in other contexts and Windows input still need verification.
+
+[Prominent buttons](research.md#prominent-glass-button) now cover five sizes, four backdrops and two appearances. The desktop action keeps its outline during drag. The light rim and ivory backdrop still diverge from SwiftUI. Custom accents, disabled keyboard behavior and live Windows comparisons remain open.
+
+[Interrupted presses](research.md#interrupted-button-presses) match SwiftUI’s ten release decisions in both Mac appearances. A temporarily disabled button can finish a press, while a replacement cannot inherit one. Keep the broader interruption milestone open for other controls, touch paths and platform checks.
 
 [Solid button presses](research.md#opaque-button-presses) now keep the label readable at five sampled strengths on macOS and Linux. macOS matches the native press change within 2.5 levels per channel on average across each measured Clear and Regular pair. SwiftUI retains more backdrop color. Windows and touch behavior still need separate runs.
 

@@ -1,0 +1,230 @@
+{
+  "backend": "x11",
+  "scale": 2,
+  "events": [
+    {
+      "name": "click-right-120",
+      "beginMs": 120.37,
+      "endMs": 136.3,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "click-right-600",
+      "beginMs": 606.28,
+      "endMs": 651.59,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "click-right-1000",
+      "beginMs": 1000.08,
+      "endMs": 1024.77,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "click-left-120",
+      "beginMs": 120.48,
+      "endMs": 149.31,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "click-left-600",
+      "beginMs": 610.1,
+      "endMs": 637.46,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "click-left-1000",
+      "beginMs": 1001.94,
+      "endMs": 1036.04,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "early-right-120",
+      "beginMs": 120.15,
+      "endMs": 159.37,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "early-right-600",
+      "beginMs": 603.11,
+      "endMs": 621.25,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "early-right-1000",
+      "beginMs": 1004.59,
+      "endMs": 1041.66,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "early-left-120",
+      "beginMs": 120.11,
+      "endMs": 137.37,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "early-left-600",
+      "beginMs": 607.71,
+      "endMs": 629.68,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "early-left-1000",
+      "beginMs": 1007.58,
+      "endMs": 1045.76,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "turn-right-120",
+      "beginMs": 122.58,
+      "endMs": 142.89,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "turn-right-600",
+      "beginMs": 605.3,
+      "endMs": 642.71,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "turn-right-1000",
+      "beginMs": 1002.1,
+      "endMs": 1039.75,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "reset-right",
+      "beginMs": 783.09,
+      "endMs": 820.14,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "turn-left-120",
+      "beginMs": 123.81,
+      "endMs": 151.84,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "turn-left-600",
+      "beginMs": 603.57,
+      "endMs": 639.63,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "turn-left-1000",
+      "beginMs": 1003.62,
+      "endMs": 1039.97,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "reset-left",
+      "beginMs": 782.78,
+      "endMs": 818.2,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "late-right-120",
+      "beginMs": 122.0,
+      "endMs": 149.8,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "late-right-600",
+      "beginMs": 603.23,
+      "endMs": 627.63,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "late-right-1000",
+      "beginMs": 1010.25,
+      "endMs": 1046.12,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "late-left-120",
+      "beginMs": 121.73,
+      "endMs": 149.47,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "late-left-600",
+      "beginMs": 603.35,
+      "endMs": 640.27,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "late-left-1000",
+      "beginMs": 1003.26,
+      "endMs": 1040.71,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "repeat-right-120",
+      "beginMs": 120.13,
+      "endMs": 142.97,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "repeat-right-600",
+      "beginMs": 603.22,
+      "endMs": 641.27,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "repeat-right-1000",
+      "beginMs": 1004.78,
+      "endMs": 1042.37,
+      "checked": true,
+      "click": true
+    },
+    {
+      "name": "repeat-left-120",
+      "beginMs": 120.13,
+      "endMs": 144.53,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "repeat-left-600",
+      "beginMs": 610.31,
+      "endMs": 645.53,
+      "checked": false,
+      "click": true
+    },
+    {
+      "name": "repeat-left-1000",
+      "beginMs": 1005.21,
+      "endMs": 1042.99,
+      "checked": false,
+      "click": true
+    }
+  ]
+}

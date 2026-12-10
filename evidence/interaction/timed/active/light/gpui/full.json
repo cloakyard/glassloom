@@ -1,0 +1,42 @@
+{
+  "Capacity" : {
+    "actions" : [
+
+    ],
+    "max" : 1,
+    "min" : 0,
+    "role" : "AXLevelIndicator",
+    "value" : 0.25,
+    "writable" : false
+  },
+  "Download" : {
+    "actions" : [
+
+    ],
+    "max" : 1,
+    "min" : 0,
+    "role" : "AXProgressIndicator",
+    "value" : 1,
+    "writable" : false
+  },
+  "Reserve" : {
+    "actions" : [
+
+    ],
+    "max" : 1,
+    "min" : 0,
+    "role" : "AXLevelIndicator",
+    "value" : 0.25,
+    "writable" : false
+  },
+  "Sync" : {
+    "actions" : [
+
+    ],
+    "max" : null,
+    "min" : null,
+    "role" : "AXBusyIndicator",
+    "value" : 0,
+    "writable" : false
+  }
+}

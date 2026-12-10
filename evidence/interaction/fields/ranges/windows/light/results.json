@@ -1,0 +1,152 @@
+{
+  "plain": {
+    "name": {
+      "start_utf16": 0,
+      "length_utf16": 0,
+      "selected": ""
+    },
+    "two-words": {
+      "start_utf16": 9,
+      "length_utf16": 0,
+      "selected": ""
+    },
+    "second": {
+      "start_utf16": 5,
+      "length_utf16": 4,
+      "selected": "lake",
+      "provider_vs_pixels_pt": 1.0,
+      "windows_highlight_pt": [
+        32.0,
+        55.0
+      ],
+      "swiftui_highlight_pt": [
+        34.0,
+        58.0
+      ]
+    },
+    "replace": {
+      "start_utf16": 6,
+      "length_utf16": 0,
+      "selected": ""
+    },
+    "undo-edit": {
+      "start_utf16": 5,
+      "length_utf16": 4,
+      "selected": "lake",
+      "provider_vs_pixels_pt": 1.0,
+      "windows_highlight_pt": [
+        32.0,
+        55.0
+      ],
+      "swiftui_highlight_pt": [
+        34.0,
+        58.0
+      ]
+    },
+    "first": {
+      "start_utf16": 0,
+      "length_utf16": 4,
+      "selected": "lake",
+      "provider_vs_pixels_pt": 0.0,
+      "windows_highlight_pt": [
+        5.0,
+        28.0
+      ],
+      "swiftui_highlight_pt": [
+        6.0,
+        30.5
+      ]
+    },
+    "whole": {
+      "start_utf16": 0,
+      "length_utf16": 9,
+      "selected": "lake lake",
+      "provider_vs_pixels_pt": 1.0,
+      "windows_highlight_pt": [
+        5.0,
+        55.0
+      ],
+      "swiftui_highlight_pt": [
+        6.0,
+        58.0
+      ]
+    },
+    "unicode-pair": {
+      "start_utf16": 1,
+      "length_utf16": 4,
+      "selected": "🌊é",
+      "provider_vs_pixels_pt": 1.0,
+      "windows_highlight_pt": [
+        12.0,
+        36.0
+      ],
+      "swiftui_highlight_pt": [
+        13.0,
+        39.5
+      ]
+    },
+    "unicode-replaced": {
+      "start_utf16": 2,
+      "length_utf16": 0,
+      "selected": ""
+    },
+    "unicode-undo": {
+      "start_utf16": 1,
+      "length_utf16": 4,
+      "selected": "🌊é",
+      "provider_vs_pixels_pt": 1.0,
+      "windows_highlight_pt": [
+        12.0,
+        36.0
+      ],
+      "swiftui_highlight_pt": [
+        13.0,
+        39.5
+      ]
+    }
+  },
+  "password": {
+    "masked-three": {
+      "dots": 3,
+      "clipboard_preserved": true,
+      "windows_dot_starts_pt": [
+        6.0,
+        14.0,
+        22.0
+      ],
+      "swiftui_dot_starts_pt": [
+        7.5,
+        15.5,
+        23.5
+      ]
+    },
+    "masked-cut": {
+      "dots": 3,
+      "clipboard_preserved": true,
+      "windows_dot_starts_pt": [
+        6.0,
+        14.0,
+        22.0
+      ],
+      "swiftui_dot_starts_pt": [
+        7.5,
+        15.5,
+        23.5
+      ]
+    },
+    "masked-copy": {
+      "dots": 3,
+      "clipboard_preserved": true,
+      "windows_dot_starts_pt": [
+        6.0,
+        14.0,
+        22.0
+      ],
+      "swiftui_dot_starts_pt": [
+        7.5,
+        15.5,
+        23.5
+      ]
+    }
+  }
+}

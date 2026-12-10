@@ -1,0 +1,66 @@
+{
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "exact_releases": 10,
+    "changed_pixels_at_120_ms": {
+      "click-right": 1204,
+      "click-left": 1204,
+      "early-right": 844,
+      "early-left": 1228,
+      "turn-right": 1204,
+      "turn-left": 1204,
+      "late-right": 868,
+      "late-left": 868,
+      "repeat-right": 1204,
+      "repeat-left": 1204
+    }
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "exact_releases": 10,
+    "changed_pixels_at_120_ms": {
+      "click-right": 4756,
+      "click-left": 4756,
+      "early-right": 3396,
+      "early-left": 5010,
+      "turn-right": 4756,
+      "turn-left": 4748,
+      "late-right": 3540,
+      "late-left": 3300,
+      "repeat-right": 4756,
+      "repeat-left": 4756
+    }
+  },
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "exact_releases": 10,
+    "changed_pixels_at_120_ms": {
+      "click-right": 1149,
+      "click-left": 1148,
+      "early-right": 812,
+      "early-left": 1247,
+      "turn-right": 1199,
+      "turn-left": 1149,
+      "late-right": 805,
+      "late-left": 867,
+      "repeat-right": 1149,
+      "repeat-left": 1148
+    }
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "exact_releases": 10,
+    "changed_pixels_at_120_ms": {
+      "click-right": 4509,
+      "click-left": 4503,
+      "early-right": 3451,
+      "early-left": 4778,
+      "turn-right": 4590,
+      "turn-left": 4502,
+      "late-right": 3348,
+      "late-left": 3265,
+      "repeat-right": 4509,
+      "repeat-left": 4503
+    }
+  }
+}

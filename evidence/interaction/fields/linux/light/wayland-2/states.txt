@@ -1,0 +1,46 @@
+initial name= masked=0 focus=none selection=0+0 clip=empty submits=0
+name name= masked=0 focus=name selection=0+0 clip=empty submits=0
+letter name=l masked=0 focus=name selection=1+0 clip=empty submits=0
+word name=la masked=0 focus=name selection=2+0 clip=empty submits=0
+third name=lak masked=0 focus=name selection=3+0 clip=empty submits=0
+fourth name=lake masked=0 focus=name selection=4+0 clip=empty submits=0
+left name=lake masked=0 focus=name selection=3+1 clip=empty submits=0
+pair name=lake masked=0 focus=name selection=2+2 clip=empty submits=0
+copy name=lake masked=0 focus=name selection=2+2 clip=pair submits=0
+collapse name=lake masked=0 focus=name selection=4+0 clip=pair submits=0
+paste name=lakeke masked=0 focus=name selection=6+0 clip=pair submits=0
+all name=lakeke masked=0 focus=name selection=0+6 clip=pair submits=0
+cut name= masked=0 focus=name selection=0+0 clip=full submits=0
+restore name=lakeke masked=0 focus=name selection=6+0 clip=full submits=0
+shorten name=lakek masked=0 focus=name selection=5+0 clip=full submits=0
+password name=lakek masked=0 focus=password selection=0+0 clip=full submits=0
+mask name=lakek masked=1 focus=password selection=1+0 clip=full submits=0
+more name=lakek masked=2 focus=password selection=2+0 clip=full submits=0
+three name=lakek masked=3 focus=password selection=3+0 clip=full submits=0
+select name=lakek masked=3 focus=password selection=0+3 clip=full submits=0
+blocked-copy name=lakek masked=3 focus=password selection=0+3 clip=full submits=0
+blocked-cut name=lakek masked=3 focus=password selection=0+3 clip=full submits=0
+replace name=lakek masked=1 focus=password selection=1+0 clip=full submits=0
+append name=lakek masked=2 focus=password selection=2+0 clip=full submits=0
+erase name=lakek masked=1 focus=password selection=1+0 clip=full submits=0
+submit name=lakek masked=1 focus=password selection=0+1 clip=full submits=1
+previous name=lakek masked=1 focus=name selection=0+5 clip=full submits=1
+at-end name=lakek masked=1 focus=name selection=5+0 clip=full submits=1
+trim name=lake masked=1 focus=name selection=4+0 clip=full submits=1
+space name=lake  masked=1 focus=name selection=5+0 clip=full submits=1
+next-l name=lake l masked=1 focus=name selection=6+0 clip=full submits=1
+next-la name=lake la masked=1 focus=name selection=7+0 clip=full submits=1
+next-lak name=lake lak masked=1 focus=name selection=8+0 clip=full submits=1
+two-words name=lake lake masked=1 focus=name selection=9+0 clip=full submits=1
+jump-back name=lake lake masked=1 focus=name selection=5+0 clip=full submits=1
+jump-home name=lake lake masked=1 focus=name selection=0+0 clip=full submits=1
+jump-next name=lake lake masked=1 focus=name selection=4+0 clip=full submits=1
+extend-word name=lake lake masked=1 focus=name selection=4+5 clip=full submits=1
+end-word name=lake lake masked=1 focus=name selection=9+0 clip=full submits=1
+select-word name=lake lake masked=1 focus=name selection=5+4 clip=full submits=1
+end-selection name=lake lake masked=1 focus=name selection=9+0 clip=full submits=1
+delete-word name=lake  masked=1 focus=name selection=5+0 clip=full submits=1
+delete-first name= masked=1 focus=name selection=0+0 clip=full submits=1
+paste-word name=lakeke masked=1 focus=name selection=6+0 clip=full submits=1
+word-home name=lakeke masked=1 focus=name selection=0+0 clip=full submits=1
+delete-next name= masked=1 focus=name selection=0+0 clip=full submits=1

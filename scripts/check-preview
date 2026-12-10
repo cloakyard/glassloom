@@ -4,6 +4,89 @@ set -eu
 cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
+for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
+    "$python" scripts/verify-windows-layouts.py "$study" --check-recorded
+done
+"$python" scripts/verify-windows-switch-gesture.py --check-recorded
+"$python" scripts/verify-bitmap-alignment.py --check-recorded
+"$python" scripts/verify-timer-wake.py --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-windows-progress-groups.py "$theme" --check-recorded
+    "$python" scripts/verify-windows-drawing.py "$theme" --check-recorded
+    "$python" scripts/verify-windows-overlays.py "$theme" --check-recorded
+    "$python" scripts/verify-windows-search-scroll.py "$theme" --check-recorded
+    "$python" scripts/verify-windows-links.py "$theme" --check-recorded
+    "$python" scripts/verify-windows-navigation.py "$theme" --check-recorded
+    "$python" scripts/verify-navigation-focus.py "$theme" --check-recorded
+    "$python" scripts/verify-navigation-focus.py "$theme" --require-match --check-recorded
+    "$python" scripts/verify-navigation-focus.py "$theme" --windows "evidence/interaction/navigation/windows/before-focus/$theme/focus" \
+        --swiftui "evidence/interaction/navigation/focus/keyboard-on/$theme/swiftui" --check-recorded
+    "$python" scripts/verify-stacks.py "evidence/interaction/stacks/windows/$theme" --windows "$theme" --check-recorded
+done
+"$python" - <<'END'
+from pathlib import Path
+import json, runpy
+forms = runpy.run_path("scripts/verify-forms.py")
+first_click = forms["REFERENCE"] / "windows/first-click"
+for run in json.loads((first_click / "results.json").read_text()):
+    for name, center in run["centers_pt"].items():
+        measured, blue = forms["settings"](forms["read"](first_click / name, 1), 1)
+        assert measured == center and blue <= 50, (name, measured, blue)
+sidebar = runpy.run_path("scripts/verify-sidebar.py")
+repeat = sidebar["REFERENCE"] / "appearance-repeat"
+report = json.loads((repeat/"results.json").read_text())
+x, y = report["sample_pt"]
+for theme, colors in report["observations"].items():
+    for variant, rgb in colors.items():
+        path = (sidebar["REFERENCE"]/theme/"swiftui/initial.png" if variant == "archived_swiftui"
+                else repeat/theme/(variant + ".png"))
+        assert sidebar["read"](path, 2, metal=variant == "gpui")[2*y, 2*x].tolist() == rgb
+    print(theme, "sidebar background in SwiftUI and Glassloom:", colors["swiftui"], colors["gpui"])
+END
+"$python" scripts/verify-windows-fields.py --check-recorded
+"$python" scripts/verify-library-accessibility.py --check-recorded
+"$python" scripts/verify-library-settings-access.py --check-recorded
+"$python" scripts/verify-windows-library.py navigation evidence/interaction/library/windows/light --check-recorded
+"$python" scripts/verify-windows-library.py actions evidence/interaction/library-actions/windows/light --check-recorded
+capsule=evidence/interaction/library-toolbar-capsule
+"$python" scripts/verify-library-toolbar-hit.py "$capsule/hit/before" --check-recorded
+"$python" scripts/verify-library-toolbar-hit.py --check-recorded
+"$python" scripts/verify-toolbar-contour.py --check-recorded
+"$python" scripts/verify-toolbar-contour.py --platform linux --check-recorded
+"$python" scripts/verify-toolbar-contour.py --platform windows --check-recorded
+"$python" scripts/verify-library-toolbar-motion.py "$capsule/motion/windows" --windows --reference "$capsule/motion/mac" --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py "$capsule/mac" --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py "$capsule/windows/light" --windows --reference "$capsule/mac" --check-recorded
+"$python" scripts/verify-library-toolbar-motion.py "$capsule/motion/mac" --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-library-toolbar-motion.py "$capsule/motion/linux/$theme" --linux "$theme" --reference "$capsule/motion/mac" --check-recorded
+done
+motion=evidence/interaction/library-toolbar-motion
+"$python" scripts/verify-library-toolbar-motion.py --check-recorded
+"$python" scripts/verify-library-toolbar-motion.py "$motion/repeat/mac" --check-recorded
+"$python" scripts/verify-library-toolbar-motion.py "$motion/before/mac" --before --check-recorded
+"$python" scripts/verify-library-toolbar-motion.py "$motion/before/windows" --before --windows --check-recorded
+"$python" scripts/verify-library-toolbar-motion.py "$motion/windows" --windows --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-library-toolbar-motion.py "$motion/linux/$theme" --linux "$theme" --check-recorded
+done
+"$python" scripts/verify-library-toolbar-drag.py evidence/interaction/library-toolbar-drag/calibrated --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py evidence/interaction/library-toolbar-drag/calibrated/windows/light --windows --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py --check-recorded
+"$python" scripts/verify-library-toolbar-drag.py evidence/interaction/library-toolbar-drag/windows/light --windows --check-recorded
+"$python" scripts/verify-library-settings.py --check-recorded
+"$python" scripts/verify-library-settings.py evidence/interaction/library-settings/windows/light --windows --check-recorded
+"$python" ports/windows/verify-surface.py evidence/windows/surface --check-recorded
+"$python" scripts/verify-library-actions.py --check-recorded
+for receipt in unrestricted/light unrestricted/dark one-cpu/light one-cpu-repeat/light; do
+    "$python" scripts/verify-library-actions.py "evidence/interaction/library-actions/settling/$receipt" --settling --check-recorded
+done
+"$python" scripts/verify-library.py --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-library-settings.py "evidence/interaction/library-settings/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-library-actions.py "evidence/interaction/library-actions/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-library.py "evidence/interaction/library/linux/$theme" --linux "$theme" --check-recorded
+done
 "$python" scripts/verify.py evidence/macos
 "$python" scripts/verify.py evidence/macos/dark
 "$python" scripts/verify-button-exposure.py
@@ -14,12 +97,137 @@ for order in forward reverse; do
 done
 "$python" scripts/verify-button-scroll.py evidence/interaction/button/scroll/paired/stripes --stripes --display --check-recorded
 "$python" scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
+"$python" scripts/verify-bitmap-refraction.py --check-recorded
+"$python" scripts/verify-clear-capsules.py --check-recorded
+"$python" scripts/verify-clear-timing.py --check-recorded
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
+"$python" scripts/verify-windows.py evidence/windows/warp --warp --check-recorded
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
+"$python" scripts/verify-button-inactive.py evidence/interaction/button/inactive --check-recorded
+"$python" scripts/verify-navigation-motion.py evidence/interaction/navigation/motion --check-recorded
+for layout in fields search navigation forms stacks splits adaptive gradients images paths collections sidebar shapes; do
+    root=evidence/interaction/$layout
+    "$python" "scripts/verify-$layout.py" "$root" --check-recorded
+    for theme in light dark; do
+        "$python" "scripts/verify-$layout.py" "$root/linux/$theme" --linux "$theme" --check-recorded
+    done
+done
+motion=evidence/interaction/shapes/motion
+"$python" scripts/verify-shape-motion.py "$motion/buffers" --buffers --check-recorded
+for run in mac repeat; do
+    "$python" scripts/verify-shape-motion.py "$motion/$run" --check-recorded
+done
+for theme in light dark; do
+    "$python" scripts/verify-shape-motion.py "$motion/linux/$theme" --linux "$theme" --check-recorded
+done
+wheel=evidence/interaction/scroll-glass
+for study in axes before; do
+    "$python" scripts/verify-scroll-glass.py "$wheel/$study" "--$study" --check-recorded
+done
+"$python" scripts/verify-scroll-glass.py "$wheel/mac" --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-scroll-glass.py "$wheel/linux/$theme" --linux "$theme" --check-recorded
+done
+nested="$wheel/nested"
+"$python" scripts/verify-nested-scroll.py "$nested/before" --before --check-recorded
+"$python" scripts/verify-nested-scroll.py "$nested/mac" --check-recorded
+"$python" scripts/verify-nested-scroll.py "$nested/notches" --notches --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-nested-scroll.py "$nested/linux/$theme" --linux "$theme" --check-recorded
+done
+diagonals="$nested/diagonals"
+"$python" scripts/verify-wheel-diagonals.py "$diagonals/before" --before --check-recorded
+"$python" scripts/verify-wheel-diagonals.py "$diagonals/mac" --check-recorded
+for page in vertical horizontal; do
+    for theme in light dark; do
+        "$python" scripts/verify-wheel-diagonals.py "$diagonals/linux/$page/$theme" --page "$page" --linux "$theme" --check-recorded
+    done
+done
+capsules="$wheel/regular-rim"
+"$python" scripts/verify-wheel-diagonals.py "$capsules/mac" --check-recorded
+for page in vertical horizontal; do
+    for theme in light dark; do
+        "$python" scripts/verify-wheel-diagonals.py "$capsules/linux/$page/$theme" --reference "$capsules/mac" --page "$page" --linux "$theme" --check-recorded
+    done
+done
+"$python" scripts/verify-capsule-rim.py "$capsules" --check-recorded
+editing=evidence/interaction/fields/editing
+"$python" scripts/verify-fields.py "$editing" --editing --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-fields.py "$editing/linux/$theme" --linux "$theme" --editing --check-recorded
+done
+typography=evidence/interaction/fields/typography
+"$python" scripts/verify-fields.py "$typography" --typography --check-recorded
+for theme in light dark; do
+    "$python" scripts/verify-fields.py "$typography/before/$theme" --typography --linux "$theme" --check-recorded
+    "$python" scripts/verify-fields.py "$typography/linux/$theme" --typography --linux "$theme" --check-recorded \
+        --baseline "$typography/before/$theme/results.json"
+done
+timed=evidence/interaction/timed
+"$python" scripts/verify-timed.py "$timed" --check-recorded
+"$python" scripts/verify-timed.py "$timed/active" --check-recorded
+activity=evidence/interaction/activity
+"$python" scripts/verify-activity.py "$activity" --check-recorded
+indicators=evidence/interaction/indicators
+"$python" scripts/verify-indicators.py "$indicators" --check-recorded
+links=evidence/interaction/links
+"$python" scripts/verify-links.py "$links" --check-recorded
+"$python" scripts/verify-links.py "$links/navigation" --require-navigation --check-recorded
+variants=evidence/interaction/button/variants
+"$python" scripts/verify-button-variants.py "$variants" --check-recorded
+"$python" scripts/verify-button-variants.py "$variants/navigation" --require-navigation --check-recorded
+prominent=evidence/interaction/button/prominent
+"$python" scripts/verify-prominent.py "$prominent" --check-recorded
+"$python" scripts/verify-prominent.py "$prominent/navigation" --require-navigation --check-recorded
+"$python" scripts/verify-prominent.py "$prominent/sizes" --sizes --check-recorded
+"$python" scripts/verify-prominent.py "$prominent/tones" --tones --check-recorded
+
+toggle_button=evidence/interaction/toggle-button
+"$python" scripts/verify-checkbox.py "$toggle_button" --button --check-recorded
+"$python" scripts/verify-checkbox.py "$toggle_button/navigation" --button --require-navigation --check-recorded
+checkbox=evidence/interaction/checkbox
+"$python" scripts/verify-checkbox.py "$checkbox" --check-recorded
+"$python" scripts/verify-checkbox.py "$checkbox/navigation" --check-recorded --require-navigation
+stepper=evidence/interaction/stepper
+"$python" scripts/verify-stepper.py "$stepper" --check-recorded
+interruptions=evidence/interaction/button/interruptions
+"$python" scripts/verify-button-interruptions.py "$interruptions" --check-recorded
+"$python" scripts/verify-switch-lift.py evidence/interaction/switch/lift --check-recorded
+"$python" scripts/verify-switch-lift.py evidence/interaction/switch/handoff --handoff --check-recorded
+"$python" scripts/verify-switch-lift.py evidence/interaction/switch/lens --specialized --check-recorded
+"$python" scripts/verify-switch.py evidence/interaction/switch/drag-repeat --drag-repeat --check-recorded
+"$python" scripts/verify-switch-travel.py evidence/interaction/switch/travel --series --check-recorded
+settle=evidence/interaction/switch/settle
+"$python" scripts/verify-switch-settle.py "$settle" --check-recorded
+"$python" scripts/verify-switch-braking.py "$settle/turns" --check-recorded
+stretch=evidence/interaction/switch/stretch
+"$python" scripts/verify-switch-braking.py "$stretch/matched" --check-recorded
+"$python" scripts/verify-switch-braking.py "$stretch/holdout" --holdout --check-recorded
+braking=evidence/interaction/switch/braking
+"$python" scripts/verify-switch-travel.py "$braking" --turns --check-recorded
+"$python" scripts/verify-switch-braking.py "$braking/paired" --check-recorded
+"$python" scripts/verify-switch-rim.py "$braking" --check-recorded
+switch=evidence/interaction/switch/lifecycle
+"$python" scripts/verify-switch-lifecycle.py "$switch" --check-recorded
 opaque=evidence/interaction/button/opaque
 "$python" scripts/verify-opaque-button.py "$opaque" --check-recorded
 for theme in light dark; do
+    "$python" scripts/verify-links.py "$links/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-button-variants.py "$variants/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-prominent.py "$prominent/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-switch-drag.py "evidence/interaction/switch/travel/linux/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-switch-settle.py "$settle/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-switch-drag.py "$braking/linux/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-switch-lift.py "$braking/startup/$theme" "$theme" --startup --held-reference "$braking/linux" --check-recorded
+    "$python" scripts/verify-switch-drag.py "$switch/linux/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-timed.py "$timed/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-activity.py "$activity/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-indicators.py "$indicators/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-checkbox.py "$toggle_button/linux/$theme" --button --linux "$theme" --check-recorded
+    "$python" scripts/verify-checkbox.py "$checkbox/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-stepper.py "$stepper/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-button-interruptions.py "$interruptions/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-opaque-button.py "$opaque/linux/$theme" --linux "$theme" --check-recorded
 done
 "$python" scripts/verify-slider.py evidence/installation/0.1/slider --check-recorded
@@ -31,21 +239,30 @@ for theme in light dark; do
 done
 "$python" scripts/verify-direct-windows.py
 "$python" scripts/verify-slider-load.py evidence/performance/direct/slider --check-recorded
+"$python" scripts/verify-slider-load.py evidence/performance/direct/slider-dark --check-recorded
 regions=evidence/performance/regions
 for run in first repeat; do
     "$python" scripts/verify-regions.py "$regions/$run" --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/direct/$run" --direct --check-recorded
+    "$python" scripts/verify-regions.py "evidence/performance/lens/$run" --direct --check-recorded
+    "$python" scripts/verify-regions.py "evidence/interaction/clear-capsules/timing/regions/$run" --direct --ordinary --check-recorded
 done
-"$python" - "$regions/slider" <<'END'
+"$python" - "$regions/slider" "$capsules/slider-dark-wayland-2" <<'END'
 from pathlib import Path
-import runpy, sys
-motion = runpy.run_path("scripts/verify-slider-linux.py")["motion"]
+import json, runpy, sys
+slider = runpy.run_path("scripts/verify-slider-linux.py")
+motion = slider["motion"]
 for stage in ("before", "after"):
     for theme in ("light", "dark"):
         for backend in ("wayland", "x11"):
             for scale in (1, 2):
                 motion(Path(sys.argv[1])/stage/theme/f"{backend}-{scale}", scale)
 print("Verified both directions and final release for 32 Linux slider drags")
+late = Path(sys.argv[2])
+assert json.loads((late/"motion.json").read_text())["samples"][0]["value"] == 20
+assert [slider["silhouette"](late, f"left-{i}", 2)[0] for i in (0, 1)] == [117.5, 105]
+motion(late/"repeat", 2)
+print("Reproduced the late first dark Wayland thumb position and both drags on its repeat")
 END
 slider=evidence/interaction/slider
 "$python" scripts/verify-slider.py "$slider/macos" --check-recorded
@@ -53,6 +270,8 @@ slider=evidence/interaction/slider
 "$python" scripts/verify-slider-motion.py "$slider/motion/repeat" --check-recorded
 "$python" scripts/verify-slider-tracking.py "$slider/tracking" --check-recorded
 "$python" scripts/verify-slider-travel.py "$slider/travel" --check-recorded
+"$python" scripts/verify-stepped-swiftui.py "$slider/stepped" --check-recorded
+"$python" scripts/verify-slider-dispatch.py "$slider/dispatch" --check-recorded
 "$python" - "$slider/macos/ax.json" <<'PY'
 import json
 from pathlib import Path

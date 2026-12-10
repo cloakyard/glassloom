@@ -18,7 +18,11 @@ BASELINE = Path(__file__).resolve().parents[1]/"evidence/interaction/slider/moti
 
 def section(frame):
     # Use the same cut as the still study, 4 pt above the track.
-    row = frame[32].astype(float)
+    return thumb_row(frame[32])
+
+
+def thumb_row(row):
+    row = row.astype(float)
     xs = np.flatnonzero(np.abs(row - np.median(row[:16], axis=0)).max(axis=1) > 15)
     assert len(xs) and xs[0] > 0 and xs[-1] < 399, "Missing or clipped thumb"
     width = float(xs[-1] + 1 - xs[0]) / 2

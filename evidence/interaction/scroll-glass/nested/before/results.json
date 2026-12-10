@@ -1,0 +1,406 @@
+{
+  "light": {
+    "swiftui": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "inner-overrun": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "inner-edge": [
+        20.0,
+        80.0,
+        0.0
+      ],
+      "inner-reverse": [
+        20.0,
+        60.0,
+        0.0
+      ],
+      "inner-home": [
+        20.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        24.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        24.0,
+        20.0,
+        0.0
+      ],
+      "inner-reset": [
+        24.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        0.0,
+        20.0
+      ],
+      "rail-across": [
+        20.0,
+        0.0,
+        20.0
+      ],
+      "rail-diagonal-up-page": [
+        60.0,
+        0.0,
+        20.0
+      ],
+      "rail-diagonal-along": [
+        60.0,
+        0.0,
+        52.0
+      ],
+      "rail-tie": [
+        60.0,
+        0.0,
+        52.0
+      ],
+      "rail-end": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-edge": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-end": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-edge": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-over-parent-end": [
+        60.0,
+        20.0,
+        0.0
+      ],
+      "inner-final-home": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bare-diagonal": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "bare-diagonal-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-diagonal": [
+        16.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-tie": [
+        16.0,
+        0.0,
+        0.0
+      ],
+      "rail-tie-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-opposed": [
+        16.0,
+        0.0,
+        0.0
+      ],
+      "rail-opposed-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-diagonal": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "inner-diagonal-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-along": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "rail-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "gpui": {
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-first": [
+        20.0,
+        20.0,
+        0.0
+      ],
+      "inner-overrun": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "inner-edge": [
+        60.0,
+        80.0,
+        0.0
+      ],
+      "inner-reverse": [
+        40.0,
+        60.0,
+        0.0
+      ],
+      "inner-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-home-edge": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-first": [
+        24.0,
+        0.0,
+        0.0
+      ],
+      "inner-in-shifted-parent": [
+        44.0,
+        20.0,
+        0.0
+      ],
+      "inner-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-reset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-first": [
+        0.0,
+        0.0,
+        20.0
+      ],
+      "rail-across": [
+        20.0,
+        0.0,
+        20.0
+      ],
+      "rail-diagonal-up-page": [
+        52.0,
+        0.0,
+        20.0
+      ],
+      "rail-diagonal-along": [
+        52.0,
+        0.0,
+        52.0
+      ],
+      "rail-tie": [
+        60.0,
+        0.0,
+        52.0
+      ],
+      "rail-end": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-edge": [
+        60.0,
+        0.0,
+        80.0
+      ],
+      "rail-cross-home": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "rail-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-end": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "outer-edge": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "inner-over-parent-end": [
+        60.0,
+        20.0,
+        0.0
+      ],
+      "inner-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outer-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bare-diagonal": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "bare-diagonal-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-diagonal": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-tie": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "rail-tie-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-opposed": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "rail-opposed-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inner-diagonal": [
+        8.0,
+        8.0,
+        0.0
+      ],
+      "inner-diagonal-home": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rail-small-along": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "rail-final-home": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "return_lenses": {
+      "swiftui": {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      "gpui": {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      }
+    },
+    "dispatch": "view",
+    "compared": 36,
+    "mismatches": [
+      "inner-first",
+      "inner-overrun",
+      "inner-edge",
+      "inner-reverse",
+      "inner-home",
+      "inner-in-shifted-parent",
+      "inner-reset",
+      "rail-diagonal-up-page",
+      "rail-diagonal-along",
+      "inner-final-home",
+      "rail-small-diagonal",
+      "rail-small-tie",
+      "rail-opposed",
+      "inner-diagonal"
+    ]
+  }
+}

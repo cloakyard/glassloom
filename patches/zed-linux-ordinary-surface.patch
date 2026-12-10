@@ -1,0 +1,20 @@
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1573,11 +1573,17 @@
+                 if std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
+                     eprintln!("glass-target {}x{} direct={direct}", extent.0, extent.1);
+                 }
++                // A mixed first frame already needs the general pipeline. Avoid compiling both.
++                let ordinary = self.adapter_info.device_type == wgpu::DeviceType::Cpu
++                    && crate::liquid_glass::GlassTarget::ordinary_scene(&scene.backdrops);
++                #[cfg(feature = "glass-recovery-probe")]
++                let ordinary = ordinary && std::env::var_os("GLASS_PROBE_GENERAL_SURFACE").is_none();
+                 self.glass = Some(crate::liquid_glass::GlassTarget::new(
+                     &self.resources.device,
+                     extent,
+                     format,
+                     direct,
++                    ordinary,
+                     self.glass.as_ref(),
+                 ));
+             }

@@ -1,0 +1,79 @@
+---
+import report from "../../../evidence/interaction/indicators/results.json";
+
+import windowsLight from "../../../evidence/interaction/indicators/windows/light/results.json";
+import windowsDark from "../../../evidence/interaction/indicators/windows/dark/results.json";
+
+const windows = { light: windowsLight, dark: windowsDark };
+const phases = [0, 3, 9, 6] as const;
+const pictures = import.meta.glob<string>(
+  [
+    "../../../evidence/interaction/indicators/{light,dark}/{swiftui,gpui}/frame-{0,3,6,9}.png",
+    "../../../evidence/interaction/indicators/windows/{light,dark}/frame-{0,3,6,9}.png",
+  ],
+  { eager: true, query: "?url", import: "default" },
+);
+---
+<section id="glass-indicators" class="measurement-study" tabindex="-1">
+  <h2>Progress and capacity</h2>
+  <p>Both controls show the same fraction. The top pair tracks a task and the bottom pair shows capacity. Select zero to see the small cap that stays on the progress bar when the gauge empties.</p>
+  <fieldset class="picker">
+    <legend>Compare with SwiftUI</legend>
+    <div class="air-segments">{["macOS", "Windows"].map((platform, index) => <label class="air-segment">
+      <input type="radio" name="indicator-platform" value={platform} checked={index === 0} /><span>{platform}</span>
+    </label>)}</div>
+  </fieldset>
+  <fieldset class="picker">
+    <legend>Displayed value</legend>
+    <div class="air-segments">
+      {phases.map(i => <label class="air-segment">
+        <input type="radio" name="indicator-frame" value={i} checked={i === 3} />
+        <span>{report.levels[i]}%</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {phases.map(i => <div data-frame={i}>
+    {(["macOS", "Windows"] as const).map(platform => <div data-platform={platform}>
+      {(["light", "dark"] as const).map(theme => {
+        const win = platform === "Windows";
+        const errors = win ? windows[theme].comparisons : report[theme].comparisons;
+        return <figure class={"capture-" + theme}>
+          <div class="indicator-samples">
+            {(["swiftui", "gpui"] as const).map(source => {
+              const isWindows = win && source === "gpui";
+              const folder = isWindows ? "windows/" + theme : theme + "/" + source;
+              const src = pictures[`../../../evidence/interaction/indicators/${folder}/frame-${i}.png`];
+              if (!src) throw new Error("Missing indicator frame " + i);
+              const label = source === "swiftui" ? "SwiftUI · 2×" : win ? "Windows · 96 DPI" : "Glassloom · macOS";
+              return <div>
+                <span>{label}</span>
+                <div class="crop">
+                  <img src={src} loading="lazy" width={isWindows ? 360 : 720} height={isWindows ? 340 : source === "swiftui" ? 680 : 682}
+                       alt={`${label} linear and circular progress and capacity at ${report.levels[i]}% in ${theme} mode`} />
+                </div>
+              </div>;
+            })}
+          </div>
+          <figcaption>At {report.levels[i]}%, the average color difference on a 255-point scale is
+            {" "}{errors.Download.rgbMAE[i].toFixed(2)} for the progress bar and {errors.Sync.rgbMAE[i].toFixed(2)} for its ring.
+            The capacity bar and ring differ by {errors.Capacity.rgbMAE[i].toFixed(2)} and {errors.Reserve.rgbMAE[i].toFixed(2)}.
+            {win && <span class="study-links"><a href={`/source/indicators-windows-${theme}.txt`}>Read the Windows values and motion timings</a></span>}</figcaption>
+        </figure>;
+      })}
+    </div>)}
+  </div>)}
+  <p class="study-links"><a href="/source/indicators.txt">Inspect all 12 readings</a><a href="/guide/#show-progress-and-capacity">Run the example</a></p>
+</section>
+<style>
+  #glass-indicators:has([value="0"]:checked) [data-frame]:not([data-frame="0"]),
+  #glass-indicators:has([value="3"]:checked) [data-frame]:not([data-frame="3"]),
+  #glass-indicators:has([value="6"]:checked) [data-frame]:not([data-frame="6"]),
+  #glass-indicators:has([value="9"]:checked) [data-frame]:not([data-frame="9"]) { display: none; }
+  #glass-indicators:has([value="Windows"]:checked) [data-platform="macOS"],
+  #glass-indicators:has([value="macOS"]:checked) [data-platform="Windows"] { display: none; }
+  .air-segments { flex-wrap: wrap; }
+  .indicator-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-8); }
+  .indicator-samples span { display: block; text-align: center; font-weight: 500; font-size: .875rem; margin-block-end: var(--air-space-8); }
+  .crop { aspect-ratio: 288 / 276; overflow: hidden; position: relative; }
+  .crop img { position: absolute; inline-size: 125%; max-inline-size: none; left: -12.5%; top: -15.94%; }
+</style>

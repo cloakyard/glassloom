@@ -1,0 +1,4274 @@
+{
+  "keyboardUIMode" : 0,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "states" : [
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "selected"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            122,
+            260,
+            156
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Review Lagoon?"
+          ],
+          "rect" : [
+            231,
+            141,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Mark this place for review."
+          ],
+          "rect" : [
+            231,
+            167,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Mark reviewed"
+          ],
+          "rect" : [
+            225,
+            199,
+            230,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            233,
+            230,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            122,
+            260,
+            156
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Review Lagoon?"
+          ],
+          "rect" : [
+            231,
+            141,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Mark this place for review."
+          ],
+          "rect" : [
+            231,
+            167,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Mark reviewed"
+          ],
+          "rect" : [
+            225,
+            199,
+            230,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            233,
+            230,
+            30
+          ],
+          "role" : "AXButton"
+        }
+      ],
+      "focusedNames" : [
+        "alert"
+      ],
+      "focusedRole" : "AXSheet",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "other-alert"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "other-cancel"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            61,
+            173,
+            180,
+            33
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            "Mark for review…"
+          ],
+          "rect" : [
+            61,
+            206,
+            180,
+            24
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            "Remove place…"
+          ],
+          "rect" : [
+            61,
+            230,
+            180,
+            24
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            ""
+          ],
+          "rect" : [
+            61,
+            173,
+            180,
+            33
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            61,
+            173,
+            180,
+            33
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            "Mark for review…"
+          ],
+          "rect" : [
+            61,
+            206,
+            180,
+            24
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            "Remove place…"
+          ],
+          "rect" : [
+            61,
+            230,
+            180,
+            24
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            ""
+          ],
+          "rect" : [
+            61,
+            173,
+            180,
+            33
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            61,
+            168,
+            180,
+            91
+          ],
+          "role" : "AXMenu"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            61,
+            173,
+            180,
+            33
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            "Mark for review…"
+          ],
+          "rect" : [
+            61,
+            206,
+            180,
+            24
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            "Remove place…"
+          ],
+          "rect" : [
+            61,
+            230,
+            180,
+            24
+          ],
+          "role" : "AXMenuItem"
+        },
+        {
+          "names" : [
+            ""
+          ],
+          "rect" : [
+            61,
+            173,
+            180,
+            33
+          ],
+          "role" : "AXMenuItem"
+        }
+      ],
+      "focusedNames" : [
+        "native"
+      ],
+      "focusedRole" : "AXApplication",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "menu"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "menu-cancel"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "keyboard-menu"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "keyboard-result"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            122,
+            260,
+            156
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Review Larch?"
+          ],
+          "rect" : [
+            231,
+            141,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Mark this place for review."
+          ],
+          "rect" : [
+            231,
+            167,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Mark reviewed"
+          ],
+          "rect" : [
+            225,
+            199,
+            230,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            233,
+            230,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            122,
+            260,
+            156
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Review Larch?"
+          ],
+          "rect" : [
+            231,
+            141,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Mark this place for review."
+          ],
+          "rect" : [
+            231,
+            167,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Mark reviewed"
+          ],
+          "rect" : [
+            225,
+            199,
+            230,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            233,
+            230,
+            30
+          ],
+          "role" : "AXButton"
+        }
+      ],
+      "focusedNames" : [
+        "alert"
+      ],
+      "focusedRole" : "AXSheet",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "alert"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 0 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            147.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "alert-cancel"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 1 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            145.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "reviewed"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 1 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            145.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            131,
+            260,
+            138
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Remove Larch?"
+          ],
+          "rect" : [
+            231,
+            150,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Remove this place from this window."
+          ],
+          "rect" : [
+            231,
+            176,
+            218,
+            34
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Remove"
+          ],
+          "rect" : [
+            343,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            131,
+            260,
+            138
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Remove Larch?"
+          ],
+          "rect" : [
+            231,
+            150,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Remove this place from this window."
+          ],
+          "rect" : [
+            231,
+            176,
+            218,
+            34
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Remove"
+          ],
+          "rect" : [
+            343,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        }
+      ],
+      "focusedNames" : [
+        "alert"
+      ],
+      "focusedRole" : "AXSheet",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "confirmation"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 1 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            145.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            131,
+            260,
+            138
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Remove Larch?"
+          ],
+          "rect" : [
+            231,
+            150,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Remove this place from this window."
+          ],
+          "rect" : [
+            231,
+            176,
+            218,
+            34
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Remove"
+          ],
+          "rect" : [
+            343,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            131,
+            260,
+            138
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Remove Larch?"
+          ],
+          "rect" : [
+            231,
+            150,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Remove this place from this window."
+          ],
+          "rect" : [
+            231,
+            176,
+            218,
+            34
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Remove"
+          ],
+          "rect" : [
+            343,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        }
+      ],
+      "focusedNames" : [
+        "alert"
+      ],
+      "focusedRole" : "AXSheet",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "outside"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 1 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            145.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "confirmation-cancel"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Larch"
+          ],
+          "rect" : [
+            214,
+            76,
+            136.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Larch"
+          ],
+          "rect" : [
+            16,
+            193,
+            34,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            225,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "4 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 1 · Removed: 0"
+          ],
+          "rect" : [
+            214,
+            116,
+            145.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            131,
+            260,
+            138
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Remove Larch?"
+          ],
+          "rect" : [
+            231,
+            150,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Remove this place from this window."
+          ],
+          "rect" : [
+            231,
+            176,
+            218,
+            34
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Remove"
+          ],
+          "rect" : [
+            343,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "alert"
+          ],
+          "rect" : [
+            210,
+            131,
+            260,
+            138
+          ],
+          "role" : "AXSheet"
+        },
+        {
+          "names" : [
+            "Remove Larch?"
+          ],
+          "rect" : [
+            231,
+            150,
+            218,
+            18
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Remove this place from this window."
+          ],
+          "rect" : [
+            231,
+            176,
+            218,
+            34
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Cancel"
+          ],
+          "rect" : [
+            225,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Remove"
+          ],
+          "rect" : [
+            343,
+            224,
+            112,
+            30
+          ],
+          "role" : "AXButton"
+        }
+      ],
+      "focusedNames" : [
+        "alert"
+      ],
+      "focusedRole" : "AXSheet",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "confirmation-return"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: No selection"
+          ],
+          "rect" : [
+            214,
+            76,
+            196.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            193,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "3 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 1 · Removed: 1"
+          ],
+          "rect" : [
+            214,
+            116,
+            143.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            193,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "removed"
+    },
+    {
+      "elements" : [
+        {
+          "names" : [
+            "Selected: Lake"
+          ],
+          "rect" : [
+            214,
+            76,
+            128.5,
+            24
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            193,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "3 places"
+          ],
+          "rect" : [
+            214,
+            100,
+            51.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Reviews: 1 · Removed: 1"
+          ],
+          "rect" : [
+            214,
+            116,
+            143.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Previous"
+          ],
+          "rect" : [
+            494,
+            0,
+            40,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Next"
+          ],
+          "rect" : [
+            534,
+            0,
+            41,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "New Window"
+          ],
+          "rect" : [
+            575,
+            0,
+            101,
+            52
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            18,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            64,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+
+          ],
+          "rect" : [
+            41,
+            18,
+            16,
+            16
+          ],
+          "role" : "AXButton"
+        },
+        {
+          "names" : [
+            "Place Library"
+          ],
+          "rect" : [
+            92,
+            0,
+            402,
+            52
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lake"
+          ],
+          "rect" : [
+            16,
+            129,
+            28.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Lagoon"
+          ],
+          "rect" : [
+            16,
+            161,
+            45,
+            16
+          ],
+          "role" : "AXStaticText"
+        },
+        {
+          "names" : [
+            "Pine"
+          ],
+          "rect" : [
+            16,
+            193,
+            26.5,
+            16
+          ],
+          "role" : "AXStaticText"
+        }
+      ],
+      "focusedNames" : [
+        "Sidebar"
+      ],
+      "focusedRole" : "AXOutline",
+      "scale" : 2,
+      "size" : [
+        680,
+        400
+      ],
+      "state" : "navigate"
+    }
+  ]
+}

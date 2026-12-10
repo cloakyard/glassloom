@@ -1,0 +1,4 @@
+glass-worker launch_us=29
+glass-prepared 16x16 submit_us=142363
+glass-ready true
+glass-target 360x200 direct=true

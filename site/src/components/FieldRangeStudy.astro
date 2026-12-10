@@ -1,0 +1,24 @@
+---
+import mac from "../../../evidence/interaction/fields/ranges/light/swiftui/unicode-undo.png?url";
+import windows from "../../../evidence/interaction/fields/ranges/windows/light/unicode-undo.png?url";
+---
+<section id="field-ranges" tabindex="-1" class="measurement-study">
+  <h2>Selecting an emoji and an accented letter</h2>
+  <p>Select the wave and the accented e, replace them with “p”, then undo. Both fields restore the two visible characters and leave them selected. The accent is stored separately from the e.</p>
+  <figure>
+    <div class="comparisons">
+      <div><span>SwiftUI · 2×</span><div class="crop"><img src={mac} width="832" height="412" loading="lazy" alt="SwiftUI name field with the wave emoji and accented e selected after Undo." /></div></div>
+      <div><span>Windows · 1×</span><div class="crop"><img src={windows} width="416" height="206" loading="lazy" alt="Glassloom name field showing the same restored selection on Windows." /></div></div>
+    </div>
+    <figcaption>SwiftUI reports a selection starting at UTF-16 offset 1 with length 4. Windows UI Automation returns the same text and range. The Windows highlight ends 3.5 pt earlier, measured from the field’s left edge.
+      <span class="study-links"><a href="/source/windows-field-ranges.txt">Selection and masking measurements</a><a href="/guide/#edit-single-line-fields">Use the fields</a></span>
+    </figcaption>
+  </figure>
+</section>
+<style>
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
+  .crop { aspect-ratio: 194 / 68; overflow: hidden; border-radius: var(--air-radius-control); }
+  .crop img { display: block; max-inline-size: none; inline-size: calc(100% * 416 / 194); height: auto;
+    margin-inline-start: calc(-100% * 40 / 194); margin-block-start: calc(-100% * 40 / 194); }
+</style>

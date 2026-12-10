@@ -1,0 +1,108 @@
+---
+import mac from "../../../evidence/interaction/navigation/results.json";
+import light from "../../../evidence/interaction/navigation/linux/light/results.json";
+import dark from "../../../evidence/interaction/navigation/linux/dark/results.json";
+
+import windowsLight from "../../../evidence/interaction/navigation/windows/light/results.json";
+import windowsDark from "../../../evidence/interaction/navigation/windows/dark/results.json";
+import focusLight from "../../../evidence/interaction/navigation/windows/light/focus/rings-keyboard-on.json";
+import focusDark from "../../../evidence/interaction/navigation/windows/dark/focus/rings-keyboard-on.json";
+
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/navigation/{light,dark}/{swiftui,gpui}/{album,restore,favorites,collapsed,library}.png",
+  "../../../evidence/interaction/navigation/linux/{light,dark}/{wayland-2,x11-1}/{album,restore,favorites,collapsed,library}.png",
+  "../../../evidence/interaction/navigation/windows/{light,dark}/{album,restore,favorites,collapsed,library}.png",
+  "../../../evidence/interaction/navigation/focus/keyboard-on/{light,dark}/swiftui/opened-space.png",
+  "../../../evidence/interaction/navigation/windows/{light,dark}/focus/opened-space.png",
+  "../../../evidence/interaction/navigation/windows/before-focus/{light,dark}/focus/opened-space.png",
+],
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["windows", "Windows · 96 DPI"],
+  ["gpui", "Glassloom on Mac · 2×"], ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const frames = [
+  ["album", "Album", "Landscapes open in the Library tab."],
+  ["restore", "Restore", "Alpine lake restored from the saved path."],
+  ["favorites", "Favorites", "Favorites selected with the sidebar visible."],
+  ["collapsed", "Hide sidebar", "The same photo centered with the sidebar hidden."],
+  ["library", "Return", "The photo still open after returning to Library."],
+] as const;
+---
+<section id="navigation-path" tabindex="-1" class="measurement-study">
+  <h2>Keeping your place across tabs</h2>
+  <p>Follow a photo from an album to a saved path. Switch to Favorites and hide the sidebar. When you return to Library, the same photo is still open.</p>
+  <fieldset class="picker">
+    <legend>Navigation step</legend>
+    <div class="air-segments">
+      {frames.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name="navigation-frame" value={value} checked={value === "favorites"} /><span>{label}</span>
+      </label>)}
+      <label class="air-segment"><input type="radio" name="navigation-frame" value="keyboard" /><span>Keyboard</span></label>
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const windows = theme === "dark" ? windowsDark : windowsLight;
+    const focus = theme === "dark" ? focusDark : focusLight;
+    const { score } = mac[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons settled">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class:list={["crop", {metal: folder === "gpui"}]}>
+            {frames.map(([state, , description]) => {
+              const directory = folder === "windows" ? "windows/" + theme
+                : folder === "gpui" || folder === "swiftui" ? theme + "/" + folder : "linux/" + theme + "/" + folder;
+              const path = "../../../evidence/interaction/navigation/" + directory + "/" + state + ".png";
+              const single = folder === "x11-1" || folder === "windows";
+              if (!images[path]) throw new Error("Missing navigation capture " + path);
+              return <img class={state} src={images[path]} width={single ? 620 : 1240}
+                height={single ? 400 : folder === "gpui" ? 866 : 800}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <div class="comparisons keyboard">
+        {[
+          ["SwiftUI · 2×", "focus/keyboard-on/" + theme + "/swiftui", "View photo has keyboard focus."],
+          ["Windows · 96 DPI", "windows/" + theme + "/focus", "View photo has keyboard focus."],
+          ["Windows before the fix", "windows/before-focus/" + theme + "/focus", "The window has focus and View photo has no ring."],
+        ].map(([label, directory, description], index) => {
+          const path = "../../../evidence/interaction/navigation/" + directory + "/opened-space.png";
+          if (!images[path]) throw new Error("Missing keyboard navigation capture " + path);
+          return <div><span>{label}</span><div class="crop">
+            <img class="keyboard" src={images[path]} width={index === 0 ? 1240 : 620} height={index === 0 ? 800 : 400}
+              alt={label + " in " + theme + " mode. " + description} loading="lazy" />
+          </div></div>;
+        })}
+      </div>
+      <figcaption>
+        <span class="keyboard">Pressing Space on Open album moves the ring to View photo. Opening that photo moves focus to Back because the link at the end of the album is disabled. The SwiftUI replay used Keyboard Navigation.</span>
+        <span class="album">A click opens Landscapes. Dragging away before release left Library at the root.</span>
+        <span class="restore">Home saved the two destinations and cleared the path. Restore reopened Alpine lake in one step.</span>
+        <span class="favorites">Favorites replaces Landscapes in the detail column. Library keeps its own path while hidden.</span>
+        <span class="collapsed">Hiding the sidebar moved the photo {windows.score.shift_pt} pt to the left in every capture. Favorites stayed selected.</span>
+        <span class="library">Returning to Library kept both destinations. Back still leads to Landscapes.</span>
+        <p class="keyboard">The same control had focus in all {focus.matched_states} steps. Across {focus.shared_rings.length} visible rings, the largest edge difference was {Math.max(...focus.shared_rings.map(row => row.edge_error_pt))} pt.</p>
+        <p class="settled">All {score.states} settled views and {score.matched_events} changes matched SwiftUI’s sequence. Heading edges differed by up to {score.max_heading_edge_error_pt} pt on Mac, {Math.max(...Object.values(linux).map(row => row.score.max_heading_edge_error_pt))} pt on Linux and {windows.score.max_heading_edge_error_pt} pt on Windows.</p>
+        <p class="settled">In <a href="/source/navigation-motion.txt">32 paired Mac samples</a> after release, the card was already at its destination. These frames do not show the motion between samples.</p>
+        <span class="study-links"><a href="/source/navigation-mac.txt">Mac measurements</a><a href={"/source/navigation-linux-" + theme + ".txt"}>Linux measurements</a><a href={"/source/navigation-windows-" + theme + ".txt"}>Windows measurements</a><a href={"/source/navigation-focus-" + theme + ".txt"}>Focus measurements</a><a href="/guide/#navigate-between-views">Build the example</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #navigation-path:has([value="keyboard"]:checked) .settled,
+  #navigation-path:not(:has([value="keyboard"]:checked)) .keyboard,
+  #navigation-path:not(:has([value="album"]:checked)) .album,
+  #navigation-path:not(:has([value="restore"]:checked)) .restore,
+  #navigation-path:not(:has([value="favorites"]:checked)) .favorites,
+  #navigation-path:not(:has([value="collapsed"]:checked)) .collapsed,
+  #navigation-path:not(:has([value="library"]:checked)) .library { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 620 / 400; }
+  .metal img { margin-block-start: calc(-100% * 32 / 620); }
+</style>

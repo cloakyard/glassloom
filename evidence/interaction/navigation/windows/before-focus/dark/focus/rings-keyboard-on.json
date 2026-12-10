@@ -1,0 +1,255 @@
+{
+  "theme": "dark",
+  "swiftui_keyboard_navigation": true,
+  "windows": {
+    "root": {
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "focused-open": {
+      "focus": [
+        "Button",
+        "Open album"
+      ],
+      "rings_pt": {
+        "link": [
+          258.0,
+          226.0,
+          361.0,
+          257.0
+        ],
+        "back": null
+      }
+    },
+    "opened-space": {
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "focused-back": {
+      "focus": [
+        "Button",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          169.0,
+          349.0,
+          227.0,
+          380.0
+        ]
+      }
+    },
+    "back-space": {
+      "focus": [
+        "Button",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          169.0,
+          349.0,
+          227.0,
+          380.0
+        ]
+      }
+    },
+    "reopen": {
+      "focus": [
+        "Button",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          169.0,
+          349.0,
+          227.0,
+          380.0
+        ]
+      }
+    },
+    "focused-photo": {
+      "focus": [
+        "Button",
+        "View photo"
+      ],
+      "rings_pt": {
+        "link": [
+          261.0,
+          226.0,
+          358.0,
+          257.0
+        ],
+        "back": null
+      }
+    },
+    "photo-space": {
+      "focus": [
+        "Window",
+        "Glass navigation"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    }
+  },
+  "swiftui": {
+    "root": {
+      "focus": [
+        "AXWindow",
+        ""
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": null
+      }
+    },
+    "focused-open": {
+      "focus": [
+        "AXButton",
+        "Open album"
+      ],
+      "rings_pt": {
+        "link": [
+          258.0,
+          226.5,
+          362.5,
+          257.5
+        ],
+        "back": null
+      }
+    },
+    "opened-space": {
+      "focus": [
+        "AXButton",
+        "View photo"
+      ],
+      "rings_pt": {
+        "link": [
+          260.5,
+          226.5,
+          359.5,
+          257.5
+        ],
+        "back": null
+      }
+    },
+    "focused-back": {
+      "focus": [
+        "AXButton",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          167.5,
+          349.5,
+          228.5,
+          380.5
+        ]
+      }
+    },
+    "back-space": {
+      "focus": [
+        "AXButton",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          167.5,
+          349.5,
+          228.5,
+          380.5
+        ]
+      }
+    },
+    "reopen": {
+      "focus": [
+        "AXButton",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          167.5,
+          349.5,
+          228.5,
+          380.5
+        ]
+      }
+    },
+    "focused-photo": {
+      "focus": [
+        "AXButton",
+        "View photo"
+      ],
+      "rings_pt": {
+        "link": [
+          260.5,
+          226.5,
+          359.5,
+          257.5
+        ],
+        "back": null
+      }
+    },
+    "photo-space": {
+      "focus": [
+        "AXButton",
+        "Back"
+      ],
+      "rings_pt": {
+        "link": null,
+        "back": [
+          167.5,
+          349.5,
+          228.5,
+          380.5
+        ]
+      }
+    }
+  },
+  "shared_rings": [
+    {
+      "step": "focused-open",
+      "target": "link",
+      "edge_error_pt": 1.5
+    },
+    {
+      "step": "focused-back",
+      "target": "back",
+      "edge_error_pt": 1.5
+    },
+    {
+      "step": "back-space",
+      "target": "back",
+      "edge_error_pt": 1.5
+    },
+    {
+      "step": "reopen",
+      "target": "back",
+      "edge_error_pt": 1.5
+    },
+    {
+      "step": "focused-photo",
+      "target": "link",
+      "edge_error_pt": 1.5
+    }
+  ]
+}

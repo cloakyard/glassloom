@@ -1,0 +1,22 @@
+{
+  "left": {
+    "swiftui": {
+      "held_rim_pt": 50.5,
+      "released_face_pt": 32.0
+    },
+    "windows": {
+      "held_rim_pt": 51,
+      "released_face_pt": 32
+    }
+  },
+  "right": {
+    "swiftui": {
+      "held_rim_pt": 50.5,
+      "released_face_pt": 32.0
+    },
+    "windows": {
+      "held_rim_pt": 51,
+      "released_face_pt": 32
+    }
+  }
+}

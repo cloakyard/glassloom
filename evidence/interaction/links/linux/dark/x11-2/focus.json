@@ -1,0 +1,486 @@
+{
+  "backend": "x11",
+  "scale": 2,
+  "phases": [
+    {
+      "name": "rest",
+      "actions": 0,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "hover",
+      "actions": 0,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "held",
+      "actions": 0,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "outside",
+      "actions": 0,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "cancel",
+      "actions": 0,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "back",
+      "actions": 0,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "release",
+      "actions": 1,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "labels",
+      "actions": 1,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "first-ax",
+      "actions": 2,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "focus",
+      "actions": 2,
+      "focused": true,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "space",
+      "actions": 3,
+      "focused": true,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "return",
+      "actions": 3,
+      "focused": true,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "disabled",
+      "actions": 3,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": []
+    },
+    {
+      "name": "disabled-click",
+      "actions": 3,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": []
+    },
+    {
+      "name": "disabled-space",
+      "actions": 3,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/notes",
+      "verbs": []
+    },
+    {
+      "name": "changed",
+      "actions": 3,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/second?view=map#top",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "changed-ax",
+      "actions": 103,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/second?view=map#top",
+      "verbs": [
+        "click"
+      ]
+    },
+    {
+      "name": "reopened",
+      "actions": 203,
+      "focused": false,
+      "roles": [
+        [
+          "Field notes",
+          "link"
+        ],
+        [
+          "Bookmarks",
+          "label"
+        ],
+        [
+          "Downloads",
+          "label"
+        ],
+        [
+          "Favorites",
+          "label"
+        ]
+      ],
+      "destination": "https://example.invalid/second?view=map#top",
+      "verbs": [
+        "click"
+      ]
+    }
+  ]
+}

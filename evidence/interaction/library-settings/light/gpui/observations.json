@@ -1,0 +1,284 @@
+{
+  "appearance" : "light",
+  "increaseContrast" : false,
+  "keyboardUIMode" : 0,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "secondLinkAX" : "AXPress 0",
+  "states" : [
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "Place Library",
+        "Previous",
+        "Next",
+        "New Window",
+        "Selected: Lake",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "Home · Previews on · Medium · 50%",
+        "Open Settings",
+        "Still water"
+      ],
+      "scale" : 2,
+      "state" : "library",
+      "title" : "Place Library",
+      "window" : 3886,
+      "windows" : 1
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Library Settings",
+        "Profile",
+        "Show previews",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Home · Previews on · Medium · 50%",
+        "Library Settings"
+      ],
+      "scale" : 2,
+      "state" : "opened",
+      "title" : "Library Settings",
+      "window" : 3896,
+      "windows" : 2
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Library Settings",
+        "Profile",
+        "Show previews",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "Home · Previews on · Medium · 50%",
+        "Library Settings"
+      ],
+      "scale" : 2,
+      "state" : "reused",
+      "title" : "Library Settings",
+      "window" : 3896,
+      "windows" : 2
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Library Settings",
+        "Profile",
+        "Show previews",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "atlas · Previews off · Large · 75%",
+        "Library Settings"
+      ],
+      "scale" : 2,
+      "state" : "tracking",
+      "title" : "Library Settings",
+      "window" : 3896,
+      "windows" : 2
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Library Settings",
+        "Profile",
+        "Show previews",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "atlas · Previews off · Large · 100%",
+        "Library Settings"
+      ],
+      "scale" : 2,
+      "state" : "edited",
+      "title" : "Library Settings",
+      "window" : 3896,
+      "windows" : 2
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "Place Library",
+        "Previous",
+        "Next",
+        "New Window",
+        "Selected: Lake",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "atlas · Previews off · Large · 100%",
+        "Open Settings"
+      ],
+      "scale" : 2,
+      "state" : "returned",
+      "title" : "Place Library",
+      "window" : 3886,
+      "windows" : 1
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "Place Library",
+        "Previous",
+        "Next",
+        "New Window",
+        "Selected: Lake",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "atlas · Previews off · Large · 100%",
+        "Open Settings"
+      ],
+      "scale" : 2,
+      "state" : "typed",
+      "title" : "Place Library",
+      "window" : 3886,
+      "windows" : 1
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "Place Library",
+        "Previous",
+        "Next",
+        "New Window",
+        "Selected: No selection",
+        "1 place",
+        "Reviews: 0 · Removed: 0",
+        "atlas · Previews off · Large · 100%",
+        "Open Settings"
+      ],
+      "scale" : 2,
+      "state" : "refocused",
+      "title" : "Place Library",
+      "window" : 3886,
+      "windows" : 1
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Library Settings",
+        "Profile",
+        "Show previews",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "atlas · Previews off · Large · 100%",
+        "Library Settings"
+      ],
+      "scale" : 2,
+      "state" : "linked",
+      "title" : "Library Settings",
+      "window" : 3901,
+      "windows" : 2
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "Place Library",
+        "Previous",
+        "Next",
+        "New Window",
+        "Selected: No selection",
+        "1 place",
+        "Reviews: 0 · Removed: 0",
+        "atlas · Previews off · Large · 100%",
+        "Open Settings"
+      ],
+      "scale" : 2,
+      "state" : "closed",
+      "title" : "Place Library",
+      "window" : 3886,
+      "windows" : 1
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "Place Library",
+        "Previous",
+        "Next",
+        "New Window",
+        "Selected: Lake",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "atlas · Previews off · Large · 100%",
+        "Open Settings"
+      ],
+      "scale" : 2,
+      "state" : "second",
+      "title" : "Place Library",
+      "window" : 3905,
+      "windows" : 2
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Library Settings",
+        "Profile",
+        "Show previews",
+        "Show previews",
+        "Label size",
+        "Small",
+        "Medium",
+        "Large",
+        "Glass strength",
+        "Glass strength",
+        "atlas · Previews off · Large · 100%",
+        "Library Settings"
+      ],
+      "scale" : 2,
+      "state" : "second-link",
+      "title" : "Library Settings",
+      "window" : 3908,
+      "windows" : 3
+    },
+    {
+      "focusedRole" : "AXWindow",
+      "labels" : [
+        "Place Library",
+        "Place Library",
+        "Previous",
+        "Next",
+        "New Window",
+        "Selected: Lake",
+        "4 places",
+        "Reviews: 0 · Removed: 0",
+        "atlas · Previews off · Large · 100%",
+        "Open Settings"
+      ],
+      "scale" : 2,
+      "state" : "second-return",
+      "title" : "Place Library",
+      "window" : 3905,
+      "windows" : 2
+    }
+  ]
+}

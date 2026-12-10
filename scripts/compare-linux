@@ -3,10 +3,31 @@
 set -eu
 cache=${GLASSLOOM_LINUX_CACHE:-glassloom-linux}
 cd "$(dirname "$0")/.."
+shape_motion=0
+nested_scroll=0
+nested_page=
+library_actions=0
+library_settings=0
+library_toolbar_motion=0
+library_settling=0
+field_study=fields
 example=linux_glass
+clear_chart=0
+clear_timing=0
+clear_general=0
+indicator_test=indicators
+checkbox_button=0
 surface_loss=0
 toolbar=0
 switch=0
+switch_drag=0
+switch_settle=0
+switch_lift=0
+switch_cold=0
+switch_immediate=0
+switch_startup=0
+switch_turn=0
+switch_submit=0
 slider=0
 load=0
 installed=0
@@ -16,9 +37,13 @@ nested=0
 button_sizes=0
 button_edges=0
 button_focus=0
+button_interrupts=0
 button_recovery=0
 button_traversal=0
 button_tones=0
+button_prominent=0
+button_variants=0
+button_links=0
 button_detail=0
 button_scroll=0
 button_pattern=astronaut
@@ -26,6 +51,85 @@ recovery=0
 extra=
 if [ "${1:-}" = --regions ]; then
     example=backdrop_regions
+    shift
+elif [ "${1:-}" = --scroll-glass ]; then
+    example=scroll_glass
+    shift
+    if [ "${1:-}" = --nested ]; then
+        nested_scroll=1; shift
+        case "${1:-}" in --horizontal-page|--vertical-page) nested_page=${1#--}; nested_page=${nested_page%-page}; shift ;; esac
+    fi
+elif [ "${1:-}" = --shape-motion ] || [ "${1:-}" = --shapes ]; then
+    if [ "$1" = --shape-motion ]; then shape_motion=1; fi
+    example=shapes
+    shift
+elif [ "${1:-}" = --sidebar ]; then
+    example=sidebar
+    shift
+elif [ "${1:-}" = --collections ]; then
+    example=collections
+    shift
+elif [ "${1:-}" = --editing ] || [ "${1:-}" = --typography ]; then
+    example=fields
+    field_study=${1#--}
+    shift
+elif [ "${1:-}" = --fields ]; then
+    example=fields
+    shift
+elif [ "${1:-}" = --library ]; then
+    example=library
+    shift
+    if [ "${1:-}" = --actions ]; then library_actions=1; shift;
+        if [ "${1:-}" = --settling ]; then library_settling=1; shift; fi
+    elif [ "${1:-}" = --toolbar-motion ]; then library_toolbar_motion=1; shift
+    elif [ "${1:-}" = --settings ]; then library_settings=1; shift; fi
+elif [ "${1:-}" = --search ]; then
+    example=search
+    shift
+elif [ "${1:-}" = --navigation ]; then
+    example=navigation
+    shift
+elif [ "${1:-}" = --forms ]; then
+    example=forms
+    shift
+elif [ "${1:-}" = --splits ]; then
+    example=splits
+    shift
+elif [ "${1:-}" = --images ]; then
+    example=images
+    shift
+    if [ "${1:-}" = --clear-chart ]; then
+        clear_chart=1; shift
+        if [ "${1:-}" = --first-draw ]; then
+            clear_timing=1; shift
+            if [ "${1:-}" = --general ]; then clear_general=1; shift; fi
+        fi
+    fi
+elif [ "${1:-}" = --gradients ]; then
+    example=gradients
+    shift
+elif [ "${1:-}" = --paths ]; then
+    example=paths
+    shift
+elif [ "${1:-}" = --adaptive ]; then
+    example=adaptive
+    shift
+elif [ "${1:-}" = --stacks ]; then
+    example=stacks
+    shift
+elif [ "${1:-}" = --indicators ]; then
+    example=indicators
+    shift
+    case "${1:-}" in
+        --activity) indicator_test=activity; shift ;;
+        --timed) indicator_test=timed; shift ;;
+    esac
+elif [ "${1:-}" = --checkbox ]; then
+    example=checkbox
+    shift
+    if [ "${1:-}" = --button ]; then checkbox_button=1; shift; fi
+elif [ "${1:-}" = --stepper ]; then
+    example=stepper
     shift
 elif [ "${1:-}" = --opaque-button ]; then
     example=opaque_button
@@ -43,14 +147,18 @@ elif [ "${1:-}" = --sheet ]; then
         nested=1
         shift
     fi
-elif [ "${1:-}" = --button-sizes ] || [ "${1:-}" = --button-edges ] || [ "${1:-}" = --button-focus ] || \
-     [ "${1:-}" = --button-recovery ] || [ "${1:-}" = --button-traversal ] || [ "${1:-}" = --button-tones ] || [ "${1:-}" = --button-detail ] || [ "${1:-}" = --button-scroll ] || [ "${1:-}" = --button-stripes ]; then
+elif [ "${1:-}" = --button-interrupts ] || [ "${1:-}" = --button-sizes ] || [ "${1:-}" = --button-edges ] || [ "${1:-}" = --button-focus ] || \
+     [ "${1:-}" = --button-recovery ] || [ "${1:-}" = --button-traversal ] || [ "${1:-}" = --button-links ] || [ "${1:-}" = --button-variants ] || [ "${1:-}" = --button-prominent ] || [ "${1:-}" = --button-tones ] || [ "${1:-}" = --button-detail ] || [ "${1:-}" = --button-scroll ] || [ "${1:-}" = --button-stripes ]; then
     if [ "$1" = --button-stripes ]; then button_scroll=1; button_pattern=stripes; fi
     if [ "$1" = --button-scroll ]; then button_scroll=1; fi
     if [ "$1" = --button-detail ]; then button_focus=1; button_detail=1; fi
+    if [ "$1" = --button-links ]; then button_focus=1; button_links=1; fi
+    if [ "$1" = --button-variants ]; then button_focus=1; button_variants=1; fi
+    if [ "$1" = --button-prominent ]; then button_focus=1; button_tones=1; button_prominent=1; fi
     if [ "$1" = --button-tones ]; then button_focus=1; button_tones=1; fi
     if [ "$1" = --button-traversal ]; then button_focus=1; button_traversal=1; fi
     if [ "$1" = --button-recovery ]; then button_focus=1; button_recovery=1; fi
+    if [ "$1" = --button-interrupts ]; then button_focus=1; button_recovery=1; button_interrupts=1; fi
     if [ "$1" = --button-focus ]; then button_focus=1; fi
     if [ "$1" = --button-edges ]; then button_edges=1; fi
     example=button_sizes
@@ -66,6 +174,7 @@ elif [ "${1:-}" = --slider ]; then
     shift
     case "${1:-}" in
         --load) load=1; shift ;;
+        --trace) example=slider_trace; shift ;;
         --installed) installed=1; shift ;;
         --registry) installed=2; shift ;;
     esac
@@ -73,6 +182,23 @@ elif [ "${1:-}" = --switch ]; then
     example=switch
     switch=1
     shift
+    case "${1:-}" in
+        --drag) switch_drag=1; shift ;;
+        --settle) switch_drag=1; switch_settle=1; shift ;;
+        --first-press)
+            switch_lift=1
+            shift
+            if [ "${1:-}" = --cold ]; then switch_cold=1; shift; fi
+            case "${1:-}" in
+                --immediate) switch_immediate=1; shift ;;
+                --submit)
+                    if [ "$switch_cold" = 1 ]; then echo "--submit needs a preparation worker" >&2; exit 2; fi
+                    switch_submit=1; switch_immediate=1; switch_startup=1; shift ;;
+                --startup-turn) switch_turn=1; switch_startup=1; shift ;;
+                --startup) switch_immediate=1; switch_startup=1; shift ;;
+            esac
+            ;;
+    esac
 elif [ "${1:-}" = --toolbar ]; then
     example=toolbar
     toolbar=1
@@ -99,7 +225,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -107,14 +233,15 @@ docker run --rm -v "$PWD:/study:ro" \
     "$image" cargo build --locked "$@"
 if [ "$example" = backdrop_regions ]; then
     docker run --rm -v "$cache-target":/build:ro "$image" "$binary" > "$out/regions.json"
-    "${PYTHON:-python3}" scripts/verify-regions.py "$out" --direct
+    "${PYTHON:-python3}" scripts/verify-regions.py "$out" --direct --ordinary
     echo "Linux backdrop regions: $out"
     exit 0
 fi
 run_window() {
     mkdir -p "$dir"
     docker run --rm "$@" -v "$PWD:/study:ro" -v "$dir:/out" -v "$cache-target":/build:ro \
-        -e GLASS_SURFACE_LOSS="$surface_loss" -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
+        -e GLASS_SURFACE_LOSS="$surface_loss" -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_LINKS="$button_links" -e GLASS_BUTTON_VARIANTS="$button_variants" -e GLASS_BUTTON_PROMINENT="$button_prominent" -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
+        -e GLASS_BUTTON_INTERRUPTS="$button_interrupts" \
         -e GLASS_BUTTON_RECOVERY="$button_recovery" -e GLASS_BUTTON_FOCUS="$button_focus" -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SLIDER="$slider" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
             status=0
             runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "$2" || status=$?
@@ -123,6 +250,38 @@ run_window() {
             exit "$status"
         ' capture "$backend" "$binary"
 }
+if [ "$library_settling" = 1 ]; then
+    backend=wayland
+    scale=2
+    dir="$out"
+    quota=${GLASS_LIBRARY_CPUS:-1}
+    set -- -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_ACTIONS=1 -e GLASS_LIBRARY_SETTLING="$quota"
+    if [ "$quota" != unrestricted ]; then set -- "$@" --cpus="$quota"; fi
+    run_window "$@"
+    if [ "$(uname -s)" = Darwin ]; then
+        xcrun swiftc reference/interaction/LibraryActionReadback.swift -o "$out/read-receipts"
+        "$out/read-receipts" "$out" --settling
+        "${PYTHON:-python3}" scripts/verify-library-actions.py "$out" --settling
+    else
+        echo "Captured the receipt samples in $out. Use LibraryActionReadback.swift with --settling on Mac for text verification."
+    fi
+    exit 0
+fi
+if [ "$example" = slider_trace ]; then
+    scale=2
+    for schedule in standard early painted; do
+        for appearance in light dark; do
+            backends="x11 wayland"
+            case "$appearance-$schedule" in dark-standard|light-early) backends="wayland x11" ;; esac
+            for backend in $backends; do
+                dir="$out/$schedule/$appearance/$backend"
+                run_window --cpuset-cpus=0,1 -e GLASS_SLIDER_LOAD=1 -e GLASS_SLIDER_TRACE=1 -e GLASS_SLIDER_TRACE_SCHEDULE="$schedule"
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-slider-dispatch.py "$out"
+    exit 0
+fi
 if [ "$load" = 1 ]; then
     scale=2
     for order in forward reverse; do
@@ -143,11 +302,120 @@ fi
 for backend in x11 wayland; do
     for scale in 1 2; do
         dir="$out/$backend-$scale"
-        if [ "$example" = opaque_button ]; then run_window -e GLASS_OPAQUE_BUTTON=1; else run_window; fi
+        case "$example" in
+            switch)
+                set -- -e GLASS_SWITCH_LIFT="$switch_lift" -e GLASS_SWITCH_DRAG="$switch_drag" -e GLASS_SWITCH_SETTLE="$switch_settle" -e GLASS_IMMEDIATE="$switch_immediate" -e GLASS_STARTUP="$switch_startup" -e GLASS_SWITCH_TURN="$switch_turn"
+                if [ "$switch_submit" = 1 ]; then set -- "$@" -e GLASS_SWITCH_SUBMIT=1; fi
+                if [ "$switch_cold" = 1 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
+                run_window "$@" ;;
+            scroll_glass) run_window -e GLASS_SCROLL_GLASS=1 -e GLASS_NESTED_SCROLL="$nested_scroll" -e GLASS_NESTED_PAGE="$nested_page" ;;
+            shapes) run_window -e GLASS_SHAPES=1 -e GLASS_SHAPE_MOTION="$shape_motion" ;;
+            sidebar) run_window -e GLASS_SIDEBAR=1 ;;
+            collections) run_window -e GLASS_COLLECTIONS=1 ;;
+            fields) run_window -e GLASS_FIELDS=1 -e GLASS_FIELD_STUDY="$field_study" ;;
+            library) run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_TOOLBAR_MOTION="$library_toolbar_motion" -e GLASS_LIBRARY_ACTIONS="$library_actions" -e GLASS_LIBRARY_SETTINGS="$library_settings" ;;
+            search) run_window -e GLASS_SEARCH=1 ;;
+            navigation) run_window -e GLASS_NAVIGATION=1 ;;
+            forms) run_window -e GLASS_FORMS=1 ;;
+            splits) run_window -e GLASS_SPLITS=1 ;;
+            images)
+                set -- -e GLASS_IMAGES=1 -e GLASS_CLEAR_CHART="$clear_chart"
+                if [ "$clear_timing" = 1 ]; then set -- "$@" -e GLASS_CLEAR_TIMING=1; fi
+                if [ "$clear_general" = 1 ]; then set -- "$@" -e GLASS_PROBE_GENERAL_SURFACE=1; fi
+                run_window "$@" ;;
+            gradients) run_window -e GLASS_GRADIENTS=1 ;;
+            paths) run_window -e GLASS_PATHS=1 ;;
+            adaptive) run_window -e GLASS_ADAPTIVE=1 ;;
+            stacks) run_window -e GLASS_STACKS=1 ;;
+            indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
+            checkbox) run_window -e GLASS_CHECKBOX=1 -e GLASS_CHECKBOX_BUTTON="$checkbox_button" ;;
+            stepper) run_window -e GLASS_STEPPER=1 ;;
+            opaque_button) run_window -e GLASS_OPAQUE_BUTTON=1 ;;
+            *) run_window ;;
+        esac
     done
 done
+if [ "$example" = library ]; then
+    if [ "$library_actions" = 1 ] || [ "$library_settings" = 1 ] || [ "$library_toolbar_motion" = 1 ]; then
+        study=actions
+        if [ "$library_toolbar_motion" = 1 ]; then study=toolbar-motion; fi
+        if [ "$library_settings" = 1 ]; then study=settings; fi
+        if [ "$(uname -s)" = Darwin ]; then
+            xcrun swiftc reference/interaction/LibraryActionReadback.swift -o "$out/read-actions"
+            for window in x11-1 x11-2 wayland-1 wayland-2; do "$out/read-actions" "$out/$window"; done
+        fi
+        "${PYTHON:-python3}" "scripts/verify-library-$study.py" "$out" --linux "$appearance"
+        exit 0
+    fi
+    if [ "$(uname -s)" = Darwin ]; then
+        xcrun swiftc reference/interaction/LibraryReadback.swift -o "$out/read-library-text"
+        for window in x11-1 x11-2 wayland-1 wayland-2; do "$out/read-library-text" "$out/$window"; done
+    fi
+    "${PYTHON:-python3}" scripts/verify-library.py "$out" --linux "$appearance"
+    exit 0
+fi
+if [ "$example" = scroll_glass ]; then
+    if [ -n "$nested_page" ]; then
+        "${PYTHON:-python3}" scripts/verify-wheel-diagonals.py "$out" --linux "$appearance" --page "$nested_page" --pack
+        exit 0
+    fi
+    if [ "$nested_scroll" = 1 ]; then
+        "${PYTHON:-python3}" scripts/verify-nested-scroll.py "$out" --linux "$appearance"
+        exit 0
+    fi
+    "${PYTHON:-python3}" scripts/verify-scroll-glass.py "$out" --linux "$appearance"
+    exit 0
+fi
+if [ "$shape_motion" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-shape-motion.py "$out" --linux "$appearance"
+    exit 0
+fi
+if [ "$clear_timing" = 1 ]; then
+    set -- "$out" --linux "$appearance"
+    if [ "$clear_general" = 1 ]; then set -- "$@" --general; fi
+    "${PYTHON:-python3}" scripts/verify-clear-timing.py "$@"
+    exit 0
+fi
+if [ "$clear_chart" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-clear-capsules.py --linux-run "$out" "$appearance"
+    exit 0
+fi
+if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = images ] || [ "$example" = gradients ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = collections ]; then
+    set -- "$out" --linux "$appearance"
+    if [ "$field_study" != fields ]; then set -- "$@" "--$field_study"; fi
+    if [ "$field_study" = typography ]; then
+        set -- "$@" --baseline "evidence/interaction/fields/typography/before/$appearance/results.json"
+    fi
+    "${PYTHON:-python3}" "scripts/verify-$example.py" "$@"
+    if [ "$example" = images ]; then
+        "${PYTHON:-python3}" scripts/verify-bitmap-refraction.py "$out" --linux-strength-run "$appearance"
+    fi
+    exit 0
+fi
+if [ "$example" = indicators ]; then
+    "${PYTHON:-python3}" scripts/verify-"$indicator_test".py "$out" --linux "$appearance"
+    exit 0
+fi
+if [ "$example" = stepper ] || [ "$example" = checkbox ]; then
+    set --
+    if [ "$checkbox_button" = 1 ]; then set -- --button; fi
+    "${PYTHON:-python3}" scripts/verify-"$example".py "$out" --linux "$appearance" "$@"
+    exit 0
+fi
 if [ "$example" = opaque_button ]; then
     "${PYTHON:-python3}" scripts/verify-opaque-button.py "$out" --linux "$appearance"
+    exit 0
+fi
+if [ "$button_links" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-links.py "$out" --linux "$appearance"
+    exit 0
+fi
+if [ "$button_variants" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-button-variants.py "$out" --linux "$appearance"
+    exit 0
+fi
+if [ "$button_prominent" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-prominent.py "$out" --linux "$appearance"
     exit 0
 fi
 if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then
@@ -155,6 +423,7 @@ if [ "$sheet" = 1 ] || [ "$button_sizes" = 1 ]; then
     if [ "$button_sizes" = 1 ]; then verifier=verify-button-sizes.py; fi
     if [ "$button_focus" = 1 ]; then verifier=verify-button-focus.py; fi
     if [ "$button_recovery" = 1 ]; then verifier=verify-button-recovery.py; fi
+    if [ "$button_interrupts" = 1 ]; then verifier=verify-button-interruptions.py; fi
     if [ "$button_traversal" = 1 ]; then verifier=verify-button-traversal.py; fi
     if [ "$button_scroll" = 1 ]; then verifier=verify-linux-scroll.py; fi
     if [ "$button_detail" = 1 ]; then verifier=verify-button-detail.py; fi
@@ -187,9 +456,25 @@ if [ "$slider" = 1 ]; then
     echo "Linux slider comparisons: $out"
     exit 0
 fi
+if [ "$switch_lift" = 1 ]; then
+    set -- "$out" "$appearance"
+    if [ "$switch_cold" = 1 ]; then set -- "$@" --cold; fi
+    if [ "$switch_submit" = 1 ]; then set -- "$@" --submit
+    elif [ "$switch_turn" = 1 ]; then set -- "$@" --startup-turn
+    elif [ "$switch_startup" = 1 ]; then set -- "$@" --startup
+    elif [ "$switch_immediate" = 1 ]; then set -- "$@" --immediate; fi
+    "${PYTHON:-python3}" scripts/verify-switch-lift.py "$@" --held-reference evidence/interaction/switch/braking/linux
+    exit 0
+fi
 if [ "$switch" = 1 ]; then
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
         python3 /study/scripts/verify-switch.py /out --linux "$appearance"
+    if [ "$switch_settle" = 1 ]; then
+        "${PYTHON:-python3}" scripts/verify-switch-settle.py "$out" --linux "$appearance"
+    elif [ "$switch_drag" = 1 ]; then
+        docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
+            python3 /study/scripts/verify-switch-drag.py /out "$appearance"
+    fi
     echo "Linux switch comparisons: $out"
     exit 0
 fi

@@ -57,7 +57,7 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36)):
+def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36), continuous=None):
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
@@ -77,6 +77,9 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
             offset = (members - 1) * (2*radius + gap) / 2
             half_width = radius + offset
     half_x, half_y = (radius, half_width) if vertical else (half_width, radius)
+    if continuous is not None:
+        width, height, radius = continuous
+        half_x, half_y, spacing = width/2, height/2, -1
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
     parameters = struct.pack("21f12x", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
                              0. if inactive else (-5.25 if switch else 45)*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast),
@@ -97,7 +100,7 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
     render_pass.end()
 
 
-def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36), stripe_mips=False):
+def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36), stripe_mips=False, continuous=None):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -122,10 +125,77 @@ def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightn
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
-    encode_glass(commands, texture, output, cy, strength, cx=cx, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters, switch=switch, button=button, button_size=button_size)
+    encode_glass(commands, texture, output, cy, strength, cx=cx, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters, switch=switch, button=button, button_size=button_size, continuous=continuous)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
+
+
+# Exercise the continuous branch in both the WGSL and translated HLSL.
+# Compare with live Linux pixels, keeping the explicit circular control separate.
+if not increased_contrast:
+    folder = root/"evidence/interaction/shapes/linux"/("dark" if dark else "light")
+    for density in (1, 2):
+        directory_on_linux = folder/f"x11-{density}"
+        for file, width, height, radius, y, color in [
+                ("wide", 128, 64, 32, 288, "#1f5c75"), ("tall", 64, 88, 32, 288, "#1f5c75"),
+                ("curves", 128, 64, 16, 64, "#666666"), ("curves", 76, 72, 36, 172, "#666666")]:
+            source = Image.new("RGBA", (152*density, 96*density), color)
+            image = render(source, 48*density, .5, scale=density, continuous=(width, height, radius))
+            with Image.open(directory_on_linux/(file+".png")) as capture:
+                live = np.asarray(capture.convert("RGB"))[(y-48)*density:(y+48)*density, 24*density:176*density]
+            error = abs(live-image)
+            assert error.mean() < .4 and np.percentile(error, 99.9) <= 4, (
+                language, density, file, y, error.mean(), np.percentile(error, 99.9))
+        # Rebuild the moving and stationary backdrops from the exposed rows.
+        # Preserve the full window origin for mip alignment at each density.
+        current = root/"evidence/interaction/capsule-refraction"
+        theme = "dark" if dark else "light"
+        for i in range(5):
+            with Image.open(current/"shapes/linux"/theme/f"x11-{density}"/f"shift-{i}.png") as capture:
+                live = np.asarray(capture.convert("RGB"))
+            source = Image.new("RGBA", (520*density, 352*density))
+            for y, top, bottom in ((12, 0, 224), (240, 224, 352)):
+                strip = Image.fromarray(live[y*density:y*density+1])
+                source.paste(strip.resize((source.width, (bottom-top)*density)), (0, top*density))
+            lenses = [(x, 64, 128, 64, 16) for x in (100, 260, 420)]
+            lenses.extend((x, 172, 76, 72, 36) for x in (100, 260, 420))
+            if i == 0:
+                lenses.extend((x, 288, 128, 64, r) for x, r in ((100, 16), (260, 24), (420, 32)))
+            for x, y, width, height, radius in lenses:
+                image = render(source, y*density, .5, cx=x*density, scale=density,
+                               continuous=(width, height, radius))
+                tile = np.s_[(y-44)*density:(y+44)*density, (x-72)*density:(x+72)*density]
+                error = abs(live[tile]-image[tile])
+                assert error.mean() < .4 and np.percentile(error, 99.9) <= 4, (
+                    language, density, i, x, y, error.mean(), np.percentile(error, 99.9))
+        bitmap = current/"images/linux"/theme/f"x11-{density}"
+        with Image.open(bitmap/"center.png") as bare, Image.open(bitmap/"glass.png") as glass:
+            replay = render(bare.convert("RGBA"), 300*density, .5, cx=460*density,
+                            scale=density, continuous=(72, 32, 16))
+            tile = np.s_[284*density:316*density, 424*density:496*density]
+            error = abs(replay[tile]-np.asarray(glass.convert("RGB"))[tile])
+            assert error.mean() < 1.5 and np.percentile(error, 99) <= 5, (language, density, error.mean(), np.percentile(error, 99))
+        chart = root/"evidence/interaction/clear-capsules/after"/theme/f"x11-{density}"
+        with Image.open(chart/"bare.png") as bare:
+            source = bare.convert("RGBA")
+        for state, strength in (("clear", 0.), ("quarter", .25)):
+            with Image.open(chart/(state+".png")) as capture:
+                live = np.asarray(capture.convert("RGB"))
+            for width, height, y in ((72, 32, 60), (104, 48, 180), (140, 64, 300)):
+                for x in (96, 280, 464):
+                    replay = render(source, y*density, strength, cx=x*density, scale=density,
+                                    continuous=(width, height, height/2))
+                    tile = np.s_[(y-height//2)*density:(y+height//2)*density,
+                                 (x-width//2)*density:(x+width//2)*density]
+                    error = abs(replay[tile]-live[tile])
+                    # Quarter strength samples the reconstructed lower-resolution mips.
+                    mean_limit = .8 if state == "clear" else 2.25
+                    assert error.mean() < mean_limit and np.percentile(error, 99) <= 5, (
+                        language, density, state, width, x, error.mean(), np.percentile(error, 99))
+    print(f"{language} replayed 36 Clear and quarter-strength Vulkan crops")
+    print(f"{language} continuous corners matched 74 live Vulkan crops")
+    print(f"{language} replayed both Vulkan bitmap densities")
 
 
 # A lifted switch contracts the 24 pt track to about 18 pt inside its clear lens.

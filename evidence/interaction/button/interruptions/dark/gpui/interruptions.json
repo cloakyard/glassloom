@@ -1,0 +1,286 @@
+{
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.2.1 (Build 26B131)",
+  "phases" : {
+    "disabled-done" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "disabled-fresh" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "disabled-held" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "disabled-interrupted" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "disabled-released" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "disabled-restored" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "escape-before-up" : {
+      "actions" : 0,
+      "key" : 1
+    },
+    "escape-done" : {
+      "actions" : 2,
+      "key" : 1
+    },
+    "escape-fresh" : {
+      "actions" : 1,
+      "key" : 1
+    },
+    "escape-held" : {
+      "actions" : 0,
+      "key" : 1
+    },
+    "escape-interrupted" : {
+      "actions" : 0,
+      "key" : 1
+    },
+    "escape-released" : {
+      "actions" : 1,
+      "key" : 1
+    },
+    "escape-restored" : {
+      "actions" : 1,
+      "key" : 1
+    },
+    "outside-before-up" : {
+      "actions" : 8,
+      "key" : 1
+    },
+    "outside-done" : {
+      "actions" : 9,
+      "key" : 1
+    },
+    "outside-fresh" : {
+      "actions" : 8,
+      "key" : 1
+    },
+    "outside-held" : {
+      "actions" : 8,
+      "key" : 1
+    },
+    "outside-interrupted" : {
+      "actions" : 8,
+      "key" : 1
+    },
+    "outside-released" : {
+      "actions" : 8,
+      "key" : 1
+    },
+    "outside-restored" : {
+      "actions" : 8,
+      "key" : 1
+    },
+    "reenabled-before-up" : {
+      "actions" : 4,
+      "key" : 1
+    },
+    "reenabled-done" : {
+      "actions" : 6,
+      "key" : 1
+    },
+    "reenabled-fresh" : {
+      "actions" : 5,
+      "key" : 1
+    },
+    "reenabled-held" : {
+      "actions" : 4,
+      "key" : 1
+    },
+    "reenabled-interrupted" : {
+      "actions" : 4,
+      "key" : 1
+    },
+    "reenabled-released" : {
+      "actions" : 5,
+      "key" : 1
+    },
+    "reenabled-restored" : {
+      "actions" : 5,
+      "key" : 1
+    },
+    "reinserted-before-up" : {
+      "actions" : 9,
+      "key" : 1
+    },
+    "reinserted-done" : {
+      "actions" : 10,
+      "key" : 1
+    },
+    "reinserted-fresh" : {
+      "actions" : 9,
+      "key" : 1
+    },
+    "reinserted-held" : {
+      "actions" : 9,
+      "key" : 1
+    },
+    "reinserted-interrupted" : {
+      "actions" : 9,
+      "key" : 1
+    },
+    "reinserted-released" : {
+      "actions" : 9,
+      "key" : 1
+    },
+    "reinserted-restored" : {
+      "actions" : 9,
+      "key" : 1
+    },
+    "removed-done" : {
+      "actions" : 4,
+      "key" : 1
+    },
+    "removed-fresh" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "removed-held" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "removed-interrupted" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "removed-released" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "removed-restored" : {
+      "actions" : 3,
+      "key" : 1
+    },
+    "rest" : {
+      "actions" : 0,
+      "key" : 1
+    },
+    "steady-before-up" : {
+      "actions" : 6,
+      "key" : 1
+    },
+    "steady-done" : {
+      "actions" : 8,
+      "key" : 1
+    },
+    "steady-fresh" : {
+      "actions" : 7,
+      "key" : 1
+    },
+    "steady-held" : {
+      "actions" : 6,
+      "key" : 1
+    },
+    "steady-interrupted" : {
+      "actions" : 6,
+      "key" : 1
+    },
+    "steady-released" : {
+      "actions" : 7,
+      "key" : 1
+    },
+    "steady-restored" : {
+      "actions" : 7,
+      "key" : 1
+    },
+    "window-before-up" : {
+      "actions" : 10,
+      "key" : 1
+    },
+    "window-done" : {
+      "actions" : 12,
+      "key" : 1
+    },
+    "window-fresh" : {
+      "actions" : 11,
+      "key" : 1
+    },
+    "window-held" : {
+      "actions" : 10,
+      "key" : 1
+    },
+    "window-interrupted" : {
+      "actions" : 10,
+      "key" : 0
+    },
+    "window-outside-before-up" : {
+      "actions" : 14,
+      "key" : 1
+    },
+    "window-outside-done" : {
+      "actions" : 15,
+      "key" : 1
+    },
+    "window-outside-fresh" : {
+      "actions" : 14,
+      "key" : 1
+    },
+    "window-outside-held" : {
+      "actions" : 14,
+      "key" : 1
+    },
+    "window-outside-interrupted" : {
+      "actions" : 14,
+      "key" : 0
+    },
+    "window-outside-released" : {
+      "actions" : 14,
+      "key" : 1
+    },
+    "window-outside-restored" : {
+      "actions" : 14,
+      "key" : 1
+    },
+    "window-released" : {
+      "actions" : 11,
+      "key" : 1
+    },
+    "window-restored" : {
+      "actions" : 11,
+      "key" : 1
+    },
+    "window-steady-before-up" : {
+      "actions" : 12,
+      "key" : 1
+    },
+    "window-steady-done" : {
+      "actions" : 14,
+      "key" : 1
+    },
+    "window-steady-fresh" : {
+      "actions" : 13,
+      "key" : 1
+    },
+    "window-steady-held" : {
+      "actions" : 12,
+      "key" : 1
+    },
+    "window-steady-interrupted" : {
+      "actions" : 12,
+      "key" : 0
+    },
+    "window-steady-released" : {
+      "actions" : 13,
+      "key" : 1
+    },
+    "window-steady-restored" : {
+      "actions" : 13,
+      "key" : 1
+    }
+  },
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

@@ -1,11 +1,13 @@
 //! Live comparison using the public Rust control and the SwiftUI fixture's event driver.
 #[path = "../crates/glassloom/examples/button/grid.rs"]
 mod grid;
+#[path = "../crates/glassloom/examples/indicators/scene.rs"]
+mod indicators;
 #[path = "../crates/glassloom/examples/sheet/nested.rs"]
 mod nested;
 use glassloom::{
-    GlassButton, GlassButtonSize, GlassMenu, GlassSegmentedPicker, GlassSheet, GlassSlider,
-    GlassSwitch, SheetAction,
+    CheckState, GlassButton, GlassButtonSize, GlassCheckbox, GlassMenu, GlassSegmentedPicker,
+    GlassSheet, GlassSlider, GlassStepper, GlassSwitch, SheetAction,
 };
 use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
@@ -22,6 +24,9 @@ enum Control {
     Button,
     Picker,
     Slider,
+    Stepper,
+    Indicators,
+    Checkbox,
     Switch,
     Menu,
     Sheet,
@@ -30,18 +35,22 @@ enum Control {
 struct Specimen {
     focus: FocusHandle,
     actions: i32,
+    switch_renders: i32,
     sheet: Option<GlassSheet>,
     sheet_interrupts: bool,
     nested: Option<gpui::Entity<nested::NestedSheet>>,
     grid: Option<gpui::Entity<grid::ButtonGrid>>,
     opaque_percent: Option<u8>,
+    button_tone: Option<u32>,
     fallback: FocusHandle,
     fallback_actions: i32,
     cancelled: i32,
     control: Control,
     selection: usize,
+    slider_steps: Option<Vec<i32>>,
     disabled: bool,
     alternate: bool,
+    progress: indicators::Mode,
     removed: bool,
     input: Option<BackdropInput>,
 }
@@ -221,10 +230,43 @@ impl Render for Specimen {
                     ),
             );
         }
+        if self.control == Control::Indicators {
+            return indicators::scene(self.selection, self.alternate, self.progress);
+        }
+        if self.control == Control::Stepper {
+            let view = cx.weak_entity();
+            return div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(0x388fa3))
+                .child(
+                    GlassStepper::new(
+                        "quantity",
+                        "Quantity",
+                        0.0..=20.0,
+                        self.selection as f64,
+                        move |value, _, cx| {
+                            let _ = view.update(cx, |v, cx| {
+                                v.selection = value as usize;
+                                v.actions += 1;
+                                cx.notify();
+                            });
+                        },
+                    )
+                    .step(2.)
+                    .disabled(self.disabled),
+                );
+        }
         if self.control == Control::Slider {
             let schedule = std::env::var("GLASS_SLIDER_SCHEDULE");
             let hint = matches!(schedule.as_deref(), Ok("layer" | "both"));
-            let smooth = matches!(schedule.as_deref(), Ok("smooth" | "smooth-double"));
+            let smooth = matches!(
+                schedule.as_deref(),
+                Ok("smooth" | "smooth-double" | "smooth-reduced")
+            );
+            let stepped = self.slider_steps.is_some();
             let slider = GlassSlider::new(
                 "specimen",
                 "Distance",
@@ -233,6 +275,10 @@ impl Render for Specimen {
                 move |value, w, cx| {
                     let _ = view.update(cx, |view, cx| {
                         view.selection = value.round() as usize;
+                        if let Some(edits) = view.slider_steps.as_mut() {
+                            assert_eq!(value % 500., 0., "slider published an off-grid step");
+                            edits.push(view.selection as i32);
+                        }
                         cx.notify();
                         view.actions += 1;
                         if hint && !glassloom::request_glass_frame(w) {
@@ -241,38 +287,75 @@ impl Render for Specimen {
                     });
                 },
             )
-            .smooth_tracking(smooth);
+            .smooth_tracking(smooth)
+            .reduce_motion(schedule.as_deref() == Ok("smooth-reduced"));
+            let slider = if stepped { slider.step(500.) } else { slider };
             return div()
                 .size_full()
                 .flex()
                 .items_center()
                 .justify_center()
                 .bg(rgb(0x388fa3))
-                .child(div().w(px(252.)).child(slider));
+                .child(div().w(px(if stepped { 280. } else { 252. })).child(slider));
         }
-        if self.control == Control::Switch {
+        if self.control == Control::Checkbox {
+            let items = [self.selection & 1 != 0, self.selection & 2 != 0];
+            let state = CheckState::from_values(items).unwrap();
+            let change = move |on: bool, _: &mut Window, cx: &mut App| {
+                let _ = view.update(cx, |v, cx| {
+                    let next = if on { 3 } else { 0 };
+                    v.actions += (v.selection ^ next).count_ones() as i32;
+                    v.selection = next;
+                    cx.notify();
+                });
+            };
+            let toggle = if std::env::var("GLASS_CHECKBOX_BUTTON").as_deref() == Ok("1") {
+                GlassButton::toggle("specimen", "Soundings", state, change)
+                    .track_focus(&self.focus)
+                    .disabled(self.disabled)
+                    .into_any_element()
+            } else {
+                GlassCheckbox::new("specimen", "Soundings", state, change)
+                    .track_focus(&self.focus)
+                    .labels_hidden(true)
+                    .disabled(self.disabled)
+                    .into_any_element()
+            };
             return div()
                 .size_full()
                 .flex()
                 .items_center()
                 .justify_center()
                 .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
-                .child(
-                    GlassSwitch::new(
-                        "specimen",
-                        "Soundings",
-                        self.selection != 0,
-                        move |on, _, cx| {
-                            let _ = view.update(cx, |view, cx| {
-                                view.selection = usize::from(on);
-                                view.actions += 1;
-                                cx.notify();
-                            });
-                        },
+                .child(toggle);
+        }
+        if self.control == Control::Switch {
+            self.switch_renders += 1;
+            return div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+                .when(!self.removed, |root| {
+                    root.child(
+                        GlassSwitch::new(
+                            "specimen",
+                            "Soundings",
+                            self.selection != 0,
+                            move |on, _, cx| {
+                                let _ = view.update(cx, |view, cx| {
+                                    view.selection = usize::from(on);
+                                    view.actions += 1;
+                                    cx.notify();
+                                });
+                            },
+                        )
+                        .track_focus(&self.focus)
+                        .finish_drag_when_disabled(true)
+                        .disabled(self.disabled),
                     )
-                    .track_focus(&self.focus)
-                    .disabled(self.disabled),
-                );
+                });
         }
         if self.control == Control::Picker {
             return div()
@@ -302,7 +385,11 @@ impl Render for Specimen {
         div()
             .size_full()
             .relative()
-            .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+            .bg(rgb(self.button_tone.unwrap_or(if self.alternate {
+                0xa3617a
+            } else {
+                0x388fa3
+            })))
             .when(!self.removed, |root| {
                 root.child(
                     div()
@@ -317,6 +404,9 @@ impl Render for Specimen {
                             GlassButton::new("specimen", "Soundings", move |_, cx| {
                                 let _ = view.update(cx, |view, _| view.actions += 1);
                             })
+                            .prominent(
+                                std::env::var("GLASS_BUTTON_PROMINENT").as_deref() == Ok("1"),
+                            )
                             .track_focus(&self.focus)
                             .when_some(self.opaque_percent, |button, percent| {
                                 button.opaque(true).strength(f32::from(percent) / 100.)
@@ -350,7 +440,25 @@ unsafe extern "C" {
         context: *mut c_void,
         command: extern "C" fn(*mut c_void, i32) -> i32,
     );
+    fn probe_start_indicators_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
+    fn probe_start_stepper_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
     fn probe_start_slider_replay(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
+    fn probe_start_checkbox_replay(
         view: *mut c_void,
         path: *const c_char,
         context: *mut c_void,
@@ -471,10 +579,55 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     _ => i32::from(v.parent.is_some()),
                 });
             }
+            if v.control == Control::Indicators {
+                if op == 1 || op == 2 {
+                    v.progress = indicators::Mode::Waiting(op == 2);
+                    cx.notify();
+                } else if op == 3 || op == 4 {
+                    v.progress = indicators::Mode::timer(op == 4, false);
+                    cx.notify();
+                } else if (100..=200).contains(&op) || (300..=400).contains(&op) {
+                    v.progress = indicators::Mode::Known;
+                    v.alternate = op >= 300;
+                    v.selection = ((op - 100) % 200) as usize;
+                    cx.notify();
+                }
+                return match v.progress {
+                    indicators::Mode::Waiting(false) => -1,
+                    indicators::Mode::Waiting(true) => -2,
+                    indicators::Mode::Timer { down, .. } => {
+                        if down {
+                            -4
+                        } else {
+                            -3
+                        }
+                    }
+                    indicators::Mode::Known => v.selection as i32,
+                };
+            }
+            if v.control == Control::Stepper {
+                match op {
+                    1 => v.selection = 10,
+                    2 => v.selection = 0,
+                    3 => v.selection = 20,
+                    4 => v.disabled = true,
+                    5 => return v.actions,
+                    6 => v.disabled = false,
+                    _ => return v.selection as i32,
+                }
+                cx.notify();
+                return v.selection as i32;
+            }
             if v.control == Control::Slider {
                 return match op {
                     5 => v.actions,
                     6 => v.cancelled,
+                    100.. => v
+                        .slider_steps
+                        .as_ref()
+                        .and_then(|steps| steps.get((op - 100) as usize))
+                        .copied()
+                        .unwrap_or(-1),
                     _ => v.selection as i32,
                 };
             }
@@ -499,7 +652,8 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 };
             }
             match op {
-                1 if v.control == Control::Button => {
+                10..=13 if v.control == Control::Checkbox => v.selection = (op - 10) as usize,
+                1 if matches!(v.control, Control::Button | Control::Checkbox) => {
                     GlassButton::focus_for_navigation(&v.focus, w, cx)
                 }
                 1 => w.focus(&v.focus),
@@ -509,6 +663,26 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     v.alternate = true;
                 }
                 4 => v.removed = true,
+                14 if v.control == Control::Switch => return v.switch_renders,
+                7 if v.control == Control::Switch => {
+                    v.disabled = false;
+                    v.removed = false;
+                }
+                8 if v.control == Control::Switch => {
+                    // Account for the same host reset as the SwiftUI binding.
+                    v.actions += i32::from(v.selection != 0);
+                    v.selection = 0;
+                }
+                80..=86 if v.control == Control::Button => {
+                    let tones = [
+                        0x388fa3, 0x252830, 0xeee7d6, 0xa3617a, 0x858585, 0xd59f36, 0x4261c7,
+                    ];
+                    v.button_tone = Some(tones[(op - 80) as usize]);
+                }
+                5 if v.control == Control::Button => {
+                    v.disabled = false;
+                    v.removed = false;
+                }
                 5 => return v.actions,
                 6 => return i32::from(v.focus.is_focused(w)),
                 _ if v.control != Control::Button => return v.selection as i32,
@@ -549,8 +723,12 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             .set(probe_button_drawable)
             .expect("install the presentation observer once");
     }
+    let stepped = std::env::var("GLASS_SLIDER_STEPPED").as_deref() == Ok("1");
     let control = match flag {
+        "--capture-indicators" => Control::Indicators,
+        "--capture-stepper" => Control::Stepper,
         "--capture-slider-motion" => Control::Slider,
+        "--capture-checkbox" => Control::Checkbox,
         "--capture-switch" => Control::Switch,
         "--capture-menu" => Control::Menu,
         "--capture-sheet" => Control::Sheet,
@@ -571,7 +749,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     cx.new(|cx| Specimen {
                         focus: cx.focus_handle(),
                         actions: 0,
+                        switch_renders: 0,
                         sheet: None,
+                        button_tone: None,
                         opaque_percent: std::env::var("GLASS_BUTTON_OPAQUE_PERCENT")
                             .ok()
                             .map(|v| v.parse().expect("button strength in percent")),
@@ -587,9 +767,16 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         fallback_actions: 0,
                         cancelled: 0,
                         control,
-                        selection: if control == Control::Slider { 5000 } else { 0 },
+                        slider_steps: stepped.then(Vec::new),
+                        selection: match control {
+                            Control::Slider if stepped => 6000,
+                            Control::Slider => 5000,
+                            Control::Stepper => 10,
+                            _ => 0,
+                        },
                         disabled: false,
                         alternate: false,
+                        progress: indicators::Mode::Known,
                         removed: false,
                         input: matches!(
                             std::env::var("GLASS_BUTTON_SCROLL").as_deref(),
@@ -614,8 +801,8 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     assert!(glassloom::GlassBuffering::Double.apply(window));
                 }
                 if let Some(grid) = &view.grid {
-                    GlassButton::focus_for_navigation(&grid.read(cx).stops[0].clone(), window, cx);
-                } else if view.control == Control::Button {
+                    grid.update(cx, |grid, cx| grid.initial_focus(window, cx));
+                } else if matches!(view.control, Control::Button | Control::Checkbox) {
                     GlassButton::focus_for_navigation(&view.focus, window, cx);
                 }
                 let RawWindowHandle::AppKit(host) =
@@ -629,6 +816,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                         Control::Button => probe_start_button_replay,
                         Control::Picker => probe_start_picker_replay,
                         Control::Slider => probe_start_slider_replay,
+                        Control::Stepper => probe_start_stepper_replay,
+                        Control::Indicators => probe_start_indicators_replay,
+                        Control::Checkbox => probe_start_checkbox_replay,
                         Control::Switch => probe_start_switch_replay,
                         Control::Menu => probe_start_menu_replay,
                         Control::Sheet => probe_start_sheet_replay,

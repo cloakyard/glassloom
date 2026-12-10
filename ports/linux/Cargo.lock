@@ -1762,8 +1762,11 @@ dependencies = [
  "gpui",
  "gpui_linux",
  "gpui_wgpu",
+ "image",
  "pollster",
+ "rustix",
  "serde_json",
+ "unicode-segmentation",
  "wayland-client",
  "wayland-protocols-wlr",
 ]

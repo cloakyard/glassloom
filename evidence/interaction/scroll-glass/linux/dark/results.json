@@ -1,0 +1,138 @@
+{
+  "wayland-1": {
+    "h": {
+      "endpoint_mean_rgb_error": {
+        "clear": 1.776,
+        "frosted": 6.907,
+        "regular": 6.583
+      },
+      "offsets_pt": [
+        0.0,
+        78.0,
+        80.0,
+        80.0,
+        2.0,
+        0.0
+      ],
+      "perpendicular_pt": 0
+    },
+    "v": {
+      "endpoint_mean_rgb_error": {
+        "clear": 2.427,
+        "frosted": 11.174,
+        "regular": 10.582
+      },
+      "offsets_pt": [
+        0.0,
+        78.0,
+        80.0,
+        80.0,
+        2.0,
+        0.0
+      ],
+      "perpendicular_pt": 0
+    }
+  },
+  "wayland-2": {
+    "h": {
+      "endpoint_mean_rgb_error": {
+        "clear": 1.601,
+        "frosted": 6.99,
+        "regular": 6.521
+      },
+      "offsets_pt": [
+        0.0,
+        78.0,
+        80.0,
+        80.0,
+        2.0,
+        0.0
+      ],
+      "perpendicular_pt": 0
+    },
+    "v": {
+      "endpoint_mean_rgb_error": {
+        "clear": 2.211,
+        "frosted": 11.166,
+        "regular": 10.088
+      },
+      "offsets_pt": [
+        0.0,
+        78.0,
+        80.0,
+        80.0,
+        2.0,
+        0.0
+      ],
+      "perpendicular_pt": 0
+    }
+  },
+  "x11-1": {
+    "h": {
+      "endpoint_mean_rgb_error": {
+        "clear": 1.776,
+        "frosted": 6.907,
+        "regular": 6.583
+      },
+      "offsets_pt": [
+        0.0,
+        78.0,
+        80.0,
+        80.0,
+        2.0,
+        0.0
+      ],
+      "perpendicular_pt": 0
+    },
+    "v": {
+      "endpoint_mean_rgb_error": {
+        "clear": 2.427,
+        "frosted": 11.174,
+        "regular": 10.582
+      },
+      "offsets_pt": [
+        0.0,
+        78.0,
+        80.0,
+        80.0,
+        2.0,
+        0.0
+      ],
+      "perpendicular_pt": 0
+    }
+  },
+  "x11-2": {
+    "h": {
+      "endpoint_mean_rgb_error": {
+        "clear": 1.601,
+        "frosted": 6.99,
+        "regular": 6.521
+      },
+      "offsets_pt": [
+        0.0,
+        78.0,
+        80.0,
+        80.0,
+        2.0,
+        0.0
+      ],
+      "perpendicular_pt": 0
+    },
+    "v": {
+      "endpoint_mean_rgb_error": {
+        "clear": 2.211,
+        "frosted": 11.166,
+        "regular": 10.088
+      },
+      "offsets_pt": [
+        0.0,
+        78.0,
+        80.0,
+        80.0,
+        2.0,
+        0.0
+      ],
+      "perpendicular_pt": 0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Compare horizontal and vertical pane limits with native split views.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
+probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/split-comparison.XXXXXX")
+echo "Split captures: $run"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SplitReference.swift \
+    -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for theme in light dark; do
+    mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
+    "$run/native" "$run/$theme/swiftui" "$theme" reference/interaction/splits.steps
+    "$probe" --capture-splits "$run/$theme/gpui" "$theme" >"$run/$theme/window.log"
+done
+"${PYTHON:-python3}" scripts/verify-splits.py "$run"

@@ -1,0 +1,1676 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rest",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "open",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Reset",
+          "enabled": true,
+          "rect": [
+            247,
+            202,
+            55,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrap",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Reset",
+          "enabled": true,
+          "rect": [
+            247,
+            202,
+            55,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Reset",
+          "enabled": true,
+          "rect": [
+            247,
+            202,
+            55,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "escape",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopen",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "glass",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "again",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reset",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "space-open",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "space-cancel",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "space-again",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "space-tab",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Reset",
+          "enabled": true,
+          "rect": [
+            247,
+            202,
+            55,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "space-reset",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "client-open",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "client-cancel",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "client-reopen",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Cancel",
+          "enabled": true,
+          "rect": [
+            175,
+            202,
+            62,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Reset view?",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              288,
+              156
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              175,
+              202,
+              62,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Button",
+            "name": "Reset",
+            "enabled": true,
+            "rect": [
+              247,
+              202,
+              55,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "client-reset",
+      "window": 262640,
+      "title": "Glass sheet",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass sheet",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Map options",
+          "enabled": true,
+          "rect": [
+            132,
+            272,
+            97,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Map options",
+            "enabled": true,
+            "rect": [
+              132,
+              272,
+              97,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    }
+  ]
+}

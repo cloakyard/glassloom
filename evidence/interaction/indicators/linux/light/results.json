@@ -1,0 +1,324 @@
+{
+  "levels": [
+    0,
+    1,
+    25,
+    50,
+    73,
+    99,
+    100,
+    37,
+    0,
+    73,
+    25,
+    0
+  ],
+  "roseFrames": [
+    9,
+    10
+  ],
+  "wayland-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "light",
+    "comparisons": {
+      "Capacity": {
+        "maskMismatchPercent": [
+          0.0,
+          0.052,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "Download": {
+        "maskMismatchPercent": [
+          0.104,
+          0.104,
+          0.0,
+          0.0,
+          0.104,
+          0.0,
+          0.0,
+          0.208,
+          0.104,
+          0.729,
+          0.0,
+          0.104
+        ]
+      },
+      "Reserve": {
+        "maskMismatchPercent": [
+          0.0,
+          0.119,
+          0.178,
+          0.238,
+          0.268,
+          0.208,
+          0.238,
+          0.268,
+          0.0,
+          0.357,
+          0.238,
+          0.0
+        ]
+      },
+      "Sync": {
+        "maskMismatchPercent": [
+          0.0,
+          0.293,
+          0.684,
+          0.879,
+          1.27,
+          0.781,
+          0.879,
+          0.879,
+          0.0,
+          1.465,
+          0.781,
+          0.0
+        ]
+      }
+    },
+    "roles": {
+      "Capacity": "level bar",
+      "Download": "progress bar",
+      "Reserve": "level bar",
+      "Sync": "progress bar"
+    }
+  },
+  "wayland-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "light",
+    "comparisons": {
+      "Capacity": {
+        "maskMismatchPercent": [
+          0.0,
+          0.039,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.052,
+          0.052,
+          0.0
+        ]
+      },
+      "Download": {
+        "maskMismatchPercent": [
+          0.182,
+          0.182,
+          0.026,
+          0.026,
+          0.182,
+          0.13,
+          0.026,
+          0.208,
+          0.182,
+          0.599,
+          0.13,
+          0.182
+        ]
+      },
+      "Reserve": {
+        "maskMismatchPercent": [
+          0.0,
+          0.052,
+          0.104,
+          0.178,
+          0.26,
+          0.245,
+          0.208,
+          0.149,
+          0.0,
+          0.223,
+          0.119,
+          0.0
+        ]
+      },
+      "Sync": {
+        "maskMismatchPercent": [
+          0.0,
+          0.244,
+          0.562,
+          0.61,
+          0.806,
+          0.879,
+          0.83,
+          0.366,
+          0.0,
+          1.001,
+          0.586,
+          0.0
+        ]
+      }
+    },
+    "roles": {
+      "Capacity": "level bar",
+      "Download": "progress bar",
+      "Reserve": "level bar",
+      "Sync": "progress bar"
+    }
+  },
+  "x11-1": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "light",
+    "comparisons": {
+      "Capacity": {
+        "maskMismatchPercent": [
+          0.0,
+          0.052,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "Download": {
+        "maskMismatchPercent": [
+          0.104,
+          0.104,
+          0.0,
+          0.0,
+          0.104,
+          0.0,
+          0.0,
+          0.208,
+          0.104,
+          0.729,
+          0.0,
+          0.104
+        ]
+      },
+      "Reserve": {
+        "maskMismatchPercent": [
+          0.0,
+          0.119,
+          0.178,
+          0.238,
+          0.268,
+          0.208,
+          0.238,
+          0.268,
+          0.0,
+          0.357,
+          0.238,
+          0.0
+        ]
+      },
+      "Sync": {
+        "maskMismatchPercent": [
+          0.0,
+          0.293,
+          0.684,
+          0.879,
+          1.27,
+          0.781,
+          0.879,
+          0.879,
+          0.0,
+          1.465,
+          0.781,
+          0.0
+        ]
+      }
+    },
+    "roles": {
+      "Capacity": "level bar",
+      "Download": "progress bar",
+      "Reserve": "level bar",
+      "Sync": "progress bar"
+    }
+  },
+  "x11-2": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+    "appearance": "light",
+    "comparisons": {
+      "Capacity": {
+        "maskMismatchPercent": [
+          0.0,
+          0.039,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.052,
+          0.052,
+          0.0
+        ]
+      },
+      "Download": {
+        "maskMismatchPercent": [
+          0.182,
+          0.182,
+          0.026,
+          0.026,
+          0.182,
+          0.13,
+          0.026,
+          0.208,
+          0.182,
+          0.599,
+          0.13,
+          0.182
+        ]
+      },
+      "Reserve": {
+        "maskMismatchPercent": [
+          0.0,
+          0.052,
+          0.104,
+          0.178,
+          0.26,
+          0.245,
+          0.208,
+          0.149,
+          0.0,
+          0.223,
+          0.119,
+          0.0
+        ]
+      },
+      "Sync": {
+        "maskMismatchPercent": [
+          0.0,
+          0.244,
+          0.562,
+          0.61,
+          0.806,
+          0.879,
+          0.83,
+          0.366,
+          0.0,
+          1.001,
+          0.586,
+          0.0
+        ]
+      }
+    },
+    "roles": {
+      "Capacity": "level bar",
+      "Download": "progress bar",
+      "Reserve": "level bar",
+      "Sync": "progress bar"
+    }
+  }
+}

@@ -10,7 +10,7 @@ from PIL import Image
 slider = runpy.run_path(str(Path(__file__).with_name("verify-slider-linux.py")))
 
 
-def grade(path, backend, mode):
+def grade(path, backend, mode, *, first_sample_ms=32):
     slider["pointer_steps"](path, backend, 2)
     adapter, = [line.split("=", 1)[1].strip() for line in (path/"vulkan.txt").read_text().splitlines()
                 if "deviceName" in line]
@@ -32,7 +32,7 @@ def grade(path, backend, mode):
         assert all(15 <= b-a < 60 for a, b in zip(moves, moves[1:])), moves
         previous = 0
         errors, widths = [], []
-        for i, ((start, end), target) in enumerate(zip(event["shots"], [32, 60, 155, 205, 440], strict=True)):
+        for i, ((start, end), target) in enumerate(zip(event["shots"], [first_sample_ms, 60, 155, 205, 440], strict=True)):
             assert previous <= start < end and target-1 <= start <= target+60, (path, start, end)
             previous = end
             center, width, white = slider["silhouette"](path, f"{leg}-{i}", 2)

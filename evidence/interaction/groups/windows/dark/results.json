@@ -1,0 +1,525 @@
+{
+  "pair": {
+    "diametersPt": [
+      44,
+      44
+    ],
+    "spacingPt": 32,
+    "states": {
+      "joined": {
+        "gapsPt": [
+          8
+        ],
+        "bridgePt": [
+          24.0
+        ],
+        "swiftuiFrame": "approach-8",
+        "swiftuiBridgePt": [
+          24.0
+        ],
+        "faceOverlap": 0.992
+      },
+      "empty-bridge": {
+        "gapsPt": [
+          8
+        ],
+        "bridgePt": [
+          24.0
+        ],
+        "swiftuiFrame": "approach-8",
+        "swiftuiBridgePt": [
+          24.0
+        ],
+        "faceOverlap": 0.992
+      },
+      "closing-4": {
+        "gapsPt": [
+          4
+        ],
+        "bridgePt": [
+          30.0
+        ],
+        "swiftuiFrame": "approach-4",
+        "swiftuiBridgePt": [
+          29.0
+        ],
+        "faceOverlap": 0.9931
+      },
+      "closing-0": {
+        "gapsPt": [
+          0
+        ],
+        "bridgePt": [
+          32.0
+        ],
+        "swiftuiFrame": "touching",
+        "swiftuiBridgePt": [
+          33.0
+        ],
+        "faceOverlap": 0.9899
+      },
+      "opening-4": {
+        "gapsPt": [
+          4
+        ],
+        "bridgePt": [
+          30.0
+        ],
+        "swiftuiFrame": "approach-4",
+        "swiftuiBridgePt": [
+          29.0
+        ],
+        "faceOverlap": 0.9931
+      },
+      "opening-8": {
+        "gapsPt": [
+          8
+        ],
+        "bridgePt": [
+          24.0
+        ],
+        "swiftuiFrame": "approach-8",
+        "swiftuiBridgePt": [
+          24.0
+        ],
+        "faceOverlap": 0.992
+      },
+      "opening-12": {
+        "gapsPt": [
+          12
+        ],
+        "bridgePt": [
+          18.0
+        ],
+        "swiftuiFrame": "approach-12",
+        "swiftuiBridgePt": [
+          18.0
+        ],
+        "faceOverlap": 0.9926
+      },
+      "opening-16": {
+        "gapsPt": [
+          16
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-16",
+        "swiftuiBridgePt": [
+          2.0
+        ],
+        "faceOverlap": 0.9905
+      },
+      "opening-20": {
+        "gapsPt": [
+          20
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-20",
+        "swiftuiBridgePt": [
+          0.0
+        ],
+        "faceOverlap": 0.9869
+      },
+      "opening-24": {
+        "gapsPt": [
+          24
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-24",
+        "swiftuiBridgePt": [
+          0.0
+        ],
+        "faceOverlap": 0.9867
+      },
+      "opening-28": {
+        "gapsPt": [
+          28
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-28",
+        "swiftuiBridgePt": [
+          0.0
+        ],
+        "faceOverlap": 0.9864
+      },
+      "opening-32": {
+        "gapsPt": [
+          32
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-32",
+        "swiftuiBridgePt": [
+          0.0
+        ],
+        "faceOverlap": 0.985
+      },
+      "return-28": {
+        "gapsPt": [
+          28
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-28",
+        "swiftuiBridgePt": [
+          0.0
+        ],
+        "faceOverlap": 0.9864
+      },
+      "return-24": {
+        "gapsPt": [
+          24
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-24",
+        "swiftuiBridgePt": [
+          0.0
+        ],
+        "faceOverlap": 0.9867
+      },
+      "return-20": {
+        "gapsPt": [
+          20
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-20",
+        "swiftuiBridgePt": [
+          0.0
+        ],
+        "faceOverlap": 0.9869
+      },
+      "return-16": {
+        "gapsPt": [
+          16
+        ],
+        "bridgePt": [
+          0.0
+        ],
+        "swiftuiFrame": "approach-16",
+        "swiftuiBridgePt": [
+          2.0
+        ],
+        "faceOverlap": 0.9905
+      },
+      "return-12": {
+        "gapsPt": [
+          12
+        ],
+        "bridgePt": [
+          18.0
+        ],
+        "swiftuiFrame": "approach-12",
+        "swiftuiBridgePt": [
+          18.0
+        ],
+        "faceOverlap": 0.9926
+      },
+      "return-8": {
+        "gapsPt": [
+          8
+        ],
+        "bridgePt": [
+          24.0
+        ],
+        "swiftuiFrame": "approach-8",
+        "swiftuiBridgePt": [
+          24.0
+        ],
+        "faceOverlap": 0.992
+      }
+    }
+  },
+  "horizontal": {
+    "diametersPt": [
+      36,
+      60,
+      44
+    ],
+    "spacingPt": 32,
+    "states": {
+      "joined": {
+        "gapsPt": [
+          -8,
+          8
+        ],
+        "bridgePt": [
+          40.0,
+          26.0
+        ],
+        "swiftuiFrame": "hit-first",
+        "swiftuiBridgePt": [
+          39.0,
+          26.0
+        ],
+        "faceOverlap": 0.997
+      },
+      "gap--4": {
+        "gapsPt": [
+          -4,
+          4
+        ],
+        "bridgePt": [
+          37.0,
+          32.0
+        ]
+      },
+      "gap-0": {
+        "gapsPt": [
+          0,
+          0
+        ],
+        "bridgePt": [
+          34.0,
+          36.0
+        ]
+      },
+      "gap-4": {
+        "gapsPt": [
+          4,
+          -4
+        ],
+        "bridgePt": [
+          30.0,
+          38.0
+        ]
+      },
+      "gap-8": {
+        "gapsPt": [
+          8,
+          -8
+        ],
+        "bridgePt": [
+          26.0,
+          42.0
+        ],
+        "swiftuiFrame": "hit-last",
+        "swiftuiBridgePt": [
+          25.0,
+          42.0
+        ],
+        "faceOverlap": 0.9959
+      },
+      "cancel-drag": {
+        "gapsPt": [
+          8,
+          -8
+        ],
+        "bridgePt": [
+          26.0,
+          42.0
+        ],
+        "swiftuiFrame": "hit-last",
+        "swiftuiBridgePt": [
+          25.0,
+          42.0
+        ],
+        "faceOverlap": 0.9959
+      },
+      "reentered": {
+        "gapsPt": [
+          12,
+          -12
+        ],
+        "bridgePt": [
+          18.0,
+          44.0
+        ]
+      },
+      "back-to-overlap": {
+        "gapsPt": [
+          8,
+          -8
+        ],
+        "bridgePt": [
+          26.0,
+          42.0
+        ],
+        "swiftuiFrame": "hit-last",
+        "swiftuiBridgePt": [
+          25.0,
+          42.0
+        ],
+        "faceOverlap": 0.9959
+      },
+      "overlap-hit": {
+        "gapsPt": [
+          12,
+          -12
+        ],
+        "bridgePt": [
+          18.0,
+          44.0
+        ]
+      },
+      "reset": {
+        "gapsPt": [
+          -8,
+          8
+        ],
+        "bridgePt": [
+          40.0,
+          26.0
+        ],
+        "swiftuiFrame": "hit-first",
+        "swiftuiBridgePt": [
+          39.0,
+          26.0
+        ],
+        "faceOverlap": 0.997
+      }
+    }
+  },
+  "vertical": {
+    "diametersPt": [
+      36,
+      60,
+      44
+    ],
+    "spacingPt": 32,
+    "states": {
+      "joined": {
+        "gapsPt": [
+          -8,
+          8
+        ],
+        "bridgePt": [
+          38.0,
+          26.0
+        ],
+        "swiftuiFrame": "hit-first",
+        "swiftuiBridgePt": [
+          39.0,
+          26.0
+        ],
+        "faceOverlap": 0.9901
+      },
+      "gap--4": {
+        "gapsPt": [
+          -4,
+          4
+        ],
+        "bridgePt": [
+          36.0,
+          30.0
+        ]
+      },
+      "gap-0": {
+        "gapsPt": [
+          0,
+          0
+        ],
+        "bridgePt": [
+          32.0,
+          34.0
+        ]
+      },
+      "gap-4": {
+        "gapsPt": [
+          4,
+          -4
+        ],
+        "bridgePt": [
+          28.0,
+          38.0
+        ]
+      },
+      "gap-8": {
+        "gapsPt": [
+          8,
+          -8
+        ],
+        "bridgePt": [
+          24.0,
+          40.0
+        ],
+        "swiftuiFrame": "hit-last",
+        "swiftuiBridgePt": [
+          24.0,
+          41.0
+        ],
+        "faceOverlap": 0.9907
+      },
+      "cancel-drag": {
+        "gapsPt": [
+          8,
+          -8
+        ],
+        "bridgePt": [
+          24.0,
+          40.0
+        ],
+        "swiftuiFrame": "hit-last",
+        "swiftuiBridgePt": [
+          24.0,
+          41.0
+        ],
+        "faceOverlap": 0.9907
+      },
+      "reentered": {
+        "gapsPt": [
+          12,
+          -12
+        ],
+        "bridgePt": [
+          18.0,
+          42.0
+        ]
+      },
+      "back-to-overlap": {
+        "gapsPt": [
+          8,
+          -8
+        ],
+        "bridgePt": [
+          24.0,
+          40.0
+        ],
+        "swiftuiFrame": "hit-last",
+        "swiftuiBridgePt": [
+          24.0,
+          41.0
+        ],
+        "faceOverlap": 0.9907
+      },
+      "overlap-hit": {
+        "gapsPt": [
+          12,
+          -12
+        ],
+        "bridgePt": [
+          18.0,
+          42.0
+        ]
+      },
+      "reset": {
+        "gapsPt": [
+          -8,
+          8
+        ],
+        "bridgePt": [
+          38.0,
+          26.0
+        ],
+        "swiftuiFrame": "hit-first",
+        "swiftuiBridgePt": [
+          39.0,
+          26.0
+        ],
+        "faceOverlap": 0.9901
+      }
+    }
+  }
+}

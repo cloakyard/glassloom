@@ -2,9 +2,22 @@
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import CaptureAppearance from "../../components/CaptureAppearance.astro";
+import ButtonInterruptions from "../../components/ButtonInterruptions.astro";
 import OpaqueButton from "../../components/OpaqueButton.astro";
 import PreferenceStudy from "../../components/PreferenceStudy.astro";
 import SliderTracking from "../../components/SliderTracking.astro";
+import SwitchRelease from "../../components/SwitchRelease.astro";
+import TimedStudy from "../../components/TimedStudy.astro";
+import ActivityStudy from "../../components/ActivityStudy.astro";
+import WindowsToolbarStudy from "../../components/WindowsToolbarStudy.astro";
+import IndicatorStudy from "../../components/IndicatorStudy.astro";
+import LinkStudy from "../../components/LinkStudy.astro";
+import ButtonVariants from "../../components/ButtonVariants.astro";
+import ProminentButtonStudy from "../../components/ProminentButtonStudy.astro";
+import ToggleButtonStudy from "../../components/ToggleButtonStudy.astro";
+import CheckboxStudy from "../../components/CheckboxStudy.astro";
+import StepperStudy from "../../components/StepperStudy.astro";
+import SteppedSlider from "../../components/SteppedSlider.astro";
 import SliderTravel from "../../components/SliderTravel.astro";
 import RecoveryStudy from "../../components/RecoveryStudy.astro";
 import ClearRim from "../../components/ClearRim.astro";
@@ -116,6 +129,7 @@ import sheetEntryLight from "../../../../evidence/interaction/sheet/motion/light
 import sheetEntryDark from "../../../../evidence/interaction/sheet/motion/dark.mp4?url";
 import sheetFrameLight from "../../../../evidence/interaction/sheet/motion/light.png?url";
 import sheetFrameDark from "../../../../evidence/interaction/sheet/motion/dark.png?url";
+import OverlayComparison from "../../components/OverlayComparison.astro";
 import sheetResults from "../../../../evidence/interaction/sheet/results.json";
 import sheetLight from "../../../../evidence/interaction/sheet/light.png?url";
 import sheetDark from "../../../../evidence/interaction/sheet/dark.png?url";
@@ -130,11 +144,34 @@ import turnsPosterDark from "../../../../evidence/interaction/switch/interruptio
 import phoneSwitch from "../../../../evidence/interaction/switch/ios/switch.png?url";
 import phoneStandard from "../../../../evidence/interaction/switch/ios/standard/switch.mp4?url";
 import phoneReduced from "../../../../evidence/interaction/switch/ios/reduced/switch.mp4?url";
-import switchResults from "../../../../evidence/interaction/switch/results.json";
-import switchLight from "../../../../evidence/interaction/switch/light.mp4?url";
-import switchDark from "../../../../evidence/interaction/switch/dark.mp4?url";
-import switchPosterLight from "../../../../evidence/interaction/switch/light.png?url";
-import switchPosterDark from "../../../../evidence/interaction/switch/dark.png?url";
+import ClearTiming from "../../components/ClearTiming.astro";
+import ClearCapsules from "../../components/ClearCapsules.astro";
+import BitmapStudy from "../../components/BitmapStudy.astro";
+import GradientStudy from "../../components/GradientStudy.astro";
+import PathStudy from "../../components/PathStudy.astro";
+import ShapeStudy from "../../components/ShapeStudy.astro";
+import SidebarStudy from "../../components/SidebarStudy.astro";
+import NestedScrollStudy from "../../components/NestedScrollStudy.astro";
+import ScrollGlassStudy from "../../components/ScrollGlassStudy.astro";
+import CollectionStudy from "../../components/CollectionStudy.astro";
+import TypographyStudy from "../../components/TypographyStudy.astro";
+import FieldRangeStudy from "../../components/FieldRangeStudy.astro";
+import FieldsStudy from "../../components/FieldsStudy.astro";
+import SearchStudy from "../../components/SearchStudy.astro";
+import SettingsAccessStudy from "../../components/SettingsAccessStudy.astro";
+import LibrarySettingsStudy from "../../components/LibrarySettingsStudy.astro";
+import LibraryAccessStudy from "../../components/LibraryAccessStudy.astro";
+import LibraryActionsStudy from "../../components/LibraryActionsStudy.astro";
+import ToolbarContourStudy from "../../components/ToolbarContourStudy.astro";
+import LibraryToolbarMotionStudy from "../../components/LibraryToolbarMotionStudy.astro";
+import LibraryToolbarDragStudy from "../../components/LibraryToolbarDragStudy.astro";
+import LibraryWindowStudy from "../../components/LibraryWindowStudy.astro";
+import NavigationStudy from "../../components/NavigationStudy.astro";
+import FormStudy from "../../components/FormStudy.astro";
+import AdaptiveStudy from "../../components/AdaptiveStudy.astro";
+import SplitStudy from "../../components/SplitStudy.astro";
+import StackStudy from "../../components/StackStudy.astro";
+import SwitchTravel from "../../components/SwitchTravel.astro";
 import pickerLight from "../../../../evidence/interaction/picker/light.png?url";
 import pickerDark from "../../../../evidence/interaction/picker/dark.png?url";
 import buttonLight from "../../../../evidence/interaction/button/light.png?url";
@@ -236,6 +273,34 @@ const measurements = [{
             <a href="#system-tint">System tint</a>
             <a href="#opaque-foreground">Opaque labels</a>
             <a href="#window-focus">Window states</a>
+            <a href="#bitmap-images">Bitmap images</a>
+            <a href="#clear-capsules">Clear capsule sizes</a>
+            <a href="#first-clear-draw">First Clear draw</a>
+            <a href="#gradient-fills">Color behind glass</a>
+            <a href="#vector-paths">Paths and nested corners</a>
+            <a href="#shape-outlines">Shape outlines</a>
+            <a href="#sidebar-selection">Sidebar selection</a>
+            <a href="#wheel-through-glass">Scrolling behind glass</a>
+            <a href="#nested-scroll-routing">Where a wheel step goes</a>
+            <a href="#collection-layout">Scrolling through a grid</a>
+            <a href="#single-line-fields">Text and password fields</a>
+            <a href="#editing-history">Pointer selection and Undo</a>
+            <a href="#field-ranges">Selecting Unicode text</a>
+            <a href="#field-typography">Text width on Linux</a>
+            <a href="#search-completion">Search and completion</a>
+            <a href="#library-windows">Independent library windows</a>
+            <a href="#toolbar-capsule">The toolbar join</a>
+            <a href="#toolbar-press-motion">Toolbar press and recoil</a>
+            <a href="#toolbar-drag">Dragging a toolbar button</a>
+            <a href="#library-actions">Actions on a row</a>
+            <a href="#library-accessibility">Assistive controls in the library</a>
+            <a href="#library-settings">Shared settings</a>
+            <a href="#settings-access">Editing Settings through accessibility</a>
+            <a href="#navigation-path">Navigation and tabs</a>
+            <a href="#settings-form">Settings forms</a>
+            <a href="#adaptive-layout">When the layout changes</a>
+            <a href="#split-views">Resizing two panes</a>
+            <a href="#stack-layout">Spacing and layers</a>
             <a href="#glass-button">Buttons</a>
             <a href="#opaque-button">Solid buttons</a>
             <a href="#button-scroll">Scrolling</a>
@@ -251,11 +316,23 @@ const measurements = [{
             <a href="#input-pairs">Paired wheel input</a>
             <a href="#button-focus">Keyboard focus</a>
             <a href="#segmented-picker">Selection and switches</a>
+            <a href="#switch-release">Switch release</a>
             <a href="#glass-slider">Slider stretch</a>
             <a href="#slider-travel">Slider travel</a>
+            <a href="#stepped-slider">Stepped slider</a>
             <a href="#slider-tracking">Slider release</a>
+            <a href="#glass-indicators">Progress and capacity</a>
+            <a href="#waiting-progress">Waiting for a total</a>
+            <a href="#timed-progress">Two seconds on the clock</a>
+            <a href="#glass-stepper">Stepper repeat</a>
+            <a href="#glass-checkbox">Mixed checkboxes</a>
+            <a href="#links-and-labels">Links and labels</a>
+            <a href="#button-variants">Default actions</a>
+            <a href="#prominent-glass-button">Prominent buttons</a>
+            <a href="#glass-toggle-button">Toggle buttons</a>
             <a href="#glass-menu">Menus and sheets</a>
             <a href="#toolbar-groups">Grouped controls</a>
+            <a href="#windows-toolbar">Windows toolbar overlap</a>
             <a href="#toolbar-refraction">Refraction</a>
             <a href="#press-and-drag">Touch and pointer</a>
           </nav>
@@ -287,6 +364,34 @@ const measurements = [{
               <figcaption>{caption} <a href={scores}>View all measurements</a></figcaption>
             </figure>)}
         </section>)}
+        <GradientStudy />
+        <BitmapStudy />
+        <ClearCapsules />
+        <ClearTiming />
+        <PathStudy />
+        <ShapeStudy />
+        <SidebarStudy />
+        <ScrollGlassStudy />
+        <NestedScrollStudy />
+        <CollectionStudy />
+        <FieldsStudy />
+        <FieldsStudy editing />
+        <FieldRangeStudy />
+        <TypographyStudy />
+        <SearchStudy />
+        <LibraryWindowStudy />
+        <ToolbarContourStudy />
+        <LibraryToolbarMotionStudy />
+        <LibraryToolbarDragStudy />
+        <LibraryActionsStudy />
+        <LibraryAccessStudy />
+        <LibrarySettingsStudy />
+        <SettingsAccessStudy />
+        <NavigationStudy />
+        <FormStudy />
+        <AdaptiveStudy />
+        <SplitStudy />
+        <StackStudy />
         <section id="glass-button" tabindex="-1" class="measurement-study">
           <h2>Button states and actions</h2>
           {appearances.map(({ appearance, label }) => {
@@ -302,6 +407,7 @@ const measurements = [{
           })}
         </section>
         <OpaqueButton />
+        <ButtonInterruptions />
         <section id="button-sizes" tabindex="-1" class="measurement-study">
           <h2>Five control sizes</h2>
           {appearances.map(({ appearance, label }) => {
@@ -594,24 +700,18 @@ const measurements = [{
           </figure>
         </section>
         <SliderTravel />
+        <SteppedSlider />
         <SliderTracking />
-        <section id="glass-switch" tabindex="-1" class="measurement-study">
-          <h2>Switch lift and stretch</h2>
-          {appearances.map(({ appearance, label }) => {
-            const light = appearance === "light";
-            const passes = Object.values(switchResults[appearance].motion);
-            const error = passes.reduce((sum, pass) => sum + pass.center_mae_pt, 0) / passes.length;
-            return <figure class={"capture-" + appearance}>
-              <video controls playsinline preload="none" width="664" height="312" poster={light ? switchPosterLight : switchPosterDark}
-                aria-label={`SwiftUI and GPUI switches in ${label} at half speed, lifting, stretching, reversing and settling`}>
-                <source src={light ? switchLight : switchDark} type="video/mp4" />
-              </video>
-              <figcaption>Watch at half speed as the white thumb lifts into glass. It stretches as it crosses the track, then springs back. Across four passes in {label}, the thumb centers differed by {error.toFixed(2)} pt on average.
-                <span class="study-links"><a href="/source/switch-results.txt">Compare motion and color</a><a href="/source/switch.rs.txt">Read the Rust example</a></span>
-              </figcaption>
-            </figure>;
-          })}
-        </section>
+        <IndicatorStudy />
+        <ActivityStudy />
+        <TimedStudy />
+        <StepperStudy />
+        <CheckboxStudy />
+        <LinkStudy />
+        <ButtonVariants />
+        <ProminentButtonStudy />
+        <ToggleButtonStudy />
+        <SwitchTravel />
         <section id="switch-motion" tabindex="-1" class="measurement-study">
           <h2>Reversing a switch mid-drag</h2>
           {appearances.map(({ appearance, label }) => {
@@ -636,8 +736,10 @@ const measurements = [{
             </figcaption>
           </figure>
         </section>
+        <SwitchRelease />
         <section id="glass-menu" tabindex="-1" class="measurement-study">
           <h2>Menu selection</h2>
+          <OverlayComparison kind="menu">
           {appearances.map(({ appearance, label }) => {
             const image = appearance === "light" ? menuLight : menuDark;
             const result = menuResults[appearance];
@@ -650,9 +752,11 @@ const measurements = [{
               </figcaption>
             </figure>;
           })}
+          </OverlayComparison>
         </section>
         <section id="glass-sheet" tabindex="-1" class="measurement-study">
           <h2>Confirmation sheets</h2>
+          <OverlayComparison kind="sheet">
           {appearances.map(({ appearance, label }) => {
             const image = appearance === "light" ? sheetLight : sheetDark;
             const result = sheetResults[appearance];
@@ -665,6 +769,7 @@ const measurements = [{
               </figcaption>
             </figure>;
           })}
+          </OverlayComparison>
         </section>
         <section id="sheet-motion" tabindex="-1" class="measurement-study">
           <h2>Sheet motion and keyboard focus</h2>
@@ -781,6 +886,7 @@ const measurements = [{
             </figure>;
           })}
         </section>
+        <WindowsToolbarStudy />
         <section id="toolbar-trio" tabindex="-1" class="measurement-study">
           <h2>Three buttons sharing a surface</h2>
           {appearances.map(({ appearance, label }) => {

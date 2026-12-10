@@ -19,16 +19,29 @@ pub(crate) struct Scale {
 
 impl Scale {
     fn new(range: RangeInclusive<f64>) -> Self {
+        Self::for_control(range, "slider")
+    }
+
+    pub(crate) fn for_control(range: RangeInclusive<f64>, control: &str) -> Self {
         let (min, max) = range.into_inner();
         assert!(
             max > min && (max - min).is_finite(),
-            "slider requires a finite increasing range"
+            "{control} requires a finite increasing range"
         );
         Self {
             min,
             max,
             step: None,
         }
+    }
+
+    pub(crate) fn stepped(mut self, step: f64, control: &str) -> Self {
+        assert!(
+            step.is_finite() && step > 0. && (self.span() / step).is_finite(),
+            "{control} step must be finite and positive"
+        );
+        self.step = Some(step.min(self.span()));
+        self
     }
 
     fn span(self) -> f64 {
@@ -45,7 +58,7 @@ impl Scale {
         }
     }
 
-    fn snap(self, value: f64) -> f64 {
+    pub(crate) fn snap(self, value: f64) -> f64 {
         if value.is_nan() || value <= self.min {
             return self.min;
         }
@@ -66,15 +79,15 @@ impl Scale {
         snapped.clamp(self.min, self.max)
     }
 
-    fn fraction(self, value: f64) -> f32 {
+    pub(crate) fn fraction(self, value: f64) -> f32 {
         ((self.snap(value) - self.min) / self.span()) as f32
     }
 
-    fn increment(self) -> f64 {
+    pub(crate) fn increment(self) -> f64 {
         self.step.unwrap_or(self.span() / 100.)
     }
 
-    fn key(self, value: f64, key: &str) -> Option<f64> {
+    pub(crate) fn key(self, value: f64, key: &str) -> Option<f64> {
         let by = match key {
             "left" | "down" => -1.,
             "right" | "up" => 1.,
@@ -115,7 +128,12 @@ pub(crate) enum Input {
 }
 
 impl Input {
-    fn resolve(self, scale: Scale, old: f64, last_pointer: &mut Option<f64>) -> Option<f64> {
+    pub(crate) fn resolve(
+        self,
+        scale: Scale,
+        old: f64,
+        last_pointer: &mut Option<f64>,
+    ) -> Option<f64> {
         let next = match self {
             // macOS repeats a stationary drag. The host may have rounded the
             // last continuous request before rendering it back to us.
@@ -239,11 +257,7 @@ impl GlassSlider {
     }
     /// Snap to multiples of a positive step measured from the lower limit.
     pub fn step(mut self, step: f64) -> Self {
-        assert!(
-            step.is_finite() && step > 0. && (self.scale.span() / step).is_finite(),
-            "slider step must be finite and positive"
-        );
-        self.scale.step = Some(step.min(self.scale.span()));
+        self.scale = self.scale.stepped(step, "slider");
         self
     }
     /// Show tick marks for stepped values when there is space for them.
@@ -276,9 +290,9 @@ impl GlassSlider {
         self.reduce_motion = reduce;
         self
     }
-    /// Ask for an earlier frame and ease the thumb and track together on continuous
-    /// drags. Opt-in on macOS with three drawables. Stepped sliders, Reduce Motion
-    /// and windows without an early frame request keep direct tracking.
+    /// Ease the thumb and track together during a pointer drag. A stepped slider
+    /// still publishes each snapped value immediately. This opt-in uses early frames
+    /// in active three-buffer Mac windows. Reduce Motion uses direct tracking.
     pub fn smooth_tracking(mut self, enabled: bool) -> Self {
         self.smooth_tracking = enabled;
         self
@@ -329,7 +343,7 @@ impl RenderOnce for GlassSlider {
             window.blur();
         }
         let reduced = self.reduce_motion || reduced_motion(cx);
-        let smooth = self.smooth_tracking && scale.step.is_none() && !reduced && !disabled;
+        let smooth = self.smooth_tracking && !reduced && !disabled;
         let (thumb, follow) = state.update(cx, |s, cx| {
             if !smooth {
                 s.follow = None;
@@ -492,6 +506,40 @@ impl RenderOnce for GlassSlider {
             .min_w(px(32.))
             .h(px(26.))
             .child(face);
+        #[cfg(target_os = "windows")]
+        let control = {
+            use crate::windows_access::{self, Action, ActionData, Node, Role};
+            let mut node = Node::new(Role::Slider);
+            node.set_label(self.label.to_string());
+            node.set_orientation(gpui::windows_accesskit::Orientation::Horizontal);
+            node.set_min_numeric_value(scale.min);
+            node.set_max_numeric_value(scale.max);
+            node.set_numeric_value(value);
+            node.set_numeric_value_step(scale.increment());
+            node.set_numeric_value_jump((10. * scale.increment()).min(scale.span()));
+            if disabled {
+                node.set_disabled();
+                node.set_read_only();
+            } else {
+                node.add_action(Action::Focus);
+                node.add_action(Action::SetValue);
+            }
+            let handle = focus.clone();
+            let set = adjust.clone();
+            control.relative().child(windows_access::control(
+                None,
+                None,
+                node,
+                Some(handle.clone()),
+                move |request, w, cx| match (request.action, request.data) {
+                    (Action::Focus, _) => focus::focus(&handle, w, cx),
+                    (Action::SetValue, Some(ActionData::NumericValue(n))) if n.is_finite() => {
+                        set(Input::Set(n), w, cx)
+                    }
+                    _ => {}
+                },
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let control = control
             .role(gpui::Role::Slider)

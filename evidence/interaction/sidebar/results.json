@@ -1,0 +1,1456 @@
+{
+  "light": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "states": {
+        "initial": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "saved": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "moved": {
+          "rows": [
+            0,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "inserted": {
+          "rows": [
+            0,
+            10,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge10": 227.0,
+            "badge1": 227.0,
+            "header4": 151.25
+          }
+        },
+        "removed": {
+          "rows": [
+            0,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "original": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "local": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "expanded": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.5
+          }
+        },
+        "repeat": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.5
+          }
+        },
+        "recent": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 176,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.5
+          }
+        },
+        "hidden": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "projects": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "design": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "icons": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 240,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "parent": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "folded": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "reopened": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "collapsed": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "sibling": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 240,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "previous": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        }
+      }
+    },
+    "gpui": {
+      "states": {
+        "initial": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 226.5,
+            "header3": 119.25
+          }
+        },
+        "saved": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "moved": {
+          "rows": [
+            0,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "inserted": {
+          "rows": [
+            0,
+            10,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge10": 227.0,
+            "badge1": 227.0,
+            "header4": 151.25
+          }
+        },
+        "removed": {
+          "rows": [
+            0,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "original": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "local": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "expanded": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.0
+          }
+        },
+        "repeat": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.0
+          }
+        },
+        "recent": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 176,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.0
+          }
+        },
+        "hidden": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "projects": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "design": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "icons": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 240,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "parent": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "folded": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "reopened": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "collapsed": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "sibling": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 240,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "previous": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        }
+      }
+    },
+    "score": {
+      "matched_states": 20,
+      "hidden_selections": 4,
+      "max_header_center_error_pt": 0,
+      "max_badge_edge_error_pt": 0.5
+    }
+  },
+  "dark": {
+    "os": "Version 27.2.1 (Build 26B131)",
+    "swiftui": {
+      "states": {
+        "initial": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "saved": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "moved": {
+          "rows": [
+            0,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "inserted": {
+          "rows": [
+            0,
+            10,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.0,
+            "badge10": 227.0,
+            "badge1": 227.0,
+            "header4": 151.0
+          }
+        },
+        "removed": {
+          "rows": [
+            0,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "original": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "local": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "expanded": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0,
+            "badge4": 227.5
+          }
+        },
+        "repeat": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0,
+            "badge4": 227.5
+          }
+        },
+        "recent": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 176,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0,
+            "badge4": 227.5
+          }
+        },
+        "hidden": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "projects": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "design": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0,
+            "badge8": 227.0
+          }
+        },
+        "icons": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 240,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0,
+            "badge8": 227.0
+          }
+        },
+        "parent": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0,
+            "badge8": 227.0
+          }
+        },
+        "folded": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "reopened": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0,
+            "badge8": 227.0
+          }
+        },
+        "collapsed": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "sibling": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 240,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        },
+        "previous": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.0,
+            "badge1": 227.0,
+            "header3": 119.0
+          }
+        }
+      }
+    },
+    "gpui": {
+      "states": {
+        "initial": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 226.5,
+            "header3": 119.25
+          }
+        },
+        "saved": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "moved": {
+          "rows": [
+            0,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "inserted": {
+          "rows": [
+            0,
+            10,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge10": 227.0,
+            "badge1": 227.0,
+            "header4": 151.25
+          }
+        },
+        "removed": {
+          "rows": [
+            0,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 48,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "original": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 80,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "local": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "expanded": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.0
+          }
+        },
+        "repeat": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 144,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.0
+          }
+        },
+        "recent": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "highlight_y": 176,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge4": 227.0
+          }
+        },
+        "hidden": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "projects": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "design": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "icons": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 240,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "parent": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "folded": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6
+          ],
+          "highlight_y": null,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "reopened": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            8,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25,
+            "badge8": 227.0
+          }
+        },
+        "collapsed": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "sibling": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 240,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        },
+        "previous": {
+          "rows": [
+            0,
+            1,
+            2,
+            0,
+            3,
+            6,
+            7,
+            9
+          ],
+          "highlight_y": 208,
+          "metrics": {
+            "header0": 22.25,
+            "badge1": 227.0,
+            "header3": 119.25
+          }
+        }
+      }
+    },
+    "score": {
+      "matched_states": 20,
+      "hidden_selections": 4,
+      "max_header_center_error_pt": 0.25,
+      "max_badge_edge_error_pt": 0.5
+    }
+  }
+}

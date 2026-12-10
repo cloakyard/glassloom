@@ -1,0 +1,129 @@
+---
+import mac from "../../../evidence/interaction/fields/results.json";
+import light from "../../../evidence/interaction/fields/linux/light/results.json";
+import dark from "../../../evidence/interaction/fields/linux/dark/results.json";
+
+import editsMac from "../../../evidence/interaction/fields/editing/results.json";
+import editsLight from "../../../evidence/interaction/fields/editing/linux/light/results.json";
+import editsDark from "../../../evidence/interaction/fields/editing/linux/dark/results.json";
+
+interface Props { editing?: boolean }
+const { editing = false } = Astro.props;
+const id = editing ? "editing-history" : "single-line-fields";
+const source = editing ? "editing" : "fields";
+const images = import.meta.glob<string>([
+  "../../../evidence/interaction/fields/**/{pair,paste,three,select,previous,extend-word,select-word}.png",
+  "../../../evidence/interaction/fields/editing/**/{drag-left,second,append,undo-edit,stale-redo,undo-delete}.png",
+],
+  { eager: true, query: "?url", import: "default" });
+const systems = [
+  ["swiftui", "SwiftUI · 2×"], ["gpui", "Glassloom on Mac · 2×"],
+  ["wayland-2", "Wayland · 2×"], ["x11-1", "X11 · 1×"],
+] as const;
+const frames = editing ? [
+  ["drag-left", "Drag", "A reverse drag selects all but the first two letters."],
+  ["second", "Double-click", "The second word is selected."],
+  ["append", "Replace", "The second word has become la."],
+  ["undo-edit", "Undo", "The second lake is restored and selected."],
+  ["stale-redo", "New edit", "The new letter k remains after trying Redo."],
+  ["undo-delete", "Backspace", "The restored final two letters are selected."],
+] as const : [
+  ["pair", "Select", "The last two letters in lake are selected."],
+  ["paste", "Paste", "Pasting the copied letters gives lakeke."],
+  ["three", "Type", "Three dots in the password field."],
+  ["select", "Select all", "All three dots are highlighted."],
+  ["previous", "Shift–Tab", "Focus has returned to the name, with lakek selected."],
+  ["extend-word", "Forward", "The space and the second lake are selected."],
+  ["select-word", "Backward", "Only the second lake is selected."],
+] as const;
+---
+<section id={id} tabindex="-1" class="measurement-study">
+  {editing ? <>
+    <h2>What Undo brings back</h2>
+    <p>Double-click the second “lake” and type “la”. Undo restores the whole word and highlights it, ready for another edit.</p>
+  </> : <>
+  <h2>How text selection behaves</h2>
+  <p>Copy the last two letters of “lake” and paste them at the end. Now select the dots in Password and try Copy or Cut. The dots stay selected and the clipboard keeps its previous contents.</p>
+  </>}
+  <fieldset class="picker">
+    <legend>{editing ? "Undo and pointer step" : "Editing step"}</legend>
+    <div class="air-segments">
+      {frames.map(([value, label]) => <label class="air-segment">
+        <input type="radio" name={id + "-frame"} value={value} checked={value === (editing ? "undo-edit" : "three")} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const linux = theme === "dark" ? dark : light;
+    const edits = theme === "dark" ? editsDark : editsLight;
+    const { score } = mac[theme];
+    return <figure class={"capture-" + theme}>
+      <div class="comparisons">
+        {systems.map(([folder, label]) => <div>
+          <span>{label}</span>
+          <div class:list={["crop", {metal: folder === "gpui"}]}>
+            {frames.map(([state, , description]) => {
+              const prefix = folder === "gpui" || folder === "swiftui" ? "" : "linux/";
+              const path = "../../../evidence/interaction/fields/" + (editing ? "editing/" : "") + prefix + theme + "/" + folder + "/" + state + ".png";
+              if (!images[path]) throw new Error("Missing field capture " + path);
+              return <img data-step={state} src={images[path]} width={folder === "x11-1" ? 416 : 832}
+                height={folder === "x11-1" ? 206 : folder === "gpui" ? 478 : 412}
+                alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+            })}
+          </div>
+        </div>)}
+      </div>
+      <figcaption>
+        {editing ? <>
+          <span data-step="drag-left">Start past the end and drag left. The selection stops after “la” in the first word.</span>
+          <span data-step="second">A double-click selects one word. A triple-click selects the entire line.</span>
+          <span data-step="append">Two keystrokes replace the selected word. One Undo reverses both.</span>
+          <span data-step="undo-edit">The text and selection return together. The highlight edges matched SwiftUI on Mac. On Linux, the largest difference across the replay was {Math.max(...Object.values(edits).map(row => row.score.max_selection_edge_error_pt))} pt.</span>
+          <span data-step="stale-redo">Type “k” after Undo. Redo can no longer restore the previous “la” edit.</span>
+          <span data-step="undo-delete">Press Backspace twice, then Undo. The two restored letters are selected together.</span>
+          <p>Text, selection and clipboard state matched across {editsMac[theme].score.states} steps. Linux also reported the selection and caret through AT-SPI.</p>
+        </> : <>
+        <span data-step="pair">Two presses of Shift–Left select “ke”. Compare where the blue highlight starts.</span>
+        <span data-step="paste">Right moves the caret to the end. Paste adds just the selected letters. The next steps cut, restore and delete the last letter.</span>
+        <span data-step="three">SwiftUI spaces the dots 8 pt apart. Their edges differed by at most {score.max_mask_edge_error_pt} pt on Mac and {Math.max(...Object.values(linux).map(row => row.score.max_mask_edge_error_pt))} pt on Linux.</span>
+        <span data-step="select">SwiftUI disables Copy and Cut. Glassloom blocks both shortcuts. Glassloom still lacks OS secure keyboard entry.</span>
+        <span data-step="previous">After replacing the selection and submitting once, Shift–Tab selects the entire name. On Linux, assistive technology tracked focus through all {Math.min(...Object.values(linux).map(row => row.accessibility.matched_roles_labels_and_focus))} steps. An AT-SPI client could read and select the name. Password had no readable Text interface.</span>
+        <span data-step="extend-word">Start just after the first “lake”. Extend forward by one word. The highlight includes the space. Compare the left edge with Backward.</span>
+        <span data-step="select-word">Start at the end and extend backward. The space stays outside the selection. On Linux, the longer text moved the highlight edge by up to {Math.max(...Object.values(linux).map(row => row.score.max_selection_edge_error_pt))} pt compared with SwiftUI.</span>
+        <p>Focus, selection, clipboard state and submission count matched across {score.states} steps. The Mac replay used private clipboards. Linux ran in isolated desktops.</p>
+        </>}
+        <span class="study-links"><a href={"/source/" + source + "-mac.txt"}>Mac measurements</a><a href={"/source/" + source + "-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#edit-single-line-fields">Build the example</a></span>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  #editing-history:not(:has([value="drag-left"]:checked)) [data-step="drag-left"],
+  #editing-history:not(:has([value="second"]:checked)) [data-step="second"],
+  #editing-history:not(:has([value="append"]:checked)) [data-step="append"],
+  #editing-history:not(:has([value="undo-edit"]:checked)) [data-step="undo-edit"],
+  #editing-history:not(:has([value="stale-redo"]:checked)) [data-step="stale-redo"],
+  #editing-history:not(:has([value="undo-delete"]:checked)) [data-step="undo-delete"],
+  #single-line-fields:not(:has([value="extend-word"]:checked)) [data-step="extend-word"],
+  #single-line-fields:not(:has([value="select-word"]:checked)) [data-step="select-word"],
+  #single-line-fields:not(:has([value="pair"]:checked)) [data-step="pair"],
+  #single-line-fields:not(:has([value="paste"]:checked)) [data-step="paste"],
+  #single-line-fields:not(:has([value="three"]:checked)) [data-step="three"],
+  #single-line-fields:not(:has([value="select"]:checked)) [data-step="select"],
+  #single-line-fields:not(:has([value="previous"]:checked)) [data-step="previous"] { display: none; }
+  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 416 / 206; }
+  .metal { --chrome: 32; }
+  .metal img { margin-block-start: calc(-100% * 32 / 416); }
+  /* Magnify the same field coordinates in every renderer, including Mac title bar compensation. */
+  #editing-history .crop,
+  #single-line-fields:has([value$="-word"]:checked) .crop { aspect-ratio: 140 / 70; }
+  #editing-history .crop img,
+  .crop img[data-step$="-word"] {
+    max-inline-size: none;
+    inline-size: calc(100% * 416 / 140);
+    margin-inline-start: calc(-100% * 39 / 140);
+    margin-block-start: calc(-100% * (39 + var(--chrome, 0)) / 140);
+  }
+</style>

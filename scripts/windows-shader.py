@@ -17,11 +17,12 @@ def generate():
         wgsl = (ROOT/"shaders/glass.wgsl").read_text()
         start = wgsl.index("    for (var y = -1; y <= 1; y++) {")
         body = wgsl.index("            let weight =", start)
-        end = wgsl.index("        }\n    }\n    if material.inactive", body)
+        closing = "        }\n    }\n"
+        end = wgsl.index(closing, body)
         taps = "".join(f"    {{ let x = {x}; let y = {y};\n" + wgsl[body:end] + "    }\n"
                        for y in (-1, 0, 1) for x in (-1, 0, 1))
         expanded = path.with_suffix(".wgsl")
-        expanded.write_text(wgsl[:start] + taps + wgsl[wgsl.index("    if material.inactive", end):])
+        expanded.write_text(wgsl[:start] + taps + wgsl[end+len(closing):])
         subprocess.run(["naga", "--shader-model", "50", expanded, path], check=True)
         source = path.read_text()
     # D3D11 has fixed slots. Naga emits descriptor heaps and register spaces

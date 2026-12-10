@@ -1,16 +1,51 @@
 #[cfg(target_os = "macos")]
 mod activation;
+#[cfg(target_os = "macos")]
+mod adaptive_study;
 mod chart;
 #[cfg(target_os = "macos")]
+mod collection_study;
+#[cfg(target_os = "macos")]
 mod control_study;
+#[cfg(target_os = "macos")]
+mod fields_study;
+#[cfg(target_os = "macos")]
+mod form_study;
 #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
 mod frame_study;
 #[cfg(target_os = "macos")]
+#[path = "../crates/glassloom/examples/gradients/scene.rs"]
+mod gradient_scene;
+#[cfg(target_os = "macos")]
 mod group_study;
+#[cfg(target_os = "macos")]
+#[path = "../crates/glassloom/examples/images/scene.rs"]
+mod image_scene;
+#[cfg(target_os = "macos")]
+#[path = "../crates/glassloom/examples/library/scene.rs"]
+mod library_scene;
+#[cfg(target_os = "macos")]
+mod navigation_study;
+#[cfg(target_os = "macos")]
+mod path_study;
 #[cfg(target_os = "macos")]
 mod preferences;
 #[cfg(target_os = "macos")]
 mod recovery;
+#[cfg(target_os = "macos")]
+mod scroll_glass;
+#[cfg(target_os = "macos")]
+mod search_study;
+#[cfg(target_os = "macos")]
+mod shape_study;
+#[cfg(target_os = "macos")]
+mod sidebar_study;
+#[cfg(target_os = "macos")]
+mod split_study;
+#[cfg(target_os = "macos")]
+mod stack_study;
+#[cfg(target_os = "macos")]
+mod still_study;
 use chart::draw_chart;
 #[cfg(target_os = "macos")]
 mod mac;
@@ -262,6 +297,25 @@ impl Render for Probe {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(target_os = "macos")]
+    if let [flag, theme] = args.as_slice()
+        && flag == "--library-window"
+        && matches!(theme.as_str(), "light" | "dark")
+    {
+        let dark = theme == "dark";
+        Application::new().run(move |cx| {
+            library_scene::open_library(
+                cx,
+                if dark {
+                    |w| mac::set_capture_appearance(w, true)
+                } else {
+                    |w| mac::set_capture_appearance(w, false)
+                },
+            );
+            cx.activate(true);
+        });
+        return;
+    }
     #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
     if let [flag, path, width, count, mode, hz] = args.as_slice()
         && flag == "--frame-study"
@@ -278,6 +332,181 @@ fn main() {
     #[cfg(target_os = "macos")]
     if args == ["--focus-peer"] {
         mac::run_focus_peer();
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-scroll-glass"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        scroll_glass::run(path, appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && matches!(
+            flag.as_str(),
+            "--capture-shapes" | "--capture-shape-motion" | "--capture-shape-motion-double"
+        )
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        shape_study::run(
+            path.into(),
+            appearance == "dark",
+            flag != "--capture-shapes",
+            flag == "--capture-shape-motion-double",
+        );
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-sidebar"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        sidebar_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-collections"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        collection_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-forms"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        form_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-navigation"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        navigation_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-search"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        search_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && matches!(
+            flag.as_str(),
+            "--capture-fields" | "--capture-editing" | "--capture-typography"
+        )
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        fields_study::run(path.into(), appearance == "dark", flag);
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-splits"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        split_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-paths"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        path_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-gradients"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        still_study::run(
+            path.into(),
+            appearance == "dark",
+            &gradient_scene::STATES,
+            |_| gradient_scene::study,
+        );
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && matches!(
+            flag.as_str(),
+            "--capture-images" | "--capture-image-strength"
+        )
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        let strength = flag == "--capture-image-strength";
+        const STOPS: [&str; 6] = [
+            "clear",
+            "quarter",
+            "glass",
+            "three-quarter",
+            "frosted",
+            "return",
+        ];
+        still_study::run(
+            path.into(),
+            appearance == "dark",
+            if strength {
+                &STOPS
+            } else {
+                &image_scene::STATES
+            },
+            move |cx| {
+                let art = image_scene::Artwork::new(cx);
+                move |w, step| {
+                    if strength {
+                        let amount = [0., 0.25, 0.5, 0.75, 1., 0.5][step];
+                        art.scene(w, image_scene::GLASS, amount)
+                    } else {
+                        art.scene(w, step, 0.5)
+                    }
+                }
+            },
+        );
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-clear-chart"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        still_study::run(
+            path.into(),
+            appearance == "dark",
+            &image_scene::RefractionChart::STATES,
+            |cx| {
+                let chart = image_scene::RefractionChart::new(cx);
+                move |_, step| chart.scene(step)
+            },
+        );
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-adaptive"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        adaptive_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-stacks"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        stack_study::run(path.into(), appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]
@@ -313,7 +542,10 @@ fn main() {
             flag.as_str(),
             "--capture-button"
                 | "--capture-picker"
+                | "--capture-indicators"
+                | "--capture-stepper"
                 | "--capture-slider-motion"
+                | "--capture-checkbox"
                 | "--capture-switch"
                 | "--capture-menu"
                 | "--capture-sheet"
@@ -358,7 +590,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: glassloom-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-slider-motion DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: glassloom-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-indicators DIR light|dark | --capture-stepper DIR light|dark | --capture-slider-motion DIR light|dark | --capture-checkbox DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }

@@ -1,0 +1,396 @@
+[
+  {
+    "name": "rest",
+    "opens": [],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "hover",
+    "opens": [],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "held",
+    "opens": [],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "outside",
+    "opens": [],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "cancel",
+    "opens": [],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "back",
+    "opens": [],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "release",
+    "opens": [
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "beyond",
+    "opens": [
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "labels",
+    "opens": [
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "first-ax",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "focus",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "space",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "return",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "disabled",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "disabled-ax",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": "0x80040200"
+  },
+  {
+    "name": "disabled-click",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "disabled-space",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/notes",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "changed",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/second?view=map#top",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "changed-ax",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/second?view=map#top"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/second?view=map#top",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "reopened",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/second?view=map#top",
+      "https://example.invalid/second?view=map#top"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/second?view=map#top",
+    "read_only": true,
+    "auto_set_focus": false,
+    "invoke": true,
+    "cached_invoke": null
+  },
+  {
+    "name": "default-ax",
+    "opens": [
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/notes",
+      "https://example.invalid/second?view=map#top",
+      "https://example.invalid/second?view=map#top",
+      "https://example.invalid/second?view=map#top"
+    ],
+    "runtime_id": [
+      42,
+      196696,
+      4,
+      0,
+      1
+    ],
+    "destination": "https://example.invalid/second?view=map#top",
+    "read_only": true,
+    "auto_set_focus": true,
+    "invoke": true,
+    "cached_invoke": null
+  }
+]

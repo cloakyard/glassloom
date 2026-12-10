@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report release coverage and keep the README and Astro roadmap in sync."""
+"""Report outstanding component verification and release checks and keep the README and Astro roadmap in sync."""
 import argparse
 import re
 from pathlib import Path
@@ -11,8 +11,12 @@ ROADMAP = ROOT / "docs/roadmap.md"
 README = ROOT / "README.md"
 
 
+def milestones(markdown):
+    return markdown.split("## Release milestones\n", 1)[1].split("\n## ", 1)[0]
+
+
 def count(markdown):
-    section = markdown.split("## Release milestones\n", 1)[1].split("\n## ", 1)[0]
+    section = milestones(markdown)
     phases = {}
     for line in section.splitlines():
         if line.startswith("### "):
@@ -30,26 +34,59 @@ def count(markdown):
     return phases
 
 
+def remaining(groups, platform="all", priority=None):
+    """List each unfinished component once, even when multiple OS checks remain."""
+    platforms = components.PLATFORMS if platform == "all" else (platform,)
+    for group in groups:
+        if group.get("reference"):
+            continue
+        for item in group["items"]:
+            if priority is not None and item["priority"] != priority:
+                continue
+            states = [(os, item.get(os, {}).get("status", "Planned")) for os in platforms]
+            pending = [f"{os} {state}" for os, state in states if state != "Verified"]
+            if pending:
+                yield f"{item['name']} · {', '.join(pending)} · {item['check']}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="update the two published summaries")
     parser.add_argument("--sdk", action="store_true", help="check component names against installed Apple SDKs")
+    parser.add_argument("--tier", choices=components.PRIORITIES, help="show component work in one release priority")
+    parser.add_argument("--remaining", nargs="?", const="all", choices=("all", *components.PLATFORMS),
+                        help="list open release checks and unfinished components, optionally for one OS")
     args = parser.parse_args()
     groups = components.load_catalog()
     if args.sdk:
         components.audit_sdk(groups)
-    phases = count(ROADMAP.read_text())
+    roadmap = ROADMAP.read_text()
+    phases = count(roadmap)
     done = sum(map(sum, phases.values()))
     total = sum(map(len, phases.values()))
-    percent = (200 * done + total) // (2 * total)
-    summary = f"**{percent}% complete · {100-percent}% pending**"
-    label = f"{done} of {total} release milestones verified, {total-done} remaining"
-    print(summary, label)
+    label = f"{total-done} of {total} release checks remain open"
+    print("SwiftUI components", components.coverage(groups))
+    print(components.pair_summary(groups))
+    _, platforms, _ = components.workload(groups)
+    for os, row in platforms.items():
+        print(f"{os}   {row['Verified']} verified · {row['Partial']} partial · {row['Planned']} planned")
+    priorities = [components.PRIORITIES[args.tier]] if args.tier else components.PRIORITIES.values()
+    for priority in priorities:
+        print(f"{priority} · {components.priority_summary(groups, priority)}")
+    print(f"{label} · {done} done. Release checks have different scopes and can overlap component work.")
     for phase, items in phases.items():
         print(f"{phase}   {sum(items)}/{len(items)}")
+    if args.remaining:
+        print("\nOpen release checks across all platforms")
+        for line in milestones(roadmap).splitlines():
+            if line.startswith("- **Pending** "):
+                print("-", line.removeprefix("- **Pending** "))
+        for priority in priorities:
+            print(f"\n{priority} component comparisons still open")
+            for line in remaining(groups, args.remaining, priority):
+                print("-", line)
     inventory = ROOT / "docs/components.md"
     expected = components.render(groups)
-    print("SwiftUI components", components.coverage(groups))
     stale = []
     if not inventory.exists() or inventory.read_text() != expected:
         if args.write:
@@ -58,9 +95,12 @@ def main():
             stale.append(inventory.name)
     for file, prefix in ((README, "docs/roadmap.md"), (ROADMAP, "")):
         content = file.read_text()
-        line = f"{summary} · [{label}]({prefix}#release-milestones)."
         target = "docs/components.md" if file == README else "components.md"
-        line += f"\n\n[SwiftUI component parity]({target}) · {components.coverage(groups)}"
+        line = f"**[SwiftUI component parity]({target})** · {components.coverage(groups)}"
+        line += f"\n\n{components.pair_summary(groups)}"
+        line += f"\n\n**1.0 must-haves** · {components.priority_summary(groups, 'Must have')}"
+        line += (f"\n\n[{label}]({prefix}#release-milestones). These checks cover different amounts "
+                 "of work and overlap with component testing.")
         updated, n = re.subn(r"<!-- progress:start -->.*?<!-- progress:end -->",
                              f"<!-- progress:start -->\n{line}\n<!-- progress:end -->", content, flags=re.S)
         if n != 1:

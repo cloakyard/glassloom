@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "npm@11.21.3",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -11,12 +11,15 @@
     "dev": "astro dev",
     "build": "node scripts/check-air.mjs && astro build",
     "preview": "astro preview",
+    "verify": "npm run build && npm run check:worker",
+    "check:worker": "wrangler deploy --dry-run",
     "test:showcase": "node scripts/test-showcase.mjs"
   },
   "dependencies": {
     "astro": "7.4.14"
   },
   "devDependencies": {
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "wrangler": "4.171.1"
   }
 }

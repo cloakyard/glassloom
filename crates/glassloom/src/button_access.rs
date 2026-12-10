@@ -3,6 +3,12 @@ use gpui::{App, AsyncWindowContext, Bounds, FocusHandle, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{ffi::c_void, ptr::NonNull};
 
+pub(super) enum Checked {
+    Switch(bool),
+    Checkbox(crate::CheckState),
+    Toggle(crate::CheckState),
+}
+
 unsafe extern "C" {
     fn gpg_button_peer_new(
         host: *mut c_void,
@@ -20,9 +26,11 @@ unsafe extern "C" {
         enabled: bool,
         focused: bool,
         toggle: bool,
-        checked: bool,
+        checkbox: bool,
+        checked: u8,
     );
     fn gpg_button_peer_drop(peer: *mut c_void);
+    fn gpg_button_peer_link(peer: *mut c_void, url: *const u8, len: usize);
     fn gpg_button_peer_menu(peer: *mut c_void, item: bool, expanded: bool);
 }
 
@@ -82,6 +90,10 @@ impl Peer {
             action,
         })
     }
+    pub fn set_link(&self, url: Option<&str>) {
+        let url = url.unwrap_or_default();
+        unsafe { gpg_button_peer_link(self.view.as_ptr(), url.as_ptr(), url.len()) }
+    }
     pub fn menu_role(&self, item: bool, expanded: bool) {
         unsafe { gpg_button_peer_menu(self.view.as_ptr(), item, expanded) }
     }
@@ -91,7 +103,7 @@ impl Peer {
         bounds: Bounds<Pixels>,
         enabled: bool,
         focused: bool,
-        checked: Option<bool>,
+        checked: Option<Checked>,
         press: super::button::PressAction,
     ) {
         self.action.press = press;
@@ -108,7 +120,19 @@ impl Peer {
                 enabled,
                 focused,
                 checked.is_some(),
-                checked.unwrap_or(false),
+                matches!(checked, Some(Checked::Checkbox(_))),
+                match checked {
+                    Some(Checked::Switch(value)) => u8::from(value),
+                    Some(
+                        Checked::Checkbox(crate::CheckState::Mixed)
+                        | Checked::Toggle(crate::CheckState::Mixed),
+                    ) => 2,
+                    Some(
+                        Checked::Checkbox(crate::CheckState::On)
+                        | Checked::Toggle(crate::CheckState::On),
+                    ) => 1,
+                    _ => 0,
+                },
             )
         }
     }

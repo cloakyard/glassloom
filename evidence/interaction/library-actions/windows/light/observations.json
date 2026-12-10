@@ -1,0 +1,2560 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Find places",
+          "enabled": true,
+          "rect": [
+            9,
+            61,
+            172,
+            22
+          ],
+          "value": ""
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Lake",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Still water",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "selected",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "Places",
+          "enabled": true,
+          "rect": [
+            0,
+            92,
+            190,
+            300
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": true,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Larch",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Deciduous conifer",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "other-alert",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Text",
+          "name": "Review Lagoon?",
+          "enabled": true,
+          "rect": [
+            210,
+            122,
+            260,
+            156
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Review Lagoon?",
+            "enabled": true,
+            "rect": [
+              210,
+              122,
+              260,
+              156
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Mark reviewed",
+            "enabled": true,
+            "rect": [
+              226,
+              200,
+              228,
+              28
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              226,
+              234,
+              228,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "other-cancel",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "Places",
+          "enabled": true,
+          "rect": [
+            0,
+            92,
+            190,
+            300
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": true,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Larch",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Deciduous conifer",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "menu",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Menu",
+          "name": "Larch",
+          "enabled": true,
+          "rect": [
+            60,
+            202,
+            132,
+            58
+          ]
+        },
+        "controls": [
+          {
+            "role": "Menu",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              60,
+              202,
+              132,
+              58
+            ]
+          },
+          {
+            "role": "MenuItem",
+            "name": "Mark for review\u2026",
+            "enabled": true,
+            "rect": [
+              65,
+              207,
+              122,
+              24
+            ]
+          },
+          {
+            "role": "MenuItem",
+            "name": "Remove place\u2026",
+            "enabled": true,
+            "rect": [
+              65,
+              231,
+              122,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "menu-cancel",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "Places",
+          "enabled": true,
+          "rect": [
+            0,
+            92,
+            190,
+            300
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": true,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Larch",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Deciduous conifer",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "keyboard-menu",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Menu",
+          "name": "Larch",
+          "enabled": true,
+          "rect": [
+            95,
+            204,
+            132,
+            58
+          ]
+        },
+        "controls": [
+          {
+            "role": "Menu",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              95,
+              204,
+              132,
+              58
+            ]
+          },
+          {
+            "role": "MenuItem",
+            "name": "Mark for review\u2026",
+            "enabled": true,
+            "rect": [
+              100,
+              209,
+              122,
+              24
+            ]
+          },
+          {
+            "role": "MenuItem",
+            "name": "Remove place\u2026",
+            "enabled": true,
+            "rect": [
+              100,
+              233,
+              122,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "keyboard-result",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Text",
+          "name": "Review Larch?",
+          "enabled": true,
+          "rect": [
+            210,
+            122,
+            260,
+            156
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Review Larch?",
+            "enabled": true,
+            "rect": [
+              210,
+              122,
+              260,
+              156
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Mark reviewed",
+            "enabled": true,
+            "rect": [
+              226,
+              200,
+              228,
+              28
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              226,
+              234,
+              228,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "alert",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Text",
+          "name": "Review Larch?",
+          "enabled": true,
+          "rect": [
+            210,
+            122,
+            260,
+            156
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Review Larch?",
+            "enabled": true,
+            "rect": [
+              210,
+              122,
+              260,
+              156
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Mark reviewed",
+            "enabled": true,
+            "rect": [
+              226,
+              200,
+              228,
+              28
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              226,
+              234,
+              228,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "alert-cancel",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "Places",
+          "enabled": true,
+          "rect": [
+            0,
+            92,
+            190,
+            300
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": true,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Larch",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 0 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Deciduous conifer",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reviewed",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "Places",
+          "enabled": true,
+          "rect": [
+            0,
+            92,
+            190,
+            300
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": true,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Larch",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 1 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Deciduous conifer",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "confirmation",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Pane",
+          "name": "Remove Larch?",
+          "enabled": true,
+          "rect": [
+            210,
+            131,
+            260,
+            138
+          ]
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Remove Larch?",
+            "enabled": true,
+            "rect": [
+              210,
+              131,
+              260,
+              138
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              226,
+              225,
+              110,
+              28
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Remove",
+            "enabled": true,
+            "rect": [
+              344,
+              225,
+              110,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Pane",
+          "name": "Remove Larch?",
+          "enabled": true,
+          "rect": [
+            210,
+            131,
+            260,
+            138
+          ]
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Remove Larch?",
+            "enabled": true,
+            "rect": [
+              210,
+              131,
+              260,
+              138
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              226,
+              225,
+              110,
+              28
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Remove",
+            "enabled": true,
+            "rect": [
+              344,
+              225,
+              110,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "confirmation-cancel",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "Places",
+          "enabled": true,
+          "rect": [
+            0,
+            92,
+            190,
+            300
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": true,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              220,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Larch",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "4 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 1 \u00b7 Removed: 0",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Deciduous conifer",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "confirmation-return",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Pane",
+          "name": "Remove Larch?",
+          "enabled": true,
+          "rect": [
+            210,
+            131,
+            260,
+            138
+          ]
+        },
+        "controls": [
+          {
+            "role": "Pane",
+            "name": "Remove Larch?",
+            "enabled": true,
+            "rect": [
+              210,
+              131,
+              260,
+              138
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Cancel",
+            "enabled": true,
+            "rect": [
+              226,
+              225,
+              110,
+              28
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Remove",
+            "enabled": true,
+            "rect": [
+              344,
+              225,
+              110,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "removed",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "Places",
+          "enabled": true,
+          "rect": [
+            0,
+            92,
+            190,
+            300
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: No selection",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "3 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 1 \u00b7 Removed: 1",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "navigate",
+      "window": 983252,
+      "title": "Place Library",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Place Library",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            696,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Tree",
+          "name": "Places",
+          "enabled": true,
+          "rect": [
+            0,
+            92,
+            190,
+            300
+          ]
+        },
+        "controls": [
+          {
+            "role": "Text",
+            "name": "Place Library",
+            "enabled": true,
+            "rect": [
+              12,
+              13,
+              471,
+              26
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "enabled": false,
+            "rect": [
+              495,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "enabled": true,
+            "rect": [
+              531,
+              10,
+              32,
+              32
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "New Window",
+            "enabled": true,
+            "rect": [
+              571,
+              12,
+              105,
+              28
+            ]
+          },
+          {
+            "role": "Edit",
+            "name": "Find places",
+            "enabled": true,
+            "rect": [
+              9,
+              61,
+              172,
+              22
+            ],
+            "value": ""
+          },
+          {
+            "role": "Tree",
+            "name": "Places",
+            "enabled": true,
+            "rect": [
+              0,
+              92,
+              190,
+              300
+            ]
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              10,
+              124,
+              170,
+              32
+            ],
+            "selected": true
+          },
+          {
+            "role": "TreeItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              10,
+              156,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "TreeItem",
+            "name": "Pine",
+            "enabled": true,
+            "rect": [
+              10,
+              188,
+              170,
+              32
+            ],
+            "selected": false
+          },
+          {
+            "role": "Text",
+            "name": "Selected: Lake",
+            "enabled": true,
+            "rect": [
+              214,
+              76,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "3 places",
+            "enabled": true,
+            "rect": [
+              214,
+              100,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Reviews: 1 \u00b7 Removed: 1",
+            "enabled": true,
+            "rect": [
+              214,
+              116,
+              442,
+              16
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Home \u00b7 Previews on \u00b7 Medium \u00b7 50%",
+            "enabled": true,
+            "rect": [
+              214,
+              144,
+              442,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Open Settings",
+            "enabled": true,
+            "rect": [
+              214,
+              168,
+              442,
+              28
+            ]
+          },
+          {
+            "role": "Text",
+            "name": "Still water",
+            "enabled": true,
+            "rect": [
+              214,
+              196,
+              442,
+              24
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

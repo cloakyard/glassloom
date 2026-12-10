@@ -1,0 +1,799 @@
+{
+  "backend": "wayland",
+  "scale": 1,
+  "phases": [
+    {
+      "name": "rest",
+      "actions": 0,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "return",
+      "actions": 8,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "shift-return",
+      "actions": 16,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-held",
+      "actions": 16,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-outside",
+      "actions": 16,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-cancel",
+      "actions": 16,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-back",
+      "actions": 16,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-release",
+      "actions": 17,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-ax",
+      "actions": 18,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-held",
+      "actions": 18,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-outside",
+      "actions": 18,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-cancel",
+      "actions": 18,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-back",
+      "actions": 18,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-release",
+      "actions": 20,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-ax",
+      "actions": 22,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-held",
+      "actions": 22,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-outside",
+      "actions": 22,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-cancel",
+      "actions": 22,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-back",
+      "actions": 22,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-release",
+      "actions": 26,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-ax",
+      "actions": 30,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-held",
+      "actions": 30,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-outside",
+      "actions": 30,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-cancel",
+      "actions": 30,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-back",
+      "actions": 30,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-release",
+      "actions": 38,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-ax",
+      "actions": 46,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-focus",
+      "actions": 46,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        0
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-space",
+      "actions": 47,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        0
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Browse-return",
+      "actions": 55,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        0
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-focus",
+      "actions": 55,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        1
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-space",
+      "actions": 57,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        1
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Details-return",
+      "actions": 65,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        1
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-focus",
+      "actions": 65,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        2
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-space",
+      "actions": 69,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        2
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Remove-return",
+      "actions": 77,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        2
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-focus",
+      "actions": 77,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        3
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-space",
+      "actions": 85,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        3
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Save-return",
+      "actions": 93,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [
+        3
+      ],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "disabled",
+      "actions": 93,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "Browse-blocked",
+      "actions": 93,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "Details-blocked",
+      "actions": 93,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "Remove-blocked",
+      "actions": 93,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "Save-blocked",
+      "actions": 93,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "disabled-return",
+      "actions": 93,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": []
+    },
+    {
+      "name": "plum",
+      "actions": 93,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "restored-return",
+      "actions": 101,
+      "names": [
+        "Browse",
+        "Details",
+        "Remove",
+        "Save"
+      ],
+      "focused": [],
+      "clickable": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ]
+}

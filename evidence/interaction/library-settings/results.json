@@ -1,0 +1,156 @@
+{
+  "light": {
+    "swiftui": {
+      "states": 13,
+      "window_size_pt": [
+        440.0,
+        250.0
+      ],
+      "body_rgb": [
+        255,
+        255,
+        255
+      ],
+      "second_link_action": "AXPress 0",
+      "repeated_shortcut_reused_window": true,
+      "reopen_retained_window_id": true,
+      "second_library_received_edits": true,
+      "strength_percent": [
+        50,
+        75,
+        100
+      ],
+      "places_after_close_typing_and_find": [
+        4,
+        4,
+        1
+      ],
+      "focus_roles": {
+        "opened": "AXTextField",
+        "tracking": "AXTextField",
+        "returned": "AXWindow",
+        "refocused": "AXTextField",
+        "second-return": "AXWindow"
+      },
+      "screenshots_with_confirmed_text": 13
+    },
+    "gpui": {
+      "states": 13,
+      "window_size_pt": [
+        440.0,
+        251.0
+      ],
+      "body_rgb": [
+        255,
+        255,
+        255
+      ],
+      "second_link_action": "AXPress 0",
+      "repeated_shortcut_reused_window": true,
+      "reopen_retained_window_id": false,
+      "second_library_received_edits": true,
+      "strength_percent": [
+        50,
+        75,
+        100
+      ],
+      "places_after_close_typing_and_find": [
+        4,
+        4,
+        1
+      ],
+      "focus_roles": {
+        "opened": "AXWindow",
+        "tracking": "AXWindow",
+        "returned": "AXWindow",
+        "refocused": "AXWindow",
+        "second-return": "AXWindow"
+      },
+      "screenshots_with_confirmed_text": 13
+    },
+    "before": {
+      "window_size_pt": [
+        440.0,
+        343.0
+      ],
+      "places_after_typing": 1
+    }
+  },
+  "dark": {
+    "swiftui": {
+      "states": 13,
+      "window_size_pt": [
+        440.0,
+        250.0
+      ],
+      "body_rgb": [
+        37,
+        36,
+        36
+      ],
+      "second_link_action": "AXPress 0",
+      "repeated_shortcut_reused_window": true,
+      "reopen_retained_window_id": true,
+      "second_library_received_edits": true,
+      "strength_percent": [
+        50,
+        75,
+        100
+      ],
+      "places_after_close_typing_and_find": [
+        4,
+        4,
+        1
+      ],
+      "focus_roles": {
+        "opened": "AXTextField",
+        "tracking": "AXTextField",
+        "returned": "AXWindow",
+        "refocused": "AXTextField",
+        "second-return": "AXWindow"
+      },
+      "screenshots_with_confirmed_text": 13
+    },
+    "gpui": {
+      "states": 13,
+      "window_size_pt": [
+        440.0,
+        251.0
+      ],
+      "body_rgb": [
+        37,
+        36,
+        36
+      ],
+      "second_link_action": "AXPress 0",
+      "repeated_shortcut_reused_window": true,
+      "reopen_retained_window_id": false,
+      "second_library_received_edits": true,
+      "strength_percent": [
+        50,
+        75,
+        100
+      ],
+      "places_after_close_typing_and_find": [
+        4,
+        4,
+        1
+      ],
+      "focus_roles": {
+        "opened": "AXWindow",
+        "tracking": "AXWindow",
+        "returned": "AXWindow",
+        "refocused": "AXWindow",
+        "second-return": "AXWindow"
+      },
+      "screenshots_with_confirmed_text": 13
+    },
+    "before": {
+      "window_size_pt": [
+        440.0,
+        343.0
+      ],
+      "places_after_typing": 1
+    }
+  }
+}

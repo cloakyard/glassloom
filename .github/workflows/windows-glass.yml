@@ -1,0 +1,468 @@
+name: Windows glass comparison
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/windows-glass.yml'
+      - 'ports/windows/**'
+      - 'scripts/prepare'
+      - 'scripts/renderer-patches.py'
+      - 'crates/glassloom/tests/d3d11.rs'
+      - 'crates/glassloom/examples/fields.rs'
+      - 'crates/glassloom/examples/fields/**'
+      - 'crates/glassloom/examples/library.rs'
+      - 'crates/glassloom/examples/library/**'
+      - 'crates/glassloom/examples/indicators.rs'
+      - 'crates/glassloom/examples/indicators/**'
+      - 'crates/glassloom/examples/toolbar.rs'
+      - 'crates/glassloom/examples/toolbar/**'
+      - 'crates/glassloom/examples/images.rs'
+      - 'crates/glassloom/examples/images/**'
+      - 'crates/glassloom/examples/gradients.rs'
+      - 'crates/glassloom/examples/gradients/**'
+      - 'crates/glassloom/examples/shapes.rs'
+      - 'crates/glassloom/examples/shapes/**'
+      - 'reference/interaction/shapes.points'
+      - 'crates/glassloom/examples/surface.rs'
+      - 'crates/glassloom/examples/button_sizes.rs'
+      - 'crates/glassloom/examples/button/grid.rs'
+      - 'crates/glassloom/examples/menu.rs'
+      - 'crates/glassloom/examples/sheet.rs'
+      - 'crates/glassloom/examples/search.rs'
+      - 'crates/glassloom/examples/search/**'
+      - 'crates/glassloom/examples/scroll_glass.rs'
+      - 'crates/glassloom/examples/scroll_glass/**'
+      - 'reference/interaction/search.steps'
+      - 'reference/interaction/nested-scroll-input.json'
+      - 'crates/glassloom/examples/navigation.rs'
+      - 'crates/glassloom/examples/navigation/**'
+      - 'reference/interaction/navigation*.steps'
+      - 'crates/glassloom/examples/forms.rs'
+      - 'crates/glassloom/examples/forms/**'
+      - 'crates/glassloom/examples/stacks.rs'
+      - 'crates/glassloom/examples/stacks/**'
+      - 'crates/glassloom/examples/sidebar.rs'
+      - 'crates/glassloom/examples/sidebar/**'
+      - 'reference/interaction/forms.points'
+      - 'reference/interaction/sidebar*.steps'
+      - 'crates/glassloom/Cargo.toml'
+      - 'scripts/verify-windows.py'
+      - 'scripts/verify-library*.py'
+      - 'scripts/verify-windows-library.py'
+      - 'scripts/verify-windows-fields.py'
+      - 'scripts/verify-windows-layouts.py'
+      - 'scripts/verify-navigation-focus.py'
+      - 'scripts/verify-windows-navigation.py'
+      - 'scripts/verify-windows-search-scroll.py'
+      - 'scripts/verify-bitmap-alignment.py'
+      - 'evidence/interaction/images/windows/before-alignment/**'
+      - 'evidence/interaction/images/windows/alignment-only/**'
+      - 'scripts/verify-windows-progress-groups.py'
+      - 'scripts/verify-indicators.py'
+      - 'scripts/verify-activity.py'
+      - 'scripts/verify-timed.py'
+      - 'reference/interaction/toolbar-motion.json'
+      - 'reference/groups/pointers.csv'
+      - 'scripts/fixture.py'
+      - 'scripts/indicator_motion.py'
+      - 'scripts/toolbar_metrics.py'
+      - 'evidence/interaction/indicators/*/swiftui/**'
+      - 'evidence/interaction/activity/results.json'
+      - 'evidence/interaction/timed/active/*/swiftui/**'
+      - 'evidence/interaction/groups/*/swiftui/**'
+      - 'evidence/interaction/gaps/*/*/swiftui/**'
+      - 'scripts/verify-windows-drawing.py'
+      - 'scripts/verify-images.py'
+      - 'scripts/verify-gradients.py'
+      - 'scripts/verify-shapes.py'
+      - 'scripts/verify-shape-motion.py'
+      - 'evidence/interaction/shapes/motion/mac/*/swiftui/**'
+      - 'scripts/drawing_capture.py'
+      - 'evidence/interaction/images/*/swiftui/**'
+      - 'evidence/interaction/gradients/*/swiftui/**'
+      - 'evidence/interaction/shapes/*/swiftui/**'
+      - 'scripts/verify-windows-overlays.py'
+      - 'scripts/verify-menu.py'
+      - 'scripts/verify-sheet.py'
+      - 'scripts/sheet_pixels.py'
+      - 'evidence/interaction/menu/*/swiftui/**'
+      - 'evidence/interaction/sheet/*/swiftui/**'
+      - 'scripts/verify-search.py'
+      - 'scripts/verify-wheel-diagonals.py'
+      - 'scripts/verify-nested-scroll.py'
+      - 'scripts/verify-scroll-glass.py'
+      - 'evidence/interaction/search/*/swiftui/**'
+      - 'evidence/interaction/scroll-glass/regular-rim/mac/notches/*/*/forward/swiftui/**'
+      - 'scripts/verify-navigation.py'
+      - 'evidence/interaction/navigation/*/swiftui/**'
+      - 'evidence/interaction/navigation/focus/*/*/swiftui/**'
+      - 'scripts/verify-windows-links.py'
+      - 'scripts/verify-links.py'
+      - 'scripts/verify-stacks.py'
+      - 'evidence/interaction/links/navigation/*/swiftui/**'
+      - 'evidence/interaction/stacks/*/swiftui/**'
+      - 'scripts/verify-sidebar.py'
+      - 'scripts/verify-forms.py'
+      - 'evidence/interaction/forms/light/swiftui/**'
+      - 'evidence/interaction/sidebar/**/swiftui/**'
+      - 'evidence/interaction/fields/ranges/light/swiftui/**'
+      - 'reference/interaction/LibraryActionReadback.swift'
+      - 'crates/glassloom/src/**'
+      - 'Cargo.lock'
+      - 'evidence/macos/**/steps-*.png'
+      - 'evidence/interaction/library*/light/swiftui/**'
+      - 'patches/*.patch'
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 55
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /.github/workflows/
+            /crates/glassloom/
+            /patches/
+            /ports/windows/
+            /scripts/
+            /src/
+            /reference/interaction/toolbar-motion.json
+            /reference/interaction/navigation*.steps
+            /reference/interaction/search.steps
+            /reference/interaction/nested-scroll-input.json
+            /reference/interaction/shapes.points
+            /reference/interaction/forms.points
+            /reference/interaction/sidebar*.steps
+            /evidence/macos/steps-*.png
+            /evidence/macos/dark/steps-*.png
+            /evidence/macos/strength/steps-swiftui-frosted.png
+            /evidence/macos/dark/strength/steps-swiftui-frosted.png
+      - name: Prepare pinned GPUI
+        shell: bash
+        run: |
+          ./scripts/prepare
+          ./scripts/prepare
+      - name: Record native environment
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/windows-study | Out-Null
+          $os = Get-CimInstance Win32_OperatingSystem
+          Add-Type -Name Multimedia -Namespace Glassloom -MemberDefinition '[System.Runtime.InteropServices.DllImport("winmm.dll")] public static extern uint waveOutGetNumDevs();'
+          @{
+            os = $os.Caption
+            build = $os.BuildNumber
+            architecture = $os.OSArchitecture
+            narrator_installed = Test-Path "$env:windir/System32/Narrator.exe"
+            audio_service = (Get-Service Audiosrv).Status.ToString()
+            wave_output_devices = [Glassloom.Multimedia]::waveOutGetNumDevs()
+            display_adapters = @(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion)
+            rust = (rustc -V)
+            revision = $env:GITHUB_SHA
+            run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          } | ConvertTo-Json -Depth 3 | Set-Content target/windows-study/environment.json
+      - id: cargo-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: windows-2022-msvc-glass-v1-
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
+      - name: Build native tests and library
+        id: build
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: steps.cargo-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+      - name: Install image tools
+        run: python -m pip install Pillow numpy comtypes==1.4.14
+      - name: Run native D3D11 WARP readback
+        env:
+          GLASSLOOM_WARP_OUTPUT: ${{ github.workspace }}/target/windows-study/warp
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked -p glassloom --features windows-glass --test d3d11 -- --nocapture | tee target/windows-study/warp.txt
+          grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
+          grep -Fx 'test warp_renders_the_six_swiftui_tonal_fixtures ... ok' target/windows-study/warp.txt
+          python scripts/verify-windows.py target/windows-study/warp --warp
+      - name: Record toolbar press, reversal and release in light and dark
+        run: python ports/windows/toolbar_motion.py target/debug/examples/library.exe target/windows-study/toolbar-motion
+      - name: Replay toolbar drag cancellation and re-entry
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: python ports/windows/library.py --toolbar-drag target/debug/examples/library.exe target/windows-study/toolbar-drag
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-toolbar-motion
+          path: |
+            target/windows-study/environment.json
+            target/windows-study/toolbar-motion/
+            target/windows-study/toolbar-drag/
+      - name: Replay progress values, waiting motion and grouped toolbar input
+        run: python ports/windows/progress_groups.py target/debug/examples target/windows-study
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-progress-groups
+          path: |
+            target/windows-study/environment.json
+            target/windows-study/indicators-*/
+            target/windows-study/groups-*/
+      - name: Replay bitmap, gradient and shape examples in both appearances
+        run: python ports/windows/drawing.py target/debug/examples target/windows-study
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-drawing
+          path: |
+            target/windows-study/environment.json
+            target/windows-study/images-*/
+            target/windows-study/gradients-*/
+            target/windows-study/shapes-*/
+      - name: Replay standalone menus and confirmation sheets
+        env:
+          GLASS_TRACE_FIXTURE: '1'
+        shell: bash
+        run: |
+          python ports/windows/overlays.py target/debug/examples target/windows-study
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-overlays
+          path: |
+            target/windows-study/environment.json
+            target/windows-study/menu-*/
+            target/windows-study/sheet-*/
+      - name: Replay search and nested wheel input in both appearances
+        env:
+          GLASS_TRACE_FIXTURE: '1'
+        shell: bash
+        run: |
+          for theme in light dark; do
+            python ports/windows/search_scroll.py "$theme" target/debug/examples target/windows-study
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-search-scroll
+          path: |
+            target/windows-study/environment.json
+            target/windows-study/search-*/
+            target/windows-study/scroll-*/
+      - name: Replay links and label styles in both appearances
+        shell: bash
+        run: |
+          python ports/windows/links.py target/debug/examples/button_sizes.exe target/windows-study/links-light
+          python ports/windows/links.py --dark target/debug/examples/button_sizes.exe target/windows-study/links-dark
+      - name: Compare wide and compact stacks in both appearances
+        shell: bash
+        run: |
+          python ports/windows/stacks.py target/debug/examples/stacks.exe target/windows-study/stacks-light
+          python ports/windows/stacks.py --dark target/debug/examples/stacks.exe target/windows-study/stacks-dark
+      - name: Replay navigation paths, tab selection and focused links in both appearances
+        shell: bash
+        run: |
+          python ports/windows/navigation.py target/debug/examples/navigation.exe target/windows-study/path-light
+          python ports/windows/navigation.py --dark target/debug/examples/navigation.exe target/windows-study/path-dark
+      - name: Operate shared Settings controls through UI Automation
+        shell: bash
+        run: python ports/windows/library.py --settings-access target/debug/examples/library.exe target/windows-study/settings-access
+      - name: Replay form layout and keyboard input
+        run: python ports/windows/layouts.py forms target/debug/examples/forms.exe target/windows-study/forms
+      - name: Replay sidebar sections and keyboard scrolling
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          for study in sidebar sidebar-scroll sidebar-scroll-215; do
+            python ports/windows/layouts.py "$study" target/debug/examples/sidebar.exe "target/windows-study/$study"
+          done
+      - name: Select and replace text through the Windows field provider
+        shell: bash
+        run: python ports/windows/field_ranges.py target/debug/examples/fields.exe target/windows-study/field-ranges
+      - name: Replay the library on the Windows desktop
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          python ports/windows/library.py target/debug/examples/library.exe target/windows-study/library
+      - name: Replay library navigation and selection
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          python ports/windows/library.py --navigation target/debug/examples/library.exe target/windows-study/navigation
+      - name: Replay row commands and dismissal
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          python ports/windows/library.py --actions target/debug/examples/library.exe target/windows-study/actions
+      - name: Operate the library through UI Automation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: python ports/windows/library.py --accessibility target/debug/examples/library.exe target/windows-study/accessibility
+      - name: Compare the live glass and opaque windows across resize
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          python ports/windows/library.py --surface target/debug/examples/surface.exe target/windows-study/surface/glass
+          cargo build --locked -p glassloom --example surface
+          python ports/windows/library.py --surface target/debug/examples/surface.exe target/windows-study/surface/opaque
+          python ports/windows/verify-surface.py target/windows-study/surface
+      - name: Probe Narrator's last spoken phrase on the disposable runner
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: powershell
+        env:
+          GLASSLOOM_DISPOSABLE_DESKTOP: '1'
+        run: ./ports/windows/narrator.ps1 target/debug/examples/library.exe target/windows-study/narrator.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-glass
+          path: target/windows-study/
+          if-no-files-found: warn
+
+  library-readback:
+    needs: native
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/verify-library*.py
+            /reference/interaction/toolbar-motion.json
+            /evidence/interaction/library-toolbar-motion/mac/*/swiftui/
+            /scripts/verify-windows-library.py
+            /scripts/verify-windows-fields.py
+            /scripts/verify-windows-layouts.py
+            /scripts/verify-navigation-focus.py
+            /scripts/verify-windows-navigation.py
+            /scripts/verify-windows-search-scroll.py
+            /evidence/interaction/images/windows/before-alignment/
+            /evidence/interaction/images/windows/alignment-only/
+            /scripts/verify-bitmap-alignment.py
+            /reference/groups/pointers.csv
+            /scripts/verify-windows-progress-groups.py
+            /scripts/verify-indicators.py
+            /scripts/verify-activity.py
+            /scripts/verify-timed.py
+            /scripts/indicator_motion.py
+            /scripts/fixture.py
+            /scripts/toolbar_metrics.py
+            /evidence/interaction/indicators/*/swiftui/
+            /evidence/interaction/activity/results.json
+            /evidence/interaction/timed/active/*/swiftui/
+            /evidence/interaction/groups/*/swiftui/
+            /evidence/interaction/gaps/*/*/swiftui/
+            /scripts/verify-windows-drawing.py
+            /scripts/verify-images.py
+            /scripts/verify-gradients.py
+            /scripts/verify-shapes.py
+            /scripts/verify-shape-motion.py
+            /evidence/interaction/shapes/motion/mac/*/swiftui/
+            /scripts/drawing_capture.py
+            /evidence/interaction/images/*/swiftui/
+            /evidence/interaction/gradients/*/swiftui/
+            /evidence/interaction/shapes/*/swiftui/
+            /crates/glassloom/examples/images/coast.rgba
+            /scripts/verify-windows-overlays.py
+            /scripts/verify-menu.py
+            /scripts/verify-sheet.py
+            /scripts/sheet_pixels.py
+            /evidence/interaction/menu/*/swiftui/
+            /evidence/interaction/sheet/*/swiftui/
+            /scripts/verify-search.py
+            /scripts/verify-wheel-diagonals.py
+            /scripts/verify-nested-scroll.py
+            /scripts/verify-scroll-glass.py
+            /reference/interaction/nested-scroll-input.json
+            /evidence/interaction/search/*/swiftui/
+            /evidence/interaction/scroll-glass/regular-rim/mac/notches/*/*/forward/swiftui/
+            /scripts/verify-navigation.py
+            /evidence/interaction/navigation/*/swiftui/
+            /evidence/interaction/navigation/focus/*/*/swiftui/
+            /scripts/verify-windows-links.py
+            /scripts/verify-links.py
+            /scripts/verify-stacks.py
+            /evidence/interaction/links/navigation/*/swiftui/
+            /evidence/interaction/stacks/*/swiftui/
+            /scripts/verify-forms.py
+            /scripts/verify-sidebar.py
+            /reference/interaction/sidebar.steps
+            /evidence/interaction/forms/light/swiftui/
+            /evidence/interaction/sidebar/light/swiftui/
+            /evidence/interaction/sidebar/scroll/light/swiftui/
+            /evidence/interaction/sidebar/scroll-215/light/swiftui/
+            /evidence/interaction/fields/ranges/light/swiftui/
+            /ports/windows/window_pixels.py
+            /reference/interaction/LibraryActionReadback.swift
+            /evidence/interaction/library*/light/swiftui/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-glass
+          path: target/windows-study
+      - name: Read the Windows screenshots and compare with SwiftUI
+        run: |
+          python3 -m venv target/grading
+          target/grading/bin/pip install Pillow numpy
+          xcrun swiftc reference/interaction/LibraryActionReadback.swift -o target/read-text
+          for theme in light dark; do
+            target/grading/bin/python scripts/verify-windows-progress-groups.py "$theme" --capture target/windows-study
+            target/grading/bin/python scripts/verify-windows-drawing.py "$theme" --capture target/windows-study
+            target/grading/bin/python scripts/verify-windows-overlays.py "$theme" --capture target/windows-study
+            target/grading/bin/python scripts/verify-windows-search-scroll.py "$theme" --capture target/windows-study
+            target/grading/bin/python scripts/verify-windows-navigation.py "$theme" "target/windows-study/path-$theme"
+            target/grading/bin/python scripts/verify-navigation-focus.py "$theme" --windows "target/windows-study/path-$theme/focus" --require-match
+            target/grading/bin/python scripts/verify-windows-links.py "$theme" "target/windows-study/links-$theme"
+            target/grading/bin/python scripts/verify-stacks.py "target/windows-study/stacks-$theme" --windows "$theme"
+          done
+          target/grading/bin/python scripts/verify-bitmap-alignment.py --capture target/windows-study
+          for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
+            target/grading/bin/python scripts/verify-windows-layouts.py "$study" "target/windows-study/$study"
+          done
+          target/read-text target/windows-study/settings-access
+          target/grading/bin/python scripts/verify-library-settings-access.py target/windows-study/settings-access
+          target/grading/bin/python scripts/verify-windows-fields.py target/windows-study/field-ranges
+          target/read-text target/windows-study/library
+          target/grading/bin/python scripts/verify-library-settings.py target/windows-study/library --windows
+          for theme in light dark; do
+            target/read-text "target/windows-study/toolbar-motion/$theme"
+          done
+          target/grading/bin/python scripts/verify-library-toolbar-motion.py target/windows-study/toolbar-motion --windows
+          target/read-text target/windows-study/toolbar-drag
+          target/grading/bin/python scripts/verify-library-toolbar-drag.py target/windows-study/toolbar-drag --windows
+          for study in navigation actions; do
+            target/read-text "target/windows-study/$study"
+            target/grading/bin/python scripts/verify-windows-library.py "$study" "target/windows-study/$study"
+          done
+          target/read-text target/windows-study/accessibility
+          target/grading/bin/python scripts/verify-library-accessibility.py target/windows-study/accessibility --navigation target/windows-study/navigation --actions target/windows-study/actions
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: library-readback
+          path: |
+            target/windows-study/path-*/focus/rings-keyboard-on.json
+            target/windows-study/*/readback.json
+            target/windows-study/alignment.json
+            target/windows-study/*/results.json
