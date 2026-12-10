@@ -199,6 +199,38 @@ def operate(window, operation, role, name, *value):
                     str(window), operation, role, name, *value], check=True, timeout=20)
 
 
+def settings_return(executable, output):
+    with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, _):
+        def library(state, count):
+            return capture(state, "Place Library", count)
+
+        first = library("first", 1)
+        key(first, ord("F"), ctrl=True)
+        key(first, ord("P"))
+        assert library("first-filtered", 1) == first
+        operate(first, "invoke", "Button", "New Window")
+        second = library("second", 2)
+        assert first != second
+        key(second, ord("F"), ctrl=True)
+        key(second, ord("L"))
+        key(second, ord("A"))
+        assert library("second-filtered", 2) == second
+        key(second, 0xBC, ctrl=True)
+        panel = capture("settings", "Library Settings", 3)
+        key(panel, ord("W"), ctrl=True)
+        assert library("second-return", 2) == second
+        key(second, ord("Z"))
+        assert library("second-typed", 2) == second
+        key(second, ord("F"), ctrl=True)
+        key(second, ord("A"), ctrl=True)
+        key(second, ord("K"))
+        assert library("second-refocused", 2) == second
+        key(second, ord("W"), ctrl=True)
+        assert library("first-return", 1) == first
+        key(first, ord("Z"))
+        assert library("first-typed", 1) == first
+
+
 def settings_access(executable, output):
     """Change shared preferences with both library windows already open."""
     with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, _):

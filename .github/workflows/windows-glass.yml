@@ -287,6 +287,8 @@ jobs:
       - name: Operate shared Settings controls through UI Automation
         shell: bash
         run: python ports/windows/library.py --settings-access target/debug/examples/library.exe target/windows-study/settings-access
+      - name: Verify keyboard routing after closing two windows
+        run: python ports/windows/library.py --settings-return target/debug/examples/library.exe target/windows-study/settings-return
       - name: Replay form layout and keyboard input
         run: python ports/windows/layouts.py forms target/debug/examples/forms.exe target/windows-study/forms
       - name: Replay sidebar sections and keyboard scrolling
@@ -442,6 +444,8 @@ jobs:
           done
           target/read-text target/windows-study/settings-access
           target/grading/bin/python scripts/verify-library-settings-access.py target/windows-study/settings-access
+          target/read-text target/windows-study/settings-return
+          target/grading/bin/python scripts/verify-library-settings-return.py target/windows-study/settings-return --windows
           target/grading/bin/python scripts/verify-windows-fields.py target/windows-study/field-ranges
           target/read-text target/windows-study/library
           target/grading/bin/python scripts/verify-library-settings.py target/windows-study/library --windows
