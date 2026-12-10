@@ -227,13 +227,15 @@ def package(inputs, archives, candidate=None):
         if candidate:
             # The workspace contains both GPUI revisions. Verify builds in the
             # target-specific consumers instead of building every member on this host.
-            run(work, "cargo", "publish", "--registry", "crates-io", "--locked", "--workspace", "--dry-run", "--no-verify")
+            publish_target = work / "target/publish"
+            run(work, "cargo", "publish", "--registry", "crates-io", "--locked", "--workspace",
+                "--dry-run", "--no-verify", "--target-dir", publish_target)
             sums = []
             for name in sorted(names):
                 filename = f"{name}-{version}.crate"
                 archive = archives / filename
                 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-                if (work / "target/package" / filename).read_bytes() != archive.read_bytes():
+                if (publish_target / "package/tmp-registry" / filename).read_bytes() != archive.read_bytes():
                     raise ValueError(f"Publish dry run changed {filename}")
                 sums.append(f"{digest}  {filename}\n")
             (archives / "SHA256SUMS").write_text("".join(sums))

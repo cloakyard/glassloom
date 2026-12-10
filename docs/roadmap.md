@@ -22,7 +22,9 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 ## After 0.1
 
-**Release handoff · December 10, 2026.** The showcase is live. The 0.1.0 candidate passed its external API suite on macOS, Linux and Windows. The remaining publication steps are physical Linux and Windows GPU checks, confirmation of registry ownership, publication of the reviewed archives and a clean public install on each operating system. Follow the [release runbook](../release/0.1.0/README.md) and the [registry checklist](#cratesio-release).
+**Release handoff · December 10, 2026.** The searchable install guide is live. The 0.1.0 candidate passed its external API suite on macOS, Linux and Windows. The build from `main` reproduced all 13 reviewed archives. [Candidate verification](../release/0.1.0/verification.md)
+
+Before publication, run the candidate on physical Linux and Windows GPUs and confirm the maintainer can publish all 13 crate names. After upload, verify a fresh public install and the slider on each operating system. [Release runbook](../release/0.1.0/README.md) · [Registry checklist](#cratesio-release)
 
 | When | Work to pick up | Evidence to record |
 | --- | --- | --- |

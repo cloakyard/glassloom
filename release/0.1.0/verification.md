@@ -4,6 +4,16 @@ The current [0.1.0 archives](SHA256SUMS) passed a locked workspace publish dry r
 
 The refreshed candidate passed all 16 external API tests in each of four configurations covering macOS Metal, Linux wgpu, Windows default and Windows with `windows-glass`. Each app had Glassloom as its sole direct dependency. macOS passed the slider accessibility replay. The Linux X11 and Wayland replay matched all 56 resting images at 1× and 2× across both appearances. Ubuntu independently reproduced every archive checksum, and the native Windows runner checked surface resize and restore. [Candidate build and Windows tests](https://github.com/cloakyard/glassloom/actions/runs/48483448418)
 
+## Candidate from main
+
+On December 10, 2026, macOS and Ubuntu independently rebuilt all 13 archives from `c0a1b3ba`. The downloaded CI artifact matched every reviewed SHA-256. Glassloom itself has SHA-256 `96b0803ecf1a7249ea76b249d6353bdba5c5a02d2410708999bd9145fa71ec88`. A locked Linux Rustdoc build from the staged workspace produced the library index and the `GlassSlider` reference. [Merge commit](https://github.com/cloakyard/glassloom/commit/c0a1b3baf493790d6b9a65350af8a757b5c481cd) · [Candidate workflow and artifacts](https://github.com/cloakyard/glassloom/actions/runs/48485338872)
+
+An isolated Cargo publish dry run from the retained workspace reproduced all 13 archive hashes. Windows MSVC passed all 16 external API tests in both the default configuration and with `windows-glass`. The glass and opaque captures differed in 15,481 capsule pixels. Physical Windows and Linux GPU checks remain open.
+
+The production docs passed keyboard search, mobile navigation and JavaScript-disabled navigation in Chromium, Firefox and WebKit. Each browser loaded the light and dark slab marks on the showcase and docs. The live social card, favicon, both logo images and downloadable slider matched the files in the merge commit byte for byte. [Production install guide](https://glassloom.cloakyard.com/docs/install-from-cratesio/)
+
+## Earlier rehearsal
+
 The platform results below describe the earlier 0.1.0 rehearsal (Glassloom SHA-256 `a6ab6128af4f0bffbdc6b907c4d2c29eebe43d41592ceed668b6e9433b0fcb4c`).
 
 | Check | Result |
