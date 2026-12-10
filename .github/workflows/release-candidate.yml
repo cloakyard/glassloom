@@ -10,6 +10,7 @@ on:
       - 'release/0.1.0/SHA256SUMS'
       - 'scripts/check-registry'
       - 'scripts/registry_linux.py'
+      - 'scripts/renderer-patches.py'
 
 permissions:
   contents: read

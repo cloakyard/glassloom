@@ -4,12 +4,13 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
 def apply(directory, patch, reverse=False):
-    if os.name == "nt":
-        # Git Bash patch rejects interior hunks with uneven leading/trailing context at -F0.
+    if sys.platform != "darwin":
+        # GNU patch rejects interior hunks with uneven leading/trailing context at -F0.
         # git apply checks all supplied context and keeps the source line endings.
         args = ["git", "-c", "core.autocrlf=false", "apply", "--unidiff-zero", "--whitespace=nowarn"]
         if reverse:
@@ -36,7 +37,7 @@ def prepare(tree, patches, pristine=False):
                     if line.startswith("+++ b/")})
     with tempfile.TemporaryDirectory(dir=tree.parent) as temp:
         stage = Path(temp)
-        if os.name == "nt":
+        if sys.platform != "darwin":
             subprocess.run(["git", "init", "-q"], cwd=stage, check=True)
         for path in paths:
             (stage / path).parent.mkdir(parents=True, exist_ok=True)
