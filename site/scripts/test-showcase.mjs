@@ -8,16 +8,18 @@ async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
   const film = page.locator("video");
   await page.waitForFunction(() => document.querySelector("video")?.readyState >= 1);
-  assert.deepEqual(await film.evaluate(v => [v.videoWidth, v.videoHeight, v.paused]), [1280, 720, true]);
+  assert.deepEqual(await film.evaluate(v => [v.videoWidth, v.videoHeight, v.paused]), [1920, 1080, true]);
   await film.evaluate(v => {
     v.textTracks[0].mode = "hidden";
     v.muted = true;
     return v.play();
   });
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2);
-  assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 280);
-  await film.evaluate(v => { v.pause(); v.currentTime = 15; });
-  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("bridge"));
+  assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 240);
+  await film.evaluate(v => { v.pause(); v.currentTime = 8.5; });
+  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("180%"));
+  await film.evaluate(v => { v.currentTime = 11.5; });
+  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("One pick"));
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
   assert.equal(href, await film.locator("source").getAttribute("src"));
 }

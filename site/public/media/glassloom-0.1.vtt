@@ -1,43 +1,26 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000 line:5%
-[Glass chimes and a low pulse]
-A coffee cup slides under two glass buttons.
+00:00:00.000 --> 00:00:03.750 line:7%
+[Upright piano] The cover shot.
+A river winds through sunlit mountains.
 
-00:00:04.000 --> 00:00:06.700
-On a contour map, the Rust surface
-changes from Clear to Regular.
+00:00:03.750 --> 00:00:05.500 line:7%
+Fieldwork opens on River delta.
 
-00:00:06.700 --> 00:00:09.500
-At full strength the map softens
-behind the Frosted surface.
+00:00:05.500 --> 00:00:07.000 line:7%
+Next photo reveals Black sand.
 
-00:00:09.500 --> 00:00:11.833
-SwiftUI on the left, Glassloom on the right.
-Both switch thumbs lift and stretch.
+00:00:07.000 --> 00:00:10.650 line:7%
+[Marimba rises over bass and shaker]
+The glass slider zooms the surf to 180%.
 
-00:00:11.833 --> 00:00:14.000
-The drag reverses. Both thumbs
-return to the left on release.
+00:00:10.650 --> 00:00:12.700 line:7%
+Keep photo turns blue. One pick.
 
-00:00:14.000 --> 00:00:16.500
-A narrow bridge of glass forms
-as two toolbar buttons meet.
+00:00:12.700 --> 00:00:18.400 line:7%
+The Rust call for a Regular glass surface
+appears beside a close-up of the slider.
 
-00:00:16.500 --> 00:00:18.000
-Orange stripes bend through the glass.
-The plus and minus signs stay still.
-
-00:00:18.000 --> 00:00:20.000 line:5%
-An edit in Rust Settings on macOS.
-
-00:00:20.000 --> 00:00:22.000 line:5%
-The same window on Linux.
-
-00:00:22.000 --> 00:00:24.000 line:5%
-Windows shows the same controls
-and the same edited settings.
-
-00:00:24.000 --> 00:00:28.000 line:5%
-Glassloom. Liquid Glass for Rust.
-Explore glassloom.cloakyard.com.
+00:00:18.400 --> 00:00:24.000 line:7%
+Glassloom. Liquid Glass for native Rust apps.
+glassloom.cloakyard.com/docs

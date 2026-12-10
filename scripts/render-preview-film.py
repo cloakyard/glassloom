@@ -1,289 +1,285 @@
 #!/usr/bin/env python3
-"""Edit the Glassloom 0.1 film from recorded renderer pixels and score it at 120 bpm."""
+"""Cut the Fieldwork product introduction from the recorded Glassloom window."""
+
 from functools import lru_cache
-from io import BytesIO
+import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
-import wave
 
 import numpy as np
-from PIL import Image, ImageCms, ImageDraw, ImageFont
-
-from scroll_metrics import Recording, registration
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-CAPTURES = ROOT / "evidence/interaction"
+FILM = ROOT / "artwork/film"
 DEST = ROOT / "site/public/media"
-W, H, FPS = 1280, 720, 30
-PAPER, INK, WHITE, MINT = "#f7f6ef", "#132d30", "#fcfaf2", "#c9efe2"
-LANCZOS = Image.Resampling.LANCZOS
-SRGB = ImageCms.createProfile("sRGB")
+PHOTOS = ROOT / "crates/glassloom/examples/fieldwork"
+sys.path.insert(0, str(FILM))
+from score import render as render_score
+
+W, H, FPS = 1920, 1080, 30
+DURATION, DEMO_START, CODE_START, END_START = 24, 3.75, 12.7, 18.4
+PAPER, INK, WHITE, MUTED = "#f4f1e8", "#122c2c", "#fffaf0", "#bbd4cb"
+RESAMPLE = Image.Resampling.LANCZOS
 
 
 @lru_cache(None)
 def font(size, face):
-    options = {
+    paths = {
         "sans": ("/System/Library/Fonts/HelveticaNeue.ttc", 10, "DejaVuSans.ttf"),
-        "italic": ("/System/Library/Fonts/Supplemental/Georgia Italic.ttf", 0, "DejaVuSerif-Italic.ttf"),
+        "serif": (
+            "/System/Library/Fonts/Supplemental/Georgia Italic.ttf",
+            0,
+            "DejaVuSerif-Italic.ttf",
+        ),
         "mono": ("/System/Library/Fonts/Menlo.ttc", 0, "DejaVuSansMono.ttf"),
     }
-    path, index, fallback = options[face]
+    name, index, substitute = paths[face]
     try:
-        return ImageFont.truetype(path, size, index=index)
+        return ImageFont.truetype(name, size, index=index)
     except OSError:
-        return ImageFont.truetype(fallback, size)
+        return ImageFont.truetype(substitute, size)
 
 
-def text(im, xy, words, size, color=INK, face="sans", anchor="lt"):
-    ImageDraw.Draw(im).text(xy, words, font=font(size, face), fill=color, anchor=anchor)
+def text(im, xy, value, size, color, face="sans", anchor="lt"):
+    ImageDraw.Draw(im).text(xy, value, font=font(size, face), fill=color, anchor=anchor)
 
 
-@lru_cache(None)
-def asset(path):
-    with Image.open(ROOT / path) as src:
-        rgba = src.convert("RGBA")
-        if profile := src.info.get("icc_profile"):
-            rgb = ImageCms.profileToProfile(src.convert("RGB"), BytesIO(profile), SRGB)
-            rgba = rgb.convert("RGBA")
-            rgba.putalpha(src.convert("RGBA").getchannel("A"))
-        return rgba
+def ease(x):
+    x = min(1, max(0, x))
+    return x * x * (3 - 2 * x)
 
 
-def ease(t):
-    t = min(1, max(0, t))
-    return t*t*(3-2*t)
-
-
-def camera(art, center, width, size=(W, H)):
-    """Frame a source-pixel region without stretching it."""
+def crop(im, center, width, size):
     height = width * size[1] / size[0]
     x, y = center
-    box = (x-width/2, y-height/2, x+width/2, y+height/2)
-    return art.transform(size, Image.Transform.EXTENT, box, Image.Resampling.BICUBIC)
+    return im.transform(
+        size,
+        Image.Transform.EXTENT,
+        (x - width / 2, y - height / 2, x + width / 2, y + height / 2),
+        Image.Resampling.BICUBIC,
+    )
 
 
 @lru_cache(None)
-def lower_scrim():
-    alpha = np.clip((np.linspace(0, 1, H) - .47) / .51, 0, 1) ** 1.35
-    return Image.fromarray(np.repeat((210*alpha)[:, None], W, axis=1).astype("uint8"))
+def photo(name):
+    with Image.open(PHOTOS / name) as src:
+        return src.convert("RGB")
 
 
-def crop_frames(source, dimensions, count, start=0):
-    cmd = ["ffmpeg", "-v", "error", "-ss", str(start), "-i", str(CAPTURES/source),
-           "-an", "-frames:v", str(count), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as decoder:
-        length = dimensions[0]*dimensions[1]*3
-        for i in range(count):
-            raw = decoder.stdout.read(length)
-            if len(raw) != length:
-                raise ValueError(f"{source} ended at frame {i} of {count}")
-            yield Image.frombytes("RGB", dimensions, raw)
-        if decoder.wait():
-            raise RuntimeError(f"Could not decode {source}")
+@lru_cache(None)
+def opening_shade():
+    y, x = np.ogrid[0:H, 0:W]
+    alpha = 190 * np.clip((y / H - 0.30) / 0.7, 0, 1) ** 0.85 + 28 * (1 - x / W)
+    return Image.fromarray(alpha.astype("uint8"))
 
 
-def coffee(count):
-    # Put the recorded GPUI crop back into its source photograph at the measured
-    # scroll offset. Convert the display readback to the photograph's sRGB space.
-    register = registration("photo", "light")
-    rec = Recording(CAPTURES/"content/photo/light/gpui", "light", register)
-    offsets = register(rec.images)
-    photo = asset("reference/groups/coffee.png").convert("RGB")
-    with Image.open(ROOT/"evidence/macos/swiftui-clear.png") as native:
-        transform = ImageCms.buildTransform(BytesIO(native.info["icc_profile"]), SRGB, "RGB", "RGB")
-    for i in range(count):
-        t = i / FPS
-        idx = max(0, np.searchsorted(rec.times, 500*t, side="right")-1)
-        y = int(72+2*offsets[idx])
-        plate = photo.copy()
-        control = ImageCms.applyTransform(Image.fromarray(rec.images[idx]), transform)
-        plate.paste(control, (140, y))
-        width = 308 + 130*ease(t/3.3)
-        # Follow the lens until the bottom of the source photo enters the shot.
-        im = camera(plate, (290, min(y+64+.105*width, photo.height-width*H/W/2)), width)
-        im.paste((11, 31, 32), (0, 0, W, H), lower_scrim())
-        text(im, (55, 515), "Glassloom", 94, WHITE)
-        text(im, (58, 624), "Liquid Glass for native Rust apps", 36, WHITE)
-        text(im, (1221, 650), "GPUI   /   ½ speed", 22, WHITE, "mono", "rt")
-        yield im
+def opening(t):
+    src = photo("river.jpg")
+    u = ease(t / DEMO_START)
+    im = crop(
+        src,
+        (src.width * (0.49 + 0.01 * u), src.height * 0.53),
+        src.width * (0.89 + 0.04 * u),
+        (W, H),
+    )
+    im.paste((11, 28, 32), (0, 0, W, H), opening_shade())
+    text(im, (83, 615), "The cover shot.", 165, WHITE, "serif")
+    text(im, (91, 847), "A Rust photo viewer built with Glassloom.", 51, WHITE)
+    return im
 
 
-def materials(count):
-    atlas = asset("evidence/interaction/scroll-glass/regular-rim/charts/light/gpui-strength.webp")
-    w, h = atlas.width//7, atlas.height//3
-    tiles = [atlas.crop((i%7*w, i//7*h, (i%7+1)*w, (i//7+1)*h)).convert("RGB") for i in range(21)]
-    for i in range(count):
-        t = i/FPS
-        index = round(10*ease((t-.65)/1.45) + 10*ease((t-2.95)/1.45))
-        im = Image.new("RGB", (W, H), INK)
-        # The split leaves almost all of the lens visible at small screen sizes.
-        panel = camera(tiles[index], (w*.5,h*.5), 490+26*ease(t/5), (850,720))
-        im.paste(panel, (430, 0))
-        text(im, (54, 133), "Glass strength", 36, MINT)
-        preset = "Clear" if index < 5 else "Regular" if index < 15 else "Frosted"
-        text(im, (50, 209), preset, 94, WHITE, "italic")
-        text(im, (56, 362), f"{index*5}%", 64, WHITE)
-        draw = ImageDraw.Draw(im)
-        for tick in range(21):
-            x = 58+17*tick
-            tick_height = 37 if tick % 5 == 0 else 20
-            draw.rectangle((x, 497-tick_height, x+3, 497), fill=MINT if tick <= index else "#52736d")
-        text(im, (55, 584), "GlassSurface::at_strength", 25, MINT, "mono")
-        text(im, (55, 625), f"({index/20:.2f}, px(22.))", 26, WHITE, "mono")
-        yield im
+def decode(start, frames):
+    cmd = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-ss",
+        str(start),
+        "-i",
+        str(FILM / "fieldwork.mp4"),
+        "-vf",
+        f"fps={FPS},crop=1800:1080:0:66",
+        "-frames:v",
+        str(frames),
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-",
+    ]
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as process:
+        for _ in range(frames):
+            data = process.stdout.read(1800 * 1080 * 3)
+            if len(data) != 1800 * 1080 * 3:
+                raise RuntimeError("Fieldwork recording ended before the edit point")
+            yield Image.frombytes("RGB", (1800, 1080), data)
+        if process.wait():
+            raise RuntimeError("Fieldwork decode failed")
 
 
-def switches(count):
-    start = .6
-    frames = crop_frames("switch/light.mp4", (664,312), count, start)
-    for i, src in enumerate(frames):
-        t = i/FPS + start
-        phase = "Press." if t < 44/FPS else "Drag." if t < 88/FPS else "Reverse." if t < 132/FPS else "Release."
-        im = Image.new("RGB", (W,H), src.getpixel((11,75)))
-        text(im, (W//2, 73), phase, 101, WHITE, "italic", "mt")
-        for x, left, name in [(320,8,"SwiftUI"), (960,336,"Glassloom")]:
-            panel = src.crop((left,72,left+320,280)).resize((550,358), LANCZOS)
-            im.paste(panel, (x-275, 189))
-            text(im, (x, 553), name, 37, WHITE, anchor="mt")
-        ImageDraw.Draw(im).line((640, 239, 640, 496), fill="#9bc4c8", width=1)
-        text(im, (640,646), "Paired macOS captures   /   ½ speed", 22, WHITE, "mono", "mt")
-        yield im
+def cursor(plate, t, events):
+    # The capture hides the OS cursor. Show the positions posted to the
+    # window, easing between clicks and following the original drag samples.
+    times = [e["t"] for e in events]
+    i = int(np.searchsorted(times, t))
+    a, b = events[max(0, i - 1)], events[min(i, len(events) - 1)]
+    if i == 0:
+        a = dict(t=0.0, x=525.0, y=333.0)
+    span = b["t"] - a["t"]
+    f = ease((t - a["t"]) / span) if span else 0
+    x = (a["x"] + (b["x"] - a["x"]) * f) * 2
+    y = (a["y"] + (b["y"] - a["y"]) * f) * 2 - 66
+    draw = ImageDraw.Draw(plate)
+    shape = [(0, 0), (4, 34), (12, 25), (22, 39), (28, 35), (18, 21), (32, 20)]
+    points = [(round(x + dx), round(y + dy)) for dx, dy in shape]
+    draw.polygon(points, fill="#fcfaf3")
+    draw.line(points + [points[0]], fill="#183034", width=3, joint="curve")
 
 
-def toolbar(count, stripes=False):
-    if stripes:
-        frames = crop_frames("refraction/scroll/light.mp4", (664,184), count, .3)
-        box = (336,48,656,176)
+def demo(plate, t, events, last):
+    cursor(plate, t, events)
+    # The editorial close-up follows the slider during the drag, then widens
+    # to put the selected frame and the pick count back in view together.
+    push = ease((t - 2.0) / 1.12) * (1 - ease((t - 6.2) / 1.35))
+    width = 1800 - 575 * push
+    panel = crop(plate, (900 + 275 * push, 540 + 165 * push), width, (1480, 888))
+    im = Image.new("RGB", (W, H), PAPER)
+    x, y = (W - panel.width) // 2, 48
+    im.paste(panel, (x, y))
+    if t < 2.25:
+        line = "Choose a photograph."
+    elif t < 6.3:
+        line = "Bring the surf closer."
     else:
-        frames = crop_frames("group-motion/retarget/dark.mp4", (640,244), count)
-        box = (320,42,640,170)
-    for src in frames:
-        im = Image.new("RGB", (W,H), PAPER)
-        panel = src.crop(box)
-        # Both recordings use a 320 by 128 crop and centered toolbar.
-        # A hard cut keeps the symbols in register as the backdrop changes.
-        im.paste(panel.resize((W,512), LANCZOS), (0,0))
-        text(im, (55,560), "Bend the stripes." if stripes else "A bridge of glass.", 70, INK, "italic")
-        text(im, (1225,658), "GPUI   /   ½ speed" if stripes else "GPUI   /   ¼ speed", 21, INK, "mono", "rt")
-        yield im
+        line = "Keep the cover."
+    text(im, (x, 980), line, 39, INK, "serif")
+    text(im, (W - x, 987), "Fieldwork  /  macOS · GPUI", 24, INK, "mono", "rt")
+    if t < 0.36:
+        return Image.blend(last, im, ease(t / 0.36))
+    return im
 
 
-def desktops(count):
-    scenes = [("macOS","light/gpui"), ("Linux","linux/light/wayland-2"), ("Windows","windows/light")]
-    for i in range(count):
-        pos, local = divmod(i, 2*FPS)
-        name, folder = scenes[pos]
-        im = Image.new("RGB", (W,H), PAPER)
-        text(im, (55,120), "One Rust", 91)
-        text(im, (53,229), "window.", 96, INK, "italic")
-        text(im, (59,408), "Library Settings", 35)
-        text(im, (61,467), "Toggle · Picker · Slider", 27)
-        # Cut on the same profile edit in each OS. These are real window stills.
-        step = "opened" if local < 24 else "edited"
-        screen = asset(f"evidence/interaction/library-settings/{folder}/{step}.png")
-        width = 691
-        window = screen.resize((width, round(width*screen.height/screen.width)), LANCZOS)
-        x, y = 550, 329-window.height//2
-        draw = ImageDraw.Draw(im)
-        draw.rounded_rectangle((x-9,y-9,x+width+9,y+window.height+9),radius=14,fill="#dbe5df")
-        im.paste(window, (x,y), window)
-        draw.line((57,573,1222,573), fill="#bacac4", width=2)
-        for j, (system, _) in enumerate(scenes):
-            x = 60+390*j
-            if system == name:
-                draw.line((x,573,x+192,573), fill="#187368", width=6)
-            text(im, (x,605), system, 33, INK if j == pos else "#62726d")
-        yield im
+def code(plate):
+    im = Image.new("RGB", (W, H), INK)
+    # Take the actual floating slider and the foam around it out of the
+    # recording. Keep both edges of the lens in view during this second look.
+    panel = crop(plate, (1042, 678), 672, (918, H))
+    im.paste(panel, (1002, 0))
+    text(im, (80, 125), "Inside the toolbar", 50, MUTED)
+    text(im, (72, 223), "A surface for", 95, WHITE, "serif")
+    text(im, (72, 341), "your controls.", 95, WHITE, "serif")
+    for i, (line, color) in enumerate(
+        [
+            ("GlassSurface::new(", WHITE),
+            ("    GlassMaterial::Regular,", MUTED),
+            ("    px(24.),", MUTED),
+            (")", WHITE),
+        ]
+    ):
+        text(im, (82, 564 + 57 * i), line, 39, color, "mono")
+    text(im, (83, 935), "Rust  /  Fieldwork", 25, MUTED, "mono")
+    return im
 
 
-def closing(count):
-    art = asset("site/src/assets/glass-study.webp")
-    for i in range(count):
-        im = Image.new("RGB", (W,H), INK)
-        u = ease(i/(count-1))
-        width = round(762-67*u)
-        slab = art.resize((width,round(width*art.height/art.width)), LANCZOS)
-        im.paste(slab,(round(581+42*u),round(74+14*u)),slab)
-        text(im, (54,117), "Glassloom", 109, WHITE)
-        text(im, (59,270), "Liquid Glass for Rust.", 49, MINT, "italic")
-        text(im, (60,381), "GPUI  /  MIT  /  0.1 preview", 25, WHITE, "mono")
-        ImageDraw.Draw(im).line((60,543,1220,543), fill="#557672", width=2)
-        text(im, (59,586), "glassloom.cloakyard.com", 51, WHITE)
-        yield im
-
-
-def soundtrack(path, duration):
-    """Original stereo score. Tune a short struck-glass motif over a quiet pulse."""
-    rate = 48000
-    mix = np.zeros((round(duration*rate), 2))
-    rng = np.random.default_rng(41)
-
-    def add(start, wave, pan=0.0):
-        pos = round(start*rate)
-        length = min(len(wave), len(mix)-pos)
-        if length > 0:
-            gains = np.sqrt([(1-pan)/2,(1+pan)/2])
-            mix[pos:pos+length] += wave[:length,None]*gains
-
-    def chime(start, midi, volume, pan):
-        t = np.arange(2*rate)/rate
-        omega = 2*np.pi * 440 * 2**((midi-69)/12) * t
-        struck = np.sin(omega)*np.exp(-3.4*t) + .35*np.sin(2.71*omega)*np.exp(-8*t)
-        note = volume * struck * (1-np.exp(-160*t)) * np.minimum(1,(2-t)*12)
-        add(start, note, pan)
-        add(start+.1875, note*.16, -pan)
-
-    roots = (50, 50, 53, 55, 50, 57, 55, 50, 53, 55, 57, 55, 50, 50)
-    for bar, root in enumerate(roots):
-        start = bar*2
-        t = np.arange(2*rate)/rate
-        f = 440*2**((root-69)/12)
-        pad = .085*(np.sin(2*np.pi*f*t)+.38*np.sin(2*np.pi*1.5*f*t))
-        add(start,pad * np.minimum(1,t/.09) * np.minimum(1,(2-t)/.28))
-        if 1 <= bar < 12:
-            for beat in (0,1):
-                t = np.arange(round(.27*rate))/rate
-                kick = np.sin(2*np.pi*(49*t+1.8*(1-np.exp(-21*t))))
-                add(start+beat,.19*kick*np.exp(-16*t)*np.minimum(1,t/.006))
-            for tick in (.25,.75,1.25,1.75):
-                t = np.arange(round(.07*rate))/rate
-                noise = rng.uniform(-1,1,len(t))
-                add(start+tick, .043*np.diff(noise,prepend=0)*np.exp(-80*t)*np.minimum(1,t/.004),.32)
-        if bar < 12:
-            for delay, interval, pan in ((0,12,-.28),(.75,19,.25),(1.5,16,-.1)):
-                chime(start+delay,root+interval,.20,pan)
-    for time, pitch in ((9.65,82),(10.37,86),(11.83,82),(13.30,79),(16.5,83),(24,74),(24.5,81),(25,86)):
-        chime(time,pitch,.24,.18)
-    mix *= .76 / np.max(abs(mix))
-    with wave.open(str(path),"wb") as out:
-        out.setparams((2,2,rate,0,"NONE","not compressed"))
-        out.writeframes(np.rint(mix*32767).astype("<i2").tobytes())
+def closing(t):
+    im = Image.new("RGB", (W, H), PAPER)
+    # The selected plate becomes the cover of the contact sheet.
+    im.paste(
+        crop(photo("coast.jpg"), (812 + 35 * ease(t / 4), 470), 720, (762, 912)),
+        (1090, 83),
+    )
+    text(im, (76, 222), "Glassloom", 151, INK)
+    text(im, (81, 457), "Liquid Glass for", 70, INK, "serif")
+    text(im, (81, 546), "native Rust apps.", 70, INK, "serif")
+    text(im, (84, 758), "macOS  ·  Windows  ·  Linux", 33, INK)
+    text(im, (85, 882), "glassloom.cloakyard.com/docs", 40, INK)
+    return im
 
 
 def main():
-    DEST.mkdir(exist_ok=True)
-    scenes = [(120, coffee, ()), (165, materials, ()), (135, switches, ()), (75, toolbar, ()),
-              (45, toolbar, (True,)), (180, desktops, ()), (120, closing, ())]
-    with tempfile.TemporaryDirectory() as tmp:
-        audio = Path(tmp)/"score.wav"
-        soundtrack(audio, sum(n for n,_,_ in scenes)/FPS)
-        output = Path(tmp)/"preview.mp4"
-        cmd = ["ffmpeg","-v","error","-y","-f","rawvideo","-pixel_format","rgb24","-video_size",f"{W}x{H}",
-               "-framerate",str(FPS),"-i","pipe:0","-i",str(audio),"-c:v","libx264","-crf","18",
-               "-pix_fmt","yuv420p","-vf","scale=out_color_matrix=bt709","-colorspace","bt709","-color_primaries","bt709",
-               "-color_trc","iec61966-2-1","-c:a","aac","-b:a","144k","-movflags","+faststart",str(output)]
+    events = json.loads((FILM / "fieldwork.json").read_text())["events"]
+    actions = {
+        e["event"]: DEMO_START + e["t"]
+        for e in events
+        if e["event"] in ("next", "zoom", "keep")
+    }
+    with tempfile.TemporaryDirectory() as directory:
+        tmp = Path(directory)
+        render_score(tmp / "score.wav", DURATION, actions)
+        output = tmp / "intro.mp4"
+        cmd = [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-s",
+            f"{W}x{H}",
+            "-r",
+            str(FPS),
+            "-i",
+            "-",
+            "-i",
+            str(tmp / "score.wav"),
+            "-c:v",
+            "libx264",
+            "-crf",
+            "18",
+            "-pix_fmt",
+            "yuv420p",
+            "-vf",
+            "scale=out_color_matrix=bt709",
+            "-colorspace",
+            "bt709",
+            "-color_primaries",
+            "bt709",
+            "-color_trc",
+            "bt709",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-movflags",
+            "+faststart",
+            str(output),
+        ]
+        intro_end, demo_end, code_end = [
+            round(x * FPS) for x in (DEMO_START, CODE_START, END_START)
+        ]
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as encoder:
-            for count, scene, args in scenes:
-                for i, frame in enumerate(scene(count,*args)):
-                    if scene is coffee and i == 40:
-                        frame.save(Path(tmp)/"poster.webp",quality=89)
-                    encoder.stdin.write(frame.tobytes())
+            for i in range(intro_end):
+                frame = opening(i / FPS)
+                if i == 36:
+                    frame.save(tmp / "poster.webp", quality=88)
+                encoder.stdin.write(frame.tobytes())
+            last = frame
+            for i, plate in enumerate(decode(0, demo_end - intro_end)):
+                frame = demo(plate, i / FPS, events, last)
+                encoder.stdin.write(frame.tobytes())
+            last = frame
+            for i, plate in enumerate(decode(2.8, code_end - demo_end)):
+                frame = code(plate)
+                if i < 7:
+                    frame = Image.blend(last, frame, ease((i + 1) / 7))
+                encoder.stdin.write(frame.tobytes())
+            last = frame
+            for i in range(DURATION * FPS - code_end):
+                frame = closing(i / FPS)
+                if i < 9:
+                    frame = Image.blend(last, frame, ease((i + 1) / 9))
+                encoder.stdin.write(frame.tobytes())
             encoder.stdin.close()
             if encoder.wait():
-                raise RuntimeError("Video encoding failed")
-        (DEST/"glassloom-0.1-preview.mp4").write_bytes(output.read_bytes())
-        (DEST/"glassloom-0.1-poster.webp").write_bytes((Path(tmp)/"poster.webp").read_bytes())
+                raise RuntimeError("Film encoding failed")
+        (DEST / "glassloom-0.1-preview.mp4").write_bytes(output.read_bytes())
+        (DEST / "glassloom-0.1-poster.webp").write_bytes(
+            (tmp / "poster.webp").read_bytes()
+        )
 
 
 if __name__ == "__main__":
