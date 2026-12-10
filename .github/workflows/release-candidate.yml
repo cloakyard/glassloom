@@ -9,6 +9,8 @@ on:
       - 'release/0.1.0/Cargo.lock'
       - 'release/0.1.0/SHA256SUMS'
       - 'release/0.1.0/slider.rs'
+      - 'crates/glassloom/README.md'
+      - 'crates/glassloom/Cargo.toml'
       - 'scripts/check-registry'
       - 'scripts/registry_linux.py'
       - 'scripts/renderer-patches.py'

@@ -67,6 +67,8 @@ pub use gpui_linux;"""))
     with (lib / "THIRD_PARTY.md").open("a") as notices:
         notices.write("\nLinux renderer\n\n" + (inputs / "linux/THIRD_PARTY.md").read_text())
     shutil.copy(LIB / "README.md", lib)
+    (lib / "examples").mkdir()
+    shutil.copy(ROOT / "release" / version / "slider.rs", lib / "examples/slider.rs")
     # Keep the upstream crate name in [lib] for macro expansion. Only the
     # package name changes. Drop standalone GPUI demos, tests and their assets.
     for name in ("examples", "tests", "docs"):
