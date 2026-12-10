@@ -1,0 +1,31 @@
+---
+import Frame from "../../layouts/Frame.astro";
+---
+<Frame title="Glassloom 0.1 preview film" description="A 36-second introduction to Liquid Glass for Rust, with SwiftUI comparisons and real desktop captures.">
+  <header class="air-page-intro">
+    <h1>Glassloom in 36 seconds</h1>
+    <p class="air-page-lede">See how glass changes with strength, motion and the content beneath it.</p>
+  </header>
+  <video controls playsinline preload="metadata" width="1280" height="720"
+    aria-label="Glassloom 0.1 developer preview" poster="/media/glassloom-0.1-poster.webp">
+    <source src="/media/glassloom-0.1-preview.mp4" type="video/mp4" />
+    <track kind="captions" label="English" srclang="en" src="/media/glassloom-0.1.vtt" />
+  </video>
+  <div class="air-page-actions">
+    <a class="air-button air-button--primary" href="/docs/">Read the Rust guide</a>
+    <a class="air-button air-button--quiet" href="/media/glassloom-0.1-preview.mp4" download>Download the film</a>
+  </div>
+  <details>
+    <summary>Film transcript</summary>
+    <p>A glass slab magnifies the lines of a folded map. Glassloom brings Liquid Glass controls to Rust apps built with GPUI. In a captured Rust window, the material moves from Clear through Regular to Frosted.</p>
+    <p>Paired Mac recordings show SwiftUI on the left and Glassloom on the right. A switch stretches under a drag and settles on release. Two toolbar buttons approach and share a bridge of glass. Orange and blue stripes bend around the rim as they scroll behind the controls.</p>
+    <p>Three captures show the same Rust Settings example on macOS, Linux and Windows. Each shows an edited profile, a switch, a picker and a strength slider. The film closes with the guide at glassloom.cloakyard.com. A soft musical chime accompanies each scene.</p>
+  </details>
+</Frame>
+
+<style>
+  video { display: block; width: 100%; height: auto; border-radius: var(--air-radius-16, 1rem); }
+  .air-page-actions, details { margin-block: var(--air-space-24); }
+  details { max-width: 62ch; }
+  summary { cursor: pointer; }
+</style>

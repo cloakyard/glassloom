@@ -137,6 +137,8 @@ The [Linux backdrop comparison](research.md#linux-backdrop-copies) matched 192 o
 
 ## Launch video
 
+The 36-second [0.1 developer preview](../site/public/media/glassloom-0.1-preview.mp4) shows material strength, a switch drag, merging toolbar controls, scrolling refraction and the Settings example on three desktops. Its paired motion recordings come from macOS. [Film transcript and source page](../site/src/pages/showcase/preview.astro)
+
 Once the [full SwiftUI component inventory](components.md) shows parity on macOS, Windows and Linux, produce the full-parity showcase film. This follows the post-1.0 component work. Show one Rust app running on all three platforms. Follow a drag as the switch stretches, bring toolbar buttons together, then open a sheet and follow keyboard focus. Pair selected moments with native SwiftUI at the same speed and scale.
 
 Use real release-build footage, label any slow motion and include captions and a transcript. Feature the film on the landing page and link to the underlying comparisons. This is a launch deliverable after parity, separate from the engineering milestones.

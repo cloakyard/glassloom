@@ -4,6 +4,8 @@ Glassloom’s first planned crates.io release is a developer preview for native 
 
 ## Try the release after publication
 
+Watch the [36-second preview](../../site/public/media/glassloom-0.1-preview.mp4) for the material sweep, paired SwiftUI gestures and the three desktop Settings windows. The film uses the recorded comparisons and an original musical cue. Rebuild it with `python3 scripts/render-preview-film.py` using Pillow, NumPy and FFmpeg.
+
 From an empty Rust app, run `cargo add glassloom@0.1.0`. To use D3D11 glass on Windows, add `--features windows-glass`. Save the [standalone slider](slider.rs), also included in the crate as `examples/slider.rs`, as `src/main.rs` and run `cargo run`. The sample depends only on Glassloom. It shows the Linux platform initialization and the shared control API. Install the [system build prerequisites](../../docs/integration.md) for your platform first.
 
 ## Reproduce the candidate
