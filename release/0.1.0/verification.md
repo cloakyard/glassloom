@@ -1,6 +1,10 @@
 # 0.1.0 candidate verification
 
-The December 10, 2026 rehearsal used Rust 1.100.1 and these [archive hashes](SHA256SUMS). This rehearsal preceded the production site deployment. Glassloom’s first public Cargo install is pending.
+The current [0.1.0 archives](SHA256SUMS) passed a locked workspace publish dry run with Rust 1.100.1. The Glassloom package contains the public guide URL, a crates.io quick start and the standalone slider as `examples/slider.rs`. Comparing the new archive with its predecessor showed changes only to the two manifest files, the README and the example. All 12 renderer archives kept their original hashes. All 13 names returned HTTP 404 from the crates.io sparse index on December 10, 2026. Publication and the first public Cargo install are pending.
+
+The refreshed candidate passed all 16 external API tests in each of four configurations covering macOS Metal, Linux wgpu, Windows default and Windows with `windows-glass`. Each app had Glassloom as its sole direct dependency. macOS passed the slider accessibility replay. The Linux X11 and Wayland replay matched all 56 resting images at 1× and 2× across both appearances. Ubuntu independently reproduced every archive checksum, and the native Windows runner checked surface resize and restore. [Candidate build and Windows tests](https://github.com/cloakyard/glassloom/actions/runs/48483448418)
+
+The platform results below describe the earlier 0.1.0 rehearsal (Glassloom SHA-256 `a6ab6128af4f0bffbdc6b907c4d2c29eebe43d41592ceed668b6e9433b0fcb4c`).
 
 | Check | Result |
 | --- | --- |

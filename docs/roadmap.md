@@ -20,6 +20,19 @@ Applications can use the experimental surface on macOS Metal and on the separate
 | 3 · Controls and system behavior — in progress | Compare buttons, pickers, switches, menus, sheets and grouped surfaces with native controls. See the [control measurements](#control-measurements) for the results and open differences. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
 | 4 · Public release — in progress | Keep the 0.1 consumer API compatible and verify a versioned distribution against the published installation instructions. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
 
+## After 0.1
+
+**Release handoff · December 10, 2026.** The showcase is live. The 0.1.0 candidate passed its external API suite on macOS, Linux and Windows. The remaining publication steps are physical Linux and Windows GPU checks, confirmation of registry ownership, publication of the reviewed archives and a clean public install on each operating system. Follow the [release runbook](../release/0.1.0/README.md) and the [registry checklist](#cratesio-release).
+
+| When | Work to pick up | Evidence to record |
+| --- | --- | --- |
+| On publication | Verify the documented `cargo add glassloom@0.1.0` in a fresh public-registry app and update the publication status. Run the standalone slider from the published crate. Link the versioned Rust API reference once it builds on docs.rs. | Crate version, archive hashes, clean app output and a working documentation link on the release record. |
+| First 0.1.x parity pass | Finish the must-have window → navigation → settings workflow. Start with keyboard focus after dismissal and screen reader announcements for fields, selection and settings. | Paired SwiftUI and Glassloom observations on each desktop, including the control that regains focus. Update the affected rows in the [component inventory](components.md). |
+| Next 0.1.x pass | Recheck slider and switch drag, interruption and final redraws on hardware. Revisit the delayed 2× Wayland frame and test Windows display scaling and physical input. | Adapter, scale, input method, drag and release frames, and comparison with the native reference. Run the [performance measurements](#performance-before-release) separately. |
+| Toward 1.0 | Work through the remaining must-have pairs in [workflow order](#component-priorities-for-10). Pick up good-to-have controls as their checks pass. Keep specialized components in the post-1.0 tier. | Promote a pair only when its [parity criteria](#the-parity-test) pass. Keep the [launch film](#launch-video) tied to demonstrated parity. |
+
+At each release, update the [documentation](https://glassloom.cloakyard.com/docs/), support table and this handoff from the recorded results. Run `python3 scripts/progress.py` to choose the next open comparison.
+
 ## Component priorities for 1.0
 
 Build first for people navigating a window, acting on a selection and editing settings. **Must have** covers the components those everyday desktop tasks depend on. **Good to have** covers additional workflows such as editing documents, choosing dates, importing files and using data tables. These can ship as their checks pass. **Post-1.0** covers specialized scenes, platform-specific conveniences and advanced animation. The [component inventory](components.md#release-priorities) assigns each desktop target one tier and keeps its native comparisons visible.
@@ -111,8 +124,8 @@ The [0.1.0 candidate](../release/0.1.0/README.md) has a locked workspace and 13 
 
 1. Keep the [shared registry rehearsal](../scripts/check-registry) passing. One archive installed on macOS and Linux with distinct GPUI packages selected per target. Both apps passed the frozen 0.1 API test. Preserve the Apache-2.0 attribution and Glassloom’s MIT license. [Cargo’s registry rules](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#multiple-locations) require published dependencies to resolve on crates.io.
 2. Run the same package on Linux and Windows hardware. The [native Windows candidate](../release/0.1.0/README.md) passed its API and window resize checks on the Microsoft Basic Render Driver. The [shared archive checks](../evidence/installation/0.1/registry-shared/build.txt) cover software Vulkan, Windows MSVC dependency selection and GNU Rust cross-checks with and without D3D11 glass. Verify actual shader compilation, window behavior and scaling. Review Cargo’s future compatibility warnings for `block` and `proc-macro-error2`.
-3. Confirm the package names, ownership and release versions. Review the archive contents and run Cargo’s publishing dry run before publishing the renderer dependencies and then Glassloom.
-4. Outside the checkout, create a new app with a clean Cargo home, run `cargo add glassloom` against crates.io and build the documented example. Verify one renderer, run the 0.1 API tests and exercise the slider. Record the versions and platform results, then promote the verified command to the README and guide.
+3. The 0.1.0 candidate passed Cargo’s publishing dry run and archive review. Confirm registry ownership and match the release-commit archives to the reviewed hashes before uploading the renderer dependencies and Glassloom.
+4. Outside the checkout, create a new app with a clean Cargo home, run `cargo add glassloom` against crates.io and build the documented example. Verify one renderer, run the 0.1 API tests and exercise the slider. Record the versions and platform results, then update the publication status in the README and guide.
 
 ## Performance before release
 

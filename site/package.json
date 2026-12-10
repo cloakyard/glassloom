@@ -9,16 +9,22 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-air.mjs && astro build",
+    "build": "node scripts/check-air.mjs && astro build && node scripts/check-social.mjs",
+    "render:social": "node scripts/render-social.mjs",
     "preview": "astro preview",
     "verify": "npm run build && npm run check:worker",
     "check:worker": "wrangler deploy --dry-run",
+    "test:docs": "node scripts/test-docs.mjs",
     "test:showcase": "node scripts/test-showcase.mjs"
   },
   "dependencies": {
+    "@astrojs/starlight": "0.43.2",
     "astro": "7.4.14"
   },
   "devDependencies": {
+    "github-slugger": "2.0.0",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-to-string": "4.0.0",
     "playwright": "1.65.2",
     "wrangler": "4.171.1"
   }

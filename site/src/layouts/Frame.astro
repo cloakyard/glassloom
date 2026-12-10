@@ -1,13 +1,15 @@
 ---
 import "../styles/air.css";
 import "../styles/site.css";
+import SocialImage from "../components/SocialImage.astro";
 import Icon from "../components/Icon.astro";
 const { noindex = false, title = "Glassloom", description = "Glassloom brings Liquid Glass surfaces and controls to Rust apps built with GPUI. Explore the materials and compare them with SwiftUI." } = Astro.props;
+const pageTitle = (title === "Glassloom" ? "Glassloom · Liquid Glass for Rust apps" : title + " · Glassloom") + " · Cloakyard";
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const repository = import.meta.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "");
 const source = repository || "https://github.com/cloakyard/glassloom";
-const links = [["/showcase/", "Showcase"], ["/guide/", "Integration"], ["/components/", "Components"], ["/roadmap/", "Roadmap"], [source, "Source"]];
+const links = [["/showcase/", "Showcase"], ["/docs/", "Docs"], ["/components/", "Components"], ["/roadmap/", "Roadmap"], [source, "Source"]];
 const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
   : href === "/showcase/" && path.startsWith(href) ? "location" : undefined;
 ---
@@ -20,15 +22,23 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafbfc" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101216" />
-    <link rel="icon" href="/cloakyard-mark.svg" type="image/svg+xml" />
-    <link rel="icon" media="(prefers-color-scheme: dark)" href="/cloakyard-mark-dark.svg" type="image/svg+xml" />
-    <title>{title === "Glassloom" ? "Glassloom · Liquid Glass for Rust apps" : title + " · Glassloom"} · Cloakyard</title>
+    <link rel="icon" href="/brand/glassloom-mark.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glassloom" />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <SocialImage />
   </head>
   <body class="air-page">
     <a class="air-page-skip air-button" href="#main">Skip to content</a>
     <header class="air-page-header air-page-width site-header">
       <a class="air-page-brand" href="/" aria-label="Glassloom home">
-        <picture><source media="(prefers-color-scheme: dark)" srcset="/cloakyard-mark-dark.svg" /><img class="air-page-mark" src="/cloakyard-mark.svg" width="36" height="36" alt="" /></picture>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/brand/glassloom-dark.webp" /><img class="air-page-mark" src="/brand/glassloom-light.webp" width="36" height="36" alt="" /></picture>
         <span translate="no">Glassloom</span>
       </a>
       <nav class="air-page-nav desktop-nav" aria-label="Primary navigation">

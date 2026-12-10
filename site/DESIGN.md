@@ -1,6 +1,21 @@
 # Glassloom showcase
 
-The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks all four files before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/design/air)
+The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks the family assets and shared social-card template before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/design/air)
+
+## Product mark and link previews
+
+Three indigo, violet and aqua strands bend through a thin, clear slab. The rounded corners, shallow lower bevel and small edge reflections follow the glass on the landing page’s contour map. The four editable layers in [Glassloom.icon](../artwork/Glassloom.icon) control the strands behind the lens, its beveled return, the displaced strands and the polished face. The face uses Icon Composer’s refraction, translucency and inside specular highlight. Open the bundle in Icon Composer to edit the materials. [Apple Icon Composer](https://developer.apple.com/icon-composer/)
+
+The showcase and docs headers use native circular light and dark exports. Browser tabs use the adaptive circular vector, and home-screen bookmarks use the square iOS export. The square and circular [vector masters](public/brand/) are assembled from the same layer paths. To regenerate the assets on a Mac with Xcode 27 selected and Pillow installed, run the following from the repository root.
+
+```sh
+python3 scripts/export-brand.py
+npm --prefix site exec -- playwright install chromium
+npm --prefix site run render:social
+npm --prefix site run build
+```
+
+The [1200 × 630 social card](public/og.png) pairs the mark with the same contour-map still as the landing page. Edit [the card copy](design/social.json) to change its text. CloakPDF and CloakTools use the same [Air template](design/social.html). The site embeds the image URL and description in every page’s HTML, with a revision derived from the PNG. The build checks the dimensions, file size, published bytes and Open Graph and Twitter Card tags for each route.
 
 ## Public surfaces
 
@@ -40,6 +55,14 @@ The browser checks cover both appearances, desktop and compact navigation, enlar
 
 The December 5, 2026 review exercised the built site in Chromium, WebKit and Firefox. The upstream link audit covered the five public destinations and the missing-page response at 11 viewport sizes, with both appearances, keyboard focus, open menus and enlarged text. It recorded 664 layout and link-state checks, 236 keyboard checks and zero page errors. [Upstream link audit](https://github.com/cloakyard/cloakyard/blob/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/scripts/test-air-links.mjs)
 
+## Documentation
+
+The documentation at `/docs/` uses Astro Starlight for navigation, typography, code examples and keyboard search. Pagefind indexes the rendered content during the static build. The Rust ecosystem’s mdBook also supports a searchable book, and Docusaurus provides a separate documentation site generator. Starlight fits the existing Astro app and Cloudflare build. [Starlight on an existing site](https://starlight.astro.build/manual-setup/) · [Starlight search](https://starlight.astro.build/guides/site-search/) · [mdBook](https://rust-lang.github.io/mdBook/) · [Docusaurus search](https://docusaurus.io/docs/search)
+
+Use a first-app tutorial for onboarding, task-based guides for controls, reference pages for supported platforms and APIs, and studies for explanations of the optics. This follows the four reader needs described by [Diátaxis](https://diataxis.fr/).
+
+Edit the walkthroughs in [the integration guide](../docs/integration.md). Each second-level heading supplies one topic at `/docs/<heading-id>/` and retains its anchor in `/guide/`. Add its slug and link label to [the sidebar](src/docs/sidebar.mjs). The build checks that each topic appears once. Add standalone documentation pages as Markdown in `src/content/docs/docs/`. Run `SITE_URL=http://127.0.0.1:4357 npm --prefix site run test:docs` against the production preview to exercise the real search index, mobile navigation and links with JavaScript disabled.
+
 ## Production domain
 
 The production hostname is [glassloom.cloakyard.com](https://glassloom.cloakyard.com). Astro generates canonical links for the public pages. The 404 page is excluded from indexing. Cloudflare Workers serves the static build and uses the custom domain in [wrangler.jsonc](wrangler.jsonc).
@@ -52,4 +75,4 @@ npm run build
 npm run check:worker
 ```
 
-The production deploy command is `npx wrangler deploy`. For a pull request, Workers Builds runs `npx wrangler preview`. The empty `previews` configuration shares the static assets and requires no bindings. Wrangler uses the pinned version in this project and serves `dist/`. An authorized production deployment replaces the starter Worker at the configured hostname. Verify the homepage, `/guide/`, `/source/registry-slider.rs.txt` and an unknown path returning HTTP 404 over HTTPS. [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+The production deploy command is `npx wrangler deploy`. For a pull request, Workers Builds runs `npx wrangler preview`. The empty `previews` configuration shares the static assets and requires no bindings. Wrangler uses the pinned version in this project and serves `dist/`. An authorized production deployment replaces the starter Worker at the configured hostname. Verify the homepage, `/docs/`, `/guide/`, `/source/registry-slider.rs.txt` and an unknown path returning HTTP 404 over HTTPS. [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)

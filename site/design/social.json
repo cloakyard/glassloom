@@ -1,0 +1,8 @@
+{
+  "name": "Glassloom",
+  "url": "https://glassloom.cloakyard.com/",
+  "headline": ["Liquid Glass", "for Rust apps."],
+  "description": ["Build native controls with GPUI.", "Tune the material from Clear to Frosted."],
+  "artAlt": "A clear glass block bends the lines of a folded contour map.",
+  "imageAlt": "Glassloom. Liquid Glass for Rust apps. A clear glass block bends the lines of a folded contour map."
+}

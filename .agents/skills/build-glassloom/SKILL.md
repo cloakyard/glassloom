@@ -15,7 +15,7 @@ Report [SwiftUI component coverage](../../../docs/components.md) separately from
 
 ## Build a surface
 
-Run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p glassloom --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/glassloom`. Keep changes to generated `.deps/gpui` reproducible by maintaining the ordered patches consumed by `scripts/prepare`. Check both a fresh installation and an upgrade from the previous preview.
+For an application, use the versioned crates.io dependency in [the installation guide](../../../docs/integration.md#install-from-cratesio) and the GPUI re-exports. Keep the publication status explicit until a clean public install passes. For work on Glassloom itself, run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p glassloom --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/glassloom`. Keep changes to generated `.deps/gpui` reproducible by maintaining the ordered patches consumed by `scripts/prepare`. Check both a fresh installation and an upgrade from the previous preview.
 
 Place the material after the backdrop primitives and before its foreground children. Preserve the host’s layout, hit targets, keyboard behavior and accessibility roles. Use the opaque treatment for explicit reduced transparency. Keep macOS reference code in `reference/` and the probe so applications can depend on the Rust crate alone.
 
@@ -215,3 +215,5 @@ For Windows progress and grouped controls, run the [D3D11 replay](../../../docs/
 ## Update the showcase
 
 Use matched files under `evidence/macos/` and `evidence/macos/dark/` for visual comparisons. Fit dark optics with the chart and gray ramp. Preserve the shifted chart and tonal steps for validation. Generate the 21-frame strength atlas with `scripts/pack_strength.py` from a verified capture. Clear and Regular have direct SwiftUI equivalents. Frosted uses the native composition in `reference/SwiftUIGlass.swift`; intermediate percentages use GPUI capture pixels. Keep the same crop and embedded color profile across paired images. Rebuild with `npm --prefix site run build`; check all strength stops, preset comparisons, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.
+
+For documentation changes, edit the canonical integration guide or a Markdown page under `site/src/content/docs/docs/`. Map a new integration topic in `site/src/docs/sidebar.mjs`. Build the site and run `npm --prefix site run test:docs` with `SITE_URL` set to the production preview. Keep the [post-0.1 handoff](../../../docs/roadmap.md#after-01) current when release or parity evidence changes.

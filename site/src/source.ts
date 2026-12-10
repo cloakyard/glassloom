@@ -92,7 +92,7 @@ export const sources = [
   { path: "evidence/renderer/recovery/linux/light/results.json", file: "recovery-light", label: "X11 and Wayland surface replacement in light mode" },
   { path: "evidence/renderer/recovery/linux/dark/results.json", file: "recovery-dark", label: "X11 and Wayland surface replacement in dark mode" },
   { path: "scripts/verify-recovery.py", file: "verify-recovery.py", label: "Drawing surface recovery checks" },
-  { path: "scripts/install", file: "install", label: "Standalone source installer" },
+  { path: "scripts/install", file: "install", label: "Release staging tool for maintainers" },
   { path: "scripts/check-consumer", file: "check-consumer", label: "Relocated app and dependency checks" },
   { path: "scripts/check-registry", file: "check-registry", label: "macOS and Linux Cargo registry rehearsals" },
   { path: "evidence/installation/0.1/registry-shared/build.txt", file: "registry-shared", label: "One Glassloom archive for both platforms and Windows cross-checks" },

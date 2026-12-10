@@ -32,25 +32,18 @@ async function checkShell(page, route, width, textSize) {
   }
   if (route === "/guide/") {
     const registry = page.locator('section[aria-labelledby="install-from-cratesio"]');
-    assert.match(await registry.innerText(), /Planned for the public release/);
-    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom");
+    assert.match(await registry.innerText(), /awaiting publication on crates\.io/);
+    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom@0.1.0");
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
-    assert.equal(await registry.locator('a[href="/source/registry-slider.rs.txt"]').count(), 1);
-    const sample = await page.request.get(new URL("/source/registry-slider.rs.txt", origin).href);
+    const firstApp = page.locator('section[aria-labelledby="start-a-standalone-app"]');
+    assert.match(await firstApp.innerText(), /cargo new my-glassloom-app/);
+    assert.match(await firstApp.innerText(), /cargo add glassloom@0\.1\.0/);
+    const sampleURL = await firstApp.locator('a[href="/source/registry-slider.rs.txt"]').getAttribute("href");
+    const sample = await page.request.get(new URL(sampleURL, origin).href);
     assert.equal(sample.status(), 200);
     assert.match(await sample.text(), /glassloom::gpui_linux::current_platform/);
-    for (const platform of ["macos", "linux", "shared"]) {
-      assert.equal(await registry.locator(`a[href="/source/registry-${platform}.txt"]`).count(), 1);
-    }
-    assert.match(await registry.innerText(), /56 resting images matched/);
-    assert.match(await registry.innerText(), /check-registry both/);
-    const shared = await (await page.request.get(new URL("/source/registry-shared.txt", origin).href)).text();
-    assert.match(shared, /Verified 2 packaged crates .*aarch64-apple-darwin/);
-    assert.match(shared, /Verified 12 packaged crates .*aarch64-unknown-linux-gnu/);
-    for (const enabled of ["False", "True"]) {
-      assert(shared.includes(`Checked x86_64-pc-windows-gnu slider and API with windows-glass=${enabled} (no execution)`));
-    }
-    assert((await page.locator('section[aria-labelledby="start-a-standalone-app"]').innerText()).includes("./scripts/install ../my-glassloom-app"));
+    assert.doesNotMatch(await page.locator("main").innerText(),
+      /cargo add --path|scripts\/(install|prepare)|vendor\/glassloom|glassloom\s*=\s*\{[^}]*path\s*=|git clone/);
     assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);
     assert.equal(await page.locator("#measure-frame-times").count(), 1);
