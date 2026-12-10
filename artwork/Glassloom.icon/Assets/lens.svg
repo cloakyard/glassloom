@@ -1,6 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-6 -8 140 140">
-  <defs><linearGradient id="face" x1=".05" y1="0" x2=".9" y2="1">
-    <stop stop-color="#e5efff"/><stop offset=".42" stop-color="#c9cef9"/><stop offset=".69" stop-color="#bfcff5"/><stop offset="1" stop-color="#c2eff0"/>
-  </linearGradient></defs>
-  <path fill="url(#face)" d="M 36 34 Q 35 27 42 25 L 75 17 Q 82 15 84 23 L 96 86 Q 97 93 90 95 L 57 104 Q 50 106 48 98 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+    <defs>
+      <linearGradient id="rim" x1=".06" y1="0" x2=".9" y2="1">
+        <stop stop-color="#839fad"/><stop offset=".18" stop-color="#effdff"/>
+        <stop offset=".46" stop-color="#92abb8"/><stop offset=".71" stop-color="#c9e3e8"/>
+        <stop offset="1" stop-color="#f5ffff"/>
+      </linearGradient>
+      <linearGradient id="reflection" x1=".1" y1="0" x2=".85" y2="1">
+        <stop stop-color="#f4ffff" stop-opacity=".37"/><stop offset=".3" stop-color="#c4dfe6" stop-opacity=".12"/>
+        <stop offset=".62" stop-color="#d1e6ef" stop-opacity=".06"/><stop offset="1" stop-color="#a9ccd8" stop-opacity=".23"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#reflection)" d="M-26-29 H26 Q38-29 38-17 V17 Q38 29 26 29 H-26 Q-38 29 -38 17 V-17 Q-38-29 -26-29Z"/>
+    <path fill="url(#rim)" fill-rule="evenodd" d="M-26-29 H26 Q38-29 38-17 V17 Q38 29 26 29 H-26 Q-38 29 -38 17 V-17 Q-38-29 -26-29Z M-26-27.2 H26 Q36.2-27.2 36.2-17 V17 Q36.2 27.2 26 27.2 H-26 Q-36.2 27.2 -36.2 17 V-17 Q-36.2-27.2 -26-27.2Z"/>
+    <path fill="none" stroke="#f8ffff" stroke-opacity=".82" stroke-width="1.15" stroke-linecap="round"
+          d="M-35.4-16 Q-35.4-26.1-25.3-26.1 H-10 M15 27.6 H25.2 Q32 27.6 35.1 23.5"/>
+  </g>
 </svg>

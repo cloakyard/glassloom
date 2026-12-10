@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-6 -8 140 140">
-  <defs><linearGradient id="edge" x1="0" y1=".1" x2=".88" y2="1">
-    <stop stop-color="#e2d8ff"/><stop offset=".4" stop-color="#aaa5e8"/><stop offset=".78" stop-color="#4b529f"/><stop offset="1" stop-color="#7f86c5"/>
-  </linearGradient></defs>
-  <path fill="url(#edge)" d="M 36 34 Q 35 27 42 25 L 75 17 Q 81 15 85 22 L 96 37 L 105 87 Q 106 93 100 96 L 65 107 Q 58 109 54 103 L 48 98Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+    <defs>
+      <linearGradient id="return" x1=".04" y1=".95" x2=".99" y2=".48">
+        <stop stop-color="#8499ac"/><stop offset=".16" stop-color="#e6eff0"/>
+        <stop offset=".33" stop-color="#718c9d"/><stop offset=".66" stop-color="#d5edf0"/>
+        <stop offset=".83" stop-color="#708b9f"/><stop offset="1" stop-color="#c8dbe2"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#return)" d="M-38 17 Q-38 29 -26 29 H26 Q38 29 38 17 V-17 Q38-22 36.6-24.4 Q39.4-20.8 39.4-16 V18.5 Q39.4 31.1 26.5 31.1 H-25.3 Q-38 31.1-38 17Z"/>
+  </g>
 </svg>

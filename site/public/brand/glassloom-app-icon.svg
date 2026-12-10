@@ -1,40 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
   <title>Glassloom</title>
-  <desc>A glass prism refracts indigo, violet and aqua strands.</desc>
+  <desc>A thin, clear glass slab bends three indigo, violet and aqua strands.</desc>
   <style>.field{fill:#f0f2f6;stroke:#dce1e8}@media(prefers-color-scheme:dark){.field{fill:#232830;stroke:#414957}}</style>
   <rect class="field" x=".5" y=".5" width="127" height="127" rx="28" />
-  <svg width="128" height="128" viewBox="-6 -8 140 140">
-    <path fill="none" stroke="#424baa" stroke-width="8.5" stroke-linecap="round" d="M15 68 C29 68 32 64 44 58 S78 42 91 38 S108 32 113 24" />
-    <path fill="none" stroke="#9383ee" stroke-width="8.5" stroke-linecap="round" d="M14 83 C28 83 37 76 48 70 S81 54 94 51 S111 45 117 38" />
-    <path fill="none" stroke="#4aacc3" stroke-width="8.5" stroke-linecap="round" d="M17 97 C34 94 42 87 54 81 S85 67 98 63 S112 58 118 52" />
-  </svg>
-  <svg width="128" height="128" viewBox="-6 -8 140 140">
-    <defs>
-      <linearGradient id="edge" x1="0" y1=".1" x2=".88" y2="1">
-        <stop stop-color="#e2d8ff" />
-        <stop offset=".4" stop-color="#aaa5e8" />
-        <stop offset=".78" stop-color="#4b529f" />
-        <stop offset="1" stop-color="#7f86c5" />
-      </linearGradient>
-    </defs>
-    <path fill="url(#edge)" d="M 36 34 Q 35 27 42 25 L 75 17 Q 81 15 85 22 L 96 37 L 105 87 Q 106 93 100 96 L 65 107 Q 58 109 54 103 L 48 98Z" />
-  </svg>
-  <svg width="128" height="128" viewBox="-6 -8 140 140">
-    <g fill="none" stroke-width="9.2" stroke-linecap="butt">
-      <path stroke="#5250b1" d="M40.7 59.7 C51 59 54 55 61 48 S72 36 86.2 33.6" />
-      <path stroke="#a18def" d="M43.7 72.7 C53 73 58 67 65 60 S77 48 88.9 46.5" />
-      <path stroke="#57b7cc" d="M46.1 85.7 C57 85 61 79 69 72 S82 60 91.8 59.4" />
+  <svg width="128" height="128" viewBox="0 0 128 128">
+    <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+      <path fill="none" stroke="#5158a6" stroke-width="4.6" stroke-linecap="round" d="M-50 -5 C-46 -6 -42 -7 -38 -9 M38 -15 C43 -16 47 -18 49 -20" />
+      <path fill="none" stroke="#897bc8" stroke-width="4.6" stroke-linecap="round" d="M-53 8 C-47 7 -42 5 -38 3 M38 -3 C45 -5 49 -6 53 -9" />
+      <path fill="none" stroke="#3e9fab" stroke-width="4.6" stroke-linecap="round" d="M-54 21 C-47 19 -43 17 -38 15 M38 9 C45 7 49 6 54 3" />
     </g>
   </svg>
-  <svg width="128" height="128" viewBox="-6 -8 140 140" opacity=".32">
-    <defs>
-      <linearGradient id="face" x1=".05" y1="0" x2=".9" y2="1">
-        <stop stop-color="#e5efff" />
-        <stop offset=".42" stop-color="#c9cef9" />
-        <stop offset=".69" stop-color="#bfcff5" />
-        <stop offset="1" stop-color="#c2eff0" />
-      </linearGradient>
-    </defs>
-    <path fill="url(#face)" d="M 36 34 Q 35 27 42 25 L 75 17 Q 82 15 84 23 L 96 86 Q 97 93 90 95 L 57 104 Q 50 106 48 98 Z" />
+  <svg width="128" height="128" viewBox="0 0 128 128">
+    <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+      <defs>
+        <linearGradient id="return" x1=".04" y1=".95" x2=".99" y2=".48">
+          <stop stop-color="#8499ac" />
+          <stop offset=".16" stop-color="#e6eff0" />
+          <stop offset=".33" stop-color="#718c9d" />
+          <stop offset=".66" stop-color="#d5edf0" />
+          <stop offset=".83" stop-color="#708b9f" />
+          <stop offset="1" stop-color="#c8dbe2" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#return)" d="M-38 17 Q-38 29 -26 29 H26 Q38 29 38 17 V-17 Q38-22 36.6-24.4 Q39.4-20.8 39.4-16 V18.5 Q39.4 31.1 26.5 31.1 H-25.3 Q-38 31.1-38 17Z" />
+    </g>
+  </svg>
+  <svg width="128" height="128" viewBox="0 0 128 128">
+    <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+      <path fill="none" stroke="#5962ae" stroke-width="5.6" stroke-linecap="butt" d="M-38 -9 C-33 -9 -32 -13 -24 -14 C-15 -15 -12 -12 -4 -13 C6 -14 12 -22 21 -22 C29 -22 32 -17 38 -15" />
+      <path fill="none" stroke="#9586cd" stroke-width="5.6" stroke-linecap="butt" d="M-38 3 C-31 3 -30 -1 -22 -2 C-14 -3 -10 0 -2 -1 C8 -2 14 -10 23 -10 C30 -10 33 -5 38 -3" />
+      <path fill="none" stroke="#51a7b1" stroke-width="5.6" stroke-linecap="butt" d="M-38 15 C-30 15 -28 11 -20 10 C-12 9 -8 12 0 11 C10 10 16 2 24 2 C31 2 34 7 38 9" />
+    </g>
+  </svg>
+  <svg width="128" height="128" viewBox="0 0 128 128">
+    <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+      <defs>
+        <linearGradient id="rim" x1=".06" y1="0" x2=".9" y2="1">
+          <stop stop-color="#839fad" />
+          <stop offset=".18" stop-color="#effdff" />
+          <stop offset=".46" stop-color="#92abb8" />
+          <stop offset=".71" stop-color="#c9e3e8" />
+          <stop offset="1" stop-color="#f5ffff" />
+        </linearGradient>
+        <linearGradient id="reflection" x1=".1" y1="0" x2=".85" y2="1">
+          <stop stop-color="#f4ffff" stop-opacity=".37" />
+          <stop offset=".3" stop-color="#c4dfe6" stop-opacity=".12" />
+          <stop offset=".62" stop-color="#d1e6ef" stop-opacity=".06" />
+          <stop offset="1" stop-color="#a9ccd8" stop-opacity=".23" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#reflection)" d="M-26-29 H26 Q38-29 38-17 V17 Q38 29 26 29 H-26 Q-38 29 -38 17 V-17 Q-38-29 -26-29Z" />
+      <path fill="url(#rim)" fill-rule="evenodd" d="M-26-29 H26 Q38-29 38-17 V17 Q38 29 26 29 H-26 Q-38 29 -38 17 V-17 Q-38-29 -26-29Z M-26-27.2 H26 Q36.2-27.2 36.2-17 V17 Q36.2 27.2 26 27.2 H-26 Q-36.2 27.2 -36.2 17 V-17 Q-36.2-27.2 -26-27.2Z" />
+      <path fill="none" stroke="#f8ffff" stroke-opacity=".82" stroke-width="1.15" stroke-linecap="round" d="M-35.4-16 Q-35.4-26.1-25.3-26.1 H-10 M15 27.6 H25.2 Q32 27.6 35.1 23.5" />
+    </g>
   </svg>
 </svg>

@@ -4,7 +4,7 @@ The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete fami
 
 ## Product mark and link previews
 
-Three indigo, violet and aqua strands bend through a tilted glass prism. The four editable layers in [Glassloom.icon](../artwork/Glassloom.icon) control the strands behind the lens, its beveled return, the displaced strands and the polished face. The face uses Icon Composer’s refraction, translucency and inside specular highlight. Open the bundle in Icon Composer to edit the materials. [Apple Icon Composer](https://developer.apple.com/icon-composer/)
+Three indigo, violet and aqua strands bend through a thin, clear slab. The rounded corners, shallow lower bevel and small edge reflections follow the glass on the landing page’s contour map. The four editable layers in [Glassloom.icon](../artwork/Glassloom.icon) control the strands behind the lens, its beveled return, the displaced strands and the polished face. The face uses Icon Composer’s refraction, translucency and inside specular highlight. Open the bundle in Icon Composer to edit the materials. [Apple Icon Composer](https://developer.apple.com/icon-composer/)
 
 The showcase and docs headers use native circular light and dark exports. Browser tabs use the adaptive circular vector, and home-screen bookmarks use the square iOS export. The square and circular [vector masters](public/brand/) are assembled from the same layer paths. To regenerate the assets on a Mac with Xcode 27 selected and Pillow installed, run the following from the repository root.
 

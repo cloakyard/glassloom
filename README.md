@@ -95,7 +95,7 @@ npm --prefix site run dev
 
 ## Design and assets
 
-Glassloom’s [layered prism mark](artwork/Glassloom.icon) and [social preview](site/public/og.png) follow Cloakyard Air 1.8.13. The illustrated contour map introduces refraction. The comparison below it uses recorded GPUI and SwiftUI windows. Open `/showcase/` for four paired motion studies or `/showcase/studies/` for the full test recordings. The site build verifies the pinned family stylesheet, contract and marks. [Showcase design and browser checks](site/DESIGN.md)
+Glassloom’s [layered glass mark](artwork/Glassloom.icon) and [social preview](site/public/og.png) follow Cloakyard Air 1.8.13. The illustrated contour map introduces refraction. The comparison below it uses recorded GPUI and SwiftUI windows. Open `/showcase/` for four paired motion studies or `/showcase/studies/` for the full test recordings. The site build verifies the pinned family stylesheet, contract and marks. [Showcase design and browser checks](site/DESIGN.md)
 
 ## Project structure
 

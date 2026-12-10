@@ -36,7 +36,7 @@ def export(composer, project, platform, rendition, size, path):
 def vector_master(document, square):
     svg = ET.Element(f"{{{NS}}}svg", {"viewBox": "0 0 128 128", "width": "256", "height": "256"})
     ET.SubElement(svg, "title").text = "Glassloom"
-    ET.SubElement(svg, "desc").text = "A glass prism refracts indigo, violet and aqua strands."
+    ET.SubElement(svg, "desc").text = "A thin, clear glass slab bends three indigo, violet and aqua strands."
     ET.SubElement(svg, "style").text = (
         ".field{fill:#f0f2f6;stroke:#dce1e8}"
         "@media(prefers-color-scheme:dark){.field{fill:#232830;stroke:#414957}}"
@@ -50,8 +50,6 @@ def vector_master(document, square):
         for layer in reversed(group["layers"]):
             artwork = ET.parse(SOURCE / "Assets" / layer["image-name"]).getroot()
             artwork.attrib.update(width="128", height="128")
-            if layer.get("glass"):
-                artwork.set("opacity", ".32")
             svg.append(artwork)
     ET.indent(svg)
     return ET.tostring(svg, encoding="unicode") + "\n"
