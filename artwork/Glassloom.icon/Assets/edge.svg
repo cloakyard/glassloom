@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
-  <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+  <g transform="translate(64 63) matrix(.99 -.25 .32 .84 0 0)">
     <defs>
-      <linearGradient id="return" x1=".04" y1=".95" x2=".99" y2=".48">
-        <stop stop-color="#8499ac"/><stop offset=".16" stop-color="#e6eff0"/>
-        <stop offset=".33" stop-color="#718c9d"/><stop offset=".66" stop-color="#d5edf0"/>
-        <stop offset=".83" stop-color="#708b9f"/><stop offset="1" stop-color="#c8dbe2"/>
+      <linearGradient id="return" x1="0" y1=".8" x2="1" y2=".35">
+        <stop stop-color="#516a75"/><stop offset=".18" stop-color="#dce6e4"/>
+        <stop offset=".30" stop-color="#829094"/><stop offset=".62" stop-color="#cde5e5"/>
+        <stop offset=".87" stop-color="#597786"/><stop offset="1" stop-color="#c1d7da"/>
       </linearGradient>
     </defs>
-    <path fill="url(#return)" d="M-38 17 Q-38 29 -26 29 H26 Q38 29 38 17 V-17 Q38-22 36.6-24.4 Q39.4-20.8 39.4-16 V18.5 Q39.4 31.1 26.5 31.1 H-25.3 Q-38 31.1-38 17Z"/>
+    <path fill="url(#return)" d="M-38 16 Q-38 29 -25 29 H25 Q38 29 38 16 V-17 Q38-21.5 36.7-24.4 Q39.1-21.3 39.1-16.4 V18.0 Q39.1 31.5 25.7 31.5 H-23.9 Q-37.9 31.5-38 16Z"/>
   </g>
 </svg>

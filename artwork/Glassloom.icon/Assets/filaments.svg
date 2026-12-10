@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
-  <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
-    <path fill="none" stroke="#5158a6" stroke-width="4.6" stroke-linecap="round" d="M-50 -5 C-46 -6 -42 -7 -38 -9 M38 -15 C43 -16 47 -18 49 -20"/>
-    <path fill="none" stroke="#897bc8" stroke-width="4.6" stroke-linecap="round" d="M-53 8 C-47 7 -42 5 -38 3 M38 -3 C45 -5 49 -6 53 -9"/>
-    <path fill="none" stroke="#3e9fab" stroke-width="4.6" stroke-linecap="round" d="M-54 21 C-47 19 -43 17 -38 15 M38 9 C45 7 49 6 54 3"/>
+  <g transform="translate(64 63) matrix(.99 -.25 .32 .84 0 0)">
+    <defs>
+      <filter id="contact" x="-.18" y="-.3" width="1.42" height="1.8" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="1.7"/>
+      </filter>
+    </defs>
+    <path fill="#374c5c" fill-opacity=".24" filter="url(#contact)"
+          d="M-35 24 Q-32 29-24 29 H25 Q38 29 38 16 V-13 Q41-11 40.5-2 L40.5 20 Q40 33 26 33 H-23 Q-33 33-35 24Z"/>
+    <g fill="none" stroke-width="4.0" stroke-linecap="round">
+      <path stroke="#535da4" d="M-50-4 C-46-4.8-42-7.4-37.7-9.2 M37.7-14.8 C43-15.4 47-17.6 50-20.8"/>
+      <path stroke="#897dbb" d="M-54 8.7 C-48 8-43 5.2-37.8 2.9 M37.8-3.3 C45-4.3 50-6.9 53.8-10.1"/>
+      <path stroke="#409ca9" d="M-53.4 21.3 C-47.8 20-42.8 17.8-37.8 15 M37.8 9.1 C45 8 49.5 6.7 54 2.8"/>
+    </g>
   </g>
 </svg>

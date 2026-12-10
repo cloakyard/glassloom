@@ -4,54 +4,82 @@
   <style>.field{fill:#f0f2f6;stroke:#dce1e8}@media(prefers-color-scheme:dark){.field{fill:#232830;stroke:#414957}}</style>
   <circle class="field" cx="64" cy="64" r="63.5" />
   <svg width="128" height="128" viewBox="0 0 128 128">
-    <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
-      <path fill="none" stroke="#5158a6" stroke-width="4.6" stroke-linecap="round" d="M-50 -5 C-46 -6 -42 -7 -38 -9 M38 -15 C43 -16 47 -18 49 -20" />
-      <path fill="none" stroke="#897bc8" stroke-width="4.6" stroke-linecap="round" d="M-53 8 C-47 7 -42 5 -38 3 M38 -3 C45 -5 49 -6 53 -9" />
-      <path fill="none" stroke="#3e9fab" stroke-width="4.6" stroke-linecap="round" d="M-54 21 C-47 19 -43 17 -38 15 M38 9 C45 7 49 6 54 3" />
+    <g transform="translate(64 63) matrix(.99 -.25 .32 .84 0 0)">
+      <defs>
+        <filter id="contact" x="-.18" y="-.3" width="1.42" height="1.8" color-interpolation-filters="sRGB">
+          <feGaussianBlur stdDeviation="1.7" />
+        </filter>
+      </defs>
+      <path fill="#374c5c" fill-opacity=".24" filter="url(#contact)" d="M-35 24 Q-32 29-24 29 H25 Q38 29 38 16 V-13 Q41-11 40.5-2 L40.5 20 Q40 33 26 33 H-23 Q-33 33-35 24Z" />
+      <g fill="none" stroke-width="4.0" stroke-linecap="round">
+        <path stroke="#535da4" d="M-50-4 C-46-4.8-42-7.4-37.7-9.2 M37.7-14.8 C43-15.4 47-17.6 50-20.8" />
+        <path stroke="#897dbb" d="M-54 8.7 C-48 8-43 5.2-37.8 2.9 M37.8-3.3 C45-4.3 50-6.9 53.8-10.1" />
+        <path stroke="#409ca9" d="M-53.4 21.3 C-47.8 20-42.8 17.8-37.8 15 M37.8 9.1 C45 8 49.5 6.7 54 2.8" />
+      </g>
     </g>
   </svg>
   <svg width="128" height="128" viewBox="0 0 128 128">
-    <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+    <g transform="translate(64 63) matrix(.99 -.25 .32 .84 0 0)">
       <defs>
-        <linearGradient id="return" x1=".04" y1=".95" x2=".99" y2=".48">
-          <stop stop-color="#8499ac" />
-          <stop offset=".16" stop-color="#e6eff0" />
-          <stop offset=".33" stop-color="#718c9d" />
-          <stop offset=".66" stop-color="#d5edf0" />
-          <stop offset=".83" stop-color="#708b9f" />
-          <stop offset="1" stop-color="#c8dbe2" />
+        <linearGradient id="return" x1="0" y1=".8" x2="1" y2=".35">
+          <stop stop-color="#516a75" />
+          <stop offset=".18" stop-color="#dce6e4" />
+          <stop offset=".30" stop-color="#829094" />
+          <stop offset=".62" stop-color="#cde5e5" />
+          <stop offset=".87" stop-color="#597786" />
+          <stop offset="1" stop-color="#c1d7da" />
         </linearGradient>
       </defs>
-      <path fill="url(#return)" d="M-38 17 Q-38 29 -26 29 H26 Q38 29 38 17 V-17 Q38-22 36.6-24.4 Q39.4-20.8 39.4-16 V18.5 Q39.4 31.1 26.5 31.1 H-25.3 Q-38 31.1-38 17Z" />
+      <path fill="url(#return)" d="M-38 16 Q-38 29 -25 29 H25 Q38 29 38 16 V-17 Q38-21.5 36.7-24.4 Q39.1-21.3 39.1-16.4 V18.0 Q39.1 31.5 25.7 31.5 H-23.9 Q-37.9 31.5-38 16Z" />
     </g>
   </svg>
   <svg width="128" height="128" viewBox="0 0 128 128">
-    <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
-      <path fill="none" stroke="#5962ae" stroke-width="5.6" stroke-linecap="butt" d="M-38 -9 C-33 -9 -32 -13 -24 -14 C-15 -15 -12 -12 -4 -13 C6 -14 12 -22 21 -22 C29 -22 32 -17 38 -15" />
-      <path fill="none" stroke="#9586cd" stroke-width="5.6" stroke-linecap="butt" d="M-38 3 C-31 3 -30 -1 -22 -2 C-14 -3 -10 0 -2 -1 C8 -2 14 -10 23 -10 C30 -10 33 -5 38 -3" />
-      <path fill="none" stroke="#51a7b1" stroke-width="5.6" stroke-linecap="butt" d="M-38 15 C-30 15 -28 11 -20 10 C-12 9 -8 12 0 11 C10 10 16 2 24 2 C31 2 34 7 38 9" />
-    </g>
-  </svg>
-  <svg width="128" height="128" viewBox="0 0 128 128">
-    <g transform="translate(64 62) matrix(1 -.23 .36 .86 0 0)">
+    <g transform="translate(64 63) matrix(.99 -.25 .32 .84 0 0)">
       <defs>
-        <linearGradient id="rim" x1=".06" y1="0" x2=".9" y2="1">
-          <stop stop-color="#839fad" />
-          <stop offset=".18" stop-color="#effdff" />
-          <stop offset=".46" stop-color="#92abb8" />
-          <stop offset=".71" stop-color="#c9e3e8" />
-          <stop offset="1" stop-color="#f5ffff" />
-        </linearGradient>
-        <linearGradient id="reflection" x1=".1" y1="0" x2=".85" y2="1">
-          <stop stop-color="#f4ffff" stop-opacity=".37" />
-          <stop offset=".3" stop-color="#c4dfe6" stop-opacity=".12" />
-          <stop offset=".62" stop-color="#d1e6ef" stop-opacity=".06" />
-          <stop offset="1" stop-color="#a9ccd8" stop-opacity=".23" />
+        <linearGradient id="transmission" x1=".03" y1=".08" x2=".94" y2=".94">
+          <stop stop-color="#d0e6e5" stop-opacity=".30" />
+          <stop offset=".32" stop-color="#d8edef" stop-opacity=".20" />
+          <stop offset=".67" stop-color="#dcebea" stop-opacity=".04" />
+          <stop offset="1" stop-color="#83b0be" stop-opacity=".20" />
         </linearGradient>
       </defs>
-      <path fill="url(#reflection)" d="M-26-29 H26 Q38-29 38-17 V17 Q38 29 26 29 H-26 Q-38 29 -38 17 V-17 Q-38-29 -26-29Z" />
-      <path fill="url(#rim)" fill-rule="evenodd" d="M-26-29 H26 Q38-29 38-17 V17 Q38 29 26 29 H-26 Q-38 29 -38 17 V-17 Q-38-29 -26-29Z M-26-27.2 H26 Q36.2-27.2 36.2-17 V17 Q36.2 27.2 26 27.2 H-26 Q-36.2 27.2 -36.2 17 V-17 Q-36.2-27.2 -26-27.2Z" />
-      <path fill="none" stroke="#f8ffff" stroke-opacity=".82" stroke-width="1.15" stroke-linecap="round" d="M-35.4-16 Q-35.4-26.1-25.3-26.1 H-10 M15 27.6 H25.2 Q32 27.6 35.1 23.5" />
+      <path fill="url(#transmission)" d="M-25-29 H25 C32.6-29 38-24.5 38-17 V16 C38 24.1 33.7 29 25 29 H-25 C-33.1 29-38 24.8-38 16 V-16 C-38-24.4-33.2-29-25-29Z" />
+      <g fill="none" stroke-width="5.0" stroke-linecap="butt">
+        <path stroke="#5866a9" d="M-38-9.2 Q-36.7-8.2-34.5-10.8 C-22.5-20.8-13.5-9.4-2-14.3 C7-18.1 10.7-23.6 21.8-22.2 Q29.5-21.6 34.9-17.1 Q36.9-15.9 38-14.8" />
+        <path stroke="#9285c2" d="M-38 2.9 Q-36.9 4-34.5 1.8 C-21.7-7.6-13.5 2.7-.8-1.8 C9.8-5.6 13.3-11.6 24-10.3 Q29.9-9.7 35.1-5.7 Q37-4.4 38-3.3" />
+        <path stroke="#4aa4ae" d="M-38 15 Q-36.5 16.1-34.4 14 C-21.5 5-11.2 15.1 2 10.7 C12 7.3 16 1.6 25.9 3.3 Q31.1 4.1 35.2 6.6 Q37.1 7.9 38 9.1" />
+      </g>
+    </g>
+  </svg>
+  <svg width="128" height="128" viewBox="0 0 128 128">
+    <g transform="translate(64 63) matrix(.99 -.25 .32 .84 0 0)">
+      <defs>
+        <linearGradient id="rim" x1=".04" y1="0" x2=".93" y2="1">
+          <stop stop-color="#497589" />
+          <stop offset=".18" stop-color="#f2ffff" />
+          <stop offset=".39" stop-color="#b4cbd2" />
+          <stop offset=".57" stop-color="#738e99" />
+          <stop offset=".81" stop-color="#c4dfe3" />
+          <stop offset="1" stop-color="#edffff" />
+        </linearGradient>
+        <linearGradient id="sheen" x1="0" y1="0" x2=".61" y2="1">
+          <stop stop-color="#fcffff" stop-opacity=".56" />
+          <stop offset=".28" stop-color="#e6f5ff" stop-opacity=".09" />
+          <stop offset=".64" stop-color="#ffffff" stop-opacity=".01" />
+          <stop offset="1" stop-color="#b1d9df" stop-opacity=".19" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#sheen)" d="M-25-29 H25 C32.6-29 38-24.5 38-17 V16 C38 24.1 33.7 29 25 29 H-25 C-33.1 29-38 24.8-38 16 V-16 C-38-24.4-33.2-29-25-29Z" />
+      <path fill="url(#rim)" fill-rule="evenodd" d="M-25-29 H25 C32.6-29 38-24.5 38-17 V16 C38 24.1 33.7 29 25 29 H-25 C-33.1 29-38 24.8-38 16 V-16 C-38-24.4-33.2-29-25-29Z M-25-28 H25 C32.2-28 36.9-23.9 36.9-17 V16 C36.9 23.8 32.7 27.1 25 27.1 H-25 C-32.8 27.1-36.2 23-36.2 16 V-16 C-36.2-23.3-32.5-28-25-28Z" />
+      <defs>
+        <linearGradient id="corner-light" x1=".1" y1="0" x2=".6" y2=".94">
+          <stop stop-color="#ffffff" stop-opacity=".8" />
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#corner-light)" d="M-35.9-15.2 Q-35.9-26.8-23.6-27.4 L-9-27.4 Q-19-26.3-23.7-24.1 Q-32.3-21.2-35.9-12Z" />
+      <path fill="#f4ffff" fill-opacity=".92" d="M-36.5-11.8 C-37-23.1-34.4-27.9-23.5-28.2 L-10-28 C-26-27.8-35.7-28.4-36.5-11.8Z" />
+      <path fill="#f7ffff" fill-opacity=".88" d="M7 28.1 H24.8 Q34.2 28.1 36.7 19.1 Q35.6 27.9 26.5 28.5 Q18.1 28.9 7 28.1Z" />
     </g>
   </svg>
 </svg>

@@ -11,17 +11,17 @@
       "specular": "inside",
       "translucency": {
         "enabled": true,
-        "value": 0.96
+        "value": 0.92
       },
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.075
+        "opacity": 0.12
       },
       "blur-material": 0.002,
       "refractivity": {
         "enabled": true,
-        "strength": -0.28,
-        "depth": 0.045
+        "strength": -0.38,
+        "depth": 0.065
       }
     },
     {
@@ -38,7 +38,7 @@
       },
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.02
+        "opacity": 0
       }
     },
     {
