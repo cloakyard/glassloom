@@ -2,7 +2,7 @@
 
 Glassloom’s first planned crates.io release is a developer preview for native Rust apps. One dependency provides Clear, Regular and Frosted surfaces, continuous glass strength and GPUI controls. Windows uses opaque surfaces by default and offers D3D11 glass through the `windows-glass` feature. macOS uses Metal. Linux uses wgpu under X11 and Wayland. See the [public API checks](../../crates/glassloom/tests/api_0_1.rs), [platform support](../../docs/integration.md#platform-support) and [open parity work](../../docs/roadmap.md).
 
-Watch the [36-second preview](../../site/public/media/glassloom-0.1-preview.mp4) for the material sweep, paired SwiftUI gestures and the three desktop Settings windows. The film uses the recorded comparisons and an original musical cue. Rebuild it with `python3 scripts/render-preview-film.py` using Pillow, NumPy and FFmpeg.
+Watch the [28-second preview](../../site/public/media/glassloom-0.1-preview.mp4) for a scrolling coffee photograph, the material-strength API, a drag paired with SwiftUI and matching Settings edits on three desktops. The film uses the recorded comparisons and an original musical cue. Rebuild it with `python3 scripts/render-preview-film.py` using Pillow, NumPy and FFmpeg.
 
 ## Try the release after publication
 

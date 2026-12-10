@@ -15,7 +15,8 @@ async function checkPreviewFilm(page) {
     return v.play();
   });
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2);
-  await film.evaluate(v => { v.pause(); v.currentTime = 18; });
+  assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 280);
+  await film.evaluate(v => { v.pause(); v.currentTime = 15; });
   await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("bridge"));
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
   assert.equal(href, await film.locator("source").getAttribute("src"));
