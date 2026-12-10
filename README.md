@@ -2,7 +2,7 @@
 
 **Liquid Glass surfaces and controls for native Rust apps built with GPUI.**
 
-[Get started](#getting-started) · [Documentation](https://glassloom.cloakyard.com/docs/) · [Integration guide](docs/integration.md) · [Showcase](https://glassloom.cloakyard.com/) · [0.1.0 release candidate](release/0.1.0) · [Source](crates/glassloom/src/lib.rs) · [GPUI upstream](https://github.com/zed-industries/gpui) · [Cloakyard](https://cloakyard.com/) · [Support](https://ko-fi.com/sumitsahoo21)
+[Get started](#getting-started) · [Documentation](https://glassloom.cloakyard.com/docs/) · [Integration guide](docs/integration.md) · [Showcase](https://glassloom.cloakyard.com/) · [0.1.0 developer preview](release/0.1.0) · [Rust API](https://docs.rs/glassloom/0.1.0/glassloom/) · [GPUI upstream](https://github.com/zed-industries/gpui) · [Cloakyard](https://cloakyard.com/) · [Support](https://ko-fi.com/sumitsahoo21)
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
@@ -23,7 +23,7 @@
 
 **1.0 must-haves** · 0 of 45 components verified on all three platforms. 135/135 pairs have evidence (100.0%). 135 pairs still need verification.
 
-[7 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
+[6 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
 
 Glassloom is an open-source UI library by Cloakyard. Its controls refract the content behind them as you scroll, drag and change selections. We compare them with native SwiftUI controls on the same backdrops.
@@ -72,7 +72,7 @@ The Rust material samples its own window on the GPU. The native comparison tool 
 
 ## Getting started
 
-Glassloom 0.1.0 is awaiting publication on crates.io. After publication, add it to your Rust app with Cargo.
+Add the Glassloom 0.1.0 developer preview to your Rust app from crates.io.
 
 ```sh
 cargo add glassloom@0.1.0
@@ -112,7 +112,7 @@ Glassloom’s [layered glass mark](artwork/Glassloom.icon) and [social preview](
 
 ## Deployment and releases
 
-The 0.1.0 crates.io release candidate and publication checklist are in the [release notes](release/0.1.0/README.md). Build the static showcase with `npm --prefix site run build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
+The [0.1.0 release notes](release/0.1.0/README.md) include the standalone example, platform coverage and checksums for the [published crate](https://crates.io/crates/glassloom/0.1.0). Build the static showcase with `npm --prefix site run build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
 
 ## Contributing
 

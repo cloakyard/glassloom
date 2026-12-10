@@ -1,6 +1,26 @@
-# 0.1.0 candidate verification
+# Glassloom 0.1.0 verification
 
-The current [0.1.0 archives](SHA256SUMS) passed a locked workspace publish dry run with Rust 1.100.1. The Glassloom package contains the public guide URL, a crates.io quick start and the standalone slider as `examples/slider.rs`. Comparing the new archive with its predecessor showed changes only to the two manifest files, the README and the example. All 12 renderer archives kept their original hashes. All 13 names returned HTTP 404 from the crates.io sparse index on December 10, 2026. Publication and the first public Cargo install are pending.
+## Public release · December 10, 2026
+
+Crates.io accepted the library and all 12 renderer dependencies at version 0.1.0. The release workspace was built from commit `45646293`. Each public index entry and downloaded archive matched the [reviewed SHA-256 manifest](SHA256SUMS). The library archive has SHA-256 `96b0803ecf1a7249ea76b249d6353bdba5c5a02d2410708999bd9145fa71ec88`. [Release source](https://github.com/cloakyard/glassloom/commit/45646293f05b9f3e2e9dc4e56b0a31e4c2622846) · [Published library](https://crates.io/crates/glassloom/0.1.0)
+
+The public install checks created a new app, Cargo home and build directory outside the checkout. Each app installed Glassloom as its only direct dependency. The slider shipped in `examples/slider.rs` matched the [download in the install guide](https://glassloom.cloakyard.com/source/registry-slider.rs.txt).
+
+| Public install | Result |
+| --- | --- |
+| macOS 27.2.1, Apple M2 Max, Metal | All 16 API tests passed. The focused slider reported its name and 0–100 range. Accessibility incremented 50 to 55, decremented to 50, snapped 73 to 75 and clamped out-of-range values at both ends. |
+| Linux arm64, X11, Mesa 25.0.7 llvmpipe Vulkan | All 16 API tests passed. AT-SPI reported a 0–100 range with five-point steps, read the initial 50 and confirmed that setting 73 snapped to 75. |
+| Windows Server 2022, MSVC, Microsoft Basic Render Driver at 96 DPI | All 16 API tests passed in each of the default opaque and opt-in D3D11 configurations. UI Automation read 50, setting 73 snapped to 75, and Right advanced the focused slider to 80. Both surface windows survived resize and restore. Glass differed from opaque in 15,481 capsule pixels. |
+
+Ubuntu independently verified all 13 public archives in the [public install workflow](https://github.com/cloakyard/glassloom/actions/runs/48524998803). Physical Linux and Windows GPU comparisons and frame timing remain open for 0.1.x.
+
+The published Rustdoc served the crate index and the `GlassSurface` and `GlassSlider` reference pages. [Versioned Rust API](https://docs.rs/glassloom/0.1.0/glassloom/)
+
+The production film matched the reviewed MP4 byte for byte. Chromium, Firefox and WebKit played it, sought to the zoom demonstration and displayed the corresponding caption. The searchable install guide passed keyboard, mobile and JavaScript-disabled navigation checks in the same engines. [Film](https://glassloom.cloakyard.com/showcase/preview/) · [Install guide](https://glassloom.cloakyard.com/docs/install-from-cratesio/)
+
+## Candidate archive review
+
+The candidate [0.1.0 archives](SHA256SUMS) passed a locked workspace publish dry run with Rust 1.100.1. The Glassloom package contains the public guide URL, a crates.io quick start and the standalone slider as `examples/slider.rs`. Comparing the new archive with its predecessor showed changes only to the two manifest files, the README and the example. All 12 renderer archives kept their original hashes. All 13 names returned HTTP 404 from the crates.io sparse index on December 10, 2026. This check took place before the first upload.
 
 The refreshed candidate passed all 16 external API tests in each of four configurations covering macOS Metal, Linux wgpu, Windows default and Windows with `windows-glass`. Each app had Glassloom as its sole direct dependency. macOS passed the slider accessibility replay. The Linux X11 and Wayland replay matched all 56 resting images at 1× and 2× across both appearances. Ubuntu independently reproduced every archive checksum, and the native Windows runner checked surface resize and restore. [Candidate build and Windows tests](https://github.com/cloakyard/glassloom/actions/runs/48483448418)
 
@@ -16,7 +36,7 @@ The production docs passed keyboard search, mobile navigation and JavaScript-dis
 
 The release workspace at `61a1138e` reproduced all 13 reviewed archive hashes on macOS and Ubuntu. A fresh install of the reviewed packages passed the 16 external API tests on macOS Metal and Linux llvmpipe. The Mac accessibility client verified slider limits, snapping and clamping. X11 and Wayland passed the packaged slider replay at 1× and 2× in both appearances. Windows MSVC passed the 16 API tests with default features and again with D3D11 glass enabled, including a separate window resize and restore check. [CI archive and Windows results](https://github.com/cloakyard/glassloom/actions/runs/48490105561)
 
-On December 10 the public index returned HTTP 404 for all 13 names. The physical Vulkan and Windows GPU checks, maintainer publishing access and first public installation on each platform remain open.
+On December 10 the public index returned HTTP 404 for all 13 names. At that point, physical Vulkan and Windows GPU checks, maintainer publishing access and first public installation on each platform were open.
 
 ## First-publication preflight
 

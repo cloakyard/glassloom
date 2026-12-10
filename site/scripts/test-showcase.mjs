@@ -52,7 +52,8 @@ async function checkShell(page, route, width, textSize) {
   }
   if (route === "/guide/") {
     const registry = page.locator('section[aria-labelledby="install-from-cratesio"]');
-    assert.match(await registry.innerText(), /awaiting publication on crates\.io/);
+    assert.equal(await registry.getByRole("link", { name: "published version" }).getAttribute("href"),
+      "https://crates.io/crates/glassloom/0.1.0");
     assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom@0.1.0");
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
     const firstApp = page.locator('section[aria-labelledby="start-a-standalone-app"]');

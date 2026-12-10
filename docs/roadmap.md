@@ -7,7 +7,7 @@
 
 **1.0 must-haves** · 0 of 45 components verified on all three platforms. 135/135 pairs have evidence (100.0%). 135 pairs still need verification.
 
-[7 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
+[6 of 30 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
 
 Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. The opt-in Windows D3D11 pass has run on Windows Server 2022 and passed six software-rendered comparisons with SwiftUI. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux and Windows. Native SwiftUI on a recorded macOS build is the comparison for each milestone.
@@ -22,13 +22,12 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 ## After 0.1
 
-**Release handoff · December 10, 2026.** The searchable install guide is live. The 0.1.0 candidate passed its external API suite on macOS, Linux and Windows. The build from `main` reproduced all 13 reviewed archives. [Candidate verification](../release/0.1.0/verification.md)
+**Release handoff · December 10, 2026.** Add the 0.1.0 developer preview to a Rust app with `cargo add glassloom@0.1.0`. Cargo selects the platform renderer. Enable `windows-glass` for D3D11 refraction. [Install guide](https://glassloom.cloakyard.com/docs/start-a-standalone-app/) · [Crate and checksums](../release/0.1.0/README.md)
 
-Before publication, run the candidate on physical Linux and Windows GPUs and confirm the maintainer can publish all 13 crate names. After upload, verify a fresh public install and the slider on each operating system. [Release runbook](../release/0.1.0/README.md) · [Registry checklist](#cratesio-release)
+The Linux and Windows preview checks use software graphics. Physical GPU validation, display scaling and input-to-display timing carry forward into 0.1.x. [Platform evidence](#platform-evidence)
 
 | When | Work to pick up | Evidence to record |
 | --- | --- | --- |
-| On publication | Verify the documented `cargo add glassloom@0.1.0` in a fresh public-registry app and update the publication status. Run the standalone slider from the published crate. Link the versioned Rust API reference once it builds on docs.rs. | Crate version, archive hashes, clean app output and a working documentation link on the release record. |
 | First 0.1.x parity pass | Finish the must-have window → navigation → settings workflow. Mac, Linux X11 and Wayland, and Windows at 96 DPI matched the SwiftUI filter and keyboard routing after two window closes. Orca spoke the search, selected row and Settings on X11. Check list naming, Wayland Settings speech, VoiceOver and Narrator. | Paired SwiftUI and Glassloom observations on each desktop, including the control that regains focus. Update the affected rows in the [component inventory](components.md). |
 | Next 0.1.x pass | Recheck slider and switch drag, interruption and final redraws on hardware. Revisit the delayed 2× Wayland frame and test Windows display scaling and physical input. | Adapter, scale, input method, drag and release frames, and comparison with the native reference. Run the [performance measurements](#performance-before-release) separately. |
 | GPUI 0.3 compatibility | Port the glass paint operation to the standalone upstream on an isolated branch. Start with scene order and the Metal and wgpu backdrop passes, then exercise the D3D11 implementation. [Port investigation](research.md#standalone-gpui-03) | Compare the moving backdrop to SwiftUI, replay focus on each platform and rerun the single-dependency package checks before changing release pins. |
@@ -119,16 +118,13 @@ Each item counts once. Partial work stays pending until the stated check passes.
 - **Done** Measure [end-to-end frame times](research.md#metal-frame-times) for 1, 8 and 24 controls at 1080p and 4K on Metal.
 - **Pending** Meet the Metal end-to-end p95 budgets of 16.7 ms at 60 Hz and 8.3 ms at 120 Hz while keeping idle submissions at zero. The [32 recorded runs](research.md#metal-frame-times) passed the idle check and missed both latency budgets.
 - **Done** Publish a [support matrix](integration.md#platform-support) with reproducible visual, accessibility and performance checks.
-- **Pending** Publish Glassloom to crates.io and verify [`cargo add glassloom`](integration.md#install-from-cratesio) in a clean app on each supported platform.
+- **Done** Publish Glassloom to crates.io and verify [`cargo add glassloom`](integration.md#install-from-cratesio) in a clean app on each supported platform.
 
 ## crates.io release
 
-The [0.1.0 candidate](../release/0.1.0/README.md) has a locked workspace and 13 checksummed archives. The December 10 preflight reproduced all 13 archives on macOS and Ubuntu and passed the packaged app tests on all three desktops. All 13 names were absent from the public index, and the maintainer email is verified. Homebrew Cargo is signed in and its locked publish dry run matched all thirteen reviewed hashes. Physical Linux and Windows GPU checks, first-publication permission at upload and clean public installs remain open. The [release runbook](../release/0.1.0/README.md) accounts for the registry’s first-publication rate limit. Keep the probe private. The goal is one dependency for app developers, with no local Glassloom or GPUI setup.
+Glassloom 0.1.0 and its twelve renderer dependencies are available from crates.io. Apps declare one dependency and use the GPUI renderer re-exported by Glassloom. The [release record](../release/0.1.0/verification.md) identifies the reviewed archives and records which adapters exercised the slider. [Published crate](https://crates.io/crates/glassloom/0.1.0)
 
-1. Keep the [shared registry rehearsal](../scripts/check-registry) passing. One archive installed on macOS and Linux with distinct GPUI packages selected per target. Both apps passed the frozen 0.1 API test. Preserve the Apache-2.0 attribution and Glassloom’s MIT license. [Cargo’s registry rules](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#multiple-locations) require published dependencies to resolve on crates.io.
-2. Run the same package on Linux and Windows hardware. The [native Windows candidate](../release/0.1.0/README.md) passed its API and window resize checks on the Microsoft Basic Render Driver. The [shared archive checks](../evidence/installation/0.1/registry-shared/build.txt) cover software Vulkan, Windows MSVC dependency selection and GNU Rust cross-checks with and without D3D11 glass. Verify actual shader compilation, window behavior and scaling. Review Cargo’s future compatibility warnings for `block` and `proc-macro-error2`.
-3. The 0.1.0 candidate passed Cargo’s publishing dry run and archive review. Confirm registry ownership and match the release-commit archives to the reviewed hashes before uploading the renderer dependencies and Glassloom.
-4. Outside the checkout, create a new app with a clean Cargo home, run `cargo add glassloom` against crates.io and build the documented example. Verify one renderer, run the 0.1 API tests and exercise the slider. Record the versions and platform results, then update the publication status in the README and guide.
+For the next release, reproduce the [checksummed archives](../release/0.1.0/README.md), repeat the clean public install on all three desktops and review Cargo’s future-compatibility warnings for `block` and `proc-macro-error2`. On physical Linux and Windows GPUs, measure shader behavior, scaling, drag and presentation timing against the [platform baselines](#platform-evidence).
 
 ## Performance before release
 

@@ -1,12 +1,12 @@
 ## Install from crates.io
 
-Glassloom 0.1.0 is awaiting publication on crates.io. Once published, add the library from your app directory.
+Add the 0.1.0 developer preview to your Rust app from crates.io. Run this command in the directory containing your app’s `Cargo.toml`.
 
 ```sh
 cargo add glassloom@0.1.0
 ```
 
-Cargo selects the matching GPUI renderer for macOS, Linux or Windows. Import controls and GPUI through `glassloom::{GlassSlider, gpui}`. For platform setup and a complete example, follow [Start a standalone app](#start-a-standalone-app). The [release checklist](roadmap.md#cratesio-release) tracks publication and verification of the public package.
+Cargo selects the matching GPUI renderer for macOS, Linux or Windows. Import controls and GPUI through `glassloom::{GlassSlider, gpui}`. For platform setup and a complete example, follow [Start a standalone app](#start-a-standalone-app). See the [published version](https://crates.io/crates/glassloom/0.1.0) and its [platform verification](roadmap.md#cratesio-release).
 
 Zed maintains GPUI in its standalone repository. Glassloom 0.1 exposes the compatible patched GPUI through `glassloom::gpui`. Use this re-export for window, layout and event types in a Glassloom app. [GPUI upstream](https://github.com/zed-industries/gpui)
 
@@ -16,7 +16,7 @@ Release maintainers can reproduce the tests in the [0.1.0 release notes](../rele
 
 ## Start a standalone app
 
-After the [0.1.0 release on crates.io](#install-from-cratesio), create a binary project with Rust and Cargo. The example opens a window with a slider that moves the material from Clear through Regular to Frosted.
+Create a binary project with Rust and Cargo. The example opens a window with a slider that moves the material from Clear through Regular to Frosted.
 
 ```sh
 cargo new my-glassloom-app
@@ -34,7 +34,7 @@ On macOS, install Xcode for Metal compilation. On Linux, install the [Vulkan and
 
 ## Install into an existing app
 
-After publication, run `cargo add glassloom@0.1.0` in the package that owns your GPUI window. For a Cargo workspace, use `cargo add --package my-app glassloom@0.1.0`, replacing `my-app` with the member name.
+Run `cargo add glassloom@0.1.0` in the package that owns your GPUI window. For a Cargo workspace, use `cargo add --package my-app glassloom@0.1.0`, replacing `my-app` with the member name.
 
 Use `glassloom::gpui` for the window, entities and elements passed to Glassloom. On Linux the crate also exports `glassloom::gpui_linux` for platform startup. See the [standalone slider](../release/0.1.0/slider.rs) for conditional initialization and [the Cargo manifest entry](#add-the-crate-to-an-app) if you edit dependencies by hand.
 
@@ -44,7 +44,7 @@ The 0.1.x series preserves the public Rust calls in the [external consumer test]
 
 ## Prepare the macOS Metal preview
 
-Install Xcode and a stable Rust toolchain. The macOS candidate was built with Rust 1.100.1 and Xcode 27.2. In the [first app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects the Metal renderer. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
+Install Xcode and a stable Rust toolchain. The macOS preview was built with Rust 1.100.1 and Xcode 27.2. In the [first app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects the Metal renderer. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
 
 ## Add the crate to an app
 
@@ -98,7 +98,7 @@ The [calibration study](research.md#regular-capsule-calibration) includes the la
 
 ## Try Windows D3D11
 
-Windows uses opaque surfaces by default. After publication, add the crate with the `windows-glass` feature to enable D3D11 refraction. Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK.
+Windows uses opaque surfaces by default. Add the crate with the `windows-glass` feature to enable D3D11 refraction. Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK.
 
 ```sh
 cargo add glassloom@0.1.0 --features windows-glass
