@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 """Check the reviewed release against the public sparse index and downloadable archives."""
+import os
+import sys
+
+if sys.version_info < (3, 11):
+    python = os.environ.pop("PYTHON", None)
+    if python and __name__ == "__main__":
+        os.execvp(python, [python, *sys.argv])
+    raise SystemExit("Use Python 3.11 or newer, e.g. PYTHON=python3.12 python3 scripts/registry_status.py")
+
 import argparse
 from graphlib import TopologicalSorter
 import hashlib
 import json
 from pathlib import Path
-import sys
 import tomllib
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen

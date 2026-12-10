@@ -2,7 +2,7 @@
 
 Glassloom’s first planned crates.io release is a developer preview for native Rust apps. One dependency provides Clear, Regular and Frosted surfaces, continuous glass strength and GPUI controls. Windows uses opaque surfaces by default and offers D3D11 glass through the `windows-glass` feature. macOS uses Metal. Linux uses wgpu under X11 and Wayland. See the [public API checks](../../crates/glassloom/tests/api_0_1.rs), [platform support](../../docs/integration.md#platform-support) and [open parity work](../../docs/roadmap.md).
 
-Watch the [28-second preview](../../site/public/media/glassloom-0.1-preview.mp4) for a scrolling coffee photograph, the material-strength API, a drag paired with SwiftUI and matching Settings edits on three desktops. The film uses the recorded comparisons and an original musical cue. Rebuild it with `python3 scripts/render-preview-film.py` using Pillow, NumPy and FFmpeg.
+Watch [The cover shot](../../site/public/media/glassloom-0.1-preview.mp4), a 24-second introduction filmed in Fieldwork, a working Rust photo viewer. Browse two frames, magnify the surf with a glass slider and mark a cover pick. The [film sources](../../artwork/film/README.md) include the window recording, gesture timings and original acoustic score.
 
 ## Try the release after publication
 
@@ -10,7 +10,7 @@ From an empty Rust app, run `cargo add glassloom@0.1.0`. To use D3D11 glass on W
 
 ## Reproduce the candidate
 
-Use Rust 1.100.1, Python 3.11 or newer, Git and the tools used by the [installer](../../scripts/install). From the repository root, choose a new output directory.
+Use Rust 1.100.1, Python 3.11 or newer, Git and the tools used by the [installer](../../scripts/install). Use Python 3.11 or newer for packaging and registry checks. If the macOS system interpreter is older, set `PYTHON` to the newer interpreter. From the repository root, choose a new output directory.
 
 ```sh
 python3 scripts/check-registry prepare target/glassloom-0.1.0
@@ -35,7 +35,7 @@ The [candidate workflow](../../.github/workflows/release-candidate.yml) rebuilds
 
 ## Publish and verify the public install
 
-Verify the maintainer email in the [crates.io account settings](https://crates.io/settings/profile). Create a short-lived token with the **publish-new** scope covering `glassloom` and the twelve `glassloom-*` packages. From the Cargo environment used to build the candidate, run `cargo login --registry crates-io` and enter the token at its prompt. The web login authenticates the browser. Cargo uses its own credentials. A publish dry run succeeds without a token. [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html)
+Verify the maintainer email in the [crates.io account settings](https://crates.io/settings/profile). Create a short-lived token with the **publish-new** scope covering `glassloom` and the twelve `glassloom-*` packages. From the Cargo environment you will use for the upload, run `cargo login --registry crates-io` and enter the token at its prompt. The web login authenticates the browser. Cargo uses its own credentials. A publish dry run succeeds without a token. [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html)
 
 1. Review the [release evidence](verification.md) and the physical GPU checks in the [roadmap](../../docs/roadmap.md#cratesio-release). Check the public registry with `python3 scripts/registry_status.py` from the checkout. This reads the lockfile and reviewed checksums, verifies any indexed 0.1.0 archives against their downloaded bytes and lists outstanding packages in dependency order. A missing index entry leaves the name unreserved.
 2. From the release commit, rebuild into an empty directory and verify the hashes. Keep the reviewed workspace and its lockfile together. Cargo treats an uploaded version as permanent. [Publishing on crates.io](https://doc.rust-lang.org/cargo/reference/publishing.html)
