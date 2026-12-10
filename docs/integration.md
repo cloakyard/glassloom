@@ -8,6 +8,8 @@ cargo add glassloom
 
 Import the controls and GPUI together with `use glassloom::{GlassButton, GlassSlider, gpui};`. Cargo will resolve the compatible renderer. Applications will need no Glassloom checkout, installer, vendored source, path dependency or Cargo patch. Platform build tools and system libraries still apply. The developer preview below uses local sources until the crates.io release is verified.
 
+The [0.1.0 release notes](../release/0.1.0/README.md) track publication readiness. After publication, copy the [standalone 0.1 slider](../release/0.1.0/slider.rs) into `src/main.rs` and run `cargo run`. On Windows, enable `windows-glass` to exercise the D3D11 glass renderer.
+
 ### Rehearse a registry install
 
 On a Mac with stable Rust, Xcode, Git, Accessibility access and Docker, run `./scripts/check-registry both` from the checkout. This [maintainer check](../scripts/check-registry) packages Glassloom once, removes the staging sources and installs the same archive in two external apps. Both apps use the same slider source and depend directly on Glassloom alone. Each gets a separate temporary registry. No publishing token or upload is involved.
@@ -16,7 +18,7 @@ The [shared package results](../evidence/installation/0.1/registry-shared/build.
 
 - **macOS** · Run `./scripts/check-registry macos` for the Metal app alone. Packaging on the host requires Python 3.11 or later. Set `PYTHON` to that interpreter if needed. The test checks the slider’s accessible name, focus, range, increment, decrement, snapping and clamping.
 - **Linux** · Run `./scripts/check-registry linux` with Docker for the Linux app alone. The test exercises slider input, accessibility, stretch and recoil under X11 and Wayland at 1× and 2× in both appearances. All 56 resting images matched a fresh build of the pinned preview on arm64 Mesa llvmpipe. An earlier 2× Wayland run lagged after Escape and during a drag. Hardware rendering remains unverified.
-- **Windows** · The Mac check inspects Cargo’s MSVC dependency selection with and without `windows-glass`. With the `x86_64-pc-windows-gnu` Rust target and a compatible C/C++ cross-toolchain, run `GLASSLOOM_CHECK_WINDOWS=1 ./scripts/check-registry macos` to type-check the slider and API in both configurations. Native checkout tests also exercise the Windows compiler and WARP. The packaged consumer and physical GPU checks remain open.
+- **Windows** · The Mac check inspects Cargo’s MSVC dependency selection with and without `windows-glass`. With the `x86_64-pc-windows-gnu` Rust target and a compatible C/C++ cross-toolchain, run `GLASSLOOM_CHECK_WINDOWS=1 ./scripts/check-registry macos` to type-check the slider and API in both configurations. Native checkout tests also exercise the Windows compiler and WARP. The [0.1.0 packaged consumer](../release/0.1.0/README.md) passed the native API tests and a glass-versus-opaque resize test on the Microsoft Basic Render Driver. Physical GPU checks remain open.
 
 The earlier [Mac build](../evidence/installation/0.1/registry-macos.txt) and [Linux build](../evidence/installation/0.1/registry-linux/build.txt) used separate archives. Follow the [release checklist](roadmap.md#cratesio-release) before switching the public install instructions to crates.io.
 

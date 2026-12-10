@@ -1,0 +1,1 @@
+GPUI adapter: Some(GpuSpecs { is_software_emulated: false, device_name: "Microsoft Basic Render Driver", driver_name: "Unknown Vendor (ID: 0x1414)", driver_info: "10.0.20348.5756" })

@@ -1,0 +1,49 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 262210,
+      "title": "Glassloom Surface",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        370,
+        180
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "larger",
+      "window": 262210,
+      "title": "Glassloom Surface",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        450,
+        220
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 262210,
+      "title": "Glassloom Surface",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        370,
+        180
+      ]
+    }
+  ]
+}

@@ -107,10 +107,10 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 ## crates.io release
 
-The maintainer has created a crates.io account. Publication and the public install check are pending. Keep the probe private. The goal is one dependency for app developers, with no local Glassloom or GPUI setup.
+The [0.1.0 candidate](../release/0.1.0/README.md) has a locked workspace and 13 checksummed archives. The maintainer has created a crates.io account. Publication and the public install check are pending. Keep the probe private. The goal is one dependency for app developers, with no local Glassloom or GPUI setup.
 
 1. Keep the [shared registry rehearsal](../scripts/check-registry) passing. One archive installed on macOS and Linux with distinct GPUI packages selected per target. Both apps passed the frozen 0.1 API test. Preserve the Apache-2.0 attribution and Glassloom’s MIT license. [Cargo’s registry rules](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#multiple-locations) require published dependencies to resolve on crates.io.
-2. Run the same package on Linux hardware and native Windows. The [shared archive checks](../evidence/installation/0.1/registry-shared/build.txt) cover software Vulkan, Windows MSVC dependency selection and GNU Rust cross-checks with and without D3D11 glass. Verify actual shader compilation, window behavior and scaling. Review Cargo’s future compatibility warnings for `block` and `proc-macro-error2`.
+2. Run the same package on Linux and Windows hardware. The [native Windows candidate](../release/0.1.0/README.md) passed its API and window resize checks on the Microsoft Basic Render Driver. The [shared archive checks](../evidence/installation/0.1/registry-shared/build.txt) cover software Vulkan, Windows MSVC dependency selection and GNU Rust cross-checks with and without D3D11 glass. Verify actual shader compilation, window behavior and scaling. Review Cargo’s future compatibility warnings for `block` and `proc-macro-error2`.
 3. Confirm the package names, ownership and release versions. Review the archive contents and run Cargo’s publishing dry run before publishing the renderer dependencies and then Glassloom.
 4. Outside the checkout, create a new app with a clean Cargo home, run `cargo add glassloom` against crates.io and build the documented example. Verify one renderer, run the 0.1 API tests and exercise the slider. Record the versions and platform results, then promote the verified command to the README and guide.
 
