@@ -1,0 +1,100 @@
+{
+  "groups": [
+    {
+      "layers": [
+        {
+          "name": "Polished lens",
+          "image-name": "lens.svg",
+          "glass": true
+        }
+      ],
+      "specular": "inside",
+      "translucency": {
+        "enabled": true,
+        "value": 0.87
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.19
+      },
+      "blur-material": 0.006,
+      "refractivity": {
+        "enabled": true,
+        "strength": -0.67,
+        "depth": 0.21
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Refracted strands",
+          "image-name": "refraction.svg"
+        }
+      ],
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.04
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.02
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Beveled return",
+          "image-name": "edge.svg"
+        }
+      ],
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.16
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Parallel strands",
+          "image-name": "filaments.svg"
+        }
+      ],
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.06
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.1
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared",
+    "circles": "shared"
+  },
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "extended-srgb:0.94117647,0.94901961,0.96470588,1.00000000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "extended-srgb:0.13725490,0.15686275,0.18823529,1.00000000"
+      }
+    }
+  ],
+  "features": [
+    "refractivity",
+    "specular-location"
+  ]
+}

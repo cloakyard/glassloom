@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>Glassloom</title>
+  <desc>A glass prism refracts indigo, violet and aqua strands.</desc>
+  <style>.field{fill:#f0f2f6;stroke:#dce1e8}@media(prefers-color-scheme:dark){.field{fill:#232830;stroke:#414957}}</style>
+  <circle class="field" cx="64" cy="64" r="63.5" />
+  <svg width="128" height="128" viewBox="-6 -8 140 140">
+    <path fill="none" stroke="#424baa" stroke-width="8.5" stroke-linecap="round" d="M15 68 C29 68 32 64 44 58 S78 42 91 38 S108 32 113 24" />
+    <path fill="none" stroke="#9383ee" stroke-width="8.5" stroke-linecap="round" d="M14 83 C28 83 37 76 48 70 S81 54 94 51 S111 45 117 38" />
+    <path fill="none" stroke="#4aacc3" stroke-width="8.5" stroke-linecap="round" d="M17 97 C34 94 42 87 54 81 S85 67 98 63 S112 58 118 52" />
+  </svg>
+  <svg width="128" height="128" viewBox="-6 -8 140 140">
+    <defs>
+      <linearGradient id="edge" x1="0" y1=".1" x2=".88" y2="1">
+        <stop stop-color="#e2d8ff" />
+        <stop offset=".4" stop-color="#aaa5e8" />
+        <stop offset=".78" stop-color="#4b529f" />
+        <stop offset="1" stop-color="#7f86c5" />
+      </linearGradient>
+    </defs>
+    <path fill="url(#edge)" d="M 36 34 Q 35 27 42 25 L 75 17 Q 81 15 85 22 L 96 37 L 105 87 Q 106 93 100 96 L 65 107 Q 58 109 54 103 L 48 98Z" />
+  </svg>
+  <svg width="128" height="128" viewBox="-6 -8 140 140">
+    <g fill="none" stroke-width="9.2" stroke-linecap="butt">
+      <path stroke="#5250b1" d="M40.7 59.7 C51 59 54 55 61 48 S72 36 86.2 33.6" />
+      <path stroke="#a18def" d="M43.7 72.7 C53 73 58 67 65 60 S77 48 88.9 46.5" />
+      <path stroke="#57b7cc" d="M46.1 85.7 C57 85 61 79 69 72 S82 60 91.8 59.4" />
+    </g>
+  </svg>
+  <svg width="128" height="128" viewBox="-6 -8 140 140" opacity=".32">
+    <defs>
+      <linearGradient id="face" x1=".05" y1="0" x2=".9" y2="1">
+        <stop stop-color="#e5efff" />
+        <stop offset=".42" stop-color="#c9cef9" />
+        <stop offset=".69" stop-color="#bfcff5" />
+        <stop offset="1" stop-color="#c2eff0" />
+      </linearGradient>
+    </defs>
+    <path fill="url(#face)" d="M 36 34 Q 35 27 42 25 L 75 17 Q 82 15 84 23 L 96 86 Q 97 93 90 95 L 57 104 Q 50 106 48 98 Z" />
+  </svg>
+</svg>
