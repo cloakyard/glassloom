@@ -213,6 +213,7 @@ impl Render for Library {
         let configure = self.configure;
         let shared = self.settings.clone();
         let host = self.window_focus.clone();
+        let list_focus = self.list_focus.clone();
         let link = cx.weak_entity();
         let toolbar = GlassToolbar::new(
             "tools",
@@ -223,7 +224,10 @@ impl Render for Library {
         .item(group)
         .item(
             GlassButton::new("new-window", "New Window", move |w, cx| {
-                focus_host(&host, w, cx);
+                // SwiftUI restores a focused list when the sibling closes.
+                if !list_focus.contains_focused(w, cx) {
+                    focus_host(&host, w, cx);
+                }
                 open_window(cx, configure, shared.clone())
             })
             .disabled(self.dialog.is_some()),
