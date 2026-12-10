@@ -1,6 +1,21 @@
 # Glassloom showcase
 
-The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks all four files before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/design/air)
+The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks the family assets and shared social-card template before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/design/air)
+
+## Product mark and link previews
+
+Three indigo, violet and aqua strands bend through a tilted glass prism. The four editable layers in [Glassloom.icon](../artwork/Glassloom.icon) control the strands behind the lens, its beveled return, the displaced strands and the polished face. The face uses Icon Composer’s refraction, translucency and inside specular highlight. Open the bundle in Icon Composer to edit the materials. [Apple Icon Composer](https://developer.apple.com/icon-composer/)
+
+The showcase and docs headers use native circular light and dark exports. Browser tabs use the adaptive circular vector, and home-screen bookmarks use the square iOS export. The square and circular [vector masters](public/brand/) are assembled from the same layer paths. To regenerate the assets on a Mac with Xcode 27 selected and Pillow installed, run the following from the repository root.
+
+```sh
+python3 scripts/export-brand.py
+npm --prefix site exec -- playwright install chromium
+npm --prefix site run render:social
+npm --prefix site run build
+```
+
+The [1200 × 630 social card](public/og.png) pairs the mark with the same contour-map still as the landing page. Edit [the card copy](design/social.json) to change its text. CloakPDF and CloakTools use the same [Air template](design/social.html). The site embeds the image URL and description in every page’s HTML, with a revision derived from the PNG. The build checks the dimensions, file size, published bytes and Open Graph and Twitter Card tags for each route.
 
 ## Public surfaces
 

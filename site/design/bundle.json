@@ -3,6 +3,7 @@
   "repository": "https://github.com/cloakyard/cloakyard",
   "revision": "bf99d8e5f3b8dfd72c61abe72327926348cf5ae3",
   "assets": [
+    ["design/social.html", "design/air/social.html", "441cfed178be614735d9f9b54163a07bff5b9af54a933fb55687a9357e01bd3c"],
     ["design/contract.md", "design/air/contract.md", "f21c0580abb31f0e5298ea3d9303162e2f3a739c934938f4f234976de69de00a"],
     ["src/styles/air.css", "design/air/air.css", "19df7335656519ea653ff252e44507f091e672ad8cfdda1b7a5ca08aca06f22d"],
     ["public/cloakyard-mark.svg", "public/cloakyard-mark.svg", "fbdf59dad51f3a099fa2e57f6756bdbed01f7827d64894a98805f55e758030a4"],

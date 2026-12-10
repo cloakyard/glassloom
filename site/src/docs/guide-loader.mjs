@@ -8,6 +8,7 @@ import { groups } from "./sidebar.mjs";
 import { readingLinks } from "./reading-links.mjs";
 
 const guide = new URL("../../../docs/integration.md", import.meta.url);
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
 const listed = groups.flatMap(([, topics]) => topics.map(([slug]) => slug));
 
 function chaptersOf(source) {
@@ -16,7 +17,13 @@ function chaptersOf(source) {
   const slugger = new GithubSlugger();
   let chapter;
   let chapterSlugs;
-  for (const heading of fromMarkdown(source).children.filter(node => node.type === "heading")) {
+  for (const node of fromMarkdown(source).children) {
+    if (node.type === "paragraph" && chapter && !chapter.description) {
+      const paragraph = toString(node).replace(/\s+/g, " ").trim();
+      chapter.description = sentences.segment(paragraph).containing(0)?.segment.trim();
+    }
+    if (node.type !== "heading") continue;
+    const heading = node;
     const title = toString(heading);
     const slug = slugger.slug(title);
     if (heading.depth === 2) {
@@ -75,6 +82,7 @@ export function glassloomDocs() {
             `href="${resolveLink(href, anchors)}"`);
           const data = await context.parseData({ id, data: {
             title: chapter.title,
+            description: chapter.description,
             editUrl: "https://github.com/cloakyard/glassloom/edit/dev/docs/integration.md",
           } });
           context.store.set({ id, data, body, rendered });
