@@ -5,6 +5,8 @@ description: Find Glassloom’s public Rust types and generate searchable rustdo
 
 Glassloom exports its controls at the crate root. Import GPUI through `glassloom::gpui` so your application uses the same renderer types as its controls.
 
+Browse the published type signatures, methods and trait implementations in the [Glassloom 0.1.0 API reference](https://docs.rs/glassloom/0.1.0/glassloom/). For a first control, see [`GlassSlider`](https://docs.rs/glassloom/0.1.0/glassloom/struct.GlassSlider.html).
+
 ## Browse your installed version
 
 From an app that already builds with Glassloom, generate the API reference with Cargo. Rustdoc opens in your browser with the signatures, trait implementations and documentation for that dependency.
@@ -13,7 +15,7 @@ From an app that already builds with Glassloom, generate the API reference with 
 cargo doc --package glassloom --no-deps --open
 ```
 
-[Add the crate to your app after publication](/docs/start-a-standalone-app/) or check the [Cargo release status](/docs/install-from-cratesio/).
+To run a control from the published crate, follow the [standalone slider example](/docs/start-a-standalone-app/).
 
 ## Find a type
 

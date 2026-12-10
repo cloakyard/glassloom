@@ -1,10 +1,10 @@
 # Glassloom 0.1.0
 
-Glassloom’s first planned crates.io release is a developer preview for native Rust apps. One dependency provides Clear, Regular and Frosted surfaces, continuous glass strength and GPUI controls. Windows uses opaque surfaces by default and offers D3D11 glass through the `windows-glass` feature. macOS uses Metal. Linux uses wgpu under X11 and Wayland. See the [public API checks](../../crates/glassloom/tests/api_0_1.rs), [platform support](../../docs/integration.md#platform-support) and [open parity work](../../docs/roadmap.md).
+[Glassloom 0.1.0](https://crates.io/crates/glassloom/0.1.0) is a developer preview for native Rust apps. One dependency provides Clear, Regular and Frosted surfaces, continuous glass strength and GPUI controls. Windows uses opaque surfaces by default and offers D3D11 glass through the `windows-glass` feature. macOS uses Metal. Linux uses wgpu under X11 and Wayland. See the [public API checks](../../crates/glassloom/tests/api_0_1.rs), [platform support](../../docs/integration.md#platform-support) and [open parity work](../../docs/roadmap.md).
 
-Watch [The cover shot](../../site/public/media/glassloom-0.1-preview.mp4), a 24-second introduction filmed in Fieldwork, a working Rust photo viewer. Browse two frames, drag the zoom percentage to magnify the surf and mark a cover pick. The [film sources](../../artwork/film/README.md) include the window recording, gesture timings and original acoustic score.
+Watch [The cover shot](https://glassloom.cloakyard.com/showcase/preview/), a 24-second introduction filmed in Fieldwork, a working Rust photo viewer. Browse two frames, drag the zoom percentage to magnify the surf and mark a cover pick. The [film sources](../../artwork/film/README.md) include the window recording, gesture timings and original acoustic score.
 
-## Try the release after publication
+## Try the developer preview
 
 From an empty Rust app, run `cargo add glassloom@0.1.0`. To use D3D11 glass on Windows, add `--features windows-glass`. Save the [standalone slider](slider.rs), also included in the crate as `examples/slider.rs`, as `src/main.rs` and run `cargo run`. The sample depends only on Glassloom. It shows the Linux platform initialization and the shared control API. Install the [system build prerequisites](../../docs/integration.md) for your platform first.
 

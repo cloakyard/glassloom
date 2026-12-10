@@ -3,7 +3,7 @@ title: Glassloom documentation
 description: Build a native Rust app with Glassloom, choose a glass material and integrate controls on macOS, Windows and Linux.
 ---
 
-Glassloom brings Liquid Glass surfaces and controls to native Rust apps built with GPUI. Version 0.1.0 is awaiting publication on crates.io. Once published, add it to your app with `cargo add glassloom@0.1.0`.
+Glassloom brings Liquid Glass surfaces and controls to native Rust apps built with GPUI. Add the developer preview to your app with `cargo add glassloom@0.1.0`. [Glassloom 0.1.0 on crates.io](https://crates.io/crates/glassloom/0.1.0)
 
 ## Start here
 
@@ -21,4 +21,4 @@ For an existing app, follow the [dependency guide](/docs/install-into-an-existin
 
 ## Follow the release
 
-Read the [0.1 API compatibility policy](/docs/api-compatibility/) and [Cargo installation status](/docs/install-from-cratesio/). The [roadmap](/roadmap/#after-01) identifies what to verify first after publication. The [component inventory](/components/) and [SwiftUI studies](/showcase/studies/) show what has already been measured.
+Read the [0.1 API compatibility policy](/docs/api-compatibility/) and [Cargo installation guide](/docs/install-from-cratesio/). The [roadmap](/roadmap/#after-01) lists the platform and component checks for the next 0.1.x release. The [component inventory](/components/) and [SwiftUI studies](/showcase/studies/) show what has already been measured.
