@@ -2,6 +2,11 @@ name: Release candidate
 
 on:
   workflow_dispatch:
+    inputs:
+      public_install:
+        description: Install the released version from crates.io
+        type: boolean
+        default: false
   push:
     branches: [dev]
     paths:
@@ -39,13 +44,19 @@ jobs:
             scripts
             shaders
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
-      - run: python3 scripts/check-registry prepare target/candidate
+      - name: Verify published archives
+        if: inputs.public_install
+        run: python3 scripts/registry_status.py --require-published
+      - if: ${{ !inputs.public_install }}
+        run: python3 scripts/check-registry prepare target/candidate
       - name: Match every archive to the reviewed candidate
+        if: ${{ !inputs.public_install }}
         working-directory: target/candidate/archives
         run: |
           cmp SHA256SUMS "$GITHUB_WORKSPACE/release/0.1.0/SHA256SUMS"
           sha256sum --check SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !inputs.public_install }}
         with:
           name: registry-candidate
           path: target/candidate/archives
@@ -69,17 +80,22 @@ jobs:
             release/0.1.0
             scripts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: ${{ !inputs.public_install }}
         with:
           name: registry-candidate
           path: target/candidate/archives
       - name: Verify archive transfer
+        if: ${{ !inputs.public_install }}
         shell: bash
         working-directory: target/candidate/archives
         run: sha256sum --check "$GITHUB_WORKSPACE/release/0.1.0/SHA256SUMS"
       - shell: bash
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
       - run: python -m pip install Pillow numpy comtypes==1.4.14
-      - run: python scripts/check-registry windows --archives target/candidate/archives
+      - if: ${{ !inputs.public_install }}
+        run: python scripts/check-registry windows --archives target/candidate/archives
+      - if: inputs.public_install
+        run: python scripts/check-registry public
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

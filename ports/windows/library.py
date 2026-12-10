@@ -1,9 +1,10 @@
 """Replay the Glassloom library and surface examples on a Windows desktop."""
 import argparse
+import json
 from pathlib import Path
 
 from desktop import desktop
-from library_workflows import accessibility, actions, navigation, settings_access, settings_return, toolbar_drag
+from library_workflows import accessibility, actions, navigation, operate, settings_access, settings_return, toolbar_drag
 
 
 def replay(executable, output):
@@ -46,6 +47,25 @@ def replay(executable, output):
         assert capture("second-return", "Place Library", 2) == second
 
 
+def slider(executable, output):
+    with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, _):
+        def read(step, expected):
+            hwnd = capture(step, "Glass slider", 1, witness_pixels=[((16, 16), (56, 143, 163))])
+            last = json.loads((output / "observations.json").read_text())["states"][-1]
+            control, = [node for node in last["automation"]["controls"]
+                        if node["role"] == "Slider" and node["name"] == "Glass strength"]
+            values = control["range"]
+            assert (values["min"], values["max"], values["step"], values["value"]) == (0, 100, 5, expected), values
+            return hwnd
+
+        window = read("opened", 50)
+        operate(window, "range", "Slider", "Glass strength", "73")
+        read("rounded", 75)
+        operate(window, "focus", "Slider", "Glass strength")
+        key(window, 0x27)
+        read("arrow-right", 80)
+
+
 def surface(executable, output):
     with desktop(executable, output) as (capture, _, _, _, resize):
         hwnd = capture("initial", "Glassloom Surface", 1)
@@ -61,7 +81,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--settings-return", dest="replay", action="store_const", const=settings_return)
-    for flag, func in (("settings-access", settings_access), ("accessibility", accessibility), ("surface", surface), ("navigation", navigation), ("actions", actions), ("toolbar-drag", toolbar_drag)):
+    for flag, func in (("slider", slider), ("settings-access", settings_access), ("accessibility", accessibility), ("surface", surface), ("navigation", navigation), ("actions", actions), ("toolbar-drag", toolbar_drag)):
         mode.add_argument("--" + flag, dest="replay", action="store_const", const=func)
     parser.set_defaults(replay=replay)
     args = parser.parse_args()

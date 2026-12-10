@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rehearse a Cargo install from packaged archives. Never publish."""
+"""Check a Cargo install from candidate archives or the published release."""
 import argparse
 import hashlib
 import json
@@ -16,6 +16,7 @@ LIB = ROOT / "crates/glassloom"
 RENDERER = "glassloom-gpui-desktop"
 LINUX_CORE = "glassloom-gpui"
 LINUX_PLATFORM = "glassloom-gpui-linux"
+CRATES_IO_INDEX = "https://github.com/rust-lang/crates.io-index"
 DESKTOP_TARGET = 'cfg(any(target_os = "macos", target_os = "windows"))'
 LINUX_TARGET = 'cfg(target_os = "linux")'
 
@@ -173,12 +174,15 @@ def consumer(work, index, version, names, linux):
     app = work / "consumer"
     app_name = "glassloom-registry-app"
     run(work, "cargo", "new", "--name", app_name, "--vcs", "none", app)
-    (app / ".cargo").mkdir()
-    (app / ".cargo/config.toml").write_text(f'[registries.rehearsal]\nindex = "{index}"\n')
+    public = index == CRATES_IO_INDEX
+    if not public:
+        (app / ".cargo").mkdir()
+        (app / ".cargo/config.toml").write_text(f'[registries.rehearsal]\nindex = "{index}"\n')
     shutil.copy(ROOT / "release/0.1.0/slider.rs", app / "src/main.rs")
     (app / "tests").mkdir()
     shutil.copy(LIB / "tests/api_0_1.rs", app / "tests")
-    run(app, "cargo", "add", "glassloom", "--registry", "rehearsal")
+    dependency = [f"glassloom@{version}"] if public else ["glassloom", "--registry", "rehearsal"]
+    run(app, "cargo", "add", *dependency)
     host = subprocess.check_output(["rustc", "-vV"], text=True).split("host: ")[1].splitlines()[0]
     packages = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", host], cwd=app))["packages"]
@@ -187,7 +191,10 @@ def consumer(work, index, version, names, linux):
     native_windows = platform.system() == "Windows"
     if not linux and not native_windows:
         check_windows(app, names)
-    env = dict(os.environ, CARGO_TARGET_DIR="/build" if linux else str(ROOT / "target/registry-consumer-build"),
+    build = Path("/build") if linux else ROOT / "target/registry-consumer-build"
+    if public:
+        build = work / "build"
+    env = dict(os.environ, CARGO_TARGET_DIR=str(build),
                CARGO_PROFILE_DEV_DEBUG="0")
     if native_windows:
         binaries = app / "src/bin"
@@ -197,19 +204,29 @@ def consumer(work, index, version, names, linux):
         for variant, flags in (("opaque", []), ("glass", ["--features", "glassloom/windows-glass"])):
             run(app, "cargo", "build", "--locked", "--bins", *flags, env=env)
             run(app, "cargo", "test", "--locked", "--test", "api_0_1", *flags, env=env)
-            executable = Path(env["CARGO_TARGET_DIR"]) / "debug/surface.exe"
+            run(app, sys.executable, ROOT / "ports/windows/library.py", "--slider",
+                build / "debug" / (app_name + ".exe"), output / ("slider-" + variant))
+            executable = build / "debug/surface.exe"
             run(app, sys.executable, ROOT / "ports/windows/library.py", "--surface", executable, output / variant)
         run(app, sys.executable, ROOT / "ports/windows/verify-surface.py", output)
         return
     run(app, "cargo", "build", "--locked", env=env)
     run(app, "cargo", "test", "--locked", "--test", "api_0_1", env=env)
+    app_path = build / "debug" / app_name
+    if linux and public:
+        with subprocess.Popen([app_path], cwd=app) as slider:
+            try:
+                probe = ROOT / "ports/linux/verify-slider.py"
+                run(app, sys.executable, probe, str(slider.pid), "50")
+                run(app, sys.executable, probe, str(slider.pid), "75", "73")
+            finally:
+                slider.terminate()
     if not linux:
-        app_path = Path(env["CARGO_TARGET_DIR"]) / "debug" / app_name
         ax = json.loads(subprocess.check_output([ROOT / "scripts/check-slider-access", app_path]))
         if ax != json.loads((ROOT / "evidence/interaction/slider/macos/ax.json").read_text()):
             raise ValueError("Packaged slider accessibility differs from the reference")
         print("Verified macOS slider accessibility", json.dumps(ax, sort_keys=True))
-    print(f"Verified the {'Linux' if linux else 'macOS'} app and 0.1 API from the temporary registry. Nothing was published.")
+    print(f"Verified the {'Linux' if linux else 'macOS'} app and 0.1 API from {index}.")
 
 
 def package(inputs, archives, candidate=None):
@@ -286,6 +303,18 @@ def linux_windows(image):
     print(f"Verified packaged Linux slider in both appearances. Results in {output}")
 
 
+def public_install():
+    from registry_status import release_packages
+
+    packages = list(release_packages())
+    version, = {version for _, version, _ in packages}
+    names = [name for name, _, _ in packages]
+    with tempfile.TemporaryDirectory(prefix="glassloom-public-") as folder:
+        work = Path(folder).resolve()
+        os.environ["CARGO_HOME"] = str(work / "cargo-home")
+        consumer(work, CRATES_IO_INDEX, version, names, platform.system() == "Linux")
+
+
 def main(mode, existing_archives=None):
     image = "glassloom-linux-window"
     cache = os.environ.get("GLASSLOOM_LINUX_CACHE", "glassloom-linux")
@@ -317,7 +346,7 @@ def main(mode, existing_archives=None):
 
 if __name__ == "__main__":
     os.environ.pop("CARGO_TARGET_DIR", None)
-    if platform.system() == "Darwin" and (sys.argv[1:2] in ([], ["macos"], ["prepare"])) and sys.version_info < (3, 11):
+    if platform.system() == "Darwin" and (sys.argv[1:2] in ([], ["macos"], ["prepare"], ["public"])) and sys.version_info < (3, 11):
         # System Python on macOS may predate tomllib. Docker supplies its own
         # interpreter for the linux and both modes.
         python = os.environ.pop("PYTHON", None)
@@ -328,10 +357,12 @@ if __name__ == "__main__":
         package(Path("/input"), Path("/archives"))
     elif sys.argv[1:] == ["--linux-container"] and platform.system() == "Linux":
         install(Path("/archives"), True)
+    elif sys.argv[1:] == ["public"]:
+        public_install()
     elif sys.argv[1:2] == ["prepare"] and len(sys.argv) == 3:
         prepare_candidate(Path(sys.argv[2]))
     else:
-        parser = argparse.ArgumentParser(description=__doc__, epilog="Use check-registry prepare NEW_DIRECTORY to keep a release candidate.")
+        parser = argparse.ArgumentParser(description=__doc__, epilog="Use check-registry prepare NEW_DIRECTORY to keep a release candidate, or check-registry public for a clean crates.io install on this host.")
         parser.add_argument("mode", nargs="?", default="macos", choices=("macos", "linux", "both", "windows"))
         parser.add_argument("--archives", type=Path, help="install the .crate files from an existing candidate")
         args = parser.parse_args()
