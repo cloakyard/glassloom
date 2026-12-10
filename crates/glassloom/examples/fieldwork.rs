@@ -2,13 +2,16 @@
 use glassloom::{
     GlassButton, GlassButtonSize, GlassImage, GlassMaterial, GlassSlider, GlassSurface,
     gpui::{
-        App, Application, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
-        WindowOptions, div, linear_color_stop, linear_gradient, prelude::*, px, rgb, rgba, size,
+        App, Application, Bounds, Context, CursorStyle, FocusHandle, MouseButton, MouseDownEvent,
+        MouseMoveEvent, MouseUpEvent, Pixels, Render, Window, WindowBounds, WindowOptions, canvas,
+        div, linear_color_stop, linear_gradient, prelude::*, px, rgb, rgba, size,
     },
 };
 
 const TITLES: [&str; 2] = ["River delta", "Black sand"];
 const HEADER: f32 = 56.0;
+const MIN_ZOOM: f64 = 100.;
+const MAX_ZOOM: f64 = 180.;
 
 struct Fieldwork {
     photos: [GlassImage; 2],
@@ -16,6 +19,23 @@ struct Fieldwork {
     picked: [bool; 2],
     zoom: f64,
     focus: FocusHandle,
+    scrub: Option<(Pixels, f64)>,
+}
+
+impl Fieldwork {
+    fn scrub_to(&mut self, x: Pixels) {
+        if let Some((origin, initial_zoom)) = self.scrub {
+            self.zoom = (initial_zoom + f64::from(f32::from(x - origin))).clamp(MIN_ZOOM, MAX_ZOOM);
+        }
+    }
+
+    fn release_scrub(&mut self, event: &MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
+        if self.scrub.is_some() {
+            self.scrub_to(event.position.x);
+            self.scrub = None;
+            cx.notify();
+        }
+    }
 }
 
 impl Render for Fieldwork {
@@ -24,7 +44,7 @@ impl Render for Fieldwork {
         let next = GlassButton::new("browse", "Next photo", move |_, cx| {
             let _ = view.update(cx, |viewer, cx| {
                 viewer.current = (viewer.current + 1) % viewer.photos.len();
-                viewer.zoom = 100.;
+                viewer.zoom = MIN_ZOOM;
                 cx.notify();
             });
         });
@@ -44,7 +64,7 @@ impl Render for Fieldwork {
         let zoom = GlassSlider::new(
             "zoom",
             "Zoom",
-            100.0..=180.0,
+            MIN_ZOOM..=MAX_ZOOM,
             self.zoom,
             move |value, _, cx| {
                 let _ = view.update(cx, |viewer, cx| {
@@ -72,7 +92,17 @@ impl Render for Fieldwork {
             .child(lens)
             .child(
                 div()
+                    .id("scrub-zoom")
                     .w(px(47.))
+                    .cursor(CursorStyle::ResizeLeftRight)
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|viewer, event: &MouseDownEvent, w, cx| {
+                            w.prevent_default();
+                            viewer.scrub = Some((event.position.x, viewer.zoom));
+                            cx.notify();
+                        }),
+                    )
                     .text_size(px(16.))
                     .child(format!("{:.0}%", self.zoom)),
             )
@@ -165,6 +195,9 @@ impl Render for Fieldwork {
             );
         div()
             .size_full()
+            .relative()
+            .on_mouse_up(MouseButton::Left, cx.listener(Self::release_scrub))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(Self::release_scrub))
             .track_focus(&self.focus)
             .on_key_down(GlassButton::handle_tab)
             .flex()
@@ -172,6 +205,36 @@ impl Render for Fieldwork {
             .bg(paper)
             .child(header)
             .child(photo)
+            .when(self.scrub.is_some(), |root| {
+                let viewer = cx.weak_entity();
+                root.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .occlude()
+                        .cursor(CursorStyle::ResizeLeftRight)
+                        .child(
+                            canvas(
+                                |_, _, _| (),
+                                move |_, _, w, _| {
+                                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
+                                        if phase.capture() {
+                                            let _ = viewer.update(cx, |view, cx| {
+                                                if e.pressed_button == Some(MouseButton::Left) {
+                                                    view.scrub_to(e.position.x);
+                                                } else {
+                                                    view.scrub = None;
+                                                }
+                                                cx.notify();
+                                            });
+                                        }
+                                    });
+                                },
+                            )
+                            .size_full(),
+                        ),
+                )
+            })
     }
 }
 
@@ -203,12 +266,21 @@ fn main() {
                 });
                 let focus = cx.focus_handle().tab_stop(false);
                 GlassButton::focus_for_navigation(&focus, window, cx);
-                cx.new(|_| Fieldwork {
-                    photos,
-                    current: 0,
-                    picked: [false; 2],
-                    zoom: 100.,
-                    focus,
+                cx.new(|cx| {
+                    cx.observe_window_activation(window, |viewer: &mut Fieldwork, w, cx| {
+                        if !w.is_window_active() && viewer.scrub.take().is_some() {
+                            cx.notify();
+                        }
+                    })
+                    .detach();
+                    Fieldwork {
+                        photos,
+                        current: 0,
+                        picked: [false; 2],
+                        zoom: MIN_ZOOM,
+                        focus,
+                        scrub: None,
+                    }
                 })
             },
         );
