@@ -3,10 +3,11 @@ import ApplicationServices
 import ScreenCaptureKit
 
 @MainActor
-func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningApplication, out: URL, assistive: Bool)
+func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningApplication, out: URL, mode: String)
   async throws
 {
   let pid = running.processIdentifier
+  let assistive = mode == "--settings-access"
   func windows() -> [AXUIElement] { attribute(app, kAXWindowsAttribute) as? [AXUIElement] ?? [] }
   func settings() async throws -> AXUIElement {
     for _ in 0..<40 {
@@ -108,6 +109,41 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
       ],
       options: [.prettyPrinted, .sortedKeys]
     ).write(to: out.appendingPathComponent("observations.json"))
+  }
+  if mode == "--settings-return" {
+    key(pid, 3, .maskCommand)
+    try await pause()
+    key(pid, 35) // p
+    try await snap("first-filtered", library)
+    try await click(find(library) { role($0) == "AXButton" && names($0).contains("New Window") })
+    let second = try find(app) { role($0) == "AXWindow" && names($0).contains("Place Library") && !CFEqual($0, library) }
+    // Distinct widths disambiguate window capture when both GPUI windows share an origin.
+    try resize(second, 620)
+    try await pause()
+    key(pid, 3, .maskCommand)
+    try await pause()
+    key(pid, 37) // l
+    try await pause()
+    key(pid, 0) // a
+    try await snap("second-filtered", second)
+    key(pid, 43, .maskCommand)
+    let panel = try await settings()
+    try await snap("settings", panel)
+    key(pid, 13, .maskCommand)
+    try await snap("second-return", second)
+    key(pid, 6) // z, without another Find command
+    try await snap("second-typed", second)
+    key(pid, 3, .maskCommand)
+    try await pause()
+    key(pid, 0, .maskCommand)
+    try await pause()
+    key(pid, 40) // k selects Lake, distinct from the first window's Pine
+    try await snap("second-refocused", second)
+    key(pid, 13, .maskCommand)
+    try await snap("first-return", library)
+    key(pid, 6)
+    try await snap("first-typed", library)
+    return
   }
   if assistive {
     func set(_ control: AXUIElement, _ value: CFTypeRef) throws {

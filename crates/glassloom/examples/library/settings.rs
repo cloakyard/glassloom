@@ -6,7 +6,7 @@ use glassloom::{
     },
 };
 
-gpui::actions!(library, [OpenSettings, CloseSettings]);
+gpui::actions!(library, [OpenSettings, CloseWindow]);
 #[cfg(target_os = "macos")]
 gpui::actions!(library, [QuitLibrary]);
 
@@ -63,7 +63,8 @@ impl Settings {
         };
         cx.bind_keys([
             KeyBinding::new(open, OpenSettings, None),
-            KeyBinding::new(close, CloseSettings, Some("LibrarySettings")),
+            KeyBinding::new(close, CloseWindow, Some("LibrarySettings")),
+            KeyBinding::new(close, CloseWindow, Some("PlaceLibrary")),
         ]);
         #[cfg(target_os = "macos")]
         {
@@ -155,7 +156,7 @@ impl Render for SettingsView {
             .bg(rgb(if dark { 0x252424 } else { 0xffffff }))
             .text_color(rgb(if dark { 0xf7f7f8 } else { 0x202124 }))
             .key_context("LibrarySettings")
-            .on_action(|_: &CloseSettings, w, _| w.remove_window())
+            .on_action(|_: &CloseWindow, w, _| w.remove_window())
             .on_key_down(glassloom::GlassButton::handle_tab)
             .child(GlassText::new("profile-label", "Profile"))
             .child(self.field.clone())

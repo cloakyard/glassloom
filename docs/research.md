@@ -2861,6 +2861,12 @@ On the Windows Server 2022 desktop at 96 DPI, a light 440 × 218 client area hel
 
 Reproduce with `./scripts/compare-library --settings` on Mac and `GLASS_APPEARANCE=light ./scripts/compare-linux --library --settings` on Linux, repeating with `dark`. The replay checks the frontmost window at capture time. The verifier checks window identity, shared preferences, visible search counts and the intermediate drag value. The archived image readbacks carry the PNG hashes. [Integration](integration.md#share-a-settings-window)
 
+### Keyboard focus when returning to a library window
+
+On macOS 27.2.1 with Keyboard Navigation off, the first window showed Pine for `p` and the second showed Lake, Lagoon and Larch for `la`. Opening Settings from the second window and pressing ⌘W returned to its three results. Typing `z` did nothing until the next Find command. After filtering the second window to Lake, another ⌘W returned to Pine in the first window. A bare `z` left Pine visible. [SwiftUI and Glassloom observations](../evidence/interaction/library-settings-return/results.json)
+
+The earlier Glassloom example ignored ⌘W outside Settings. Adding the library close shortcut alone exposed a second difference. The first window still accepted typing into its previous search, reducing Pine to zero results. Opening a sibling now moves focus off the search field. Both apps matched at eight checkpoints in each appearance. The verifier checks window identities, counts and accessibility focus on return, then reads the result names from the captured pixels. SwiftUI reported a text field during editing. Mac GPUI reported its window even while editing. VoiceOver announcements and other keyboard settings remain open. [Replay](../scripts/compare-library) · [Verifier](../scripts/verify-library-settings-return.py)
+
 ### Assistive editing in Settings
 
 With two Place Library windows already open, an external client changed Profile to Atlas, turned off Show previews, selected Large and set Glass strength. SwiftUI accepted these changes through macOS Accessibility. Glassloom accepted them through Windows UI Automation. The captured summaries agreed at 50%, 75%, 80% and 100%. Closing and reopening Settings preserved all four edits. The second library still showed four places, and the original search for “p” still showed only Pine. [SwiftUI frames and accessibility values](../evidence/interaction/library-settings-access/light/swiftui) · [Windows frames and automation values](../evidence/interaction/library-settings-access/windows/light)

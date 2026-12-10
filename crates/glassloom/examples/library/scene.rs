@@ -91,16 +91,20 @@ fn open_window(cx: &mut App, configure: fn(&Window), settings: Settings) {
     group.open(cx).detach_and_log_err(cx);
 }
 
+// A returning window keeps its filter, but typing should require a new Find command.
+fn focus_host(focus: &FocusHandle, w: &mut Window, _cx: &mut App) {
+    #[cfg(gpui_accesskit)]
+    w.focus(focus, _cx);
+    #[cfg(not(gpui_accesskit))]
+    w.focus(focus);
+}
+
 impl Library {
     fn show_settings(&self, w: &mut Window, cx: &mut Context<Self>) {
         if self.dialog.is_some() {
             return;
         }
-        // SwiftUI returns keyboard input to the library window after Settings closes.
-        #[cfg(gpui_accesskit)]
-        w.focus(&self.window_focus, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&self.window_focus);
+        focus_host(&self.window_focus, w, cx);
         self.settings.show(cx);
     }
 
@@ -208,6 +212,7 @@ impl Render for Library {
         }
         let configure = self.configure;
         let shared = self.settings.clone();
+        let host = self.window_focus.clone();
         let link = cx.weak_entity();
         let toolbar = GlassToolbar::new(
             "tools",
@@ -217,7 +222,8 @@ impl Render for Library {
         )
         .item(group)
         .item(
-            GlassButton::new("new-window", "New Window", move |_, cx| {
+            GlassButton::new("new-window", "New Window", move |w, cx| {
+                focus_host(&host, w, cx);
                 open_window(cx, configure, shared.clone())
             })
             .disabled(self.dialog.is_some()),
@@ -284,6 +290,12 @@ impl Render for Library {
             .bg(rgb(if dark { 0x242426 } else { 0xf6f6f8 }))
             .text_color(rgb(if dark { 0xf7f7f8 } else { 0x202124 }))
             .track_focus(&self.window_focus)
+            .key_context("PlaceLibrary")
+            .on_action(cx.listener(|view, _: &settings::CloseWindow, w, _| {
+                if view.dialog.is_none() {
+                    w.remove_window();
+                }
+            }))
             .on_action(
                 cx.listener(|view, _: &settings::OpenSettings, w, cx| view.show_settings(w, cx)),
             )

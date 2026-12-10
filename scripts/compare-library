@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 study=windows
-case "${1:-}" in --actions|--settings|--toolbar-drag|--toolbar-motion|--toolbar-hit) study=${1#--}; shift ;; esac
+case "${1:-}" in --actions|--settings|--settings-return|--toolbar-drag|--toolbar-motion|--toolbar-hit) study=${1#--}; shift ;; esac
 ./scripts/prepare
 cargo build --locked -p glassloom --example library
 cargo build --locked -p glassloom-probe
