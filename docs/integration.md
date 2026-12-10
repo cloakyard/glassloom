@@ -8,6 +8,8 @@ cargo add glassloom@0.1.0
 
 Cargo selects the matching GPUI renderer for macOS, Linux or Windows. Import controls and GPUI through `glassloom::{GlassSlider, gpui}`. For platform setup and a complete example, follow [Start a standalone app](#start-a-standalone-app). The [release checklist](roadmap.md#cratesio-release) tracks publication and verification of the public package.
 
+Zed maintains GPUI in its standalone repository. Glassloom 0.1 exposes the compatible patched GPUI through `glassloom::gpui`. Use this re-export for window, layout and event types in a Glassloom app. [GPUI upstream](https://github.com/zed-industries/gpui)
+
 ### Rehearse a registry install
 
 Release maintainers can reproduce the tests in the [0.1.0 release notes](../release/0.1.0/README.md). The [packaged consumer checks](../release/0.1.0/verification.md) cover macOS Metal, Linux software Vulkan and Windows MSVC on the Microsoft Basic Render Driver.

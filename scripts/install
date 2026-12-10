@@ -47,6 +47,7 @@ def install_library(dest, linux):
         (dest / name).parent.mkdir(exist_ok=True)
         shutil.copy(ROOT / name, dest / name)
     revision = (dest / "zed-linux/.liquid-glass-revision").read_text().strip() if linux else "0.2.2"
+    # The 0.1 sources came from the Zed monorepo before GPUI moved to its own repository.
     (dest / "THIRD_PARTY.md").write_text(
         "Glassloom is distributed under the [MIT license](LICENSE).\n\n"
         f"The included [GPUI](https://github.com/zed-industries/zed) sources ({revision}) "

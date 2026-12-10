@@ -5,6 +5,8 @@ description: Build and integrate Glassloom surfaces in this repository, calibrat
 
 Start in the repository root. Read [integration](../../../docs/integration.md) for the supported dependency and [the roadmap](../../../docs/roadmap.md) for the current backend or component gate. For a shader change, consult the geometry, image masks and benchmark conditions in [the study](../../../docs/research.md).
 
+Look up new GPUI development in [the standalone upstream](https://github.com/zed-industries/gpui). Reproduce 0.1 renderer work from the pins in the prepare scripts. The [0.3 compatibility probe](../../../docs/research.md#standalone-gpui-03) records the first patch conflicts.
+
 ## Report progress
 
 Choose component work from the [1.0 workflow order](../../../docs/roadmap.md#component-priorities-for-10). Run `python3 scripts/progress.py --remaining --tier must` or `--remaining Windows --tier must` to find open comparisons. Keep every desktop target's priority in `docs/swiftui-components.json`. Report must-have coverage alongside the full backlog and open release checks. A priority change alone adds no evidence.
