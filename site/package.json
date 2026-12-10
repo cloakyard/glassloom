@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "build": "node scripts/check-air.mjs && astro build",
     "preview": "astro preview",
+    "verify": "npm run build && npm run check:worker",
     "check:worker": "wrangler deploy --dry-run",
     "test:showcase": "node scripts/test-showcase.mjs"
   },
