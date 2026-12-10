@@ -1,6 +1,6 @@
 # 0.1.0 candidate verification
 
-The December 10, 2026 rehearsal used Rust 1.100.1 and these [archive hashes](SHA256SUMS). Glassloom’s first public Cargo install and the showcase deployment are pending. The production hostname already resolves over HTTPS.
+The December 10, 2026 rehearsal used Rust 1.100.1 and these [archive hashes](SHA256SUMS). This rehearsal preceded the production site deployment. Glassloom’s first public Cargo install is pending.
 
 | Check | Result |
 | --- | --- |
