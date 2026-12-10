@@ -2,9 +2,9 @@
 
 Glassloom’s first planned crates.io release is a developer preview for native Rust apps. One dependency provides Clear, Regular and Frosted surfaces, continuous glass strength and GPUI controls. Windows uses opaque surfaces by default and offers D3D11 glass through the `windows-glass` feature. macOS uses Metal. Linux uses wgpu under X11 and Wayland. See the [public API checks](../../crates/glassloom/tests/api_0_1.rs), [platform support](../../docs/integration.md#platform-support) and [open parity work](../../docs/roadmap.md).
 
-## Try the release after publication
-
 Watch the [36-second preview](../../site/public/media/glassloom-0.1-preview.mp4) for the material sweep, paired SwiftUI gestures and the three desktop Settings windows. The film uses the recorded comparisons and an original musical cue. Rebuild it with `python3 scripts/render-preview-film.py` using Pillow, NumPy and FFmpeg.
+
+## Try the release after publication
 
 From an empty Rust app, run `cargo add glassloom@0.1.0`. To use D3D11 glass on Windows, add `--features windows-glass`. Save the [standalone slider](slider.rs), also included in the crate as `examples/slider.rs`, as `src/main.rs` and run `cargo run`. The sample depends only on Glassloom. It shows the Linux platform initialization and the shared control API. Install the [system build prerequisites](../../docs/integration.md) for your platform first.
 
@@ -34,6 +34,8 @@ python scripts/check-registry windows --archives target/glassloom-0.1.0/archives
 The [candidate workflow](../../.github/workflows/release-candidate.yml) rebuilds the archives on Ubuntu, checks them against the recorded hashes and passes those exact bytes to Windows. Its native test builds the slider, runs the external API suite and compares a live glass surface with the opaque fallback before and after a window resize.
 
 ## Publish and verify the public install
+
+For a first release, verify the maintainer email in the crates.io account settings. Set up a publishing token for the release account using the interactive `cargo login --registry crates-io` prompt in the Cargo environment that will perform the upload. The candidate builder and local consumer checks run without a publishing credential. [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html)
 
 1. Review the [release evidence](verification.md) and [open release checks](../../docs/roadmap.md#cratesio-release). Confirm registry access for all 13 names and the release decision. A name lookup cannot reserve a crate. Complete the Linux hardware and Windows checks in the roadmap and review Cargo’s compatibility warnings.
 2. From the release commit, rebuild into an empty directory and verify the hashes. Inspect the package files before upload. Keep the reviewed workspace and lockfile together. Cargo documents publication as permanent. [Publishing on crates.io](https://doc.rust-lang.org/cargo/reference/publishing.html)
