@@ -1,0 +1,54 @@
+{
+  "backend": "wayland",
+  "scale": 1,
+  "appearance": "light",
+  "packages": {
+    "orca": "48.1-1+deb13u2",
+    "pulseaudio": "17.0+dfsg1-2+b1",
+    "speech-dispatcher": "0.12.0-5",
+    "speech-dispatcher-espeak-ng": "0.12.0-5"
+  },
+  "source": "auto_null.monitor",
+  "interrupted": {
+    "state": "settings",
+    "orca_exit": -11,
+    "library_exit": null
+  },
+  "states": {
+    "opened": {
+      "phrases": [
+        "Place Library frame",
+        "Find places entry."
+      ],
+      "active_audio_ms": 2238
+    },
+    "filter": {
+      "phrases": [],
+      "active_audio_ms": 0
+    },
+    "list": {
+      "phrases": [
+        "tree."
+      ],
+      "active_audio_ms": 277
+    },
+    "selected": {
+      "phrases": [
+        "Pine."
+      ],
+      "active_audio_ms": 333
+    },
+    "find": {
+      "phrases": [
+        "Find places entry p selected."
+      ],
+      "active_audio_ms": 1566
+    },
+    "settings": {
+      "phrases": [
+        "Place Library frame"
+      ],
+      "active_audio_ms": 1006
+    }
+  }
+}

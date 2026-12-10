@@ -15,6 +15,8 @@ Run `python3 scripts/progress.py`. Use `--remaining` to list the backlog or `--r
 
 Report [SwiftUI component coverage](../../../docs/components.md) separately from release milestones. Keep the evidence for each OS in `docs/swiftui-components.json`. Count a component as verified only when all three platforms pass appearance, motion, input, focus and accessibility comparisons. Styles belong to the parent control. Keep references separate from the denominator. After changes run `python3 scripts/progress.py --write`, verify with `python3 scripts/progress.py` and check `/components/`. Use `--sdk` with the macOS, watchOS and visionOS SDKs to check SwiftUI names.
 
+For the must-have search and selection workflow, run `scripts/compare-linux --library --orca x11` and repeat with `wayland`. Compare the per-step utterances, recorded audio and [SwiftUI focus observations](../../../docs/research.md#orca-speech-in-the-place-library). Keep missing labels and interrupted screen reader sessions visible in the report.
+
 ## Build a surface
 
 For an application, use the versioned crates.io dependency in [the installation guide](../../../docs/integration.md#install-from-cratesio) and the GPUI re-exports. Keep the publication status explicit until a clean public install passes. For work on Glassloom itself, run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p glassloom --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/glassloom`. Keep changes to generated `.deps/gpui` reproducible by maintaining the ordered patches consumed by `scripts/prepare`. Check both a fresh installation and an upgrade from the previous preview.

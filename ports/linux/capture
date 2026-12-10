@@ -72,9 +72,12 @@ elif [[ $backend == wayland ]]; then
         python3 /study/ports/linux/toolbar_motion.py "$XCURSOR_PATH"
     fi
     export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 XDG_SESSION_TYPE=wayland
+    xwayland_mode=disable
+    # Orca 48 reads the XKB map through Xwayland even for native Wayland clients.
+    if [[ ${GLASS_LIBRARY_SETTINGS:-0} == orca ]]; then xwayland_mode=enable; fi
     cat > "$XDG_RUNTIME_DIR/sway.conf" <<SWAY
 output * resolution ${width}x${height} scale $scale
-xwayland disable
+xwayland $xwayland_mode
 seat seat0 fallback true
 default_border none
 for_window [title="$title"] floating enable, border none
@@ -92,6 +95,12 @@ SWAY
     export WAYLAND_DISPLAY=wayland-1
     SWAYSOCK=$(echo "$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
     export SWAYSOCK
+    if [[ ${GLASS_LIBRARY_SETTINGS:-0} == orca ]]; then
+        swaymsg exec "printenv DISPLAY > '$XDG_RUNTIME_DIR/orca-display'" >/dev/null
+        for _ in {1..50}; do [[ -s "$XDG_RUNTIME_DIR/orca-display" ]] && break; sleep .1; done
+        GLASS_ORCA_DISPLAY=$(cat "$XDG_RUNTIME_DIR/orca-display")
+        export GLASS_ORCA_DISPLAY
+    fi
     # Keep seat keyboard focus when a short-lived wtype command disconnects.
     wtype -s 120000 &
     manager_pid=$!
@@ -147,6 +156,10 @@ else
     set_appearance light
 fi
 options=()
+if [[ ${GLASS_LIBRARY_SETTINGS:-0} == orca ]]; then
+    python3 /study/ports/linux/library_speech.py "$backend" "$out" "$binary"
+    exit
+fi
 if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then options+=(--clear-chart); fi
 if [[ ${GLASS_NESTED_SCROLL:-0} == 1 ]]; then options+=(--nested); fi
 if [[ ${GLASS_NESTED_PAGE:-} == horizontal ]]; then options+=(--horizontal-page); fi

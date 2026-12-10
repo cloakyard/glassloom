@@ -83,6 +83,12 @@ elif [ "${1:-}" = --library ]; then
         if [ "${1:-}" = --settling ]; then library_settling=1; shift; fi
     elif [ "${1:-}" = --toolbar-motion ]; then library_toolbar_motion=1; shift
     elif [ "${1:-}" = --settings ]; then library_settings=1; shift
+    elif [ "${1:-}" = --orca ]; then
+        library_settings=orca; shift
+        case "${1:-}" in
+            x11|wayland) orca_backend=$1; shift ;;
+            *) echo 'Expected --library --orca x11 or --library --orca wayland' >&2; exit 2 ;;
+        esac
     elif [ "${1:-}" = --settings-return ]; then library_settings=return; shift; fi
 elif [ "${1:-}" = --search ]; then
     example=search
@@ -238,6 +244,10 @@ if [ "$example" = backdrop_regions ]; then
     echo "Linux backdrop regions: $out"
     exit 0
 fi
+if [ "$library_settings" = orca ]; then
+    image=glassloom-linux-orca
+    docker build -t "$image" -f ports/linux/Dockerfile.orca ports/linux
+fi
 run_window() {
     mkdir -p "$dir"
     docker run --rm "$@" -v "$PWD:/study:ro" -v "$dir:/out" -v "$cache-target":/build:ro \
@@ -251,6 +261,16 @@ run_window() {
             exit "$status"
         ' capture "$backend" "$binary"
 }
+if [ "$library_settings" = orca ]; then
+    backend=$orca_backend
+    status=0
+    for scale in 1 2; do
+        dir="$out/$backend-$scale"
+        run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_SETTINGS=orca || status=$?
+    done
+    echo "Orca speech reports and monitor recordings in $out"
+    exit "$status"
+fi
 if [ "$library_settling" = 1 ]; then
     backend=wayland
     scale=2
