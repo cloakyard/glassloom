@@ -1,6 +1,6 @@
 # The cover shot
 
-Fieldwork is a small Rust photo viewer for choosing a cover. The film follows one take from its macOS window. Fieldwork lets you drag its numeric zoom readout without moving keyboard focus. The pointer follows the recorded move, press, drag and release coordinates. Its arrow changes to a horizontal scrub cursor over the percentage. The close-up replays the same gesture at normal speed. Both landscapes were generated for the example. [Fieldwork source](../../crates/glassloom/examples/fieldwork.rs) · [Finished film](../../site/public/media/glassloom-0.1-preview.mp4)
+Fieldwork is a small Rust photo viewer for choosing a cover. The film follows one take from its macOS window. Fieldwork lets you drag its numeric zoom readout without moving keyboard focus. ScreenCaptureKit omits the system cursor. Both shots use the window footage directly. The moving slider thumb, zoom percentage and magnified surf show the edit. The gesture log sets the musical accents and the start of the close-up replay. Both landscapes were generated for the example. [Fieldwork source](../../crates/glassloom/examples/fieldwork.rs) · [Finished film](../../site/public/media/glassloom-0.1-preview.mp4)
 
 ## Render the introduction
 

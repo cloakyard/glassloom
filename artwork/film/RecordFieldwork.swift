@@ -117,8 +117,8 @@ func rect(_ root: AXUIElement, _ name: String) throws -> CGRect {
             try await Task.sleep(for: .milliseconds(120))
             try send(p, .leftMouseUp, "release")
         }
-        // Follow a short arc into each target. Record the posted coordinates
-        // so the presentation cursor and the two camera angles share one path.
+        // Follow a short arc into each target. The event log ties the score and
+        // close-up to the same take.
         func travel(_ from: CGPoint, _ to: CGPoint, _ duration: Double) async throws {
             let steps = max(1, Int(duration * 40))
             for i in 1...steps {

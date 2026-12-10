@@ -138,7 +138,7 @@ The [Linux backdrop comparison](research.md#linux-backdrop-copies) matched 192 o
 
 ## Launch video
 
-The [0.1 developer preview film](../site/public/media/glassloom-0.1-preview.mp4) follows a cover pick in [Fieldwork](../crates/glassloom/examples/fieldwork.rs), a working Rust photo viewer. The macOS recording follows the pointer from browsing to scrubbing the zoom percentage and keeping the shot, then pairs the Rust surface call with a close-up of that same gesture. The [film sources](../artwork/film/README.md) include the capture, timing and original score. [Captions and transcript](../site/src/pages/showcase/preview.astro)
+The [0.1 developer preview film](../site/public/media/glassloom-0.1-preview.mp4) follows a cover pick in [Fieldwork](../crates/glassloom/examples/fieldwork.rs), a working Rust photo viewer. The macOS recording shows the surf magnifying behind the glass toolbar and the selected cover, then pairs the Rust surface call with a close-up of the moving slider. The [film sources](../artwork/film/README.md) include the capture, timing and original score. [Captions and transcript](../site/src/pages/showcase/preview.astro)
 
 Once the [full SwiftUI component inventory](components.md) shows parity on macOS, Windows and Linux, produce the full-parity showcase film. This follows the post-1.0 component work. Show one Rust app running on all three platforms. Follow a drag as the switch stretches, bring toolbar buttons together, then open a sheet and follow keyboard focus. Pair selected moments with native SwiftUI at the same speed and scale.
 
