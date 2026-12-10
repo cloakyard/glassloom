@@ -1,0 +1,258 @@
+{
+  "x11-1": {
+    "states": {
+      "first-filtered": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "entry"
+      },
+      "second-filtered": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "entry"
+      },
+      "settings": {
+        "window": "panel",
+        "visible": [],
+        "focused_role": "entry"
+      },
+      "second-return": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "frame"
+      },
+      "second-typed": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "frame"
+      },
+      "second-refocused": {
+        "window": "second",
+        "visible": [
+          "Lake"
+        ],
+        "focused_role": "entry"
+      },
+      "first-return": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "frame"
+      },
+      "first-typed": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "frame"
+      }
+    }
+  },
+  "x11-2": {
+    "states": {
+      "first-filtered": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "entry"
+      },
+      "second-filtered": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "entry"
+      },
+      "settings": {
+        "window": "panel",
+        "visible": [],
+        "focused_role": "entry"
+      },
+      "second-return": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "frame"
+      },
+      "second-typed": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "frame"
+      },
+      "second-refocused": {
+        "window": "second",
+        "visible": [
+          "Lake"
+        ],
+        "focused_role": "entry"
+      },
+      "first-return": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "frame"
+      },
+      "first-typed": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "frame"
+      }
+    }
+  },
+  "wayland-1": {
+    "states": {
+      "first-filtered": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "entry"
+      },
+      "second-filtered": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "entry"
+      },
+      "settings": {
+        "window": "panel",
+        "visible": [],
+        "focused_role": "entry"
+      },
+      "second-return": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "frame"
+      },
+      "second-typed": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "frame"
+      },
+      "second-refocused": {
+        "window": "second",
+        "visible": [
+          "Lake"
+        ],
+        "focused_role": "entry"
+      },
+      "first-return": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "frame"
+      },
+      "first-typed": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "frame"
+      }
+    }
+  },
+  "wayland-2": {
+    "states": {
+      "first-filtered": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "entry"
+      },
+      "second-filtered": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "entry"
+      },
+      "settings": {
+        "window": "panel",
+        "visible": [],
+        "focused_role": "entry"
+      },
+      "second-return": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "frame"
+      },
+      "second-typed": {
+        "window": "second",
+        "visible": [
+          "Lagoon",
+          "Lake",
+          "Larch"
+        ],
+        "focused_role": "frame"
+      },
+      "second-refocused": {
+        "window": "second",
+        "visible": [
+          "Lake"
+        ],
+        "focused_role": "entry"
+      },
+      "first-return": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "frame"
+      },
+      "first-typed": {
+        "window": "first",
+        "visible": [
+          "Pine"
+        ],
+        "focused_role": "frame"
+      }
+    }
+  }
+}
