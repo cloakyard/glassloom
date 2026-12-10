@@ -18,6 +18,15 @@
         "crates/gpui/src/window.rs"
       ]
     },
+    "gpui-0.2.2-glass-d3d11.patch": {
+      "scope": "Only the two Windows renderer files, checked separately against the tag",
+      "applied_after_path_remap": [
+        "crates/gpui_renderer_d3d11/src/shaders.hlsl"
+      ],
+      "rejected_after_path_remap": [
+        "crates/gpui_renderer_d3d11/src/directx_renderer.rs"
+      ]
+    },
     "zed-linux-wgpu-glass.patch": {
       "paths_missing_before_remap": [
         "crates/gpui_wgpu/src/gpui_wgpu.rs",

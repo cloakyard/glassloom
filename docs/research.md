@@ -186,6 +186,8 @@ On December 10, 2026, a clean macOS arm64 consumer compiled `Window::paint_quad`
 
 The new workspace separates the Apple Metal implementation, D3D11 and wgpu into `gpui_platform_apple`, `gpui_renderer_d3d11` and `gpui_renderer_wgpu`. We checked the first desktop and Linux glass patches against the tag with `git apply --check --unidiff-zero`, then repeated the check after mapping every affected filename. The desktop patch still failed in the Metal renderer, scene and window code. The Linux patch still failed in the wgpu renderer. The 0.1 candidate therefore uses its reviewed GPUI 0.2.2 desktop archive and historical Linux revision. The next port starts with one glass surface sampling a moving backdrop, followed by focus and accessibility replays on each desktop.
 
+We checked the two Windows renderer files independently because the rest of the D3D11 patch expects the Glassloom changes to the shared scene. The HLSL layout hunk applied at its new path. The Rust renderer hunk failed. GPUI 0.3 uploads scene buffers up front, draws opaque quads in a prepass, then draws ranges of instances. For the first Windows port fixture, move a patterned background behind a lens, then paint a bright opaque sibling just outside its rim and again over half of it. Compare each frame with the sibling hidden. Pixels inside the exposed lens should match that reference and the overlap should take the sibling’s color. A later sibling tinting the exposed glass would reveal a backdrop copy taken too early in the prepass. [Tagged D3D11 render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476)
+
 <a id="where-this-fits-in-zeds-current-gpui"></a>
 
 ## Renderer architecture at Zed revision 36c5ebed
