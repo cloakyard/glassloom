@@ -117,29 +117,95 @@ func rect(_ root: AXUIElement, _ name: String) throws -> CGRect {
             try await Task.sleep(for: .milliseconds(120))
             try send(p, .leftMouseUp, "release")
         }
-        try await Task.sleep(for: .seconds(1.5))
+        // Follow a short arc into each target. Record the posted coordinates
+        // so the presentation cursor and the two camera angles share one path.
+        func travel(_ from: CGPoint, _ to: CGPoint, _ duration: Double) async throws {
+            let steps = max(1, Int(duration * 40))
+            for i in 1...steps {
+                let progress = Double(i) / Double(steps)
+                let t = progress * progress * (3 - 2 * progress)
+                let arc = 12 * sin(Double.pi * t)
+                let p = CGPoint(x: from.x + (to.x - from.x) * t,
+                                y: from.y + (to.y - from.y) * t - arc)
+                try send(p, .mouseMoved, "move")
+                try await Task.sleep(for: .seconds(duration / Double(steps)))
+            }
+        }
+        let nextPoint = CGPoint(x: next.midX, y: next.midY)
+        let keepPoint = CGPoint(x: keep.midX, y: keep.midY)
+        let begin = CGPoint(x: zoom.minX - 33, y: zoom.midY)
+        let end = CGPoint(x: begin.x + 80, y: begin.y)
+        let entry = CGPoint(x: nextPoint.x - 125, y: nextPoint.y - 104)
+        try send(entry, .mouseMoved, "move")
+        try await Task.sleep(for: .seconds(0.67))
+        try await travel(entry, nextPoint, 0.64)
         try await click(next, "next")
-        try await Task.sleep(for: .seconds(1.4))
-        let begin = zoom.minX+8, end = zoom.maxX-14
-        try send(CGPoint(x: begin,y: zoom.midY), .leftMouseDown, "zoom")
+        try await Task.sleep(for: .seconds(0.31))
+        try await travel(nextPoint, begin, 0.78)
+        try await Task.sleep(for: .seconds(0.25))
+        try send(begin, .leftMouseDown, "zoom")
+        var intermediateZoom: Double?
         for i in 1...90 {
             let t = Double(i)/90, smooth = t*t*(3-2*t)
             try await Task.sleep(for: .milliseconds(22))
-            try send(CGPoint(x: begin+(end-begin)*smooth, y: zoom.midY), .leftMouseDragged, "drag")
+            try send(CGPoint(x: begin.x+(end.x-begin.x)*smooth, y: begin.y), .leftMouseDragged, "drag")
+            if i == 55, let slider = find(root, "Zoom") {
+                intermediateZoom = (value(slider, kAXValueAttribute) as? NSNumber)?.doubleValue
+            }
         }
-        try send(CGPoint(x: end, y: zoom.midY), .leftMouseUp, "release")
-        try await Task.sleep(for: .seconds(1.1))
+        try send(end, .leftMouseUp, "release")
+        guard let intermediateZoom, intermediateZoom > 110 && intermediateZoom < 175 else {
+            throw CaptureError("The photograph did not zoom during the drag")
+        }
+        guard let slider = find(root, "Zoom"),
+              value(slider, kAXFocusedAttribute) as? Bool == false else {
+            throw CaptureError("The percentage scrub unexpectedly moved keyboard focus to the slider")
+        }
+        try await Task.sleep(for: .seconds(0.10))
+        try await travel(end, keepPoint, 0.65)
         try await click(keep, "keep")
-        try await Task.sleep(for: .seconds(1.8))
-        guard find(root, "Kept ✓") != nil, let slider = find(root,"Zoom"),
-              let finalZoom = value(slider,kAXValueAttribute) as? NSNumber, finalZoom.doubleValue > 160 else {
-            throw CaptureError("The keep or zoom action did not reach its control")
+        try await Task.sleep(for: .seconds(0.23))
+        try await travel(keepPoint, CGPoint(x: keepPoint.x - 46, y: keepPoint.y - 71), 0.42)
+        try await Task.sleep(for: .seconds(1.65))
+        guard find(root, "Kept ✓") != nil, let finalZoom = value(slider,kAXValueAttribute) as? NSNumber,
+              finalZoom.doubleValue == 180 else {
+            throw CaptureError("The scrub or keep action did not reach its control")
         }
         try await stream.stopCapture()
         for _ in 0..<100 where delegate.completion == nil { try await Task.sleep(for: .milliseconds(50)) }
         guard let completion = delegate.completion else { throw CaptureError("Recording did not finish") }
         try completion.get()
-        let info: [String: Any] = ["events":events, "width":window.frame.width,"height":window.frame.height,"zoom":finalZoom]
+        // After the take, exercise ordinary keyboard adjustment on the same
+        // slider. AX targets the demo directly even when Keyboard Navigation is off.
+        guard running.isActive,
+              AXUIElementSetAttributeValue(slider, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success
+        else { throw CaptureError("Could not focus the demo slider after filming") }
+        for _ in 0..<30 {
+            if value(slider, kAXFocusedAttribute) as? Bool == true { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        guard value(slider, kAXFocusedAttribute) as? Bool == true else {
+            throw CaptureError("The demo slider did not acquire keyboard focus")
+        }
+        for down in [true, false] {
+            guard let key = CGEvent(keyboardEventSource: nil, virtualKey: 123, keyDown: down)
+            else { throw CaptureError("Could not send Left Arrow") }
+            key.postToPid(pid)
+        }
+        var keyboardZoom = finalZoom.doubleValue
+        for _ in 0..<30 {
+            keyboardZoom = (value(slider, kAXValueAttribute) as? NSNumber)?.doubleValue ?? keyboardZoom
+            if keyboardZoom < finalZoom.doubleValue { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        guard abs(keyboardZoom - 179.2) < 0.01 else {
+            throw CaptureError("Left Arrow did not reduce the focused slider by one increment")
+        }
+        let info: [String: Any] = [
+            "events": events, "width": window.frame.width, "height": window.frame.height,
+            "zoom": finalZoom, "scrubTarget": "percentage", "midDragZoom": intermediateZoom,
+            "sliderFocusedAfterScrub": false, "keyboardZoomAfterLeft": keyboardZoom,
+        ]
         try JSONSerialization.data(withJSONObject: info, options: [.prettyPrinted,.sortedKeys]).write(to: out.appendingPathComponent("events.json"))
     }
 }

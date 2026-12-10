@@ -1,5 +1,9 @@
 ---
 import Frame from "../../layouts/Frame.astro";
+
+const revision = "fieldwork-scrub";
+const movie = `/media/glassloom-0.1-preview.mp4?v=${revision}`;
+const captions = `/media/glassloom-0.1.vtt?v=${revision}`;
 ---
 <Frame title="The cover shot · Glassloom preview film" description="A 24-second look at Fieldwork, a native Rust photo viewer with a Glassloom toolbar.">
   <header class="air-page-intro">
@@ -8,19 +12,19 @@ import Frame from "../../layouts/Frame.astro";
   </header>
   <video controls playsinline preload="metadata" width="1920" height="1080"
     aria-label="The cover shot, a Glassloom product film" poster="/media/glassloom-0.1-poster.webp">
-    <source src="/media/glassloom-0.1-preview.mp4" type="video/mp4" />
-    <track kind="captions" label="English" srclang="en" src="/media/glassloom-0.1.vtt" />
+    <source src={movie} type="video/mp4" />
+    <track kind="captions" label="English" srclang="en" src={captions} />
   </video>
   <div class="air-page-actions">
     <a class="air-button air-button--primary" href="/docs/">Read the Rust guide</a>
     <a class="air-button air-button--quiet" href="https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/fieldwork.rs">View the Fieldwork example</a>
-    <a class="air-button air-button--quiet" href="/media/glassloom-0.1-preview.mp4" download>Download the film</a>
+    <a class="air-button air-button--quiet" href={movie} download>Download the film</a>
   </div>
   <details>
     <summary>Film transcript</summary>
     <p>Upright piano opens over a braided river at sunset. The title reads “The cover shot.” Fieldwork opens on that image with two photographs in its Iceland collection and zero picks.</p>
-    <p>Clicking Next photo brings up white surf on black sand. A pointer drags the glass slider from 100% to 180%. The surf grows behind the controls. Plucked bass and shaker accompany the drag, with a rising marimba phrase. Clicking Keep photo turns the button blue and the count changes to “1 kept.”</p>
-    <p>A close-up replays the slider beside the Rust call that draws its rounded surface, <code>GlassSurface::new(GlassMaterial::Regular, px(24.))</code>. The selected coast fills the final print. The closing card reads “Glassloom. Liquid Glass for native Rust apps” and gives the guide address, glassloom.cloakyard.com/docs.</p>
+    <p>Clicking Next photo brings up white surf on black sand. The pointer becomes a horizontal double arrow over the zoom percentage. Dragging right takes the view from 100% to 180%. The surf grows behind the controls. Plucked bass and shaker accompany the drag, with a rising marimba phrase. Clicking Keep photo turns the button blue and the count changes to “1 kept.”</p>
+    <p>A close-up follows the same pointer across the glass toolbar beside the Rust call that draws its rounded surface, <code>GlassSurface::new(GlassMaterial::Regular, px(24.))</code>. The selected coast fills the final print. The closing card reads “Glassloom. Liquid Glass for native Rust apps” and gives the guide address, glassloom.cloakyard.com/docs.</p>
     <p>The window footage was recorded on macOS. The two landscapes are original generated illustrations.</p>
   </details>
 </Frame>

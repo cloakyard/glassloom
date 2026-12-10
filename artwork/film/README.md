@@ -1,6 +1,6 @@
 # The cover shot
 
-Fieldwork is a small Rust photo viewer for choosing a cover. The film follows one take from its macOS window. The pointer follows the captured click and drag coordinates. The close-up replays the same slider at normal speed. Both landscapes were generated for the example. [Fieldwork source](../../crates/glassloom/examples/fieldwork.rs) · [Finished film](../../site/public/media/glassloom-0.1-preview.mp4)
+Fieldwork is a small Rust photo viewer for choosing a cover. The film follows one take from its macOS window. Fieldwork lets you drag its numeric zoom readout without moving keyboard focus. The pointer follows the recorded move, press, drag and release coordinates. Its arrow changes to a horizontal scrub cursor over the percentage. The close-up replays the same gesture at normal speed. Both landscapes were generated for the example. [Fieldwork source](../../crates/glassloom/examples/fieldwork.rs) · [Finished film](../../site/public/media/glassloom-0.1-preview.mp4)
 
 ## Render the introduction
 
@@ -22,7 +22,7 @@ xcrun swiftc -parse-as-library artwork/film/RecordFieldwork.swift -o target/reco
 target/record-fieldwork target/debug/examples/fieldwork target/fieldwork-take
 ```
 
-The recorder closes the example after checking the keep action and slider value. Review the recording, then use the matching event log when replacing the take. The edit uses the 1800 × 1146 recording of the default window and crops the title bar. Check the edit points and captions against the new gesture times.
+The recorder checks an intermediate zoom value during the drag, 180% on release and the keep action. It also checks that the readout leaves the slider unfocused. After recording stops, it focuses the slider and verifies that Left Arrow adjusts it, then closes the example. Review the recording, then use the matching event log when replacing the take. The edit uses the 1800 × 1146 recording of the default window and crops the title bar. Check the edit points and captions against the new gesture times.
 
 ```sh
 ffmpeg -i target/fieldwork-take/window.mp4 -an -vf fps=30 -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart -y artwork/film/fieldwork.mp4

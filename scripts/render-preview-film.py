@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FILM = ROOT / "artwork/film"
@@ -119,27 +119,87 @@ def decode(start, frames):
             raise RuntimeError("Fieldwork decode failed")
 
 
-def cursor(plate, t, events):
-    # The capture hides the OS cursor. Show the positions posted to the
-    # window, easing between clicks and following the original drag samples.
-    times = [e["t"] for e in events]
-    i = int(np.searchsorted(times, t))
-    a, b = events[max(0, i - 1)], events[min(i, len(events) - 1)]
-    if i == 0:
-        a = dict(t=0.0, x=525.0, y=333.0)
-    span = b["t"] - a["t"]
-    f = ease((t - a["t"]) / span) if span else 0
-    x = (a["x"] + (b["x"] - a["x"]) * f) * 2
-    y = (a["y"] + (b["y"] - a["y"]) * f) * 2 - 66
-    draw = ImageDraw.Draw(plate)
-    shape = [(0, 0), (4, 34), (12, 25), (22, 39), (28, 35), (18, 21), (32, 20)]
-    points = [(round(x + dx), round(y + dy)) for dx, dy in shape]
-    draw.polygon(points, fill="#fcfaf3")
-    draw.line(points + [points[0]], fill="#183034", width=3, joint="curve")
+@lru_cache(None)
+def cursor_sprite(scrubbing, squeeze):
+    # An original presentation pointer with a light keyline and soft shadow
+    # stays legible over both white surf and black sand. The hotspot is (44,44).
+    supersample = 4
+    size = 112
+    layer = Image.new("RGBA", (size * supersample,) * 2)
+    shape = (
+        [
+            (-27, 0),
+            (-15, -11),
+            (-15, -4),
+            (15, -4),
+            (15, -11),
+            (27, 0),
+            (15, 11),
+            (15, 4),
+            (-15, 4),
+            (-15, 11),
+        ]
+        if scrubbing
+        else [(0, 0), (3, 40), (13, 30), (21, 48), (29, 44), (20, 27), (37, 26)]
+    )
+    scale = 1 - squeeze / 100
+    path = [
+        (round((44 + x * scale) * supersample), round((44 + y * scale) * supersample))
+        for x, y in shape
+    ]
+    draw = ImageDraw.Draw(layer)
+    draw.polygon(path, fill="#202526")
+    draw.line(path + [path[0]], fill="#fffefb", width=3 * supersample, joint="curve")
+    shadow = Image.new("RGBA", layer.size)
+    shadow.putalpha(
+        layer.getchannel("A")
+        .filter(ImageFilter.GaussianBlur(2.5 * supersample))
+        .point(lambda a: a // 2)
+    )
+    shadow.alpha_composite(layer, dest=(0, 0), source=(0, 0))
+    return shadow.resize((size, size), RESAMPLE)
 
 
-def demo(plate, t, events, last):
-    cursor(plate, t, events)
+class RecordedPointer:
+    def __init__(self, events):
+        self.events = events
+        self.times = [event["t"] for event in events]
+        self.presses = []
+        for event in events:
+            if event["event"] in ("next", "zoom", "keep"):
+                self.presses.append((event, None))
+            elif event["event"] == "release":
+                start, _ = self.presses[-1]
+                self.presses[-1] = (start, event["t"])
+        self.zoom, self.zoom_up = next(
+            pair for pair in self.presses if pair[0]["event"] == "zoom"
+        )
+
+    def paint(self, plate, t):
+        i = int(np.searchsorted(self.times, t, side="right"))
+        a = self.events[max(0, i - 1)]
+        b = self.events[min(i, len(self.events) - 1)]
+        span = b["t"] - a["t"]
+        u = max(0, min(1, (t - a["t"]) / span)) if span else 0
+        x = (a["x"] + (b["x"] - a["x"]) * u) * 2
+        y = (a["y"] + (b["y"] - a["y"]) * u) * 2 - 66
+        # The window uses a horizontal resize cursor over the percentage
+        # and holds that shape until mouse-up, even outside the readout.
+        on_readout = (
+            t < self.zoom["t"]
+            and abs(x / 2 - self.zoom["x"]) <= 23
+            and abs((y + 66) / 2 - self.zoom["y"]) <= 10
+        )
+        scrubbing = on_readout or self.zoom["t"] <= t < self.zoom_up
+        pressure = max(
+            ease((t - down["t"]) / 0.10) * (1 - ease((t - up) / 0.14))
+            for down, up in self.presses
+        )
+        sprite = cursor_sprite(scrubbing, round(8 * pressure))
+        plate.paste(sprite, (round(x) - 44, round(y) - 44), sprite)
+
+
+def demo(plate, t, last):
     # The editorial close-up follows the slider during the drag, then widens
     # to put the selected frame and the pick count back in view together.
     push = ease((t - 2.0) / 1.12) * (1 - ease((t - 6.2) / 1.35))
@@ -200,6 +260,7 @@ def closing(t):
 
 def main():
     events = json.loads((FILM / "fieldwork.json").read_text())["events"]
+    pointer = RecordedPointer(events)
     actions = {
         e["event"]: DEMO_START + e["t"]
         for e in events
@@ -259,10 +320,13 @@ def main():
                 encoder.stdin.write(frame.tobytes())
             last = frame
             for i, plate in enumerate(decode(0, demo_end - intro_end)):
-                frame = demo(plate, i / FPS, events, last)
+                pointer.paint(plate, i / FPS)
+                frame = demo(plate, i / FPS, last)
                 encoder.stdin.write(frame.tobytes())
             last = frame
-            for i, plate in enumerate(decode(2.8, code_end - demo_end)):
+            replay_start = pointer.zoom["t"] - 0.50
+            for i, plate in enumerate(decode(replay_start, code_end - demo_end)):
+                pointer.paint(plate, replay_start + i / FPS)
                 frame = code(plate)
                 if i < 7:
                     frame = Image.blend(last, frame, ease((i + 1) / 7))
