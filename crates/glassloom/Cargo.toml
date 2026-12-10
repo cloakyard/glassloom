@@ -4,7 +4,11 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/cloakyard/glassloom"
+homepage = "https://glassloom.cloakyard.com"
+documentation = "https://glassloom.cloakyard.com/guide/"
 description = "Liquid Glass surfaces and controls for native Rust apps built with GPUI"
+keywords = ["gpui", "gui", "liquid-glass", "graphics"]
+categories = ["gui", "graphics"]
 publish = false
 
 [features]

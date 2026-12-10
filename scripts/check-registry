@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Rehearse a Cargo install from packaged archives. Never publish."""
+import argparse
 import hashlib
 import json
 import os
@@ -65,9 +66,7 @@ pub use gpui_linux;"""))
     }"""))
     with (lib / "THIRD_PARTY.md").open("a") as notices:
         notices.write("\nLinux renderer\n\n" + (inputs / "linux/THIRD_PARTY.md").read_text())
-    (lib / "README.md").write_text(
-        "# Glassloom\n\nLiquid Glass controls for Rust. Import GPUI through `glassloom::gpui`.\n\n"
-        "[Integration guide](https://github.com/cloakyard/glassloom/blob/main/docs/integration.md)\n")
+    shutil.copy(LIB / "README.md", lib)
     # Keep the upstream crate name in [lib] for macro expansion. Only the
     # package name changes. Drop standalone GPUI demos, tests and their assets.
     for name in ("examples", "tests", "docs"):
@@ -84,7 +83,7 @@ pub use gpui_linux;"""))
     source = source.replace('version = "0.2.2"', f'version = "{version}"', 1)
     source = source.replace('resolver = "2"\n', '').replace("publish = true", 'publish = ["crates-io"]')
     source = source.replace("https://github.com/zed-industries/zed", "https://github.com/cloakyard/glassloom")
-    source = source.replace("https://gpui.rs", "https://github.com/cloakyard/glassloom")
+    source = source.replace("https://gpui.rs", "https://glassloom.cloakyard.com")
     source = source.replace("Zed's GPU-accelerated UI framework", "Glassloom renderer based on Zed GPUI 0.2.2")
     manifest.write_text(source)
     (gpu / "README.md").write_text(
@@ -184,10 +183,23 @@ def consumer(work, index, version, names, linux):
         ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", host], cwd=app))["packages"]
     count = validate_graph(packages, app_name, host, index, version, names, linux)
     print(f"Verified {count} packaged crates and a single direct dependency on {host}", flush=True)
-    if not linux:
+    native_windows = platform.system() == "Windows"
+    if not linux and not native_windows:
         check_windows(app, names)
     env = dict(os.environ, CARGO_TARGET_DIR="/build" if linux else str(ROOT / "target/registry-consumer-build"),
                CARGO_PROFILE_DEV_DEBUG="0")
+    if native_windows:
+        binaries = app / "src/bin"
+        binaries.mkdir()
+        shutil.copy(LIB / "examples/surface.rs", binaries)
+        output = ROOT / "target/registry-windows-surface"
+        for variant, flags in (("opaque", []), ("glass", ["--features", "glassloom/windows-glass"])):
+            run(app, "cargo", "build", "--locked", "--bins", *flags, env=env)
+            run(app, "cargo", "test", "--locked", "--test", "api_0_1", *flags, env=env)
+            executable = Path(env["CARGO_TARGET_DIR"]) / "debug/surface.exe"
+            run(app, sys.executable, ROOT / "ports/windows/library.py", "--surface", executable, output / variant)
+        run(app, sys.executable, ROOT / "ports/windows/verify-surface.py", output)
+        return
     run(app, "cargo", "build", "--locked", env=env)
     run(app, "cargo", "test", "--locked", "--test", "api_0_1", env=env)
     if not linux:
@@ -199,14 +211,50 @@ def consumer(work, index, version, names, linux):
     print(f"Verified the {'Linux' if linux else 'macOS'} app and 0.1 API from the temporary registry. Nothing was published.")
 
 
-def package(inputs, archives):
+def package(inputs, archives, candidate=None):
     with tempfile.TemporaryDirectory(prefix="glassloom-packages-") as folder:
         work = Path(folder).resolve()
         version, names = stage(work, inputs)
-        run(work, "cargo", "generate-lockfile")
-        run(work, "cargo", "package", "--registry", "crates-io", "--offline", "--workspace", "--no-verify")
+        lock = ROOT / "release" / version / "Cargo.lock"
+        if candidate and lock.exists():
+            shutil.copy(lock, work / "Cargo.lock")
+        else:
+            run(work, "cargo", "generate-lockfile")
+        run(work, "cargo", "package", "--registry", "crates-io", "--locked", "--workspace", "--no-verify")
         shutil.copytree(work / "target/package/tmp-registry", archives, dirs_exist_ok=True)
         (archives / "packages.json").write_text(json.dumps({"version": version, "names": names}))
+        if candidate:
+            # The workspace contains both GPUI revisions. Verify builds in the
+            # target-specific consumers instead of building every member on this host.
+            run(work, "cargo", "publish", "--registry", "crates-io", "--locked", "--workspace", "--dry-run", "--no-verify")
+            sums = []
+            for name in sorted(names):
+                filename = f"{name}-{version}.crate"
+                archive = archives / filename
+                digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+                if (work / "target/package" / filename).read_bytes() != archive.read_bytes():
+                    raise ValueError(f"Publish dry run changed {filename}")
+                sums.append(f"{digest}  {filename}\n")
+            (archives / "SHA256SUMS").write_text("".join(sums))
+            shutil.rmtree(work / "target")
+            shutil.copytree(work, candidate / "workspace")
+
+
+def prepare_candidate(destination):
+    destination = destination.resolve()
+    if destination.exists():
+        raise SystemExit(f"Choose a new candidate directory: {destination}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
+        staging = Path(folder)
+        result = staging / "candidate"
+        result.mkdir()
+        inputs = staging / "inputs"
+        for target in ("macos", "linux"):
+            run(ROOT, ROOT / "scripts/install", "--platform", target, "--library-only", inputs / target)
+        package(inputs, result / "archives", candidate=result)
+        result.rename(destination)
+    print(f"Prepared release workspace and checksummed archives in {destination}", flush=True)
 
 
 def install(archives, linux):
@@ -235,25 +283,26 @@ def linux_windows(image):
     print(f"Verified packaged Linux slider in both appearances. Results in {output}")
 
 
-def main(mode):
+def main(mode, existing_archives=None):
     image = "glassloom-linux-window"
     cache = os.environ.get("GLASSLOOM_LINUX_CACHE", "glassloom-linux")
     with tempfile.TemporaryDirectory(prefix="glassloom-registry-") as folder:
         work = Path(folder).resolve()
-        inputs, archives = work / "inputs", work / "archives"
-        for target in ("macos", "linux"):
-            run(ROOT, ROOT / "scripts/install", "--platform", target, "--library-only", inputs / target)
-        if mode == "macos":
-            package(inputs, archives)
-        else:
+        inputs, archives = work / "inputs", existing_archives or work / "archives"
+        if mode != "macos":
             run(ROOT, "docker", "build", "-t", image, "ports/linux")
-            archives.mkdir()
             docker = ["docker", "run", "--rm", "-v", f"{ROOT}:/study:ro",
                       "-v", f"{cache}-cargo:/usr/local/cargo/registry"]
-            run(ROOT, *docker, "-v", f"{inputs}:/input:ro", "-v", f"{archives}:/archives",
-                image, "python3", "/study/scripts/check-registry", "--package")
-        # Every consumer gets a private index over the same immutable archives.
-        shutil.rmtree(inputs)
+        if not existing_archives:
+            for target in ("macos", "linux"):
+                run(ROOT, ROOT / "scripts/install", "--platform", target, "--library-only", inputs / target)
+            if mode == "macos":
+                package(inputs, archives)
+            else:
+                archives.mkdir()
+                run(ROOT, *docker, "-v", f"{inputs}:/input:ro", "-v", f"{archives}:/archives",
+                    image, "python3", "/study/scripts/check-registry", "--package")
+            shutil.rmtree(inputs)
         if mode != "macos":
             run(ROOT, *docker, "-v", f"{archives}:/archives:ro", "-v", f"{cache}-target:/build",
                 "-e", "CARGO_BUILD_JOBS=4", image, "python3", "/study/scripts/check-registry", "--linux-container")
@@ -265,7 +314,7 @@ def main(mode):
 
 if __name__ == "__main__":
     os.environ.pop("CARGO_TARGET_DIR", None)
-    if platform.system() == "Darwin" and sys.argv[1:] in ([], ["macos"]) and sys.version_info < (3, 11):
+    if platform.system() == "Darwin" and (sys.argv[1:2] in ([], ["macos"], ["prepare"])) and sys.version_info < (3, 11):
         # System Python on macOS may predate tomllib. Docker supplies its own
         # interpreter for the linux and both modes.
         python = os.environ.pop("PYTHON", None)
@@ -276,9 +325,18 @@ if __name__ == "__main__":
         package(Path("/input"), Path("/archives"))
     elif sys.argv[1:] == ["--linux-container"] and platform.system() == "Linux":
         install(Path("/archives"), True)
-    elif sys.argv[1:] == ["linux"]:
-        main("linux")
-    elif platform.system() == "Darwin" and sys.argv[1:] in ([], ["macos"], ["both"]):
-        main(sys.argv[1] if len(sys.argv) > 1 else "macos")
+    elif sys.argv[1:2] == ["prepare"] and len(sys.argv) == 3:
+        prepare_candidate(Path(sys.argv[2]))
     else:
-        raise SystemExit("Usage: scripts/check-registry macos | linux | both")
+        parser = argparse.ArgumentParser(description=__doc__, epilog="Use check-registry prepare NEW_DIRECTORY to keep a release candidate.")
+        parser.add_argument("mode", nargs="?", default="macos", choices=("macos", "linux", "both", "windows"))
+        parser.add_argument("--archives", type=Path, help="install the .crate files from an existing candidate")
+        args = parser.parse_args()
+        if args.mode == "windows":
+            if platform.system() != "Windows" or not args.archives:
+                parser.error("windows requires a Windows host and --archives from a prepared candidate")
+            install(args.archives.resolve(), False)
+        elif args.mode != "linux" and platform.system() != "Darwin":
+            parser.error("macos and both require a Mac")
+        else:
+            main(args.mode, args.archives.resolve() if args.archives else None)
