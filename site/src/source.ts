@@ -1,4 +1,6 @@
 export const sources = [
+  { path: "evidence/installation/upstream-0.3.0/results.json", file: "gpui-03-compatibility", label: "Glassloom renderer compatibility with standalone GPUI 0.3" },
+  { path: "evidence/interaction/library-speech/linux/x11-1/results.json", file: "library-speech-x11", label: "Orca announcements for search, selection and Settings on X11" },
   { path: "evidence/interaction/library-toolbar-capsule/windows/light/results.json", file: "toolbar-capsule-actions-windows", label: "Windows toolbar capsule cancellation and re-entry" },
   { path: "evidence/interaction/library-toolbar-capsule/hit/results.json", file: "toolbar-capsule-hit", label: "Toolbar clicks across the join on Mac" },
   { path: "evidence/interaction/library-toolbar-capsule/windows-contour.json", file: "toolbar-capsule-windows", label: "Windows toolbar outline at 96 DPI" },
@@ -20,6 +22,7 @@ export const sources = [
   { path: "evidence/interaction/sidebar/scroll/windows/light/results.json", file: "sidebar-scroll-windows", label: "Sidebar scrolling at a height of 192 points" },
   { path: "evidence/interaction/sidebar/scroll-215/windows/light/results.json", file: "sidebar-scroll-215", label: "Sidebar scrolling at a height of 215 points" },
   { path: "evidence/interaction/library-settings-access/windows/light/results.json", file: "settings-access", label: "Shared Settings values, keyboard focus and control dimensions" },
+  { path: "evidence/interaction/library-settings-return/windows/light/results.json", file: "settings-return-windows", label: "Windows focus and visible results after closing two windows" },
   { path: "evidence/interaction/library-settings-return/linux/light/results.json", file: "settings-return-linux", label: "Two-window keyboard routing on Linux X11 and Wayland" },
   { path: "evidence/interaction/library-settings-return/results.json", file: "settings-return", label: "Keyboard input after closing Settings and a second library window on Mac" },
   { path: "evidence/interaction/fields/ranges/windows/light/results.json", file: "windows-field-ranges", label: "Windows text ranges beside native SwiftUI selections" },
