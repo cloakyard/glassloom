@@ -1,6 +1,9 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="research.md#standalone-gpui-03"', 'href="https://github.com/cloakyard/glassloom/blob/main/docs/research.md#standalone-gpui-03"')
+    .replaceAll('href="../site/public/media/glassloom-0.1-preview.mp4"', 'href="/showcase/preview/"')
+    .replaceAll('href="../site/src/pages/showcase/preview.astro"', 'href="/showcase/preview/"')
     .replaceAll('href="../crates/glassloom/examples/images/scene.rs"', 'href="/source/bitmap-scene.rs.txt"')
     .replaceAll('href="../release/0.1.0/slider.rs"', 'href="/source/registry-slider.rs.txt"')
     .replaceAll('href="../release/0.1.0/verification.md"', 'href="https://github.com/cloakyard/glassloom/blob/main/release/0.1.0/verification.md"')

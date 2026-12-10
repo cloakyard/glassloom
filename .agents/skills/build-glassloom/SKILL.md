@@ -5,6 +5,8 @@ description: Build and integrate Glassloom surfaces in this repository, calibrat
 
 Start in the repository root. Read [integration](../../../docs/integration.md) for the supported dependency and [the roadmap](../../../docs/roadmap.md) for the current backend or component gate. For a shader change, consult the geometry, image masks and benchmark conditions in [the study](../../../docs/research.md).
 
+Look up new GPUI development in [the standalone upstream](https://github.com/zed-industries/gpui). Reproduce 0.1 renderer work from the pins in the prepare scripts. The [0.3 compatibility probe](../../../docs/research.md#standalone-gpui-03) records the first patch conflicts.
+
 ## Report progress
 
 Choose component work from the [1.0 workflow order](../../../docs/roadmap.md#component-priorities-for-10). Run `python3 scripts/progress.py --remaining --tier must` or `--remaining Windows --tier must` to find open comparisons. Keep every desktop target's priority in `docs/swiftui-components.json`. Report must-have coverage alongside the full backlog and open release checks. A priority change alone adds no evidence.
@@ -12,6 +14,8 @@ Choose component work from the [1.0 workflow order](../../../docs/roadmap.md#com
 Run `python3 scripts/progress.py`. Use `--remaining` to list the backlog or `--remaining Linux` to filter component work by OS. Lead with outstanding component–platform verifications, the share with evidence and the fully verified count. Partial evidence keeps a pair open. Report remaining release checks separately because the work overlaps and differs in size. Avoid presenting checklist completion as overall progress. Change a milestone in the roadmap only when its evidence changes, then run `python3 scripts/progress.py --write` and verify the result. Explain changes in scope or denominator. Use the percentages as coverage measures only.
 
 Report [SwiftUI component coverage](../../../docs/components.md) separately from release milestones. Keep the evidence for each OS in `docs/swiftui-components.json`. Count a component as verified only when all three platforms pass appearance, motion, input, focus and accessibility comparisons. Styles belong to the parent control. Keep references separate from the denominator. After changes run `python3 scripts/progress.py --write`, verify with `python3 scripts/progress.py` and check `/components/`. Use `--sdk` with the macOS, watchOS and visionOS SDKs to check SwiftUI names.
+
+For the must-have search and selection workflow, run `scripts/compare-linux --library --orca x11` and repeat with `wayland`. Compare the per-step utterances, recorded audio and [SwiftUI focus observations](../../../docs/research.md#orca-speech-in-the-place-library). Keep missing labels and interrupted screen reader sessions visible in the report.
 
 ## Build a surface
 
@@ -52,6 +56,8 @@ Run `python3 scripts/verify-preferences.py evidence/macos/preferences --check-re
 ## Check control behavior
 
 For settings scenes, use `./scripts/compare-library --settings` and `./scripts/compare-linux --library --settings` in both appearances. The [Settings study](../../../docs/research.md#the-settings-window) distinguishes reopening a window from retaining app preferences. Test the first keystroke after close as well as the focused window.
+
+For two open library windows, use `--settings-return` in place of `--settings` on Mac and Linux. Windows accepts `ports/windows/library.py --settings-return` with the library executable and output directory. Check the window that receives the next key, the accessible focus role and the visible search results separately. The [recorded comparison](../../../docs/research.md#keyboard-focus-when-returning-to-a-library-window) includes the Mac reference.
 
 For row context menus and dialogs, run `./scripts/compare-library --actions` and `./scripts/compare-linux --library --actions` in both appearances. Retain the clicked row ID separately from selection. Verify the visible receipts after Escape, Return, an outside click and an explicit destructive action. Record Shift-F10 and focus reporting for each toolkit. Regrade the screenshots with `python3 scripts/verify-library-actions.py --check-recorded` and the Linux archives via `./scripts/check-preview`.
 

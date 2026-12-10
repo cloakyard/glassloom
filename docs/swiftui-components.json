@@ -197,7 +197,7 @@
     "title": "Scenes and windows",
     "topic": "windows",
     "items": [
-      {"name": "WindowGroup", "priority": "Must have", "check": "Verify restoration after relaunch, document identity, window commands and focus across platforms.", "rust": "GlassWindowGroup", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library/linux/light/results.json"}, "Windows": {"status": "Partial", "evidence": "evidence/interaction/library-settings/windows/light/results.json"}},
+      {"name": "WindowGroup", "priority": "Must have", "check": "Verify restoration after relaunch, document identity, hardware display scaling, and Mac assistive focus on the reactivated editor.", "rust": "GlassWindowGroup", "macOS": {"status": "Partial", "evidence": "evidence/interaction/library-settings-return/results.json"}, "Linux": {"status": "Partial", "evidence": "evidence/interaction/library-settings-return/linux/light/results.json"}, "Windows": {"status": "Partial", "evidence": "evidence/interaction/library-settings-return/windows/light/results.json"}},
       {"name": "Window", "priority": "Good to have", "check": "Match single-instance opening, sizing, title bar, focus and dismissal."},
       {"name": "UtilityWindow", "priority": "Post-1.0", "check": "Verify auxiliary window activation, floating behavior and lifetime."},
       {"name": "WindowVisibilityToggle", "priority": "Post-1.0", "check": "Match menu state and visibility across reopen and close."},

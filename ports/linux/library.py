@@ -88,10 +88,7 @@ def rect(node):
     return [r.x/scale, r.y/scale, r.width/scale, r.height/scale]
 
 
-states = []
-def snap(state, wid, root):
-    time.sleep(.25)
-    geometry = windows()[wid]
+def capture_window(state, geometry):
     path = out/(state+".png")
     first = out/(state+"-first.png")
     for attempt in range(16):
@@ -105,7 +102,14 @@ def snap(state, wid, root):
             path.rename(first)
         time.sleep(.15)
     else:
-        raise AssertionError((wid, state, "window stayed black"))
+        raise AssertionError((geometry, state, "window stayed black"))
+    return path
+
+
+states = []
+def snap(state, wid, root):
+    time.sleep(.25)
+    path = capture_window(state, windows()[wid])
     with Image.open(path) as image:
         size = [n/scale for n in image.size]
     entries = list(nodes(root))
@@ -145,13 +149,48 @@ def replay_settings(original, root):
     def record(state, wid, window, name):
         time.sleep(.45)
         assert active() == wid, (state, active(), wid)
-        snapshot(backend, windows(name)[wid], str(out/(state + ".png")))
+        capture_window(state, windows(name)[wid])
         entries = list(nodes(window))
         focus = next((n.get_role_name() for n in entries if n.get_state_set().contains(Atspi.StateType.FOCUSED)), "")
         states.append(dict(state=state, title=name, window=wid, windows=len(windows()) + len(windows(title)),
                            labels=[text(n) for n in entries], focusedRole=focus, scale=scale))
         (out/"observations.json").write_text(json.dumps(dict(backend=backend, appearance=os.environ["GLASS_APPEARANCE"],
                                                              states=states), indent=2) + "\n")
+
+    def new_library():
+        press(root, "New Window")
+        second, = eventually(lambda: set(windows()) - {original}, "No second library")
+        other = eventually(lambda: next((w for w in ax_windows() if w != root), None), "No accessible second library")
+        libraries.append(other)
+        return second, other
+
+    if os.environ.get("GLASS_LIBRARY_SETTINGS") == "return":
+        key("ctrl+f")
+        key("p")
+        record("first-filtered", original, root, "Place Library")
+        second, other = new_library()
+        key("ctrl+f")
+        key("l")
+        key("a")
+        record("second-filtered", second, other, "Place Library")
+        key("ctrl+comma")
+        wid, panel = opened()
+        record("settings", wid, panel, title)
+        key("ctrl+w")
+        eventually(lambda: not windows(title), "Settings did not close")
+        record("second-return", second, other, "Place Library")
+        key("z")
+        record("second-typed", second, other, "Place Library")
+        key("ctrl+f")
+        key("ctrl+a")
+        key("k")
+        record("second-refocused", second, other, "Place Library")
+        key("ctrl+w")
+        eventually(lambda: second not in windows(), "Second library did not close")
+        record("first-return", original, root, "Place Library")
+        key("z")
+        record("first-typed", original, root, "Place Library")
+        return
 
     key("ctrl+f")
     record("library", original, root, "Place Library")
@@ -196,10 +235,7 @@ def replay_settings(original, root):
     key("ctrl+w")
     eventually(lambda: not windows(title), "Reopened Settings did not close")
     record("closed", original, root, "Place Library")
-    press(root, "New Window")
-    second, = eventually(lambda: set(windows()) - {original}, "No second library")
-    other = eventually(lambda: next((w for w in ax_windows() if w != root), None), "No accessible second library")
-    libraries.append(other)
+    second, other = new_library()
     record("second", second, other, "Place Library")
     press(other, "Open Settings")
     wid, panel = opened()
@@ -218,7 +254,7 @@ if os.environ.get("GLASS_LIBRARY_TOOLBAR_MOTION") == "1":
            rect(button(root, "Previous")), out, os.environ["GLASS_APPEARANCE"])
     sys.exit(0)
 
-if os.environ.get("GLASS_LIBRARY_SETTINGS") == "1":
+if os.environ.get("GLASS_LIBRARY_SETTINGS") in ("1", "return"):
     replay_settings(original, root)
     sys.exit(0)
 

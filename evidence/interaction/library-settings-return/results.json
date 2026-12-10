@@ -1,0 +1,270 @@
+{
+  "light": {
+    "swiftui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_ui_mode": 0,
+      "states": {
+        "first-filtered": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXTextField"
+        },
+        "second-filtered": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXTextField"
+        },
+        "settings": {
+          "window": "panel",
+          "visible": [],
+          "focused_role": "AXTextField"
+        },
+        "second-return": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-typed": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-refocused": {
+          "window": "second",
+          "visible": [
+            "Lake"
+          ],
+          "focused_role": "AXTextField"
+        },
+        "first-return": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "first-typed": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        }
+      }
+    },
+    "gpui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_ui_mode": 0,
+      "states": {
+        "first-filtered": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-filtered": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "settings": {
+          "window": "panel",
+          "visible": [],
+          "focused_role": "AXWindow"
+        },
+        "second-return": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-typed": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-refocused": {
+          "window": "second",
+          "visible": [
+            "Lake"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "first-return": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "first-typed": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        }
+      }
+    }
+  },
+  "dark": {
+    "swiftui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_ui_mode": 0,
+      "states": {
+        "first-filtered": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXTextField"
+        },
+        "second-filtered": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXTextField"
+        },
+        "settings": {
+          "window": "panel",
+          "visible": [],
+          "focused_role": "AXTextField"
+        },
+        "second-return": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-typed": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-refocused": {
+          "window": "second",
+          "visible": [
+            "Lake"
+          ],
+          "focused_role": "AXTextField"
+        },
+        "first-return": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "first-typed": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        }
+      }
+    },
+    "gpui": {
+      "os": "Version 27.2.1 (Build 26B131)",
+      "keyboard_ui_mode": 0,
+      "states": {
+        "first-filtered": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-filtered": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "settings": {
+          "window": "panel",
+          "visible": [],
+          "focused_role": "AXWindow"
+        },
+        "second-return": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-typed": {
+          "window": "second",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "second-refocused": {
+          "window": "second",
+          "visible": [
+            "Lake"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "first-return": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        },
+        "first-typed": {
+          "window": "first",
+          "visible": [
+            "Pine"
+          ],
+          "focused_role": "AXWindow"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+---
+import Frame from "../../layouts/Frame.astro";
+
+const revision = "fieldwork-clean";
+const movie = `/media/glassloom-0.1-preview.mp4?v=${revision}`;
+const captions = `/media/glassloom-0.1.vtt?v=${revision}`;
+---
+<Frame title="The cover shot · Glassloom preview film" description="A 24-second look at Fieldwork, a native Rust photo viewer with a Glassloom toolbar.">
+  <header class="air-page-intro">
+    <h1>The cover shot</h1>
+    <p class="air-page-lede">Pick a cover for an Iceland photo essay. In this 24-second film, Fieldwork keeps the photograph in view while you browse, zoom and make your pick.</p>
+  </header>
+  <video controls playsinline preload="metadata" width="1920" height="1080"
+    aria-label="The cover shot, a Glassloom product film" poster="/media/glassloom-0.1-poster.webp">
+    <source src={movie} type="video/mp4" />
+    <track kind="captions" label="English" srclang="en" src={captions} />
+  </video>
+  <div class="air-page-actions">
+    <a class="air-button air-button--primary" href="/docs/">Read the Rust guide</a>
+    <a class="air-button air-button--quiet" href="https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/fieldwork.rs">View the Fieldwork example</a>
+    <a class="air-button air-button--quiet" href={movie} download>Download the film</a>
+  </div>
+  <details>
+    <summary>Film transcript</summary>
+    <p>Upright piano opens over a braided river at sunset. The title reads “The cover shot.” Fieldwork opens on that image with two photographs in its Iceland collection and zero picks.</p>
+    <p>The photograph changes to white surf on black sand. The glass toolbar stays in place as the surf grows behind it. Its slider thumb travels right and the zoom readout climbs from 100% to 180%. A rising marimba phrase accompanies the movement over plucked bass and shaker. The Keep photo button turns blue and the count changes to “1 kept.”</p>
+    <p>A close-up shows the foam moving behind the rounded zoom control beside the Rust call that draws its surface, <code>GlassSurface::new(GlassMaterial::Regular, px(24.))</code>. The selected coast fills the final print. The closing card reads “Glassloom. Liquid Glass for native Rust apps” and gives the guide address, glassloom.cloakyard.com/docs.</p>
+    <p>The window footage was recorded on macOS. The two landscapes are original generated illustrations.</p>
+  </details>
+</Frame>
+
+<style>
+  video { display: block; width: 100%; height: auto; border-radius: var(--air-radius-16, 1rem); }
+  .air-page-actions, details { margin-block: var(--air-space-24); }
+  details { max-width: 62ch; }
+  summary { cursor: pointer; }
+</style>

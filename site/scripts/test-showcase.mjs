@@ -2,7 +2,27 @@ import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+
+async function checkPreviewFilm(page) {
+  await page.goto(new URL("/showcase/preview/", origin).href);
+  const film = page.locator("video");
+  await page.waitForFunction(() => document.querySelector("video")?.readyState >= 1);
+  assert.deepEqual(await film.evaluate(v => [v.videoWidth, v.videoHeight, v.paused]), [1920, 1080, true]);
+  await film.evaluate(v => {
+    v.textTracks[0].mode = "hidden";
+    v.muted = true;
+    return v.play();
+  });
+  await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2);
+  assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 240);
+  await film.evaluate(v => { v.pause(); v.currentTime = 8.5; });
+  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("180%"));
+  await film.evaluate(v => { v.currentTime = 11.5; });
+  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("One pick"));
+  const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
+  assert.equal(href, await film.locator("source").getAttribute("src"));
+}
 
 async function checkShell(page, route, width, textSize) {
   await page.setViewportSize({ width, height: 900 });
@@ -94,8 +114,13 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await page.locator("#measurements, main .measurement-study, main video").count(), 0);
     assert.equal(await page.locator('main a[href="/showcase/"]').count(), 1);
   } else if (route.startsWith("/showcase/")) {
-    assert.equal(await page.locator("main details, main summary").count(), 0);
     assert.equal(await page.locator('.desktop-nav a[href="/showcase/"][aria-current]').count(), 1);
+    if (route === "/showcase/preview/") {
+      assert.equal(await page.locator("main video[controls]").count(), 1);
+      assert.equal(await page.locator("main summary").innerText(), "Film transcript");
+      return;
+    }
+    assert.equal(await page.locator("main details, main summary").count(), 0);
     if (route === "/showcase/") {
       assert.equal(await page.locator(".highlight video:visible").count(), 4);
     } else {
@@ -2384,6 +2409,7 @@ for (const engine of [chromium, webkit, firefox]) {
         for (const route of pages) await checkShell(page, route, width, textSize);
       }
     }
+    await checkPreviewFilm(page);
     await page.setViewportSize({ width: 375, height: 812 });
     for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-input", "#button-stripes", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/showcase/studies/" + id, origin).href);

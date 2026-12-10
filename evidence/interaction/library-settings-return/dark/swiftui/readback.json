@@ -1,0 +1,131 @@
+{
+  "first-filtered" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "pl",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "0d9a233cbf4ad40e8ca0d4f79f715913a460c1c2a1de358ab0487c180e76aef3"
+  },
+  "first-return" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "p",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "9002af59376f4d5a7a8d32359388e24af438d0ecff73be392e9297452c4de0a8"
+  },
+  "first-typed" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "p",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "9002af59376f4d5a7a8d32359388e24af438d0ecff73be392e9297452c4de0a8"
+  },
+  "second-filtered" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "laj",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Selected: Lake",
+      "3 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "2dd8258270fc60eb2fd40b7f51beced89efecd5d525e9a557aab8117b8eaf90e"
+  },
+  "second-refocused" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "k",
+      "Places",
+      "Lake",
+      "Selected: Lake",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "c9e60abd8cf6d73be8c9bbd3a1ea38bd66568acc8a3cddfb81be520d69e9e7c5"
+  },
+  "second-return" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "la",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Selected: Lake",
+      "3 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "ed19c905f6aea7c7658c7d6934d2a616dc72c45e0b94cef40da50d6d9025a017"
+  },
+  "second-typed" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "la",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Selected: Lake",
+      "3 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "ed19c905f6aea7c7658c7d6934d2a616dc72c45e0b94cef40da50d6d9025a017"
+  },
+  "settings" : {
+    "lines" : [
+      "native Settings",
+      "Profile",
+      "Home",
+      "Show previews",
+      "Small",
+      "Glass strength",
+      "Medium",
+      "Large",
+      "Home • Previews on • Medium • 50%"
+    ],
+    "sha256" : "dcf6192c6a215d92a02251428a3b4975ac67197c76ec603b185aa3edee8c38c4"
+  }
+}

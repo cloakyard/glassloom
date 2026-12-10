@@ -2,7 +2,7 @@
 
 **Liquid Glass surfaces and controls for native Rust apps built with GPUI.**
 
-[Get started](#getting-started) · [Documentation](https://glassloom.cloakyard.com/docs/) · [Integration guide](docs/integration.md) · [Showcase](https://glassloom.cloakyard.com/) · [0.1.0 release candidate](release/0.1.0) · [Source](crates/glassloom/src/lib.rs) · [Cloakyard](https://cloakyard.com/) · [Support](https://ko-fi.com/sumitsahoo21)
+[Get started](#getting-started) · [Documentation](https://glassloom.cloakyard.com/docs/) · [Integration guide](docs/integration.md) · [Showcase](https://glassloom.cloakyard.com/) · [0.1.0 release candidate](release/0.1.0) · [Source](crates/glassloom/src/lib.rs) · [GPUI upstream](https://github.com/zed-industries/gpui) · [Cloakyard](https://cloakyard.com/) · [Support](https://ko-fi.com/sumitsahoo21)
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>

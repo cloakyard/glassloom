@@ -1,0 +1,42 @@
+{
+  "tag": "v0.3.0",
+  "revision": "531fd5df2f7fb9c6f8406f885c5254dfa5755ba9",
+  "registry_gpui_sha256": "92c8921628e3982138048a3f759d156040a440ca299c99977a8472e4c311035c",
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "aarch64-apple-darwin",
+  "ordinary_paint_quad": "cargo check passed",
+  "try_paint_glass_layout_with_rim": "E0599",
+  "patches": {
+    "gpui-0.2.2-metal-glass.patch": {
+      "paths_missing_before_remap": [
+        "src/platform/mac/metal_renderer.rs",
+        "src/platform/mac/shaders.metal"
+      ],
+      "rejected_after_path_remap": [
+        "crates/gpui_platform_apple/src/metal_renderer.rs",
+        "crates/gpui/src/scene.rs",
+        "crates/gpui/src/window.rs"
+      ]
+    },
+    "gpui-0.2.2-glass-d3d11.patch": {
+      "scope": "Only the two Windows renderer files, checked separately against the tag",
+      "applied_after_path_remap": [
+        "crates/gpui_renderer_d3d11/src/shaders.hlsl"
+      ],
+      "rejected_after_path_remap": [
+        "crates/gpui_renderer_d3d11/src/directx_renderer.rs"
+      ]
+    },
+    "zed-linux-wgpu-glass.patch": {
+      "paths_missing_before_remap": [
+        "crates/gpui_wgpu/src/gpui_wgpu.rs",
+        "crates/gpui_wgpu/src/wgpu_renderer.rs",
+        "crates/gpui_apple/src/metal_renderer.rs",
+        "crates/gpui_windows/src/directx_renderer.rs"
+      ],
+      "rejected_after_path_remap": [
+        "crates/gpui_renderer_wgpu/src/wgpu_renderer.rs"
+      ]
+    }
+  }
+}

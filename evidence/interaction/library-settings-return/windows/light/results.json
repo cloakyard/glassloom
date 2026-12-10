@@ -1,0 +1,64 @@
+{
+  "states": {
+    "first-filtered": {
+      "window": "first",
+      "visible": [
+        "Pine"
+      ],
+      "focused_role": "Edit"
+    },
+    "second-filtered": {
+      "window": "second",
+      "visible": [
+        "Lagoon",
+        "Lake",
+        "Larch"
+      ],
+      "focused_role": "Edit"
+    },
+    "settings": {
+      "window": "panel",
+      "visible": [],
+      "focused_role": "Edit"
+    },
+    "second-return": {
+      "window": "second",
+      "visible": [
+        "Lagoon",
+        "Lake",
+        "Larch"
+      ],
+      "focused_role": "Window"
+    },
+    "second-typed": {
+      "window": "second",
+      "visible": [
+        "Lagoon",
+        "Lake",
+        "Larch"
+      ],
+      "focused_role": "Window"
+    },
+    "second-refocused": {
+      "window": "second",
+      "visible": [
+        "Lake"
+      ],
+      "focused_role": "Edit"
+    },
+    "first-return": {
+      "window": "first",
+      "visible": [
+        "Pine"
+      ],
+      "focused_role": "Window"
+    },
+    "first-typed": {
+      "window": "first",
+      "visible": [
+        "Pine"
+      ],
+      "focused_role": "Window"
+    }
+  }
+}
