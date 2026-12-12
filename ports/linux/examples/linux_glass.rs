@@ -1,5 +1,7 @@
 #[path = "../../../src/chart.rs"]
 mod chart;
+#[path = "../../../src/probe_profile.rs"]
+mod probe_profile;
 
 use glassloom::GlassSurface;
 use gpui::{
@@ -160,6 +162,7 @@ impl Render for Lab {
 fn main() {
     env_logger::init();
     Application::with_platform(gpui_linux::current_platform(false)).run(|cx: &mut App| {
+        probe_profile::install(cx);
         let bounds = Bounds::centered(None, size(px(700.), px(364.)), cx);
         cx.open_window(
             WindowOptions {

@@ -49,7 +49,12 @@ button_scroll=0
 button_pattern=astronaut
 recovery=0
 extra=
-if [ "${1:-}" = --regions ]; then
+calibration=
+if [ "${1:-}" = --calibration ]; then
+    calibration=$(cat < "${2:?expected a calibration file}")
+    test -n "$calibration" || { echo "Empty calibration" >&2; exit 2; }
+    shift 2
+elif [ "${1:-}" = --regions ]; then
     example=backdrop_regions
     shift
 elif [ "${1:-}" = --scroll-glass ]; then
@@ -221,6 +226,9 @@ fi
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/gpui-linux-glass.XXXXXX")}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
+if [ -n "$calibration" ]; then
+    printf '%s\n' "$calibration" > "$out/profile.calibration"
+fi
 appearance=${GLASS_APPEARANCE:-light}
 case "$appearance" in
     dark) reference=/study/evidence/macos/dark ;;
@@ -255,6 +263,9 @@ if [ "$library_settings" = orca ]; then
 fi
 run_window() {
     mkdir -p "$dir"
+    if [ -n "$calibration" ]; then
+        set -- "$@" -e GLASSLOOM_PROBE_PROFILE="$calibration"
+    fi
     docker run --rm "$@" -v "$PWD:/study:ro" -v "$dir:/out" -v "$cache-target":/build:ro \
         -e GLASS_SURFACE_LOSS="$surface_loss" -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_LINKS="$button_links" -e GLASS_BUTTON_VARIANTS="$button_variants" -e GLASS_BUTTON_PROMINENT="$button_prominent" -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
         -e GLASS_BUTTON_INTERRUPTS="$button_interrupts" \

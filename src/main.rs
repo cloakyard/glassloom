@@ -30,6 +30,7 @@ mod navigation_study;
 mod path_study;
 #[cfg(target_os = "macos")]
 mod preferences;
+mod probe_profile;
 #[cfg(target_os = "macos")]
 mod recovery;
 #[cfg(target_os = "macos")]
@@ -596,6 +597,7 @@ fn main() {
     }
 
     Application::new().run(move |cx: &mut App| {
+        probe_profile::install(cx);
         let bounds = Bounds::centered(None, size(px(700.), px(364.)), cx);
         let has_native = {
             #[cfg(target_os = "macos")]

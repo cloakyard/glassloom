@@ -598,6 +598,24 @@ record() {
     sleep .35
     capture "$name"
 }
+# X11 can map a black client while a cold driver compiles its first
+# pipeline. Wait for the chart outside the specimen before recording either
+# appearance. Keep the recovery probe's startup sequence unchanged.
+if [[ ${GLASS_SURFACE_LOSS:-0} != 1 ]]; then
+    for attempt in {1..50}; do
+        capture chart-regular
+        if python3 - "$out/chart-regular.png" <<'PYTHON'
+from PIL import Image
+import sys
+with Image.open(sys.argv[1]) as frame:
+    row = frame.crop((0, 10, frame.width, 11)).convert("RGB")
+    sys.exit(0 if any(high - low > 30 for low, high in row.getextrema()) else 1)
+PYTHON
+        then break; fi
+        if [[ $attempt == 50 ]]; then echo "Chart never appeared" >&2; exit 1; fi
+        sleep .1
+    done
+fi
 if [[ $appearance == dark ]]; then
     capture transition-light
     set_appearance dark
