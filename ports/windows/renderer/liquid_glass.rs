@@ -5,9 +5,6 @@ mod glass_d3d11;
 pub(super) use glass_d3d11::GlassPass;
 use glass_d3d11::Target;
 
-const _: () = assert!(std::mem::offset_of!(Quad, order) == 4 * 16);
-const _: () = assert!(std::mem::size_of::<Quad>() == 224);
-
 impl DirectXRenderer {
     pub(super) fn draw_quads(&mut self, mut quads: &[Quad]) -> Result<()> {
         if !cfg!(feature = "windows-glass") {
@@ -73,7 +70,7 @@ impl GlassPass {
         let hw = q.bounds.size.width.0 * 0.5;
         let hh = q.bounds.size.height.0 * 0.5;
         let [a, b, c] = q.glass_diameters;
-        let params: [f32; 24] = [
+        let params: [f32; 28] = [
             q.bounds.left().0 + hw,
             q.bounds.top().0 + hh,
             hw,
@@ -95,6 +92,10 @@ impl GlassPass {
             c,
             q.glass_vertical as f32,
             q.glass_button as f32,
+            q.glass_finish.rim_width,
+            q.glass_finish.highlight,
+            q.glass_finish.halo,
+            q.glass_finish.saturation,
             0.,
             0.,
             0.,

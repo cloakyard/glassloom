@@ -43,12 +43,19 @@ if args.hlsl:
     fragment = compile_stage("frag", "fragment")
     print(f"HLSL via SPIR-V on {adapter.info['device']} ({adapter.info['backend_type']})")
 else:
-    vertex = fragment = device.create_shader_module(code=(root / "shaders/glass.wgsl").read_text())
-pipeline = device.create_render_pipeline(
-    layout="auto",
-    vertex={"module": vertex, "entry_point": "vertex"},
-    fragment={"module": fragment, "entry_point": "fragment", "targets": [{"format": "rgba8unorm"}]},
-)
+    shader = (root / "shaders/glass.wgsl").read_text()
+    vertex = fragment = device.create_shader_module(code=shader)
+
+
+def make_pipeline(fragment):
+    return device.create_render_pipeline(
+        layout="auto",
+        vertex={"module": vertex, "entry_point": "vertex"},
+        fragment={"module": fragment, "entry_point": "fragment", "targets": [{"format": "rgba8unorm"}]},
+    )
+
+
+pipeline = make_pipeline(fragment)
 sampler = device.create_sampler(min_filter="linear", mag_filter="linear", mipmap_filter="linear")
 
 
@@ -57,7 +64,10 @@ def read_rgb(name):
         return np.asarray(source.convert("RGB")).astype(float)
 
 
-def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36), continuous=None):
+def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None,
+                 scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
+                 switch=False, button=False, button_size=(100, 36), continuous=None,
+                 finish=(1., 1., 1., 1.), contrast=increased_contrast, renderer=pipeline):
     w = output.width
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
@@ -81,18 +91,18 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
         width, height, radius = continuous
         half_x, half_y, spacing = width/2, height/2, -1
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
-    parameters = struct.pack("21f12x", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
-                             0. if inactive else (-5.25 if switch else 45)*scale, frost*scale, strength, float(dark), float(inactive), float(increased_contrast),
-                             brightness, offset*scale, spacing*scale, members, *sizes, float(vertical), float(button))
+    parameters = struct.pack("25f12x", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
+                             0. if inactive else (-5.25 if switch else 45)*scale, frost*scale, strength, float(dark), float(inactive), float(contrast),
+                             brightness, offset*scale, spacing*scale, members, *sizes, float(vertical), float(button), *finish)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
-    bindings = device.create_bind_group(layout=pipeline.get_bind_group_layout(0), entries=[
+    bindings = device.create_bind_group(layout=renderer.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},
         {"binding": 1, "resource": sampler},
         {"binding": 2, "resource": {"buffer": uniform}},
     ])
     render_pass = commands.begin_render_pass(color_attachments=[{"view": output.create_view(),
         "load_op": load_op, "store_op": "store", "clear_value": (0, 0, 0, 0)}])
-    render_pass.set_pipeline(pipeline)
+    render_pass.set_pipeline(renderer)
     render_pass.set_bind_group(0, bindings)
     if clip is not None:
         render_pass.set_scissor_rect(*clip)
@@ -100,7 +110,7 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
     render_pass.end()
 
 
-def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None, switch=False, button=False, button_size=(100, 36), stripe_mips=False, continuous=None):
+def render(source, cy, strength, *, stripe_mips=False, **material):
     w, h = source.size
     extent = (w, h, 1)
     layout = {"offset": 0, "bytes_per_row": w * 4, "rows_per_image": h}
@@ -125,10 +135,89 @@ def render(source, cy, strength, *, cx=None, scale=None, inactive=False, brightn
     output = device.create_texture(size=extent, format="rgba8unorm",
         usage=wgpu.TextureUsage.RENDER_ATTACHMENT | wgpu.TextureUsage.COPY_SRC)
     commands = device.create_command_encoder()
-    encode_glass(commands, texture, output, cy, strength, cx=cx, scale=scale, inactive=inactive, brightness=brightness, group=group, vertical=vertical, diameters=diameters, switch=switch, button=button, button_size=button_size, continuous=continuous)
+    encode_glass(commands, texture, output, cy, strength, **material)
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
+
+
+def check_finish():
+    # Isolate the reflection on a flat, chromatic backdrop. These are response
+    # checks, independent of the thresholds against recorded SwiftUI pixels.
+    neutral = (1., 1., 1., 1.)
+    cases = [
+        ("clear", 0., {}),
+        ("regular", 0.5, {}),
+        ("frosted", 1., {}),
+        ("button", 0.35, {"button": True}),
+        ("group", 0.5, {"group": (3, 4, 12)}),
+        ("continuous", 0.5, {"continuous": (184, 76, 24)}),
+        ("thumb", 0., {"switch": True}),
+        ("inactive", 0.5, {"inactive": True}),
+    ]
+    lifted = None
+    if not args.hlsl:
+        # Assemble the Linux software path exactly as gpui_wgpu does.
+        prefix = shader.split("@fragment fn fragment(", 1)[0]
+        module = device.create_shader_module(code=prefix + (root/"ports/linux/renderer/lifted.wgsl").read_text())
+        lifted = make_pipeline(module)
+    for scale in (1, 2):
+        source = Image.new("RGBA", (288*scale, 96*scale), (52, 94, 141, 255))
+        center = (48*scale, 144*scale)
+        for name, strength, options in cases:
+            def sample(finish, contrast=False):
+                settings = dict(scale=scale, finish=finish, contrast=contrast, **options)
+                pixels = render(source, center[0], strength, **settings)
+                if name == "thumb" and lifted is not None and not contrast:
+                    fast = render(source, center[0], strength, renderer=lifted, **settings)
+                    np.testing.assert_allclose(fast, pixels, atol=1)
+                return pixels
+
+            np.testing.assert_array_equal(sample((2., 0., 0., 0.), True), sample(neutral, True))
+            base = sample(neutral)
+            for i, value in enumerate((2., 0., 0.)):
+                result = sample((*neutral[:i], value, *neutral[i+1:]))
+                if name == "inactive":
+                    np.testing.assert_array_equal(result, base)
+                    continue
+                difference = result - base
+                assert not difference[:6*scale].any(), (name, i, "exterior")
+                assert abs(difference[center]).max() <= 1, (name, i, "face")
+                # Widening spreads light inward. Removing a reflection can only darken it.
+                if i == 0:
+                    assert difference.max() > 2, (name, "width")
+                else:
+                    assert difference.min() < -2 and difference.max() <= 1, (name, i, "gain")
+            gray = sample((1., 1., 1., 0.))
+            assert np.ptp(gray[center]) == 0 and np.ptp(base[center]) > 0, (name, "saturation")
+            np.testing.assert_array_equal(gray[:6*scale], base[:6*scale])
+    print(f"{language} glass finish passed at 1× and 2× for {len(cases)} lens cases in both contrast modes")
+
+
+def check_contrast_finish():
+    # The original increased-contrast capture supplies the tonal backdrop.
+    # Use the later Metal run for the corrected high-contrast material.
+    theme = "dark" if dark else "light"
+    archive = root/"evidence/macos/contrast"
+    metal = archive/"metal"/theme
+    source = Image.open(archive/"increased"/theme/"steps-backdrop.png").convert("RGBA")
+    with Image.open(metal/"steps-gpui-clear.png") as clear:
+        cy = center_y(np.asarray(source), np.asarray(clear.convert("RGB")))
+    _, masks = capsule_masks(np.asarray(source), cy)
+    errors = []
+    for style, amount in (("clear", 0.), ("regular", 0.5), ("frosted", 1.)):
+        with Image.open(metal/f"steps-gpui-{style}.png") as target:
+            reference = np.asarray(target.convert("RGB"), dtype=float)
+        normal = render(source, cy, amount, contrast=True)
+        tuned = render(source, cy, amount, contrast=True, finish=(0.5, 0., 2., 0.))
+        np.testing.assert_array_equal(tuned, normal)
+        errors.extend(abs(normal-reference)[mask].mean() for mask in masks.values())
+    assert max(errors) < 4, errors
+    print(f"{language} Increase Contrast unchanged, worst tonal region MAE vs Metal {max(errors):.2f}/255")
+
+
+check_finish()
+check_contrast_finish()
 
 
 # Exercise the continuous branch in both the WGSL and translated HLSL.

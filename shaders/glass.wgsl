@@ -17,6 +17,10 @@ struct Material {
     diameters: vec3f,
     vertical: f32,
     button: f32,
+    rim_width: f32,
+    highlight: f32,
+    halo: f32,
+    saturation: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -70,6 +74,41 @@ fn continuous_member(local: vec2f, half_size: vec2f, radius: f32, circular: vec3
     let delta = p - a - t * (u + t * (v + t * w));
     let normal = select(n, n.yx, swap_axes) * sign(local);
     return vec3f(normal, dot(delta, n) * radius);
+}
+
+// Increase Contrast retains its measured edge and color response.
+fn glass_saturation(color: vec3f) -> vec3f {
+    if material.saturation == 1.0 || material.increased_contrast > 0.5 { return color; }
+    let gray = dot(color, vec3f(0.2126, 0.7152, 0.0722));
+    return mix(vec3f(gray), color, material.saturation);
+}
+
+// Shared by the full material and Linux's specialized lifted-thumb shader.
+// Only scale reflected light. Keep coverage, sampling and refraction fixed.
+struct GlassRim {
+    inset: f32,
+    highlight: f32,
+    halo: f32,
+    line: f32,
+    light: f32,
+}
+
+fn glass_rim(distance: f32) -> GlassRim {
+    let contrast = material.increased_contrast > 0.5;
+    let scale = material.scale * select(material.rim_width, 1.0, contrast);
+    let highlight = select(material.highlight, 1.0, contrast);
+    let halo = select(material.halo, 1.0, contrast);
+    let line = saturate(2.8 * (1.12 + distance / scale));
+    let glow = 0.66 * exp(min(distance, 0) / (2 * scale));
+    return GlassRim(-distance / scale, highlight, halo, line, max(line * highlight, glow * halo));
+}
+
+fn lifted_edge(lit: vec3f, facing: f32, rim: GlassRim) -> vec3f {
+    // The dark side rim opens into a bright reflection along the horizontal edges.
+    let edge = 1.0 - smoothstep(0.65, 1.1, rim.inset);
+    let crest = 1.0 - smoothstep(0.25, 1.0, abs(rim.inset - 1.0));
+    let color = mix(lit, vec3f(1.0), 0.30 * facing * crest * rim.highlight);
+    return color * (1.0 - edge * mix(0.65, select(0.38, 0.04, material.dark > 0.5), facing));
 }
 
 // The Linux CPU renderer can compile away control and group shading for an active standalone surface.
@@ -234,10 +273,9 @@ override ordinary_surface: bool = false;
                           frosted_fit, saturate(2.0 * material.strength - 1.0));
             color = saturate(color * fit.x + fit.y);
         }
-        return mix(original, vec4f(saturate(color + material.brightness), 1), saturate(0.5 - distance));
+        return mix(original, vec4f(saturate(glass_saturation(color) + material.brightness), 1), saturate(0.5 - distance));
     }
-    let line = saturate(2.8 * (1.12 + distance / material.scale));
-    let glow = 0.66 * exp(min(distance, 0) / (2 * material.scale));
+    let rim = glass_rim(distance);
     let facing = pow(abs(normal.y), 2.4);
     let regular_mix = saturate(2.0 * material.strength);
     let frosted_mix = saturate(2.0 * material.strength - 1.0);
@@ -416,11 +454,11 @@ override ordinary_surface: bool = false;
     }
     if !continuous && capsule_weight > 0.0 {
         // Keep the hue of the face in the outer two points of the reflection.
-        rim_weight = capsule_weight * (1.0 - smoothstep(1.0, 2.0, -distance / material.scale));
+        rim_weight = capsule_weight * (1.0 - smoothstep(1.0, 2.0, rim.inset));
     }
     let face_color = color;
-    color *= 1.0 - 0.06 * (1.0 - rim_weight) * (1.0 - facing) * line;
-    var lit = mix(color, vec3f(1), strength * facing * max(line, glow));
+    color *= 1.0 - 0.06 * (1.0 - rim_weight) * (1.0 - facing) * rim.line;
+    var lit = mix(color, vec3f(1), strength * facing * rim.light);
     if clear_rim {
         // The Clear crest follows the hue beneath it. Its broad halo peaks at mid-gray.
         let n = abs(normal.y);
@@ -428,18 +466,18 @@ override ordinary_surface: bool = false;
         let n8 = n2 * n2 * n2 * n2;
         // The reflection sits slightly farther inside near the shoulders of the curve.
         let shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
-        let inset = -distance / material.scale - shift;
+        let inset = rim.inset - shift;
         let crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
         let peak = (vec3f(0.315) + 0.565 * face_color) * crest;
         let halo = (vec3f(0.064) + 0.47 * min(face_color, vec3f(1.0) - face_color)) * n8 * exp(-max(inset, 0.0) / 2.0);
-        lit = mix(saturate(face_color + max(peak, halo)), lit, regular_mix);
+        lit = mix(saturate(face_color + max(peak * rim.highlight, halo * rim.halo)), lit, regular_mix);
         coverage = saturate(0.5 - distance - shift * material.scale * (1.0 - regular_mix));
         let shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regular_mix);
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
     if rim_weight > 0.0 {
         // The narrow reflection preserves the underlying hue. Its halo is more directional.
-        let inset = -min(distance, 0.0) / material.scale;
+        let inset = max(rim.inset, 0.0);
         var peak = select(0.245, 0.36 - 0.025 * normal.y, material.dark > 0.5);
         if button { peak = select(0.31, 0.47, material.dark > 0.5); }
         var reflection = peak * normal.y * normal.y * saturate(2.5 * (1.10 - inset));
@@ -473,15 +511,10 @@ override ordinary_surface: bool = false;
             tint = mix(vec3f(0.55), color, smoothstep(0.04, 0.24, chroma));
             reflection = peak * normal.y * normal.y * saturate(2.0 * (1.04 - inset));
         }
-        lit = mix(lit, saturate(color + tint * max(reflection, halo)), rim_weight);
+        lit = mix(lit, saturate(color + tint * max(reflection * rim.highlight, halo * rim.halo)), rim_weight);
     }
     if minify {
-        // The dark side rim opens into a bright reflection along the horizontal edges.
-        let inset = -distance / material.scale;
-        let edge = 1.0 - smoothstep(0.65, 1.1, inset);
-        let crest = 1.0 - smoothstep(0.25, 1.0, abs(inset - 1.0));
-        lit = mix(lit, vec3f(1.0), 0.30 * facing * crest);
-        lit *= 1.0 - edge * mix(0.65, select(0.38, 0.04, material.dark > 0.5), facing);
+        lit = lifted_edge(lit, facing, rim);
     }
     color = lit;
     if material.increased_contrast > 0.5 {
@@ -495,5 +528,5 @@ override ordinary_surface: bool = false;
         color = mix(color, vec3f(1), edge.x * facing * exp(min(distance, 0.0) / (material.scale * edge.y)));
         coverage = saturate(0.5 - distance - edge.z * material.scale);
     }
-    return mix(under, vec4f(saturate(color + material.brightness), 1), coverage);
+    return mix(under, vec4f(saturate(glass_saturation(color) + material.brightness), 1), coverage);
 }

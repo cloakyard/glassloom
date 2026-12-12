@@ -110,7 +110,7 @@ impl GlassPass {
             )?;
             device.CreateBuffer(
                 &D3D11_BUFFER_DESC {
-                    ByteWidth: std::mem::size_of::<[f32; 24]>() as u32,
+                    ByteWidth: std::mem::size_of::<[f32; 28]>() as u32,
                     Usage: D3D11_USAGE_DEFAULT,
                     BindFlags: D3D11_BIND_CONSTANT_BUFFER.0 as u32,
                     ..Default::default()
@@ -140,7 +140,7 @@ impl GlassPass {
         context: &ID3D11DeviceContext,
         target: Target<'_>,
         viewport: D3D11_VIEWPORT,
-        params: &[f32; 24],
+        params: &[f32; 28],
         opacity: f32,
     ) {
         // Keep this sequence infallible after unbinding the current target.

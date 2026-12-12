@@ -1,0 +1,47 @@
+--- a/crates/gpui/src/gpui.rs
++++ b/crates/gpui/src/gpui.rs
+@@ -48,4 +48,6 @@
+ mod platform;
+ mod platform_scheduler;
++mod glass;
++pub use glass::{GlassFinish, GlassLens};
+ mod scene;
+ mod shared_uri;
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1254,4 +1254,5 @@
+     pub strength: f32,
+     pub brightness: f32,
++    pub finish: crate::GlassFinish,
+     pub center_offset: f32,
+     pub spacing: f32,
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6125,4 +6125,21 @@
+         button: bool,
+     ) -> bool {
++        self.try_paint_glass_surface(bounds, crate::GlassLens {
++            radius, frost, bend, strength, brightness, center_offset,
++            spacing, members, vertical, diameters, button,
++            finish: crate::GlassFinish::default(),
++        })
++    }
++
++    /// Record a calibrated glass surface at the current paint position.
++    pub fn try_paint_glass_surface(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        lens: crate::GlassLens,
++    ) -> bool {
++        let crate::GlassLens {
++            radius, frost, bend, strength, brightness, center_offset,
++            spacing, members, vertical, diameters, button, finish,
++        } = lens;
+         if !cfg!(target_os = "linux") {
+             return false;
+@@ -6146,4 +6163,5 @@
+                     strength,
+                     brightness,
++                    finish,
+                     center_offset: f32::from(center_offset) * scale,
+                     spacing: f32::from(spacing) * scale,

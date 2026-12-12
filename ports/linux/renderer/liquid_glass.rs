@@ -384,6 +384,7 @@ impl GlassTarget {
                 frost: 0.45,
                 strength: 0.,
                 brightness: 0.,
+                finish: Default::default(),
                 center_offset: 0.,
                 spacing: 0.,
                 members: 1,
@@ -519,6 +520,10 @@ impl GlassTarget {
             lens.diameters[2],
             f32::from(lens.vertical),
             f32::from(lens.button),
+            lens.finish.rim_width,
+            lens.finish.highlight,
+            lens.finish.halo,
+            lens.finish.saturation,
             0.,
             0.,
             0., // Pad the uniform to its 16-byte alignment.

@@ -33,6 +33,7 @@ fn lens((w, h): Extent, x: f32, y: f32, scale: f32, strength: f32) -> GlassBackd
         frost: frost * scale,
         strength,
         brightness: 0.,
+        finish: Default::default(),
         center_offset: 0.,
         spacing: 0.,
         members: 1,

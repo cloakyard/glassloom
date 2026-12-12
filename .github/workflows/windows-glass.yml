@@ -10,6 +10,7 @@ on:
       - 'scripts/prepare'
       - 'scripts/renderer-patches.py'
       - 'crates/glassloom/tests/d3d11.rs'
+      - 'crates/glassloom/examples/calibration.rs'
       - 'crates/glassloom/examples/fields.rs'
       - 'crates/glassloom/examples/fields/**'
       - 'crates/glassloom/examples/library.rs'
@@ -114,6 +115,7 @@ on:
       - 'evidence/macos/**/steps-*.png'
       - 'evidence/interaction/library*/light/swiftui/**'
       - 'patches/*.patch'
+      - 'patches/glass.rs'
 
 permissions:
   contents: read
@@ -181,10 +183,10 @@ jobs:
             ~/.cargo/registry
             target/debug
           restore-keys: windows-2022-msvc-glass-v1-
-          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/glass.rs', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example calibration --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.cargo-cache.outputs.cache-hit != 'true'
         with:

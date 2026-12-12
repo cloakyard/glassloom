@@ -21,8 +21,7 @@
             color += weight * tap;
         }
     }
-    let line = saturate(2.8 * (1.12 + distance / material.scale));
-    let glow = 0.66 * exp(min(distance, 0) / (2 * material.scale));
+    let rim = glass_rim(distance);
     let facing = pow(abs(normal.y), 2.4);
     let regular_mix = saturate(2.0 * material.strength);
     let frosted_mix = saturate(2.0 * material.strength - 1.0);
@@ -52,13 +51,8 @@
     } else {
         color = clear;
     }
-    color *= 1.0 - 0.06 * (1.0 - facing) * line;
-    var lit = mix(color, vec3f(1), strength * facing * max(line, glow));
-    // The dark side rim opens into a bright reflection along the horizontal edges.
-    let inset = -distance / material.scale;
-    let edge = 1.0 - smoothstep(0.65, 1.1, inset);
-    let crest = 1.0 - smoothstep(0.25, 1.0, abs(inset - 1.0));
-    lit = mix(lit, vec3f(1.0), 0.30 * facing * crest);
-    lit *= 1.0 - edge * mix(0.65, select(0.38, 0.04, material.dark > 0.5), facing);
-    return mix(original, vec4f(saturate(lit + material.brightness), 1), saturate(0.5 - distance));
+    color *= 1.0 - 0.06 * (1.0 - facing) * rim.line;
+    var lit = mix(color, vec3f(1), strength * facing * rim.light);
+    lit = lifted_edge(lit, facing, rim);
+    return mix(original, vec4f(saturate(glass_saturation(lit) + material.brightness), 1), saturate(0.5 - distance));
 }

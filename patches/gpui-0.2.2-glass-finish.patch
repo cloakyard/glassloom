@@ -1,0 +1,221 @@
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -50,4 +50,6 @@
+ mod platform;
+ pub mod prelude;
++mod glass;
++pub use glass::{GlassFinish, GlassLens};
+ mod scene;
+ mod shared_string;
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -465,9 +465,11 @@
+     pub glass_strength: f32,
+     #[cfg(glass_quads)]
+-    pub glass_dark: u32,
+-    #[cfg(glass_quads)]
+-    pub glass_inactive: u32,
+-    #[cfg(glass_quads)]
+-    pub glass_increased_contrast: u32,
++    pub glass_dark: u8,
++    #[cfg(glass_quads)]
++    pub glass_inactive: u8,
++    #[cfg(glass_quads)]
++    pub glass_increased_contrast: u8,
++    #[cfg(glass_quads)]
++    pub glass_vertical: u8,
+     #[cfg(glass_quads)]
+     pub glass_brightness: f32,
+@@ -477,11 +479,11 @@
+     pub glass_spacing: f32,
+     #[cfg(glass_quads)]
+-    pub glass_members: u32,
+-    #[cfg(glass_quads)]
+-    pub glass_vertical: u32,
+-    #[cfg(glass_quads)]
+-    pub glass_button: u32,
++    pub glass_members: u16,
++    #[cfg(glass_quads)]
++    pub glass_button: u16,
+     #[cfg(glass_quads)]
+     pub glass_diameters: [f32; 3],
++    #[cfg(glass_quads)]
++    pub glass_finish: crate::GlassFinish,
+     pub order: DrawOrder,
+     pub border_style: BorderStyle,
+@@ -493,4 +495,11 @@
+     pub border_widths: Edges<ScaledPixels>,
+ }
++
++#[cfg(glass_quads)]
++const _: () = {
++    assert!(std::mem::offset_of!(Quad, glass_finish) == 48);
++    assert!(std::mem::offset_of!(Quad, order) == 64);
++    assert!(std::mem::size_of::<Quad>() == 224);
++};
+
+ impl From<Quad> for Primitive {
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2949,4 +2949,6 @@
+             #[cfg(glass_quads)]
+             glass_diameters: [0.; 3],
++            #[cfg(glass_quads)]
++            glass_finish: Default::default(),
+             order: 0,
+             bounds: quad.bounds.scale(scale_factor),
+@@ -3114,4 +3116,22 @@
+         button: bool,
+     ) -> bool {
++        self.try_paint_glass_surface(bounds, crate::GlassLens {
++            radius, frost, bend, strength, brightness, center_offset,
++            spacing, members, vertical, diameters, button,
++            finish: crate::GlassFinish::default(),
++        })
++    }
++
++    /// Record a calibrated glass surface at the current paint position.
++    #[cfg(glass_quads)]
++    pub fn try_paint_glass_surface(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        lens: crate::GlassLens,
++    ) -> bool {
++        let crate::GlassLens {
++            radius, frost, bend, strength, brightness, center_offset,
++            spacing, members, vertical, diameters, button, finish,
++        } = lens;
+         if cfg!(all(target_os = "windows", not(feature = "windows-glass"))) {
+             return false;
+@@ -3131,11 +3151,12 @@
+             glass_center_offset: f32::from(center_offset) * scale,
+             glass_spacing: f32::from(spacing) * scale,
+-            glass_members: u32::from(members),
+-            glass_vertical: u32::from(vertical),
+-            glass_button: u32::from(button),
++            glass_members: u16::from(members),
++            glass_vertical: u8::from(vertical),
++            glass_button: u16::from(button),
+             glass_diameters: diameters.map(|d| d * scale),
+-            glass_inactive: u32::from(!self.is_window_active()),
+-            glass_increased_contrast: u32::from(self.increased_contrast),
+-            glass_dark: u32::from(matches!(
++            glass_finish: finish,
++            glass_inactive: u8::from(!self.is_window_active()),
++            glass_increased_contrast: u8::from(self.increased_contrast),
++            glass_dark: u8::from(matches!(
+                 self.appearance(),
+                 WindowAppearance::Dark | WindowAppearance::VibrantDark
+@@ -3221,4 +3242,14 @@
+         _vertical: bool,
+         _diameters: [f32; 3],
++    ) -> bool {
++        false
++    }
++
++    /// Fallback backends let the host paint solid members.
++    #[cfg(not(glass_quads))]
++    pub fn try_paint_glass_surface(
++        &mut self,
++        _bounds: Bounds<Pixels>,
++        _lens: crate::GlassLens,
+     ) -> bool {
+         false
+--- a/build.rs
++++ b/build.rs
+@@ -158,4 +158,5 @@
+
+         let src_paths = [
++            crate_dir.join("src/glass.rs"),
+             crate_dir.join("src/scene.rs"),
+             crate_dir.join("src/geometry.rs"),
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1293,4 +1293,10 @@
+
+ // In-window material probe. The texture is the GPUI scene up to this quad.
++float3 glass_saturation(float3 color, float amount) {
++  if (amount == 1.0) return color;
++  float gray = dot(color, float3(0.2126, 0.7152, 0.0722));
++  return mix(float3(gray), color, amount);
++}
++
+ fragment float4 glass_fragment(QuadFragmentInput input [[stage_in]],
+                                constant Quad *quads [[buffer(QuadInputIndex_Quads)]],
+@@ -1357,4 +1363,5 @@
+   }
+   float coverage = saturate(0.5 - distance);
++  float saturation = q.glass_increased_contrast ? 1.0 : q.glass_finish.saturation;
+   bool group = q.glass_members > 1 && !q.glass_inactive && !q.glass_increased_contrast;
+   float groupWeight = group ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
+@@ -1463,9 +1470,13 @@
+       color = saturate(color * fit.x + fit.y);
+     }
+-    return float4(saturate(color + q.glass_brightness), coverage * q.background.solid.a);
++    return float4(saturate(glass_saturation(color, saturation) + q.glass_brightness), coverage * q.background.solid.a);
+   }
+   // Both long horizontal edges catch a bright line on the native capsule.
+-  float line = saturate(2.8 * (1.12 + distance / q.glass_scale));
+-  float glow = 0.66 * exp(min(distance, 0.0) / (2.0 * q.glass_scale));
++  // Only the reflected light changes width. Keep the contour and refraction fixed.
++  float rimScale = q.glass_scale * (q.glass_increased_contrast ? 1.0 : q.glass_finish.rim_width);
++  float highlight = q.glass_increased_contrast ? 1.0 : q.glass_finish.highlight;
++  float haloGain = q.glass_increased_contrast ? 1.0 : q.glass_finish.halo;
++  float line = saturate(2.8 * (1.12 + distance / rimScale));
++  float glow = 0.66 * exp(min(distance, 0.0) / (2.0 * rimScale));
+   float facing = pow(abs(normal.y), 2.4);
+   float regularMix = saturate(2.0 * q.glass_strength);
+@@ -1649,9 +1660,9 @@
+   if (!continuous && capsuleWeight > 0.0) {
+     // Keep the hue of the face in the outer two points of the reflection.
+-    rimWeight = capsuleWeight * (1.0 - smoothstep(1.0, 2.0, -distance / q.glass_scale));
++    rimWeight = capsuleWeight * (1.0 - smoothstep(1.0, 2.0, -distance / rimScale));
+   }
+   float3 faceColor = color;
+   color *= 1.0 - 0.06 * (1.0 - rimWeight) * (1.0 - facing) * line;
+-  float3 lit = mix(color, float3(1.0), strength * facing * max(line, glow));
++  float3 lit = mix(color, float3(1.0), strength * facing * max(line * highlight, glow * haloGain));
+   if (clearRim) {
+     // The Clear crest follows the hue beneath it. Its broad halo peaks at mid-gray.
+@@ -1661,9 +1672,9 @@
+     // The reflection sits slightly farther inside near the shoulders of the curve.
+     float shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
+-    float inset = -distance / q.glass_scale - shift;
++    float inset = -distance / rimScale - shift;
+     float crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
+     float3 peak = (0.315 + 0.565 * faceColor) * crest;
+     float3 halo = (0.064 + 0.47 * min(faceColor, 1.0 - faceColor)) * n8 * exp(-max(inset, 0.0) / 2.0);
+-    lit = mix(saturate(faceColor + max(peak, halo)), lit, regularMix);
++    lit = mix(saturate(faceColor + max(peak * highlight, halo * haloGain)), lit, regularMix);
+     coverage = saturate(0.5 - distance - shift * q.glass_scale * (1.0 - regularMix));
+     shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regularMix);
+@@ -1671,5 +1682,5 @@
+   if (rimWeight > 0.0) {
+     // The narrow reflection preserves the underlying hue. Its halo is more directional.
+-    float inset = -min(distance, 0.0) / q.glass_scale;
++    float inset = -min(distance, 0.0) / rimScale;
+     float vertical = abs(normal.y);
+     float peak = q.glass_dark ? 0.36 - 0.025 * normal.y : 0.245;
+@@ -1706,12 +1717,12 @@
+       reflection = peak * vertical * vertical * saturate(2.0 * (1.04 - inset));
+     }
+-    lit = mix(lit, saturate(color + tint * max(reflection, halo)), rimWeight);
++    lit = mix(lit, saturate(color + tint * max(reflection * highlight, halo * haloGain)), rimWeight);
+   }
+   if (minify) {
+     // The dark side rim opens into a bright reflection along the horizontal edges.
+-    float inset = -distance / q.glass_scale;
++    float inset = -distance / rimScale;
+     float edge = 1.0 - smoothstep(0.65, 1.1, inset);
+     float crest = 1.0 - smoothstep(0.25, 1.0, abs(inset - 1.0));
+-    lit = mix(lit, float3(1.0), 0.30 * facing * crest);
++    lit = mix(lit, float3(1.0), 0.30 * facing * crest * highlight);
+     lit *= 1.0 - edge * mix(0.65, q.glass_dark ? 0.04 : 0.38, facing);
+   }
+@@ -1730,5 +1741,5 @@
+   }
+   float alpha = coverage + (1.0 - coverage) * shadow;
+-  float3 face = saturate(color + q.glass_brightness);
++  float3 face = saturate(glass_saturation(color, saturation) + q.glass_brightness);
+   return float4(face * (coverage / max(alpha, 1e-6)), alpha * q.background.solid.a);
+ }

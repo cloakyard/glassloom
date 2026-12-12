@@ -137,7 +137,7 @@ impl<'a> Canvas<'a> {
             self.context.OMSetRenderTargets(Some(&self.views), None);
         }
     }
-    fn draw(&self, clip: D3D11_VIEWPORT, params: &[f32; 24], opacity: f32) {
+    fn draw(&self, clip: D3D11_VIEWPORT, params: &[f32; 28], opacity: f32) {
         self.pass.draw(
             self.context,
             Target {
@@ -199,8 +199,8 @@ fn check_target(
         })
         .collect();
 
-    let draw = |clip, strength: f32, opacity| {
-        let mut params = [0.; 24];
+    let draw = |clip, strength: f32, opacity, finish: [f32; 4]| {
+        let mut params = [0.; 28];
         let frost = if strength == 1. { 30. } else { 8. };
         params[..9].copy_from_slice(&[
             w as f32 / 2.,
@@ -214,10 +214,12 @@ fn check_target(
             strength,
         ]);
         params[15] = 1.;
+        params[21..25].copy_from_slice(&finish);
         canvas.draw(clip, &params, opacity);
     };
+    let neutral = [1.; 4];
     canvas.reset(&input);
-    draw(left, 0.5, 1.);
+    draw(left, 0.5, 1., neutral);
     let clipped = canvas.read()?;
     let mut changed = 0;
     for (i, (pixel, source)) in clipped
@@ -232,17 +234,29 @@ fn check_target(
         }
     }
     assert!(changed > 1000, "the lens must alter the stripe pattern");
+    // Confirm that WARP reads the last float in the material buffer and
+    // applies it to the face without desaturating the clipped half.
     canvas.reset(&input);
-    draw(left, 0.5, 0.5);
+    draw(left, 0.5, 1., [1., 1., 1., 0.]);
+    let gray = canvas.read()?;
+    let inside = (h / 2 * w + w / 2 - 4) as usize * 4;
+    assert_eq!(gray[inside], gray[inside + 1]);
+    assert_eq!(gray[inside], gray[inside + 2]);
+    assert_ne!(gray[inside..inside + 3], clipped[inside..inside + 3]);
+    let outside = inside + 8 * 4;
+    assert_eq!(gray[outside..outside + 4], input[outside..outside + 4]);
+
+    canvas.reset(&input);
+    draw(left, 0.5, 0.5, neutral);
     for ((half, original), full) in canvas.read()?.iter().zip(&input).zip(&clipped) {
         assert!((2 * i32::from(*half) - i32::from(*original) - i32::from(*full)).abs() <= 3);
     }
     canvas.reset(&input);
-    draw(canvas.viewport[0], 1., 1.);
+    draw(canvas.viewport[0], 1., 1., neutral);
     let alone = canvas.read()?;
     canvas.reset(&input);
-    draw(left, 0.5, 1.);
-    draw(canvas.viewport[0], 1., 1.);
+    draw(left, 0.5, 1., neutral);
+    draw(canvas.viewport[0], 1., 1., neutral);
     let layered = canvas.read()?;
     assert!(alone != input, "frosted draw had no effect");
     assert!(
@@ -281,7 +295,7 @@ fn warp_renders_the_six_swiftui_tonal_fixtures() -> Result<()> {
             ("regular", 0.5, 8.),
             ("frosted", 1., 30.),
         ] {
-            let mut params = [0.; 24];
+            let mut params = [0.; 28];
             params[..10].copy_from_slice(&[
                 700.,
                 365.,
@@ -295,6 +309,7 @@ fn warp_renders_the_six_swiftui_tonal_fixtures() -> Result<()> {
                 if dark { 1. } else { 0. },
             ]);
             params[15] = 1.;
+            params[21..25].fill(1.);
             canvas.reset(&bgra);
             let clip = D3D11_VIEWPORT {
                 TopLeftX: 452.,
