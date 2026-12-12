@@ -1,9 +1,9 @@
-//! Show both paint orders beside their isolated controls. Only the archived
-//! photo positions at the recorded gap have a matching native reference.
-use super::{Action, ROOT, Workbench, pair, stripes, timeline::Clock};
+//! Show both paint orders beside their isolated controls. A native sweep
+//! can supply additional SwiftUI positions, including the actual return trip.
+use super::{Action, ROOT, Workbench, layer_pair, stripes, timeline::Clock};
 use glassloom::{
     GlassButton, GlassButtonSize, GlassImage, GlassSegmentedPicker, GlassSlider,
-    gpui::{App, Axis, Context, Div, Task, Window, div, prelude::*, px, rgb},
+    gpui::{App, Context, Div, Task, Window, div, prelude::*, px},
 };
 use image::RgbaImage;
 use std::{path::Path, time::Instant};
@@ -53,18 +53,32 @@ impl Gap {
     }
 }
 
-fn reference(scene: usize, offset: usize, gap: f32) -> Option<usize> {
+const STOPS: usize = STEPS / 16 + 1;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Source {
+    Photos,
+    Sweep,
+}
+
+fn reference(source: Source, scene: usize, step: usize, gap: f32) -> Option<usize> {
+    let offset = stripes::offset(step);
+    if source == Source::Sweep {
+        return (step.is_multiple_of(16) && Gap::Sweep.at(offset) == gap)
+            .then_some(scene * STOPS + step / 16);
+    }
     (scene < TEXT && gap == 8. && matches!(offset, 0 | 32 | 64)).then_some(scene * 3 + offset / 32)
 }
 
-// Decode off the UI thread. Use raster text as a live stress test only. The Mac
-// "live" frames contain typeset text with different rasterization.
+// The older "live" Mac frames use typeset text. Only the new sweep uses the
+// same raster text as the workbench. Never substitute one for the other.
 struct Assets<T> {
+    source: Source,
     paper: Vec<T>,
     pairs: Vec<[T; 2]>,
 }
 
-fn load(dark: bool) -> Result<Assets<RgbaImage>, String> {
+fn load(dark: bool, sweep: Option<&Path>) -> Result<Assets<RgbaImage>, String> {
     let root = Path::new(ROOT);
     let theme = if dark { "dark" } else { "light" };
     let read = |path: &Path| image::open(path).map_err(|e| format!("{} · {e}", path.display()));
@@ -76,17 +90,36 @@ fn load(dark: bool) -> Result<Assets<RgbaImage>, String> {
         let path = root.join(format!("reference/groups/{name}.png"));
         paper.push(read(&path)?.into_rgba8());
     }
-    // GlassImage expects sRGB. The verifier uses field.csv and the embedded
-    // display profile to prepare only the native positions shown here.
-    let atlas = read(&root.join(format!("reference/groups/field-{theme}-srgb.webp")))?;
-    let rows = PHOTOS.len() as u32 * 3;
+    // Both verifiers export sRGB crops in scene, step and paint order.
+    let (source, path, rows) = if let Some(dir) = sweep {
+        (
+            Source::Sweep,
+            dir.join(format!("layer-sweep-{theme}-srgb.webp")),
+            (TEXT + 1) * STOPS,
+        )
+    } else {
+        (
+            Source::Photos,
+            root.join(format!("reference/groups/field-{theme}-srgb.webp")),
+            TEXT * 3,
+        )
+    };
+    let atlas = read(&path)?;
+    let rows = rows as u32;
     if (atlas.width(), atlas.height()) != (800, 168 * rows) {
-        return Err("Unexpected SwiftUI layer atlas size".into());
+        return Err(format!(
+            "Unexpected SwiftUI layer atlas size in {}",
+            path.display()
+        ));
     }
     let pairs = (0..rows)
         .map(|row| [0, 400].map(|x| atlas.crop_imm(x, row * 168, 400, 168).into_rgba8()))
         .collect();
-    Ok(Assets { paper, pairs })
+    Ok(Assets {
+        source,
+        paper,
+        pairs,
+    })
 }
 
 impl Assets<RgbaImage> {
@@ -95,6 +128,7 @@ impl Assets<RgbaImage> {
             GlassImage::from_rgba8(image.width(), image.height(), 2., image.into_raw(), cx).unwrap()
         };
         Assets {
+            source: self.source,
             paper: self.paper.into_iter().map(&mut upload).collect(),
             pairs: self
                 .pairs
@@ -161,7 +195,10 @@ impl Layers {
             self.pause();
             self.dark = Some(dark);
             self.assets = None;
-            let task = cx.background_executor().spawn(async move { load(dark) });
+            let task = cx.background_executor().spawn(async move {
+                let dir = std::env::var_os("GLASSLOOM_LAYER_REFERENCE");
+                load(dark, dir.as_deref().map(Path::new))
+            });
             self.loader = Some(cx.spawn(async move |view, cx| {
                 let result = task.await;
                 let _ = view.update(cx, |view, cx| {
@@ -226,7 +263,7 @@ impl Layers {
         let lane = |index, order: &'static [i32]| {
             specimen(index, &data.paper[self.scene], shift, gap, order, cx)
         };
-        let reference = match reference(self.scene, shift, gap) {
+        let reference = match reference(data.source, self.scene, step, gap) {
             Some(index) => div()
                 .h(px(112.))
                 .flex_none()
@@ -253,7 +290,12 @@ impl Layers {
                 .items_center()
                 .justify_center()
                 .child("Live only at this position")
-                .child("SwiftUI photos use an 8 pt gap at shifts of 0, 32 and 64 pt."),
+                .child(match data.source {
+                    Source::Photos => {
+                        "SwiftUI photos use an 8 pt gap at shifts of 0, 32 and 64 pt."
+                    }
+                    Source::Sweep => "Use Sweep gaps and Next stop for the recorded positions.",
+                }),
         };
         let play = if self.clock.playing() {
             "Pause"
@@ -330,37 +372,17 @@ fn specimen(
                 ))
                 .child(image.clone()),
         );
+    let center = (120., 56.);
     for &side in order {
         let view = cx.weak_entity();
-        cell = cell.child(
-            div()
-                .id(("pair", (side + 1) as usize))
-                .absolute()
-                .left(px(120. + side as f32 * 36. - (88. + gap) * 0.5))
-                .top(px(34. + side as f32 * 8.))
-                .child(pair::toolbar(
-                    Axis::Horizontal,
-                    &[44.; 2],
-                    [gap; 2],
-                    32.,
-                    move |i, _, cx| {
-                        let _ = view.update(cx, |view, cx| {
-                            let pt = gap.round() as i32 + if i == 0 { -1 } else { 1 };
-                            view.perform(Action::Layers(Command::Gap(pt)), cx);
-                        });
-                    },
-                )),
-        );
+        cell = cell.child(layer_pair::group(center, side, gap, move |i, _, cx| {
+            let _ = view.update(cx, |view, cx| {
+                let pt = gap.round() as i32 + if i == 0 { -1 } else { 1 };
+                view.perform(Action::Layers(Command::Gap(pt)), cx);
+            });
+        }));
     }
-    // The last opaque sibling is also a registration mark for the grader.
-    cell.child(
-        div()
-            .absolute()
-            .left(px(118.))
-            .top(px(54.))
-            .size(px(4.))
-            .bg(rgb(0x33cc99)),
-    )
+    cell.child(layer_pair::marker(center))
 }
 
 #[cfg(test)]
@@ -370,18 +392,44 @@ mod tests {
     #[test]
     fn anchors_require_the_recorded_gap_scene_and_position() {
         for dark in [false, true] {
-            let assets = load(dark).unwrap();
+            let assets = load(dark, None).unwrap();
             assert_eq!(assets.paper.len(), 4);
             assert_eq!(assets.pairs.len(), 9);
             for (i, [right, left]) in assets.pairs.iter().enumerate() {
-                assert_eq!(reference(i / 3, 32 * (i % 3), 8.), Some(i));
+                assert_eq!(reference(Source::Photos, i / 3, 32 * (i % 3), 8.), Some(i));
                 assert_ne!(right, left);
                 assert_eq!(right.get_pixel(200, 84), left.get_pixel(200, 84));
             }
         }
-        assert_eq!(reference(TEXT, 32, 8.), None);
-        assert_eq!(reference(0, 33, 8.), None);
-        assert_eq!(reference(2, 64, 7.5), None);
+        assert_eq!(reference(Source::Photos, TEXT, 32, 8.), None);
+        assert_eq!(reference(Source::Photos, 0, 33, 8.), None);
+        assert_eq!(reference(Source::Photos, 2, 64, 7.5), None);
+    }
+
+    #[test]
+    fn native_sweep_matches_the_workbench_including_return_stops() {
+        let path = Path::new(ROOT).join("reference/groups/layer-sweep.csv");
+        let plan = std::fs::read_to_string(path).unwrap();
+        let mut rows = plan.lines().skip(1);
+        for (index, scene) in PHOTOS.into_iter().chain(["text"]).enumerate() {
+            for step in (0..=STEPS).step_by(16) {
+                let shift = stripes::offset(step);
+                let gap = Gap::Sweep.at(shift);
+                for view in ["bare", "left", "right", "left-right", "right-left"] {
+                    assert_eq!(
+                        rows.next().unwrap(),
+                        format!("{scene}-{step:03}-{view},{shift},{gap}")
+                    );
+                }
+                assert_eq!(
+                    reference(Source::Sweep, index, step, gap),
+                    Some(index * STOPS + step / 16)
+                );
+                assert_eq!(reference(Source::Sweep, index, step, gap + 1.), None);
+            }
+        }
+        assert_eq!(reference(Source::Sweep, TEXT, 65, Gap::Sweep.at(63)), None);
+        assert_eq!(rows.next(), None);
     }
 
     #[test]

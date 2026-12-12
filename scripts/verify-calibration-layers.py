@@ -28,14 +28,18 @@ def rgb(path):
         return np.asarray(image.convert("RGB"))
 
 
-def reference(theme, prepare=False):
-    """Convert the original SwiftUI display bytes for the sRGB workbench."""
-    path = ROOT / "evidence/interaction/field" / theme / "swiftui/frames.webp"
+def field_frames(theme, app):
+    """Convert original display bytes into sRGB for the workbench."""
+    path = ROOT / "evidence/interaction/field" / theme / app / "frames.webp"
     names = [c["name"] for c in csv.DictReader((ART/"field.csv").read_text().splitlines())]
     with Image.open(path) as sheet:
         display = ImageCms.ImageCmsProfile(BytesIO(sheet.info["icc_profile"]))
         srgb = ImageCms.profileToProfile(sheet, display, ImageCms.createProfile("sRGB"))
-        frames = dict(zip(names, np.asarray(srgb).reshape(-1, 168, 400, 3), strict=True))
+        return dict(zip(names, np.asarray(srgb).reshape(-1, 168, 400, 3), strict=True))
+
+
+def reference(theme, prepare=False):
+    frames = field_frames(theme, "swiftui")
     rows = [np.concatenate(anchors(frames, scene, shift), axis=1)
             for scene in SCENES[:-1] for shift in (0, 32, 64)]
     atlas = np.concatenate(rows)
@@ -63,6 +67,12 @@ def extract(window, theme, expected):
         solid = (window[:, x-4:x+4] == MARK).all(axis=(1, 2))
         runs = np.flatnonzero(np.diff(np.r_[False, solid, False])).reshape(-1, 2)
         rows = [a+4 for a, b in runs if b-a == 8]
+        # An sRGB display can preserve the marker exactly in the native row.
+        # Never count it as live or drop an extra row without verifying the tile.
+        if len(rows) == 3 and expected is not None:
+            y = rows[-1]
+            if np.array_equal(window[y-84:y+84, x-200:x+200], expected[column]):
+                rows.pop()
         if len(rows) != 2:
             raise ValueError("Expected two live squares per column")
         centers.append(rows)
@@ -128,15 +138,31 @@ def mae(delta):
     return round(float(np.abs(delta).mean()), 3)
 
 
-def check_position(tiles, artwork, shift, gap):
+def backdrop(artwork, shift):
     # Original Mac probe center in device pixels, adjusted for odd-sized photos.
     h, w = artwork.shape[:2]
     x = 120 - 2*int(np.floor(160-w/4))
     y = 316 - 2*int(np.floor(232-h/4)) + 2*shift
-    paper = artwork[y:y+168, x:x+400]
-    if not np.all(tiles[:, 80:88, 196:204] == MARK):
+    return artwork[y:y+168, x:x+400]
+
+
+def check_position(tiles, artwork, shift, gap, *, bare=None):
+    paper = backdrop(artwork, shift)
+    if bare is not None:
+        # The Mac display transform can round colors. Compare to the captured
+        # bare control after checking its registration against the source PNG.
+        if np.max(abs(bare[80:88, 196:204] - MARK)) > 2:
+            raise ValueError("Missing registration mark on the bare control")
+        if mae(bare.astype(float) - paper) > 1:
+            raise ValueError(f"Bare artwork does not match shift {shift}")
+        paper = bare
+    tolerance = 2 if bare is not None else 0
+    if np.max(abs(tiles[:, 80:88, 196:204] - MARK)) > tolerance:
         raise ValueError("The last opaque sibling changed")
-    if not np.all(tiles[:, :12] == paper[:12]) or not np.all(tiles[:, -12:] == paper[-12:]):
+    # The SwiftUI shadow extends into the bottom band. Keep the complete top
+    # strip and the bottom left corner clear even at the widest pair.
+    width = 12 if bare is not None else paper.shape[1]
+    if not np.all(tiles[:, :12] == paper[:12]) or not np.all(tiles[:, -12:, :width] == paper[-12:, :width]):
         raise ValueError(f"Uncovered artwork does not match shift {shift}")
     for k, side in enumerate((-1, 1)):
         cy, cx = 84 + side*16, 200 + side*72
@@ -154,13 +180,13 @@ def check_position(tiles, artwork, shift, gap):
         raise ValueError("Both paint orders produced the same pixels")
 
 
-def scores(live, native):
-    crossing, overlap = layer_masks()
+def scores(live, native, gap=8):
+    crossing, overlap = layer_masks(gap)
     y, x = np.ogrid[:168, :400]
     # Isolate the two circles, excluding the labels and the bridge.
     faces = []
     for side in (-1, 1):
-        r = np.hypot(abs(x+.5-200-side*72)-52, y+.5-84-side*16)
+        r = np.hypot(abs(x+.5-200-side*72)-(44 + gap), y+.5-84-side*16)
         faces.append((r > 12) & (r < 40))
     a, b = native.astype(float), live.astype(float)
     diff = b-a

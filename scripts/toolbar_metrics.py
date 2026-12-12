@@ -116,10 +116,13 @@ def recorded_frames(directory, count, *, compact=False, dimensions=(320, 128)):
     return _atlas(atlas, count, dimensions, pixels)
 
 
-def layer_masks():
+def layer_masks(gap=8):
     y, x = np.ogrid[:168, :400]
     dx, dy = x+.5-200, y+.5-84
-    dl, dr = np.hypot(dx+20, dy+16), np.hypot(dx-20, dy-16)
+    # At 2× each inner circle is 44 + gap pixels from its pair's center.
+    # At 32 pt the inner centers cross horizontally. Preserve the sign.
+    inner = 72 - (44 + gap)
+    dl, dr = np.hypot(dx+inner, dy+16), np.hypot(dx-inner, dy-16)
     crossing = ((abs(dl-44) < 3) & (dr < 40)) | ((abs(dr-44) < 3) & (dl < 40))
     overlap = (dl < 42) & (dr < 42)
     overlap &= (abs(dx) > 5) | (abs(dy) > 5)

@@ -519,6 +519,7 @@ fn main() {
                 | "--capture-lines"
                 | "--capture-settle"
                 | "--capture-field"
+                | "--capture-layer-sweep"
                 | "--capture-live-text"
                 | "--capture-photo"
                 | "--capture-text"
@@ -591,7 +592,7 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: glassloom-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-indicators DIR light|dark | --capture-stepper DIR light|dark | --capture-slider-motion DIR light|dark | --capture-checkbox DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: glassloom-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-layer-sweep DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-indicators DIR light|dark | --capture-stepper DIR light|dark | --capture-slider-motion DIR light|dark | --capture-checkbox DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }

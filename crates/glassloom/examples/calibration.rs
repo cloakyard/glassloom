@@ -2,6 +2,8 @@
 //! first argument selects the text profile used for Save and Reload.
 #[path = "calibration/atlas.rs"]
 mod atlas;
+#[path = "calibration/layer_pair.rs"]
+mod layer_pair;
 #[path = "calibration/layers.rs"]
 mod layers;
 #[path = "calibration/motion.rs"]
