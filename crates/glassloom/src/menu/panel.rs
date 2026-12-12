@@ -12,6 +12,15 @@ pub(super) struct Panels {
     pub accent: Hsla,
 }
 
+#[cfg(any(target_os = "windows", gpui_accesskit))]
+fn submenu_description(expanded: bool) -> &'static str {
+    if expanded {
+        "Submenu, expanded"
+    } else {
+        "Submenu, collapsed"
+    }
+}
+
 fn child_position(
     parent: Bounds<Pixels>,
     top: Pixels,
@@ -382,7 +391,10 @@ impl Panels {
                     node.set_label(item.label.to_string());
                     if branch {
                         node.set_has_popup(gpui::windows_accesskit::HasPopup::Menu);
-                        node.set_expanded(expanded);
+                        // AccessKit 0.21 suppresses Invoke on expandable nodes.
+                        // The pinned UIA provider lacks ExpandCollapse, so use
+                        // FullDescription to expose the state and retain Invoke.
+                        node.set_description(submenu_description(expanded));
                     }
                     if enabled {
                         node.add_action(Action::Focus);
@@ -436,11 +448,8 @@ impl Panels {
                         .when(selected && !expanded, |el| el.aria_active_descendant())
                         .when(branch, |el| {
                             // The pinned AT-SPI adapter omits AccessKit's expanded bit.
-                            el.aria_expanded(expanded).aria_description(if expanded {
-                                "Submenu, expanded"
-                            } else {
-                                "Submenu, collapsed"
-                            })
+                            el.aria_expanded(expanded)
+                                .aria_description(submenu_description(expanded))
                         })
                         .when_some(action, |el, action| {
                             el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {

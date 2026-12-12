@@ -95,11 +95,21 @@ def nested_menu(executable, folder):
             assert snapshot["focused"]["name"] == focus, (step, snapshot)
             nodes = snapshot["controls"]
             assert {n["name"] for n in nodes if n["role"] == "Menu"} == set(menus), step
-            for item in (n for n in nodes if n["role"] == "MenuItem"):
+            commands = [n for n in nodes if n["role"] == "MenuItem"]
+            expected = set()
+            if "Layers" in menus:
+                expected.update(("Depth contours", "Currents", "Style", "Unavailable", "Soundings", "Reset view"))
+            if "Style" in menus:
+                expected.update(("No fill", "Ink", "Weight"))
+            if "Weight" in menus:
+                expected.update(("Fine", "Medium", "Heavy"))
+            assert sorted(n["name"] for n in commands) == sorted(expected), (step, commands)
+            for item in commands:
                 enabled = item["name"] not in ("Currents", "No fill", "Unavailable", "Medium")
                 assert item["enabled"] == item["invoke"] == enabled, (step, item)
 
         operate(hwnd, "invoke", "Button", "Layers")
+        check("layers", "Layers", ["Layers"])
         operate(hwnd, "invoke", "MenuItem", "Style")
         check("style", "Ink", ["Layers", "Style"])
         operate(hwnd, "invoke", "MenuItem", "Weight")

@@ -2405,6 +2405,8 @@ A pointer moving from Style to Weight can briefly cross Unavailable. In the firs
 
 In the Linux accessibility tree, each deferred panel is separate. Attaching the shared focus handle to the deepest panel lets GPUI report its selected command as the active descendant. The pinned AT-SPI adapter omits the expanded flag. The parent row also supplies a description identifying an expanded or collapsed submenu. The replay checks descriptions, focus, role, click availability and selection. It does not measure speech output.
 
+On Windows, the [first nested replay](https://github.com/cloakyard/glassloom/actions/runs/48996667783) stopped before capturing Style. The pinned AccessKit consumer 0.31.0 excludes nodes with an expanded flag from Invoke. The Windows adapter 0.29.2 lacks an ExpandCollapse provider. The menu now exposes branch state through FullDescription and retains Invoke. A local probe against the locked consumer reproduced the lost action in both states and confirmed that the description preserves it. The [Windows replay](../ports/windows/overlays.py) checks all commands and their Invoke availability before opening Style and at each subsequent level.
+
 These are Glassloom interaction checks. A native SwiftUI comparison of nested panels, physical pointer movement across diagonal paths, screen reader speech and opening motion remain open.
 
 #### First menu opening on Linux
