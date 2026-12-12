@@ -282,7 +282,12 @@ impl Probe {
             }
             if fallback && i % 3 == 0 {
                 panel.members = 3;
-                panel.group_edge = gpui::GlassGroupEdge::new(1., 1.);
+                panel.group_edge = gpui::GlassGroupEdge::new(1., 1.).with_shadow(1.);
+                if i == 6 {
+                    // Shadow support alone determines this snapshot's reach.
+                    panel.bend = 0.;
+                    panel.frost = 0.;
+                }
                 panel.center_offset = 40. * scale;
                 panel.spacing = 12. * scale;
             }

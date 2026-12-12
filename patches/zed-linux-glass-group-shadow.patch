@@ -1,0 +1,11 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6150,5 +6150,7 @@
+         let bounds = self.snap_bounds(bounds);
+         let content_mask = self.snapped_content_mask();
+-        if !bounds.intersect(&content_mask.bounds).is_empty() && self.element_opacity() > 0.0 {
++        // A clip can expose only the shadow of a group.
++        let paint = bounds.dilate(crate::ScaledPixels(group_edge.shadow_outset(scale)));
++        if !paint.intersect(&content_mask.bounds).is_empty() && self.element_opacity() > 0.0 {
+             self.next_frame
+                 .scene

@@ -263,9 +263,9 @@ fn check_target(
         layered.iter().zip(&alone).filter(|(a, b)| a != b).count() > 100,
         "second lens failed to sample the previous one"
     );
-    // Sample the two independent group edge channels in the production
+    // Sample the independent group edge channels in the production
     // uniform. The center of the left circle must remain unchanged.
-    let pair = |falloff, filtering| -> Result<Vec<u8>> {
+    let pair = |falloff, filtering, shadow| -> Result<Vec<u8>> {
         let mut params = [0.; 28];
         params[..9].copy_from_slice(&[
             w as f32 / 2.,
@@ -280,17 +280,25 @@ fn check_target(
         ]);
         params[13..16].copy_from_slice(&[26., 32., 2.]);
         params[21..25].copy_from_slice(&neutral);
-        params[25..27].copy_from_slice(&[falloff, filtering]);
+        params[25..28].copy_from_slice(&[falloff, filtering, shadow]);
         canvas.reset(&input);
         canvas.draw(canvas.viewport[0], &params, 1.);
         canvas.read()
     };
-    let base = pair(0., 0.)?;
+    let base = pair(0., 0., 0.)?;
     let center = (h / 2 * w + w / 2 - 26) as usize * 4;
-    for edited in [pair(1., 0.)?, pair(0., 1.)?] {
+    for edited in [pair(1., 0., 0.)?, pair(0., 1., 0.)?] {
         assert_ne!(base, edited, "group edge uniform had no effect");
         assert_eq!(base[center..center + 4], edited[center..center + 4]);
     }
+    let shadow = pair(0., 0., 1.)?;
+    // The shadow reaches below the circle without darkening its face or top.
+    let below = center + w as usize * 4 * 25;
+    let above = center - w as usize * 4 * 25;
+    assert_eq!(base[above..above + 4], shadow[above..above + 4]);
+    assert_eq!(base[center..center + 4], shadow[center..center + 4]);
+    assert!((below..below + 3).any(|i| shadow[i] < base[i]));
+    assert_eq!(shadow[below + 3], 255);
     Ok(())
 }
 

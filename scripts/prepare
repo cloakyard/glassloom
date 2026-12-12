@@ -27,7 +27,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-windows-bitmap.patch" \
         "$PWD/patches/gpui-0.2.2-windows-atlas-edges.patch" \
         "$PWD/patches/gpui-0.2.2-glass-finish.patch" \
-        "$PWD/patches/gpui-0.2.2-glass-group-edge.patch"
+        "$PWD/patches/gpui-0.2.2-glass-group-edge.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-group-shadow.patch"
     cmp -s patches/glass.rs "$tree/src/glass.rs" || cp patches/glass.rs "$tree/src/glass.rs"
     for file in accessibility.rs liquid_glass.rs glass_d3d11.rs glass.hlsl; do
         target="$tree/src/platform/windows/$file"

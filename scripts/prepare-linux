@@ -16,7 +16,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-direct-glass.patch" "$PWD/patches/zed-linux-prepare-glass.patch" "$PWD/patches/zed-linux-glass-handoff.patch" \
         "$PWD/patches/zed-linux-glass-lens.patch" "$PWD/patches/zed-linux-ordinary-surface.patch" \
         "$PWD/patches/zed-linux-glass-finish.patch" \
-        "$PWD/patches/zed-linux-glass-group-edge.patch"
+        "$PWD/patches/zed-linux-glass-group-edge.patch" \
+        "$PWD/patches/zed-linux-glass-group-shadow.patch"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }
 install_payload() {

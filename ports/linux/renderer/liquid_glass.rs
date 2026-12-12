@@ -32,7 +32,10 @@ fn backdrop_regions(
     } else {
         lens.bend
     };
-    let pad = 1. + bend + (1.5 * lens.frost).max(4. * lens.scale);
+    // The soft group shadow reads level zero outside the lens, including
+    // when the caller disables both displacement and frost.
+    let pad = (1. + bend + (1.5 * lens.frost).max(4. * lens.scale))
+        .max(lens.group_edge.shadow_outset(lens.scale));
     let mut regions = [Region::default(); MAX_LEVELS];
     let extent = |n: u32, level: usize| (n >> level).max(1u32);
     let axis = |lo: f32, hi: f32, n: u32| {
@@ -446,7 +449,11 @@ impl GlassTarget {
     ) {
         // Match the Metal raster extent while keeping the original lens and clip.
         let paint = if (lens.members > 1 || lens.button || lens.spacing < 0.) && !lens.inactive {
-            lens.bounds.dilate(gpui::ScaledPixels(lens.scale.ceil()))
+            let pad = lens
+                .scale
+                .ceil()
+                .max(lens.group_edge.shadow_outset(lens.scale));
+            lens.bounds.dilate(gpui::ScaledPixels(pad))
         } else {
             lens.bounds
         };
@@ -530,7 +537,7 @@ impl GlassTarget {
             lens.finish.saturation,
             falloff,
             filtering,
-            0., // Pad the uniform to its 16-byte alignment.
+            lens.group_edge.shadow_strength(),
         ];
         let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
             label: Some("glass material"),

@@ -79,7 +79,7 @@ def read_rgb(name):
 
 def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None,
                  scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
-                 group_refraction_scale=1., group_edge=(0., 0.),
+                 group_refraction_scale=1., group_edge=(0., 0.), group_shadow=0.,
                  switch=False, button=False, button_size=(100, 36), continuous=None,
                  finish=(1., 1., 1., 1.), contrast=increased_contrast, renderer=pipeline):
     w = output.width
@@ -106,9 +106,9 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
         half_x, half_y, spacing = width/2, height/2, -1
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
     bend = 45 * (group_refraction_scale if members > 1 else 1.)
-    # GlassGroupEdge stores both profile blends as normalized bytes.
-    edge = [int(np.float32(v)*np.float32(255.) + np.float32(.5))/255. for v in group_edge]
-    parameters = struct.pack("27f4x", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
+    # GlassGroupEdge stores the three profile blends as normalized bytes.
+    edge = [int(np.float32(v)*np.float32(255.) + np.float32(.5))/255. for v in (*group_edge, group_shadow)]
+    parameters = struct.pack("28f", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
                              0. if inactive else (-5.25 if switch else bend)*scale, frost*scale, strength, float(dark), float(inactive), float(contrast),
                              brightness, offset*scale, spacing*scale, members, *sizes, float(vertical), float(button), *finish, *edge)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
@@ -222,6 +222,45 @@ if args.group_refraction_scale is not None:
     raise SystemExit(0)
 
 
+def check_group_shadow():
+    for scale in (1, 1.5, 2):
+        n = int(160 * scale)
+        source = Image.new("RGBA", (n, n), (224, 178, 128, 255))
+        group = (2, 8, 32)
+        for vertical in (False, True):
+            settings = dict(scale=scale, group=group, vertical=vertical, contrast=False)
+            base = render(source, n/2, .5, **settings)
+            def darkening(amount):
+                return base - render(source, n/2, .5, group_shadow=amount, **settings)
+            full = darkening(1.)
+            half = darkening(.5)
+            # Sample below the lowest member and above the highest. A rotated
+            # layout should still cast its shadow down the screen.
+            x = int((80 if vertical else 106) * scale)
+            y = int((128 if vertical else 102) * scale)
+            assert full.min() >= 0 and full.max() <= 3
+            assert full[y + int(3*scale), x].max() >= 2
+            assert not full[:n-y].any() and not full[y + int(10*scale):].any()
+            assert not full[n//2-1:n//2+1, x].any()
+            assert np.all(half <= full) and 0 < half.sum() < full.sum()
+        for amount, kwargs in [
+                (0., dict(group=group)), (1., dict(group=group)),
+                (.5, dict(group=group, inactive=True)), (.5, dict(group=group, contrast=True)),
+                (.5, {}), (.5, dict(button=True)), (.5, dict(switch=True))]:
+            settings = dict(scale=scale, contrast=False)
+            settings.update(kwargs)
+            original = render(source, n/2, amount, **settings)
+            edited = render(source, n/2, amount, group_shadow=1., **settings)
+            np.testing.assert_array_equal(edited, original)
+        for kwargs in [dict(group=group, group_refraction_scale=0.),
+                       dict(group=(3, (-8, 8), 32), diameters=(36, 60, 44))]:
+            settings = dict(scale=scale, contrast=False, **kwargs)
+            base = render(source, n/2, .5, **settings)
+            edited = render(source, n/2, .5, group_shadow=1., **settings)
+            assert np.any(base > edited) and np.all(base >= edited)
+    print(f"{language} group shadow passed at 1×, 1.5× and 2× in both orientations")
+
+
 def check_group_edge():
     for scale in (1, 2):
         source = Image.new("RGBA", (160*scale, 80*scale), (55, 83, 136, 255))
@@ -326,6 +365,7 @@ def check_contrast_finish():
     print(f"{language} Increase Contrast unchanged, worst tonal region MAE vs Metal {max(errors):.2f}/255")
 
 
+check_group_shadow()
 check_group_edge()
 check_finish()
 check_contrast_finish()

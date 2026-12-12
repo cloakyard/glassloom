@@ -23,6 +23,7 @@ struct Material {
     saturation: f32,
     group_falloff: f32,
     group_filter: f32,
+    group_shadow: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -189,7 +190,16 @@ override ordinary_surface: bool = false;
         if button && material.dark < 0.5 {
             edge *= 1.0 - 0.44 * smoothstep(0.55, 0.88, dot(original.rgb, vec3f(0.2126, 0.7152, 0.0722))) * (1.0 - abs(normal.y));
         }
-        let shadow = rim_weight * edge * saturate(0.5 + 0.55 * material.scale - distance);
+        var shadow = rim_weight * edge * saturate(0.5 + 0.55 * material.scale - distance);
+        if group_weight > 0.0 && material.group_shadow > 0.0 && distance > 0.0 {
+            // The lower contour casts downwards even on vertical toolbars.
+            // Leave the narrow keyline intact and fade out by 10 logical points.
+            let d = distance / material.scale;
+            let lower = smoothstep(0.1, 0.8, normal.y);
+            let fade = 1.0 - smoothstep(-2.0, 5.0, d - 5.0 * normal.y);
+            let drop_shadow = 0.0125 * material.group_shadow * group_weight * lower * fade * smoothstep(0.0, 1.0, d);
+            shadow += (1.0 - shadow) * drop_shadow;
+        }
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
     if distance > 0.5 { return under; }

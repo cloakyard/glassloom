@@ -40,6 +40,7 @@ parameters! {
     GroupRefractionScale: "group.refraction.scale", 1., 0., 2.;
     GroupEdgeFalloff: "group.edge.falloff", 0., 0., 1.;
     GroupEdgeFilter: "group.edge.filter", 0., 0., 1.;
+    GroupShadow: "group.shadow", 0., 0., 1.;
     Brightness: "brightness", 0., -64., 64.;
     RimWidthScale: "rim.width.scale", 1., 0.25, 2.;
     HighlightScale: "highlight.scale", 1., 0., 2.;
@@ -365,14 +366,23 @@ impl GlassCalibration {
             _ => self.value(SurfaceRefraction),
         };
         let bend = bend * self.value(RefractionScale);
+        let mut group_edge = gpui::GlassGroupEdge::default();
+        if matches!(lens, Lens::Group) && env.active {
+            if bend > 0. {
+                group_edge = gpui::GlassGroupEdge::new(
+                    self.value(GroupEdgeFalloff),
+                    self.value(GroupEdgeFilter),
+                );
+            }
+            // The shadow lies outside the lens and needs no displacement.
+            if strength > 0. && strength < 1. {
+                group_edge = group_edge.with_shadow(self.value(GroupShadow));
+            }
+        }
         Optics {
             frost: frost * self.value(FrostScale),
             bend,
-            group_edge: if matches!(lens, Lens::Group) && bend > 0. {
-                gpui::GlassGroupEdge::new(self.value(GroupEdgeFalloff), self.value(GroupEdgeFilter))
-            } else {
-                gpui::GlassGroupEdge::default()
-            },
+            group_edge,
             brightness: self.brightness(strength, lens, env),
             finish: gpui::GlassFinish {
                 rim_width: self.value(RimWidthScale),
@@ -489,6 +499,53 @@ mod tests {
                     .normalized(),
                 [0.; 2]
             );
+        }
+    }
+
+    #[test]
+    fn group_shadow_is_independent_of_bending_and_local_to_active_groups() {
+        let mut profile = GlassCalibration::default();
+        assert_eq!(
+            profile
+                .resolve(0.5, Lens::Group, ACTIVE)
+                .group_edge
+                .shadow_outset(2.),
+            0.
+        );
+        profile.set(GroupShadow, 0.5).unwrap();
+        for env in [
+            ACTIVE,
+            DARK,
+            INACTIVE,
+            Environment {
+                refracts: false,
+                ..ACTIVE
+            },
+        ] {
+            for lens in [
+                Lens::Group,
+                Lens::Surface,
+                BUTTON,
+                Lens::Menu,
+                Lens::Slider { lift: 1. },
+                Lens::Switch { lift: 1. },
+            ] {
+                for strength in [0., 0.25, 0.5, 0.75, 1.] {
+                    let base = GlassCalibration::default().resolve(strength, lens, env);
+                    let edited = profile.resolve(strength, lens, env);
+                    let active =
+                        matches!(lens, Lens::Group) && env.active && strength > 0. && strength < 1.;
+                    assert_eq!(edited.group_edge.shadow, if active { 128 } else { 0 });
+                    assert_eq!(
+                        edited.group_edge.shadow_outset(1.25),
+                        if active { 13. } else { 0. }
+                    );
+                    assert_eq!(edited.group_edge.normalized(), base.group_edge.normalized());
+                    assert_eq!(edited.finish, base.finish);
+                    assert_eq!(edited.frost, base.frost);
+                    assert_eq!(edited.bend, base.bend);
+                }
+            }
         }
     }
 

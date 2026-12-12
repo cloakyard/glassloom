@@ -361,7 +361,9 @@ impl Workbench {
             let value = if dark { night } else { light };
             let packed = matches!(
                 key,
-                GlassParameter::GroupEdgeFalloff | GlassParameter::GroupEdgeFilter
+                GlassParameter::GroupEdgeFalloff
+                    | GlassParameter::GroupEdgeFilter
+                    | GlassParameter::GroupShadow
             );
             let edited = value != GlassCalibration::default().value(key);
             let view = cx.weak_entity();
@@ -377,7 +379,9 @@ impl Workbench {
                 | ThumbStretch => {
                     format!("{value:.3}×")
                 }
-                GroupEdgeFalloff | GroupEdgeFilter => format!("{:.0} / 255", value * 255.),
+                GroupEdgeFalloff | GroupEdgeFilter | GroupShadow => {
+                    format!("{:.0} / 255", value * 255.)
+                }
                 ButtonLightStrength | ButtonDarkStrength => format!("{value:.3}"),
                 Brightness
                 | ButtonLightPress

@@ -47,8 +47,8 @@ impl Default for GlassFinish {
     }
 }
 
-/// Independent blend amounts for a group's edge curvature and detail filter.
-/// Two normalized bytes keep the Metal quad's 64-byte glass prefix intact.
+/// Independent blend amounts for a group's refraction, filtering and outer shadow.
+/// Three normalized bytes keep the Metal quad's 64-byte glass prefix intact.
 /// Zero preserves the original sample. One selects the calibrated treatment.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[repr(C)]
@@ -57,6 +57,8 @@ pub struct GlassGroupEdge {
     pub falloff: u8,
     /// Normalized contribution of the broader detail sample.
     pub filtering: u8,
+    /// Amount of the soft shadow below a group, independent of refraction.
+    pub shadow: u8,
 }
 
 impl GlassGroupEdge {
@@ -66,10 +68,32 @@ impl GlassGroupEdge {
         Self {
             falloff: pack(falloff),
             filtering: pack(filtering),
+            shadow: 0,
         }
     }
 
-    /// The portable shader consumes two floats in the range 0 through 1.
+    /// Set the shadow blend without changing the refraction settings.
+    pub fn with_shadow(mut self, amount: f32) -> Self {
+        self.shadow = (amount.clamp(0., 1.) * 255.).round() as u8;
+        self
+    }
+
+    /// Return the shadow blend in the shader's unit interval.
+    pub fn shadow_strength(self) -> f32 {
+        f32::from(self.shadow) / 255.
+    }
+
+    /// Extra device pixels needed to paint the soft shadow. Keep the
+    /// support in sync with the distance cutoff in the fragment shaders.
+    pub fn shadow_outset(self, scale: f32) -> f32 {
+        if self.shadow == 0 {
+            0.
+        } else {
+            (10. * scale).ceil()
+        }
+    }
+
+    /// The two refraction controls in the range 0 through 1.
     pub fn normalized(self) -> [f32; 2] {
         [self.falloff, self.filtering].map(|v| f32::from(v) / 255.)
     }
