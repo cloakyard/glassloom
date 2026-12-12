@@ -2161,7 +2161,7 @@ Choose **Layers** in the [workbench](#try-the-calibration-workbench) or press **
 - **T** switches between a fixed 8 pt gap and a sweep. At steps 0, 16, 32, 48 and 64 the gap is 8, −8, 8, 32 and 8 pt. The return retraces the same geometry. A negative gap overlaps buttons within a pair. The two independent groups keep their own centers and paint order.
 - Click **−** or **+** on any toolbar to adjust the gap for all four views in 1 pt steps, from −12 through 32 pt. This holds the selected gap while the background scrolls. **T** resumes the sweep.
 
-The SwiftUI row appears only for matching photographs at an 8 pt gap and a shift of 0, 32 or 64 pt. The [workbench capture](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/layers/workbench.png) shows both orders. The source Mac captures are converted to sRGB for display and measurement. The raster text and other gaps are live comparisons. The [layer measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#overlapping-toolbars) separate single groups, intersections and the effect of swapping the order.
+With the bundled recordings, the SwiftUI row appears only for matching photographs at an 8 pt gap and a shift of 0, 32 or 64 pt. The [workbench capture](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/layers/workbench.png) shows both orders. The source Mac captures are converted to sRGB for display and measurement. To add reference images for text and other gaps, [capture a native layer sweep](#capture-a-native-layer-sweep). The [layer measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#overlapping-toolbars) separate single groups, intersections and the effect of swapping the order.
 
 For a 2× desktop, keep the window active with standard contrast and transparency. Move the pointer away from the controls. Capture unscaled client PNGs as described in the measurements. Use a separate output folder for each new run.
 
@@ -2169,6 +2169,26 @@ For a 2× desktop, keep the window active with standard contrast and transparenc
 python3 scripts/verify-calibration-layers.py --capture target/layer-frames --output target/layer-results
 python3 scripts/verify-calibration-layers.py --check-recorded
 ```
+
+#### Capture a native layer sweep
+
+On a 2× Mac with macOS 26 or later, allow screen recording and keep the test windows active. Use standard contrast, transparency and motion. From a prepared checkout, run one of these commands. The second uses the [paired profile](#tune-glass-by-appearance) for Metal. SwiftUI uses the standard Regular material in both runs.
+
+```sh
+./scripts/compare-groups --layer-sweep
+./scripts/compare-groups --calibration evidence/linux/calibration/filter/paired.calibration --layer-sweep
+```
+
+Each run visits nine stops on Coffee, Cat, Rocket and Text in both appearances. It captures the bare background, each toolbar alone and both paint orders. The text is the same raster image in both renderers. The verifier checks focus, display profile, artwork, symbol positions and the foreground mark, then writes `layer-sweep.json` and two sRGB atlases in the printed run directory. The measurements cover settled positions. For the return, the verifier keeps the actual frames and reports how far they differ from the corresponding forward frames.
+
+Set `RUN` to the printed directory. To compare the archived Linux profiles with the same SwiftUI images and inspect the sweep in the workbench, run these commands from the checkout root.
+
+```sh
+python3 scripts/verify-calibration-sweep.py --check-recorded --native "$RUN"
+GLASSLOOM_LAYER_REFERENCE="$RUN" cargo run --locked -p glassloom --example calibration
+```
+
+The first command writes `layer-sweep-linux.json` alongside the Mac captures. It compares the original, fully filtered and paired profiles. In the workbench press **A** for Layers, **T** for the gap sweep and **N** for each stop. **D** changes the backdrop. The reference row appears only at the captured step and gap. Without `GLASSLOOM_LAYER_REFERENCE` the workbench uses the bundled photo references. See the [Linux measurements and capture instructions](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#paired-layer-sweep).
 
 ### Replay the preference comparison
 

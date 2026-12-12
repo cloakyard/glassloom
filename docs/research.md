@@ -2778,6 +2778,8 @@ The [offscreen checks](../evidence/interaction/content/offscreen.txt) compare fi
 
 The [Layers workbench](integration.md#compare-overlapping-toolbars) uses the [field photographs](../reference/groups/field.csv) for the same two paint orders. The [Linux comparison](../evidence/linux/calibration/README.md#overlapping-toolbars) tests the edge controls separately. In light mode the filter alone increased the mean error in the difference between paint orders from 10.130 to 10.434 channel levels. In dark mode it reduced that error from 7.547 to 7.309. The moving gap checks use paused positions and do not establish the native animation curve.
 
+The [paired layer sweep](../evidence/linux/calibration/README.md#paired-layer-sweep) also checks the first 6 pt below the isolated right group. Across the nine original positions in each appearance, SwiftUI darkened this band more than Glassloom on either backend. This is a difference from each renderer’s own bare control. The [native capture sequence](../reference/groups/layer-sweep.csv) adds matching raster text, negative gaps and return positions for a follow-up on a 2× Mac.
+
 ### Live type and layered glass
 
 The original dark overlap lost color where a second surface sampled the first. The [Metal](../patches/gpui-0.2.2-glass-shadows.patch) and [WGSL](../shaders/glass.wgsl) change uses the existing nine samples to restore some surrounding color in dark, moderately saturated regions. The adjustment fades out on flat fills, very saturated areas, neutral pages and boundaries between strongly different hues. It applies to active Regular groups at standard contrast, including single pairs. It adds no new texture reads. It does not detect another toolbar or inspect the content type.
