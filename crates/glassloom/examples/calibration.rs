@@ -4,6 +4,10 @@
 mod atlas;
 #[path = "calibration/motion.rs"]
 mod motion;
+#[path = "toolbar/pair.rs"]
+mod pair;
+#[path = "calibration/stripes.rs"]
+mod stripes;
 #[path = "calibration/timeline.rs"]
 mod timeline;
 #[path = "calibration/tracks.rs"]
@@ -85,12 +89,23 @@ struct Workbench {
     enabled: bool,
     amount: f64,
     track: Option<Track>,
+    sweep: bool,
     motion: Motion,
 }
 
 impl Workbench {
     fn switch_study(&mut self, track: Option<Track>, window: &mut Window, cx: &mut Context<Self>) {
-        if self.track == track {
+        self.select_study(track, false, window, cx);
+    }
+
+    fn select_study(
+        &mut self,
+        track: Option<Track>,
+        sweep: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.track == track && self.sweep == sweep {
             return;
         }
         // The focused control may be part of the outgoing study. Keep shortcuts
@@ -101,6 +116,7 @@ impl Workbench {
         window.focus(&self.focus);
         self.motion.pause();
         self.track = track;
+        self.sweep = sweep;
         self.status.clear();
         cx.notify();
     }
@@ -236,20 +252,18 @@ impl Workbench {
         let samples = self.samples[dark as usize][self.steps as usize]
             .get_or_insert_with(|| Samples::load(dark, self.steps, cx))
             .clone();
-        let view = cx.weak_entity();
-        let presets = GlassSegmentedPicker::new(
-            "material",
-            "Material",
-            ["Clear", "Regular", "Frosted"],
-            self.material,
-            move |index, _, cx| {
+        let labels = ["Clear", "Regular", "Frosted"];
+        let mut presets =
+            GlassMenu::new("material", format!("Material · {}", labels[self.material]));
+        for (index, name) in labels.into_iter().enumerate() {
+            let view = cx.weak_entity();
+            presets = presets.item(name, move |_, cx| {
                 let _ = view.update(cx, |this, cx| {
                     this.material = index;
                     cx.notify();
                 });
-            },
-        )
-        .strength(0.5);
+            });
+        }
         let label = |title: &'static str| {
             div()
                 .text_size(px(13.))
@@ -291,7 +305,7 @@ impl Workbench {
                     .items_center()
                     .justify_between()
                     .child(mode)
-                    .child(div().w(px(248.)).child(presets)),
+                    .child(presets),
             )
             .child(label(if self.material == 2 {
                 "SwiftUI  /  Thick material over Regular  ·  2×"
@@ -390,16 +404,18 @@ impl Render for Workbench {
         let mode = GlassSegmentedPicker::new(
             "mode",
             "Calibration study",
-            ["Surface", "Slider", "Switch"],
+            ["Surface", "Slider", "Switch", "Stripes"],
             match self.track {
                 None => 0,
                 Some(Track::Slider) => 1,
+                Some(Track::Stripes) => 3,
                 _ => 2,
             },
             move |index, window, cx| {
                 let track = match index {
                     1 => Some(Track::Slider),
                     2 => Some(Track::Switch),
+                    3 => Some(Track::Stripes),
                     _ => None,
                 };
                 let _ = view.update(cx, |this, cx| this.switch_study(track, window, cx));
@@ -416,7 +432,7 @@ impl Render for Workbench {
             .justify_between();
         let study = if let Some(track) = self.track {
             let mut header = div().flex().items_center().justify_between().child(mode);
-            if track != Track::Slider {
+            if track.is_switch() {
                 let view = cx.weak_entity();
                 header = header.child(
                     GlassSegmentedPicker::new(
@@ -436,9 +452,29 @@ impl Render for Workbench {
                     )
                     .strength(0.5),
                 );
+            } else if track == Track::Stripes {
+                let view = cx.weak_entity();
+                header = header.child(
+                    GlassSegmentedPicker::new(
+                        "stripe-view",
+                        "Stripe comparison",
+                        ["Playback", "Sweep"],
+                        usize::from(self.sweep),
+                        move |index, window, cx| {
+                            let _ = view.update(cx, |this, cx| {
+                                this.select_study(Some(Track::Stripes), index == 1, window, cx)
+                            });
+                        },
+                    )
+                    .strength(0.5),
+                );
             }
-            self.motion
-                .render(column.child(header), dark, track, self.baseline, w, cx)
+            if self.sweep {
+                stripes::sweep(column.child(header), self.baseline, w.scale_factor())
+            } else {
+                self.motion
+                    .render(column.child(header), dark, track, self.baseline, w, cx)
+            }
         } else {
             self.surface(column, mode, dark, w, cx)
         };
@@ -506,7 +542,18 @@ impl Render for Workbench {
                 if event.is_held || event.keystroke.modifiers != Default::default() {
                     return;
                 }
+                let playback = this.track.is_some() && !this.sweep;
                 let action = match event.keystroke.key.as_str() {
+                    "g" => {
+                        return this.switch_study(
+                            (this.track != Some(Track::Stripes)).then_some(Track::Stripes),
+                            window,
+                            cx,
+                        );
+                    }
+                    "t" if this.track == Some(Track::Stripes) => {
+                        return this.select_study(this.track, !this.sweep, window, cx);
+                    }
                     "b" => Action::Compare,
                     "m" => {
                         return this.switch_study(
@@ -532,9 +579,9 @@ impl Render for Workbench {
                     "t" if this.track == Some(Track::ReducedSwitch) => {
                         return this.switch_study(Some(Track::Switch), window, cx);
                     }
-                    "p" if this.track.is_some() => Action::Playback(Transport::Toggle),
-                    "[" if this.track.is_some() => Action::Playback(Transport::Step(false)),
-                    "]" if this.track.is_some() => Action::Playback(Transport::Step(true)),
+                    "p" if playback => Action::Playback(Transport::Toggle),
+                    "[" if playback => Action::Playback(Transport::Step(false)),
+                    "]" if playback => Action::Playback(Transport::Step(true)),
                     "t" if this.track.is_none() => Action::Backdrop,
                     "s" => Action::Save,
                     "l" => Action::Reload,
@@ -590,6 +637,7 @@ fn main() {
                     enabled: true,
                     amount: 0.55,
                     track: None,
+                    sweep: false,
                     motion: Motion::default(),
                 })
             },

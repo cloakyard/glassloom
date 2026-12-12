@@ -1,6 +1,7 @@
 //! Match the two capture clocks at each input command. Only time is interpolated.
 //! The recorded pictures are held until the next actual presentation.
 use super::tracks::{self, Commands, Frame, Phase, Track, duration};
+use super::{atlas::Atlas, stripes};
 use serde::Deserialize;
 use std::{fs, path::Path, time::Instant};
 
@@ -11,6 +12,8 @@ struct Capture<E> {
     key: bool,
     #[serde(rename = "reduceMotion")]
     reduced: bool,
+    #[serde(rename = "appReducedMotion", default)]
+    app_reduced: bool,
     #[serde(rename = "reduceTransparency")]
     opaque: bool,
     #[serde(rename = "increaseContrast")]
@@ -46,12 +49,15 @@ impl Timeline {
     ) -> Result<(Self, Commands), String> {
         let reduced = track == Track::ReducedSwitch;
         match track {
-            Track::Slider => Self::parse(bytes, dark, reduced, |events| {
+            Track::Stripes => Self::parse(bytes, dark, false, stripes::commands),
+            Track::Slider => Self::parse(bytes, dark, reduced, |events, _| {
                 tracks::slider(events, origin)
             }),
-            Track::Switch | Track::ReducedSwitch => Self::parse(bytes, dark, reduced, |events| {
-                tracks::switch(events, origin, reduced)
-            }),
+            Track::Switch | Track::ReducedSwitch => {
+                Self::parse(bytes, dark, reduced, |events, _| {
+                    tracks::switch(events, origin, reduced)
+                })
+            }
         }
     }
 
@@ -59,13 +65,14 @@ impl Timeline {
         bytes: &[u8],
         dark: bool,
         reduced: bool,
-        build: impl FnOnce(Vec<E>) -> Result<(Vec<Phase>, Commands), String>,
+        build: impl FnOnce(Vec<E>, &[f64]) -> Result<(Vec<Phase>, Commands), String>,
     ) -> Result<(Self, Commands), String> {
         let capture: Capture<E> = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
         if capture.dark != dark
             || capture.scale != 2
             || !capture.key
             || capture.reduced != reduced
+            || capture.app_reduced
             || capture.opaque
             || capture.contrast
         {
@@ -73,7 +80,7 @@ impl Timeline {
                 "Expected an active 2× capture in the selected appearance and motion mode".into(),
             );
         }
-        let (events, commands) = build(capture.events)?;
+        let (events, commands) = build(capture.events, &capture.frames_ms)?;
         let timeline = Self {
             os: capture.os,
             frames_ms: capture.frames_ms,
@@ -89,6 +96,28 @@ impl Timeline {
             return Err("Invalid presentation order or duration".into());
         }
         Ok((timeline, commands))
+    }
+
+    // For optics, synchronize by the *visible* position. Do not pair inputs
+    // across the two windows when one of them is still showing a prior frame.
+    fn register(&mut self, atlas: &Atlas) -> Result<(), String> {
+        let mut times = stripes::presentations(
+            atlas,
+            &self.frames_ms,
+            self.events
+                .iter()
+                .flat_map(|phase| phase.times.iter().copied()),
+        )?
+        .into_iter();
+        for phase in &mut self.events {
+            for time in &mut phase.times {
+                *time = times.next().ok_or("Missing stripe presentation")?;
+            }
+        }
+        for i in 1..self.events.len() {
+            self.events[i - 1].end = self.events[i].times[0];
+        }
+        Ok(())
     }
 
     fn index(&self, ms: f64) -> usize {
@@ -125,7 +154,8 @@ impl Timeline {
         let i = a.partition_point(|&t| t <= ms).saturating_sub(1);
         if i + 1 < a.len() {
             let fraction = (ms - a[i]) / (a[i + 1] - a[i]);
-            b[i] + fraction * (b[i + 1] - b[i])
+            // Rounding at the end of a hold must not advance one window early.
+            (b[i] + fraction * (b[i + 1] - b[i])).min(b[i + 1].next_down())
         } else {
             // Preserve real milliseconds during lift, recoil and release. A
             // shorter hold in the other run must never show the next input.
@@ -170,6 +200,19 @@ impl Replay {
             origin,
             commands,
         })
+    }
+
+    pub fn register_stripes(&mut self, native: &Atlas, recorded: &Atlas) -> Result<(), String> {
+        self.native.register(native)?;
+        self.recorded.register(recorded)?;
+        for ((ms, _), visible) in self
+            .commands
+            .iter_mut()
+            .zip(self.native.events.iter().flat_map(|e| &e.times))
+        {
+            *ms = *visible;
+        }
+        Ok(())
     }
 
     pub fn switch_position(&self, ms: f64) -> SwitchPosition {

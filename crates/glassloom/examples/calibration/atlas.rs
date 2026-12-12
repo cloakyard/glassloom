@@ -1,4 +1,4 @@
-//! Decode both the linear slider atlases and indexed switch recordings.
+//! Decode linear slider and stripe atlases and indexed switch recordings.
 //! The index maps presentations to unique crops, without discarding timestamps.
 use super::tracks::Track;
 use image::{RgbImage, imageops};
@@ -9,6 +9,7 @@ const COLUMNS: u32 = 10;
 pub(super) struct Atlas {
     image: RgbImage,
     indices: Option<Vec<u16>>,
+    track: Track,
     width: u32,
     height: u32,
 }
@@ -17,6 +18,7 @@ impl Atlas {
     pub fn load(dir: &Path, count: usize, track: Track) -> Result<Self, String> {
         let (width, height, indices) = match track {
             Track::Slider => (400, 80, None),
+            Track::Stripes => (320, 128, None),
             Track::Switch | Track::ReducedSwitch => {
                 let path = dir.join("frame-index.bin");
                 let raw = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -36,6 +38,7 @@ impl Atlas {
         Ok(Self {
             image: image.into_rgb8(),
             indices,
+            track,
             width,
             height,
         })
@@ -86,10 +89,10 @@ impl Atlas {
     }
 
     pub fn section(&self, tile: &RgbImage) -> Option<Section> {
-        if self.indices.is_some() {
-            Section::switch(tile)
-        } else {
-            Section::slider(tile)
+        match self.track {
+            Track::Slider => Section::slider(tile),
+            Track::Switch | Track::ReducedSwitch => Section::switch(tile),
+            Track::Stripes => None,
         }
     }
 }

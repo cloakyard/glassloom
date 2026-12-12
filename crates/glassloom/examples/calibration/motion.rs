@@ -2,6 +2,7 @@
 use super::{
     Action, Workbench,
     atlas::{Atlas, Section},
+    stripes,
     timeline::{Clock, Replay, SwitchPosition},
     tracks::{Frame, Track},
 };
@@ -56,7 +57,7 @@ struct Study {
 impl Study {
     fn load(dark: bool, track: Track) -> Result<Self, String> {
         let root = track.root(dark);
-        let replay = Replay::load(&root, dark, track)?;
+        let mut replay = Replay::load(&root, dark, track)?;
         let (native, recorded) = replay.counts();
         std::thread::scope(|scope| {
             let native = scope.spawn(|| Atlas::load(&root.join("swiftui"), native, track));
@@ -64,6 +65,9 @@ impl Study {
             let native = native
                 .join()
                 .map_err(|_| "Failed to decode the SwiftUI recording")??;
+            if track == Track::Stripes {
+                replay.register_stripes(&native, &recorded)?;
+            }
             Ok(Self {
                 native,
                 recorded,
@@ -112,7 +116,7 @@ impl Motion {
     }
 
     fn load(&mut self, dark: bool, track: Track, cx: &mut Context<Workbench>) {
-        if track == Track::Slider || self.source.is_some_and(|(_, t)| t == Track::Slider) {
+        if !track.is_switch() || self.source.is_some_and(|(_, t)| !t.is_switch()) {
             self.position = None;
         } else if let Some(Ok(study)) = &self.study {
             self.position = Some(study.replay.switch_position(self.clock.ms));
@@ -179,12 +183,18 @@ impl Motion {
         let native = Picture::get(&mut self.pictures[0], &study.native, sample.native, cx);
         let recorded = Picture::get(&mut self.pictures[1], &study.recorded, sample.recorded, cx);
         let profile = *GlassCalibration::current(cx);
-        let (live, bounds, offset, detail) = match sample.frame {
+        let (live, width, center, detail) = match sample.frame {
             Frame::Slider(frame, offset) => (
                 live_thumb(frame, offset, dark, profile),
-                frame.size(&profile),
-                offset,
+                box_label(frame.size(&profile)),
+                format!("Center  {offset:+.2} pt"),
                 "Simulated input",
+            ),
+            Frame::Stripes(step) => (
+                stripes::specimen(step),
+                format!("Shift  {} pt", stripes::offset(step)),
+                format!("Step  {step} / 128"),
+                "Regular  ·  44 pt pair",
             ),
             Frame::Switch(frame, checked) => (
                 div()
@@ -203,8 +213,8 @@ impl Motion {
                         )
                         .size_full(),
                     ),
-                frame.size(&profile),
-                f32::from(frame.offset()),
+                box_label(frame.size(&profile)),
+                format!("Center  {:+.2} pt", f32::from(frame.offset())),
                 if checked {
                     "Simulated input  ·  Value on"
                 } else {
@@ -213,6 +223,7 @@ impl Motion {
             ),
         };
         let difference = match (native.section, recorded.section) {
+            _ if track == Track::Stripes => "Matched by visible stripe position".into(),
             (Some(a), Some(b)) if a.feature == b.feature => format!(
                 "{} {:+.2} pt     Center {:+.2} pt",
                 a.feature.name(),
@@ -275,12 +286,21 @@ impl Motion {
         let (native_count, recorded_count) = replay.counts();
         column = column
             .child(row().child(title("Playback speed")).child(speed))
-            .child(recording("SwiftUI", native, native_count))
-            .child(recording("Glassloom · Metal", recorded, recorded_count))
+            .child(recording("SwiftUI", native, native_count, sample.frame))
+            .child(recording(
+                "Glassloom · Metal",
+                recorded,
+                recorded_count,
+                sample.frame,
+            ))
             .child(
                 row()
                     .text_size(px(13.))
-                    .child("Metal − SwiftUI")
+                    .child(if track == Track::Stripes {
+                        "SwiftUI and Metal"
+                    } else {
+                        "Metal − SwiftUI"
+                    })
                     .child(difference),
             )
             .child(lane(
@@ -291,12 +311,8 @@ impl Motion {
                 },
                 detail.to_owned(),
                 live,
-                format!(
-                    "Box  {:.1}×{:.1} pt",
-                    f32::from(bounds.width),
-                    f32::from(bounds.height)
-                ),
-                format!("Center  {offset:+.2} pt"),
+                width,
+                center,
             ))
             .child(
                 div()
@@ -312,13 +328,23 @@ impl Motion {
                     .child(button("play", play, Transport::Toggle))
                     .child(button("next", "Next frame", Transport::Step(true))),
             )
-            .child(div().text_size(px(13.)).child(if track == Track::Slider {
+            .child(div().text_size(px(13.)).child(if track == Track::Stripes {
+                "P  Play or pause     [  ]  Step     T  Sweep     B  Compare defaults"
+            } else if track == Track::Slider {
                 "P  Play or pause     [  ]  Step frames     B  Compare defaults"
             } else {
                 "P  Play or pause     [  ]  Step     T  Motion     B  Compare defaults"
             }));
         column
     }
+}
+
+fn box_label(size: glassloom::gpui::Size<Pixels>) -> String {
+    format!(
+        "Box  {:.1}×{:.1} pt",
+        f32::from(size.width),
+        f32::from(size.height)
+    )
 }
 
 fn title(label: &'static str) -> Div {
@@ -356,7 +382,16 @@ fn lane(
         )
 }
 
-fn recording(label: &'static str, picture: Picture, count: usize) -> Div {
+fn recording(label: &'static str, picture: Picture, count: usize, frame: Frame) -> Div {
+    if let Frame::Stripes(step) = frame {
+        return lane(
+            label,
+            format!("Mac 2×   ·   Frame {} / {count}", picture.index + 1),
+            picture.image,
+            format!("Shift  {} pt", stripes::offset(step)),
+            format!("Step  {step} / 128"),
+        );
+    }
     let (width, center) = match picture.section {
         Some(s) => (
             format!("{}  {:.1} pt", s.feature.name(), s.width),
@@ -416,6 +451,37 @@ fn live_thumb(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn align_every_stripe_presentation_in_both_directions() {
+        for dark in [false, true] {
+            let study = Study::load(dark, Track::Stripes).unwrap();
+            let replay = &study.replay;
+            assert_eq!(replay.phases().count(), 4);
+            let mut ms = 0.;
+            for step in 0..=128 {
+                let next = replay.adjacent(ms, true);
+                for time in [ms, next.next_down().max(ms)] {
+                    let pair = replay.sample(time);
+                    assert_eq!(pair.frame, Frame::Stripes(step));
+                    let native = study.native.tile(pair.native);
+                    let recorded = study.recorded.tile(pair.recorded);
+                    assert!(stripes::matches_position(&native, step));
+                    assert!(stripes::matches_position(&recorded, step));
+                    for x in [0, 32] {
+                        assert_eq!(native.get_pixel(x, 4), recorded.get_pixel(x, 4));
+                    }
+                }
+                if step < 128 {
+                    assert!(next > ms);
+                    assert_eq!(replay.adjacent(next, false), ms);
+                }
+                ms = next;
+            }
+            assert_eq!(ms, replay.duration());
+            assert_eq!(replay.sample(ms).frame, Frame::Stripes(128));
+        }
+    }
 
     #[test]
     fn both_atlases_cover_every_frame_and_match_the_recorded_extents() {

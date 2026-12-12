@@ -1,4 +1,4 @@
-//! Translate the two Mac fixture formats into timestamped input checkpoints.
+//! Translate the Mac fixture formats into timestamped input checkpoints.
 //! Playback and frame selection only depend on the phase labels and times.
 use glassloom::{
     GlassSliderThumb, GlassSliderThumbFrame, GlassSwitchFrame, GlassSwitchMotion, GlassSwitchThumb,
@@ -15,12 +15,18 @@ pub(super) enum Track {
     Slider,
     Switch,
     ReducedSwitch,
+    Stripes,
 }
 
 impl Track {
+    pub fn is_switch(self) -> bool {
+        matches!(self, Self::Switch | Self::ReducedSwitch)
+    }
+
     pub fn root(self, dark: bool) -> PathBuf {
         let folder = match self {
             Self::Slider => "slider/motion",
+            Self::Stripes => "refraction/scroll-repeat",
             Self::Switch => "switch/interruptions/standard",
             Self::ReducedSwitch => "switch/interruptions/reduced",
         };
@@ -40,12 +46,14 @@ pub(super) struct Phase {
 pub(super) enum Checkpoint {
     Slider(GlassSliderThumb, f32),
     Switch(GlassSwitchThumb, bool),
+    Stripes(usize),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Frame {
     Slider(GlassSliderThumbFrame, f32),
     Switch(GlassSwitchFrame, bool),
+    Stripes(usize),
 }
 
 impl Checkpoint {
@@ -53,6 +61,7 @@ impl Checkpoint {
         match self {
             Self::Slider(thumb, x) => Frame::Slider(thumb.sample_at(now, false), *x),
             Self::Switch(thumb, checked) => Frame::Switch(thumb.sample_at(now), *checked),
+            Self::Stripes(step) => Frame::Stripes(*step),
         }
     }
 }
