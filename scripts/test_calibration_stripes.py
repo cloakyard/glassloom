@@ -25,6 +25,31 @@ class StripeTests(unittest.TestCase):
             measured = displacement_profile(frames, np.arange(20), 1, 0, side)
             np.testing.assert_allclose(measured, depths[::-1], atol=1e-10)
 
+    def test_every_point_includes_odd_phases_on_both_edges(self):
+        data = check["read_strip"](check["EDGE"] / "light.webp", 33)
+        native, _, live = data.transpose(1, 0, 2, 3, 4)
+        result = check["compare"](native, live)
+        # Sampling one point later reverses the measured sign at this depth.
+        for side in ("left_delta_pt", "right_delta_pt"):
+            self.assertLess(result["even_outer_2pt"][side][1], 0)
+            self.assertGreater(result["odd_outer_2pt"][side][1], 0)
+            self.assertLess(abs(result["outer_2pt"][side][1]), .35)
+        np.testing.assert_allclose(profile(live), profile(live[::-1], reverse=True))
+        corrupted = live.copy()
+        corrupted[7] = live[6]
+        with self.assertRaisesRegex(ValueError, "order"):
+            profile(corrupted)
+
+    def test_edited_edges_improve_both_starting_phases(self):
+        for theme, runs in check["recorded_edge"]().items():
+            base, tuned = runs["default"], runs["tuned"]
+            for key in ("outer_2pt", "even_outer_2pt", "odd_outer_2pt"):
+                for error in ("mae_pt", "max_pt"):
+                    self.assertLess(tuned[key][error], base[key][error], (theme, key))
+            for mask in ("face", "rim"):
+                for error in ("rgb_mae", "change_mae"):
+                    self.assertLess(tuned[mask][error], base[mask][error], (theme, mask))
+
     def test_phase_requires_contrast_in_both_rows(self):
         for row in (0, 1):
             frames = np.zeros((16, 2, 20, 3))

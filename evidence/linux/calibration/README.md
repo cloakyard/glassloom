@@ -195,3 +195,71 @@ python3 scripts/check_wgsl.py evidence/macos --hlsl --group-refraction-scale 0.9
 ```
 
 These checks cover software rendering and archived Mac presentations. Repeat the edited profiles on native Metal, D3D11 and physical GPUs. A new default also needs checks on real content and changing gaps.
+
+## Group edge control
+
+The [development profile](group-edge/tuned.calibration) keeps the group scale at 1 and sets `group.edge.falloff` and `group.edge.filter` to 1. Both default to zero. Run the [workbench](../../../docs/integration.md#measure-group-refraction) at 2× with standard contrast, motion and transparency. These measurements use the renderer from `7de589d2` on Debian 13 with Mesa 25.0.7 llvmpipe. The active Linux window uses Vulkan on X11. SwiftUI and Metal use the [archived Mac repeat](../../interaction/refraction/scroll-repeat).
+
+### Why use a 1 pt step
+
+At 0.75 pt inside the left light edge, the default live image differs from SwiftUI by −0.908 pt when sampling positions 0, 2, …, 30. Starting one point later gives +0.395 pt. The sharp color transition can pass between samples. The new check measures the first harmonic at all 32 positions and keeps these two shorter sequences as independent diagnostics. It unwraps the phase from the interior and measures displacement inward on both sides.
+
+Each lossless strip stores the SwiftUI, recorded Metal and live crops in that order for each step from 0 through 32. Pressing **B** toggled the profile at each position. The [verifier](../../../scripts/verify-calibration-stripes.py) checks both reference lanes against the original presentations. The 34 default frames shared with the earlier 2 pt studies matched in all three lanes byte for byte. At step 32 each live strip returned to its initial pixels. This is a comparison of paused positions. It does not measure input or display latency.
+
+| Appearance and live profile | Outer 2 pt mean error | Outer 2 pt max error | Even mean | Odd mean | Full 10 pt mean | Full 10 pt max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Light default](group-edge/light.webp) | 0.228 | 0.426 | 0.655 | 0.381 | 0.169 | 0.514 |
+| [Light tuned](group-edge/light-tuned.webp) | 0.120 | 0.239 | 0.257 | 0.098 | 0.104 | 0.274 |
+| [Dark default](group-edge/dark.webp) | 0.335 | 0.483 | 0.647 | 0.483 | 0.190 | 0.483 |
+| [Dark tuned](group-edge/dark-tuned.webp) | 0.154 | 0.344 | 0.183 | 0.223 | 0.116 | 0.344 |
+
+All displacement errors are absolute distances in points. Even and odd means cover only the outer 2 pt. The [complete report](group-edge/results.json) includes signed differences by side and depth. The light left edge at 1.75 pt improved from +0.426 to −0.015 pt. At 0.25 pt it worsened from +0.109 to +0.228 pt. The dark left edge at 0.75 pt changed very little, from −0.322 to −0.321 pt. Keep the original defaults while reviewing these differences on other renderers.
+
+| Window | Face color | Face change | Rim color | Rim change |
+| --- | ---: | ---: | ---: | ---: |
+| Light | 5.955 → 5.924 | 1.903 → 1.843 | 8.209 → 7.824 | 2.879 → 2.467 |
+| Dark | 4.987 → 4.956 | 1.891 → 1.835 | 7.835 → 7.176 | 3.113 → 2.483 |
+
+Color and change use the [same masks](#what-moves) and channel levels out of 255, now across 32 positions and 32 one-point transitions. Compare profiles within the same sampling interval.
+
+### What the controls do
+
+The [Metal patch](../../../patches/gpui-0.2.2-glass-group-edge.patch) and [WGSL](../../../shaders/glass.wgsl) use empirical coefficients fitted on the horizontal 16 pt pattern. The [generated HLSL](../../../ports/windows/renderer/glass.hlsl) comes from WGSL.
+
+- Falloff keeps the smallest circle as the reference radius. Within the outer 8% of the original bend depth, mixed circles borrow up to 20% of the difference between the largest and smallest radii, capped at a 16% boost. The ray shortens by up to 4% slightly farther in. Its reach stays bounded by the configured bend. Group coverage, the joining contour and the hit areas stay fixed.
+- Filtering increases the footprint of the existing detail sample near the edge. At 2× it blends toward mip level 2.25, fading from 0.3 to 2 pt inside. The number of texture samples stays fixed. The broader taps and the reflection parameters stay unchanged.
+- The [shared paint request](../../../patches/glass.rs) carries both controls as normalized bytes. The desktop quad keeps its 64-byte glass prefix and 224-byte total size. The portable shader uses two previously reserved floats in the 112-byte uniform. The render paths use the same quantized values. Offscreen checks exercise each control separately, single surfaces and controls, inactive and increased-contrast groups, zero refraction, Clear and Frosted at 1× and 2×.
+
+### Checks on other layouts and content
+
+The following offscreen comparisons used llvmpipe with OpenGL. WGSL and HLSL through SPIR-V agreed to three decimal places. The horizontal and vertical trios use the earlier 2 pt spacing. Their means span the 10 pt profiles of all four layouts. The other stripe widths and eight-color sequence contribute only to color and change scores. All four of those scores improved for each pattern and axis.
+
+| Appearance and reports | Axis | Mean displacement error (pt) | Max displacement error (pt) |
+| --- | --- | ---: | ---: |
+| Light [WGSL](group-edge/edge-wgsl-light.json) · [HLSL](group-edge/edge-hlsl-light.json) | Horizontal | 0.290 → 0.185 | 2.123 → 0.964 |
+| Light | Vertical | 0.294 → 0.188 | 2.375 → 1.126 |
+| Dark [WGSL](group-edge/edge-wgsl-dark.json) · [HLSL](group-edge/edge-hlsl-dark.json) | Horizontal | 0.251 → 0.140 | 2.032 → 0.902 |
+| Dark | Vertical | 0.247 → 0.138 | 1.993 → 0.852 |
+
+For the [coffee photograph](../../../reference/groups/coffee.png) and [text](../../../reference/groups/page-light.png), the verifier compares a two-button toolbar at five positions between 0 and 64 pt with [SwiftUI](../../interaction/content). It converts the reference to sRGB. Keep those scores separate from the display RGB stripe measurements. Rim errors fell from 9.755 to 9.516 in light and 9.218 to 8.950 in dark over the photograph. On text they fell from 8.663 to 8.151 in light and 8.774 to 7.103 in dark.
+
+To reproduce, save 33 sequential 2× client screenshots per profile, named `00.png` to `32.png`. Pass `--save-tiles target/positions.webp` to keep the crops. Use `--appearance dark` and `evidence/macos/dark` for the dark runs.
+
+```sh
+python3 scripts/verify-calibration-stripes.py --playback target/positions --every-point
+python3 scripts/verify-calibration-stripes.py --check-recorded
+python3 scripts/check_wgsl.py evidence/macos --group-edge 1 1
+python3 scripts/check_wgsl.py evidence/macos --hlsl --group-edge 1 1
+```
+
+### Renderer checks
+
+The [first](group-edge/regions/first/summary.json) and [repeat](group-edge/regions/repeat/summary.json) Vulkan runs enabled both blends on the grouped cases in the [snapshot probe](../../../ports/linux/examples/backdrop_regions.rs). Each matched all 192 full and bounded comparisons and 144 more standalone and mixed comparisons. The copied area fell by 48.0% to 94.36% across four window sizes. At 1920 × 1080, serialized offscreen medians for full, bounded and direct draws were 24.09, 13.96 and 6.58 ms in the first run and 13.41, 8.79 and 5.29 ms in the repeat. These software measurements vary with host load.
+
+The [Windows job](https://github.com/cloakyard/glassloom/actions/runs/48950214172) passed the native build, recording playback and D3D11 WARP readbacks. WARP checked each edge channel independently. It did not repeat the 2× study. A new default still needs native Metal, D3D11 and physical GPU measurements, including changing gaps and overlapping groups on moving artwork.
+
+### Separate slider timing check
+
+The standalone 2× [two-CPU test](../../../scripts/verify-slider-load.py) missed its timing limits on three runs of 64 drags across X11 and Wayland. Each run had three first samples more than 1 pt from the requested center. The first two matched all 36 held and released image pairs across the direct and intermediate paths. The third matched 35. The last two runs used two llvmpipe threads and one ImageMagick thread. The third ran after the other local tests finished.
+
+The mismatch was on the first Wayland drag. The [direct recording](group-edge/slider-wayland/direct/motion.json) took 1136 ms to capture its first frame. Its [last held sample](group-edge/slider-wayland/direct/0-4.png) started at 1314 ms. The [intermediate recording](group-edge/slider-wayland/intermediate/motion.json) took its [corresponding sample](group-edge/slider-wayland/intermediate/0-4.png) at 440 ms. Both centers were 105 pt. Widths were 23 and 25 pt respectively. The two directories preserve all five images for that drag. The unequal sampling times prevent a rendering comparison. Trace the input and paint times on the next run before attributing the difference to the renderer.

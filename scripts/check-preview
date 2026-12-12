@@ -247,6 +247,7 @@ for run in first repeat; do
     "$python" scripts/verify-regions.py "evidence/performance/direct/$run" --direct --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/lens/$run" --direct --check-recorded
     "$python" scripts/verify-regions.py "evidence/interaction/clear-capsules/timing/regions/$run" --direct --ordinary --check-recorded
+    "$python" scripts/verify-regions.py "evidence/linux/calibration/group-edge/regions/$run" --direct --ordinary --check-recorded
 done
 "$python" - "$regions/slider" "$capsules/slider-dark-wayland-2" <<'END'
 from pathlib import Path

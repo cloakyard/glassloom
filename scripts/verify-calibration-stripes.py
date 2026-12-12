@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "evidence/interaction/refraction"
 STUDY = ROOT / "evidence/linux/calibration/stripes"
 PAPER = np.array([[55, 83, 136], [230, 162, 68]])
+EDGE = STUDY.parent / "group-edge"
 OFFSETS = np.arange(0, 33, 2)
+EVERY_POINT = np.arange(33)
 
 
 def bands(path, theme):
@@ -39,11 +41,11 @@ def read_grid(path, theme):
     return np.stack([window[y:y+128, x:x+320] for y in rows for x in (48, 388, 728)][:17])
 
 
-def playback_tiles(directory, theme):
+def playback_tiles(directory, theme, offsets=OFFSETS):
     """Preserve all three rows without scaling or resampling."""
     sequence = []
     first = None
-    for offset in OFFSETS:
+    for offset in offsets:
         window, rows = bands(directory / f"{offset:02}.png", theme)
         if len(rows) != 3 or (first is not None and not np.array_equal(first, rows)):
             raise ValueError("Keep all three playback lanes at the same position")
@@ -53,9 +55,10 @@ def playback_tiles(directory, theme):
 
 
 def profile(frames, reverse=False):
-    if frames.shape != (17, 128, 320, 3):
-        raise ValueError("Expected 16 positions and a return")
-    expected = -OFFSETS if reverse else OFFSETS
+    if frames.shape not in ((17, 128, 320, 3), (33, 128, 320, 3)):
+        raise ValueError("Expected 16 or 32 positions and a return")
+    offsets = EVERY_POINT if len(frames) == 33 else OFFSETS
+    expected = -offsets if reverse else offsets
     try:
         actual = stripe_positions(frames)
     except AssertionError as error:
@@ -71,7 +74,11 @@ def profile(frames, reverse=False):
         raise ValueError("Toolbar did not return to its initial appearance")
     # Only the Fourier transform needs increasing phase. Color and change
     # comparisons keep chronological order, including the final transition.
-    period = frames[(-np.arange(16)) % 16] if reverse else frames[:16]
+    count = len(frames) - 1
+    return displacement(frames[(-np.arange(count)) % count] if reverse else frames[:-1])
+
+
+def displacement(period):
     values = []
     for side in (-1, 1):
         x = 160 + side*(96 - np.arange(20, 0, -1)) - int(side < 0)
@@ -84,12 +91,25 @@ def readings(frames, bend):
                 return_rgb_mae=mae(frames[0], frames[-1]))
 
 
+def edge_summary(bend, reference):
+    delta = bend[:, :4] - reference[:, :4]
+    return dict(mae_pt=round(float(abs(delta).mean()), 3), max_pt=round(float(abs(delta).max()), 3),
+                left_delta_pt=delta[0].round(3).tolist(), right_delta_pt=delta[1].round(3).tolist())
+
+
 def compare(native, live, reverse=False):
     reference = profile(native, reverse)
     bend = profile(live, reverse)
     error = abs(bend - reference)
     result = dict(swiftui=readings(native, reference), sample=readings(live, bend),
                   bend_mae_pt=round(float(error.mean()), 3), bend_max_pt=round(float(error.max()), 3))
+    if len(native) == 33:
+        # A 2 pt sweep alone can alias sharp transitions. Retain both choices
+        # of starting phase as well as the complete 1 pt measurement.
+        result["outer_2pt"] = edge_summary(bend, reference)
+        for phase, name in enumerate(("even", "odd")):
+            a, b = (displacement(frames[phase:32:2]) for frames in (native, live))
+            result[name+"_outer_2pt"] = edge_summary(b, a)
     y, x = np.ogrid[:128, :320]
     radius = np.hypot(abs(x+.5-160)-52, y+.5-64)
     face = (radius < 40) & (radius > 12)
@@ -108,8 +128,8 @@ def positions(recording):
     return frames
 
 
-def period(frames, start):
-    return np.stack([frames[i] for i in start + OFFSETS])
+def period(frames, start, offsets=OFFSETS):
+    return np.stack([frames[i] for i in start + offsets])
 
 
 def recorded_comparison(folder, theme):
@@ -131,9 +151,10 @@ def recorded_comparison(folder, theme):
 
 
 def fixed_comparison(tiles, theme):
+    offsets = EVERY_POINT if len(tiles) == 33 else OFFSETS
     for i, app in enumerate(("swiftui", "gpui")):
         source = Recording(ARCHIVE / "scroll-repeat" / theme / app, theme)
-        if not np.array_equal(tiles[:, i], period(positions(source), 0)):
+        if not np.array_equal(tiles[:, i], period(positions(source), 0, offsets)):
             raise ValueError(f"Playback differs from {app} in the first forward period")
     return compare(tiles[:, 0], tiles[:, 2])
 
@@ -141,6 +162,29 @@ def fixed_comparison(tiles, theme):
 def measure(path, theme):
     native = Recording(ARCHIVE / "scroll-repeat" / theme / "swiftui", theme)
     return compare(period(positions(native), 0), read_grid(path, theme))
+
+
+def read_strip(path, count):
+    with Image.open(path) as strip:
+        if strip.size != (320, count*3*128):
+            raise ValueError(f"Expected {count} sets of three unchanged crops")
+        return np.asarray(strip.convert("RGB")).reshape(count, 3, 128, 320, 3)
+
+
+def recorded_edge():
+    results = {}
+    for theme in ("light", "dark"):
+        default, tuned = [read_strip(EDGE / f"{theme}{suffix}.webp", 33) for suffix in ("", "-tuned")]
+        earlier = read_strip(STUDY / (theme+"-fixed.webp"), 17)
+        if not np.array_equal(default[::2], earlier):
+            raise ValueError("Default playback no longer matches the original 2 pt study")
+        if not np.array_equal(default[:, :2], tuned[:, :2]):
+            raise ValueError("Reference pixels changed with the profile")
+        for frames in (default, tuned):
+            if not np.array_equal(frames[0, 2], frames[-1, 2]):
+                raise ValueError("Fixed-position live pixels did not return")
+        results[theme] = dict(default=fixed_comparison(default, theme), tuned=fixed_comparison(tuned, theme))
+    return results
 
 
 def recorded():
@@ -152,10 +196,7 @@ def recorded():
         for suffix in ("", "-0.97", "-0", "-saturation", "-resized", "-resized-0.97"):
             study["linux"+suffix] = compare(reference, read_grid(STUDY / (theme+suffix+".png"), theme))
         for suffix in ("", "-0.97"):
-            with Image.open(STUDY / (theme+"-fixed"+suffix+".webp")) as strip:
-                if strip.size != (320, 17*3*128):
-                    raise ValueError("Expected 17 sets of three unchanged crops")
-                tiles = np.asarray(strip.convert("RGB")).reshape(17, 3, 128, 320, 3)
+            tiles = read_strip(STUDY / (theme+"-fixed"+suffix+".webp"), 17)
             study["fixed"+suffix] = fixed_comparison(tiles, theme)
         results[theme] = study
     return results
@@ -167,13 +208,14 @@ if __name__ == "__main__":
     mode.add_argument("--capture", type=Path, help="full-size PNG of the Stripes sweep")
     mode.add_argument("--playback", type=Path, help="directory of 00.png, 02.png, …, 32.png from paused playback")
     mode.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--every-point", action="store_true", help="use all 33 playback frames, 00.png to 32.png")
     parser.add_argument("--save-tiles", type=Path, help="archive the three playback crops per position as lossless WebP")
     parser.add_argument("--appearance", choices=("light", "dark"), default="light")
     args = parser.parse_args()
-    if args.save_tiles and not args.playback:
-        parser.error("--save-tiles requires --playback")
+    if (args.every_point or args.save_tiles) and not args.playback:
+        parser.error("--every-point and --save-tiles require --playback")
     if args.playback:
-        tiles = playback_tiles(args.playback, args.appearance)
+        tiles = playback_tiles(args.playback, args.appearance, EVERY_POINT if args.every_point else OFFSETS)
         result = fixed_comparison(tiles, args.appearance)
         if args.save_tiles:
             strip = Image.fromarray(tiles.reshape(-1, 320, 3))
@@ -182,6 +224,8 @@ if __name__ == "__main__":
     elif args.check_recorded:
         if recorded() != json.loads((STUDY / "results.json").read_text()):
             raise SystemExit("Recorded stripe measurements changed")
-        print("Passed both toolbar recordings and light and dark group refraction and saturation sweeps")
+        if recorded_edge() != json.loads((EDGE / "results.json").read_text()):
+            raise SystemExit("Recorded group edge measurements changed")
+        print("Passed toolbar recordings, group refraction, saturation and both 1 pt edge comparisons")
     else:
         print(json.dumps(measure(args.capture, args.appearance), indent=2))

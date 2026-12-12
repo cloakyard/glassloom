@@ -25,7 +25,14 @@ parser.add_argument("--hlsl", action="store_true",
 parser.add_argument("--export-steps", type=Path, help="save three tonal-step crops and their SwiftUI references")
 parser.add_argument("--group-refraction-scale", type=float,
                     help="only compare a group scale with 1 on the recorded SwiftUI texture studies")
+parser.add_argument("--group-edge", nargs=2, type=float, metavar=("FALLOFF", "FILTER"),
+                    help="compare two 0–1 group edge blends with the original SwiftUI texture study")
 args = parser.parse_args()
+if args.group_edge is not None:
+    if not all(0 <= v <= 1 for v in args.group_edge):
+        parser.error("Group edge values must be in the range 0 to 1")
+    if args.group_refraction_scale is None:
+        args.group_refraction_scale = 1.
 if args.group_refraction_scale is not None:
     if not 0 <= args.group_refraction_scale <= 2 or args.inactive or args.export_steps:
         parser.error("Use a group scale from 0 to 2 on its own with an active reference")
@@ -72,7 +79,7 @@ def read_rgb(name):
 
 def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None,
                  scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
-                 group_refraction_scale=1.,
+                 group_refraction_scale=1., group_edge=(0., 0.),
                  switch=False, button=False, button_size=(100, 36), continuous=None,
                  finish=(1., 1., 1., 1.), contrast=increased_contrast, renderer=pipeline):
     w = output.width
@@ -99,9 +106,11 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
         half_x, half_y, spacing = width/2, height/2, -1
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
     bend = 45 * (group_refraction_scale if members > 1 else 1.)
-    parameters = struct.pack("25f12x", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
+    # GlassGroupEdge stores both profile blends as normalized bytes.
+    edge = [int(np.float32(v)*np.float32(255.) + np.float32(.5))/255. for v in group_edge]
+    parameters = struct.pack("27f4x", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
                              0. if inactive else (-5.25 if switch else bend)*scale, frost*scale, strength, float(dark), float(inactive), float(contrast),
-                             brightness, offset*scale, spacing*scale, members, *sizes, float(vertical), float(button), *finish)
+                             brightness, offset*scale, spacing*scale, members, *sizes, float(vertical), float(button), *finish, *edge)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=renderer.get_bind_group_layout(0), entries=[
         {"binding": 0, "resource": texture.create_view()},
@@ -149,15 +158,97 @@ def render(source, cy, strength, *, stripe_mips=False, **material):
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
 
 
+def content_scores(**profile):
+    # ScreenCaptureKit delivered display-space RGB. The layer still carries the same profile.
+    theme = "dark" if dark else "light"
+    results = {}
+    base = root/"evidence/interaction/content"
+    with Image.open(base/"layers"/(theme+".png")) as still:
+        display = ImageCms.ImageCmsProfile(BytesIO(still.info["icc_profile"]))
+    y, x = np.ogrid[:128, :320]
+    r = np.hypot(abs(x+.5-160)-52, y+.5-64)
+    face = (r < 40) & (r > 12)
+    rim = (r >= 40) & (r < 46) & (abs(x+.5-160) > 52)
+    for scene, name in (("photo", "coffee"), ("text", "page-"+theme)):
+        with Image.open(root/"reference/groups"/(name+".png")) as image:
+            source = image.convert("RGBA")
+        register = registration(scene, theme)
+        record = Recording(base/scene/theme/"swiftui", theme, register)
+        positions = np.r_[0, COMMANDS[record.steps-1]]
+        errors = []
+        for offset in (0, 16, 32, 48, 64):
+            frame = np.flatnonzero(positions == offset)[0]
+            rgb = Image.fromarray(record.images[np.r_[0, record.presented][frame]])
+            native = np.asarray(ImageCms.profileToProfile(rgb, display, ImageCms.createProfile("sRGB")), dtype=float)
+            panel = Image.new("RGBA", (640, 640))
+            panel.paste(source, (20, 264-2*offset))
+            actual = render(panel, 400, .5, scale=2, group=(2, 8, 32), **profile)[336:464, 160:480]
+            errors.append(actual-native)
+        diff = np.asarray(errors)
+        assert abs(diff[:, :, :32]).mean() < 2
+        results[scene] = {}
+        for name, mask in (("face", face), ("rim", rim)):
+            values = diff[:, mask]
+            results[scene][name] = dict(rgb_mae=float(abs(values).mean()),
+                                        change_mae=float(abs(np.diff(values, axis=0)).mean()))
+    return results
+
+
+def check_content():
+    for scene, scores in content_scores().items():
+        interior, edge = scores["face"]["rgb_mae"], scores["rim"]["rgb_mae"]
+        print(f"{language} vs SwiftUI ({scene}, sRGB): face {interior:.3f}, rim {edge:.3f} / 255")
+        assert interior < (12 if scene == "photo" else 6) and edge < 14, (interior, edge)
+
+
 if args.group_refraction_scale is not None:
     if increased_contrast:
         parser.error("Use standard contrast for the group recordings")
     from stripe_metrics import compare_scale
     theme = "dark" if dark else "light"
-    scores = compare_scale(render, theme, args.group_refraction_scale)
+    scores = compare_scale(render, theme, args.group_refraction_scale, args.group_edge)
+    extra = {}
+    if args.group_edge is not None:
+        extra["group_edge"] = args.group_edge
+        for name, profile in [("default", {}), ("edited", dict(group_edge=args.group_edge,
+                                                               group_refraction_scale=args.group_refraction_scale))]:
+            for scene, scores_by_mask in content_scores(**profile).items():
+                scores.setdefault(scene, {})[name] = {
+                    mask: {key: round(value, 3) for key, value in values.items()}
+                    for mask, values in scores_by_mask.items()
+                }
     print(json.dumps(dict(shader=language, device=adapter.info["device"], backend=adapter.info["backend_type"],
-                          appearance=theme, group_scale=args.group_refraction_scale, scores=scores), indent=2))
+                          appearance=theme, group_scale=args.group_refraction_scale, **extra, scores=scores), indent=2))
     raise SystemExit(0)
+
+
+def check_group_edge():
+    for scale in (1, 2):
+        source = Image.new("RGBA", (160*scale, 80*scale), (55, 83, 136, 255))
+        for x in range(16, 160, 32):
+            source.paste((230, 162, 68, 255), (x*scale, 0, (x+16)*scale, 80*scale))
+        for strength, options, changes in [
+            (.5, dict(group=(2, 8, 32)), True),
+            (.5, dict(group=(3, (8, -8), 32), diameters=(36, 60, 44)), True),
+            (.5, {}, False), (.5, dict(button=True), False), (.5, dict(switch=True), False),
+            (0., dict(group=(2, 8, 32)), False), (1., dict(group=(2, 8, 32)), False),
+            (.5, dict(group=(2, 8, 32), inactive=True), False),
+            (.5, dict(group=(2, 8, 32), contrast=True), False),
+            (.5, dict(group=(2, 8, 32), group_refraction_scale=0.), False),
+        ]:
+            settings = dict(scale=scale, contrast=False)
+            settings.update(options)
+            baseline = render(source, 40*scale, strength, **settings)
+            for edge in [(1., 0.), (0., 1.), (1., 1.)]:
+                edited = render(source, 40*scale, strength, group_edge=edge, **settings)
+                different = np.any(edited != baseline, axis=2)
+                assert bool(different.any()) == changes, (scale, strength, options, edge)
+                if changes and options["group"][0] == 2:
+                    y, x = np.ogrid[:80*scale, :160*scale]
+                    r = np.hypot(abs((x+.5)/scale-80)-26, (y+.5)/scale-40)
+                    assert not different[r < 16].any(), "Group center changed"
+                    assert not different[:, :28*scale].any(), "Escaped the group"
+    print(f"{language} group edge blends isolated at 1× and 2×")
 
 
 def check_finish():
@@ -235,6 +326,7 @@ def check_contrast_finish():
     print(f"{language} Increase Contrast unchanged, worst tonal region MAE vs Metal {max(errors):.2f}/255")
 
 
+check_group_edge()
 check_finish()
 check_contrast_finish()
 
@@ -576,37 +668,6 @@ def check_stripes():
     face, rim = (np.concatenate(values).mean() for values in errors.values())
     print(f"{language} vs SwiftUI (stripes, sRGB): face {face:.3f}, rim {rim:.3f} / 255")
     assert face < 10 and rim < 16, (face, rim)
-
-
-def check_content():
-    # ScreenCaptureKit delivered display-space RGB. The layer still carries the same profile.
-    theme = "dark" if dark else "light"
-    base = root/"evidence/interaction/content"
-    with Image.open(base/"layers"/(theme+".png")) as still:
-        display = ImageCms.ImageCmsProfile(BytesIO(still.info["icc_profile"]))
-    y, x = np.ogrid[:128, :320]
-    r = np.hypot(abs(x+.5-160)-52, y+.5-64)
-    face = (r < 40) & (r > 12)
-    rim = (r >= 40) & (r < 46) & (abs(x+.5-160) > 52)
-    for scene, name in (("photo", "coffee"), ("text", "page-"+theme)):
-        source = Image.open(root/"reference/groups"/(name+".png")).convert("RGBA")
-        register = registration(scene, theme)
-        record = Recording(base/scene/theme/"swiftui", theme, register)
-        positions = np.r_[0, COMMANDS[record.steps-1]]
-        errors = []
-        for offset in (0, 16, 32, 48, 64):
-            frame = np.flatnonzero(positions == offset)[0]
-            rgb = Image.fromarray(record.images[np.r_[0, record.presented][frame]])
-            native = np.asarray(ImageCms.profileToProfile(rgb, display, ImageCms.createProfile("sRGB")), dtype=float)
-            panel = Image.new("RGBA", (640, 640))
-            panel.paste(source, (20, 264-2*offset))
-            actual = render(panel, 400, .5, scale=2, group=(2, 8, 32))[336:464, 160:480]
-            errors.append(abs(actual-native))
-        diff = np.asarray(errors)
-        interior, edge = diff[:, face].mean(), diff[:, rim].mean()
-        print(f"{language} vs SwiftUI ({scene}, sRGB): face {interior:.3f}, rim {edge:.3f} / 255")
-        assert diff[:, :, :32].mean() < 2
-        assert interior < (12 if scene == "photo" else 6) and edge < 14, (interior, edge)
 
 
 def check_layers():

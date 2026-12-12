@@ -20,9 +20,9 @@ COLUMNS = 6
 
 def displacement_profile(frames, x, y, bare_y, side):
     """Read from the interior outward, return depths in order from the rim inward."""
-    if len(frames) != 16 or side not in (-1, 1):
+    if len(frames) not in (16, 32) or side not in (-1, 1):
         raise ValueError("Expected one complete period and a left or right edge")
-    wave = np.exp(2j*np.pi*np.arange(16)/16)
+    wave = np.exp(2j*np.pi*np.arange(len(frames))/len(frames))
 
     def phase(row):
         rgb = frames[:, row, x].astype(float)
@@ -110,7 +110,7 @@ def check_phase(reference):
             assert np.array_equal(reference[i, 324, :, 0] > 150, orange), case
 
 
-def compare_scale(render, theme, factor):
+def compare_scale(render, theme, factor, edge=None):
     """Offscreen, at fixed coordinates. Keep the three held-out patterns separate."""
     results = {}
     for mode in ("texture", "texture-vertical"):
@@ -125,6 +125,7 @@ def compare_scale(render, theme, factor):
         target = displacement(native)
         results[mode] = {}
         for name, scale in (("default", 1.), ("edited", factor)):
+            blends = edge if name == "edited" and edge is not None else (0., 0.)
             actual = np.empty_like(native)
             for i, case in enumerate(CASES):
                 # Replicate only the exposed scanline. No glass pixels from
@@ -136,13 +137,19 @@ def compare_scale(render, theme, factor):
                 gaps = int(case["gap"]), int(case["second_gap"])
                 for j, sizes in enumerate(LAYOUTS):
                     pixels = render(panel, panel.height/2, .5, scale=2, vertical=vertical,
-                                    group=(3, gaps, 32), diameters=sizes, group_refraction_scale=scale)
+                                    group=(3, gaps, 32), diameters=sizes, group_refraction_scale=scale,
+                                    group_edge=blends)
                     actual[i, j*160:(j+1)*160] = pixels.swapaxes(0, 1) if vertical else pixels
             assert np.array_equal(actual[0], actual[-1])
             assert mae(actual[:, 324], native[:, 324]) < 1
             bend = abs(displacement(actual) - target)
             report = dict(bend_mae_pt=round(float(bend.mean()), 3), bend_max_pt=round(float(bend.max()), 3),
                           layout_mae_pt=bend.reshape(len(LAYOUTS), -1).mean(axis=1).round(3).tolist())
+            if edge is not None:
+                outer = bend[:, :4]
+                report["outer_2pt"] = dict(mae_pt=round(float(outer.mean()), 3),
+                                          max_pt=round(float(outer.max()), 3),
+                                          layout_mae_pt=outer.reshape(len(LAYOUTS), -1).mean(axis=1).round(3).tolist())
             for pattern in ("w16", "w10", "w20", "color"):
                 ids = [i for i, n in enumerate(NAMES) if n.startswith(pattern+"-")]
                 case = CASES[ids[0]]
