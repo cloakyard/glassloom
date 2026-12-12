@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Archive only the speech reports and lossless monitor audio from disposable desktops."""
 import argparse
+import base64
+from html import escape
 import json
 from pathlib import Path
 import runpy
@@ -75,11 +77,63 @@ def verify(root, pack=None, audio=False):
     return dict(packages=packages, runs=runs)
 
 
+def recording(folder, run, step, title):
+    keyboards = {"evdev-us": "Persistent keyboard", "wtype": "Temporary keyboards", "xdotool": "X11"}
+    scale = run["scale"]
+    parts = []
+    state = run["states"][step]
+    app = "GTK" if run["client"] == "gtk" else "Glassloom"
+    action = "Button" if run["settings_action"] == "button" else "Ctrl-comma"
+    label = f'{app} · {action} · {keyboards[run["keyboard"]]}'
+    focus = state["focus"]
+    focused = f'{focus["name"]} ({focus["role"]})' if focus else "unavailable"
+    phrases = " ".join(state["phrases"])
+    faults = run["failures"].get(step, [])
+    verdict = "Missed" if faults else "Passed"
+    clip = base64.b64encode((folder/f"{step}.flac").read_bytes()).decode("ascii")
+    parts.append(f'<article><header><h3>{label}</h3><strong class="{verdict}">{verdict}</strong></header>'
+                 f'<p>Focus on {escape(focused)} · {int(state["active_audio_ms"])} ms of active audio</p>'
+                 f'<audio controls preload="none" aria-label="{title}, {label}, {scale}×" '
+                 f'src="data:audio/flac;base64,{clip}"></audio>'
+                 f'<p class="speech">{escape(phrases) or "No speech requested."}</p>')
+    if faults:
+        parts.append(f'<p class="Missed">{escape(", ".join(faults))}</p>')
+    parts.append('</article>')
+    return "\n".join(parts)
+
+
+def write_report(root, path):
+    """Generate readable transcripts and playable clips even without JavaScript."""
+    actions = dict(settings="Open Settings", filter="Type p", opened="Open library",
+                   list="Tab to Places", selected="Down to Pine", find="Find again")
+
+    def order(item):
+        key, spec = item
+        return spec["backend"] == "x11", spec["client"] == "gtk", spec["settings_action"] == "button", key
+
+    sections = []
+    for scale in (1, 2):
+        runs = {root/key: json.loads((root/key/"results.json").read_text())
+                for key, spec in sorted(cases(), key=order) if spec["scale"] == scale}
+        for step, title in actions.items():
+            sections.append(f'<section data-scale="{scale}" data-step="{step}"><h2>{title} at {scale}×</h2>')
+            for folder, run in runs.items():
+                if step not in run["states"]:
+                    continue  # The GTK control has no list.
+                sections.append(recording(folder, run, step, title))
+            sections.append('</section>')
+    options = ''.join(f'<option value="{key}">{value}</option>' for key, value in actions.items())
+    template = Path(__file__).with_name("library-keymap.html").read_text()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(template.replace("{{OPTIONS}}", options).replace("{{SECTIONS}}", "\n".join(sections)))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?", default=ARCHIVE)
     parser.add_argument("--pack", type=Path, help="convert raw WAV captures and save the reports")
     parser.add_argument("--audio", action="store_true", help="recompute active audio from FLAC with ffmpeg")
+    parser.add_argument("--report", type=Path, help="write an offline player with all transcripts and audio")
     args = parser.parse_args()
     summary = verify(args.root, args.pack, args.audio)
     path = (args.pack or args.root) / "summary.json"
@@ -88,5 +142,7 @@ if __name__ == "__main__":
         path.write_text(json.dumps(summary, indent=2) + "\n")
     else:
         assert summary == json.loads(path.read_text()), "recorded results changed"
+    if args.report:
+        write_report(path.parent, args.report)
     for name, run in summary["runs"].items():
         print(name, "failed " + ", ".join(run["failures"]) if run["failures"] else "passed")

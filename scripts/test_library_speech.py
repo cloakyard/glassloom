@@ -3,6 +3,7 @@ from datetime import datetime
 import json
 from pathlib import Path
 import runpy
+import tempfile
 import unittest
 
 
@@ -110,3 +111,14 @@ class LibrarySpeechTests(unittest.TestCase):
         report = recorded("x11-1")
         report["interrupted"] = dict(state="settings", orca_exit=-11, library_exit=None)
         self.assertEqual(failures(report), {"settings": ["interrupted"]})
+
+    def test_offline_report_includes_every_clip_and_missed_step(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "speech.html"
+            study["write_report"](study["ARCHIVE"], path)
+            page = path.read_text()
+        self.assertEqual(page.count('src="data:audio/flac;base64,'), 76)
+        self.assertEqual(page.count('<strong class="Missed">'), 14)
+        self.assertEqual(page.count('<section data-scale='), 12)
+        self.assertIn("No speech requested.", page)
+        self.assertNotIn("{{", page)

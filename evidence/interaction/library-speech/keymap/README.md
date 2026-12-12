@@ -30,10 +30,11 @@ Run the commands independently. A failing step returns a nonzero status and leav
 ./scripts/compare-linux --library --orca x11 target/speech/x11-shortcut
 ```
 
-The [verifier](../../../../scripts/verify-library-keymap.py) checks fixture identity and recomputes failures. Packing compares every decoded FLAC sample to the original WAV. With FFmpeg installed, use `--audio` to remeasure all 76 recordings. Reproducing the recorded failures validates the archive and leaves the underlying checks open.
+The [verifier](../../../../scripts/verify-library-keymap.py) checks fixture identity and recomputes failures. Packing compares every decoded FLAC sample to the original WAV. With FFmpeg installed, use `--audio` to remeasure all 76 recordings. Use `--report` to generate a self-contained player. Choose an action and scale to compare focus, speech and failures across runs. Without JavaScript the player shows all twelve groups. Reproducing the recorded failures validates the archive and leaves the underlying checks open.
 
 ```sh
 python3 scripts/verify-library-keymap.py target/speech --pack target/speech-archive
 python3 scripts/verify-library-keymap.py --audio
+python3 scripts/verify-library-keymap.py --report target/library-speech.html
 python3 -m unittest discover -s scripts -p test_library_speech.py
 ```
