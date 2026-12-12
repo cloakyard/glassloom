@@ -232,6 +232,8 @@ The default clipboard belongs to the system. Pass `.private_clipboard(board.clon
 
 Run `cargo run --locked -p glassloom --example library` in the macOS development workspace. Select a place, resize the window, then press Command-F and type “p”. Choose Next to select Pine. New Window opens a fresh list with Lake selected. Close it to return to Pine. The Linux and Windows examples use Ctrl-F.
 
+On the development branch, a Linux `GlassList` with one section uses its nonblank title as the accessible name. Choose a title that describes the whole list. After filtering, Tab announces “Places tree” and Down announces “Pine” in the [Orca replay](research.md#orca-speech-in-the-place-library). Lists with multiple sections keep their individual headings.
+
 Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `group.open(cx)` returns a task with the new window handle or an opening error. The example calls `.detach_and_log_err(cx)` as it opens the window. Create the search field and list selection inside the view factory so each window owns its state.
 
 ```rust
