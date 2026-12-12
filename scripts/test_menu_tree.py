@@ -45,6 +45,16 @@ class TreeTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "panels"):
             TREE["check_step"](self.rows["root"], "root", False, "None / 0")
 
+    def test_diagonal_must_cross_another_row(self):
+        self.rows["diagonal"]["crossing"] = [210, 170]
+        with self.assertRaisesRegex(AssertionError, "missed sibling"):
+            TREE["check_step"](self.rows["diagonal"], "diagonal", False, "Heavy / 1")
+
+    def test_hovering_a_sibling_must_eventually_replace_the_submenu(self):
+        self.rows["dwell"]["menus"].append("Style")
+        with self.assertRaisesRegex(AssertionError, "panels"):
+            TREE["check_step"](self.rows["dwell"], "dwell", False, "Heavy / 3")
+
     def test_press_through_activates_once(self):
         self.rows["drag"]["status"] = "Fine / 3"
         with self.assertRaisesRegex(AssertionError, "command count"):

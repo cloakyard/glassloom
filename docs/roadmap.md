@@ -175,7 +175,7 @@ A [follow-up on release](research.md#switch-release-and-final-pixels) brought me
 
 [GlassMenu](research.md#desktop-glass-menu) matches SwiftUI’s keyboard and pointer outcomes at 30 checkpoints per appearance. On Linux, disabled rows now clear both AT-SPI availability flags and expose no click action. [Preparing the first panel](research.md#first-menu-opening-on-linux) shortened all 24 matched software Vulkan openings. [Mixed windows](research.md#menus-and-switches-in-one-window) now prepare the switch first and retain the menu request in both paint orders. [Controls added later](research.md#controls-that-appear-later) can reuse a live window’s pipelines. [Immediate openings](research.md#immediate-menu-opening-during-shader-preparation) improved in 15 of 16 pairs with a smaller shader, though the live queue submission still took a median 310 ms. Skipping the worker draw did not reliably reduce that wait.
 
-[Submenus](research.md#nested-menu-commands) now share the calibrated lens and support keyboard search, press-through selection and focus restoration. The Linux replay passed 144 checkpoints across eight windows. Compare nested panels and opening motion with SwiftUI, verify native Windows and macOS behavior, and test physical pointer movement, spoken feedback and hardware Vulkan.
+[Submenus](research.md#nested-menu-commands) now share the calibrated lens and support keyboard search, press-through selection and focus restoration. The Linux replay passed 160 checkpoints across eight windows. Compare nested panels and opening motion with SwiftUI, verify native Windows and macOS behavior, and test physical pointer movement, spoken feedback and hardware Vulkan.
 
 ### Background colors and gradients
 

@@ -19,12 +19,14 @@ STEPS = {
     "rest": (0, None), "parent": (1, "Style"), "child": (2, "Ink"),
     "grandchild": (3, "Fine"), "back": (2, "Weight"), "root": (1, "Style"),
     "keyboard": (0, None), "prefix": (1, "Soundings"), "first": (1, "Depth contours"),
-    "last": (1, "Reset view"), "cycle": (1, "Soundings"), "held": (3, "Fine"),
+    "last": (1, "Reset view"), "cycle": (1, "Soundings"), "diagonal": (3, None),
+    "held": (3, "Fine"),
     "drag": (0, None), "accessible": (3, "Fine"), "invoked": (0, None),
-    "disabled": (3, None), "sibling": (1, "Soundings"), "outside": (0, None),
+    "disabled": (3, None), "sibling": (1, "Soundings"), "dwell": (1, "Soundings"),
+    "outside": (0, None),
 }
 IMAGES = ("rest", "parent", "child", "grandchild", "back", "root", "keyboard",
-          "held", "drag", "sibling", "outside")
+          "held", "drag", "sibling", "dwell", "outside")
 
 
 def read(path):
@@ -49,6 +51,13 @@ def check_step(data, name, opens_left, result):
     assert data["trigger_focused"] == (count == 0 and name != "rest"), ("trigger focus", name)
     items = data["items"]
     assert set(items) == {label for level in ROWS[:count] for label in level}, name
+    if name in ("diagonal", "dwell"):
+        # A direct jump to the destination would miss the bug entirely.
+        sibling = "Unavailable" if name == "diagonal" else "Soundings"
+        x, y, w, h = items[sibling]["rect"]
+        u, v = data["crossing"]
+        assert x < u < x+w and y < v < y+h, ("missed sibling", name, u, v)
+        assert (u < x+w/2) == opens_left, ("wrong direction", name, u)
     selected = set(PANELS[1:count])
     if focus:
         selected.add(focus)

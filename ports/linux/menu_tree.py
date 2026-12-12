@@ -77,7 +77,7 @@ def record(stage, last, result, image=False):
 
     focus = {"parent": "Style", "child": "Ink", "grandchild": "Fine", "back": "Weight",
              "root": "Style", "prefix": "Soundings", "first": "Depth contours", "last": "Reset view",
-             "cycle": "Soundings", "held": "Fine", "accessible": "Fine", "sibling": "Soundings"}.get(stage)
+             "cycle": "Soundings", "held": "Fine", "accessible": "Fine", "sibling": "Soundings", "dwell": "Soundings"}.get(stage)
     for attempt in range(18):
         data = observed()
         if attempt == 0:
@@ -99,9 +99,22 @@ def record(stage, last, result, image=False):
 
 
 with fixture_pointer(backend, scale, geometry) as pointer:
-    def move(name):
+    def center(name):
         x, y, w, h = rect(control(name))
-        pointer("move", round(x+w/2), round(y+h/2), delay=.15)
+        return round(x+w/2), round(y+h/2)
+
+    def move(name):
+        pointer("move", *center(name), delay=.15)
+
+    def cross(sibling):
+        # Head toward the lower rows of the open Style panel. Send a real
+        # intermediate motion event inside another root command.
+        x, y, width, _ = rect(control("Style"))
+        _, top, _, height = rect(control(sibling))
+        dx = 1 if rect(control("Ink"))[0] > x else -1
+        point = (round(x+width/2+dx*50), round(top+height/2))
+        pointer("move", *point, delay=.08)
+        return point
 
     control("Layers")
     pointer("move", 20, 300)
@@ -143,7 +156,14 @@ with fixture_pointer(backend, scale, geometry) as pointer:
     move("Layers")
     pointer("press")
     move("Style")
-    move("Weight")
+    # Resolve both positions before the gesture. AT-SPI round trips must
+    # not turn a drag into an unintentional pause on the intervening row.
+    destination = center("Weight")
+    crossing = cross("Unavailable")
+    pointer("move", *destination, delay=.15)
+    time.sleep(.32)
+    record("diagonal", "Fine", "Heavy / 1")
+    steps["diagonal"]["crossing"] = crossing
     move("Fine")
     record("held", "Fine", "Heavy / 1", True)
     pointer("release")
@@ -165,6 +185,11 @@ with fixture_pointer(backend, scale, geometry) as pointer:
     record("disabled", "Medium", "Heavy / 3")
     move("Soundings")
     record("sibling", "Soundings", "Heavy / 3", True)
+    move("Style")
+    dwelling = cross("Soundings")
+    time.sleep(.4)
+    record("dwell", "Soundings", "Heavy / 3", True)
+    steps["dwell"]["crossing"] = dwelling
     move("Style")
     control("Ink")
     pointer("move", 20, 300)

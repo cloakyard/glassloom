@@ -1341,7 +1341,7 @@ GlassMenu::new("layers", "Layers")
     .strength(0.35)
 ```
 
-Each panel inherits the same glass strength, window calibration, accent and opaque fallback. Hover over a parent row or press Right or Return to open it. Left and Escape return one level. Selecting a command closes every panel before the action runs. You can hold the trigger, move through the open panels and release over a command.
+Each panel inherits the same glass strength, window calibration, accent and opaque fallback. Hover over a parent row or press Right or Return to open it. Left and Escape return one level. Selecting a command closes every panel before the action runs. You can hold the trigger, move through the open panels and release over a command. When moving diagonally toward an open panel, you can cross adjacent rows without closing the panel. Pause over another row to select it.
 
 Type a prefix in the active panel to highlight a command. Repeating the initial cycles through matches. A pause longer than 750 ms starts a new prefix. Home and End select the first and last available commands. Try the [three-level example](research.md#nested-menu-commands) by appending `-- --submenus` to a command below.
 
