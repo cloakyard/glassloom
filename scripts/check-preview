@@ -248,6 +248,7 @@ done
 "$python" scripts/verify-slider-load.py evidence/performance/direct/slider --check-recorded
 "$python" scripts/verify-slider-load.py evidence/performance/direct/slider-dark --check-recorded
 regions=evidence/performance/regions
+"$python" scripts/verify-windows-menu-startup.py evidence/interaction/menu/windows-startup --check-recorded
 "$python" scripts/verify-menu-handoff.py evidence/interaction/menu/handoff --check-recorded
 "$python" scripts/verify-regions.py evidence/interaction/menu/timing/regions --direct --ordinary --finish --check-recorded
 for run in first repeat; do
