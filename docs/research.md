@@ -2405,6 +2405,16 @@ The [paired capture report](../evidence/interaction/menu/first-open/README.md) m
 
 One additional X11 pair began with a light trigger in a dark window. Its prepared opening took 1,291 ms against 739 ms cold. We retained the pair, added a check for the trigger appearance and repeated both launches. Black startup frames remain visible in some captures. The test covers a single menu on llvmpipe. It leaves early physical input, hardware GPU behavior and native opening motion open.
 
+#### Menus and switches in one window
+
+A menu used to lose its preparation request when a switch painted in the same frame. The switch shader was ready on press, but opening the menu still compiled a second pipeline during input. The [mixed window](../ports/linux/examples/glass_preparation.rs) reproduced this in either paint order.
+
+The scene now collects the distinct shader variants the visible controls request. After presenting the first frame, one worker uses a private 16 × 16 scene to prepare the switch lens. It publishes the prepared target and releases the switch from its temporary tinted face before drawing the menu surface. Each pipeline uses a shared initialization slot. An early menu can build the pipeline itself or reuse the worker’s build. A resize can reuse both slots as long as the texture format matches. The [offscreen replay](../ports/linux/examples/backdrop_regions.rs) checks input before either submission, between them and after both.
+
+The [window replay](../evidence/interaction/menu/mixed/README.md) compares pointer input with the preceding renderer. A window with one glass control and one opaque control requested only one variant. A window with only opaque, disabled, empty, motionless, fully clipped or transparent controls launched no worker. The controls still read calibration and sample the real backdrop at paint time. The worker has no copy of the displayed scene.
+
+This optimization applies when the controls request preparation together before the first live backdrop. It does not schedule another worker when a new control appears later or a glass target already exists. Hardware GPU drivers continue to use the general pipeline.
+
 #### Windows bitmap, color and shape comparisons
 
 The Windows Server 2022 client ran the same bitmap, gradient and shape examples as the Mac and Linux studies in light and dark at 96 DPI. The native reference is a key SwiftUI window on macOS 27.2.1 at 2× with standard accessibility settings. The grader converts embedded profiles to sRGB and compares the 1× pixels on the 2× reference grid. Pixel differences use a 0–255 scale. [Windows environment](../evidence/interaction/images/windows/environment.json) · [Windows inputs](../ports/windows/drawing.py) · [Drawing grader](../scripts/verify-windows-drawing.py)
