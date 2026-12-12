@@ -2780,6 +2780,8 @@ The [Layers workbench](integration.md#compare-overlapping-toolbars) uses the [fi
 
 The [paired layer sweep](../evidence/linux/calibration/README.md#paired-layer-sweep) also checks the first 6 pt below the isolated right group. Across the nine original positions in each appearance, SwiftUI darkened this band more than Glassloom on either backend. This is a difference from each renderer’s own bare control. The [native capture sequence](../reference/groups/layer-sweep.csv) adds matching raster text, negative gaps and return positions for a follow-up on a 2× Mac.
 
+The [group shadow study](../evidence/linux/calibration/README.md#group-shadow) separates the outer arcs from the first point of edge coverage. On the same photos, the shadow-only profile reduced mean absolute error in the change from the bare backdrop from 0.427 to 0.128 out of 255 in both appearances. Isolated faces were unchanged. The two paint orders expose a tradeoff. The next group samples the earlier shadow, and overlap error rose slightly in both appearances. The profile remains opt-in pending fresh Mac comparisons.
+
 ### Live type and layered glass
 
 The original dark overlap lost color where a second surface sampled the first. The [Metal](../patches/gpui-0.2.2-glass-shadows.patch) and [WGSL](../shaders/glass.wgsl) change uses the existing nine samples to restore some surrounding color in dark, moderately saturated regions. The adjustment fades out on flat fills, very saturated areas, neutral pages and boundaries between strongly different hues. It applies to active Regular groups at standard contrast, including single pairs. It adds no new texture reads. It does not detect another toolbar or inspect the content type.

@@ -378,3 +378,36 @@ python3 scripts/verify-calibration-sweep.py --check-recorded
 The verifier compares both desktops before storing a shared hash per window’s four live crops. The light WebPs preserve the bytewise XOR against the earlier fully filtered [Layers crops](layers). Dark matched those earlier captures exactly and reuses them. The regrade checks the saved pixels and hashes. It also checks the archived Mac window conditions and grades the 18 matched photo positions.
 
 The [new Mac procedure](../../../docs/integration.md#capture-a-native-layer-sweep) needs a graphical 2× Mac. A Linux test used temporary fixture images to exercise the exporter and importer. All 144 test tiles matched and all 288 live crops stayed identical after sharing toolbar placement between the probe and workbench. Those test tiles are excluded from the recorded evidence. New SwiftUI and Metal measurements of text, moving gaps and the return remain open, along with continuous motion and hardware checks.
+
+## Group shadow
+
+The [shadow-only profile](shadow/shadow.calibration) sets `group.shadow=1` and keeps all other settings at their defaults. The [workbench](shadow/workbench.png) shows the two isolated groups, both paint orders and the corresponding SwiftUI rows. The [Metal patch](../../../patches/gpui-0.2.2-glass-group-shadow.patch) and [portable shader](../../../shaders/glass.wgsl) darken the backdrop along the lower contour. The effect follows the screen’s vertical axis even when the group itself is vertical. Full strength sets an upper bound of 1.25% darkening before coverage and rounding. This is an empirical fit to recorded photographs. The same photographs were used to evaluate it.
+
+The [measurements](shadow/results.json) compare 18 forward positions with archived SwiftUI captures, nine per appearance. We subtracted the bare backdrop separately for each renderer. The outer arc score is the mean absolute difference between these changes in sRGB levels out of 255. We used the right group alone, on the outward lower quarter of each circle, at distances of 1 to 10 pt outside its nominal radius. This excludes both the joining region and the first point of edge coverage. The signed band below the toolbar uses the [earlier rectangle](#below-the-toolbar) and includes the keyline.
+
+| Measure | Light default | Light shadow | Dark default | Dark shadow |
+| --- | ---: | ---: | ---: | ---: |
+| Outer arc error | 0.427 | 0.128 | 0.427 | 0.128 |
+| Signed change below the toolbar | −0.145 | −0.597 | −0.017 | −0.469 |
+| Isolated face error | 4.620 | 4.620 | 5.884 | 5.884 |
+| Error inside the overlap | 8.278 | 8.280 | 7.439 | 7.447 |
+| Error in the effect of swapping order | 10.130 | 10.117 | 7.547 | 7.486 |
+
+The outer arc error decreased at every matched position. SwiftUI’s mean changes below the toolbar were −0.626 in light and −0.495 in dark. A later group can sample the earlier shadow. Overlap error rose at six positions per appearance and paint-order error rose at three light positions. Keep the default at zero. Repeat with independent images, moving groups and native hardware before changing the default.
+
+### Reproduce the shadow measurements
+
+Follow the [paired sweep procedure](#reproduction) with the shadow-only profile. Name captures like `light-coffee-shadow-000.png`. At step 000 in each scene and appearance, press **B** and capture a second window named like `light-coffee-default-000.png`. Press **B** again before continuing. Use a separate directory per desktop.
+
+```sh
+python3 scripts/verify-calibration-sweep.py --shadow --capture target/x11 target/wayland --output target/shadow
+python3 scripts/verify-calibration-sweep.py --shadow --check-recorded
+```
+
+All 288 live crops on X11 matched Wayland byte for byte on software Vulkan at 2×. Each desktop also reproduced all 128 returning crops and all 32 original default crops sampled at step 000. In isolation, only the area below the centerline outside the nominal circles changed. The verifier saves all nine stops as lossless XOR strips against the [original default crops](layers). It checks the SwiftUI rows during capture and regrades the saved pixels and hashes offline. Use the [native sweep](../../../docs/integration.md#capture-a-native-layer-sweep) for the missing Mac positions and an actual Metal run.
+
+### Renderer checks
+
+The [first](shadow/regions/first/summary.json) and [repeat](shadow/regions/repeat/summary.json) Vulkan runs on llvmpipe each matched all 192 full, bounded and direct snapshot comparisons plus 144 standalone and mixed comparisons. The group cases include a shadow with both frost and refraction disabled. The separate moving-thumb benchmark copied 48.00% to 94.36% fewer pixels with bounded snapshots. At 1920 × 1080, median serialized times for full, bounded and direct output were 14.10, 8.79 and 5.05 ms in the first run and 13.70, 8.80 and 5.31 ms in the repeat. These are offscreen timings.
+
+WGSL and generated HLSL passed the offscreen orientation, intensity, scope and clipping checks at 1×, 1.5× and 2× on llvmpipe. The [Windows run](https://github.com/cloakyard/glassloom/actions/runs/48962034973) passed the D3D11 WARP readback, including the shadow uniform and the probes above, inside and below a group. Physical GPU and fresh Metal measurements remain open.

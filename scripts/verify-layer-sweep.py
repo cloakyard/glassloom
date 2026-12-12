@@ -59,6 +59,18 @@ def bottom_band(tiles):
                 peak=int(np.abs(delta).max()))
 
 
+def shadow_error(live, native, gap):
+    """Compare changes from the bare control on the outward lower arcs at 2×."""
+    y, x = np.ogrid[:168, :400]
+    dx, dy = abs(x + .5 - 272) - (44 + gap), y + .5 - 100
+    radius = np.hypot(dx, dy)
+    # Exclude the bridge, the inner face and the first point of edge coverage.
+    mask = (dx > 0) & (dy > 0) & (radius >= 46) & (radius < 64)
+    def delta(tiles):
+        return tiles[2][mask].astype(float) - tiles[0][mask]
+    return layers["mae"](delta(live) - delta(native))
+
+
 def grade(native, metal, paper, shift, gap):
     for tiles in (native, metal):
         layers["check_position"](tiles[1:], paper, shift, gap, bare=tiles[0])
@@ -67,6 +79,7 @@ def grade(native, metal, paper, shift, gap):
         raise ValueError("Unmatched bare controls")
     return dict(offset_pt=shift, gap_pt=gap, bare_mae=background,
                 swiftui_below=bottom_band(native), metal_below=bottom_band(metal),
+                metal_shadow_mae=shadow_error(metal, native, gap),
                 **layers["scores"](metal[1:], native[1:], gap))
 
 
@@ -105,8 +118,11 @@ def verify_theme(directory, theme, names, comparisons=None):
                     row["linux"] = {}
                     for label, samples in comparisons[scene].items():
                         views = samples[step // 16]
-                        layers["check_position"](views, paper, shift, gap)
-                        row["linux"][label] = layers["scores"](views, a[1:], gap)
+                        layers["check_position"](views, paper, shift, gap, shadow=label == "shadow")
+                        tiles = np.stack([layers["backdrop"](paper, shift), *views])
+                        row["linux"][label] = dict(shadow_mae=shadow_error(tiles, a, gap),
+                                                   below=bottom_band(tiles),
+                                                   **layers["scores"](views, a[1:], gap))
             except ValueError as error:
                 raise ValueError(f"{theme} {key}: {error}") from error
             if step <= 64:

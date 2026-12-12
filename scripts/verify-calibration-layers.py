@@ -146,7 +146,7 @@ def backdrop(artwork, shift):
     return artwork[y:y+168, x:x+400]
 
 
-def check_position(tiles, artwork, shift, gap, *, bare=None):
+def check_position(tiles, artwork, shift, gap, *, bare=None, shadow=False):
     paper = backdrop(artwork, shift)
     if bare is not None:
         # The Mac display transform can round colors. Compare to the captured
@@ -161,7 +161,7 @@ def check_position(tiles, artwork, shift, gap, *, bare=None):
         raise ValueError("The last opaque sibling changed")
     # The SwiftUI shadow extends into the bottom band. Keep the complete top
     # strip and the bottom left corner clear even at the widest pair.
-    width = 12 if bare is not None else paper.shape[1]
+    width = 12 if bare is not None or shadow else paper.shape[1]
     if not np.all(tiles[:, :12] == paper[:12]) or not np.all(tiles[:, -12:, :width] == paper[-12:, :width]):
         raise ValueError(f"Uncovered artwork does not match shift {shift}")
     for k, side in enumerate((-1, 1)):

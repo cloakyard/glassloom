@@ -2123,14 +2123,19 @@ Press **G** or choose **Stripes** in the [workbench](#try-the-calibration-workbe
 
 Adjust **Group refraction scale** or set `GlassParameter::GroupRefractionScale` in your profile. A surface with two or more members multiplies `surface.refraction` by `refraction.scale` and `group.refraction.scale`. The group multiplier accepts 0 to 2 and defaults to 1, including in older profiles. Set it to zero to check the group without refraction. Single surfaces, standalone buttons, menus and lifted thumbs keep their previous values.
 
-For finer control, keep the group scale at 1 and try the [edge profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/group-edge/tuned.calibration). Pass a copy of the file as the workbench path and press **L**. **B** compares with the original rendering at the same position. Both settings range from 0 to 1 and default to 0. Older profiles inherit those defaults.
+For finer control, keep the group scale at 1 and try the [edge profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/group-edge/tuned.calibration). Pass a copy of the file as the workbench path and press **L**. **B** compares with the original rendering at the same position. The three group settings below range from 0 to 1 and default to 0. Older profiles inherit those defaults.
 
 | Parameter | Profile key | Effect at 1 |
 | --- | --- | --- |
 | `GroupEdgeFalloff` | `group.edge.falloff` | Changes how displacement decays near the edge. Mixed circles share part of the largest radius at the outermost edge. |
 | `GroupEdgeFilter` | `group.edge.filter` | Softens fine detail where the ray changes fastest. The filter fades out 2 pt inside the glass. |
+| `GroupShadow` | `group.shadow` | Casts a soft shadow below the group. It fades to zero within 10 pt of the contour, even on a vertical toolbar. |
 
-The inspector shows each setting in steps of 1/255, the precision shared by the renderers. Try one at a time to distinguish displacement from sampling. The effect peaks at Regular and fades toward Clear and Frosted. It stays off for inactive, non-refracting, opaque and increased-contrast glass. The [measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#group-edge-control) cover paired buttons and mixed trios. A custom `gpui::GlassLens` literal now needs `group_edge: Default::default()` for the original behavior.
+The inspector adjusts each setting in steps of 1/255. The effects peak at Regular and fade toward Clear and Frosted. Inactive windows, opaque surfaces and increased contrast suppress them. Falloff and filtering require refraction. The [edge measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#group-edge-control) cover pairs and mixed trios.
+
+To isolate the shadow, load the [shadow profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/shadow/shadow.calibration) and press **A** for Layers. Compare the area below the right pair with **B**. In your app, use `profile.set(GlassParameter::GroupShadow, 1.)?`. The shadow works with `.refraction(false)` and respects the parent clip. Allow 10 pt of clearance around the group to see the entire effect. The [photo comparison](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#group-shadow) also shows how a later group picks up this shadow.
+
+If you construct a patched `gpui::GlassLens` directly, use `group_edge: Default::default()` for the original behavior. For custom values, use `gpui::GlassGroupEdge::new(falloff, filtering).with_shadow(amount)`. Existing two-argument constructor calls keep the shadow off. Direct `GlassGroupEdge` literals need the new byte field `shadow: 0` to retain their previous appearance.
 
 Press **T** for **Sweep**. Read left to right across the rows. Each sample moves the background by 2 pt. The last sample returns to the starting stripe pattern. Use **B** to compare defaults and **S** to save your edits. For measurement, keep the window active at 2× with standard contrast and transparency. Move the pointer off the glass and save the full client area as a PNG at its original resolution, without color conversion.
 
@@ -2172,11 +2177,12 @@ python3 scripts/verify-calibration-layers.py --check-recorded
 
 #### Capture a native layer sweep
 
-On a 2× Mac with macOS 26 or later, allow screen recording and keep the test windows active. Use standard contrast, transparency and motion. From a prepared checkout, run one of these commands. The second uses the [paired profile](#tune-glass-by-appearance) for Metal. SwiftUI uses the standard Regular material in both runs.
+On a 2× Mac with macOS 26 or later, allow screen recording and keep the test windows active. Use standard contrast, transparency and motion. From a prepared checkout, choose the default, [paired](#tune-glass-by-appearance) or shadow-only Metal profile. SwiftUI uses standard Regular glass in every run.
 
 ```sh
 ./scripts/compare-groups --layer-sweep
 ./scripts/compare-groups --calibration evidence/linux/calibration/filter/paired.calibration --layer-sweep
+./scripts/compare-groups --calibration evidence/linux/calibration/shadow/shadow.calibration --layer-sweep
 ```
 
 Each run visits nine stops on Coffee, Cat, Rocket and Text in both appearances. It captures the bare background, each toolbar alone and both paint orders. The text is the same raster image in both renderers. The verifier checks focus, display profile, artwork, symbol positions and the foreground mark, then writes `layer-sweep.json` and two sRGB atlases in the printed run directory. The measurements cover settled positions. For the return, the verifier keeps the actual frames and reports how far they differ from the corresponding forward frames.
@@ -2188,7 +2194,7 @@ python3 scripts/verify-calibration-sweep.py --check-recorded --native "$RUN"
 GLASSLOOM_LAYER_REFERENCE="$RUN" cargo run --locked -p glassloom --example calibration
 ```
 
-The first command writes `layer-sweep-linux.json` alongside the Mac captures. It compares the original, fully filtered and paired profiles. In the workbench press **A** for Layers, **T** for the gap sweep and **N** for each stop. **D** changes the backdrop. The reference row appears only at the captured step and gap. Without `GLASSLOOM_LAYER_REFERENCE` the workbench uses the bundled photo references. See the [Linux measurements and capture instructions](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#paired-layer-sweep).
+The first command writes `layer-sweep-linux.json` alongside the Mac captures. It compares the original, fully filtered, paired and shadow-only profiles. The shadow score measures each renderer’s change from its own bare backdrop, 1 to 10 pt outside the lower arcs. In the workbench press **A** for Layers, **T** for the gap sweep and **N** for each stop. **D** changes the backdrop. The reference row appears only at the captured step and gap. Without `GLASSLOOM_LAYER_REFERENCE` the workbench uses the bundled photo references. See the [Linux measurements and capture instructions](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#paired-layer-sweep).
 
 ### Replay the preference comparison
 

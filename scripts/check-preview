@@ -248,6 +248,7 @@ for run in first repeat; do
     "$python" scripts/verify-regions.py "evidence/performance/lens/$run" --direct --check-recorded
     "$python" scripts/verify-regions.py "evidence/interaction/clear-capsules/timing/regions/$run" --direct --ordinary --check-recorded
     "$python" scripts/verify-regions.py "evidence/linux/calibration/group-edge/regions/$run" --direct --ordinary --check-recorded
+    "$python" scripts/verify-regions.py "evidence/linux/calibration/shadow/regions/$run" --direct --ordinary --check-recorded
 done
 "$python" - "$regions/slider" "$capsules/slider-dark-wayland-2" <<'END'
 from pathlib import Path
@@ -275,6 +276,7 @@ slider=evidence/interaction/slider
 "$python" scripts/verify-calibration-layers.py --check-recorded
 "$python" scripts/verify-calibration-filter.py --check-recorded
 "$python" scripts/verify-calibration-sweep.py --check-recorded
+"$python" scripts/verify-calibration-sweep.py --shadow --check-recorded
 "$python" scripts/verify-slider-tracking.py "$slider/tracking" --check-recorded
 "$python" scripts/verify-slider-travel.py "$slider/travel" --check-recorded
 "$python" scripts/verify-stepped-swiftui.py "$slider/stepped" --check-recorded

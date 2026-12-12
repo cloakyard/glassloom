@@ -102,8 +102,13 @@ class LayerSweepTests(unittest.TestCase):
             receipt = dict(info, appearance="NSAppearanceNameAqua", keyWindow=True, applicationActive=True)
             (metal / "conditions.json").write_text(json.dumps({f"{name}.png": receipt for name in names}))
             verify = sweep["verify_theme"]
+            profiles = {"full": frames[:, 1], "shadow": frames[:, 0].copy()}
+            profiles["shadow"][:, 1, 150:161, 325:344] = 0
             with patch.dict(verify.__globals__, SCENES=("text",), poses=lambda: iter(poses)):
-                results, atlas = verify(root, "light", names, {"text": {"full": frames[:, 1]}})
+                results, atlas = verify(root, "light", names, {"text": profiles})
+            scores = results["text"]["0"]["linux"]
+            self.assertEqual(scores["full"]["shadow_mae"], 0)
+            self.assertGreater(scores["shadow"]["shadow_mae"], 0)
             self.assertEqual(results["text"]["16"]["gap_pt"], -8)
             self.assertEqual(results["text"]["16"]["order_error"], 0)
             self.assertGreater(results["text"]["16"]["linux"]["full"]["order_error"], 0)
