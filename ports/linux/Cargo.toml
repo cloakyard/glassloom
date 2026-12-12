@@ -24,7 +24,7 @@ gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 [dev-dependencies]
 image = { version = "0.25", default-features = false, features = ["png", "webp"] }
 serde = { version = "1", features = ["derive"] }
-rustix = { version = "1", features = ["time"] }
+rustix = { version = "1", features = ["fs", "time"] }
 bytemuck = "1"
 pollster = "0.4"
 serde_json = "1"
@@ -32,7 +32,9 @@ gpui_wgpu = { path = "../../.deps/zed-linux/crates/gpui_wgpu", features = ["glas
 gpui_linux = { path = "../../.deps/zed-linux/crates/gpui_linux" }
 env_logger = "0.11"
 wayland-client = "0.31"
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+xkbcommon = "0.8"
 
 [profile.dev]
 debug = 0

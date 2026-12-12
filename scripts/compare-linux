@@ -92,13 +92,29 @@ elif [ "${1:-}" = --library ]; then
     elif [ "${1:-}" = --orca ]; then
         library_settings=orca; shift
         isolated_keymap=0
+        fixed_keymap=0
+        orca_client=glassloom
+        orca_button=0
         case "${1:-}" in
-            x11|wayland) orca_backend=$1; shift ;;
+            x11) orca_backend=x11; shift ;;
+            wayland) orca_backend=wayland; fixed_keymap=1; shift ;;
             *) echo 'Expected --library --orca x11 or --library --orca wayland' >&2; exit 2 ;;
         esac
-        if [ "${1:-}" = --isolated-keymap ]; then
-            [ "$orca_backend" = wayland ] || { echo '--isolated-keymap requires Wayland' >&2; exit 2; }
-            isolated_keymap=1; shift
+        while [ "$#" -gt 0 ]; do
+            case "$1" in
+                --isolated-keymap|--wtype)
+                    [ "$orca_backend" = wayland ] || { echo "$1 requires Wayland" >&2; exit 2; }
+                    fixed_keymap=0
+                    if [ "$1" = --isolated-keymap ]; then isolated_keymap=1; fi ;;
+                --settings-button) orca_button=1 ;;
+                --gtk) orca_client=gtk ;;
+                --*) echo "Unknown Orca option: $1" >&2; exit 2 ;;
+                *) break ;;
+            esac
+            shift
+        done
+        if [ "$orca_client" = gtk ] && [ "$orca_button" = 1 ]; then
+            echo 'The GTK control has no Settings button' >&2; exit 2
         fi
     elif [ "${1:-}" = --settings-return ]; then library_settings=return; shift; fi
 elif [ "${1:-}" = --search ]; then
@@ -242,6 +258,7 @@ docker build -t "$image" ports/linux
 binary="/build/debug/examples/$example"
 set -- --example "$example"
 if [ "$presentation" = 1 ]; then set -- "$@" --features presentation-probe; fi
+if [ "${fixed_keymap:-0}" = 1 ]; then set -- "$@" --example fixture_keyboard; fi
 if [ "$installed" != 0 ]; then
     # The consumer check built this binary in the Linux target volume.
     binary=/build/debug/glassloom-app
@@ -285,7 +302,9 @@ if [ "$library_settings" = orca ]; then
     status=0
     for scale in 1 2; do
         dir="$out/$backend-$scale"
-        run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_SETTINGS=orca -e GLASS_ORCA_ISOLATED_KEYMAP="$isolated_keymap" || status=$?
+        run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_SETTINGS=orca -e GLASS_ORCA_ISOLATED_KEYMAP="$isolated_keymap" \
+            -e GLASS_ORCA_FIXED_KEYMAP="$fixed_keymap" -e GLASS_ORCA_CLIENT="$orca_client" \
+            -e GLASS_ORCA_BUTTON="$orca_button" || status=$?
     done
     echo "Orca speech reports and monitor recordings in $out"
     exit "$status"

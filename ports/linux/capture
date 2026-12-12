@@ -104,9 +104,11 @@ SWAY
         export GLASS_ORCA_DISPLAY
     fi
     # Keep seat keyboard focus when a short-lived wtype command disconnects.
-    wtype -s 120000 &
-    manager_pid=$!
-    sleep .3
+    if [[ ${GLASS_ORCA_FIXED_KEYMAP:-0} != 1 ]]; then
+        wtype -s 120000 &
+        manager_pid=$!
+        sleep .3
+    fi
     rect() { swaymsg -t get_tree | jq -cer --arg title "$title" '.. | objects | select(.name? == $title) | .rect'; }
     focus_fixture() { swaymsg "[title=\"^$title$\"]" focus >/dev/null; }
     focus_companion() { swaymsg '[title="^Glass focus fixture$"]' focus >/dev/null; }
