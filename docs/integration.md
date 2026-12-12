@@ -1338,6 +1338,8 @@ For a [native comparison](research.md#desktop-glass-menu), use a 2× Mac with Ke
 
 Windows UI Automation clients can invoke the menu button, focus an enabled command to highlight it, then press Return or invoke it directly. Escape closes the menu and returns focus to the trigger. [Windows comparison](research.md#windows-menu-activation)
 
+On Linux software Vulkan, a visible, enabled glass trigger can [prepare the first panel](research.md#first-menu-opening-on-linux) automatically. Opaque menus and Reduce Transparency skip that work. A switch’s press animation has priority when both request preparation together. The panel uses the current window calibration when it opens.
+
 Recheck saved captures with NumPy and Pillow 10.1 or newer. Use Docker for a fresh Linux run.
 
 ```sh

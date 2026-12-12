@@ -2395,6 +2395,16 @@ The [verifier](../scripts/verify-menu.py) checks the focus receipt and a ring pi
 
 Linux runs used the [example](../crates/glassloom/examples/menu.rs) with software Vulkan. X11 and Wayland produced identical pixels at each scale in [light](../evidence/interaction/menu/linux/light/results.json) and [dark](../evidence/interaction/menu/linux/dark/results.json) at 1× and 2×. AT-SPI exposed all four menu items, opened the popup and invoked Soundings once. Currents had no click action. The original adapter exported Currents as enabled. The [new Linux replay](#linux-accessibility-cache-and-disabled-controls) confirmed that the adapter now clears both availability flags. These checks cover accessible actions and settled pixels. They leave keyboard and pointer replay on Linux open.
 
+#### First menu opening on Linux
+
+A closed menu normally paints only its trigger. On software Vulkan the first activation used to compile the ordinary glass pipeline on demand. Visible, enabled glass triggers can now request a private 16 × 16 draw after the first presentation. The switch’s lifted lens has priority if both controls request preparation in the same frame. The renderer starts at most one worker for the window and skips it when a live glass target exists.
+
+In the first experiment, four of twelve prepared X11 windows compiled the pipeline twice when input arrived before the worker finished. The worker and the first real draw now share a single pipeline slot for the same texture format. The renderer takes a finished target if available. An early draw can still wait on compilation of that pipeline, but it can proceed without receiving the worker’s target. All 24 prepared windows built the pipeline once, including two late handoffs.
+
+The [paired capture report](../evidence/interaction/menu/first-open/README.md) measures from the AT-SPI action to the first observed panel, including screenshot overhead. Light and dark medians fell from 832 to 393 ms and 763 to 418 ms on X11, and from 726 to 306 ms and 712 to 257 ms on Wayland. All 144 settled frames matched the preceding build on this host. The median from launch to first panel sample fell from 3,320 to 2,920 ms. Two of 24 matched pairs took longer from launch.
+
+One additional X11 pair began with a light trigger in a dark window. Its prepared opening took 1,291 ms against 739 ms cold. We retained the pair, added a check for the trigger appearance and repeated both launches. Black startup frames remain visible in some captures. The test covers a single menu on llvmpipe. It leaves early physical input, hardware GPU behavior and native opening motion open.
+
 #### Windows bitmap, color and shape comparisons
 
 The Windows Server 2022 client ran the same bitmap, gradient and shape examples as the Mac and Linux studies in light and dark at 96 DPI. The native reference is a key SwiftUI window on macOS 27.2.1 at 2× with standard accessibility settings. The grader converts embedded profiles to sRGB and compares the 1× pixels on the 2× reference grid. Pixel differences use a 0–255 scale. [Windows environment](../evidence/interaction/images/windows/environment.json) · [Windows inputs](../ports/windows/drawing.py) · [Drawing grader](../scripts/verify-windows-drawing.py)
