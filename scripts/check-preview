@@ -270,6 +270,7 @@ slider=evidence/interaction/slider
 "$python" scripts/verify-slider-motion.py "$slider/motion" --check-recorded
 "$python" scripts/verify-slider-motion.py "$slider/motion/repeat" --check-recorded
 "$python" scripts/verify-calibration-motion.py --check-recorded
+"$python" scripts/verify-calibration-stripes.py --check-recorded
 "$python" scripts/verify-slider-tracking.py "$slider/tracking" --check-recorded
 "$python" scripts/verify-slider-travel.py "$slider/travel" --check-recorded
 "$python" scripts/verify-stepped-swiftui.py "$slider/stepped" --check-recorded

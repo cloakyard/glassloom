@@ -128,3 +128,70 @@ python3 scripts/verify-calibration-motion.py --capture evidence/linux/calibratio
 python3 scripts/verify-calibration-motion.py --check-recorded
 python3 scripts/test_calibration_motion.py
 ```
+
+## Group refraction
+
+The [workbench](../../../docs/integration.md#measure-group-refraction) at `6d486848` uses the production toolbar with two 44 pt circles, an 8 pt gap and 32 pt joining spacing. The exposed blue and orange stripes match the stored Mac display RGB values, (55, 83, 136) and (230, 162, 68). The samples use a key window, Regular glass, 2× scale and standard accessibility settings. These comparisons use captured RGB bytes. They do not establish a color match across calibrated displays.
+
+### What moves
+
+The [first Mac run](../../interaction/refraction/scroll) and [repeat](../../interaction/refraction/scroll-repeat) each move the backdrop 64 pt forward and back in 1 pt steps. The [verifier](../../../scripts/verify-calibration-stripes.py) matches actual presentations by the exposed stripe above the glass. It grades each 32 pt period independently. The first dark Metal run skipped command 2. Its first period remains unscored. Both directions of the repeat have all 128 commands in each appearance. Across all complete periods the mean displacement error for recorded Metal against SwiftUI was 0.238–0.239 pt in light and 0.225 pt in dark.
+
+For the first forward period in the light repeat, SwiftUI shifted the stripe 17.452 pt at the leftmost sample, 0.25 pt inside the glass. Metal shifted it 18.108 pt. Both exceed half a stripe period. The [shared phase calculation](../../../scripts/stripe_metrics.py) measures the first harmonic of red minus blue over 16 positions, every 2 pt. It compares the centerline with the bare row at the same column and unwraps the phase from the interior toward the edge. The [report](stripes/results.json) gives all 20 depths on each side in points. Positive displacement is inward.
+
+The seventeenth position checks the return and completes the last change. The verifier checks the stripe order, exposed colors, white symbols and contrast. It allows up to 1.5 / 255 mean RGB difference from the initial tile on return because grid cells occupy different pixel positions. The face excludes the center 6 pt around each icon and the outer 2 pt. The rim covers the outer arcs from 2 pt inside to 1 pt outside. Color is mean absolute RGB error over the 16 distinct positions. Change is the mean absolute difference between corresponding signed RGB changes across 16 transitions. Neither score measures frame cadence.
+
+### Linux measurements
+
+The 930 × 658 pt X11 sweeps and same-size Wayland repeats had identical RGB pixels across all 17 tiles for each of four profiles in each appearance. The table compares those samples with the first forward period of the SwiftUI repeat. Color and change errors are in channel levels out of 255.
+
+| Appearance and group scale | Mean bend error (pt) | Max bend error (pt) | Face color | Face change | Rim color | Rim change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Light 1](stripes/light.png) | 0.243 | 1.020 | 5.940 | 4.565 | 8.221 | 4.834 |
+| [Light 0.97](stripes/light-0.97.png) | 0.181 | 0.934 | 5.949 | 4.577 | 7.856 | 3.937 |
+| [Dark 1](stripes/dark.png) | 0.209 | 1.076 | 4.982 | 2.583 | 7.848 | 4.512 |
+| [Dark 0.97](stripes/dark-0.97.png) | 0.153 | 1.101 | 4.987 | 2.594 | 7.416 | 3.478 |
+
+The [0.97 profile](stripes/reduced.calibration) was selected after trying 0.95, 0.97, 0.98, 0.99, 1.01 and 1.02. It lowered mean bend and rim errors in both appearances. Face errors increased slightly and the worst dark displacement increased. The [zero profile](stripes/zero.calibration) left less than 0.5 pt apparent displacement at every depth. With [saturation alone at 0.7](stripes/saturation.calibration), face error increased to 12.184 in light and 10.777 in dark while mean bend error stayed within 0.001 pt of the defaults.
+
+At 940 × 682 pt on Wayland, mean displacement error changed from [0.226](stripes/light-resized.png) to [0.163 pt](stripes/light-resized-0.97.png) in light and from [0.214](stripes/dark-resized.png) to [0.162 pt](stripes/dark-resized-0.97.png) in dark. Returning to the original window size restored the default grid exactly in both appearances.
+
+### Fixed-position playback
+
+In X11 at 930 × 658 pt, the workbench paused at every even step from 0 through 32. **B** switched between the edited and default profile at each position. Each lossless WebP strip stores 17 sets of three 320 × 128 px crops in SwiftUI, Metal and live order. Both reference lanes matched the Mac frames byte for byte in all 68 captures. The final live tile exactly matched the first tile in each sequence.
+
+| Profile | Mean bend error (pt) | Max bend error (pt) | Face color | Face change | Rim color | Rim change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Light 1](stripes/light-fixed.webp) | 0.245 | 0.962 | 5.969 | 2.790 | 8.234 | 4.122 |
+| [Light 0.97](stripes/light-fixed-0.97.webp) | 0.176 | 1.054 | 5.973 | 2.797 | 7.863 | 3.212 |
+| [Dark 1](stripes/dark-fixed.webp) | 0.216 | 1.057 | 4.971 | 2.287 | 7.851 | 4.399 |
+| [Dark 0.97](stripes/dark-fixed-0.97.webp) | 0.168 | 1.064 | 4.976 | 2.300 | 7.411 | 3.356 |
+
+At a fixed position the worst error with the edited profile is 0.75 pt inside the edge in both appearances. Keep the default at 1. The sweep is helpful for quick comparisons. Use the fixed position for small differences, particularly for face changes between samples.
+
+### Three-button checks
+
+The offscreen check reads the exposed row of the [horizontal](../../interaction/refraction/texture) and [vertical](../../interaction/refraction/texture-vertical) SwiftUI fixtures and repeats it across each input. It draws all four layouts in the [original order](../../../scripts/toolbar_metrics.py) at a fixed position. Displacement uses the 16 pt stripes only. Face and outer arc measurements also cover the 10 and 20 pt stripe widths with unequal gaps and the eight-color sequence. Their masks are the ones used in the original texture study. Compare like fixtures across profiles.
+
+WGSL and HLSL via glslang and SPIR-V gave the same rounded results on llvmpipe with OpenGL. The table shows default → 0.97. Each mean covers both sides of all four trios. Averages hide regressions. For example, the vertical 60, 36, 52 pt trio in light mode went from 0.299 to 0.313 pt. Rim color and rim change errors decreased across all patterns while face change errors increased.
+
+| Appearance and reports | Axis | Mean bend error (pt) | Max bend error (pt) |
+| --- | --- | ---: | ---: |
+| Light [WGSL](stripes/stripes-wgsl-light.json) · [HLSL](stripes/stripes-hlsl-light.json) | Horizontal | 0.290 → 0.260 | 2.123 → 2.147 |
+| Light | Vertical | 0.294 → 0.275 | 2.375 → 2.408 |
+| Dark [WGSL](stripes/stripes-wgsl-dark.json) · [HLSL](stripes/stripes-hlsl-dark.json) | Horizontal | 0.251 → 0.242 | 2.032 → 2.066 |
+| Dark | Vertical | 0.247 → 0.237 | 1.993 → 2.003 |
+
+### Reproduce the comparisons
+
+The [workbench guide](../../../docs/integration.md#measure-group-refraction) explains how to capture a sweep and the first playback period. The optional `--save-tiles` flag retains the three measured rows from each paused capture. The first command below checks the archived pair studies with Pillow and NumPy. For the last two commands, use the WebGPU measurement environment and repeat with `evidence/macos/dark`. The offscreen command takes a multiplier from 0 to 2 and emits a JSON report. It compares that value with 1 using the default finish.
+
+```sh
+python3 scripts/verify-calibration-stripes.py --check-recorded
+python3 scripts/verify-calibration-stripes.py --capture target/sweep.png --appearance light
+python3 scripts/verify-calibration-stripes.py --playback target/positions --save-tiles target/positions.webp
+python3 scripts/check_wgsl.py evidence/macos --group-refraction-scale 0.97
+python3 scripts/check_wgsl.py evidence/macos --hlsl --group-refraction-scale 0.97
+```
+
+These checks cover software rendering and archived Mac presentations. Repeat the edited profiles on native Metal, D3D11 and physical GPUs. A new default also needs checks on real content and changing gaps.

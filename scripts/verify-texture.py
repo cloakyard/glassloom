@@ -1,95 +1,14 @@
 #!/usr/bin/env python3
 """Measure moving stripe displacement and color against paired SwiftUI toolbar frames."""
 import argparse
-import csv
 import json
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from toolbar_metrics import LAYOUTS, lane, rim_samples, specimen
-
-ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "evidence/interaction/refraction"
-with (ROOT / "reference/groups/texture.csv").open() as f:
-    CASES = list(csv.DictReader(f))
-NAMES = [c["name"] for c in CASES]
-SIZE = 640
-COLUMNS = 6
-
-
-def images(folder):
-    # Store only the square specimen, dropping title bar margins. WebP is lossless.
-    atlas = folder / "frames.webp"
-    if not atlas.exists() or any(p.stat().st_mtime > atlas.stat().st_mtime for p in folder.glob("*.png")):
-        sheet = Image.new("RGB", (COLUMNS*SIZE, ((len(CASES)+COLUMNS-1)//COLUMNS)*SIZE))
-        for i, name in enumerate(NAMES):
-            with Image.open(folder/(name+".png")) as im:
-                assert im.width in (896, 900) and im.height >= SIZE
-                sheet.paste(im.crop((im.width//2-320, 0, im.width//2+320, SIZE)), (i%COLUMNS*SIZE, i//COLUMNS*SIZE))
-                if i == 0:
-                    profile = im.info["icc_profile"]
-                assert profile == im.info["icc_profile"], name
-        sheet.save(atlas, lossless=True, method=2, icc_profile=profile)
-    with Image.open(atlas) as im:
-        a = np.asarray(im)
-        return a.reshape(-1, SIZE, COLUMNS, SIZE, 3).transpose(0, 2, 1, 3, 4).reshape(-1, SIZE, SIZE, 3)[:len(CASES)], im.info["icc_profile"]
-
-
-def conditions(folder, theme, native=None):
-    info = json.loads((folder/"conditions.json").read_text())
-    if native is None:
-        assert info["dark"] == (theme == "dark") and info["key"] and info["scale"] == 2
-        assert not any(info[k] for k in ("reduceMotion", "reduceTransparency", "increaseContrast"))
-        return info
-    assert set(info) == {n+".png" for n in NAMES}
-    for state in info.values():
-        assert state["applicationActive"] and state["keyWindow"]
-        assert state["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
-        assert all(state[k] == native[k] for k in ("os", "scale", "reduceMotion", "increaseContrast", "reduceTransparency"))
-
-
-def masks(gaps):
-    y, x = np.ogrid[:SIZE, :SIZE]
-    face = np.zeros((SIZE, SIZE), dtype=bool)
-    rim, icons = face.copy(), face.copy()
-    for row, sizes in enumerate(LAYOUTS):
-        cy = row*160 + 80
-        for offset, radius in zip(lane(sizes, gaps, 2)[0], sizes):
-            dx, dy = x-320-offset+.5, y-cy+.5
-            face |= (dx**2 + dy**2 < (radius-4)**2) & ((abs(dx)>10) | (abs(dy)>10))
-            icons |= (abs(dx) < 2) & (abs(dy) < 2)
-        for yy, xx, _ in rim_samples(sizes, gaps, outer_only=True):
-            rim[cy+yy, 320+xx] = True
-    return face, rim, icons
-
-
-def displacement(frames):
-    # The first harmonic of red minus blue gives stripe phase. Start inside the
-    # face, where the bend is small, and unwrap toward the edge across one period.
-    assert [int(c["offset_pt"]) for c in CASES[:16]] == list(range(0, 32, 2))
-    wave = np.exp(2j*np.pi*np.arange(16)/16)
-
-    def phase(y, x):
-        rgb = frames[:16, y, x].astype(float)
-        return wave @ (rgb[..., 0]-rgb[..., 2])
-
-    profiles = []
-    for row, sizes in enumerate(LAYOUTS):
-        offsets = lane(sizes, 8, 2)[0]
-        for side, index in ((-1, 0), (1, 2)):
-            x = 320 + offsets[index] + side*(sizes[index]-np.arange(20, 0, -1)) - int(side < 0)
-            # Sample centers at 9.75, 9.25, ... 0.25 pt inward from the exposed edge.
-            face, bare = phase(row*160+80, x), phase(324, x)
-            assert min(abs(face)) > 120 and min(abs(bare)) > 120
-            delta = np.unwrap(np.angle(face*bare.conj())) * (-side*32/(2*np.pi))
-            profiles.append(delta[::-1])
-    return np.array(profiles)
-
-
-def mae(a, b):
-    return round(float(np.mean(abs(a.astype(float)-b))), 3)
+from stripe_metrics import BASE, CASES, NAMES, check_phase, conditions, displacement, images, mae, masks
+from toolbar_metrics import specimen
 
 
 def comparison(path, frames, display):
@@ -128,12 +47,8 @@ def grade(root, mode, theme):
         assert mae(a[0], a[-1]) < 0.5, "The original pattern did not return"
         frames.append(a)
     reference, old, new = frames
-    # Check an uncovered line in the third lane, clear of window controls on either axis.
+    check_phase(reference)
     for i, case in enumerate(CASES):
-        if case["palette"] == "pair":
-            width = int(case["stripe_width_pt"])*2
-            orange = ((np.arange(SIZE)-int(case["offset_pt"])*2)//width) % 2 == 0
-            assert np.array_equal(reference[i, 324, :, 0] > 150, orange), case
         for a in (old, new):
             assert mae(a[i, 324], reference[i, 324]) < 2, case
     summary = {}

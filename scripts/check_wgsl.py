@@ -23,7 +23,12 @@ parser.add_argument("--inactive", type=Path, help="matching raw focus capture fo
 parser.add_argument("--hlsl", action="store_true",
                     help="compile Windows HLSL through glslang and run it on the host WebGPU adapter")
 parser.add_argument("--export-steps", type=Path, help="save three tonal-step crops and their SwiftUI references")
+parser.add_argument("--group-refraction-scale", type=float,
+                    help="only compare a group scale with 1 on the recorded SwiftUI texture studies")
 args = parser.parse_args()
+if args.group_refraction_scale is not None:
+    if not 0 <= args.group_refraction_scale <= 2 or args.inactive or args.export_steps:
+        parser.error("Use a group scale from 0 to 2 on its own with an active reference")
 language = "HLSL" if args.hlsl else "WGSL"
 directory = args.directory
 conditions = json.loads((directory / "conditions.json").read_text())
@@ -41,7 +46,8 @@ if args.hlsl:
 
     vertex = compile_stage("vert", "vertex")
     fragment = compile_stage("frag", "fragment")
-    print(f"HLSL via SPIR-V on {adapter.info['device']} ({adapter.info['backend_type']})")
+    if args.group_refraction_scale is None:
+        print(f"HLSL via SPIR-V on {adapter.info['device']} ({adapter.info['backend_type']})")
 else:
     shader = (root / "shaders/glass.wgsl").read_text()
     vertex = fragment = device.create_shader_module(code=shader)
@@ -66,6 +72,7 @@ def read_rgb(name):
 
 def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="clear", clip=None,
                  scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
+                 group_refraction_scale=1.,
                  switch=False, button=False, button_size=(100, 36), continuous=None,
                  finish=(1., 1., 1., 1.), contrast=increased_contrast, renderer=pipeline):
     w = output.width
@@ -91,8 +98,9 @@ def encode_glass(commands, texture, output, cy, strength, *, cx=None, load_op="c
         width, height, radius = continuous
         half_x, half_y, spacing = width/2, height/2, -1
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
+    bend = 45 * (group_refraction_scale if members > 1 else 1.)
     parameters = struct.pack("25f12x", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
-                             0. if inactive else (-5.25 if switch else 45)*scale, frost*scale, strength, float(dark), float(inactive), float(contrast),
+                             0. if inactive else (-5.25 if switch else bend)*scale, frost*scale, strength, float(dark), float(inactive), float(contrast),
                              brightness, offset*scale, spacing*scale, members, *sizes, float(vertical), float(button), *finish)
     uniform = device.create_buffer_with_data(data=parameters, usage=wgpu.BufferUsage.UNIFORM)
     bindings = device.create_bind_group(layout=renderer.get_bind_group_layout(0), entries=[
@@ -139,6 +147,17 @@ def render(source, cy, strength, *, stripe_mips=False, **material):
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
+
+
+if args.group_refraction_scale is not None:
+    if increased_contrast:
+        parser.error("Use standard contrast for the group recordings")
+    from stripe_metrics import compare_scale
+    theme = "dark" if dark else "light"
+    scores = compare_scale(render, theme, args.group_refraction_scale)
+    print(json.dumps(dict(shader=language, device=adapter.info["device"], backend=adapter.info["backend_type"],
+                          appearance=theme, group_scale=args.group_refraction_scale, scores=scores), indent=2))
+    raise SystemExit(0)
 
 
 def check_finish():
