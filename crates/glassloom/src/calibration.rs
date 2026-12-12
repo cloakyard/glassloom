@@ -37,6 +37,7 @@ macro_rules! parameters {
 parameters! {
     FrostScale: "frost.scale", 1., 0., 2.;
     RefractionScale: "refraction.scale", 1., 0., 2.;
+    GroupRefractionScale: "group.refraction.scale", 1., 0., 2.;
     Brightness: "brightness", 0., -64., 64.;
     RimWidthScale: "rim.width.scale", 1., 0.25, 2.;
     HighlightScale: "highlight.scale", 1., 0., 2.;
@@ -165,6 +166,7 @@ impl FromStr for GlassCalibration {
 #[derive(Clone, Copy)]
 pub(crate) enum Lens {
     Surface,
+    Group,
     Button {
         pressed: bool,
         adjust_inactive: bool,
@@ -243,6 +245,7 @@ impl GlassCalibration {
             _ if !env.active || !env.refracts => 0.,
             Lens::Slider { lift } => -self.value(SliderRefraction) * lift,
             Lens::Switch { lift } => -self.value(SwitchRefraction) * lift,
+            Lens::Group => self.value(SurfaceRefraction) * self.value(GroupRefractionScale),
             _ => self.value(SurfaceRefraction),
         };
         Optics {
@@ -319,6 +322,49 @@ mod tests {
     };
 
     #[test]
+    fn group_scale_only_changes_refracting_groups() {
+        let mut profile = GlassCalibration::default();
+        profile.set(RefractionScale, 0.8).unwrap();
+        profile.set(SurfaceRefraction, 40.).unwrap();
+        let original = profile;
+        for factor in [0., 0.75, 2.] {
+            profile.set(GroupRefractionScale, factor).unwrap();
+            for lens in [
+                Lens::Surface,
+                Lens::Menu,
+                BUTTON,
+                Lens::Slider { lift: 1. },
+                Lens::Switch { lift: 1. },
+            ] {
+                assert_eq!(
+                    profile.resolve(0.5, lens, ACTIVE).bend,
+                    original.resolve(0.5, lens, ACTIVE).bend
+                );
+            }
+            for env in [
+                ACTIVE,
+                DARK,
+                INACTIVE,
+                Environment {
+                    refracts: false,
+                    ..ACTIVE
+                },
+            ] {
+                let group = profile.resolve(0.5, Lens::Group, env);
+                assert_eq!(
+                    group.bend,
+                    if env.active && env.refracts {
+                        32. * factor
+                    } else {
+                        0.
+                    }
+                );
+                assert_eq!(group.frost, original.resolve(0.5, Lens::Group, env).frost);
+            }
+        }
+    }
+
+    #[test]
     fn material_curve_retains_all_native_probe_stops() {
         let profile = GlassCalibration::default();
         for step in 0..=100 {
@@ -331,6 +377,7 @@ mod tests {
                 };
                 for lens in [
                     Lens::Surface,
+                    Lens::Group,
                     BUTTON,
                     Lens::Menu,
                     Lens::Slider { lift: 1. },

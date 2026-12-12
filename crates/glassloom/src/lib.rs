@@ -397,7 +397,12 @@ impl GlassSurface {
         window: &mut Window,
         calibration: &GlassCalibration,
     ) {
-        self.paint_lens(bounds, Lens::Surface, window, calibration);
+        let lens = if self.members > 1 {
+            Lens::Group
+        } else {
+            Lens::Surface
+        };
+        self.paint_lens(bounds, lens, window, calibration);
     }
 
     fn paint_lens(

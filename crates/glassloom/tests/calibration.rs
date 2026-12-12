@@ -63,6 +63,7 @@ fn calibration_profiles_are_validated_and_portable() {
     assert_eq!(loaded.value(GlassParameter::FrostScale), 0.75);
     for parameter in [
         GlassParameter::RefractionScale,
+        GlassParameter::GroupRefractionScale,
         GlassParameter::RimWidthScale,
         GlassParameter::HighlightScale,
         GlassParameter::HaloScale,
