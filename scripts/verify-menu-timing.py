@@ -26,9 +26,9 @@ def capture(folder):
     return row
 
 
-def collect(root):
+def collect(root, variants=SOURCES):
     return {f"{trial}/{desktop}": {source: capture(root/str(trial)/desktop/source)
-                                 for source in SOURCES}
+                                 for source in variants}
             for trial in TRIALS for desktop in DESKTOPS}
 
 
@@ -37,19 +37,21 @@ def intervals(row, source):
     worker = {}
     live = []
     timing = row["timing"]
-    assert timing[0] == f"source={source}", "wrong shader source"
+    shader = "ordinary" if source in ("adaptive", "probe") else source
+    assert timing[0] == f"source={shader}", "wrong shader source"
     for line in timing[1:]:
-        match = re.fullmatch(r"(build|probe|access|submit|frame)_us=(\d+)\.\.(\d+)", line)
+        match = re.fullmatch(r"(build|probe|handoff|access|submit|frame)_us=(\d+)\.\.(\d+)", line)
         assert match, line
         key, start, end = match.groups()
         span = (int(start), int(end))
         assert 0 < span[0] <= span[1], line
-        if key in ("build", "probe"):
+        if key in ("build", "probe", "handoff"):
             assert key not in worker, ("duplicate worker event", key)
             worker[key] = span
         else:
             live.append((key, span))
-    assert list(worker) == ["build", "probe"], "missing or reordered worker event"
+    expected = "handoff" if source == "adaptive" and "handoff" in worker else "probe"
+    assert list(worker) == ["build", expected], "missing or reordered worker event"
     assert live and len(live) % 3 == 0, "incomplete live frame"
     assert [key for key, _ in live] == ["access", "submit", "frame"] * (len(live)//3)
     previous = 0
@@ -72,12 +74,16 @@ def measure(row, source, scale, hashes, panel):
     assert row["hashes"] == hashes, "settled pixels changed"
     assert events["first_panel"] == panel, "first visible panel differs from settled crop"
     spans = intervals(row, source)
-    build, probe = spans["build"], spans["probe"]
+    build, probe = spans["build"], spans.get("probe")
     access, submit = spans["access"], spans["submit"]
     press, release, seen = events["press_us"], events["release_us"], events["visible_us"]
     assert 0 < press[0] <= press[1] < release[0] <= release[1] <= seen
     assert press[0] <= spans["frame"][0] <= spans["frame"][1] <= seen
-    assert build[1] <= probe[0] and build[1] <= access[1], "pipeline used before creation"
+    assert build[1] <= access[1], "pipeline used before creation"
+    if probe is None:
+        assert max(build[1], access[0]) <= spans["handoff"][0], "no live request at handoff"
+    else:
+        assert build[1] <= probe[0], "probe submitted before creation"
     # Detect discontinuities in the system clock against both monotonic timers.
     build_us = int(next(line.split("build_us=")[1] for line in trace
                         if line.startswith("glass-pipeline ordinary=true ")))
@@ -87,13 +93,16 @@ def measure(row, source, scale, hashes, panel):
     def during(span):
         return span[0] <= press[0] and press[1] <= span[1]
 
-    return dict(menu_ms=events["menu_ms"], build_ms=build_us/1000,
+    result = dict(menu_ms=events["menu_ms"], build_ms=build_us/1000,
                 access_ms=(access[1]-access[0])/1000, submit_ms=(submit[1]-submit[0])/1000,
-                press_in_build=during(build), press_in_probe=during(probe),
-                overlapping_submits=overlaps(submit, probe))
+                press_in_build=during(build), press_in_probe=probe is not None and during(probe),
+                overlapping_submits=probe is not None and overlaps(submit, probe))
+    if source == "adaptive":
+        result["handed_off"] = probe is None
+    return result
 
 
-def compare(reference, theme, windows):
+def compare(reference, theme, windows, variants=SOURCES):
     assert set(windows) == {f"{trial}/{d}" for trial in TRIALS for d in DESKTOPS}
     pairs = []
     for desktop in DESKTOPS:
@@ -107,18 +116,19 @@ def compare(reference, theme, windows):
         panel = sha256(crop.tobytes()).hexdigest()
         for trial in TRIALS:
             pair = windows[f"{trial}/{desktop}"]
-            assert set(pair) == set(SOURCES), "missing shader comparison"
-            order = SOURCES[::-1] if trial == scale else SOURCES
+            assert set(pair) == set(variants), "missing shader comparison"
+            order = variants[::-1] if trial == scale else variants
             assert pair[order[0]]["events"]["visible_us"] < pair[order[1]]["events"]["press_us"][0]
-            pairs.append({s: measure(pair[s], s, scale, hashes, panel) for s in SOURCES})
+            pairs.append({s: measure(pair[s], s, scale, hashes, panel) for s in variants})
     return pairs
 
 
-def summarize(pairs):
-    savings = [p["full"]["menu_ms"] - p["ordinary"]["menu_ms"] for p in pairs]
+def summarize(pairs, variants=SOURCES):
+    before, after = variants
+    savings = [p[before]["menu_ms"] - p[after]["menu_ms"] for p in pairs]
     result = dict(pairs=len(pairs), faster=sum(ms > 0 for ms in savings),
                   median_saving_ms=round(median(savings), 2))
-    for source in SOURCES:
+    for source in variants:
         result[source] = {k: round(median(p[source][k] for p in pairs), 2) if k.endswith("_ms")
                           else sum(p[source][k] for p in pairs) for k in pairs[0][source]}
     return result

@@ -1,0 +1,108 @@
+diff --git a/ports/linux/renderer/liquid_glass.rs b/ports/linux/renderer/liquid_glass.rs
+index 766b2edb..901c0ba4 100644
+--- a/ports/linux/renderer/liquid_glass.rs
++++ b/ports/linux/renderer/liquid_glass.rs
+@@ -95,8 +95,24 @@ enum SurfaceWork {
+ struct SurfaceSlot {
+     pipeline: std::sync::OnceLock<gpu::RenderPipeline>,
++    live: std::sync::atomic::AtomicBool,
+     work: std::sync::Mutex<SurfaceWork>,
+ }
+
+ impl SurfaceSlot {
++    fn pipeline(&self, device: &gpu::Device, format: gpu::TextureFormat) -> &gpu::RenderPipeline {
++        self.pipeline
++            .get_or_init(|| lens_pipeline(device, format, surface_shader(true), true))
++    }
++
++    // Only a visible draw which will use this exact pipeline may replace the
++    // private warm-up. No waiting on the foreground and no lock over GPU work.
++    fn claim_live(&self) {
++        self.live.store(true, std::sync::atomic::Ordering::Release);
++    }
++
++    fn needs_probe(&self) -> bool {
++        !self.live.load(std::sync::atomic::Ordering::Acquire)
++    }
++
+     fn request(&self) -> bool {
+         if self.pipeline.get().is_some() {
+@@ -563,4 +579,17 @@ impl GlassTarget {
+     // the worker's private 16 px scene (all five mip levels), never a surface.
+     fn submit_probe(&self, device: &gpu::Device, queue: &gpu::Queue, lifted: bool) {
++        if !lifted && let Some(slot) = &self.ordinary {
++            slot.pipeline(device, self.snapshot.format());
++            let probe = slot.needs_probe();
++            #[cfg(debug_assertions)]
++            let probe = probe
++                || (preparation_timing::enabled()
++                    && std::env::var_os("GLASS_PREPARATION_FORCE_PROBE").is_some());
++            if !probe {
++                #[cfg(debug_assertions)]
++                preparation_timing::end("handoff", preparation_timing::start());
++                return;
++            }
++        }
+         let scene = &self.intermediate.as_ref().unwrap().0;
+         let mut encoder = device.create_command_encoder(&Default::default());
+@@ -756,9 +785,7 @@ impl GlassTarget {
+         } else {
+             // Reuse a previously built general pipeline if this is the first ordinary surface.
+-            let ordinary = self
+-                .ordinary
+-                .as_ref()
+-                .map(|slot| &slot.pipeline)
+-                .filter(|cell| standalone && (cell.get().is_some() || self.lens.get().is_none()));
++            let ordinary = self.ordinary.as_ref().filter(|slot| {
++                standalone && (slot.pipeline.get().is_some() || self.lens.get().is_none())
++            });
+             // Worker probes always use an intermediate scene. Only time
+             // pipeline access on the direct, visible presentation path.
+@@ -767,12 +794,15 @@ impl GlassTarget {
+                 .then(preparation_timing::start)
+                 .flatten();
+-            let selected = ordinary.unwrap_or(&self.lens).get_or_init(|| {
+-                lens_pipeline(
+-                    device,
+-                    self.snapshot.format(),
+-                    surface_shader(ordinary.is_some()),
+-                    ordinary.is_some(),
+-                )
+-            });
++            let selected = if let Some(slot) = ordinary {
++                // The private draw initializes its slot before encoding.
++                if slot.pipeline.get().is_none() {
++                    slot.claim_live();
++                }
++                slot.pipeline(device, self.snapshot.format())
++            } else {
++                self.lens.get_or_init(|| {
++                    lens_pipeline(device, self.snapshot.format(), surface_shader(false), false)
++                })
++            };
+             #[cfg(debug_assertions)]
+             preparation_timing::end("access", access);
+--- a/scripts/compare-linux
++++ b/scripts/compare-linux
+@@ -349,11 +349,11 @@
+             for scale in 1 2; do
+                 # Reverse the order in each desktop's second pair.
+-                sources="full ordinary"
+-                if [ "$trial" = "$scale" ]; then sources="ordinary full"; fi
++                sources="probe adaptive"
++                if [ "$trial" = "$scale" ]; then sources="adaptive probe"; fi
+                 for source in $sources; do
+                     dir="$out/$trial/$backend-$scale/$source"
+                     set -- -e GLASS_PREPARATION=after-switch -e GLASS_PREPARATION_QUICK=1 \
+                         -e GLASS_CLEAR_TIMING=1 -e GLASS_PREPARATION_TIMING=1
+-                    if [ "$source" = full ]; then set -- "$@" -e GLASS_PREPARATION_FULL_SOURCE=1; fi
++                    if [ "$source" = probe ]; then set -- "$@" -e GLASS_PREPARATION_FORCE_PROBE=1; fi
+                     run_window "$@"
+                 done
+@@ -361,5 +361,5 @@
+         done
+     done
+-    "${PYTHON:-python3}" scripts/verify-menu-timing.py "$out" "$appearance"
++    echo "Experimental draw handoff windows in $out"
+     exit 0
+ fi
