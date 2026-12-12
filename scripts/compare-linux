@@ -95,6 +95,7 @@ elif [ "${1:-}" = --library ]; then
         fixed_keymap=0
         orca_client=glassloom
         orca_button=0
+        orca_delivery=0
         case "${1:-}" in
             x11) orca_backend=x11; shift ;;
             wayland) orca_backend=wayland; fixed_keymap=1; shift ;;
@@ -108,6 +109,7 @@ elif [ "${1:-}" = --library ]; then
                     if [ "$1" = --isolated-keymap ]; then isolated_keymap=1; fi ;;
                 --settings-button) orca_button=1 ;;
                 --gtk) orca_client=gtk ;;
+                --delivery) orca_delivery=1 ;;
                 --*) echo "Unknown Orca option: $1" >&2; exit 2 ;;
                 *) break ;;
             esac
@@ -115,6 +117,10 @@ elif [ "${1:-}" = --library ]; then
         done
         if [ "$orca_client" = gtk ] && [ "$orca_button" = 1 ]; then
             echo 'The GTK control has no Settings button' >&2; exit 2
+        fi
+        if [ "$orca_delivery" = 1 ] && { [ "$orca_client" != glassloom ] || [ "$orca_button" = 1 ] ||
+            { [ "$orca_backend" = wayland ] && [ "$fixed_keymap" != 1 ]; }; }; then
+            echo '--delivery runs its own clients with a fixed keyboard and Ctrl-comma' >&2; exit 2
         fi
     elif [ "${1:-}" = --settings-return ]; then library_settings=return; shift; fi
 elif [ "${1:-}" = --search ]; then
@@ -300,11 +306,22 @@ run_window() {
 if [ "$library_settings" = orca ]; then
     backend=$orca_backend
     status=0
-    for scale in 1 2; do
-        dir="$out/$backend-$scale"
-        run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_SETTINGS=orca -e GLASS_ORCA_ISOLATED_KEYMAP="$isolated_keymap" \
-            -e GLASS_ORCA_FIXED_KEYMAP="$fixed_keymap" -e GLASS_ORCA_CLIENT="$orca_client" \
-            -e GLASS_ORCA_BUTTON="$orca_button" || status=$?
+    set -- ""
+    if [ "$orca_delivery" = 1 ]; then
+        case "$backend" in
+            x11) set -- x11 legacy ;;
+            wayland) set -- native app-x11 reader-x11 both-x11 gtk ;;
+        esac
+    fi
+    for route do
+        client=$orca_client
+        if [ "$route" = gtk ]; then client=gtk; fi
+        for scale in 1 2; do
+            dir="$out/${route:+$route/}$backend-$scale"
+            run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_SETTINGS=orca -e GLASS_ORCA_ISOLATED_KEYMAP="$isolated_keymap" \
+                -e GLASS_ORCA_FIXED_KEYMAP="$fixed_keymap" -e GLASS_ORCA_CLIENT="$client" \
+                -e GLASS_ORCA_BUTTON="$orca_button" -e GLASS_ORCA_DELIVERY="$route" || status=$?
+        done
     done
     echo "Orca speech reports and monitor recordings in $out"
     exit "$status"

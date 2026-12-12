@@ -1,6 +1,6 @@
 """Replay the library with Orca and record the disposable desktop's audio output."""
 from array import array
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, nullcontext
 from datetime import datetime, timedelta
 import json
 import os
@@ -20,6 +20,10 @@ STEPS = [
     ("find", "ctrl+f", ("Find places entry", "p selected")),
     ("settings", "ctrl+comma", ("Library Settings", "Profile entry", "Home selected")),
 ]
+RETURN_STEPS = [
+    ("closed", "ctrl+w", ("Place Library frame",)),
+    ("refind", "ctrl+f", ("Find places entry", "p selected")),
+]
 # The GTK control stays in the same field until Settings. GTK exposes the
 # accessible role as "text" and selecting the query need not repeat the label.
 GTK_STEPS = [
@@ -34,6 +38,7 @@ FOCUS = {
     "list": dict(role="tree", name="Places"),
     "selected": dict(role="tree item", name="Pine"),
     "settings": dict(role="entry", name="Profile"),
+    "closed": dict(role="frame", name="Place Library"), "refind": SEARCH,
 }
 RATE = 16000
 
@@ -130,15 +135,16 @@ def reader_keys(display):
     return modifier_symbols(keymap)
 
 
-def checkpoints(client):
-    return {"gtk": GTK_STEPS, "glassloom": STEPS}[client]
+def checkpoints(client, delivery=False):
+    steps = {"gtk": GTK_STEPS, "glassloom": STEPS}[client]
+    return steps + RETURN_STEPS if delivery and client == "glassloom" else steps
 
 
 def failures(report):
     """Check each step even if an earlier key echo was missing or the reader exited."""
     issues = {}
     client = report.get("client", "glassloom")
-    for name, _, expected in checkpoints(client):
+    for name, _, expected in checkpoints(client, "delivery" in report):
         state = report["states"].get(name)
         if state is None:
             issues[name] = ["missing checkpoint"]
@@ -200,6 +206,8 @@ def replay(backend, out, binary):
     button = os.environ.get("GLASS_ORCA_BUTTON") == "1"
     assert not button or client == "glassloom"
     command = [sys.executable, str(Path(__file__).with_name("orca_gtk.py"))] if client == "gtk" else [binary]
+    route = os.environ.get("GLASS_ORCA_DELIVERY")
+    app_env = None
     debug = out / "orca.log"
     subprocess.run(["pulseaudio", "--start"], check=True)
     source = subprocess.check_output(["pactl", "get-default-source"], text=True).strip()
@@ -227,13 +235,19 @@ def replay(backend, out, binary):
                 eventually(lambda: subprocess.run(["xdotool", "getdisplaygeometry"], env=reader_env,
                                                    stdout=log, stderr=log).returncode == 0,
                            "Orca's isolated X display did not start")
+        if route:
+            import orca_delivery
+            app_env = orca_delivery.configure(route, backend, client, command, reader_env, os.environ["GLASS_SCALE"])
+            delivery = dict(route=route, reader_wayland=bool(reader_env.get("WAYLAND_DISPLAY")),
+                            legacy=bool(reader_env.get("ATSPI_USE_LEGACY_DEVICE")))
         keyboard = stack.enter_context(fixed_keyboard()) if fixed else None
         reader = stack.enter_context(running(["orca", f"--debug-file={debug}"], log, reader_env))
         eventually(lambda: debug.exists() and "SPEECH OUTPUT:" in debug.read_text(errors="replace"),
                    "Orca did not start speech")
         time.sleep(2)  # Let its startup announcement finish before recording the app.
-        for name, shortcut, _ in checkpoints(client):
-            with (out / f"{name}.pcm").open("wb") as raw, running(
+        for name, shortcut, _ in checkpoints(client, bool(route)):
+            profile = orca_delivery.filter_headers(running) if route and name == "filter" else nullcontext()
+            with profile as headers, (out / f"{name}.pcm").open("wb") as raw, running(
                 ["parec", f"--device={source}", "--raw", "--format=s16le", f"--rate={RATE}", "--channels=1"], raw
             ):
                 time.sleep(.25)
@@ -249,12 +263,17 @@ def replay(backend, out, binary):
                     else:
                         key(backend, shortcut)
                 else:
-                    app = stack.enter_context(running(command, log))
+                    app = stack.enter_context(running(command, log, app_env))
                     application = example_application(app.pid)
                     if client != "gtk":
                         application.set_cache_mask(Atspi.Cache.NONE)
                 time.sleep(4)
                 windows[name] = (start, datetime.now())
+            if route and name == "opened":
+                delivery["surface"] = orca_delivery.focused_surface(backend, app.pid)
+                assert delivery["surface"] == orca_delivery.ROUTES[route].surface, delivery
+            if headers is not None:
+                delivery["events"] = orca_delivery.delivery_events(headers, *windows[name])
             modifiers[name] = reader_keys(reader_env["DISPLAY"])
             if reader.poll() is not None or app.poll() is not None:
                 interrupted = dict(state=name, orca_exit=reader.poll(), library_exit=app.poll())
@@ -273,10 +292,15 @@ def replay(backend, out, binary):
                   client=client, settings_action="button" if button else "shortcut",
                   keyboard="evdev-us" if fixed else ("wtype" if backend == "wayland" else "xdotool"),
                   reader_display=reader_display, reader_keys=modifiers, interrupted=interrupted, states={})
+    if route:
+        report["delivery"] = delivery
     for name, window in windows.items():
         phrases = speech_in_window(lines, *window)
         if name == "filter":
             report["insertion"] = filter_diagnostics(lines, *window)
+            if route:
+                delivery["printable_key"] = any("INPUT EVENT MANAGER: Last event was printable key" in event
+                                                for event in events_in_window(lines, *window))
         raw = out / f"{name}.pcm"
         data = raw.read_bytes()
         with wave.open(str(out / f"{name}.wav"), "wb") as audio:

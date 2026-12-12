@@ -1,5 +1,5 @@
 //! Keep a single evdev keyboard and its full US map on the headless Sway seat.
-//! The Place Library speech fixture uses only the five gestures below.
+//! Only the gestures in the Place Library speech fixture are supported.
 use rustix::fs::{MemfdFlags, memfd_create};
 use std::{
     fs::File,
@@ -80,6 +80,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "Down" => (108, false),
             "ctrl+f" => (33, true),
             "ctrl+comma" => (51, true),
+            "ctrl+w" => (17, true),
             _ => return Err("Invalid fixture shortcut".into()),
         };
         let ms = start.elapsed().as_millis() as u32;
