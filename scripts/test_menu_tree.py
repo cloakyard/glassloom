@@ -37,7 +37,7 @@ class TreeTests(unittest.TestCase):
 
     def test_separator_offset_matters(self):
         self.leaf["items"]["Fine"]["rect"][1] -= 11
-        with self.assertRaisesRegex(AssertionError, "branch placement"):
+        with self.assertRaisesRegex(AssertionError, "branch placement|row placement"):
             self.check_leaf()
 
     def test_retained_child_after_left(self):
@@ -64,6 +64,45 @@ class TreeTests(unittest.TestCase):
         self.rows["keyboard"]["trigger_focused"] = False
         with self.assertRaisesRegex(AssertionError, "trigger focus"):
             TREE["check_step"](self.rows["keyboard"], "keyboard", False, "Heavy / 1")
+
+
+class WindowsTreeTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = MENU/"tree/windows/light"
+        states = json.loads((self.folder/"observations.json").read_text())["states"]
+        self.tree = {s["state"]: s["automation"] for s in states}
+
+    def test_branch_must_still_support_invoke_after_opening(self):
+        tree = self.tree["weight"]
+        row = next(n for n in tree["controls"] if n["role"] == "MenuItem" and n["name"] == "Style")
+        row["invoke"] = False
+        with self.assertRaisesRegex(AssertionError, "invoke"):
+            TREE["check_automation"](tree, "weight")
+
+    def test_focus_and_selection_are_distinct(self):
+        tree = self.tree["weight"]
+        tree["focused"] = next(n for n in tree["controls"] if n["role"] == "MenuItem" and n["name"] == "Weight")
+        with self.assertRaisesRegex(AssertionError, "focus"):
+            TREE["check_automation"](tree, "weight")
+
+    def test_parent_and_grandchild_are_both_highlighted(self):
+        items, selected = TREE["check_automation"](self.tree["weight"], "weight")
+        self.assertEqual(selected, {"Style", "Weight", "Fine"})
+        stale = TREE["read"](self.folder/"back.png")
+        with self.assertRaisesRegex(AssertionError, "paint"):
+            TREE["check_paint"](stale, items, selected, "weight", 1)
+
+    def test_closed_frame_is_only_valid_at_first_observation(self):
+        rest = TREE["read"](self.folder/"initial.png")
+        self.assertFalse(TREE["panel_visible"](rest, rest, self.tree["layers"], "layers-first"))
+        with self.assertRaisesRegex(AssertionError, "missing panel"):
+            TREE["panel_visible"](rest, rest, self.tree["layers"], "layers")
+
+    def test_return_focus_belongs_to_trigger(self):
+        tree = self.tree["return"]
+        tree["focused"] = self.tree["layers"]["focused"]
+        with self.assertRaisesRegex(AssertionError, "focus"):
+            TREE["check_automation"](tree, "return")
 
 
 class HandoffTests(unittest.TestCase):

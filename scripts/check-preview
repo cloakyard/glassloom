@@ -85,6 +85,7 @@ done
 "$python" -m unittest discover -s scripts -p test_library_speech.py
 for theme in light dark; do
     "$python" scripts/verify-menu-tree.py "evidence/interaction/menu/tree/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-menu-tree.py "evidence/interaction/menu/tree/windows/$theme" "$theme" --windows --check-recorded
     "$python" scripts/verify-menu-open.py evidence/interaction/menu/first-open "$theme" --check-recorded
     "$python" scripts/verify-glass-preparation.py "evidence/interaction/menu/mixed/$theme" "$theme" --check-recorded
     "$python" scripts/verify-glass-preparation.py "evidence/interaction/menu/late/$theme" "$theme" --late --check-recorded

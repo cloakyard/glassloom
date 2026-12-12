@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check nested panel geometry, highlights, AT-SPI focus and command counts."""
+"""Check nested panel geometry, highlights, AT-SPI or UI Automation focus and command counts."""
 import argparse
 from hashlib import sha256
 import json
@@ -70,13 +70,31 @@ def check_step(data, name, opens_left, result):
         if label in PANELS[1:]:
             expanded = label in PANELS[1:count]
             assert item["description"] == ("Submenu, expanded" if expanded else "Submenu, collapsed")
+    check_geometry(items, count, name, opens_left)
+
+
+def check_geometry(items, count, name, opens_left):
+    for label, item in items.items():
         x, y, w, h = item["rect"]
         assert x >= 4 and y >= 4 and x+w <= 636 and y+h <= 336 and h == 24 and w > 50, (name, label)
+    for level in ROWS[:count]:
+        for before, after in zip(level, level[1:]):
+            x, y, w, _ = items[before]["rect"]
+            a, b, width, _ = items[after]["rect"]
+            step = 35 if after in ("Reset view", "Weight") else 24
+            assert x == a and w == width and abs(b-y-step) <= 1, ("row placement", name, after)
     for i in range(1, count):
         x, y, w, _ = items[PANELS[i]]["rect"]
         a, b, width, _ = items[ROWS[i][0]]["rect"]
         gap = x-a-width if opens_left else a-x-w
         assert abs(y-b) <= 1 and abs(gap-10) <= 1, ("branch placement", name, gap, y-b)
+
+
+def check_paint(frame, items, selected, name, scale):
+    for label, item in items.items():
+        x, y, w, h = [round(v*scale) for v in item["rect"]]
+        highlight = np.all(frame[y:y+h, x:x+w] == (0, 122, 255), axis=2)
+        assert (highlight.mean() > .35) == (label in selected), ("paint", name, label)
 
 
 def grade(folder, desktop, theme, row):
@@ -99,10 +117,8 @@ def grade(folder, desktop, theme, row):
     label = frames["rest"][78*scale:102*scale, x*scale:(x+91)*scale]
     assert (label.max() > 230) == (theme == "dark"), "trigger appearance"
     for name, frame in frames.items():
-        for label, item in steps[name]["items"].items():
-            x, y, w, h = [round(v*scale) for v in item["rect"]]
-            highlight = np.all(frame[y:y+h, x:x+w] == (0, 122, 255), axis=2)
-            assert (highlight.mean() > .35) == item["selected"], ("paint", name, label)
+        items = steps[name]["items"]
+        check_paint(frame, items, {label for label, item in items.items() if item["selected"]}, name, scale)
         if not steps[name]["menus"]:
             changed = np.any(frame != frames["rest"], axis=2)
             if name == "drag" and desktop.startswith("wayland"):
@@ -114,14 +130,95 @@ def grade(folder, desktop, theme, row):
     return [name for name, data in steps.items() if "early" in data]
 
 
+# The Windows client invokes branches directly, then walks back and re-enters
+# with the keyboard. Match the UIA roles as well as the names because Layers
+# can refer to the trigger or to the open menu.
+WINDOWS = {
+    "layers-first": (1, "Menu", "Layers"), "layers": (1, "Menu", "Layers"),
+    "style": (2, "MenuItem", "Ink"),
+    "weight": (3, "MenuItem", "Fine"), "back": (2, "MenuItem", "Weight"),
+    "skip": (3, "MenuItem", "Heavy"), "return": (0, "Button", "Layers"),
+}
+
+
+def check_automation(tree, name):
+    count, role, focus = WINDOWS[name]
+    target = tree["focused"]
+    assert (target["role"], target["name"]) == (role, focus), ("focus", name, target)
+    nodes = tree["controls"]
+    expected = {("Menu", label) for label in PANELS[:count]}
+    expected.update(("MenuItem", label) for level in ROWS[:count] for label in level)
+    if not count:
+        expected.add(("Button", "Layers"))
+    assert {(n["role"], n["name"]) for n in nodes} == expected and len(nodes) == len(expected), name
+    items = {n["name"]: n for n in nodes if n["role"] == "MenuItem"}
+    for node in nodes:
+        label = node["name"]
+        assert node["enabled"] == (label not in DISABLED), ("enabled", name, label)
+        if node["role"] != "Menu":
+            assert node["invoke"] == node["enabled"], ("invoke", name, label)
+    check_geometry(items, count, name, False)
+    selected = set(PANELS[1:count])
+    if role == "MenuItem":
+        selected.add(focus)
+    return items, selected
+
+
+def panel_visible(frame, initial, tree, name):
+    # A change in the focus ring or the status text is insufficient evidence
+    # of an open menu. Look inside the actual UIA root panel.
+    panel, = [n for n in tree["controls"] if n["role"] == "Menu" and n["name"] == "Layers"]
+    x, y, w, h = map(round, panel["rect"])
+    delta = frame[y:y+h, x:x+w].astype(np.int16) - initial[y:y+h, x:x+w]
+    visible = (np.abs(delta).max(axis=2) >= 12).sum() > 250
+    if name != "layers-first":
+        assert visible, ("missing panel", name)
+    return bool(visible)
+
+
+def grade_windows(folder, theme):
+    rows = json.loads((folder/"observations.json").read_text())["states"]
+    states = json.loads((folder/"states.json").read_text())
+    assert list(states) == list(WINDOWS)
+    assert [r["state"] for r in rows] == ["initial", *WINDOWS]
+    assert len({r["window"] for r in rows}) == 1
+    for r in rows:
+        assert r["title"] == "Glass menu" and r["windows"] == 1 and r["dpi"] == 96
+        assert r["size"] == [640, 340] and r["translation_px"] == [0, 0]
+    initial = read(folder/"initial.png")
+    assert initial.shape == (340, 640, 3)
+    assert (initial[78:102, 96:180].max() > 230) == (theme == "dark"), "trigger appearance"
+    for r in rows[1:]:
+        name = r["state"]
+        assert states[name] == ("Heavy / 1" if name == "return" else "None / 0"), ("action", name)
+        items, selected = check_automation(r["automation"], name)
+        frame = read(folder/f"{name}.png")
+        assert frame.shape == initial.shape
+        check_paint(frame, items, selected, name, 1)
+        if name == "return":
+            assert np.array_equal(frame[111:294], initial[111:294]), "panel remained after Return"
+        else:
+            visible = panel_visible(frame, initial, r["automation"], name)
+            if name == "layers-first":
+                first_visible = visible
+    return first_visible
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("theme", choices=("light", "dark"))
+    parser.add_argument("--windows", action="store_true", help="read a menu-tree-THEME UI Automation capture")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--check-recorded", action="store_true")
     group.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.windows:
+        if args.output:
+            parser.error("Windows captures are checked in place")
+        first_visible = grade_windows(args.folder, args.theme)
+        print(args.theme, "Windows", len(WINDOWS), "menu states passed, first root image visible", first_visible)
+        raise SystemExit
     root = args.output or args.folder
     root.mkdir(exist_ok=True, parents=True)
     for desktop in DESKTOPS:

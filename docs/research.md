@@ -2407,6 +2407,8 @@ In the Linux accessibility tree, each deferred panel is separate. Attaching the 
 
 On Windows, the [first nested replay](https://github.com/cloakyard/glassloom/actions/runs/48996667783) stopped before capturing Style. The pinned AccessKit consumer 0.31.0 excludes nodes with an expanded flag from Invoke. The Windows adapter 0.29.2 lacks an ExpandCollapse provider. The menu now exposes branch state through FullDescription and retains Invoke. A local probe against the locked consumer reproduced the lost action in both states and confirmed that the description preserves it. The [Windows replay](../ports/windows/overlays.py) checks all commands and their Invoke availability before opening Style and at each subsequent level.
 
+The [Windows comparison](../evidence/interaction/menu/tree/README.md#windows-ui-automation) passed seven checkpoints per appearance. In the first sample the image showed the closed trigger and the subsequent UI Automation query found the root menu. A second capture without input showed the panel. The saved frames distinguish a late first image from a menu that never opens. The three panel origins in the Weight state were (91, 105), (213, 153) and (303, 212) at 96 DPI. Return invoked Heavy once and restored focus to the Layers button.
+
 These are Glassloom interaction checks. A native SwiftUI comparison of nested panels, physical pointer movement across diagonal paths, screen reader speech and opening motion remain open.
 
 #### First menu opening on Linux

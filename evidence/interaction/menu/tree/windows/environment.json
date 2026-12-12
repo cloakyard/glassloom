@@ -1,0 +1,17 @@
+{
+  "architecture": "64-bit",
+  "audio_service": "Stopped",
+  "os": "Microsoft Windows Server 2022 Datacenter",
+  "build": "20348",
+  "wave_output_devices": 0,
+  "run": "https://github.com/cloakyard/glassloom/actions/runs/48999465042",
+  "display_adapters": [
+    {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.20348.1"
+    }
+  ],
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "narrator_installed": true,
+  "revision": "b29b85893512e6720de460a11934d35b7c9ff014"
+}

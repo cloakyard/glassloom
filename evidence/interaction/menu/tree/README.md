@@ -38,3 +38,27 @@ done
 ```
 
 These captures use synthetic input on Mesa llvmpipe. Native SwiftUI submenu parity, diagonal pointer tracking with a physical mouse, screen reader speech and hardware rendering remain open.
+
+## Windows UI Automation
+
+The [Windows replay](https://github.com/cloakyard/glassloom/actions/runs/48999465042) exercised the same three levels at 96 DPI. The [capture environment](windows/environment.json) used Windows Server 2022 with no audio output. Each appearance passed seven checkpoints for command counts, visible ancestors, disabled commands, Invoke, focus restoration, panel alignment and row highlights.
+
+| Action | Focus | Light | Dark |
+| --- | --- | --- | --- |
+| Invoke Layers, first observation | Layers menu | [Early](windows/light/layers-first.png) | [Early](windows/dark/layers-first.png) |
+| Sample again without input | Layers menu | [Root](windows/light/layers.png) | [Root](windows/dark/layers.png) |
+| Invoke Style | Ink | [Style](windows/light/style.png) | [Style](windows/dark/style.png) |
+| Invoke Weight | Fine | [Weight](windows/light/weight.png) | [Weight](windows/dark/weight.png) |
+| Left | Weight | [Back](windows/light/back.png) | [Back](windows/dark/back.png) |
+| Right, then Down | Heavy, skipping disabled Medium | [Skip](windows/light/skip.png) | [Skip](windows/dark/skip.png) |
+| Return | Layers button, one Heavy action | [Return](windows/light/return.png) | [Return](windows/dark/return.png) |
+
+Both first images matched the closed trigger pixel for pixel. The driver queries UI Automation after taking the screenshot. That query already found the root menu and six commands. The second sample showed the panel in its expected bounds before the next input. The two observations are asynchronous, so they cannot establish an exact delay. The verifier accepts a missing root panel only in the first image. Every subsequent open state must show the panel, and Return must clear it.
+
+The [original client](https://github.com/cloakyard/glassloom/actions/runs/48996667783) could not invoke Style because the pinned AccessKit adapter withheld Invoke on expandable nodes. The [fixed client run](https://github.com/cloakyard/glassloom/actions/runs/48998054136) passed both Windows jobs. The provider now exposes the submenu state through FullDescription. The client checks Invoke availability, command identity and focus. Spoken output and native ExpandCollapse support remain open.
+
+```sh
+for theme in light dark; do
+    python3 scripts/verify-menu-tree.py "evidence/interaction/menu/tree/windows/$theme" "$theme" --windows --check-recorded
+done
+```
