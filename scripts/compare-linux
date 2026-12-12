@@ -33,6 +33,7 @@ presentation=0
 load=0
 installed=0
 menu=0
+menu_timing=0
 sheet=0
 nested=0
 button_sizes=0
@@ -208,6 +209,7 @@ elif [ "${1:-}" = --menu ]; then
     example=menu
     menu=1
     shift
+    if [ "${1:-}" = --first-open ]; then menu_timing=1; shift; fi
 elif [ "${1:-}" = --slider ]; then
     example=slider
     slider=1
@@ -325,6 +327,27 @@ if [ "$library_settings" = orca ]; then
     done
     echo "Orca speech reports and monitor recordings in $out"
     exit "$status"
+fi
+if [ "$menu_timing" = 1 ]; then
+    # A fresh desktop for each observation, alternating which mode runs first.
+    for run in 1 2 3; do
+        for backend in x11 wayland; do
+            for scale in 1 2; do
+                order=$((run + scale))
+                if [ "$appearance" = dark ]; then order=$((order + 1)); fi
+                if [ "$backend" = wayland ]; then order=$((order + 1)); fi
+                if [ $((order % 2)) = 0 ]; then modes="cold prepared"; else modes="prepared cold"; fi
+                for mode in $modes; do
+                    dir="$out/run$run/$appearance/$mode/$backend-$scale"
+                    set -- -e GLASS_MENU_TIMING=1 -e GLASS_CLEAR_TIMING=1
+                    if [ "$mode" = cold ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
+                    run_window "$@"
+                done
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-menu-open.py "$out" "$appearance"
+    exit 0
 fi
 if [ "$library_settling" = 1 ]; then
     backend=wayland

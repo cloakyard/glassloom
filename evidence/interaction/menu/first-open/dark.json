@@ -1,0 +1,603 @@
+{
+  "summary": {
+    "x11": {
+      "pairs": 6,
+      "worker_ready": 5,
+      "median_ms": {
+        "cold": 763.39,
+        "prepared": 418.21
+      },
+      "faster": 6
+    },
+    "wayland": {
+      "pairs": 6,
+      "worker_ready": 6,
+      "median_ms": {
+        "cold": 712.19,
+        "prepared": 257.34
+      },
+      "faster": 6
+    }
+  },
+  "runs": {
+    "1/x11-1": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 1677.68,
+          "action_ms": 0.85,
+          "samples": 48,
+          "last_unchanged_ms": 729.25,
+          "first_changed_ms": 766.38,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=213932"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 1786.67,
+          "action_ms": 0.84,
+          "samples": 35,
+          "last_unchanged_ms": 529.39,
+          "first_changed_ms": 558.67,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-worker launch_us=85",
+          "glass-ready false",
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=199333",
+          "glass-prepared 16x16 submit_us=231212"
+        ]
+      }
+    },
+    "1/wayland-1": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 2848.64,
+          "action_ms": 0.77,
+          "samples": 43,
+          "last_unchanged_ms": 668.46,
+          "first_changed_ms": 701.65,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=204742"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 3144.55,
+          "action_ms": 1.07,
+          "samples": 16,
+          "last_unchanged_ms": 216.22,
+          "first_changed_ms": 250.75,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-worker launch_us=49",
+          "glass-pipeline ordinary=true build_us=209590",
+          "glass-prepared 16x16 submit_us=450739",
+          "glass-ready true",
+          "glass-target 360x340 direct=true"
+        ]
+      }
+    },
+    "1/x11-2": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 1876.27,
+          "action_ms": 0.83,
+          "samples": 25,
+          "last_unchanged_ms": 732.32,
+          "first_changed_ms": 796.67,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 720x680 direct=true",
+          "glass-pipeline ordinary=true build_us=236168"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 2170.79,
+          "action_ms": 1.05,
+          "samples": 11,
+          "last_unchanged_ms": 307.58,
+          "first_changed_ms": 363.94,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {
+          "rest": "black"
+        },
+        "trace": [
+          "glass-worker launch_us=275",
+          "glass-pipeline ordinary=true build_us=264473",
+          "glass-prepared 16x16 submit_us=613411",
+          "glass-ready true",
+          "glass-target 720x680 direct=true"
+        ]
+      }
+    },
+    "1/wayland-2": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 3106.6,
+          "action_ms": 0.97,
+          "samples": 44,
+          "last_unchanged_ms": 895.54,
+          "first_changed_ms": 944.65,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 720x680 direct=true",
+          "glass-pipeline ordinary=true build_us=233541"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 3252.85,
+          "action_ms": 2.09,
+          "samples": 16,
+          "last_unchanged_ms": 241.47,
+          "first_changed_ms": 273.43,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {},
+        "trace": [
+          "glass-worker launch_us=185",
+          "glass-pipeline ordinary=true build_us=207832",
+          "glass-prepared 16x16 submit_us=422048",
+          "glass-ready true",
+          "glass-target 720x680 direct=true"
+        ]
+      }
+    },
+    "2/x11-1": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 1680.73,
+          "action_ms": 0.79,
+          "samples": 43,
+          "last_unchanged_ms": 733.52,
+          "first_changed_ms": 760.41,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=265119"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 2148.17,
+          "action_ms": 1.08,
+          "samples": 32,
+          "last_unchanged_ms": 508.94,
+          "first_changed_ms": 538.51,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {
+          "rest": "black"
+        },
+        "trace": [
+          "glass-worker launch_us=587",
+          "glass-pipeline ordinary=true build_us=326999",
+          "glass-prepared 16x16 submit_us=392749",
+          "glass-ready true",
+          "glass-target 360x340 direct=true"
+        ]
+      }
+    },
+    "2/wayland-1": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 3053.96,
+          "action_ms": 2.9,
+          "samples": 42,
+          "last_unchanged_ms": 669.65,
+          "first_changed_ms": 698.14,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=192430"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 3173.27,
+          "action_ms": 5.19,
+          "samples": 15,
+          "last_unchanged_ms": 202.77,
+          "first_changed_ms": 235.4,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-worker launch_us=60",
+          "glass-pipeline ordinary=true build_us=192248",
+          "glass-prepared 16x16 submit_us=402339",
+          "glass-ready true",
+          "glass-target 360x340 direct=true"
+        ]
+      }
+    },
+    "2/x11-2": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 2087.95,
+          "action_ms": 0.92,
+          "samples": 25,
+          "last_unchanged_ms": 622.91,
+          "first_changed_ms": 785.65,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {
+          "rest": "black"
+        },
+        "trace": [
+          "glass-target 720x680 direct=true",
+          "glass-pipeline ordinary=true build_us=195696"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 1920.0,
+          "action_ms": 1.25,
+          "samples": 11,
+          "last_unchanged_ms": 367.78,
+          "first_changed_ms": 429.6,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {
+          "rest": "black"
+        },
+        "trace": [
+          "glass-worker launch_us=59",
+          "glass-pipeline ordinary=true build_us=196884",
+          "glass-prepared 16x16 submit_us=241209",
+          "glass-ready true",
+          "glass-target 720x680 direct=true"
+        ]
+      }
+    },
+    "2/wayland-2": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 3389.68,
+          "action_ms": 1.61,
+          "samples": 40,
+          "last_unchanged_ms": 718.5,
+          "first_changed_ms": 751.93,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 720x680 direct=true",
+          "glass-pipeline ordinary=true build_us=238652"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 3329.46,
+          "action_ms": 1.2,
+          "samples": 16,
+          "last_unchanged_ms": 232.65,
+          "first_changed_ms": 263.92,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {},
+        "trace": [
+          "glass-worker launch_us=279",
+          "glass-pipeline ordinary=true build_us=194269",
+          "glass-prepared 16x16 submit_us=475886",
+          "glass-ready true",
+          "glass-target 720x680 direct=true"
+        ]
+      }
+    },
+    "3/x11-1": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 1685.77,
+          "action_ms": 0.85,
+          "samples": 40,
+          "last_unchanged_ms": 712.93,
+          "first_changed_ms": 748.11,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=249937"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 2341.62,
+          "action_ms": 0.88,
+          "samples": 16,
+          "last_unchanged_ms": 229.57,
+          "first_changed_ms": 260.94,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {
+          "rest": "black",
+          "trigger": "light"
+        },
+        "trace": [
+          "glass-worker launch_us=130",
+          "glass-pipeline ordinary=true build_us=200184",
+          "glass-prepared 16x16 submit_us=424899",
+          "glass-ready true",
+          "glass-target 360x340 direct=true"
+        ]
+      }
+    },
+    "3/wayland-1": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 2962.93,
+          "action_ms": 2.67,
+          "samples": 41,
+          "last_unchanged_ms": 616.52,
+          "first_changed_ms": 648.67,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=195969"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 2924.05,
+          "action_ms": 0.83,
+          "samples": 14,
+          "last_unchanged_ms": 196.16,
+          "first_changed_ms": 228.52,
+          "rest": "26600f64ae3de8a366484f5cfb90a54af52f8b06a1513145a7d946dbea186eaf",
+          "opened": "5a92cb2fa7b54431a0d86e121a39fc07cbc92eb94079b7bb82fe956c3c720a13"
+        },
+        "frames": {
+          "rest": "8b8c41481b8294e58589a118e821f0c564a09e53b1e4db9b543370fd8f062e76",
+          "opened": "aa63559b4fe052c45d5bc9093b73202c4e8d7df69ab5eda94b2456f61debdef3",
+          "selected": "98f41387e5613058bf24c144eebf73d71cdb30fbec1e13aa2fbe4955cbc750d8"
+        },
+        "early": {},
+        "trace": [
+          "glass-worker launch_us=63",
+          "glass-pipeline ordinary=true build_us=198115",
+          "glass-prepared 16x16 submit_us=402651",
+          "glass-ready true",
+          "glass-target 360x340 direct=true"
+        ]
+      }
+    },
+    "3/x11-2": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 2037.41,
+          "action_ms": 0.84,
+          "samples": 28,
+          "last_unchanged_ms": 668.66,
+          "first_changed_ms": 755.01,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {
+          "rest": "black"
+        },
+        "trace": [
+          "glass-target 720x680 direct=true",
+          "glass-pipeline ordinary=true build_us=228659"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 1911.73,
+          "action_ms": 0.81,
+          "samples": 15,
+          "last_unchanged_ms": 343.19,
+          "first_changed_ms": 406.82,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {
+          "rest": "black"
+        },
+        "trace": [
+          "glass-worker launch_us=143",
+          "glass-pipeline ordinary=true build_us=219097",
+          "glass-prepared 16x16 submit_us=442278",
+          "glass-ready true",
+          "glass-target 720x680 direct=true"
+        ]
+      }
+    },
+    "3/wayland-2": {
+      "cold": {
+        "timing": {
+          "launch_to_action_ms": 2920.93,
+          "action_ms": 1.07,
+          "samples": 39,
+          "last_unchanged_ms": 677.69,
+          "first_changed_ms": 722.74,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {},
+        "trace": [
+          "glass-target 720x680 direct=true",
+          "glass-pipeline ordinary=true build_us=260461"
+        ]
+      },
+      "prepared": {
+        "timing": {
+          "launch_to_action_ms": 3111.53,
+          "action_ms": 1.13,
+          "samples": 15,
+          "last_unchanged_ms": 253.29,
+          "first_changed_ms": 284.78,
+          "rest": "3f54151016465d91640088e9590fe9700e302a5e9edc1cf01a50f5527e55d1fb",
+          "opened": "65cc159bcb5d4d446a008b1327a12e96556473910d30b8570d64fe823da1bc0c"
+        },
+        "frames": {
+          "rest": "7babc00510b0bd485df61b72664cd969c0eaacc04a2e9ea13892864c85a89fe6",
+          "opened": "b2e53c535907c1977a01727178fc40d2c0c551b0ad66c30aa6dce7da8d54beed",
+          "selected": "5dfe20f35ffd22e886124e3e9a4ffa2d8421e5da90d04eae156b2ffa717f6fb7"
+        },
+        "early": {},
+        "trace": [
+          "glass-worker launch_us=53",
+          "glass-pipeline ordinary=true build_us=228609",
+          "glass-prepared 16x16 submit_us=421766",
+          "glass-ready true",
+          "glass-target 720x680 direct=true"
+        ]
+      }
+    }
+  }
+}

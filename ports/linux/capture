@@ -173,9 +173,9 @@ if [[ ${GLASS_SHAPE_MOTION:-0} == 1 ]]; then options+=(--motion); fi
 if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi
 if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
-if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then
+if [[ ${GLASS_SWITCH_LIFT:-0} == 1 || ${GLASS_MENU_TIMING:-0} == 1 ]]; then
     export GLASS_LAUNCH=$(python3 -c 'import time; print(time.monotonic())')
-    if [[ ${GLASS_STARTUP:-0} == 1 ]]; then
+    if [[ ${GLASS_SWITCH_LIFT:-0} == 1 && ${GLASS_STARTUP:-0} == 1 ]]; then
         python3 /study/ports/linux/switch-lift.py "$backend" "$scale" - "$out" >"$out/lift.json" &
         companion_pid=$!
     fi
@@ -507,13 +507,24 @@ if [[ ${GLASS_MENU:-0} == 1 ]]; then
     # AT-SPI can acknowledge the action before software Vulkan presents it.
     # Watch just the panel area so a focus ring or counter cannot end the wait.
     panel="$((120*scale))x$((106*scale))+$((136*scale))+$((110*scale))"
+    trigger="$((92*scale))x$((24*scale))+$((134*scale))+$((78*scale))"
     previous=
     menu_frame() {
-        local name=$1 sample attempt
+        local name=$1 sample attempt white
         for attempt in {0..20}; do
             capture "$name"
             sample=$(convert "$out/$name.png" -crop "$panel" +repage -alpha off -format '%[fx:maxima] %#' info:)
             if [[ $sample != "0 "* && $sample != "$previous" ]]; then
+                # The portal can report dark before GPUI repaints the trigger.
+                # Only the dark fixture uses white lettering over the teal canvas.
+                if [[ $name == rest && $appearance == dark ]]; then
+                    white=$(convert "$out/$name.png" -crop "$trigger" +repage -alpha off -format '%[fx:maxima>0.85]' info:)
+                    if [[ $white != 1 ]]; then
+                        if [[ ! -f $out/rest-light.png ]]; then cp "$out/$name.png" "$out/rest-light.png"; fi
+                        sleep .1
+                        continue
+                    fi
+                fi
                 previous=$sample
                 return
             fi
@@ -525,7 +536,12 @@ if [[ ${GLASS_MENU:-0} == 1 ]]; then
     }
     sleep 1
     menu_frame rest
-    python3 /study/ports/linux/verify-menu.py "$app_pid" open >"$out/open.json"
+    timing=()
+    if [[ ${GLASS_MENU_TIMING:-0} == 1 ]]; then
+        if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+        timing=("$backend" "$geometry")
+    fi
+    python3 /study/ports/linux/verify-menu.py "$app_pid" open "${timing[@]}" >"$out/open.json"
     sleep .4
     menu_frame opened
     python3 /study/ports/linux/verify-menu.py "$app_pid" select >"$out/select.json"
