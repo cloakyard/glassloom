@@ -1,9 +1,9 @@
 //! A controlled desktop switch. The host owns the value, the thumb owns only its preview.
-use crate::{GlassSurface, pair_motion::reduced_motion};
+use crate::{GlassCalibration, GlassSurface, pair_motion::reduced_motion};
 use gpui::{
     App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Window, WindowAppearance, canvas,
-    div, fill, point, prelude::*, px, rgb, rgba, size,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Size, Window, WindowAppearance,
+    canvas, div, fill, point, prelude::*, px, rgb, rgba, size,
 };
 use std::{rc::Rc, time::Instant};
 
@@ -203,14 +203,19 @@ impl Gesture {
     }
 }
 
+/// The response used when sampling a switch on an explicit clock.
+/// Interactive switches resolve this from their host and accessibility settings.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Motion {
+pub enum GlassSwitchMotion {
+    /// Lift the glass lens and spring across the track.
     Glass,
+    /// Travel with a white thumb, as on a Mac with Reduce Motion enabled.
     Slide,
+    /// Jump directly to the requested position and omit the lens.
     Instant,
 }
 
-impl Motion {
+impl GlassSwitchMotion {
     fn resolve(disabled: bool, local: bool, system: bool) -> Self {
         if disabled || local {
             Self::Instant
@@ -227,6 +232,235 @@ impl Motion {
     }
 }
 
+/// The visual state of a switch. The host owns the committed value and
+/// decides which side a drag previews. Supply events in timestamp order.
+#[derive(Clone, Copy)]
+pub struct GlassSwitchThumb {
+    lift: Transition,
+    position: Transition,
+}
+
+impl GlassSwitchThumb {
+    /// Start at rest, with no pending travel.
+    pub fn new(checked: bool, now: Instant) -> Self {
+        Self {
+            lift: Transition::at(0., now),
+            position: Transition::at(checked as u8 as f32, now),
+        }
+    }
+
+    /// Press the thumb on its currently committed side.
+    pub fn press_at(&mut self, checked: bool, now: Instant, motion: GlassSwitchMotion) {
+        self.preview(checked, now, motion, false);
+    }
+
+    /// Preview a side without changing the host value. New turns preserve momentum.
+    pub fn drag_at(&mut self, right: bool, now: Instant, motion: GlassSwitchMotion) {
+        self.preview(right, now, motion, true);
+    }
+
+    fn preview(&mut self, right: bool, now: Instant, motion: GlassSwitchMotion, drag: bool) {
+        let glass = motion == GlassSwitchMotion::Glass;
+        self.lift.target(glass as u8 as f32, now, false, !glass);
+        self.position.preview(
+            right as u8 as f32,
+            now,
+            drag && glass,
+            motion == GlassSwitchMotion::Instant,
+        );
+    }
+
+    /// Release, cancel or follow a host update using the resulting committed value.
+    pub fn release_at(&mut self, checked: bool, now: Instant, motion: GlassSwitchMotion) {
+        self.lift
+            .target(0., now, false, motion != GlassSwitchMotion::Glass);
+        self.position.preview(
+            checked as u8 as f32,
+            now,
+            false,
+            motion == GlassSwitchMotion::Instant,
+        );
+        if motion == GlassSwitchMotion::Glass {
+            self.position.release(now);
+        }
+    }
+
+    /// Freeze the presentation at or after the most recent event. For backward
+    /// seeks across input, restore a copy of the preceding thumb state first.
+    pub fn sample_at(&self, now: Instant) -> GlassSwitchFrame {
+        self.sample(now).0
+    }
+
+    fn sample(&self, now: Instant) -> (GlassSwitchFrame, bool) {
+        let (lift, rising) = self.lift.sample(now, false);
+        let (position, moving) = self.position.sample(now, true);
+        let stretch = self.position.stretch(now) * lift;
+        (
+            GlassSwitchFrame {
+                lift,
+                position,
+                stretch,
+            },
+            rising || moving,
+        )
+    }
+}
+
+/// A frozen switch, including the track and the lifted or resting thumb.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlassSwitchFrame {
+    lift: f32,
+    position: f32,
+    stretch: f32,
+}
+
+#[derive(Clone, Copy)]
+struct SwitchStyle {
+    dark: bool,
+    accent: Hsla,
+    opaque: bool,
+    disabled: bool,
+    strength: f32,
+}
+
+impl SwitchStyle {
+    fn new(
+        window: &Window,
+        accent: Option<Hsla>,
+        opaque: bool,
+        disabled: bool,
+        strength: f32,
+    ) -> Self {
+        let dark = matches!(
+            window.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
+
+        let accent = accent.unwrap_or_else(|| {
+            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+            {
+                let color = crate::picker_access::system_color(dark, false);
+                if color != 0x007affff {
+                    return rgba(color).into();
+                }
+            }
+            rgb(if dark { 0x0a7aff } else { 0x0075f9 }).into()
+        });
+        Self {
+            dark,
+            accent,
+            opaque,
+            disabled,
+            strength,
+        }
+    }
+}
+
+impl GlassSwitchFrame {
+    /// Logical thumb bounds before clipping and pixel rounding.
+    pub fn size(self, profile: &GlassCalibration) -> Size<Pixels> {
+        let (width, height) = profile.switch_size(self.lift, self.stretch);
+        size(px(width), px(height))
+    }
+
+    /// Horizontal offset from the track center, including spring overshoot.
+    pub fn offset(self) -> Pixels {
+        px(18. * self.position - 9.)
+    }
+
+    /// Paint the default 54 × 24 pt track and thumb without scheduling animation
+    /// or installing input handlers. Allow space around the track for the lens.
+    pub fn paint(self, center: Point<Pixels>, window: &mut Window, profile: &GlassCalibration) {
+        let bounds = Bounds::new(center - point(px(27.), px(12.)), size(px(54.), px(24.)));
+        let style = SwitchStyle::new(window, None, crate::reduced_transparency(window), false, 0.);
+        self.paint_face(bounds, style, false, window, profile);
+    }
+
+    fn paint_face(
+        self,
+        bounds: Bounds<Pixels>,
+        style: SwitchStyle,
+        preparing: bool,
+        w: &mut Window,
+        profile: &GlassCalibration,
+    ) {
+        let Self {
+            lift,
+            position,
+            stretch,
+        } = self;
+        let SwitchStyle {
+            dark,
+            accent,
+            disabled,
+            opaque,
+            strength,
+        } = style;
+        let center = bounds.center();
+        let base: Hsla = if opaque {
+            rgb(if dark { 0x515157 } else { 0xd6d6db }).into()
+        } else if dark {
+            rgba(if disabled { 0xffffff0d } else { 0xffffff18 }).into()
+        } else {
+            rgba(if disabled { 0x0000000e } else { 0x0000001c }).into()
+        };
+        w.paint_quad(fill(bounds, base).corner_radii(px(12.)));
+        // The track becomes blue slightly ahead of the moving thumb.
+        let amount = (position + 0.16 * stretch).clamp(0., 1.) * if disabled { 0.5 } else { 1. };
+        w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
+        let Size { width, height } = self.size(profile);
+        let thumb = Bounds::new(
+            center + point(self.offset() - width * 0.5, height * -0.5),
+            size(width, height),
+        );
+        let radius = height * 0.5;
+        if lift > 0. {
+            // A press can arrive before Linux finishes preparing the
+            // shader. Keep the same lift, stretch and pointer trajectory
+            // using a tinted quad until the real backdrop can take over.
+            if preparing {
+                let tint = if dark { 0xffffff18 } else { 0x0000001a };
+                w.paint_quad(fill(thumb, rgba(tint)).corner_radii(radius));
+            }
+            let glass = GlassSurface::at_strength(strength, radius).opaque(opaque);
+            let clear = lift * (1. - glass.strength * 2.).max(0.);
+            if preparing || !glass.paint_lens(thumb, crate::Lens::Switch { lift }, w, profile) {
+                w.paint_quad(
+                    gpui::outline(
+                        thumb,
+                        Hsla::from(rgba(0x04121ac0)).opacity(lift),
+                        Default::default(),
+                    )
+                    .corner_radii(radius)
+                    .border_widths(px(0.85)),
+                );
+            } else if dark && clear > 0. && w.is_window_active() {
+                // The reflected band of a dark Clear lens has a fine
+                // outer stroke above and below it. Leave the two dark
+                // flanks to the lens shader, including during stretch.
+                w.paint_quad(
+                    gpui::outline(
+                        thumb.dilate(px(0.5)),
+                        Hsla::from(rgba(0x00182745)).opacity(clear),
+                        Default::default(),
+                    )
+                    .corner_radii(radius + px(0.5))
+                    .border_widths(gpui::Edges {
+                        top: px(1.),
+                        bottom: px(1.),
+                        ..Default::default()
+                    }),
+                );
+            }
+        }
+        if lift < 1. {
+            w.paint_quad(
+                fill(thumb, Hsla::from(rgb(0xffffff)).opacity(1. - lift)).corner_radii(radius),
+            );
+        }
+    }
+}
+
 struct State {
     focus: FocusHandle,
     checked: bool,
@@ -235,8 +469,7 @@ struct State {
     changed_at: Option<Instant>,
     #[cfg(all(target_os = "linux", gpui_accesskit))]
     preparing_at: Option<Instant>,
-    lift: Transition,
-    position: Transition,
+    thumb: GlassSwitchThumb,
 }
 
 impl State {
@@ -252,39 +485,21 @@ impl State {
         &mut self,
         checked: bool,
         disabled: bool,
-        motion: Motion,
+        motion: GlassSwitchMotion,
         now: Instant,
-    ) -> (f32, f32, f32, bool) {
+    ) -> (GlassSwitchFrame, bool) {
         if self.checked != checked || (disabled && !self.finishing_disabled_drag) {
             self.gesture = Gesture::Idle;
             self.checked = checked;
         }
-        let preview = match self.gesture {
-            Gesture::Drag(value) => value,
-            _ => checked,
-        };
-        // Start the response at input time so a busy frame cannot delay the entire spring.
+        // Start at the input timestamp even if a busy frame delayed rendering.
         let start = self.changed_at.take().unwrap_or(now);
-        let lift_enabled = motion == Motion::Glass;
-        self.lift.target(
-            (lift_enabled && self.gesture != Gesture::Idle) as u8 as f32,
-            start,
-            false,
-            !lift_enabled,
-        );
-        self.position.preview(
-            preview as u8 as f32,
-            start,
-            lift_enabled && matches!(self.gesture, Gesture::Drag(_)),
-            motion == Motion::Instant,
-        );
-        if self.gesture == Gesture::Idle && motion == Motion::Glass {
-            self.position.release(start);
+        match self.gesture {
+            Gesture::Idle => self.thumb.release_at(checked, start, motion),
+            Gesture::Press(_) => self.thumb.press_at(checked, start, motion),
+            Gesture::Drag(side) => self.thumb.drag_at(side, start, motion),
         }
-        let (lift, rising) = self.lift.sample(now, false);
-        let (position, moving) = self.position.sample(now, true);
-        let stretch = self.position.stretch(now) * lift;
-        (lift, position, stretch, rising || moving)
+        self.thumb.sample(now)
     }
 }
 
@@ -395,8 +610,7 @@ impl RenderOnce for GlassSwitch {
                 changed_at: None,
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
                 preparing_at: None,
-                lift: Transition::at(0., now),
-                position: Transition::at(checked as u8 as f32, now),
+                thumb: GlassSwitchThumb::new(checked, now),
             }
         });
         let focus = state.read(cx).focus.clone();
@@ -410,24 +624,24 @@ impl RenderOnce for GlassSwitch {
             #[cfg(not(gpui_accesskit))]
             window.blur();
         }
-        let motion = Motion::resolve(disabled, self.reduce_motion, reduced_motion(cx));
+        let motion = GlassSwitchMotion::resolve(disabled, self.reduce_motion, reduced_motion(cx));
         #[cfg(all(target_os = "linux", gpui_accesskit))]
         let preparing = !self.opaque && window.preparing_interactive_glass();
         #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
         let preparing = false;
-        let (lift, position, stretch, animating) = state.update(cx, |s, _| {
+        let (frame, animating) = state.update(cx, |s, _| {
             #[cfg(all(target_os = "linux", gpui_accesskit))]
             if let Some(last) = s.preparing_at.take()
                 && !self.opaque
-                && motion == Motion::Glass
+                && motion == GlassSwitchMotion::Glass
                 && s.gesture != Gesture::Idle
                 && checked == s.checked
             {
-                s.lift.resume_lift(last, now);
+                s.thumb.lift.resume_lift(last, now);
             }
             let sample = s.sample(checked, disabled, motion, now);
             #[cfg(all(target_os = "linux", gpui_accesskit))]
-            if preparing && s.lift.to == 1. && sample.0 < 1. {
+            if preparing && s.thumb.lift.to == 1. && sample.0.lift < 1. {
                 s.preparing_at = Some(now);
             }
             sample
@@ -435,21 +649,8 @@ impl RenderOnce for GlassSwitch {
         if animating {
             window.request_animation_frame();
         }
-        let dark = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
-        let accent = self.accent.unwrap_or_else(|| {
-            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-            {
-                let color = crate::picker_access::system_color(dark, false);
-                if color != 0x007affff {
-                    return rgba(color).into();
-                }
-            }
-            rgb(if dark { 0x0a7aff } else { 0x0075f9 }).into()
-        });
+        let style = SwitchStyle::new(window, self.accent, self.opaque, disabled, self.strength);
         let action = self.change;
         let tracking = state.clone();
         let release = action.clone();
@@ -459,7 +660,7 @@ impl RenderOnce for GlassSwitch {
             |_, _, _| (),
             move |bounds: Bounds<Pixels>, _, w, _cx| {
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
-                if motion == Motion::Glass && !self.opaque && lift == 0. {
+                if motion == GlassSwitchMotion::Glass && !self.opaque && frame.lift == 0. {
                     w.prepare_interactive_glass(bounds);
                 }
                 let center = bounds.center();
@@ -470,75 +671,9 @@ impl RenderOnce for GlassSwitch {
                             .border_widths(px(3.)),
                     );
                 }
-                let base: Hsla = if self.opaque {
-                    rgb(if dark { 0x515157 } else { 0xd6d6db }).into()
-                } else if dark {
-                    rgba(if disabled { 0xffffff0d } else { 0xffffff18 }).into()
-                } else {
-                    rgba(if disabled { 0x0000000e } else { 0x0000001c }).into()
-                };
-                w.paint_quad(fill(bounds, base).corner_radii(px(12.)));
-                // The track becomes blue slightly ahead of the moving thumb.
-                let amount =
-                    (position + 0.16 * stretch).clamp(0., 1.) * if disabled { 0.5 } else { 1. };
-                w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
-                let profile = crate::GlassCalibration::current(_cx);
-                let (width, height) = profile.switch_size(lift, stretch);
-                let thumb = Bounds::new(
-                    center + point(px(18. * position - 9. - width / 2.), px(-height / 2.)),
-                    size(px(width), px(height)),
-                );
-                let radius = px(height / 2.);
-                if lift > 0. {
-                    // A press can arrive before Linux finishes preparing the
-                    // shader. Keep the same lift, stretch and pointer trajectory
-                    // using a tinted quad until the real backdrop can take over.
-                    if preparing {
-                        let tint = if dark { 0xffffff18 } else { 0x0000001a };
-                        w.paint_quad(fill(thumb, rgba(tint)).corner_radii(radius));
-                        if !animating {
-                            w.request_animation_frame();
-                        }
-                    }
-                    let glass =
-                        GlassSurface::at_strength(self.strength, radius).opaque(self.opaque);
-                    let clear = lift * (1. - glass.strength * 2.).max(0.);
-                    if preparing
-                        || !glass.paint_lens(thumb, crate::Lens::Switch { lift }, w, profile)
-                    {
-                        w.paint_quad(
-                            gpui::outline(
-                                thumb,
-                                Hsla::from(rgba(0x04121ac0)).opacity(lift),
-                                Default::default(),
-                            )
-                            .corner_radii(radius)
-                            .border_widths(px(0.85)),
-                        );
-                    } else if dark && clear > 0. && w.is_window_active() {
-                        // The reflected band of a dark Clear lens has a fine
-                        // outer stroke above and below it. Leave the two dark
-                        // flanks to the lens shader, including during stretch.
-                        w.paint_quad(
-                            gpui::outline(
-                                thumb.dilate(px(0.5)),
-                                Hsla::from(rgba(0x00182745)).opacity(clear),
-                                Default::default(),
-                            )
-                            .corner_radii(radius + px(0.5))
-                            .border_widths(gpui::Edges {
-                                top: px(1.),
-                                bottom: px(1.),
-                                ..Default::default()
-                            }),
-                        );
-                    }
-                }
-                if lift < 1. {
-                    w.paint_quad(
-                        fill(thumb, Hsla::from(rgb(0xffffff)).opacity(1. - lift))
-                            .corner_radii(radius),
-                    );
+                frame.paint_face(bounds, style, preparing, w, GlassCalibration::current(_cx));
+                if preparing && frame.lift > 0. && !animating {
+                    w.request_animation_frame();
                 }
                 let up = tracking.clone();
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
@@ -950,16 +1085,25 @@ mod tests {
 
     #[test]
     fn system_motion_policy_and_explicit_override_are_distinct() {
-        assert_eq!(Motion::resolve(false, false, false), Motion::Glass);
+        assert_eq!(
+            GlassSwitchMotion::resolve(false, false, false),
+            GlassSwitchMotion::Glass
+        );
         let system = if cfg!(target_os = "macos") {
-            Motion::Slide
+            GlassSwitchMotion::Slide
         } else {
-            Motion::Instant
+            GlassSwitchMotion::Instant
         };
-        assert_eq!(Motion::resolve(false, false, true), system);
+        assert_eq!(GlassSwitchMotion::resolve(false, false, true), system);
         for reduced in [false, true] {
-            assert_eq!(Motion::resolve(false, true, reduced), Motion::Instant);
-            assert_eq!(Motion::resolve(true, false, reduced), Motion::Instant);
+            assert_eq!(
+                GlassSwitchMotion::resolve(false, true, reduced),
+                GlassSwitchMotion::Instant
+            );
+            assert_eq!(
+                GlassSwitchMotion::resolve(true, false, reduced),
+                GlassSwitchMotion::Instant
+            );
         }
     }
 
