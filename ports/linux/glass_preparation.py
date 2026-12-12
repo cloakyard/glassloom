@@ -1,4 +1,5 @@
 """Exercise both controls in one window, keeping the pointer out of the menu crop."""
+from hashlib import sha256
 from io import BytesIO
 import json
 import os
@@ -31,15 +32,30 @@ def open_menu(pointer, observed=None):
         log = (folder/"window.log").read_text()
         events["workers_before_press"] = log.count("glass-worker ")
         events["prepared_before_press"] = log.count("glass-prepared ")
+    timed = observed and os.getenv("GLASS_PREPARATION_TIMING") == "1"
     start = time.monotonic()
-    pointer("press", delay=.025)
+    if timed:
+        press = time.time_ns() // 1000
+        pointer("press", delay=0)
+        events["press_us"] = [press, time.time_ns() // 1000]
+        time.sleep(.025)
+        release = time.time_ns() // 1000
+    else:
+        pointer("press", delay=.025)
     pointer("release", delay=0)
+    if timed:
+        events["release_us"] = [release, time.time_ns() // 1000]
     while time.monotonic() - start < 5:
-        if panel() != before:
+        current = panel()
+        if current != before:
+            if timed:
+                events["visible_us"] = time.time_ns() // 1000
             elapsed = round((time.monotonic()-start)*1000, 2)
             break
     else:
         raise AssertionError("No visible menu")
+    if timed:
+        events["first_panel"] = sha256(current).hexdigest()
     time.sleep(.18)
     snapshot(backend, geometry, str(folder/"opened.png"))
     pointer("move", 175, 122)

@@ -387,16 +387,26 @@ impl Probe {
         });
         let mut changed = 0;
         let mut comparisons = 0;
-        for i in 0..if ordinary { 24 } else { 16 } {
+        let mut finish_comparisons = 0;
+        for i in 0..if ordinary { 30 } else { 16 } {
+            let calibrated = (21..27).contains(&i);
             let scale = [1., 1.5, 2.][i % 3];
             let x = [-7.25, w as f32 * 0.38, w as f32 - 11.75, w as f32 * 0.63][i % 4];
             let y = [h as f32 * 0.5, -2.25, h as f32 - 13.25, h as f32 * 0.72][(i / 4) % 4];
+            // Leave the whole reflection visible in the calibration sweep.
+            let (x, y) = if calibrated {
+                (w as f32 * 0.4, h as f32 * 0.45)
+            } else {
+                (x, y)
+            };
             let mut thumb = lens(dims, x, y, scale, [0., 0.5, 1., 0.35][(i / 4 + i) % 4]);
             thumb.dark = i % 2 == 0;
             thumb.bend = -[0.25, 3., 5.25, 2.25][i % 4] * scale;
             thumb.brightness = [0., 0.025, -0.04, 0.][i % 4];
             thumb.opacity = if i % 3 == 0 { 0.7 } else { 1. };
-            let strength = if ordinary {
+            let strength = if calibrated {
+                [0., 0.5, 1.][i % 3]
+            } else if ordinary {
                 (i.min(20) as f32) / 20.
             } else {
                 0.5
@@ -406,7 +416,17 @@ impl Probe {
             panel.bend = 45. * scale;
             // Exercise every standalone strength before switching to a group,
             // a button and an inactive panel on the same target.
-            let fallback = !ordinary || i >= 21;
+            let fallback = !ordinary || i >= 27;
+            if calibrated {
+                let finish = gpui::GlassFinish {
+                    rim_width: [0.5, 1.5][i % 2],
+                    highlight: [1.25, 0.][i % 2],
+                    halo: [0., 1.4][i % 2],
+                    saturation: [0.6, 1.2][i % 2],
+                };
+                panel.finish = finish;
+                thumb.finish = finish;
+            }
             panel.button = fallback && i % 3 == 1;
             panel.dark = i % 2 == 1;
             if !fallback {
@@ -431,7 +451,7 @@ impl Probe {
                 panel.frost = 32. * scale;
                 panel.bend = 0.;
             }
-            if i % 2 == 1 {
+            if !calibrated && i % 2 == 1 {
                 panel.content_mask.bounds = rect(x - 3., y - 4., 20. * scale, 20. * scale);
             }
             if ordinary {
@@ -496,6 +516,10 @@ impl Probe {
                     let mismatches = expected.iter().zip(&actual).filter(|(x, y)| x != y).count();
                     assert_eq!(mismatches, 0, "{label} {dims:?} trial {i}, {glass:?}");
                 }
+                if calibrated {
+                    assert!(expected != previous, "invisible calibrated lens");
+                    finish_comparisons += 1;
+                }
                 if expected != previous {
                     changed += 1;
                 }
@@ -516,7 +540,8 @@ impl Probe {
             assert!(direct.ordinary.as_ref().unwrap().pipeline.get().is_some());
         }
         assert!(changed > 0);
-        json!({"size":dims,"comparisons":comparisons,"direct_comparisons":comparisons,"different_channels":0,"changed_images":changed})
+        json!({"size":dims,"comparisons":comparisons,"direct_comparisons":comparisons,
+            "finish_comparisons":finish_comparisons,"different_channels":0,"changed_images":changed})
     }
 }
 

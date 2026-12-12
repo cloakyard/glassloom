@@ -87,6 +87,7 @@ for theme in light dark; do
     "$python" scripts/verify-menu-open.py evidence/interaction/menu/first-open "$theme" --check-recorded
     "$python" scripts/verify-glass-preparation.py "evidence/interaction/menu/mixed/$theme" "$theme" --check-recorded
     "$python" scripts/verify-glass-preparation.py "evidence/interaction/menu/late/$theme" "$theme" --late --check-recorded
+    "$python" scripts/verify-menu-timing.py "evidence/interaction/menu/timing/$theme" "$theme" --check-recorded
     "$python" scripts/verify-library-settings.py "evidence/interaction/library-settings/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-library-actions.py "evidence/interaction/library-actions/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-library.py "evidence/interaction/library/linux/$theme" --linux "$theme" --check-recorded
@@ -245,6 +246,7 @@ done
 "$python" scripts/verify-slider-load.py evidence/performance/direct/slider --check-recorded
 "$python" scripts/verify-slider-load.py evidence/performance/direct/slider-dark --check-recorded
 regions=evidence/performance/regions
+"$python" scripts/verify-regions.py evidence/interaction/menu/timing/regions --direct --ordinary --finish --check-recorded
 for run in first repeat; do
     "$python" scripts/verify-regions.py "$regions/$run" --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/direct/$run" --direct --check-recorded

@@ -67,9 +67,14 @@ def verify(data, require_direct=False):
     report = dict(adapter=data["adapter"], comparisons=comparisons, windows=results)
     if "ordinary_checks" in data:
         checks = data["ordinary_checks"]
+        calibrated = any("finish_comparisons" in row for row in checks)
+        extra = 12 if calibrated else 0
         for row, size in zip(checks, CHECKS[-3:], strict=True):
-            assert row["size"] == size and row["comparisons"] == row["direct_comparisons"] == 48
-            assert row["different_channels"] == 0 and 0 < row["changed_images"] <= 48
+            assert row.get("finish_comparisons", 0) == extra
+            assert row["size"] == size and row["comparisons"] == row["direct_comparisons"] == 48 + extra
+            assert row["different_channels"] == 0 and max(1, extra) <= row["changed_images"] <= 48 + extra
+        if calibrated:
+            report["finish_comparisons"] = sum(row["finish_comparisons"] for row in checks)
         report["ordinary_comparisons"] = sum(row["comparisons"] for row in checks)
     if direct:
         report["direct_comparisons"] = comparisons
@@ -82,10 +87,13 @@ if __name__ == "__main__":
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--direct", action="store_true")
     parser.add_argument("--ordinary", action="store_true", help="require the standalone-surface sweep")
+    parser.add_argument("--finish", action="store_true", help="require the calibrated panels and thumbs")
     args = parser.parse_args()
     report = verify(json.loads((args.directory/"regions.json").read_text()), args.direct)
     if args.ordinary:
-        assert report.get("ordinary_comparisons") == 144, "Missing standalone surface sweep"
+        assert report.get("ordinary_comparisons") == 144 + report.get("finish_comparisons", 0), "Missing standalone surface sweep"
+    if args.finish:
+        assert report.get("finish_comparisons") == 36, "Missing custom finishes"
     path = args.directory/"summary.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text())

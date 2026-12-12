@@ -63,3 +63,25 @@ class DirectTests(unittest.TestCase):
         original = json.loads((scripts.parent/"evidence/performance/regions/first/regions.json").read_text())
         with self.assertRaises(AssertionError):
             grade(original, require_direct=True)
+
+
+class FinishTests(unittest.TestCase):
+    def setUp(self):
+        path = scripts.parent/"evidence/interaction/menu/timing/regions/regions.json"
+        self.report = json.loads(path.read_text())
+        self.row = self.report["ordinary_checks"][1]
+
+    def test_calibrated_pipeline_matches_full(self):
+        summary = grade(self.report, require_direct=True)
+        self.assertEqual(summary["finish_comparisons"], 36)
+        self.assertEqual(summary["ordinary_comparisons"], 180)
+
+    def test_incomplete_calibration_sweep(self):
+        self.row["finish_comparisons"] -= 1
+        with self.assertRaises(AssertionError):
+            grade(self.report)
+
+    def test_unchanged_custom_draws(self):
+        self.row["changed_images"] = 11
+        with self.assertRaises(AssertionError):
+            grade(self.report)
