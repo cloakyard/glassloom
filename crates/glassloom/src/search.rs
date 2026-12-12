@@ -333,16 +333,7 @@ impl Render for GlassSearch {
                 MouseButton::Left,
                 cx.listener(|s, _, _, _| s.dragging = false),
             )
-            .child(
-                canvas(
-                    |_, _, _| (),
-                    move |b, _, w, _| {
-                        GlassSurface::new(GlassMaterial::Regular, px(18.)).paint(b, w)
-                    },
-                )
-                .absolute()
-                .inset_0(),
-            )
+            .child(GlassSurface::new(GlassMaterial::Regular, px(18.)))
             .when(active, |d| {
                 d.child(
                     div()

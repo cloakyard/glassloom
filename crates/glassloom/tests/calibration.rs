@@ -1,0 +1,66 @@
+//! Exercise the development API independently of the published 0.1.0 consumer.
+use glassloom::{
+    GlassCalibration, GlassParameter, GlassSliderThumb, GlassSurface,
+    gpui::{App, Bounds, Hsla, Pixels, Point, Window},
+};
+
+#[test]
+fn calibration_profiles_are_validated_and_portable() {
+    let original = GlassCalibration::default();
+    let mut tuned = original;
+    for &key in GlassParameter::ALL {
+        let limits = key.range();
+        assert!(limits.contains(&original.value(key)));
+        for invalid in [
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            limits.start() - 1.,
+            limits.end() + 1.,
+        ] {
+            assert!(tuned.set(key, invalid).is_err());
+            assert_eq!(tuned.value(key), original.value(key));
+        }
+        tuned.set(key, *limits.start()).unwrap();
+        tuned.set(key, *limits.end()).unwrap();
+    }
+    assert_eq!(
+        tuned.to_string().parse::<GlassCalibration>().unwrap(),
+        tuned
+    );
+    let partial = "glassloom-calibration-v1\nfrost.scale=0.75\n";
+    let loaded: GlassCalibration = partial.parse().unwrap();
+    assert_eq!(loaded.value(GlassParameter::FrostScale), 0.75);
+    assert_eq!(loaded.value(GlassParameter::RefractionScale), 1.);
+    for extra in [
+        "frost.scale=1",
+        "unknown=1",
+        "brightness=NaN",
+        "brightness=65",
+        "brightness",
+    ] {
+        assert!(
+            format!("{partial}{extra}")
+                .parse::<GlassCalibration>()
+                .is_err()
+        );
+    }
+    assert!(
+        "glassloom-calibration-v2"
+            .parse::<GlassCalibration>()
+            .is_err()
+    );
+    let _: fn(GlassSurface, Bounds<Pixels>, &mut Window, &GlassCalibration) =
+        GlassSurface::paint_with_calibration;
+    let _: fn(
+        &GlassSliderThumb,
+        Point<Pixels>,
+        Hsla,
+        GlassSurface,
+        bool,
+        &mut Window,
+        &GlassCalibration,
+    ) = GlassSliderThumb::paint_with_calibration;
+    let _: fn(GlassCalibration, &mut App) = GlassCalibration::apply;
+    let _: fn(&App) -> &GlassCalibration = GlassCalibration::current;
+}

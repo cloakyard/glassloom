@@ -151,10 +151,14 @@ impl GlassShape {
             _ => Some(
                 canvas(
                     |_, _, _| (),
-                    move |bounds, _, w, _| {
+                    move |bounds, _, w, cx| {
                         if let Some(outline) = self.resolve(bounds) {
                             GlassSurface::new(material, outline.corners.top_left)
-                                .paint(outline.bounds, w);
+                                .paint_with_calibration(
+                                    outline.bounds,
+                                    w,
+                                    crate::GlassCalibration::current(cx),
+                                );
                         }
                     },
                 )

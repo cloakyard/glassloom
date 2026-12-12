@@ -1,6 +1,6 @@
 //! A desktop push button with a live glass face and one action shared by its input paths.
 use crate::{
-    CheckState, GlassSurface,
+    CheckState, GlassCalibration, GlassSurface, Lens,
     focus::{fallback, focus, snapshot},
 };
 use gpui::{
@@ -45,17 +45,16 @@ fn same_app_handoff(window: &Window) -> bool {
 
 // A small inactive button is a little brighter than an inactive panel.
 // Leave the separate system contrast treatment unchanged.
-fn inactive_face_offset() -> f32 {
+fn standard_contrast() -> bool {
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     unsafe {
         unsafe extern "C" {
             fn gpg_button_increased_contrast() -> bool;
         }
-        if gpg_button_increased_contrast() {
-            return 0.;
-        }
+        return !gpg_button_increased_contrast();
     }
-    4. / 255.
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    true
 }
 
 fn tab_direction(key: &str, mut modifiers: gpui::Modifiers) -> Option<bool> {
@@ -779,13 +778,19 @@ impl RenderOnce for GlassButton {
             && !self.sheet_opener;
         // The smaller translucent Aqua face admits more of the backdrop than
         // Regular. An opaque button starts at the Regular neutral instead.
-        let mut face_material = GlassSurface::at_strength(
-            self.strength
-                .unwrap_or(if dark || paired { 0.5 } else { 0.35 }),
+        let face_material = GlassSurface::at_strength(
+            self.strength.unwrap_or_else(|| {
+                if paired {
+                    0.5
+                } else if self.opaque {
+                    GlassCalibration::default().button_strength(dark)
+                } else {
+                    GlassCalibration::current(cx).button_strength(dark)
+                }
+            }),
             px(metrics.radius),
         )
         .opaque(self.opaque);
-        face_material.button_rim = true;
         let (face_material, white_ink) = if paired {
             opaque_face(face_material, dark, pressed)
         } else {
@@ -795,18 +800,14 @@ impl RenderOnce for GlassButton {
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
             && window.is_window_active();
-        let inactive_offset = if !window.is_window_active()
+        let adjust_inactive = !window.is_window_active()
             && !self.opaque
             && !disabled
             && self.strength.is_none()
             && self.content.is_none()
             && shared_size.is_none()
             && !self.sheet_opener
-        {
-            inactive_face_offset()
-        } else {
-            0.
-        };
+            && standard_contrast();
         let label_for_width = (shared_size.is_none()
             && self.content.is_none()
             && !self.opaque
@@ -842,12 +843,6 @@ impl RenderOnce for GlassButton {
                     if state.read(cx).target != target {
                         state.update(cx, |s, _| s.target = target);
                     }
-                    let brightness = if pressed && !paired {
-                        // Match the measured ~20-code-value press after display conversion.
-                        if dark { 21. / 255. } else { -20. / 255. }
-                    } else {
-                        0.
-                    };
                     let radius = if shared_size.is_none() {
                         px(metrics.radius)
                     } else if self.compact {
@@ -891,10 +886,14 @@ impl RenderOnce for GlassButton {
                                 gpui::fill(face, rgba(tint | alpha)).corner_radii(radius),
                             );
                         } else if style.is_glass() && accent.is_none_or(|color| color.a < 1.) {
-                            face_material.paint_with_brightness(
+                            face_material.paint_lens(
                                 face,
-                                brightness + inactive_offset,
+                                Lens::Button {
+                                    pressed: pressed && !paired,
+                                    adjust_inactive,
+                                },
                                 window,
+                                GlassCalibration::current(cx),
                             );
                         }
                         if selected || prominent {

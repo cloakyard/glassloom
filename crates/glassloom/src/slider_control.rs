@@ -453,12 +453,13 @@ impl RenderOnce for GlassSlider {
                         }
                     }
                 }
-                thumb.paint(
+                thumb.paint_with_calibration(
                     point(x + offset, y),
                     Hsla::from(rgb(0xffffff)).opacity(opacity),
                     GlassSurface::at_strength(self.strength, px(16.)).opaque(self.opaque),
                     reduced,
                     w,
+                    crate::GlassCalibration::current(_cx),
                 );
                 tracking.update(_cx, |s, _| s.bounds = bounds);
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]

@@ -144,7 +144,7 @@ impl RenderOnce for GlassToolbarGroup {
         let capsule = self.capsule_thickness.is_some();
         let backdrop = gpui::canvas(
             |_, _, _| (),
-            move |bounds, _, window, _| {
+            move |bounds, _, window, cx| {
                 let bounds = paint_lift
                     .as_ref()
                     .map_or(bounds, |lift| lift.bounds(bounds, axis));
@@ -152,7 +152,11 @@ impl RenderOnce for GlassToolbarGroup {
                 if capsule {
                     surface.radius = bounds.size.width.min(bounds.size.height) * 0.5;
                 }
-                surface.paint(bounds, window);
+                surface.paint_with_calibration(
+                    bounds,
+                    window,
+                    crate::GlassCalibration::current(cx),
+                );
             },
         )
         .absolute();

@@ -1,5 +1,5 @@
 //! Visual feedback for a horizontal slider. Its host owns the value and hit target.
-use super::GlassSurface;
+use super::{GlassCalibration, GlassSurface, Lens};
 use gpui::{Bounds, Hsla, Pixels, Point, Window, fill, point, px, size};
 use std::time::Instant;
 
@@ -31,13 +31,6 @@ impl Shape {
         lift: 1.,
         strain: 0.,
     };
-
-    fn size(self) -> (f32, f32) {
-        (
-            20. + 7. * self.lift + self.strain,
-            16. + 6. * self.lift - 0.4 * self.strain,
-        )
-    }
 }
 
 impl GlassSliderThumb {
@@ -115,8 +108,29 @@ impl GlassSliderThumb {
         reduce_motion: bool,
         window: &mut Window,
     ) {
+        self.paint_with_calibration(
+            center,
+            resting_color,
+            glass,
+            reduce_motion,
+            window,
+            &GlassCalibration::default(),
+        );
+    }
+
+    /// Paint a custom thumb with the app profile from `GlassCalibration::current(cx)`
+    /// or with a local profile. The simpler `paint` uses the built-in profile.
+    pub fn paint_with_calibration(
+        &self,
+        center: Point<Pixels>,
+        resting_color: Hsla,
+        glass: GlassSurface,
+        reduce_motion: bool,
+        window: &mut Window,
+        calibration: &GlassCalibration,
+    ) {
         let (shape, animating) = self.geometry(Instant::now(), reduce_motion);
-        let (width, height) = shape.size();
+        let (width, height) = calibration.slider_size(shape.lift, shape.strain);
         if animating {
             window.request_animation_frame();
         }
@@ -126,22 +140,12 @@ impl GlassSliderThumb {
             dimensions,
         );
         if shape.lift > 0. {
-            // A lifted thumb compresses the track under the lens. The large
-            // backdrop displacement used for panels duplicates its end cap.
-            // The Clear Aqua thumb is about 16/255 lighter than the switch
-            // lens on the reference track. Fade this correction by Regular.
-            let lift = if !glass.opaque
-                && !crate::reduced_transparency(window)
-                && window.is_window_active()
-                && matches!(
-                    window.appearance(),
-                    gpui::WindowAppearance::Light | gpui::WindowAppearance::VibrantLight
-                ) {
-                (1. - 2. * glass.strength).max(0.) * (16. / 255.)
-            } else {
-                0.
-            };
-            if !glass.paint_lens(bounds, lift, -3. * shape.lift, window) {
+            if !glass.paint_lens(
+                bounds,
+                Lens::Slider { lift: shape.lift },
+                window,
+                calibration,
+            ) {
                 window.paint_quad(
                     fill(bounds, gpui::transparent_black())
                         .corner_radii(px(height * 0.5))

@@ -482,8 +482,8 @@ impl RenderOnce for GlassSwitch {
                 let amount =
                     (position + 0.16 * stretch).clamp(0., 1.) * if disabled { 0.5 } else { 1. };
                 w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
-                let width = 32. + 20. * lift + 1.3 * stretch;
-                let height = 20. + 12. * lift - stretch * 0.75;
+                let profile = crate::GlassCalibration::current(_cx);
+                let (width, height) = profile.switch_size(lift, stretch);
                 let thumb = Bounds::new(
                     center + point(px(18. * position - 9. - width / 2.), px(-height / 2.)),
                     size(px(width), px(height)),
@@ -503,7 +503,9 @@ impl RenderOnce for GlassSwitch {
                     let glass =
                         GlassSurface::at_strength(self.strength, radius).opaque(self.opaque);
                     let clear = lift * (1. - glass.strength * 2.).max(0.);
-                    if preparing || !glass.paint_lens(thumb, 0., -5.25 * lift, w) {
+                    if preparing
+                        || !glass.paint_lens(thumb, crate::Lens::Switch { lift }, w, profile)
+                    {
                         w.paint_quad(
                             gpui::outline(
                                 thumb,

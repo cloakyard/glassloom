@@ -11,6 +11,9 @@
 mod activity;
 mod adaptive;
 pub use adaptive::{GlassGeometry, GlassGeometryReader, GlassViewThatFits};
+mod calibration;
+use calibration::{Environment, Lens};
+pub use calibration::{GlassCalibration, GlassParameter};
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
@@ -151,7 +154,6 @@ pub struct GlassSurface {
     opaque: bool,
     paired_tones: Option<[u8; 2]>,
     refracts: bool,
-    button_rim: bool,
     continuous: bool,
     axis: Axis,
     diameters: [Pixels; 3],
@@ -189,7 +191,6 @@ impl GlassSurface {
             opaque: false,
             paired_tones: None,
             refracts: true,
-            button_rim: false,
             continuous: false,
             axis: Axis::Horizontal,
             diameters: [Pixels::ZERO; 3],
@@ -381,66 +382,70 @@ impl GlassSurface {
         self
     }
 
-    /// Draw at the current paint position, sampling the scene painted so far.
+    /// Draw manually with the built-in calibration. As a GPUI child, a surface
+    /// automatically uses the app profile. In a custom canvas use
+    /// [paint_with_calibration](Self::paint_with_calibration) to select a profile.
     pub fn paint(self, bounds: Bounds<Pixels>, window: &mut Window) {
-        self.paint_with_brightness(bounds, 0., window);
+        self.paint_with_calibration(bounds, window, &GlassCalibration::default());
     }
 
-    pub(crate) fn paint_with_brightness(
+    /// Draw at the current paint position using an explicit profile, e.g.
+    /// `GlassCalibration::current(cx)` in a canvas paint callback.
+    pub fn paint_with_calibration(
         self,
         bounds: Bounds<Pixels>,
-        brightness: f32,
         window: &mut Window,
+        calibration: &GlassCalibration,
     ) {
-        self.paint_lens(bounds, brightness, 45., window);
+        self.paint_lens(bounds, Lens::Surface, window, calibration);
     }
 
-    // A negative edge displacement contracts the image under a lifted switch.
     fn paint_lens(
         self,
         bounds: Bounds<Pixels>,
-        brightness: f32,
-        bend: f32,
+        lens: Lens,
         window: &mut Window,
+        calibration: &GlassCalibration,
     ) -> bool {
         let Some(geometry) = self.geometry(bounds) else {
             return false;
         };
         let bounds = geometry.bounds;
-        let active = window.is_window_active();
-        let [clear_frost, regular_frost, frosted_frost] = if active {
-            [0.45, 8., 30.]
-        } else {
-            [18., 12., 32.]
-        };
-        let frost = if self.strength <= 0.5 {
-            clear_frost + (regular_frost - clear_frost) * (self.strength * 2.)
-        } else {
-            regular_frost + (frosted_frost - regular_frost) * (self.strength * 2. - 1.)
-        };
-        let bend = if self.refracts && active { bend } else { 0. };
+        let dark = matches!(
+            window.appearance(),
+            gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+        );
         let reduced = reduced_transparency(window);
+        let env = Environment {
+            active: window.is_window_active(),
+            dark,
+            refracts: self.refracts,
+        };
+        let optics = calibration.resolve(self.strength, lens, env);
         if self.opaque
             || reduced
             || !window.try_paint_glass_layout_with_rim(
                 bounds,
                 geometry.radius,
-                px(frost),
-                px(bend),
+                px(optics.frost),
+                px(optics.bend),
                 self.strength,
-                brightness,
+                optics.brightness,
                 geometry.offset,
                 self.join_spacing(),
                 self.members,
                 self.axis == Axis::Vertical,
                 self.diameters.map(f32::from),
-                self.button_rim,
+                optics.button_rim,
             )
         {
-            let dark = matches!(
-                window.appearance(),
-                gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
-            );
+            // Optical tuning must never override the solid contrast pairs.
+            // A paired button already resolved its pressed tone with its ink.
+            let brightness = if (self.opaque || reduced) && !matches!(lens, Lens::Button { .. }) {
+                0.
+            } else {
+                GlassCalibration::default().brightness(self.strength, lens, env)
+            };
             // Leave the appearance-based fallback intact for hosts that
             // own their label colors and haven't requested the pair.
             let solid = match (self.paired_tones, reduced, dark) {
@@ -516,7 +521,9 @@ impl IntoElement for GlassSurface {
     fn into_element(self) -> Self::Element {
         canvas(
             |_, _, _| (),
-            move |bounds, _, window, _| self.paint(bounds, window),
+            move |bounds, _, window, cx| {
+                self.paint_with_calibration(bounds, window, GlassCalibration::current(cx))
+            },
         )
         .absolute()
         .inset_0()

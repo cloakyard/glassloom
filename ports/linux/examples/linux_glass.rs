@@ -43,7 +43,8 @@ impl Render for Lab {
         }
         let material = canvas(
             |_, _, _| (),
-            move |b, _, w, _| {
+            move |b, _, w, cx| {
+                let profile = glassloom::GlassCalibration::current(cx);
                 let center = b.center();
                 let lens = Bounds::new(center - point(px(124.), px(38.)), size(px(248.), px(76.)));
                 if !state.bare {
@@ -52,13 +53,14 @@ impl Render for Lab {
                     });
                     w.with_content_mask(mask, |w| {
                         GlassSurface::at_strength(f32::from(state.percent) / 100., px(38.))
-                            .paint(lens, w);
+                            .paint_with_calibration(lens, w, profile);
                     });
                 }
                 if state.overlap {
                     let second =
                         Bounds::new(center + point(px(34.), px(-22.)), size(px(140.), px(58.)));
-                    GlassSurface::at_strength(0.25, px(29.)).paint(second, w);
+                    GlassSurface::at_strength(0.25, px(29.))
+                        .paint_with_calibration(second, w, profile);
                 }
                 if state.marker {
                     w.paint_quad(fill(

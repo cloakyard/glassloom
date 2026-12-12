@@ -488,18 +488,15 @@ impl RenderOnce for GlassMenu {
                 .child(
                     canvas(
                         |_, _, _| (),
-                        move |bounds, _, w, _| {
-                            // The shadow has already darkened the pixels the lens samples.
-                            let gain = if self.opaque {
-                                0.
-                            } else if dark {
-                                2. / 255.
-                            } else {
-                                10. / 255.
-                            };
+                        move |bounds, _, w, cx| {
                             GlassSurface::at_strength(self.strength, px(13.))
                                 .opaque(self.opaque)
-                                .paint_with_brightness(bounds, gain, w);
+                                .paint_lens(
+                                    bounds,
+                                    crate::Lens::Menu,
+                                    w,
+                                    crate::GlassCalibration::current(cx),
+                                );
                         },
                     )
                     .absolute()
