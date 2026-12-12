@@ -2091,6 +2091,15 @@ Press **G** or choose **Stripes** in the [workbench](#try-the-calibration-workbe
 
 Adjust **Group refraction scale** or set `GlassParameter::GroupRefractionScale` in your profile. A surface with two or more members multiplies `surface.refraction` by `refraction.scale` and `group.refraction.scale`. The group multiplier accepts 0 to 2 and defaults to 1, including in older profiles. Set it to zero to check the group without refraction. Single surfaces, standalone buttons, menus and lifted thumbs keep their previous values.
 
+For finer control, keep the group scale at 1 and try the [edge profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/group-edge/tuned.calibration). Pass a copy of the file as the workbench path and press **L**. **B** compares with the original rendering at the same position. Both settings range from 0 to 1 and default to 0. Older profiles inherit those defaults.
+
+| Parameter | Profile key | Effect at 1 |
+| --- | --- | --- |
+| `GroupEdgeFalloff` | `group.edge.falloff` | Changes how displacement decays near the edge. Mixed circles share part of the largest radius at the outermost edge. |
+| `GroupEdgeFilter` | `group.edge.filter` | Softens fine detail where the ray changes fastest. The filter fades out 2 pt inside the glass. |
+
+The inspector shows each setting in steps of 1/255, the precision shared by the renderers. Try one at a time to distinguish displacement from sampling. The effect peaks at Regular and fades toward Clear and Frosted. It stays off for inactive, non-refracting, opaque and increased-contrast glass. The [measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#group-edge-control) cover paired buttons and mixed trios. A custom `gpui::GlassLens` literal now needs `group_edge: Default::default()` for the original behavior.
+
 Press **T** for **Sweep**. Read left to right across the rows. Each sample moves the background by 2 pt. The last sample returns to the starting stripe pattern. Use **B** to compare defaults and **S** to save your edits. For measurement, keep the window active at 2× with standard contrast and transparency. Move the pointer off the glass and save the full client area as a PNG at its original resolution, without color conversion.
 
 ```sh
@@ -2104,6 +2113,12 @@ To check a result at a fixed screen position, start **Playback** at step 0 and s
 
 ```sh
 python3 scripts/verify-calibration-stripes.py --playback target/positions --appearance light
+```
+
+For detailed edge measurements, advance **one** step per capture and keep every image from `00.png` through `32.png`. With a 2 pt step, changing the starting position can reverse the sign of the apparent error. The full run reports the first 2 pt of each edge across all 32 positions and the even and odd subsets separately.
+
+```sh
+python3 scripts/verify-calibration-stripes.py --playback target/positions --every-point --appearance light
 ```
 
 ### Replay the preference comparison
