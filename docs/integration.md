@@ -2047,20 +2047,7 @@ Start on a contour background. Set the halo to zero to isolate the highlight, th
 
 #### Try the calibration workbench
 
-From the repository root, use the command for the host platform. The [workbench](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/calibration.rs) reads the original [macOS captures](https://github.com/cloakyard/glassloom/tree/dev/evidence/macos) from this checkout.
-
-```sh
-# macOS
-./scripts/prepare
-cargo run --locked -p glassloom --example calibration
-
-# Linux
-./scripts/prepare-linux
-cargo run --locked --manifest-path ports/linux/Cargo.toml --example calibration
-
-# Windows after preparing the desktop renderer
-cargo run --locked -p glassloom --features windows-glass --example calibration
-```
+[Build the calibration workbench for your desktop](https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#build-the-calibration-workbench) from a development checkout. It reads the original macOS captures from the repository.
 
 Compare the recorded SwiftUI capsule above the live Glassloom surface. Select a material, then press **T** to switch between contours and tonal steps. Drag a parameter or use its arrow keys for finer adjustments. Hold the sample button, open the menu and drag the slider and switch to check the control responses. Move focus to another window to see inactive frost. The recorded reference is an active 2× window. For visual checks use the same appearance at 2× with standard contrast and transparency.
 

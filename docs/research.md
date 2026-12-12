@@ -15,6 +15,23 @@ For a fresh build, use Rust with Cargo, Xcode with the macOS 26 or newer SDK, an
 cargo run --locked
 ```
 
+### Build the calibration workbench
+
+From the repository root, use the command for the host platform. The [workbench](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/calibration.rs) reads the original [macOS captures](https://github.com/cloakyard/glassloom/tree/dev/evidence/macos) from this checkout.
+
+```sh
+# macOS
+./scripts/prepare
+cargo run --locked -p glassloom --example calibration
+
+# Linux
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example calibration
+
+# Windows after preparing the desktop renderer
+cargo run --locked -p glassloom --features windows-glass --example calibration
+```
+
 ## Feasibility test
 
 The [Rust scene](../src/main.rs) lays out a 248 × 76 pt capsule. At its paint position the renderer ends the current Metal render pass, copies the app's color target into a reusable private texture, generates mip levels, and resumes drawing with the previous color attachment contents. The fragment shader computes distance to the rounded edge and samples along its inward normal. The displacement decays toward the center. A weighted filter, color treatment and a directional rim complete the material. GPUI paints the foreground label afterwards. Window capture is used only for measurement.
