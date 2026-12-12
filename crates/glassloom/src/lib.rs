@@ -88,7 +88,7 @@ pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle, GlassLink};
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 pub use settings_window::GlassSettingsWindow;
-pub use slider::GlassSliderThumb;
+pub use slider::{GlassSliderThumb, GlassSliderThumbFrame};
 pub use switch::GlassSwitch;
 pub use toolbar::GlassToolbar;
 pub use toolbar_group::GlassToolbarGroup;

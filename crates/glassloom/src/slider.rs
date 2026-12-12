@@ -1,6 +1,6 @@
 //! Visual feedback for a horizontal slider. Its host owns the value and hit target.
 use super::{GlassCalibration, GlassSurface, Lens};
-use gpui::{Bounds, Hsla, Pixels, Point, Window, fill, point, px, size};
+use gpui::{Bounds, Hsla, Pixels, Point, Size, Window, fill, point, px, size};
 use std::time::Instant;
 
 /// A pointer-driven thumb calibrated against the standard macOS slider in the interaction fixture.
@@ -8,7 +8,7 @@ use std::time::Instant;
 #[derive(Clone, Copy, Default)]
 pub struct GlassSliderThumb {
     pointer: Option<(Pixels, Instant)>,
-    lift: Option<(Instant, Shape)>,
+    lift: Option<(Instant, GlassSliderThumbFrame)>,
     // Recent signed travel controls stretch. Distance controls recoil even
     // when a quick reversal cancels the signed travel.
     travel: f32,
@@ -16,13 +16,15 @@ pub struct GlassSliderThumb {
     previous: f32,
 }
 
+/// The thumb's motion at one instant. A frame can be repainted with different
+/// profiles without advancing the animation or requesting another draw.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Shape {
+pub struct GlassSliderThumbFrame {
     lift: f32,
     strain: f32,
 }
 
-impl Shape {
+impl GlassSliderThumbFrame {
     const REST: Self = Self {
         lift: 0.,
         strain: 0.,
@@ -31,6 +33,48 @@ impl Shape {
         lift: 1.,
         strain: 0.,
     };
+
+    /// Logical bounding size before clipping or device pixel rounding.
+    pub fn size(self, calibration: &GlassCalibration) -> Size<Pixels> {
+        let (width, height) = calibration.slider_size(self.lift, self.strain);
+        size(px(width), px(height))
+    }
+
+    /// Paint this sample after the track, using the same lens as a live slider.
+    pub fn paint(
+        self,
+        center: Point<Pixels>,
+        resting_color: Hsla,
+        glass: GlassSurface,
+        window: &mut Window,
+        calibration: &GlassCalibration,
+    ) {
+        let dimensions = self.size(calibration);
+        let bounds = Bounds::new(
+            center - point(dimensions.width, dimensions.height) * 0.5,
+            dimensions,
+        );
+        if self.lift > 0.
+            && !glass.paint_lens(
+                bounds,
+                Lens::Slider { lift: self.lift },
+                window,
+                calibration,
+            )
+        {
+            window.paint_quad(
+                fill(bounds, gpui::transparent_black())
+                    .corner_radii(dimensions.height * 0.5)
+                    .border_widths(px(0.75))
+                    .border_color(gpui::rgba(0x14283860)),
+            );
+        }
+        if self.lift < 1. {
+            let mut color = resting_color;
+            color.a *= 1. - self.lift;
+            window.paint_quad(fill(bounds, color).corner_radii(dimensions.height * 0.5));
+        }
+    }
 }
 
 impl GlassSliderThumb {
@@ -38,7 +82,9 @@ impl GlassSliderThumb {
         self.press_at(x, Instant::now());
     }
 
-    fn press_at(&mut self, x: Pixels, now: Instant) {
+    /// Start a press at an explicit timestamp. Supply events in time order
+    /// on the same clock as [sample_at](Self::sample_at).
+    pub fn press_at(&mut self, x: Pixels, now: Instant) {
         let (shape, _) = self.geometry(now, false);
         *self = Self {
             pointer: Some((x, now)),
@@ -51,7 +97,8 @@ impl GlassSliderThumb {
         self.move_at(x, Instant::now());
     }
 
-    fn move_at(&mut self, x: Pixels, now: Instant) {
+    /// Track pointer travel at the supplied timestamp while pressed.
+    pub fn move_at(&mut self, x: Pixels, now: Instant) {
         let Some((previous, time)) = self.pointer else {
             return;
         };
@@ -85,7 +132,8 @@ impl GlassSliderThumb {
         self.release_at(Instant::now());
     }
 
-    fn release_at(&mut self, now: Instant) {
+    /// Release or cancel at the supplied timestamp, preserving the current shape.
+    pub fn release_at(&mut self, now: Instant) {
         if self.is_pressed() {
             let (shape, _) = self.geometry(now, false);
             *self = Self {
@@ -130,40 +178,25 @@ impl GlassSliderThumb {
         calibration: &GlassCalibration,
     ) {
         let (shape, animating) = self.geometry(Instant::now(), reduce_motion);
-        let (width, height) = calibration.slider_size(shape.lift, shape.strain);
         if animating {
             window.request_animation_frame();
         }
-        let dimensions = size(px(width), px(height));
-        let bounds = Bounds::new(
-            center - point(dimensions.width, dimensions.height) * 0.5,
-            dimensions,
-        );
-        if shape.lift > 0.
-            && !glass.paint_lens(
-                bounds,
-                Lens::Slider { lift: shape.lift },
-                window,
-                calibration,
-            )
-        {
-            window.paint_quad(
-                fill(bounds, gpui::transparent_black())
-                    .corner_radii(px(height * 0.5))
-                    .border_widths(px(0.75))
-                    .border_color(gpui::rgba(0x14283860)),
-            );
-        }
-        if shape.lift < 1. {
-            let mut color = resting_color;
-            color.a *= 1. - shape.lift;
-            window.paint_quad(fill(bounds, color).corner_radii(px(height * 0.5)));
-        }
+        shape.paint(center, resting_color, glass, window, calibration);
     }
 
-    fn geometry(&self, now: Instant, reduce_motion: bool) -> (Shape, bool) {
+    /// Sample the current animation without changing it. To seek backwards
+    /// across input events, restore the thumb state at or before `now` first.
+    pub fn sample_at(&self, now: Instant, reduce_motion: bool) -> GlassSliderThumbFrame {
+        self.geometry(now, reduce_motion).0
+    }
+
+    fn geometry(&self, now: Instant, reduce_motion: bool) -> (GlassSliderThumbFrame, bool) {
         let held = self.is_pressed();
-        let target = if held { Shape::HELD } else { Shape::REST };
+        let target = if held {
+            GlassSliderThumbFrame::HELD
+        } else {
+            GlassSliderThumbFrame::REST
+        };
         let Some((start, from)) = self.lift else {
             return (target, false);
         };
@@ -177,7 +210,7 @@ impl GlassSliderThumb {
         } else {
             u * u * (3. - 2. * u)
         };
-        let mut shape = Shape {
+        let mut shape = GlassSliderThumbFrame {
             lift: from.lift + (target.lift - from.lift) * progress,
             strain: from.strain * (1. - progress),
         };
@@ -199,12 +232,41 @@ mod tests {
     use std::time::Duration;
 
     #[test]
+    fn a_sample_has_no_clock_and_can_be_repainted_with_another_profile() {
+        use crate::GlassParameter;
+        let start = Instant::now();
+        let mut thumb = GlassSliderThumb::default();
+        thumb.press_at(px(20.), start);
+        let now = start + Duration::from_millis(50);
+        let frame = thumb.sample_at(now, false);
+        let mut profile = GlassCalibration::default();
+        let size_before = frame.size(&profile);
+        assert!(size_before.width > px(20.) && size_before.width < px(27.));
+        assert_eq!(
+            thumb.sample_at(now, true).size(&profile),
+            size(px(27.), px(22.))
+        );
+        thumb.release_at(now);
+        assert_eq!(thumb.sample_at(now, false), frame);
+        assert_eq!(
+            thumb.sample_at(now, true).size(&profile),
+            size(px(20.), px(16.))
+        );
+        profile.set(GlassParameter::SliderGrowth, 0.).unwrap();
+        assert_eq!(frame.size(&profile), size(px(20.), px(16.)));
+        assert_eq!(frame.size(&GlassCalibration::default()), size_before);
+    }
+
+    #[test]
     fn lift_and_drop_retarget_without_jumping_or_changing_input_state() {
         let now = Instant::now();
         let at = |ms| now + Duration::from_millis(ms);
         let mut thumb = GlassSliderThumb::default();
         thumb.press_at(px(0.), now);
-        assert_eq!(thumb.geometry(now, false), (Shape::REST, true));
+        assert_eq!(
+            thumb.geometry(now, false),
+            (GlassSliderThumbFrame::REST, true)
+        );
         let partial = thumb.geometry(at(42), false).0;
         assert!(0. < partial.lift && partial.lift < 1.);
         thumb.release_at(at(42));
@@ -215,10 +277,16 @@ mod tests {
         assert!(falling.lift < partial.lift);
         thumb.press_at(px(7.), at(88));
         assert_eq!(thumb.geometry(at(88), false).0, falling);
-        assert_eq!(thumb.geometry(at(250), false), (Shape::HELD, false));
+        assert_eq!(
+            thumb.geometry(at(250), false),
+            (GlassSliderThumbFrame::HELD, false)
+        );
         thumb.release_at(at(250));
         thumb.release_at(at(360));
-        assert_eq!(thumb.geometry(at(380), false), (Shape::REST, false));
+        assert_eq!(
+            thumb.geometry(at(380), false),
+            (GlassSliderThumbFrame::REST, false)
+        );
     }
 
     #[test]
@@ -227,7 +295,10 @@ mod tests {
         let at = |ms| now + Duration::from_millis(ms);
         let mut thumb = GlassSliderThumb::default();
         thumb.press_at(px(0.), now);
-        assert_eq!(thumb.geometry(now, true), (Shape::HELD, false));
+        assert_eq!(
+            thumb.geometry(now, true),
+            (GlassSliderThumbFrame::HELD, false)
+        );
         for i in 0..12 {
             thumb.move_at(px(10. * (i + 1) as f32), at(250 + i * 16));
         }
@@ -239,9 +310,18 @@ mod tests {
         }
         assert!(reversed.geometry(at(490), false).0.strain < peak.strain);
         assert!(thumb.geometry(at(610), false).0.strain < -2.);
-        assert_eq!(thumb.geometry(at(610), true), (Shape::HELD, false));
-        assert_eq!(thumb.geometry(at(810), false), (Shape::HELD, false));
+        assert_eq!(
+            thumb.geometry(at(610), true),
+            (GlassSliderThumbFrame::HELD, false)
+        );
+        assert_eq!(
+            thumb.geometry(at(810), false),
+            (GlassSliderThumbFrame::HELD, false)
+        );
         thumb.release_at(at(810));
-        assert_eq!(thumb.geometry(at(810), true), (Shape::REST, false));
+        assert_eq!(
+            thumb.geometry(at(810), true),
+            (GlassSliderThumbFrame::REST, false)
+        );
     }
 }
