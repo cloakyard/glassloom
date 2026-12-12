@@ -6,10 +6,33 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
+
 scripts = Path(__file__).resolve().parent
 evidence = scripts.parent/"evidence/interaction/slider"
 linux = runpy.run_path(str(scripts/"verify-slider-linux.py"))
 mac = runpy.run_path(str(scripts/"verify-slider.py"))
+
+
+class CalibrationTests(unittest.TestCase):
+    check = runpy.run_path(str(scripts/"verify-calibration-motion.py"))
+
+    def test_profile_can_exceed_the_native_range_without_weakening_native_checks(self):
+        path = self.check["STUDY"] / "edited.png"
+        with Image.open(path) as image:
+            live = self.check["lanes"](np.asarray(image.convert("RGB")))[2]
+        with self.assertRaisesRegex(AssertionError, "Invalid thumb width"):
+            self.check["thumb_row"](live[32])
+        result = self.check["measure"](path, "light")
+        self.assertEqual(result["live"]["width_pt"], 37.)
+        self.assertEqual(result["live"]["width_delta_pt"], 8.5)
+
+    def test_requires_unscaled_recordings_in_the_correct_appearance(self):
+        with self.assertRaisesRegex(ValueError, "2×"):
+            self.check["lanes"](np.zeros((658, 930, 3), dtype=np.uint8))
+        with self.assertRaisesRegex(ValueError, "No exact swiftui"):
+            self.check["measure"](self.check["STUDY"] / "dark.png", "light")
 
 
 class TrackingTests(unittest.TestCase):

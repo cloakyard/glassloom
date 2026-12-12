@@ -21,12 +21,12 @@ def section(frame):
     return thumb_row(frame[32])
 
 
-def thumb_row(row):
+def thumb_row(row, *, width_limits=(15, 35)):
     row = row.astype(float)
     xs = np.flatnonzero(np.abs(row - np.median(row[:16], axis=0)).max(axis=1) > 15)
     assert len(xs) and xs[0] > 0 and xs[-1] < 399, "Missing or clipped thumb"
     width = float(xs[-1] + 1 - xs[0]) / 2
-    assert 15 <= width <= 35, ("Invalid thumb width", width)
+    assert width_limits[0] <= width <= width_limits[1], ("Invalid thumb width", width)
     return width, float(xs[0] + xs[-1] + 1 - 400) / 4
 
 
