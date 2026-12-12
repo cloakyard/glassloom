@@ -38,6 +38,7 @@ export function readingLinks(html) {
     .replaceAll('href="../evidence/installation/0.1/registry-shared/build.txt"', 'href="/source/registry-shared.txt"')
     .replaceAll('href="../evidence/installation/0.1/registry-linux/build.txt"', 'href="/source/registry-linux.txt"')
     .replaceAll('href="../evidence/installation/0.1/registry-macos.txt"', 'href="/source/registry-macos.txt"')
+    .replaceAll('href="integration.md#calibrate-a-shared-glass-profile"', 'href="/docs/give-users-an-appearance-setting/#calibrate-a-shared-glass-profile"')
     .replaceAll('href="integration.md#install-from-cratesio"', 'href="/guide/#install-from-cratesio"')
     .replaceAll('href="roadmap.md#cratesio-release"', 'href="/roadmap/#cratesio-release"')
     .replaceAll('href="research.md#brick-redraw-order-on-the-display"', 'href="/showcase/studies/#button-input"')

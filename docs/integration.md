@@ -1970,6 +1970,64 @@ fn tinted_surface(amount: f32, appearance: WindowAppearance) -> GlassSurface {
 
 This helper leaves the desktop slider alone. At 50% tint it returns 0.75 in light mode and 0.55 in dark mode. It approximates active Regular glass. Keep `at_strength` for the full Clear through Frosted range. On Mac, Reduce Transparency takes priority over either choice, including when `.opaque(false)` is set. Use the [surface and foreground example](#put-glass-behind-content) to opt into the darker reduced Clear treatment.
 
+### Calibrate a shared glass profile
+
+The development checkout adds `GlassCalibration`. The published 0.1.0 crate predates this API. Use a profile to tune the rendering of every glass surface in one GPUI app. Keep the user’s chosen material strength on the surface or control.
+
+```rust
+use glassloom::{GlassCalibration, GlassParameter, gpui::App};
+
+fn tune_glass(cx: &mut App) -> Result<(), String> {
+    let mut profile = *GlassCalibration::current(cx);
+    profile.set(GlassParameter::FrostScale, 0.99)?;
+    profile.set(GlassParameter::SliderRefraction, 3.25)?;
+    profile.apply(cx);
+    Ok(())
+}
+```
+
+Call `apply` at startup or in an event handler. A changed profile refreshes all windows in that app. `GlassCalibration::default().apply(cx)` restores the built-in values. A `GlassSurface` added as a child, glass shapes, search fields, grouped toolbars and the glass treatments of sheets, pickers and steppers inherit the profile. Buttons and menus also adjust their brightness. A button’s explicit `.strength(...)` takes precedence over the profile’s button strength.
+
+A custom canvas can pass `GlassCalibration::current(cx)` as the last argument to `surface.paint_with_calibration(bounds, window, profile)` or `thumb.paint_with_calibration(center, color, surface, reduced_motion, window, profile)`. Pass a local profile for an independent comparison. The original manual `paint` calls use the built-in defaults because they receive only a window.
+
+- Frost interpolates between Clear, Regular and Frosted, with separate stops for inactive windows. The frost and refraction scales affect all lenses. Refraction stays off in inactive windows and on surfaces with `.refraction(false)`.
+- Surface refraction displaces the backdrop inward. Slider and switch refraction use positive magnitudes for the opposite direction on lift. Zero displacement also leaves the shader’s minifying path. Lengths are in logical points. Brightness is an additive channel offset divided by 255.
+- Growth and stretch change the drawn thumbs. Each control still owns its hit area, input, timing and motion preferences. Solid fills and paired label contrast retain their existing color rules.
+
+#### Try the calibration workbench
+
+From the repository root, use the command for the host platform. The [workbench](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/calibration.rs) reads the original [macOS captures](https://github.com/cloakyard/glassloom/tree/dev/evidence/macos) from this checkout.
+
+```sh
+# macOS
+./scripts/prepare
+cargo run --locked -p glassloom --example calibration
+
+# Linux
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example calibration
+
+# Windows after preparing the desktop renderer
+cargo run --locked -p glassloom --features windows-glass --example calibration
+```
+
+Compare the recorded SwiftUI capsule above the live Glassloom surface. Select a material, then press **T** to switch between contours and tonal steps. Drag a parameter or use its arrow keys for finer adjustments. Hold the sample button, open the menu and drag the slider and switch to check the control responses. Move focus to another window to see inactive frost. The recorded reference is an active 2× window. For visual checks use the same appearance at 2× with standard contrast and transparency.
+
+**B** toggles the defaults without losing edits. **S** saves the edited profile to `target/glassloom.calibration`, **L** reloads it and **R** resets the in-memory values. Append `-- path/to/file` to select a different save and reload path. The app starts with defaults. A failed reload leaves the previous profile intact.
+
+Use `profile.to_string()` and `text.parse::<GlassCalibration>()` for the versioned text format. `GlassParameter::ALL` provides stable file keys and editing ranges. Missing keys inherit defaults. Unknown or repeated keys, non-finite values and out-of-range numbers fail validation.
+
+For quantitative comparisons, save the profile and run the matching material probe. The scripts retain the input profile beside the captures and use the existing verification thresholds. These runs grade the material. Check control motion and input separately.
+
+```sh
+# macOS with a graphical session and the SwiftUI reference
+./scripts/compare-native --calibration target/glassloom.calibration
+
+# Linux with Docker
+./scripts/compare-linux --calibration target/glassloom.calibration
+GLASS_APPEARANCE=dark ./scripts/compare-linux --calibration target/glassloom.calibration
+```
+
 ### Replay the preference comparison
 
 Run `./scripts/compare-preferences --paired` on a 2× Mac with the same OS build as the recorded reference, standard contrast, Reduce Transparency off and Reduce Motion off. It captures the app’s opaque setting across 21 strengths on two backgrounds in each appearance. The desktop settings stay unchanged. Keep the window in front. Regrade the saved comparison with `python3 scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded`.
