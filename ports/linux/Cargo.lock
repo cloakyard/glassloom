@@ -1765,6 +1765,7 @@ dependencies = [
  "image",
  "pollster",
  "rustix",
+ "serde",
  "serde_json",
  "unicode-segmentation",
  "wayland-client",

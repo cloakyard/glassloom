@@ -1926,6 +1926,8 @@ dependencies = [
  "gpui",
  "image",
  "raw-window-handle",
+ "serde",
+ "serde_json",
  "unicode-segmentation",
  "windows 0.61.3",
 ]

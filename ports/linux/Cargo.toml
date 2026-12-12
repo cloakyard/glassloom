@@ -19,7 +19,8 @@ unicode-segmentation = "1.12"
 gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 
 [dev-dependencies]
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+serde = { version = "1", features = ["derive"] }
 rustix = { version = "1", features = ["time"] }
 bytemuck = "1"
 pollster = "0.4"
@@ -32,6 +33,10 @@ wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 
 [profile.dev]
 debug = 0
+
+# The calibration example decodes two 2× motion atlases on first use.
+[profile.dev.package.image-webp]
+opt-level = 2
 
 [[example]]
 name = "button"

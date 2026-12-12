@@ -1,5 +1,9 @@
 //! Compare the app profile with recorded 2× SwiftUI samples. An optional
 //! first argument selects the text profile used for Save and Reload.
+#[path = "calibration/motion.rs"]
+mod motion;
+#[path = "calibration/timeline.rs"]
+mod timeline;
 use glassloom::{
     GlassButton, GlassButtonSize, GlassCalibration, GlassImage, GlassMaterial, GlassMenu,
     GlassParameter, GlassSegmentedPicker, GlassSlider, GlassSurface, GlassSwitch,
@@ -8,6 +12,7 @@ use glassloom::{
         Window, WindowAppearance, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
+use motion::{Motion, Transport};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -60,6 +65,7 @@ enum Action {
     Reload,
     Reset,
     Backdrop,
+    Playback(Transport),
 }
 
 struct Workbench {
@@ -73,9 +79,27 @@ struct Workbench {
     samples: [[Option<Samples>; 2]; 2],
     enabled: bool,
     amount: f64,
+    showing_motion: bool,
+    motion: Motion,
 }
 
 impl Workbench {
+    fn switch_study(&mut self, motion: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.showing_motion == motion {
+            return;
+        }
+        // The focused control may be part of the outgoing study. Keep shortcuts
+        // and the next Tab press connected to the workbench after it disappears.
+        #[cfg(gpui_accesskit)]
+        window.focus(&self.focus, cx);
+        #[cfg(not(gpui_accesskit))]
+        window.focus(&self.focus);
+        self.motion.pause();
+        self.showing_motion = motion;
+        self.status.clear();
+        cx.notify();
+    }
+
     fn update_profile(&mut self, cx: &mut Context<Self>) {
         let applied = if self.baseline {
             GlassCalibration::default()
@@ -113,6 +137,11 @@ impl Workbench {
                 self.profile = GlassCalibration::default();
                 self.baseline = false;
                 "Restored defaults".into()
+            }
+            Action::Playback(action) => {
+                self.motion.control(action);
+                cx.notify();
+                return;
             }
             Action::Backdrop => {
                 self.steps = !self.steps;
@@ -190,6 +219,96 @@ impl Workbench {
             ))
     }
 
+    fn surface(
+        &mut self,
+        column: Div,
+        mode: GlassSegmentedPicker,
+        dark: bool,
+        w: &Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        // Decode each set only when first selected. The clones share GPU images.
+        let samples = self.samples[dark as usize][self.steps as usize]
+            .get_or_insert_with(|| Samples::load(dark, self.steps, cx))
+            .clone();
+        let view = cx.weak_entity();
+        let presets = GlassSegmentedPicker::new(
+            "material",
+            "Material",
+            ["Clear", "Regular", "Frosted"],
+            self.material,
+            move |index, _, cx| {
+                let _ = view.update(cx, |this, cx| {
+                    this.material = index;
+                    cx.notify();
+                });
+            },
+        )
+        .strength(0.5);
+        let label = |title: &'static str| {
+            div()
+                .text_size(px(13.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title)
+        };
+        let (glass, ink) =
+            GlassSurface::new(MATERIALS[self.material], px(38.)).with_adaptive_foreground(w);
+        let live = div()
+            .relative()
+            .flex_none()
+            .w(px(500.))
+            .h(px(150.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(div().absolute().inset_0().child(samples.backdrop.clone()))
+            .child(
+                div()
+                    .relative()
+                    .w(px(248.))
+                    .h(px(76.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(glass)
+                    .child(
+                        div()
+                            .text_size(px(20.))
+                            .text_color(ink)
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child("Soundings"),
+                    ),
+            );
+        column
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(mode)
+                    .child(div().w(px(248.)).child(presets)),
+            )
+            .child(label(if self.material == 2 {
+                "SwiftUI  /  Thick material over Regular  ·  2×"
+            } else {
+                "SwiftUI  /  Recorded on macOS  ·  2×"
+            }))
+            .child(samples.native[self.material].clone())
+            .child(label(if self.baseline {
+                "Glassloom  /  Built-in defaults"
+            } else {
+                "Glassloom  /  Live profile"
+            }))
+            .child(live)
+            .child(label("Controls  /  Press, hold or drag"))
+            .child(self.controls(&samples, cx))
+            .child(format!(
+                "{}   ·   {}×   ·   T  Backdrop     B  Compare defaults",
+                if dark { "Dark" } else { "Light" },
+                w.scale_factor()
+            ))
+    }
+
     fn inspector(&self, dark: bool, cx: &Context<Self>) -> impl IntoElement {
         let mut list = div()
             .id("parameters")
@@ -261,24 +380,31 @@ impl Render for Workbench {
             w.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        // Decode each set only when first selected. The clones share GPU images.
-        let samples = self.samples[dark as usize][self.steps as usize]
-            .get_or_insert_with(|| Samples::load(dark, self.steps, cx))
-            .clone();
         let view = cx.weak_entity();
-        let presets = GlassSegmentedPicker::new(
-            "material",
-            "Material",
-            ["Clear", "Regular", "Frosted"],
-            self.material,
-            move |index, _, cx| {
-                let _ = view.update(cx, |this, cx| {
-                    this.material = index;
-                    cx.notify();
-                });
+        let mode = GlassSegmentedPicker::new(
+            "mode",
+            "Calibration study",
+            ["Surface", "Slider motion"],
+            self.showing_motion as usize,
+            move |index, window, cx| {
+                let _ = view.update(cx, |this, cx| this.switch_study(index == 1, window, cx));
             },
         )
         .strength(0.5);
+        let column = div()
+            .w(px(548.))
+            .flex_none()
+            .h_full()
+            .p(px(24.))
+            .flex()
+            .flex_col()
+            .justify_between();
+        let study = if self.showing_motion {
+            self.motion
+                .render(column.child(div().child(mode)), dark, self.baseline, w, cx)
+        } else {
+            self.surface(column, mode, dark, w, cx)
+        };
         let command = |id: &'static str, title: &'static str, action| {
             let view = cx.weak_entity();
             GlassButton::new(id, title, move |_, cx| {
@@ -292,75 +418,6 @@ impl Render for Workbench {
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(title)
         };
-        let label = |title: &'static str| {
-            div()
-                .text_size(px(13.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .child(title)
-        };
-        let (glass, ink) =
-            GlassSurface::new(MATERIALS[self.material], px(38.)).with_adaptive_foreground(w);
-        let live = div()
-            .relative()
-            .flex_none()
-            .w(px(500.))
-            .h(px(150.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .child(div().absolute().inset_0().child(samples.backdrop.clone()))
-            .child(
-                div()
-                    .relative()
-                    .w(px(248.))
-                    .h(px(76.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .child(glass)
-                    .child(
-                        div()
-                            .text_size(px(20.))
-                            .text_color(ink)
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child("Soundings"),
-                    ),
-            );
-        let study = div()
-            .w(px(548.))
-            .flex_none()
-            .h_full()
-            .p(px(24.))
-            .flex()
-            .flex_col()
-            .justify_between()
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(heading("Glass calibration"))
-                    .child(div().w(px(248.)).child(presets)),
-            )
-            .child(label(if self.material == 2 {
-                "SwiftUI  /  Thick material over Regular  ·  2×"
-            } else {
-                "SwiftUI  /  Recorded on macOS  ·  2×"
-            }))
-            .child(samples.native[self.material].clone())
-            .child(label(if self.baseline {
-                "Glassloom  /  Built-in defaults"
-            } else {
-                "Glassloom  /  Live profile"
-            }))
-            .child(live)
-            .child(label("Controls  /  Press, hold or drag"))
-            .child(self.controls(&samples, cx))
-            .child(format!(
-                "{}   ·   {}×   ·   T  Backdrop     B  Compare defaults",
-                if dark { "Dark" } else { "Light" },
-                w.scale_factor()
-            ));
         let editor = div()
             .flex_1()
             .h_full()
@@ -408,13 +465,17 @@ impl Render for Workbench {
             .text_color(rgb(if dark { 0xf3f7fa } else { 0x1f323a }))
             .track_focus(&self.focus)
             .on_key_down(GlassButton::handle_tab)
-            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 if event.is_held || event.keystroke.modifiers != Default::default() {
                     return;
                 }
                 let action = match event.keystroke.key.as_str() {
                     "b" => Action::Compare,
-                    "t" => Action::Backdrop,
+                    "m" => return this.switch_study(!this.showing_motion, window, cx),
+                    "p" if this.showing_motion => Action::Playback(Transport::Toggle),
+                    "[" if this.showing_motion => Action::Playback(Transport::Step(false)),
+                    "]" if this.showing_motion => Action::Playback(Transport::Step(true)),
+                    "t" if !this.showing_motion => Action::Backdrop,
                     "s" => Action::Save,
                     "l" => Action::Reload,
                     "r" => Action::Reset,
@@ -468,6 +529,8 @@ fn main() {
                     steps: false,
                     enabled: true,
                     amount: 0.55,
+                    showing_motion: false,
+                    motion: Motion::default(),
                 })
             },
         );

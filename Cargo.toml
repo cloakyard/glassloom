@@ -23,6 +23,10 @@ gpui = { path = ".deps/gpui", features = ["runtime_shaders"] }
 [profile.dev]
 debug = 0
 
+# The calibration example decodes two 2× motion atlases on first use.
+[profile.dev.package.image-webp]
+opt-level = 2
+
 [target.'cfg(target_os = "macos")'.dependencies]
 raw-window-handle = "0.6"
 futures-channel = "0.3"
