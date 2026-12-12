@@ -3,6 +3,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import time
 
@@ -22,9 +23,14 @@ def panel():
         return image.crop(tuple(x*scale for x in (136, 122, 238, 176))).convert("RGB").tobytes()
 
 
-def open_menu(pointer):
-    pointer("move", 180, 90)
+def open_menu(pointer, observed=None):
+    pointer("move", 180, 90, delay=0 if observed else .05)
     before = panel()
+    events = {}
+    if observed:
+        log = (folder/"window.log").read_text()
+        events["workers_before_press"] = log.count("glass-worker ")
+        events["prepared_before_press"] = log.count("glass-prepared ")
     start = time.monotonic()
     pointer("press", delay=.025)
     pointer("release", delay=0)
@@ -42,7 +48,10 @@ def open_menu(pointer):
     pointer("move", 18, 300)
     time.sleep(.38)
     assert panel() == before, "menu did not close"
-    return elapsed
+    events["menu_ms"] = elapsed
+    if observed:
+        events["visible_to_press_ms"] = round((start-observed)*1000, 2)
+    return events
 
 
 def lift_switch(pointer):
@@ -54,17 +63,54 @@ def lift_switch(pointer):
     time.sleep(.75)
 
 
+def toggle_control(stage=None):
+    command = ["xdotool", "key", "r"] if backend == "x11" else ["wtype", "-P", "r", "-s", "50", "-p", "r"]
+    subprocess.run(command, check=True)
+    if stage is None:
+        # The empty trigger area is solid teal. Start input on the first
+        # labeled frame, keeping PNG encoding outside the timed interval.
+        end = time.monotonic() + 5
+        while time.monotonic() < end:
+            with Image.open(BytesIO(read_frame(backend, geometry))) as image:
+                trigger = image.crop(tuple(x*scale for x in (134, 78, 226, 102)))
+                low, high = trigger.convert("L").getextrema()
+                if high - low > 60:
+                    return image.convert("RGB")
+        raise AssertionError("No visible trigger")
+    # Wait for the new control to settle before measuring its first use.
+    time.sleep(1.1 if stage == "added" else .35)
+    snapshot(backend, geometry, str(folder/f"{stage}.png"))
+
+
 with fixture_pointer(backend, scale, geometry) as pointer:
     pointer("move", 18, 300)
     visible_snapshot(backend, geometry, folder/"initial.png")
     # This comparison gives both variants time to prepare before input.
     time.sleep(1.35)
     snapshot(backend, geometry, str(folder/"rest.png"))
-    if case != "excluded":
+    if os.getenv("GLASS_PREPARATION_QUICK") == "1":
+        assert case == "after-switch"
+        lift_switch(pointer)
+        added = toggle_control()
+        events = open_menu(pointer, time.monotonic())
+        added.save(folder/"added.png")
+    elif case in ("reveal", "after-switch", "after-menu"):
+        if case == "after-switch":
+            lift_switch(pointer)
+        if case == "after-menu":
+            events = open_menu(pointer)
+        for stage in ("added", "removed", "again"):
+            toggle_control(stage)
+        if case != "after-menu":
+            events = open_menu(pointer)
+        if case != "after-switch":
+            lift_switch(pointer)
+    elif case != "excluded":
         if case == "reverse":
             lift_switch(pointer)
-        elapsed = open_menu(pointer)
+        events = open_menu(pointer)
         if case != "reverse":
             lift_switch(pointer)
+    if case != "excluded":
         snapshot(backend, geometry, str(folder/"end.png"))
-        print(json.dumps({"menu_ms": elapsed}))
+        print(json.dumps(events))

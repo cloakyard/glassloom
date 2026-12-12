@@ -208,6 +208,13 @@ elif [ "${1:-}" = --button-interrupts ] || [ "${1:-}" = --button-sizes ] || [ "$
 elif [ "${1:-}" = --glass-preparation ]; then
     example=glass_preparation
     shift
+    preparation_cases="both reverse menu switch excluded"
+    preparation_flag=
+    if [ "${1:-}" = --late ]; then
+        preparation_cases="reveal after-switch after-menu immediate"
+        preparation_flag=--late
+        shift
+    fi
 elif [ "${1:-}" = --menu ]; then
     example=menu
     menu=1
@@ -334,13 +341,17 @@ fi
 if [ "$example" = glass_preparation ]; then
     for backend in x11 wayland; do
         for scale in 1 2; do
-            for scenario in both reverse menu switch excluded; do
+            for scenario in $preparation_cases; do
                 dir="$out/$backend-$scale/$scenario"
-                run_window -e GLASS_PREPARATION="$scenario" -e GLASS_CLEAR_TIMING=1
+                if [ "$scenario" = immediate ]; then
+                    run_window -e GLASS_PREPARATION=after-switch -e GLASS_PREPARATION_QUICK=1 -e GLASS_CLEAR_TIMING=1
+                else
+                    run_window -e GLASS_PREPARATION="$scenario" -e GLASS_CLEAR_TIMING=1
+                fi
             done
         done
     done
-    "${PYTHON:-python3}" scripts/verify-glass-preparation.py "$out" "$appearance"
+    "${PYTHON:-python3}" scripts/verify-glass-preparation.py "$out" "$appearance" $preparation_flag
     exit 0
 fi
 if [ "$menu_timing" = 1 ]; then

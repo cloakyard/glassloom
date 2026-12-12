@@ -86,6 +86,7 @@ done
 for theme in light dark; do
     "$python" scripts/verify-menu-open.py evidence/interaction/menu/first-open "$theme" --check-recorded
     "$python" scripts/verify-glass-preparation.py "evidence/interaction/menu/mixed/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-glass-preparation.py "evidence/interaction/menu/late/$theme" "$theme" --late --check-recorded
     "$python" scripts/verify-library-settings.py "evidence/interaction/library-settings/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-library-actions.py "evidence/interaction/library-actions/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-library.py "evidence/interaction/library/linux/$theme" --linux "$theme" --check-recorded

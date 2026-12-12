@@ -10,6 +10,7 @@ use glassloom::{
 struct Example {
     case: String,
     checked: bool,
+    revealed: bool,
 }
 
 impl Render for Example {
@@ -35,6 +36,10 @@ impl Render for Example {
         );
         let root = div().size_full().relative().bg(rgb(0x388fa3));
         match case {
+            "reveal" | "after-switch" => {
+                root.child(switch).when(self.revealed, |el| el.child(menu))
+            }
+            "after-menu" => root.child(menu).when(self.revealed, |el| el.child(switch)),
             "reverse" => root.child(switch).child(menu),
             "both" | "switch" | "menu" => root.child(menu).child(switch),
             "excluded" => root
@@ -84,10 +89,23 @@ fn main() {
             },
             |window, cx| {
                 window.set_window_title("Glass preparation");
-                cx.new(|_| Example {
+                let example = cx.new(|_| Example {
                     case: std::env::var("GLASS_PREPARATION").unwrap_or_else(|_| "both".into()),
                     checked: false,
+                    revealed: false,
+                });
+                let view = example.downgrade();
+                cx.observe_keystrokes(move |event, _, cx| {
+                    if event.keystroke.key.as_str() == "r" {
+                        let _ = view.update(cx, |view, cx| {
+                            view.revealed = !view.revealed;
+                            println!("action reveal {}", view.revealed);
+                            cx.notify();
+                        });
+                    }
                 })
+                .detach();
+                example
             },
         )
         .detach_and_log_err(cx);

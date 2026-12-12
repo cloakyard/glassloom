@@ -5,9 +5,12 @@ from pathlib import Path
 import runpy
 import unittest
 
+import numpy as np
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT/"evidence/interaction/menu/mixed"
+LATE = ROOT/"evidence/interaction/menu/late"
 study = runpy.run_path(str(ROOT/"scripts/verify-glass-preparation.py"))
 
 
@@ -70,3 +73,56 @@ class PreparationTests(unittest.TestCase):
             root = ARCHIVE/theme
             report = json.loads((root/"results.json").read_text())
             self.assertEqual(study["grade"](root, theme, report["windows"]), report["summary"])
+
+
+class LatePreparationTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = json.loads((LATE/"light/results.json").read_text())["windows"]
+
+    def grade(self):
+        return study["grade"](LATE/"light", "light", self.rows, study["LATE"])
+
+    def test_repeated_reveal_cannot_schedule_another_worker(self):
+        trace = self.rows["x11-1/reveal"]["trace"]
+        trace.insert(trace.index("glass-ready true"), "glass-worker launch_us=12")
+        with self.assertRaises(AssertionError):
+            self.grade()
+
+    def test_live_target_cannot_defer_compilation_until_menu_input(self):
+        row = self.rows["x11-1/after-switch"]
+        row["trace"] = row["previous"]["trace"]
+        with self.assertRaises(AssertionError):
+            self.grade()
+
+    def test_existing_menu_pipeline_is_enough_for_a_switch(self):
+        trace = self.rows["x11-1/after-menu"]["trace"]
+        trace.insert(-1, "glass-pipeline ordinary=false build_us=30000")
+        with self.assertRaises(AssertionError):
+            self.grade()
+
+    def test_reveal_must_be_visible_and_repeatable(self):
+        path = LATE/"light/x11-1-reveal.png"
+        names = study["states"]("reveal")
+        frames = dict(zip(names, np.vsplit(study["read"](path), len(names)), strict=True))
+        for name in ("added", "again"):
+            with self.subTest(name=name), self.assertRaises(AssertionError):
+                study["check_pixels"]({**frames, name: frames["removed"]}, "reveal", 1, "light")
+
+    def test_immediate_input_is_measured_separately(self):
+        row = self.rows["x11-1/immediate"]
+        row["events"]["menu_ms"] = 5000
+        summary = self.grade()
+        self.assertEqual(summary["immediate"]["pairs"], 4)
+        self.assertEqual(summary["x11"]["pairs"], 4)
+        self.assertLess(summary["immediate"]["faster"], 4)
+
+    def test_preparation_cannot_finish_before_the_worker_starts(self):
+        self.rows["x11-1/immediate"]["events"]["prepared_before_press"] = 3
+        with self.assertRaises(AssertionError):
+            self.grade()
+
+    def test_late_windows_regrade(self):
+        for theme in ("light", "dark"):
+            root = LATE/theme
+            report = json.loads((root/"results.json").read_text())
+            self.assertEqual(study["grade"](root, theme, report["windows"], study["LATE"]), report["summary"])

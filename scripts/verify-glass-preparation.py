@@ -13,10 +13,16 @@ from PIL import Image
 
 CASES = ("both", "reverse", "menu", "switch", "excluded")
 MIXED = ("both", "reverse")
+LATE = ("reveal", "after-switch", "after-menu", "immediate")
+PAIRED = (*MIXED, "reveal", "after-switch", "immediate")
 DESKTOPS = ("x11-1", "x11-2", "wayland-1", "wayland-2")
 
 
 def states(case):
+    if case == "immediate":
+        return ("rest", "added", "opened", "held", "end")
+    if case in LATE:
+        return ("rest", "added", "removed", "again", "opened", "held", "end")
     return ("rest",) if case == "excluded" else ("rest", "opened", "held", "end")
 
 
@@ -39,14 +45,14 @@ def receipt(folder, frames):
                 black_start=first.exists())
 
 
-def collect(root, previous):
+def collect(root, previous, cases=CASES):
     rows = {}
     for desktop in DESKTOPS:
-        for case in CASES:
+        for case in cases:
             folder = root/desktop/case
             frames = {name: read(folder/f"{name}.png") for name in states(case)}
             row = receipt(folder, frames)
-            if previous and case in MIXED:
+            if previous and case in PAIRED:
                 old = previous/desktop/case
                 row["previous"] = receipt(old, {n: read(old/f"{n}.png") for n in states(case)})
             Image.fromarray(np.vstack(list(frames.values()))).save(root/f"{desktop}-{case}.png")
@@ -64,8 +70,25 @@ def check_trace(trace, case, scale, previous=False):
     surface = "glass-pipeline ordinary=true"
     menu, switch = "action menu", "action switch true"
     ready = ["glass-ready true", f"glass-target {360*scale}x{340*scale} direct=true"]
-    expected = ["glass-worker", surface if case == "menu" else lifted, "glass-prepared 16x16"]
-    if case in MIXED:
+    first = surface if case in ("menu", "after-menu") else lifted
+    expected = ["glass-worker", first, "glass-prepared 16x16"]
+    if case in LATE:
+        if case != "reveal":
+            expected += [*ready, menu if case == "after-menu" else switch]
+        expected.append("action reveal true")
+        if not previous and case != "after-menu":
+            expected += ["glass-worker", surface, "glass-prepared 16x16"]
+        if case != "immediate":
+            expected += ["action reveal false", "action reveal true"]
+        if case == "reveal":
+            expected += ready
+        if previous:
+            expected.append(surface)
+        if case != "after-menu":
+            expected.append(menu)
+        if case in ("reveal", "after-menu"):
+            expected.append(switch)
+    elif case in MIXED:
         if not previous:
             expected += [surface, "glass-surface-prepared 16x16"]
         expected += ready
@@ -86,7 +109,14 @@ def check_trace(trace, case, scale, previous=False):
 
 def check_pixels(frames, case, scale, theme):
     rest = frames["rest"]
-    trigger = rest[78*scale:102*scale, 134*scale:226*scale]
+    trigger_area = np.s_[78*scale:102*scale, 134*scale:226*scale]
+    trigger = frames.get("added", rest)[trigger_area]
+    if case in LATE:
+        hidden = np.s_[258*scale:282*scale, 153*scale:207*scale] if case == "after-menu" else trigger_area
+        assert not np.array_equal(rest[hidden], frames["added"][hidden]), "control did not appear"
+        if case != "immediate":
+            assert np.array_equal(rest[hidden], frames["removed"][hidden]), "control did not disappear"
+            assert np.array_equal(frames["added"], frames["again"]), "control changed on repeated reveal"
     assert (trigger.max() == 255) == (theme == "dark"), (case, "trigger appearance")
     if case == "excluded":
         return
@@ -95,15 +125,24 @@ def check_pixels(frames, case, scale, theme):
     assert np.array_equal(rest[panel], frames["end"][panel]), "menu still open"
     # Sample inside the thumb, away from the captured Sway pointer.
     left, right = (270*scale, 165*scale), (270*scale, 193*scale)
-    assert rest[left].min() == 255 and rest[right].min() < 245, "switch did not start off"
+    before_switch = frames["added"] if case == "after-menu" else rest
+    assert before_switch[left].min() == 255 and before_switch[right].min() < 245, "switch did not start off"
     assert frames["held"][left].min() < 245, "missing switch lift"
     assert frames["end"][right].min() == 255, "switch did not turn on"
 
 
-def grade(root, theme, rows):
-    assert set(rows) == {f"{d}/{c}" for d in DESKTOPS for c in CASES}
+def check_immediate(events, previous):
+    assert events["visible_to_press_ms"] >= 0
+    assert events["workers_before_press"] == (1 if previous else 2)
+    assert 1 <= events["prepared_before_press"] <= events["workers_before_press"]
+
+
+def grade(root, theme, rows, cases=CASES):
+    assert set(rows) == {f"{d}/{c}" for d in DESKTOPS for c in cases}
     paired = any("previous" in row for row in rows.values())
     timings = {b: [] for b in ("x11", "wayland")}
+    if "immediate" in cases:
+        timings["immediate"] = []
     for key, row in rows.items():
         desktop, case = key.split("/")
         backend, n = desktop.split("-")
@@ -115,17 +154,22 @@ def grade(root, theme, rows):
         frames = dict(zip(names, np.vsplit(atlas, len(names)), strict=True))
         assert row["hashes"] == {k: sha256(v.tobytes()).hexdigest() for k, v in frames.items()}, key
         check_pixels(frames, case, scale, theme)
-        assert ("previous" in row) == (paired and case in MIXED), key
+        assert ("previous" in row) == (paired and case in PAIRED), key
         if case == "excluded":
             assert not row["events"]
         else:
             assert row["events"]["menu_ms"] > 0
+        if case == "immediate":
+            check_immediate(row["events"], False)
         if "previous" in row:
             old = row["previous"]
             check_trace(old["trace"], case, scale, previous=True)
             assert old["hashes"] == row["hashes"], (key, "settled pixels changed")
             assert old["events"]["menu_ms"] > 0
-            timings[backend].append((old["events"]["menu_ms"], row["events"]["menu_ms"]))
+            if case == "immediate":
+                check_immediate(old["events"], True)
+            group = "immediate" if case == "immediate" else backend
+            timings[group].append((old["events"]["menu_ms"], row["events"]["menu_ms"]))
     return {b: dict(pairs=len(times), faster=sum(after < before for before, after in times),
                     median_ms=[round(median(column), 2) for column in zip(*times)])
             for b, times in timings.items()}
@@ -135,17 +179,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("theme", choices=("light", "dark"))
+    parser.add_argument("--late", action="store_true", help="reveal a second control on a later frame")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--previous", type=Path, help="same fixture against the preceding renderer")
     modes.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
+    cases = LATE if args.late else CASES
     path = args.root/"results.json"
     if args.check_recorded:
         saved = json.loads(path.read_text())
-        summary = grade(args.root, args.theme, saved["windows"])
+        summary = grade(args.root, args.theme, saved["windows"], cases)
         assert summary == saved["summary"]
     else:
-        windows = collect(args.root, args.previous)
-        summary = grade(args.root, args.theme, windows)
+        windows = collect(args.root, args.previous, cases)
+        summary = grade(args.root, args.theme, windows, cases)
         path.write_text(json.dumps(dict(summary=summary, windows=windows), indent=2)+"\n")
-    print("Verified 20 glass preparation windows", args.theme, summary)
+    print("Verified", len(DESKTOPS)*len(cases), "glass preparation windows", args.theme, summary)
