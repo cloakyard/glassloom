@@ -1980,6 +1980,8 @@ use glassloom::{GlassCalibration, GlassParameter, gpui::App};
 fn tune_glass(cx: &mut App) -> Result<(), String> {
     let mut profile = *GlassCalibration::current(cx);
     profile.set(GlassParameter::FrostScale, 0.99)?;
+    profile.set(GlassParameter::RimWidthScale, 1.05)?;
+    profile.set(GlassParameter::HighlightScale, 0.95)?;
     profile.set(GlassParameter::SliderRefraction, 3.25)?;
     profile.apply(cx);
     Ok(())
@@ -1993,6 +1995,19 @@ A custom canvas can pass `GlassCalibration::current(cx)` as the last argument to
 - Frost interpolates between Clear, Regular and Frosted, with separate stops for inactive windows. The frost and refraction scales affect all lenses. Refraction stays off in inactive windows and on surfaces with `.refraction(false)`.
 - Surface refraction displaces the backdrop inward. Slider and switch refraction use positive magnitudes for the opposite direction on lift. Zero displacement also leaves the shader’s minifying path. Lengths are in logical points. Brightness is an additive channel offset divided by 255.
 - Growth and stretch change the drawn thumbs. Each control still owns its hit area, input, timing and motion preferences. Solid fills and paired label contrast retain their existing color rules.
+
+#### Tune the reflection and color
+
+These four multipliers default to 1. Older profiles inherit that value. A single edit reaches the surface, grouped glass, buttons and menus, and raised slider and switch thumbs. The renderer keeps each shape’s reflection pattern.
+
+| Parameter | Profile key | Range | What to look for |
+| --- | --- | --- | --- |
+| `RimWidthScale` | `rim.width.scale` | 0.25–2 | The distance the reflected light extends into the glass. The silhouette and refraction stay fixed. |
+| `HighlightScale` | `highlight.scale` | 0–2 | The narrow, directional highlight on the edge. |
+| `HaloScale` | `halo.scale` | 0–2 | The softer glow extending inward from that edge. |
+| `Saturation` | `saturation` | 0–2 | The color of the glass before brightness. Zero gives a gray face and leaves the foreground alone. |
+
+Start on a contour background. Set the halo to zero to isolate the highlight, then reverse the two settings. Compare the width at both scales before changing saturation. Inactive windows retain their diffuse treatment and respond only to saturation among these four controls. Where Increase Contrast is supported, it bypasses all four. Reduce Transparency and opaque surfaces keep their solid treatment.
 
 #### Try the calibration workbench
 
@@ -2014,6 +2029,8 @@ cargo run --locked -p glassloom --features windows-glass --example calibration
 Compare the recorded SwiftUI capsule above the live Glassloom surface. Select a material, then press **T** to switch between contours and tonal steps. Drag a parameter or use its arrow keys for finer adjustments. Hold the sample button, open the menu and drag the slider and switch to check the control responses. Move focus to another window to see inactive frost. The recorded reference is an active 2× window. For visual checks use the same appearance at 2× with standard contrast and transparency.
 
 **B** toggles the defaults without losing edits. **S** saves the edited profile to `target/glassloom.calibration`, **L** reloads it and **R** resets the in-memory values. Append `-- path/to/file` to select a different save and reload path. The app starts with defaults. A failed reload leaves the previous profile intact.
+
+To try an exaggerated reflection, copy the [sample profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/finish.calibration) to the workbench’s save path and press **L**. Compare with the [2× dark appearance capture](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/finish.png). Keep a separate copy of any edits you want to retain.
 
 Use `profile.to_string()` and `text.parse::<GlassCalibration>()` for the versioned text format. `GlassParameter::ALL` provides stable file keys and editing ranges. Missing keys inherit defaults. Unknown or repeated keys, non-finite values and out-of-range numbers fail validation.
 
