@@ -47,8 +47,33 @@ jobs:
       - name: Verify published archives
         if: inputs.public_install
         run: python3 scripts/registry_status.py --require-published
-      - if: ${{ !inputs.public_install }}
-        run: python3 scripts/check-registry prepare target/candidate
+      - name: Rehearse packaging the development checkout
+        if: ${{ !inputs.public_install }}
+        run: |
+          python3 scripts/check-registry prepare target/development
+          cd target/development/archives
+          sha256sum --check SHA256SUMS
+      # Reproduce the published bytes independently of edits on dev. Keep the
+      # reviewed hashes in the primary checkout and recheck them on Windows.
+      - name: Check out the 0.1.0 release inputs
+        if: ${{ !inputs.public_install }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 45646293f05b9f3e2e9dc4e56b0a31e4c2622846 # v0.1.0
+          path: target/release-source
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            licenses
+            patches
+            ports/linux
+            ports/windows
+            release/0.1.0
+            scripts
+            shaders
+      - name: Reproduce the reviewed 0.1.0 archives
+        if: ${{ !inputs.public_install }}
+        run: python3 target/release-source/scripts/check-registry prepare target/candidate
       - name: Match every archive to the reviewed candidate
         if: ${{ !inputs.public_install }}
         working-directory: target/candidate/archives
