@@ -2,9 +2,12 @@
 import json
 from pathlib import Path
 import runpy
+import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
+from PIL import Image, ImageCms
 
 sweep = runpy.run_path(str(Path(__file__).with_name("verify-layer-sweep.py")))
 layers = sweep["layers"]
@@ -72,3 +75,36 @@ class LayerSweepTests(unittest.TestCase):
         image[900, 300, 1] ^= 1
         with self.assertRaisesRegex(ValueError, "two live"):
             layers["extract"](image, "dark", [tile, tile])
+
+    def test_color_profile_and_layer_order_across_multiple_steps(self):
+        paper = sweep["artwork"]("text", "light")
+        frames, _ = layers["unpack"](layers["STUDY"] / "light-text.webp")
+        poses = list(sweep["poses"]())[:2]
+        icc = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            names = []
+            native, metal = (root / "light" / app for app in ("swiftui", "gpui"))
+            for app in (native, metal):
+                app.mkdir(parents=True)
+                for i, (step, shift, _) in enumerate(poses):
+                    bare = layers["backdrop"](paper, shift).copy()
+                    bare[80:88, 196:204] = layers["MARK"]
+                    for name, pixels in zip(sweep["VIEWS"], [bare, *frames[i, 0]], strict=True):
+                        key = f"text-{step:03}-{name}"
+                        if app == native:
+                            names.append(key)
+                        image = Image.new("RGB", (640, 640))
+                        image.paste(Image.fromarray(pixels), (120, 316))
+                        image.save(app / f"{key}.png", icc_profile=icc, compress_level=1)
+            info = dict(os="test", scale=2, increaseContrast=False, reduceMotion=False, reduceTransparency=False)
+            (native / "conditions.json").write_text(json.dumps(dict(info, key=True, dark=False)))
+            receipt = dict(info, appearance="NSAppearanceNameAqua", keyWindow=True, applicationActive=True)
+            (metal / "conditions.json").write_text(json.dumps({f"{name}.png": receipt for name in names}))
+            verify = sweep["verify_theme"]
+            with patch.dict(verify.__globals__, SCENES=("text",), poses=lambda: iter(poses)):
+                results, atlas = verify(root, "light", names, {"text": {"full": frames[:, 1]}})
+            self.assertEqual(results["text"]["16"]["gap_pt"], -8)
+            self.assertEqual(results["text"]["16"]["order_error"], 0)
+            self.assertGreater(results["text"]["16"]["linux"]["full"]["order_error"], 0)
+            np.testing.assert_array_equal(atlas[168:, 400:], frames[1, 0, 3])

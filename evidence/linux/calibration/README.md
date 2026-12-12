@@ -348,3 +348,33 @@ The first run repeated an adjacent filter setting at light steps 23, 27 and 30. 
 python3 scripts/verify-calibration-filter.py --capture target/filter-photos target/filter-stripes --output target/filter-results
 python3 scripts/verify-calibration-filter.py --check-recorded
 ```
+
+## Paired layer sweep
+
+We loaded the [paired profile](filter/paired.calibration) in the 2× Layers workbench on Linux with software Vulkan. The [results](sweep/results.json) cover four backdrops, nine stops and two appearances. Across 72 windows per desktop, all 288 live crops from X11 matched Wayland byte for byte. The 128 returning crops on each desktop matched their forward counterparts, including the raster text and negative gap. This checks the same software renderer on two compositors.
+
+The [capture plan](../../../reference/groups/layer-sweep.csv) keeps each pair centered as its two buttons move. At the five forward stops the artwork shifts by 0, 16, 32, 48 and 64 pt, with gaps of 8, −8, 8, 32 and 8 pt. The last four stops retrace these positions. At 2× the inner centers sit at horizontal offsets of ±(28 − gap) pixels. At a gap of 32 pt they cross horizontally. The masks follow both centers when measuring the overlap and the effect of reversing paint order.
+
+### Below the toolbar
+
+Only nine forward photo positions per appearance have matching [archived SwiftUI and Metal captures](../../interaction/field). The table gives the mean signed change from each renderer’s own bare backdrop, in sRGB channel levels out of 255. Negative values mean darkening. We sampled the first 6 pt directly below the right pair in isolation, using x = 160…383 and y = 144…155 of the 400 × 168 px crop. This band lies outside the nominal glass. The Linux bare background is the corresponding region of the source PNG. On Mac both the bare and toolbar crops use the same display profile converted to sRGB.
+
+| Appearance | SwiftUI | Glassloom Metal | Glassloom Linux with paired profile |
+| --- | ---: | ---: | ---: |
+| Light | −0.626 | −0.145 | −0.145 |
+| Dark | −0.495 | −0.017 | −0.017 |
+
+The mean difference is less than a channel level. The table measures everything that reaches below the nominal shape, including edge coverage. It cannot establish a shadow blur radius or opacity. The Mac captures predate the paired profile. Repeat with the same settings and separate edge coverage from the shadow before changing any defaults.
+
+### Reproduction
+
+Load a copy of the paired profile with **L** in a focused 2× workbench with standard contrast and transparency. Use the bundled references. Press **A** and **T**. Capture the unscaled client area at step 000 and use **N** for the eight following stops through 128. Press **N** once more to return to 000 and **D** to advance the artwork. Record both appearances using names such as `light-coffee-paired-000.png` and `dark-text-paired-128.png`. Use `chelsea` for Cat and `rocket` for Rocket.
+
+```sh
+python3 scripts/verify-calibration-sweep.py --capture target/x11 target/wayland --output target/sweep
+python3 scripts/verify-calibration-sweep.py --check-recorded
+```
+
+The verifier compares both desktops before storing a shared hash per window’s four live crops. The light WebPs preserve the bytewise XOR against the earlier fully filtered [Layers crops](layers). Dark matched those earlier captures exactly and reuses them. The regrade checks the saved pixels and hashes. It also checks the archived Mac window conditions and grades the 18 matched photo positions.
+
+The [new Mac procedure](../../../docs/integration.md#capture-a-native-layer-sweep) needs a graphical 2× Mac. A Linux test used temporary fixture images to exercise the exporter and importer. All 144 test tiles matched and all 288 live crops stayed identical after sharing toolbar placement between the probe and workbench. Those test tiles are excluded from the recorded evidence. New SwiftUI and Metal measurements of text, moving gaps and the return remain open, along with continuous motion and hardware checks.

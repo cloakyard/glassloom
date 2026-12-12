@@ -70,7 +70,7 @@ def grade(native, metal, paper, shift, gap):
                 **layers["scores"](metal[1:], native[1:], gap))
 
 
-def verify_theme(directory, theme, names):
+def verify_theme(directory, theme, names, comparisons=None):
     native, metal = (directory / theme / app for app in ("swiftui", "gpui"))
     conditions(*(json.loads((d / "conditions.json").read_text()) for d in (native, metal)),
                theme, names)
@@ -101,6 +101,12 @@ def verify_theme(directory, theme, names):
                     for folder in (native, metal))
             try:
                 row = grade(a, b, paper, shift, gap)
+                if comparisons is not None:
+                    row["linux"] = {}
+                    for label, samples in comparisons[scene].items():
+                        views = samples[step // 16]
+                        layers["check_position"](views, paper, shift, gap)
+                        row["linux"][label] = layers["scores"](views, a[1:], gap)
             except ValueError as error:
                 raise ValueError(f"{theme} {key}: {error}") from error
             if step <= 64:

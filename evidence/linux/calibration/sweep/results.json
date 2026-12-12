@@ -1,0 +1,1102 @@
+{
+  "light": {
+    "coffee": {
+      "0": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "27075f5dbff009011e3285107f1ee46af3cdf92c94120731615d06e1cb7644d7",
+        "changed_pixels": 15042,
+        "mac": {
+          "offset_pt": 0,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.978,
+            "mean": -0.839,
+            "peak": 24
+          },
+          "metal_below": {
+            "mae": 0.245,
+            "mean": -0.243,
+            "peak": 35
+          },
+          "single": 4.949,
+          "overlap": 2.778,
+          "right_front": 2.099,
+          "left_front": 3.457,
+          "crossing": 6.622,
+          "order_error": 10.163,
+          "order_correlation": 0.812
+        },
+        "paired": {
+          "single": 5.079,
+          "overlap": 2.731,
+          "right_front": 1.938,
+          "left_front": 3.523,
+          "crossing": 6.449,
+          "order_error": 10.047,
+          "order_correlation": 0.815
+        },
+        "linux_below": {
+          "mae": 0.244,
+          "mean": -0.244,
+          "peak": 35
+        }
+      },
+      "16": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "7732d00d001a74e866a8e59a7ee4671963c782e7fd4716bdfb76bd78b6bd4143",
+        "changed_pixels": 11884
+      },
+      "32": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "607bae1c9f8f80c6923e4c4c3e1e5b33b9464f7147e7757978568a455a317850",
+        "changed_pixels": 15747,
+        "mac": {
+          "offset_pt": 32,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.424,
+            "mean": -0.314,
+            "peak": 26
+          },
+          "metal_below": {
+            "mae": 0.075,
+            "mean": -0.074,
+            "peak": 27
+          },
+          "single": 5.227,
+          "overlap": 7.095,
+          "right_front": 8.3,
+          "left_front": 5.891,
+          "crossing": 9.337,
+          "order_error": 12.748,
+          "order_correlation": 0.867
+        },
+        "paired": {
+          "single": 5.155,
+          "overlap": 8.424,
+          "right_front": 9.442,
+          "left_front": 7.407,
+          "crossing": 9.771,
+          "order_error": 11.965,
+          "order_correlation": 0.908
+        },
+        "linux_below": {
+          "mae": 0.073,
+          "mean": -0.073,
+          "peak": 26
+        }
+      },
+      "48": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "5c616bf5095fb9d9b1326c053c49564728eb1414de840894cd6f05f933d6eb49",
+        "changed_pixels": 15180
+      },
+      "64": {
+        "gap_pt": 8,
+        "offset_pt": 64,
+        "rgb_sha256": "82534040fdd9a0eac47200824196879f6e1ac5ab43d7b1ab7fbe11379ae8318e",
+        "changed_pixels": 14806,
+        "mac": {
+          "offset_pt": 64,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.298,
+            "mean": -0.215,
+            "peak": 26
+          },
+          "metal_below": {
+            "mae": 0.076,
+            "mean": -0.074,
+            "peak": 27
+          },
+          "single": 6.053,
+          "overlap": 5.317,
+          "right_front": 5.957,
+          "left_front": 4.677,
+          "crossing": 7.281,
+          "order_error": 9.401,
+          "order_correlation": 0.93
+        },
+        "paired": {
+          "single": 5.788,
+          "overlap": 5.115,
+          "right_front": 5.837,
+          "left_front": 4.393,
+          "crossing": 7.399,
+          "order_error": 9.327,
+          "order_correlation": 0.933
+        },
+        "linux_below": {
+          "mae": 0.074,
+          "mean": -0.074,
+          "peak": 27
+        }
+      },
+      "80": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "5c616bf5095fb9d9b1326c053c49564728eb1414de840894cd6f05f933d6eb49",
+        "changed_pixels": 15180
+      },
+      "96": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "607bae1c9f8f80c6923e4c4c3e1e5b33b9464f7147e7757978568a455a317850",
+        "changed_pixels": 15747
+      },
+      "112": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "7732d00d001a74e866a8e59a7ee4671963c782e7fd4716bdfb76bd78b6bd4143",
+        "changed_pixels": 11884
+      },
+      "128": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "27075f5dbff009011e3285107f1ee46af3cdf92c94120731615d06e1cb7644d7",
+        "changed_pixels": 15042
+      }
+    },
+    "chelsea": {
+      "0": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "17fa76b411709af11c4bfc65f8d22c7f87cbd2f628f0681d4bc872de87275baf",
+        "changed_pixels": 19525,
+        "mac": {
+          "offset_pt": 0,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.899,
+            "mean": -0.883,
+            "peak": 27
+          },
+          "metal_below": {
+            "mae": 0.219,
+            "mean": -0.219,
+            "peak": 28
+          },
+          "single": 3.747,
+          "overlap": 5.991,
+          "right_front": 6.575,
+          "left_front": 5.407,
+          "crossing": 5.992,
+          "order_error": 7.844,
+          "order_correlation": 0.926
+        },
+        "paired": {
+          "single": 3.926,
+          "overlap": 6.452,
+          "right_front": 7.105,
+          "left_front": 5.8,
+          "crossing": 6.248,
+          "order_error": 7.976,
+          "order_correlation": 0.924
+        },
+        "linux_below": {
+          "mae": 0.22,
+          "mean": -0.22,
+          "peak": 28
+        }
+      },
+      "16": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "91345dba172629e3297f6e9e51f5188789fb451030f833b884ef3ff46718c2f3",
+        "changed_pixels": 16424
+      },
+      "32": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "b33916dd0df90727a10938859636db8b82d4151e44a41a95bb2f3dd0254c08d8",
+        "changed_pixels": 19071,
+        "mac": {
+          "offset_pt": 32,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.867,
+            "mean": -0.809,
+            "peak": 24
+          },
+          "metal_below": {
+            "mae": 0.182,
+            "mean": -0.182,
+            "peak": 25
+          },
+          "single": 3.77,
+          "overlap": 5.209,
+          "right_front": 5.554,
+          "left_front": 4.864,
+          "crossing": 7.353,
+          "order_error": 8.745,
+          "order_correlation": 0.91
+        },
+        "paired": {
+          "single": 3.916,
+          "overlap": 5.63,
+          "right_front": 5.844,
+          "left_front": 5.416,
+          "crossing": 7.608,
+          "order_error": 8.591,
+          "order_correlation": 0.909
+        },
+        "linux_below": {
+          "mae": 0.18,
+          "mean": -0.18,
+          "peak": 25
+        }
+      },
+      "48": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "8afeb7118fa7ef9ae824d6af6418e81d802e6a485ef8a981e7591d95995cf790",
+        "changed_pixels": 17595
+      },
+      "64": {
+        "gap_pt": 8,
+        "offset_pt": 64,
+        "rgb_sha256": "ec760597019bd4089c6e8774eb79a5200cf0fdfab902cc14c53dee8a43e7734d",
+        "changed_pixels": 17824,
+        "mac": {
+          "offset_pt": 64,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.882,
+            "mean": -0.868,
+            "peak": 24
+          },
+          "metal_below": {
+            "mae": 0.182,
+            "mean": -0.182,
+            "peak": 26
+          },
+          "single": 3.915,
+          "overlap": 3.265,
+          "right_front": 3.334,
+          "left_front": 3.196,
+          "crossing": 6.558,
+          "order_error": 8.547,
+          "order_correlation": 0.889
+        },
+        "paired": {
+          "single": 3.914,
+          "overlap": 3.404,
+          "right_front": 3.326,
+          "left_front": 3.482,
+          "crossing": 6.401,
+          "order_error": 8.639,
+          "order_correlation": 0.89
+        },
+        "linux_below": {
+          "mae": 0.181,
+          "mean": -0.181,
+          "peak": 25
+        }
+      },
+      "80": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "8afeb7118fa7ef9ae824d6af6418e81d802e6a485ef8a981e7591d95995cf790",
+        "changed_pixels": 17595
+      },
+      "96": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "b33916dd0df90727a10938859636db8b82d4151e44a41a95bb2f3dd0254c08d8",
+        "changed_pixels": 19071
+      },
+      "112": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "91345dba172629e3297f6e9e51f5188789fb451030f833b884ef3ff46718c2f3",
+        "changed_pixels": 16424
+      },
+      "128": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "17fa76b411709af11c4bfc65f8d22c7f87cbd2f628f0681d4bc872de87275baf",
+        "changed_pixels": 19525
+      }
+    },
+    "rocket": {
+      "0": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "8191c1f3227747669a4341c0b33eb6eb97b3eff94414e5df8e072f23f463f57f",
+        "changed_pixels": 11849,
+        "mac": {
+          "offset_pt": 0,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.514,
+            "mean": -0.483,
+            "peak": 26
+          },
+          "metal_below": {
+            "mae": 0.109,
+            "mean": -0.109,
+            "peak": 20
+          },
+          "single": 3.489,
+          "overlap": 10.052,
+          "right_front": 10.104,
+          "left_front": 10.0,
+          "crossing": 8.525,
+          "order_error": 12.373,
+          "order_correlation": 0.887
+        },
+        "paired": {
+          "single": 3.592,
+          "overlap": 10.477,
+          "right_front": 10.125,
+          "left_front": 10.83,
+          "crossing": 8.755,
+          "order_error": 13.304,
+          "order_correlation": 0.881
+        },
+        "linux_below": {
+          "mae": 0.11,
+          "mean": -0.11,
+          "peak": 20
+        }
+      },
+      "16": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "785c5f56d3d02ebb819e01c146c140ac3e5f947adcbd8d3489691e58bf5a8837",
+        "changed_pixels": 9048
+      },
+      "32": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "a4d4dc6de7a306e61ebfd4229dd2ac9e49787551bb966044eecb457726c3ccb5",
+        "changed_pixels": 14940,
+        "mac": {
+          "offset_pt": 32,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.591,
+            "mean": -0.576,
+            "peak": 22
+          },
+          "metal_below": {
+            "mae": 0.105,
+            "mean": -0.105,
+            "peak": 17
+          },
+          "single": 4.988,
+          "overlap": 16.276,
+          "right_front": 14.801,
+          "left_front": 17.751,
+          "crossing": 10.793,
+          "order_error": 11.486,
+          "order_correlation": 0.883
+        },
+        "paired": {
+          "single": 5.173,
+          "overlap": 14.68,
+          "right_front": 14.594,
+          "left_front": 14.767,
+          "crossing": 10.707,
+          "order_error": 10.156,
+          "order_correlation": 0.897
+        },
+        "linux_below": {
+          "mae": 0.105,
+          "mean": -0.105,
+          "peak": 16
+        }
+      },
+      "48": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "d7005f455a07675ac1603a45d80085f990cedeb46832036929a48864935dd27a",
+        "changed_pixels": 16658
+      },
+      "64": {
+        "gap_pt": 8,
+        "offset_pt": 64,
+        "rgb_sha256": "3e530736d217b8e9e658e2741fc2a5b4600c8862f320393539d92b40daf9d800",
+        "changed_pixels": 16682,
+        "mac": {
+          "offset_pt": 64,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.66,
+            "mean": -0.651,
+            "peak": 22
+          },
+          "metal_below": {
+            "mae": 0.12,
+            "mean": -0.12,
+            "peak": 16
+          },
+          "single": 5.259,
+          "overlap": 19.845,
+          "right_front": 19.539,
+          "left_front": 20.151,
+          "crossing": 11.597,
+          "order_error": 12.189,
+          "order_correlation": 0.863
+        },
+        "paired": {
+          "single": 4.807,
+          "overlap": 16.973,
+          "right_front": 16.411,
+          "left_front": 17.536,
+          "crossing": 10.657,
+          "order_error": 10.936,
+          "order_correlation": 0.891
+        },
+        "linux_below": {
+          "mae": 0.121,
+          "mean": -0.121,
+          "peak": 16
+        }
+      },
+      "80": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "d7005f455a07675ac1603a45d80085f990cedeb46832036929a48864935dd27a",
+        "changed_pixels": 16658
+      },
+      "96": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "a4d4dc6de7a306e61ebfd4229dd2ac9e49787551bb966044eecb457726c3ccb5",
+        "changed_pixels": 14940
+      },
+      "112": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "785c5f56d3d02ebb819e01c146c140ac3e5f947adcbd8d3489691e58bf5a8837",
+        "changed_pixels": 9048
+      },
+      "128": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "8191c1f3227747669a4341c0b33eb6eb97b3eff94414e5df8e072f23f463f57f",
+        "changed_pixels": 11849
+      }
+    },
+    "text": {
+      "0": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "9ae5a8a6815281a54bd0c6384becd83f344bec8d523c5deb050600f5940b7231",
+        "changed_pixels": 10229
+      },
+      "16": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "eabcbe6a07b4f92696e6965b7196cd303ca07e69d492640c1ff202bc780191b6",
+        "changed_pixels": 9972
+      },
+      "32": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "077faf1d61a9b5c3dc0cb1000d380a7d659962cfd47b30d265a49eb3c6545de1",
+        "changed_pixels": 10583
+      },
+      "48": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "6ac9bb876ebb166acc649ec3ce2533d3bcef9e62ee6b6a385f6b50d196f9d9e8",
+        "changed_pixels": 8233
+      },
+      "64": {
+        "gap_pt": 8,
+        "offset_pt": 64,
+        "rgb_sha256": "32d9a7ba9a0531c7ff1b9d74ea40bed61c78955722c573fd236a12dc61e21fc0",
+        "changed_pixels": 9313
+      },
+      "80": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "6ac9bb876ebb166acc649ec3ce2533d3bcef9e62ee6b6a385f6b50d196f9d9e8",
+        "changed_pixels": 8233
+      },
+      "96": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "077faf1d61a9b5c3dc0cb1000d380a7d659962cfd47b30d265a49eb3c6545de1",
+        "changed_pixels": 10583
+      },
+      "112": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "eabcbe6a07b4f92696e6965b7196cd303ca07e69d492640c1ff202bc780191b6",
+        "changed_pixels": 9972
+      },
+      "128": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "9ae5a8a6815281a54bd0c6384becd83f344bec8d523c5deb050600f5940b7231",
+        "changed_pixels": 10229
+      }
+    }
+  },
+  "dark": {
+    "coffee": {
+      "0": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "b118e8e2e9848036a3b598097f5ec36b22ecb943b929a77ec4bf3ea7cf519cff",
+        "changed_pixels": 18847,
+        "mac": {
+          "offset_pt": 0,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.825,
+            "mean": -0.683,
+            "peak": 4
+          },
+          "metal_below": {
+            "mae": 0.032,
+            "mean": -0.028,
+            "peak": 4
+          },
+          "single": 8.509,
+          "overlap": 6.638,
+          "right_front": 6.172,
+          "left_front": 7.104,
+          "crossing": 7.079,
+          "order_error": 7.277,
+          "order_correlation": 0.885
+        },
+        "paired": {
+          "single": 8.195,
+          "overlap": 6.28,
+          "right_front": 6.157,
+          "left_front": 6.403,
+          "crossing": 6.733,
+          "order_error": 6.702,
+          "order_correlation": 0.899
+        },
+        "linux_below": {
+          "mae": 0.03,
+          "mean": -0.03,
+          "peak": 4
+        }
+      },
+      "16": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "b65b80f8995a7f1a1791781cc6fecd91c5d0b1c6aeb38608cfdf93f2cac3e2af",
+        "changed_pixels": 14984
+      },
+      "32": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "c2a32054317c3697754e55a44242846a24d6fbb9000aa313f0c3fc470c276adc",
+        "changed_pixels": 19441,
+        "mac": {
+          "offset_pt": 32,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.351,
+            "mean": -0.239,
+            "peak": 3
+          },
+          "metal_below": {
+            "mae": 0.011,
+            "mean": -0.009,
+            "peak": 4
+          },
+          "single": 7.513,
+          "overlap": 6.79,
+          "right_front": 5.559,
+          "left_front": 8.021,
+          "crossing": 8.953,
+          "order_error": 8.789,
+          "order_correlation": 0.854
+        },
+        "paired": {
+          "single": 6.738,
+          "overlap": 4.812,
+          "right_front": 4.534,
+          "left_front": 5.09,
+          "crossing": 7.787,
+          "order_error": 8.744,
+          "order_correlation": 0.869
+        },
+        "linux_below": {
+          "mae": 0.008,
+          "mean": -0.008,
+          "peak": 3
+        }
+      },
+      "48": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "37ad6d518efb69e5905e2d91c8b1e8b943bd3fc61cb9cb8022d4fd4111d46058",
+        "changed_pixels": 18490
+      },
+      "64": {
+        "gap_pt": 8,
+        "offset_pt": 64,
+        "rgb_sha256": "c45445e737d3925dcbd7ee6460f3ada4de882597463c20ab0babe33cb146e5ec",
+        "changed_pixels": 18789,
+        "mac": {
+          "offset_pt": 64,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.223,
+            "mean": -0.137,
+            "peak": 3
+          },
+          "metal_below": {
+            "mae": 0.009,
+            "mean": -0.008,
+            "peak": 3
+          },
+          "single": 7.571,
+          "overlap": 6.409,
+          "right_front": 7.292,
+          "left_front": 5.527,
+          "crossing": 8.669,
+          "order_error": 9.387,
+          "order_correlation": 0.82
+        },
+        "paired": {
+          "single": 7.62,
+          "overlap": 5.697,
+          "right_front": 6.555,
+          "left_front": 4.838,
+          "crossing": 8.597,
+          "order_error": 9.439,
+          "order_correlation": 0.816
+        },
+        "linux_below": {
+          "mae": 0.008,
+          "mean": -0.008,
+          "peak": 3
+        }
+      },
+      "80": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "37ad6d518efb69e5905e2d91c8b1e8b943bd3fc61cb9cb8022d4fd4111d46058",
+        "changed_pixels": 18490
+      },
+      "96": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "c2a32054317c3697754e55a44242846a24d6fbb9000aa313f0c3fc470c276adc",
+        "changed_pixels": 19441
+      },
+      "112": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "b65b80f8995a7f1a1791781cc6fecd91c5d0b1c6aeb38608cfdf93f2cac3e2af",
+        "changed_pixels": 14984
+      },
+      "128": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "b118e8e2e9848036a3b598097f5ec36b22ecb943b929a77ec4bf3ea7cf519cff",
+        "changed_pixels": 18847
+      }
+    },
+    "chelsea": {
+      "0": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "20a307648961956ac9918b1ce7e5b9c8d76caf4d67e74c33cad84ced81124dd9",
+        "changed_pixels": 20552,
+        "mac": {
+          "offset_pt": 0,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.708,
+            "mean": -0.692,
+            "peak": 3
+          },
+          "metal_below": {
+            "mae": 0.026,
+            "mean": -0.026,
+            "peak": 4
+          },
+          "single": 4.604,
+          "overlap": 2.633,
+          "right_front": 3.343,
+          "left_front": 1.924,
+          "crossing": 5.375,
+          "order_error": 5.119,
+          "order_correlation": 0.928
+        },
+        "paired": {
+          "single": 4.474,
+          "overlap": 2.197,
+          "right_front": 2.837,
+          "left_front": 1.558,
+          "crossing": 5.005,
+          "order_error": 5.274,
+          "order_correlation": 0.926
+        },
+        "linux_below": {
+          "mae": 0.026,
+          "mean": -0.026,
+          "peak": 3
+        }
+      },
+      "16": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "22c8407bcdfaf4774ebd81ef55110a8b7cdd3e56ad5aa23dce5ca62eefcd8995",
+        "changed_pixels": 18045
+      },
+      "32": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "ad97c2f9ea65f0cda64d9ba72081f3d191de79c644112d6d7ece4b0226c9399b",
+        "changed_pixels": 21514,
+        "mac": {
+          "offset_pt": 32,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.711,
+            "mean": -0.653,
+            "peak": 3
+          },
+          "metal_below": {
+            "mae": 0.021,
+            "mean": -0.021,
+            "peak": 3
+          },
+          "single": 5.563,
+          "overlap": 5.551,
+          "right_front": 5.15,
+          "left_front": 5.951,
+          "crossing": 7.037,
+          "order_error": 6.839,
+          "order_correlation": 0.884
+        },
+        "paired": {
+          "single": 5.396,
+          "overlap": 4.542,
+          "right_front": 4.44,
+          "left_front": 4.645,
+          "crossing": 6.453,
+          "order_error": 6.925,
+          "order_correlation": 0.887
+        },
+        "linux_below": {
+          "mae": 0.021,
+          "mean": -0.021,
+          "peak": 3
+        }
+      },
+      "48": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "1df5a0912222714d5043184821143b6be389b0156d9e19a415858b4dcda466d6",
+        "changed_pixels": 20560
+      },
+      "64": {
+        "gap_pt": 8,
+        "offset_pt": 64,
+        "rgb_sha256": "85c20598a5ed42172039829da2d685e848a38ec5a599b06c0d84a8760ce00046",
+        "changed_pixels": 19609,
+        "mac": {
+          "offset_pt": 64,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.714,
+            "mean": -0.701,
+            "peak": 3
+          },
+          "metal_below": {
+            "mae": 0.021,
+            "mean": -0.021,
+            "peak": 3
+          },
+          "single": 5.726,
+          "overlap": 8.381,
+          "right_front": 7.603,
+          "left_front": 9.159,
+          "crossing": 7.434,
+          "order_error": 6.958,
+          "order_correlation": 0.881
+        },
+        "paired": {
+          "single": 5.474,
+          "overlap": 7.84,
+          "right_front": 7.294,
+          "left_front": 8.387,
+          "crossing": 7.068,
+          "order_error": 6.755,
+          "order_correlation": 0.893
+        },
+        "linux_below": {
+          "mae": 0.021,
+          "mean": -0.021,
+          "peak": 3
+        }
+      },
+      "80": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "1df5a0912222714d5043184821143b6be389b0156d9e19a415858b4dcda466d6",
+        "changed_pixels": 20560
+      },
+      "96": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "ad97c2f9ea65f0cda64d9ba72081f3d191de79c644112d6d7ece4b0226c9399b",
+        "changed_pixels": 21514
+      },
+      "112": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "22c8407bcdfaf4774ebd81ef55110a8b7cdd3e56ad5aa23dce5ca62eefcd8995",
+        "changed_pixels": 18045
+      },
+      "128": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "20a307648961956ac9918b1ce7e5b9c8d76caf4d67e74c33cad84ced81124dd9",
+        "changed_pixels": 20552
+      }
+    },
+    "rocket": {
+      "0": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "ac5864e3127f6d25c21af5e9e63e81df85ea947063acc00e91cb27eb6547df2a",
+        "changed_pixels": 14976,
+        "mac": {
+          "offset_pt": 0,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.395,
+            "mean": -0.365,
+            "peak": 4
+          },
+          "metal_below": {
+            "mae": 0.014,
+            "mean": -0.013,
+            "peak": 3
+          },
+          "single": 4.192,
+          "overlap": 10.236,
+          "right_front": 9.506,
+          "left_front": 10.967,
+          "crossing": 7.296,
+          "order_error": 8.603,
+          "order_correlation": 0.827
+        },
+        "paired": {
+          "single": 4.022,
+          "overlap": 9.956,
+          "right_front": 9.611,
+          "left_front": 10.301,
+          "crossing": 6.861,
+          "order_error": 8.547,
+          "order_correlation": 0.831
+        },
+        "linux_below": {
+          "mae": 0.014,
+          "mean": -0.014,
+          "peak": 3
+        }
+      },
+      "16": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "2fc53a2bfed950a0b2e2d49122b1a0d864e5bfe6496f5f3542c81116853570d2",
+        "changed_pixels": 10355
+      },
+      "32": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "1622a2f7b58d22c07142eeac742e915877e5bd92e7b06dd96657890be686455d",
+        "changed_pixels": 18134,
+        "mac": {
+          "offset_pt": 32,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.475,
+            "mean": -0.461,
+            "peak": 3
+          },
+          "metal_below": {
+            "mae": 0.013,
+            "mean": -0.012,
+            "peak": 2
+          },
+          "single": 5.755,
+          "overlap": 13.296,
+          "right_front": 11.296,
+          "left_front": 15.297,
+          "crossing": 11.841,
+          "order_error": 7.258,
+          "order_correlation": 0.856
+        },
+        "paired": {
+          "single": 5.55,
+          "overlap": 12.654,
+          "right_front": 11.273,
+          "left_front": 14.034,
+          "crossing": 11.134,
+          "order_error": 6.627,
+          "order_correlation": 0.888
+        },
+        "linux_below": {
+          "mae": 0.013,
+          "mean": -0.013,
+          "peak": 2
+        }
+      },
+      "48": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "dd97aa3ed304672d9b4cbb9b87ce701fef2c2be44cd84016e3cf6cf21079d4df",
+        "changed_pixels": 19344
+      },
+      "64": {
+        "gap_pt": 8,
+        "offset_pt": 64,
+        "rgb_sha256": "7de26a1b2f5c2c3f29022de3040543f2e84d70422efcfe8facb4ad41c4e7b137",
+        "changed_pixels": 18523,
+        "mac": {
+          "offset_pt": 64,
+          "gap_pt": 8,
+          "bare_mae": 0.0,
+          "swiftui_below": {
+            "mae": 0.531,
+            "mean": -0.522,
+            "peak": 4
+          },
+          "metal_below": {
+            "mae": 0.015,
+            "mean": -0.015,
+            "peak": 3
+          },
+          "single": 5.872,
+          "overlap": 14.912,
+          "right_front": 14.538,
+          "left_front": 15.287,
+          "crossing": 11.629,
+          "order_error": 7.798,
+          "order_correlation": 0.832
+        },
+        "paired": {
+          "single": 5.304,
+          "overlap": 12.677,
+          "right_front": 11.885,
+          "left_front": 13.469,
+          "crossing": 10.463,
+          "order_error": 6.604,
+          "order_correlation": 0.883
+        },
+        "linux_below": {
+          "mae": 0.014,
+          "mean": -0.014,
+          "peak": 2
+        }
+      },
+      "80": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "dd97aa3ed304672d9b4cbb9b87ce701fef2c2be44cd84016e3cf6cf21079d4df",
+        "changed_pixels": 19344
+      },
+      "96": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "1622a2f7b58d22c07142eeac742e915877e5bd92e7b06dd96657890be686455d",
+        "changed_pixels": 18134
+      },
+      "112": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "2fc53a2bfed950a0b2e2d49122b1a0d864e5bfe6496f5f3542c81116853570d2",
+        "changed_pixels": 10355
+      },
+      "128": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "ac5864e3127f6d25c21af5e9e63e81df85ea947063acc00e91cb27eb6547df2a",
+        "changed_pixels": 14976
+      }
+    },
+    "text": {
+      "0": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "065836ed8d28e6dbc6bb5dc2fd6784fa412e9e5347a995884aa06da52986fcb5",
+        "changed_pixels": 16158
+      },
+      "16": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "622d57e63ab855c3b9cde4a41ed9e99b87fca930611fec453db7213ca27b3fda",
+        "changed_pixels": 13592
+      },
+      "32": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "df7a30b08ac6ad3fb946960a5d847fc97145f219d31c792cccdf422af8596f79",
+        "changed_pixels": 17251
+      },
+      "48": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "01c96658721155ff7ab79eda6295bba40421aa22d828a0b542cbb9917c33daea",
+        "changed_pixels": 16423
+      },
+      "64": {
+        "gap_pt": 8,
+        "offset_pt": 64,
+        "rgb_sha256": "cf39f99a15045af87dc754b6b82e15506dff0287949f4bc19070000ad7aa1132",
+        "changed_pixels": 16530
+      },
+      "80": {
+        "gap_pt": 32,
+        "offset_pt": 48,
+        "rgb_sha256": "01c96658721155ff7ab79eda6295bba40421aa22d828a0b542cbb9917c33daea",
+        "changed_pixels": 16423
+      },
+      "96": {
+        "gap_pt": 8,
+        "offset_pt": 32,
+        "rgb_sha256": "df7a30b08ac6ad3fb946960a5d847fc97145f219d31c792cccdf422af8596f79",
+        "changed_pixels": 17251
+      },
+      "112": {
+        "gap_pt": -8,
+        "offset_pt": 16,
+        "rgb_sha256": "622d57e63ab855c3b9cde4a41ed9e99b87fca930611fec453db7213ca27b3fda",
+        "changed_pixels": 13592
+      },
+      "128": {
+        "gap_pt": 8,
+        "offset_pt": 0,
+        "rgb_sha256": "065836ed8d28e6dbc6bb5dc2fd6784fa412e9e5347a995884aa06da52986fcb5",
+        "changed_pixels": 16158
+      }
+    }
+  }
+}
