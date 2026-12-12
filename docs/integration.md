@@ -1236,7 +1236,7 @@ cargo run --locked -p glassloom --example switch
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example switch
 ```
 
-[Complete example](../crates/glassloom/examples/switch.rs) · [Native comparison](research.md#desktop-glass-switch)
+[Complete example](../crates/glassloom/examples/switch.rs) · [Native comparison](research.md#desktop-glass-switch) · [Replay switch motion](#replay-switch-motion)
 
 Run `./scripts/compare-switch` with the button replay’s macOS permissions on a 2× display with blue accent, standard contrast, transparency and motion. Leave both windows focused during their turns. The script prints the capture directory. With NumPy and Pillow installed, use `python3 scripts/verify-switch.py evidence/interaction/switch` to check the saved run offline. Add `--video` with FFmpeg and Pillow 10.1 or newer to regenerate both half-speed clips. For fresh Linux accessibility and pixel checks, run `./scripts/compare-linux --switch` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --switch` with Docker.
 
@@ -2047,7 +2047,7 @@ GLASS_APPEARANCE=dark ./scripts/compare-linux --calibration target/glassloom.cal
 
 #### Replay slider motion
 
-In the [workbench](#try-the-calibration-workbench), press **M** or choose **Slider motion**. Pick **Fast drag** from the phase menu, then press **P** to play or pause. Playback starts at ¼×. Use **[** and **]** to step through SwiftUI frames or drag the timeline to a specific millisecond. Seeking pauses playback.
+In the [workbench](#try-the-calibration-workbench), press **M** or choose **Slider**. Pick **Fast drag** from the phase menu, then press **P** to play or pause. Playback starts at ¼×. Use **[** and **]** to step through SwiftUI frames or drag the timeline to a specific millisecond. Seeking pauses playback.
 
 Pause during a reversal and adjust `thumb.stretch` or `slider.growth`. Press **B** to compare the same instant with the defaults. The [edited example](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/motion/edited.png) exaggerates both settings to make the change easy to see.
 
@@ -2067,6 +2067,23 @@ python3 scripts/verify-calibration-motion.py --check-recorded
 ```
 
 For a custom replay, call `press_at(x, time)`, `move_at(x, time)` and `release_at(time)` on a `GlassSliderThumb` in chronological order. Use one `Instant` origin for the sequence. Call `sample_at(time, reduce_motion)` on the state after the last input at or before that time. The resulting `GlassSliderThumbFrame` can be measured with `size(&profile)` and drawn repeatedly with `paint(center, color, surface, window, &profile)` without advancing the animation. Restore an earlier state or replay the inputs when seeking backward.
+
+#### Replay switch motion
+
+Press **W** or choose **Switch** in the [workbench](#try-the-calibration-workbench). Choose **Turn · 150 ms** in the phase menu, then step forward with **]** to watch the glass reverse direction. The other turns start after nominal holds of 90 and 230 ms. **P** plays or pauses. You can also scrub through the early releases in both directions.
+
+- Press **T** to compare **Standard** with **Reduced** at the same time after the last input. Each recording has its own timestamps. If a hold is shorter, playback stops just before the next command. The desktop preference stays unchanged.
+- Try `switch.growth` and `thumb.stretch` with **Standard** selected. **B** compares your profile with the defaults. The live switch uses the same spring and painter as `GlassSwitch`. Its **Value** stays on the committed side while the thumb previews a drag.
+- **Rim** measures the span between the dark edges of the lifted glass. **White** measures the solid thumb across its middle. The workbench reports differences only when both recordings show the same feature. The live box describes geometry. The [paused captures](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#switch-motion-playback) show how that differs from the visible pixels.
+
+For a color comparison, pause late in **Lift** before the first drag. Keep the standard 52 × 32 pt lifted geometry and vary the finish. Save the 2× client area without resizing. The `--held` check measures the upper and lower arcs, flanks and interior against SwiftUI. Omit it for moving frames.
+
+```sh
+python3 scripts/verify-calibration-motion.py --capture target/held.png --study switch --held
+python3 scripts/verify-calibration-motion.py --capture target/turn.png --study reduced-switch --appearance dark
+```
+
+For custom timelines, start with `GlassSwitchThumb::new(checked, time)`. Pass the committed value to `press_at`, the preview side to `drag_at` and the resulting value to `release_at`. Each takes a Boolean, an `Instant` and a `GlassSwitchMotion`. Use `Glass` for the lifted lens, `Slide` for macOS reduced travel with a white thumb and `Instant` for an immediate jump. Save a copy after each input. Calling `sample_at(time)` on a saved state returns a `GlassSwitchFrame` with `size(&profile)`, `offset()` and `paint(center, window, &profile)`. The center argument is the track center. Use `GlassSwitch` for interactive input, focus and accessibility.
 
 ### Replay the preference comparison
 

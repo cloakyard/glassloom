@@ -76,3 +76,55 @@ cargo test --locked --manifest-path ports/linux/Cargo.toml --example calibration
 python3 scripts/verify-calibration-motion.py --check-recorded
 python3 scripts/verify-slider-motion.py evidence/interaction/slider/motion --check-recorded
 ```
+
+## Switch motion playback
+
+The [switch workbench](../../../docs/integration.md#replay-switch-motion) at `88d55bfe` ran at 2× on X11 with the same Linux software renderer. The [Mac recordings](../../interaction/switch/interruptions) cover 2,591 standard and 2,543 reduced presentations across both apps and appearances. A 16-bit index maps each presentation to a lossless 160 × 104 px crop. The timeline preserves repeated presentations. The live backdrop uses the Metal crop’s upper-left color.
+
+The interactive switch and the workbench share the transition state and paint code. [Twelve pairs of full-window RGB hashes](switch/default-pairs.json) matched between `ac3c49e4` and `6cc6084c`. In light and dark mode, the real switch rested on the left, lifted, traveled right, reversed left, stayed off on release and then committed on an early release to the right. The settled centers were −9 pt and +9 pt. This comparison covers the captured states on software Vulkan. It leaves timing on physical GPUs open.
+
+### Compare a turn
+
+Press **W** and click (172, 530) pt within a 930 × 658 pt client. The light recording lands at 1,778 ms, about 49 ms into the 150 ms turn. Press **T** to keep the time since the turn in the other motion mode. **Reduced** uses the Mac white thumb with horizontal travel. Each live sample applies the input commands at their recorded SwiftUI times without simulating display latency.
+
+The [measurements](switch/results.json) give frame numbers from 1 and distances in points. The standard rows measure the darkest flanks across four central pixel rows. The reduced rows measure the white core on the midline. The verifier requires both recorded crops to match the original pixels.
+
+| Capture | SwiftUI frame | Metal frame | SwiftUI span / center | Metal span / center | Live span / center |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Light](switch/light.png) | 135 | 198 | 52 / +4.25 | 51 / +5.25 | 52.5 / +3 |
+| [Light edited](switch/edited.png) | 135 | 198 | 52 / +4.25 | 51 / +5.25 | 56 / +2.75 |
+| [Light reduced](switch/reduced.png) | 110 | 193 | 31.5 / +4.25 | 31.5 / +4.25 | 32 / +2.5 |
+| [Dark](switch/dark.png) | 136 | 190 | 52 / +4.25 | 51 / +5.25 | 52 / +2.75 |
+| [Dark reduced](switch/dark-reduced.png) | 109 | 195 | 31.5 / +3.75 | 31.5 / +4.75 | 32 / +2.5 |
+
+Loading [the exaggerated profile](switch/edited.calibration) changed 5,642 live pixels and zero pixels in either recording. The drawn box grew from 52.9 × 31.5 to 57.5 × 33.5 pt. Its center stayed at +2.91 pt. The darkest edge pixels shifted the measured center by a quarter point. Compare restored the default pixels, and the edit left the reduced white thumb unchanged. A forward, backward and forward step returned to the identical window. Paused captures 700 ms apart matched.
+
+For the full trajectories, the [archived Mac study](../../interaction/switch/interruptions/results.json) reproduced the following mean absolute center errors in points over the first 400 ms after each turn. These compare the recorded Metal and SwiftUI windows.
+
+| Appearance | Motion | 90 ms | 150 ms | 230 ms |
+| --- | --- | ---: | ---: | ---: |
+| Light | Standard | 0.823 | 0.591 | 1.189 |
+| Light | Reduced | 0.232 | 0.232 | 0.439 |
+| Dark | Standard | 0.421 | 0.628 | 0.811 |
+| Dark | Reduced | 0.530 | 0.360 | 0.317 |
+
+### Measure the held lens
+
+Click (90, 530) pt in Standard mode to pause during the first lift. The [finish profile](switch/finish.calibration) increases rim width to 1.5× and highlight intensity to 1.6× while keeping the 52 × 32 pt box. The [switch masks](../../../scripts/switch_recording.py) divide the 2 pt band on each side of the nominal edge into arcs and flanks. The remaining inner pixels form the interior. Values below are mean absolute RGB errors against SwiftUI in channel levels out of 255.
+
+| Appearance | Sample | Upper and lower arcs | Flanks | Interior |
+| --- | --- | ---: | ---: | ---: |
+| Light | Recorded Metal | 12.252 | 10.584 | 6.251 |
+| Light | [Linux default](switch/light-held.png) | 12.527 | 10.622 | 6.338 |
+| Light | [Linux edited](switch/light-finish.png) | 18.614 | 15.478 | 6.484 |
+| Dark | Recorded Metal | 13.326 | 12.344 | 6.529 |
+| Dark | [Linux default](switch/dark-held.png) | 12.658 | 12.571 | 6.647 |
+| Dark | [Linux edited](switch/dark-finish.png) | 20.107 | 16.092 | 8.828 |
+
+The edit increased all three errors in both appearances. The defaults remain unchanged. This flat backdrop cannot resolve line displacement. A striped reference and hardware runs are still needed.
+
+```sh
+python3 scripts/verify-calibration-motion.py --capture evidence/linux/calibration/switch/light-held.png --study switch --held
+python3 scripts/verify-calibration-motion.py --check-recorded
+python3 scripts/test_calibration_motion.py
+```
