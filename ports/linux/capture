@@ -82,6 +82,8 @@ seat seat0 fallback true
 default_border none
 for_window [title="$title"] floating enable, border none
 for_window [title="^Library Settings$"] floating enable, border none
+# Start small and floating. A tiled first configure can obscure the inactive specimen.
+for_window [title="^Glass focus fixture$"] floating enable, border none, move position 0 0
 SWAY
     if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 ]]; then
         echo 'seat seat0 xcursor_theme GlassloomCapture 24' >> "$XDG_RUNTIME_DIR/sway.conf"
@@ -678,6 +680,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 window = Gtk.Window(title="Glass focus fixture")
 window.set_default_size(120, 80)
+window.set_resizable(False)
 window.show_all()
 Gtk.main()
 PYTHON
