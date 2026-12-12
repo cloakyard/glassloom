@@ -48,7 +48,7 @@ mod list;
 pub use list::{GlassList, GlassListRow, GlassListSection, GlassListState};
 mod menu;
 mod navigation;
-pub use menu::GlassMenu;
+pub use menu::{GlassMenu, GlassMenuItems};
 pub use navigation::{
     GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack, GlassTab, GlassTabView,
 };

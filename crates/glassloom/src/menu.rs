@@ -1,4 +1,6 @@
-//! A single-level action menu with a fixed trigger and a window-bounded glass panel.
+//! Cascading command menus with one focus owner and window-bounded glass panels.
+mod model;
+mod panel;
 use crate::{GlassSurface, button::PressAction};
 #[cfg(gpui_accesskit)]
 use gpui::Anchor;
@@ -9,46 +11,33 @@ use gpui::{
     PathBuilder, ScrollHandle, SharedString, Window, WindowAppearance, anchored, canvas, deferred,
     div, point, prelude::*, px, rgba,
 };
+pub use model::GlassMenuItems;
+use model::{Command, Tracking};
 use std::rc::Rc;
 
-#[derive(Clone)]
-struct Item {
-    label: SharedString,
-    action: Option<PressAction>,
-    divider: bool,
+#[cfg(target_os = "windows")]
+struct MenuIds {
+    panel: crate::windows_access::NodeId,
+    rows: Vec<crate::windows_access::NodeId>,
 }
 
-#[derive(Clone, Copy, Default, PartialEq, Debug)]
-struct Tracking {
-    open: bool,
-    active: Option<usize>,
-    pressed: bool,
-}
-
-impl Tracking {
-    fn opened(pressed: bool) -> Self {
+#[cfg(target_os = "windows")]
+impl MenuIds {
+    fn new() -> Self {
         Self {
-            open: true,
-            active: None,
-            pressed,
+            panel: crate::windows_access::fresh_id(),
+            rows: Vec::new(),
         }
-    }
-
-    fn step(&mut self, items: &[Item], down: bool) {
-        let enabled = |i: &usize| items[*i].action.is_some();
-        let next = if down {
-            (self.active.map_or(0, |i| i + 1)..items.len()).find(enabled)
-        } else {
-            (0..self.active.unwrap_or(items.len())).rev().find(enabled)
-        };
-        self.active = next.or(self.active);
     }
 }
 
 struct State {
     focus: FocusHandle,
     tracking: Tracking,
-    scroll: ScrollHandle,
+    typeahead: model::Typeahead,
+    scrolls: Vec<ScrollHandle>,
+    #[cfg(target_os = "windows")]
+    menu_ids: Vec<MenuIds>,
     trigger_y: gpui::Pixels,
     return_focus: Option<FocusHandle>,
 }
@@ -74,13 +63,49 @@ impl State {
             focus,
             return_focus,
             tracking: Tracking::default(),
-            scroll: ScrollHandle::new(),
+            typeahead: Default::default(),
+            scrolls: vec![ScrollHandle::new()],
+            #[cfg(target_os = "windows")]
+            menu_ids: vec![MenuIds::new()],
             trigger_y: px(0.),
         }
     }
 
+    fn inside(&self, position: &gpui::Point<gpui::Pixels>) -> bool {
+        self.scrolls
+            .iter()
+            .any(|list| list.bounds().contains(position))
+    }
+
+    fn navigate(&mut self, next: Tracking, cx: &mut Context<Self>) {
+        self.set(next, cx);
+        if let Some(index) = self.tracking.active {
+            self.scrolls[self.tracking.path.len()].scroll_to_item(index);
+        }
+    }
+
     fn set(&mut self, tracking: Tracking, cx: &mut Context<Self>) {
+        self.typeahead = Default::default();
         if tracking != self.tracking {
+            // Preserve the scroll offsets of common ancestors. Siblings at
+            // the same depth are independent lists and start at the top.
+            if tracking.path != self.tracking.path {
+                let common = tracking
+                    .path
+                    .iter()
+                    .zip(&self.tracking.path)
+                    .take_while(|(a, b)| a == b)
+                    .count();
+                self.scrolls.truncate(common + 1);
+                self.scrolls
+                    .resize_with(tracking.path.len() + 1, ScrollHandle::new);
+                #[cfg(target_os = "windows")]
+                {
+                    self.menu_ids.truncate(common + 1);
+                    self.menu_ids
+                        .resize_with(tracking.path.len() + 1, MenuIds::new);
+                }
+            }
             self.tracking = tracking;
             cx.notify();
         }
@@ -117,7 +142,7 @@ fn open(state: &Entity<State>, pressed: bool, w: &mut Window, cx: &mut App) {
     #[cfg(not(gpui_accesskit))]
     w.focus(&focus);
     state.update(cx, |s, cx| {
-        s.scroll.scroll_to_item(0);
+        s.scrolls[0].scroll_to_item(0);
         s.set(Tracking::opened(pressed), cx)
     });
 }
@@ -128,8 +153,7 @@ fn open(state: &Entity<State>, pressed: bool, w: &mut Window, cx: &mut App) {
 pub struct GlassMenu {
     id: ElementId,
     label: SharedString,
-    items: Vec<Item>,
-    divider: bool,
+    commands: GlassMenuItems,
     focus: Option<FocusHandle>,
     disabled: bool,
     opaque: bool,
@@ -143,8 +167,7 @@ impl GlassMenu {
         Self {
             id: id.into(),
             label: label.into(),
-            items: Vec::new(),
-            divider: false,
+            commands: GlassMenuItems::default(),
             focus: None,
             disabled: false,
             opaque: false,
@@ -164,7 +187,7 @@ impl GlassMenu {
         let restore = w.focused(cx);
         let state = cx.new(|cx| State::new(cx.focus_handle(), restore, w, cx));
         w.observe(&state, cx, |_, w, _| w.refresh()).detach();
-        if !self.disabled && !self.items.is_empty() {
+        if !self.disabled && !self.commands.items.is_empty() {
             open(&state, false, w, cx);
         }
         self.popup = Some((state, position));
@@ -172,27 +195,33 @@ impl GlassMenu {
     }
 
     pub fn item(
-        self,
+        mut self,
         label: impl Into<SharedString>,
         action: impl Fn(&mut Window, &mut App) + 'static,
     ) -> Self {
-        self.push(label.into(), Some(Rc::new(action)))
-    }
-    pub fn disabled_item(self, label: impl Into<SharedString>) -> Self {
-        self.push(label.into(), None)
-    }
-    fn push(mut self, label: SharedString, action: Option<PressAction>) -> Self {
-        self.items.push(Item {
-            label,
-            action,
-            divider: self.divider,
-        });
-        self.divider = false;
+        self.commands = self.commands.item(label, action);
         self
     }
+
+    pub fn disabled_item(mut self, label: impl Into<SharedString>) -> Self {
+        self.commands = self.commands.disabled_item(label);
+        self
+    }
+
+    /// Add a nested panel. Hover, Right or an accessibility click opens it.
+    /// The parent stays highlighted until the user returns or chooses a sibling.
+    pub fn submenu(
+        mut self,
+        label: impl Into<SharedString>,
+        build: impl FnOnce(GlassMenuItems) -> GlassMenuItems,
+    ) -> Self {
+        self.commands = self.commands.submenu(label, build);
+        self
+    }
+
     /// Insert a divider before the next item. Leading and trailing dividers are ignored.
     pub fn separator(mut self) -> Self {
-        self.divider = !self.items.is_empty();
+        self.commands = self.commands.separator();
         self
     }
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
@@ -254,6 +283,21 @@ fn peer(
     .size_full()
 }
 
+fn measure(window: &Window, s: &SharedString) -> gpui::Pixels {
+    let text = window.text_style();
+    let line = s.lines().next().unwrap_or_default();
+    window
+        .text_system()
+        .shape_line(
+            line.to_owned().into(),
+            px(13.),
+            &[text.to_run(line.len())],
+            None,
+        )
+        .width
+        .ceil()
+}
+
 impl RenderOnce for GlassMenu {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         self.opaque |= crate::reduced_transparency(window);
@@ -267,18 +311,13 @@ impl RenderOnce for GlassMenu {
                 None,
             ),
         };
-        let disabled = self.disabled || self.items.is_empty();
-        if disabled
-            || state
-                .read(cx)
-                .tracking
-                .active
-                .is_some_and(|i| self.items.get(i).is_none_or(|e| e.action.is_none()))
-        {
+        let disabled = self.disabled || self.commands.items.is_empty();
+        let items = self.commands.items;
+        if disabled || !state.read(cx).tracking.valid(&items) {
             dismiss(&state, cx);
         }
         let focus = state.read(cx).focus.clone();
-        let tracking = state.read(cx).tracking;
+        let tracking = state.read(cx).tracking.clone();
         if position.is_some() && !tracking.open {
             return div().id(self.id).absolute().size_0();
         }
@@ -287,34 +326,11 @@ impl RenderOnce for GlassMenu {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let text = window.text_style();
-        let measure = |s: &SharedString| {
-            let line = s.lines().next().unwrap_or_default();
-            window
-                .text_system()
-                .shape_line(
-                    line.to_owned().into(),
-                    px(13.),
-                    &[text.to_run(line.len())],
-                    None,
-                )
-                .width
-                .ceil()
-        };
         let width = if position.is_some() {
             px(0.)
         } else {
-            measure(&self.label) + px(48.)
+            measure(window, &self.label) + px(48.)
         };
-        let panel_width = (self
-            .items
-            .iter()
-            .map(|i| measure(&i.label))
-            .max()
-            .unwrap_or_default()
-            + px(32.))
-        .max(width)
-        .min((window.viewport_size().width - px(8.)).max(px(1.)));
         let foreground = rgba(if dark { 0xffffffff } else { 0x000000ff });
         let tint = if self.opaque {
             if dark { 0x464648ff } else { 0xe1e1e4ff }
@@ -455,299 +471,21 @@ impl RenderOnce for GlassMenu {
             return trigger;
         }
         if tracking.open {
-            let scroll = state.read(cx).scroll.clone();
-            let outside = state.clone();
-            let release = state.clone();
-            let drop_outside = state.clone();
-            let top = position.map_or(state.read(cx).trigger_y, |point| point.y);
-            let height = px(10.
-                + self
-                    .items
-                    .iter()
-                    .map(|item| if item.divider { 35. } else { 24. })
-                    .sum::<f32>());
-            let below = window.viewport_size().height
-                - top
-                - if position.is_some() { px(4.) } else { px(31.) };
-            let above = top - px(7.);
-            let flip = height > below && above > below;
-            let max_height = (if flip { above } else { below }).max(px(1.));
-            let panel = div()
-                .id("menu-panel")
-                .relative()
-                .flex()
-                .flex_col()
-                .occlude()
-                .rounded(px(13.))
-                .w(panel_width)
-                .max_h(max_height)
-                .shadow(vec![BoxShadow {
-                    color: rgba(0x00000029).into(),
-                    offset: point(px(0.), px(9.)),
-                    blur_radius: px(20.),
-                    spread_radius: px(0.),
-                    #[cfg(gpui_accesskit)]
-                    inset: false,
-                }])
-                .child(
-                    canvas(
-                        |_, _, _| (),
-                        move |bounds, _, w, cx| {
-                            GlassSurface::at_strength(self.strength, px(13.))
-                                .opaque(self.opaque)
-                                .paint_lens(
-                                    bounds,
-                                    crate::Lens::Menu,
-                                    w,
-                                    crate::GlassCalibration::for_window(w, cx),
-                                );
-                        },
-                    )
-                    .absolute()
-                    .inset_0()
-                    .size_full(),
-                )
-                .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
-                    // Releasing beyond the popup cancels tracking but leaves the menu open.
-                    drop_outside.update(cx, |s, _| s.tracking.pressed = false);
-                })
-                .on_mouse_up(MouseButton::Left, move |_, _, cx| {
-                    release.update(cx, |s, _| s.tracking.pressed = false);
-                })
-                .on_mouse_down_out(move |_, w, cx| {
-                    close(&outside, w, cx);
-                    w.prevent_default();
-                    cx.stop_propagation();
-                })
-                .on_mouse_down(MouseButton::Left, |_, w, cx| {
-                    w.prevent_default();
-                    cx.stop_propagation();
-                });
-            #[cfg(target_os = "windows")]
-            let menu_id = crate::windows_access::node_id(&focus, window, cx);
-            #[cfg(target_os = "windows")]
-            let panel = {
-                use crate::windows_access::*;
-                let mut node = Node::new(Role::Menu);
-                node.set_label(self.label.to_string());
-                node.set_modal();
-                let menu_focus = tracking.active.is_none().then(|| focus.clone());
-                panel.child(control(Some(menu_id), None, node, menu_focus, |_, _, _| {}))
+            let panels = panel::Panels {
+                state: state.clone(),
+                width,
+                position,
+                dark,
+                strength: self.strength,
+                opaque: self.opaque,
+                accent: self.accent.unwrap_or_else(|| rgba(0x007affff).into()),
             };
-            #[cfg(gpui_accesskit)]
-            let panel = panel
-                .role(gpui::Role::Menu)
-                .aria_label(self.label)
-                .when(position.is_some(), |el| el.track_focus(&focus));
-            let mut list = div()
-                .id("menu-list")
-                .flex()
-                .flex_col()
-                .p(px(5.))
-                .w_full()
-                .overflow_y_scroll()
-                .track_scroll(&scroll);
-            let accent = self.accent.unwrap_or_else(|| rgba(0x007affff).into());
-            for (i, item) in self.items.iter().enumerate() {
-                let selected = tracking.active == Some(i);
-                let enabled = item.action.is_some();
-                let on_move = state.clone();
-                let on_leave = state.clone();
-                let on_down = state.clone();
-                let on_up = state.clone();
-                let action = item.action.clone().map(|action| {
-                    let state = state.clone();
-                    Rc::new(move |w: &mut Window, cx: &mut App| activate(&state, &action, w, cx))
-                        as PressAction
-                });
-                let choose = action.clone();
-                let color = if selected {
-                    rgba(0xffffffff)
-                } else if enabled {
-                    foreground
-                } else {
-                    rgba(if dark { 0xffffff66 } else { 0x0000004d })
-                };
-                let mut row = div()
-                    .id(("command", i))
-                    .relative()
-                    .w_full()
-                    .h(px(24.))
-                    .flex_none()
-                    .rounded(px(7.))
-                    .pl(px(11.))
-                    .pr(px(8.))
-                    .text_size(px(13.))
-                    .line_height(px(24.))
-                    .text_color(color)
-                    .when(selected, |el| {
-                        el.bg(accent).child(
-                            canvas(
-                                |_, _, _| (),
-                                move |bounds, _, w, _| {
-                                    w.on_mouse_event(
-                                        move |event: &gpui::MouseMoveEvent, phase, _, cx| {
-                                            if phase.capture() && !bounds.contains(&event.position)
-                                            {
-                                                on_leave.update(cx, |s, cx| {
-                                                    if s.tracking.active == Some(i) {
-                                                        s.set(
-                                                            Tracking {
-                                                                active: None,
-                                                                ..s.tracking
-                                                            },
-                                                            cx,
-                                                        );
-                                                    }
-                                                });
-                                            }
-                                        },
-                                    );
-                                },
-                            )
-                            .absolute()
-                            .inset_0()
-                            .size_full(),
-                        )
-                    })
-                    .child(div().truncate().child(item.label.clone()))
-                    .on_mouse_move(move |_, _, cx| {
-                        on_move.update(cx, |s, cx| {
-                            s.set(
-                                Tracking {
-                                    active: enabled.then_some(i),
-                                    ..s.tracking
-                                },
-                                cx,
-                            )
-                        })
-                    })
-                    .on_mouse_down(MouseButton::Left, move |_, w, cx| {
-                        w.prevent_default();
-                        cx.stop_propagation();
-                        on_down.update(cx, |s, cx| {
-                            s.set(
-                                Tracking {
-                                    active: enabled.then_some(i),
-                                    pressed: true,
-                                    ..s.tracking
-                                },
-                                cx,
-                            )
-                        });
-                    })
-                    .on_mouse_up(MouseButton::Left, move |_, w, cx| {
-                        let pressed = on_up.read(cx).tracking.pressed;
-                        on_up.update(cx, |s, _| s.tracking.pressed = false);
-                        if pressed && let Some(action) = &choose {
-                            action(w, cx);
-                        }
-                        cx.stop_propagation();
-                    });
-                #[cfg(target_os = "windows")]
-                {
-                    use crate::windows_access::*;
-                    let mut node = Node::new(Role::MenuItem);
-                    node.set_label(item.label.to_string());
-                    if enabled {
-                        node.add_action(Action::Focus);
-                        node.add_action(Action::Click);
-                    } else {
-                        node.set_disabled();
-                    }
-                    let accessible_action = action.clone();
-                    let menu = state.clone();
-                    row = row.child(control(
-                        None,
-                        Some(menu_id),
-                        node,
-                        selected.then(|| focus.clone()),
-                        move |request, w, cx| match request.action {
-                            Action::Focus if enabled && menu.read(cx).tracking.open => {
-                                crate::focus::focus(&menu.read(cx).focus.clone(), w, cx);
-                                menu.update(cx, |s, cx| {
-                                    s.scroll.scroll_to_item(i);
-                                    s.set(
-                                        Tracking {
-                                            active: Some(i),
-                                            ..s.tracking
-                                        },
-                                        cx,
-                                    );
-                                });
-                            }
-                            Action::Click => {
-                                if let Some(choose) = &accessible_action {
-                                    choose(w, cx);
-                                }
-                            }
-                            _ => {}
-                        },
-                    ));
-                }
-                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-                {
-                    row = row.child(peer(
-                        item.label.clone(),
-                        focus.clone(),
-                        action,
-                        true,
-                        false,
-                        selected,
-                    ));
-                }
-                #[cfg(gpui_accesskit)]
-                {
-                    row = row
-                        .role(gpui::Role::MenuItem)
-                        .aria_label(item.label.clone())
-                        .aria_disabled(!enabled)
-                        .aria_selected(selected)
-                        .when_some(action, |el, action| {
-                            el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {
-                                action(w, cx)
-                            })
-                        });
-                }
-                list = list.child(
-                    div()
-                        .w_full()
-                        .flex_none()
-                        .when(item.divider, |el| {
-                            el.child(div().mx(px(11.)).my(px(5.)).h(px(1.)).bg(rgba(if dark {
-                                0xffffff28
-                            } else {
-                                0x00000023
-                            })))
-                        })
-                        .child(row),
-                );
-            }
-            let popup = anchored()
-                .anchor(if flip {
-                    Anchor::BottomLeft
-                } else {
-                    Anchor::TopLeft
-                })
-                .snap_to_window_with_margin(px(4.));
-            let popup = match position {
-                Some(point) => popup.position(point),
-                None => popup.offset(point(px(-5.), if flip { px(-3.) } else { px(27.) })),
-            }
-            .child(panel.child(list));
-            trigger = trigger.child(
-                div()
-                    .absolute()
-                    .top_0()
-                    .left_0()
-                    .child(deferred(popup).with_priority(2)),
-            );
+            trigger = trigger.children(panels.render(self.label, &items, &tracking, window, cx));
         }
         let down = state.clone();
         let up = state.clone();
-        let items = self.items;
         trigger
-            .when(!cfg!(gpui_accesskit) || position.is_none(), |el| {
+            .when(!cfg!(gpui_accesskit) || !tracking.open, |el| {
                 el.track_focus(&focus)
             })
             .tab_stop(position.is_none())
@@ -762,35 +500,77 @@ impl RenderOnce for GlassMenu {
                 })
             })
             .on_key_down(move |event: &KeyDownEvent, w, cx| {
-                if event.keystroke.modifiers != Default::default() {
+                let key = event.keystroke.key.as_str();
+                let mut modifiers = event.keystroke.modifiers;
+                let shift = modifiers.shift;
+                modifiers.shift = false;
+                if modifiers != Default::default() {
                     return;
                 }
-                let key = event.keystroke.key.as_str();
-                let mut next = state.read(cx).tracking;
+                let mut next = state.read(cx).tracking.clone();
+                let Some(current) = next.current(&items) else {
+                    return;
+                };
+                let typed = event.keystroke.key_char.as_deref().unwrap_or(key);
+                if next.open
+                    && typed.chars().count() == 1
+                    && typed.chars().all(|c| !c.is_control() && !c.is_whitespace())
+                {
+                    state.update(cx, |s, cx| {
+                        if let Some(i) =
+                            s.typeahead
+                                .find(current, next.active, typed, std::time::Instant::now())
+                        {
+                            s.tracking.active = Some(i);
+                            s.scrolls[next.path.len()].scroll_to_item(i);
+                            cx.notify();
+                        }
+                    });
+                    cx.stop_propagation();
+                    return;
+                }
+                if shift {
+                    return;
+                }
                 match key {
                     "space" | "enter" if !event.is_held => {
                         if next.open
                             && let Some(i) = next.active
                         {
-                            if let Some(action) =
-                                items.get(i).and_then(|entry| entry.action.as_ref())
+                            if next.enter(current) {
+                                state.update(cx, |s, cx| s.navigate(next, cx));
+                            } else if let Some(Command::Invoke(action)) =
+                                current.get(i).map(|e| &e.command)
                             {
                                 activate(&state, action, w, cx);
                             }
-                        } else if position.is_none() {
+                        } else if next.path.is_empty() && position.is_none() {
                             toggle(w, cx);
                         }
                     }
-                    "escape" if next.open => close(&state, w, cx),
+                    "right" if next.open => {
+                        if next.enter(current) {
+                            state.update(cx, |s, cx| s.navigate(next, cx));
+                        }
+                    }
+                    "left" | "escape" if next.open => {
+                        if next.back() {
+                            state.update(cx, |s, cx| s.navigate(next, cx));
+                        } else if key == "escape" {
+                            close(&state, w, cx);
+                        } else {
+                            return;
+                        }
+                    }
+                    "home" | "end" if next.open => {
+                        next.active = None;
+                        next.step(current, key == "home");
+                        state.update(cx, |s, cx| s.navigate(next, cx));
+                    }
                     "up" | "down" => {
                         next.open = true;
-                        next.step(&items, key == "down");
-                        state.update(cx, |s, cx| {
-                            if let Some(i) = next.active {
-                                s.scroll.scroll_to_item(i);
-                            }
-                            s.set(next, cx);
-                        });
+                        next.step(current, key == "down");
+                        state.update(cx, |s, cx| s.navigate(next, cx));
                     }
                     _ => return,
                 }
@@ -813,14 +593,14 @@ mod tests {
             .separator()
             .item("Reset", |_, _| {})
             .separator();
-        assert_eq!(menu.items.len(), 3);
-        assert!(!menu.items[0].divider);
-        assert!(menu.items[2].divider);
+        assert_eq!(menu.commands.items.len(), 3);
+        assert!(!menu.commands.items[0].divider);
+        assert!(menu.commands.items[2].divider);
         for (down, first, last) in [(true, 0, 2), (false, 2, 0)] {
             let mut t = Tracking::opened(false);
             for (direction, expected) in [(down, first), (down, last), (down, last), (!down, first)]
             {
-                t.step(&menu.items, direction);
+                t.step(&menu.commands.items, direction);
                 assert_eq!(t.active, Some(expected));
             }
         }
@@ -829,7 +609,7 @@ mod tests {
     #[test]
     fn no_action_means_no_keyboard_target() {
         let menu = GlassMenu::new("layers", "Layers").disabled_item("Unavailable");
-        for rows in [&[][..], &menu.items[..]] {
+        for rows in [&[][..], &menu.commands.items[..]] {
             let mut t = Tracking::opened(false);
             t.step(rows, true);
             t.step(rows, false);

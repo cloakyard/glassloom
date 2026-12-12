@@ -15,6 +15,22 @@ use glassloom::{
 fn element(_: impl IntoElement) {}
 
 #[test]
+fn nested_menu_commands() {
+    fn weight(m: glassloom::GlassMenuItems) -> glassloom::GlassMenuItems {
+        m.item("Fine", |_, _| {})
+            .disabled_item("Medium")
+            .separator()
+            .item("Heavy", |_, _| {})
+    }
+    element(
+        GlassMenu::new("layers", "Layers")
+            .submenu("Style", |m| m.submenu("Weight", weight))
+            .strength(0.35)
+            .opaque(false),
+    );
+}
+
+#[test]
 fn row_actions_and_dialogs() {
     use glassloom::{GlassList, GlassListState};
     element(

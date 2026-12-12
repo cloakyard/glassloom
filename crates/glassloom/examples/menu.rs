@@ -10,6 +10,7 @@ use glassloom::{
 struct Example {
     selection: &'static str,
     actions: u32,
+    tree: Option<String>,
 }
 
 impl Render for Example {
@@ -32,22 +33,44 @@ impl Render for Example {
         let status = div().id("result").child(text.clone());
         #[cfg(gpui_accesskit)]
         let status = status.role(glassloom::gpui::Role::Label).aria_value(text);
+        let tree = self.tree.as_deref();
+        let menu = GlassMenu::new("layers", "Layers")
+            .item("Depth contours", choose("Depth contours"))
+            .disabled_item("Currents");
+        let menu = if tree.is_some() {
+            menu.submenu("Style", |style| {
+                style
+                    .disabled_item("No fill")
+                    .item("Ink", choose("Ink"))
+                    .separator()
+                    .submenu("Weight", |weight| {
+                        weight
+                            .item("Fine", choose("Fine"))
+                            .disabled_item("Medium")
+                            .item("Heavy", choose("Heavy"))
+                    })
+            })
+            .submenu("Unavailable", |empty| empty)
+        } else {
+            menu
+        };
+        let menu = menu
+            .item("Soundings", choose("Soundings"))
+            .separator()
+            .item("Reset view", choose("Reset view"));
         div()
             .size_full()
             .flex()
             .flex_col()
             .items_center()
             .pt(px(78.))
-            .gap(px(150.))
+            .gap(px(if tree.is_some() { 196. } else { 150. }))
             .bg(rgb(0x388fa3))
-            .child(
-                GlassMenu::new("layers", "Layers")
-                    .item("Depth contours", choose("Depth contours"))
-                    .disabled_item("Currents")
-                    .item("Soundings", choose("Soundings"))
-                    .separator()
-                    .item("Reset view", choose("Reset view")),
-            )
+            .when(tree.is_some(), |el| {
+                el.items_start()
+                    .pl(px(if tree == Some("left") { 526. } else { 96. }))
+            })
+            .child(menu)
             .child(status)
     }
 }
@@ -58,17 +81,24 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
+        let tree = std::env::var("GLASS_MENU_TREE").ok().or_else(|| {
+            std::env::args()
+                .any(|arg| arg == "--submenus")
+                .then(|| "right".to_string())
+        });
+        let width = if tree.is_some() { 640. } else { 360. };
+        let bounds = Bounds::centered(None, size(px(width), px(340.)), cx);
         let opened = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
             },
-            |window, cx| {
+            move |window, cx| {
                 window.set_window_title("Glass menu");
                 cx.new(|_| Example {
                     selection: "None",
                     actions: 0,
+                    tree,
                 })
             },
         );
