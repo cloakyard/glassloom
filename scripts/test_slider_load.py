@@ -61,3 +61,13 @@ class SliderLoadTests(unittest.TestCase):
         shots.append([440, 475])
         with self.assertRaises(AssertionError):
             load["capture_times"](runs)
+
+    def test_deferred_frames_match_the_recorded_paint_ids(self):
+        dispatch = runpy.run_path(str(scripts/"verify-slider-dispatch.py"))
+        root = scripts.parent/"evidence/linux/calibration/slider-capture"
+        for backend in ("wayland", "x11"):
+            archive = root/backend
+            expected = json.loads((archive/"summary.json").read_text())
+            with dispatch["windows"](archive) as windows:
+                actual = dispatch["grade"](windows, backend, "light", "standard")
+            self.assertEqual(actual, expected)
