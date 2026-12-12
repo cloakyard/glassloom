@@ -4,6 +4,8 @@
 
 #[path = "../../../ports/windows/renderer/glass_d3d11.rs"]
 mod glass_d3d11;
+#[path = "../../../ports/windows/renderer/glass_shader.rs"]
+mod glass_shader;
 
 use anyhow::{Context, Result};
 use glass_d3d11::{GlassPass, Target};
@@ -103,7 +105,7 @@ impl<'a> Canvas<'a> {
         let texture = target.context("Color texture")?;
         let staging = staging.context("Staging texture")?;
         let views = [view];
-        let pass = GlassPass::new(device, &texture)?;
+        let pass = GlassPass::new(device, &texture, glass_shader::bytecode()?)?;
         let viewport = [D3D11_VIEWPORT {
             Width: w as f32,
             Height: h as f32,
@@ -167,6 +169,16 @@ impl<'a> Canvas<'a> {
         }
         Ok(data)
     }
+}
+
+#[test]
+fn glass_bytecode_is_shared_across_passes() -> Result<()> {
+    let (vs, ps) = glass_shader::bytecode()?;
+    let (next_vs, next_ps) = glass_shader::bytecode()?;
+    assert!(vs.starts_with(b"DXBC") && ps.starts_with(b"DXBC"));
+    assert_ne!(vs, ps);
+    assert!(std::ptr::eq(vs, next_vs) && std::ptr::eq(ps, next_ps));
+    Ok(())
 }
 
 #[test]

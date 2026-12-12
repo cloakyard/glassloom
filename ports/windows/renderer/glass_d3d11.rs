@@ -1,12 +1,6 @@
 // Shared by GPUI and the offscreen Direct3D 11 WARP readback test.
 use anyhow::{Context, Result};
-use windows::{
-    Win32::Graphics::{
-        Direct3D::{Fxc::D3DCompile, *},
-        Direct3D11::*,
-    },
-    core::PCSTR,
-};
+use windows::Win32::Graphics::{Direct3D::D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST, Direct3D11::*};
 
 pub(super) struct Target<'a> {
     pub texture: &'a ID3D11Texture2D,
@@ -24,41 +18,12 @@ pub(crate) struct GlassPass {
     blend: ID3D11BlendState,
 }
 
-fn compile(entry: &std::ffi::CStr, profile: &std::ffi::CStr) -> Result<Vec<u8>> {
-    let source = include_bytes!("glass.hlsl");
-    let mut blob = None;
-    let mut errors = None;
-    // D3DCompile takes the explicit source length. Entry and profile are nul terminated.
-    unsafe {
-        let result = D3DCompile(
-            source.as_ptr().cast(),
-            source.len(),
-            PCSTR::null(),
-            None,
-            None,
-            PCSTR(entry.as_ptr().cast()),
-            PCSTR(profile.as_ptr().cast()),
-            0,
-            0,
-            &mut blob,
-            Some(&mut errors),
-        );
-        let bytes = |blob: &ID3DBlob| {
-            std::slice::from_raw_parts(blob.GetBufferPointer().cast::<u8>(), blob.GetBufferSize())
-                .to_vec()
-        };
-        result.with_context(|| {
-            errors
-                .as_ref()
-                .map(|b| String::from_utf8_lossy(&bytes(b)).into_owned())
-                .unwrap_or_else(|| "Compiling Glassloom".into())
-        })?;
-        Ok(bytes(&blob.context("D3DCompile returned no shader")?))
-    }
-}
-
 impl GlassPass {
-    pub(super) fn new(device: &ID3D11Device, target: &ID3D11Texture2D) -> Result<Self> {
+    pub(super) fn new(
+        device: &ID3D11Device,
+        target: &ID3D11Texture2D,
+        (vs, ps): (&[u8], &[u8]),
+    ) -> Result<Self> {
         // Snapshot is independent of the swap chain and never aliases an active RTV.
         let mut desc = D3D11_TEXTURE2D_DESC::default();
         unsafe { target.GetDesc(&mut desc) };
@@ -121,8 +86,8 @@ impl GlassPass {
             device.CreateBlendState(&blend_desc, Some(&mut blend))?;
             let mut vertex = None;
             let mut pixel = None;
-            device.CreateVertexShader(&compile(c"vertex", c"vs_4_1")?, None, Some(&mut vertex))?;
-            device.CreatePixelShader(&compile(c"fragment", c"ps_4_1")?, None, Some(&mut pixel))?;
+            device.CreateVertexShader(vs, None, Some(&mut vertex))?;
+            device.CreatePixelShader(ps, None, Some(&mut pixel))?;
             Ok(Self {
                 snapshot,
                 view: view.context("Creating glass texture view")?,

@@ -1,0 +1,50 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -733,4 +733,11 @@
+ version = "0.5"
+
++[target.'cfg(target_os = "windows")'.build-dependencies.anyhow]
++version = "1.0.86"
++
++[target.'cfg(target_os = "windows")'.build-dependencies.windows]
++version = "0.61"
++features = ["Win32_Graphics_Direct3D_Fxc"]
++
+ [target.'cfg(target_os = "windows")'.build-dependencies.embed-resource]
+ version = "3.0"
+--- a/build.rs
++++ b/build.rs
+@@ -6,8 +6,13 @@
+
+ use std::env;
++
++#[cfg(all(target_os = "windows", feature = "windows-glass"))]
++#[path = "src/platform/windows/glass_shader.rs"]
++mod glass_shader;
+
+ fn main() {
+     let target = env::var("CARGO_CFG_TARGET_OS");
+     println!("cargo::rustc-check-cfg=cfg(gles)");
++    println!("cargo::rustc-check-cfg=cfg(glass_precompiled)");
+     println!("cargo::rustc-check-cfg=cfg(glass_quads)");
+     if target.as_deref() == Ok("windows")
+@@ -262,5 +267,19 @@
+     };
+
++    #[cfg(feature = "windows-glass")]
++    fn build_glass() {
++        println!("cargo:rerun-if-changed=src/platform/windows/glass.hlsl");
++        println!("cargo:rerun-if-changed=src/platform/windows/glass_shader.rs");
++        let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
++        let (vs, ps) = super::glass_shader::bytecode().expect("Compiling glass shaders");
++        fs::write(out.join("glass.vs.dxbc"), vs).expect("Writing glass vertex shader");
++        fs::write(out.join("glass.ps.dxbc"), ps).expect("Writing glass pixel shader");
++        println!("cargo::rustc-cfg=glass_precompiled");
++    }
++
+     pub(super) fn build() {
++        #[cfg(feature = "windows-glass")]
++        build_glass();
++
+         // Compile HLSL shaders
+         #[cfg(not(debug_assertions))]

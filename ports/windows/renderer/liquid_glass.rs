@@ -2,8 +2,50 @@
 use super::*;
 #[path = "glass_d3d11.rs"]
 mod glass_d3d11;
+#[cfg(any(not(glass_precompiled), debug_assertions))]
+#[path = "glass_shader.rs"]
+mod glass_shader;
 pub(super) use glass_d3d11::GlassPass;
 use glass_d3d11::Target;
+
+// A non-Windows build host cannot run D3DCompile. Such builds keep the
+// runtime compiler. Debug builds can also exercise it for paired measurements.
+fn shader_bytecode() -> Result<(&'static [u8], &'static [u8])> {
+    #[cfg(glass_precompiled)]
+    {
+        #[cfg(debug_assertions)]
+        if std::env::var("GLASSLOOM_D3D11_PROBE").as_deref() == Ok("runtime") {
+            return glass_shader::bytecode();
+        }
+        Ok((
+            include_bytes!(concat!(env!("OUT_DIR"), "/glass.vs.dxbc")),
+            include_bytes!(concat!(env!("OUT_DIR"), "/glass.ps.dxbc")),
+        ))
+    }
+    #[cfg(not(glass_precompiled))]
+    glass_shader::bytecode()
+}
+
+fn create_pass(device: &ID3D11Device, target: &ID3D11Texture2D) -> Result<GlassPass> {
+    #[cfg(debug_assertions)]
+    let start = std::time::Instant::now();
+    let bytes = shader_bytecode()?;
+    #[cfg(debug_assertions)]
+    let loaded = start.elapsed();
+    let pass = GlassPass::new(device, target, bytes)?;
+    #[cfg(debug_assertions)]
+    if let Ok(probe) = std::env::var("GLASSLOOM_D3D11_PROBE") {
+        let embedded = cfg!(glass_precompiled) && probe != "runtime";
+        eprintln!(
+            "glass-d3d11 embedded={embedded} bytecode_us={} pass_us={} vs={} ps={}",
+            loaded.as_micros(),
+            (start.elapsed() - loaded).as_micros(),
+            bytes.0.len(),
+            bytes.1.len()
+        );
+    }
+    Ok(pass)
+}
 
 impl DirectXRenderer {
     pub(super) fn draw_quads(&mut self, mut quads: &[Quad]) -> Result<()> {
@@ -15,7 +57,7 @@ impl DirectXRenderer {
             let lens = &quads[index];
             quads = &quads[index + 1..];
             let pass = self.resources.glass.get_or_init(|| {
-                GlassPass::new(&self.devices.device, &self.resources.render_target)
+                create_pass(&self.devices.device, &self.resources.render_target)
                     .map_err(|err| {
                         log::error!("D3D11 glass unavailable, using solid fill: {err:#}")
                     })
