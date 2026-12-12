@@ -1,0 +1,1949 @@
+glass-presentation clock 1
+slider-trace 24388421239605 paint 1 50
+slider-trace 24388422272867 paint 2 50
+glass-presentation request 1 2 24388424341593
+glass-target 360x200 direct=true
+glass-presentation returned 1 24389586199691 true
+slider-trace 24389594863746 paint 3 50
+slider-trace 24389595852580 paint 4 50
+glass-presentation request 2 4 24389596097274
+glass-target 720x400 direct=true
+glass-presentation returned 2 24389636774656 true
+glass-presentation discarded 1 24389637104065
+slider-trace 24389637568448 paint 5 50
+glass-presentation request 3 5 24389637727419
+glass-presentation returned 3 24389652077655 true
+glass-presentation discarded 2 24389656454372
+slider-trace 24389657220960 paint 6 50
+glass-presentation request 4 6 24389657445609
+glass-presentation returned 4 24389680557829 true
+glass-presentation shown 3 24389680667036 24389656325964 0 0 0
+glass-presentation shown 4 24389681073030 24389680920068 0 0 0
+slider-trace 24391156182682 value 0 75
+slider-trace 24391158437306 paint 7 75
+glass-presentation request 5 7 24391158782544
+glass-presentation returned 5 24391182918691 true
+glass-presentation shown 5 24391183467056 24391183335926 0 0 0
+slider-trace 24391612154647 paint 8 75
+slider-trace 24391613078526 paint 9 75
+glass-presentation request 6 9 24391613394278
+glass-presentation returned 6 24391622781804 true
+glass-presentation shown 6 24391623013523 24391622755275 0 0 0
+slider-trace 24391988469978 value 0 0
+slider-trace 24391990405506 paint 10 0
+glass-presentation request 7 10 24391990724003
+glass-presentation returned 7 24391998965268 true
+glass-presentation shown 7 24391999225456 24391998938735 0 0 0
+slider-trace 24392674173075 value 0 5
+slider-trace 24392675591992 paint 11 5
+glass-presentation request 8 11 24392675991985
+glass-presentation returned 8 24392687100083 true
+glass-presentation shown 8 24392687574318 24392687461791 0 0 0
+slider-trace 24393361594444 value 0 100
+slider-trace 24393364346217 paint 12 100
+glass-presentation request 9 12 24393365520674
+glass-presentation returned 9 24393376258498 true
+glass-presentation shown 9 24393377039639 24393376660565 0 0 0
+slider-trace 24394046324967 value 0 95
+slider-trace 24394048271566 paint 13 95
+glass-presentation request 10 13 24394048645089
+glass-presentation returned 10 24394057237410 true
+glass-presentation shown 10 24394057701432 24394057585818 0 0 0
+slider-trace 24394820228218 paint 14 95
+glass-presentation request 11 14 24394820590187
+glass-presentation returned 11 24394833843714 true
+glass-presentation shown 11 24394835294232 24394835157550 0 0 0
+slider-trace 24394869247251 value 0 75
+slider-trace 24394870775249 paint 15 75
+glass-presentation request 12 15 24394871255001
+glass-presentation returned 12 24394880532327 true
+slider-trace 24394881545438 paint 16 75
+glass-presentation request 13 16 24394881709248
+glass-presentation returned 13 24394891470583 true
+glass-presentation shown 12 24394891550731 24394880930113 0 0 0
+slider-trace 24394897707905 paint 17 75
+glass-presentation request 14 17 24394897926852
+glass-presentation returned 14 24394907393630 true
+glass-presentation shown 13 24394907472919 24394897099473 0 0 0
+slider-trace 24394913954256 paint 18 75
+glass-presentation request 15 18 24394914139341
+glass-presentation returned 15 24394923611525 true
+glass-presentation shown 14 24394923690520 24394913261705 0 0 0
+slider-trace 24394930073363 paint 19 75
+glass-presentation request 16 19 24394930240446
+glass-presentation returned 16 24394939166608 true
+glass-presentation shown 15 24394939245394 24394929418879 0 0 0
+slider-trace 24394946256543 paint 20 75
+glass-presentation request 17 20 24394946434967
+glass-presentation returned 17 24394955121652 true
+glass-presentation shown 16 24394955208734 24394945561934 0 0 0
+slider-trace 24394962340677 paint 21 75
+glass-presentation request 18 21 24394962505151
+glass-presentation returned 18 24394972284111 true
+glass-presentation shown 17 24394972380382 24394961700824 0 0 0
+slider-trace 24394978469883 paint 22 75
+glass-presentation request 19 22 24394978633592
+glass-presentation returned 19 24394987381595 true
+glass-presentation shown 18 24394987483903 24394977874933 0 0 0
+slider-trace 24394994635735 paint 23 75
+glass-presentation request 20 23 24394994841639
+glass-presentation returned 20 24395010177121 true
+glass-presentation shown 19 24395010305376 24394993995486 0 0 0
+glass-presentation shown 20 24395010575116 24395010422026 0 0 0
+slider-trace 24395146261262 move 0 130
+slider-trace 24395146314369 value 0 30
+slider-trace 24395148197197 paint 24 30
+glass-presentation request 21 24 24395148444104
+glass-presentation returned 21 24395159216901 true
+slider-trace 24395162995772 paint 25 30
+glass-presentation request 22 25 24395163248839
+glass-presentation returned 22 24395173771976 true
+glass-presentation shown 21 24395173887627 24395162286546 0 0 0
+slider-trace 24395179099520 paint 26 30
+glass-presentation request 23 26 24395179267233
+glass-presentation returned 23 24395190020382 true
+glass-presentation shown 22 24395190109168 24395178411370 0 0 0
+slider-trace 24395195307460 paint 27 30
+glass-presentation request 24 27 24395195482936
+glass-presentation returned 24 24395207105373 true
+glass-presentation shown 23 24395207194096 24395194537549 0 0 0
+slider-trace 24395211322329 paint 28 30
+glass-presentation request 25 28 24395211527253
+glass-presentation returned 25 24395223113301 true
+glass-presentation shown 24 24395223203100 24395210665020 0 0 0
+slider-trace 24395227492196 paint 29 30
+glass-presentation request 26 29 24395227655646
+glass-presentation returned 26 24395238446133 true
+glass-presentation shown 25 24395238536733 24395226832697 0 0 0
+slider-trace 24395243600711 paint 30 30
+glass-presentation request 27 30 24395243763134
+glass-presentation returned 27 24395254361734 true
+glass-presentation shown 26 24395254451159 24395242940418 0 0 0
+slider-trace 24395259942722 paint 31 30
+glass-presentation request 28 31 24395260192690
+glass-presentation returned 28 24395271135518 true
+glass-presentation shown 27 24395271225368 24395259076310 0 0 0
+slider-trace 24395275930699 paint 32 30
+glass-presentation request 29 32 24395276243980
+glass-presentation returned 29 24395287331425 true
+glass-presentation shown 28 24395287420488 24395275253089 0 0 0
+slider-trace 24395292152853 paint 33 30
+glass-presentation request 30 33 24395292329965
+glass-presentation returned 30 24395302955624 true
+glass-presentation shown 29 24395303046094 24395291385558 0 0 0
+slider-trace 24395308283773 paint 34 30
+glass-presentation request 31 34 24395308455756
+glass-presentation returned 31 24395319306743 true
+glass-presentation shown 30 24395319396000 24395307521732 0 0 0
+slider-trace 24395324477456 paint 35 30
+glass-presentation request 32 35 24395324749033
+glass-presentation returned 32 24395336255455 true
+glass-presentation shown 31 24395336345135 24395323680115 0 0 0
+slider-trace 24395340547610 paint 36 30
+glass-presentation request 33 36 24395340713952
+glass-presentation returned 33 24395352051496 true
+glass-presentation shown 32 24395352211009 24395339844766 0 0 0
+slider-trace 24395356645804 paint 37 30
+glass-presentation request 34 37 24395356856997
+glass-presentation returned 34 24395367586121 true
+glass-presentation shown 33 24395367675121 24395355971831 0 0 0
+slider-trace 24395372771098 paint 38 30
+glass-presentation request 35 38 24395372984358
+glass-presentation returned 35 24395383316160 true
+glass-presentation shown 34 24395383406232 24395372143868 0 0 0
+slider-trace 24395388985875 paint 39 30
+glass-presentation request 36 39 24395389173186
+glass-presentation returned 36 24395401018106 true
+glass-presentation shown 35 24395401106822 24395388276109 0 0 0
+slider-trace 24395401146133 move 0 345
+slider-trace 24395401188505 value 0 100
+slider-trace 24395405590250 paint 40 100
+glass-presentation request 37 40 24395405853906
+glass-presentation returned 37 24395414720130 true
+glass-presentation shown 36 24395414840748 24395404407862 0 0 0
+slider-trace 24395421214434 paint 41 100
+glass-presentation request 38 41 24395421384982
+glass-presentation returned 38 24395430521535 true
+glass-presentation shown 37 24395430610596 24395420539882 0 0 0
+slider-trace 24395437348965 paint 42 100
+glass-presentation request 39 42 24395437524196
+glass-presentation returned 39 24395446478673 true
+glass-presentation shown 38 24395446567713 24395436673300 0 0 0
+slider-trace 24395453466259 paint 43 100
+glass-presentation request 40 43 24395453630175
+glass-presentation returned 40 24395462546916 true
+glass-presentation shown 39 24395462637343 24395452845683 0 0 0
+slider-trace 24395469624504 paint 44 100
+glass-presentation request 41 44 24395469788505
+glass-presentation returned 41 24395478464107 true
+glass-presentation shown 40 24395478553794 24395468976246 0 0 0
+slider-trace 24395485745575 paint 45 100
+glass-presentation request 42 45 24395485965444
+glass-presentation returned 42 24395495151856 true
+glass-presentation shown 41 24395495349832 24395485107644 0 0 0
+slider-trace 24395501941317 paint 46 100
+glass-presentation request 43 46 24395502113493
+glass-presentation returned 43 24395510898944 true
+glass-presentation shown 42 24395510988318 24395501240880 0 0 0
+slider-trace 24395518072657 paint 47 100
+glass-presentation request 44 47 24395518251676
+glass-presentation returned 44 24395526989487 true
+glass-presentation shown 43 24395527138487 24395517371740 0 0 0
+slider-trace 24395534227761 paint 48 100
+glass-presentation request 45 48 24395534404698
+glass-presentation returned 45 24395544400597 true
+glass-presentation shown 44 24395544490530 24395533507930 0 0 0
+slider-trace 24395550329144 paint 49 100
+glass-presentation request 46 49 24395550500698
+glass-presentation returned 46 24395560513803 true
+glass-presentation shown 45 24395560603865 24395549636657 0 0 0
+slider-trace 24395566496517 paint 50 100
+glass-presentation request 47 50 24395567121013
+glass-presentation returned 47 24395576200141 true
+glass-presentation shown 46 24395576593560 24395565767367 0 0 0
+slider-trace 24395582576495 paint 51 100
+glass-presentation request 48 51 24395582755143
+glass-presentation returned 48 24395591702654 true
+glass-presentation shown 47 24395591791556 24395581917993 0 0 0
+slider-trace 24395598685386 paint 52 100
+glass-presentation request 49 52 24395598899836
+glass-presentation returned 49 24395607758472 true
+glass-presentation shown 48 24395607876335 24395598048901 0 0 0
+slider-trace 24395614877869 paint 53 100
+glass-presentation request 50 53 24395615144719
+glass-presentation returned 50 24395623994837 true
+glass-presentation shown 49 24395624112491 24395614182447 0 0 0
+slider-trace 24395631018498 paint 54 100
+glass-presentation request 51 54 24395631189133
+glass-presentation returned 51 24395640459582 true
+glass-presentation shown 50 24395640549695 24395630317160 0 0 0
+slider-trace 24395647142365 paint 55 100
+glass-presentation request 52 55 24395647308874
+glass-presentation returned 52 24395657321820 true
+glass-presentation shown 51 24395657410969 24395646448326 0 0 0
+slider-trace 24395657461908 move 0 15
+slider-trace 24395657495301 value 0 0
+slider-trace 24395663720139 paint 56 0
+glass-presentation request 53 56 24395663992766
+glass-presentation returned 53 24395672256596 true
+glass-presentation shown 52 24395672357898 24395662585668 0 0 0
+slider-trace 24395679436285 paint 57 0
+glass-presentation request 54 57 24395679609623
+glass-presentation returned 54 24395687842698 true
+glass-presentation shown 53 24395687940014 24395678718490 0 0 0
+slider-trace 24395695544759 paint 58 0
+glass-presentation request 55 58 24395695711730
+glass-presentation returned 55 24395704335736 true
+glass-presentation shown 54 24395704432438 24395694883965 0 0 0
+slider-trace 24395711700341 paint 59 0
+glass-presentation request 56 59 24395711920535
+glass-presentation returned 56 24395720371210 true
+glass-presentation shown 55 24395720461307 24395711078908 0 0 0
+slider-trace 24395727905706 paint 60 0
+glass-presentation request 57 60 24395728152186
+glass-presentation returned 57 24395735964109 true
+glass-presentation shown 56 24395736116015 24395727207228 0 0 0
+slider-trace 24395744215376 paint 61 0
+glass-presentation request 58 61 24395744399809
+glass-presentation returned 58 24395752441690 true
+glass-presentation shown 57 24395752530032 24395743340817 0 0 0
+slider-trace 24395760278534 paint 62 0
+glass-presentation request 59 62 24395760458989
+glass-presentation returned 59 24395768327831 true
+glass-presentation shown 58 24395768418506 24395759489129 0 0 0
+slider-trace 24395776602363 paint 63 0
+glass-presentation request 60 63 24395776781860
+glass-presentation returned 60 24395785405561 true
+glass-presentation shown 59 24395785494444 24395775621325 0 0 0
+slider-trace 24395792475306 paint 64 0
+glass-presentation request 61 64 24395792641290
+glass-presentation returned 61 24395800525716 true
+glass-presentation shown 60 24395800614825 24395791754091 0 0 0
+slider-trace 24395808589958 paint 65 0
+glass-presentation request 62 65 24395808753966
+glass-presentation returned 62 24395816573150 true
+glass-presentation shown 61 24395816664426 24395807918232 0 0 0
+slider-trace 24395824728615 paint 66 0
+glass-presentation request 63 66 24395824949767
+glass-presentation returned 63 24395833738905 true
+glass-presentation shown 62 24395833856407 24395824092053 0 0 0
+slider-trace 24395840925423 paint 67 0
+glass-presentation request 64 67 24395841098634
+glass-presentation returned 64 24395849598339 true
+glass-presentation shown 63 24395849687870 24395840224159 0 0 0
+slider-trace 24395857055814 paint 68 0
+glass-presentation request 65 68 24395857223710
+glass-presentation returned 65 24395865502010 true
+glass-presentation shown 64 24395865591647 24395856361333 0 0 0
+slider-trace 24395873338018 paint 69 0
+glass-presentation request 66 69 24395873524291
+glass-presentation returned 66 24395881656182 true
+glass-presentation shown 65 24395881746034 24395872496395 0 0 0
+slider-trace 24395889348758 paint 70 0
+glass-presentation request 67 70 24395889523191
+glass-presentation returned 67 24395897993743 true
+glass-presentation shown 66 24395898081056 24395888650140 0 0 0
+slider-trace 24395905479848 paint 71 0
+glass-presentation request 68 71 24395905660346
+glass-presentation returned 68 24395916059683 true
+glass-presentation shown 67 24395916151880 24395904776905 0 0 0
+slider-trace 24395916193307 move 0 147
+slider-trace 24395916243636 value 0 35
+slider-trace 24395922148547 paint 72 35
+glass-presentation request 69 72 24395922606186
+glass-presentation returned 69 24395934709725 true
+glass-presentation shown 68 24395934797550 24395920928702 0 0 0
+slider-trace 24395938638486 paint 73 35
+glass-presentation request 70 73 24395938938209
+glass-presentation returned 70 24395950134163 true
+glass-presentation shown 69 24395950222837 24395937922117 0 0 0
+slider-trace 24395954685850 paint 74 35
+glass-presentation request 71 74 24395954901191
+glass-presentation returned 71 24395967198346 true
+glass-presentation shown 70 24395967287977 24395954049002 0 0 0
+slider-trace 24395970851825 paint 75 35
+glass-presentation request 72 75 24395971027092
+glass-presentation returned 72 24395981670304 true
+glass-presentation shown 71 24395981759041 24395970176170 0 0 0
+slider-trace 24395986977884 paint 76 35
+glass-presentation request 73 76 24395987149233
+glass-presentation returned 73 24395997756661 true
+glass-presentation shown 72 24395997872648 24395986299328 0 0 0
+slider-trace 24396003158641 paint 77 35
+glass-presentation request 74 77 24396003338572
+glass-presentation returned 74 24396014906519 true
+glass-presentation shown 73 24396015063977 24396002432549 0 0 0
+slider-trace 24396019252599 paint 78 35
+glass-presentation request 75 78 24396019420188
+glass-presentation returned 75 24396030396011 true
+glass-presentation shown 74 24396030485120 24396018559684 0 0 0
+slider-trace 24396035351971 paint 79 35
+glass-presentation request 76 79 24396035516281
+glass-presentation returned 76 24396046151481 true
+glass-presentation shown 75 24396046240917 24396034687007 0 0 0
+slider-trace 24396051459219 paint 80 35
+glass-presentation request 77 80 24396051623292
+glass-presentation returned 77 24396062768493 true
+glass-presentation shown 76 24396062886251 24396050847176 0 0 0
+slider-trace 24396067606726 paint 81 35
+glass-presentation request 78 81 24396067769785
+glass-presentation returned 78 24396078645765 true
+glass-presentation shown 77 24396078740656 24396066975163 0 0 0
+slider-trace 24396083733646 paint 82 35
+glass-presentation request 79 82 24396083948451
+glass-presentation returned 79 24396094295316 true
+glass-presentation shown 78 24396094385154 24396083109270 0 0 0
+slider-trace 24396099932305 paint 83 35
+glass-presentation request 80 83 24396100170463
+glass-presentation returned 80 24396111370637 true
+glass-presentation shown 79 24396111465486 24396099239739 0 0 0
+slider-trace 24396116249223 paint 84 35
+glass-presentation request 81 84 24396116456740
+glass-presentation returned 81 24396127311277 true
+glass-presentation shown 80 24396127401257 24396115372071 0 0 0
+slider-trace 24396132261689 paint 85 35
+glass-presentation request 82 85 24396132435123
+glass-presentation returned 82 24396142843316 true
+glass-presentation shown 81 24396142931841 24396131499653 0 0 0
+slider-trace 24396148351739 paint 86 35
+glass-presentation request 83 86 24396148521304
+glass-presentation returned 83 24396165550478 true
+glass-presentation shown 82 24396165645412 24396147627329 0 0 0
+slider-trace 24396182192662 paint 87 35
+glass-presentation request 84 87 24396182401627
+glass-presentation returned 84 24396197340011 true
+glass-presentation shown 83 24396197449894 24396181373237 0 0 0
+slider-trace 24396200865964 paint 88 35
+slider-trace 24396201521321 paint 89 35
+glass-presentation request 85 89 24396201661323
+glass-presentation returned 85 24396213230832 true
+glass-presentation shown 84 24396213309556 24396200193911 0 0 0
+slider-trace 24396217225993 paint 90 35
+glass-presentation request 86 90 24396217394264
+glass-presentation returned 86 24396228419100 true
+glass-presentation shown 85 24396228497711 24396216561495 0 0 0
+slider-trace 24396233321868 paint 91 35
+glass-presentation request 87 91 24396233487749
+glass-presentation returned 87 24396244283605 true
+glass-presentation shown 86 24396244362021 24396232679021 0 0 0
+slider-trace 24396249428376 paint 92 35
+glass-presentation request 88 92 24396249592334
+glass-presentation returned 88 24396261356161 true
+glass-presentation shown 87 24396261434728 24396248796342 0 0 0
+slider-trace 24396265541067 paint 93 35
+glass-presentation request 89 93 24396265705103
+glass-presentation returned 89 24396276536694 true
+glass-presentation shown 88 24396276614928 24396264939890 0 0 0
+slider-trace 24396281768036 paint 94 35
+glass-presentation request 90 94 24396281977515
+glass-presentation returned 90 24396293060940 true
+glass-presentation shown 89 24396293139448 24396281062685 0 0 0
+slider-trace 24396297780180 paint 95 35
+glass-presentation request 91 95 24396297996057
+glass-presentation returned 91 24396308336651 true
+glass-presentation shown 90 24396308415801 24396297184364 0 0 0
+slider-trace 24396313959285 paint 96 35
+glass-presentation request 92 96 24396314130048
+glass-presentation returned 92 24396324954910 true
+glass-presentation shown 91 24396325033903 24396313302210 0 0 0
+slider-trace 24396330257624 paint 97 35
+glass-presentation request 93 97 24396330461195
+glass-presentation returned 93 24396340129843 true
+glass-presentation shown 92 24396340208439 24396329617378 0 0 0
+glass-presentation shown 93 24396345905017 24396345741538 0 0 0
+slider-trace 24396423943521 move 0 255
+slider-trace 24396424568518 paint 98 35
+glass-presentation request 94 98 24396424881289
+glass-presentation returned 94 24396434683178 true
+glass-presentation shown 94 24396441052822 24396440927638 0 0 0
+slider-trace 24396677066201 paint 99 35
+glass-presentation request 95 99 24396677237280
+glass-presentation returned 95 24396687075504 true
+glass-presentation shown 95 24396687405323 24396687306739 0 0 0
+slider-trace 24396945244174 value 0 80
+slider-trace 24396947301173 paint 100 80
+glass-presentation request 96 100 24396947550522
+glass-presentation returned 96 24396956792937 true
+slider-trace 24396957491119 paint 101 80
+glass-presentation request 97 101 24396957653402
+glass-presentation returned 97 24396966187827 true
+glass-presentation shown 96 24396966269450 24396956772168 0 0 0
+slider-trace 24396973538829 paint 102 80
+glass-presentation request 98 102 24396973703457
+glass-presentation returned 98 24396983314131 true
+glass-presentation shown 97 24396983393693 24396972939438 0 0 0
+slider-trace 24396989661957 paint 103 80
+glass-presentation request 99 103 24396989876343
+glass-presentation returned 99 24396999178211 true
+glass-presentation shown 98 24396999256742 24396989062946 0 0 0
+slider-trace 24397005780119 paint 104 80
+glass-presentation request 100 104 24397005995186
+glass-presentation returned 100 24397016716420 true
+glass-presentation shown 99 24397016838784 24397005186017 0 0 0
+slider-trace 24397022108098 paint 105 80
+glass-presentation request 101 105 24397022289631
+glass-presentation returned 101 24397032103233 true
+glass-presentation shown 100 24397032182481 24397021312266 0 0 0
+slider-trace 24397038178594 paint 106 80
+glass-presentation request 102 106 24397038359469
+glass-presentation returned 102 24397047585369 true
+glass-presentation shown 101 24397047663295 24397037437935 0 0 0
+slider-trace 24397054248641 paint 107 80
+glass-presentation request 103 107 24397054427844
+glass-presentation returned 103 24397063425457 true
+glass-presentation shown 102 24397063506475 24397053557205 0 0 0
+slider-trace 24397070328437 paint 108 80
+glass-presentation request 104 108 24397070494792
+glass-presentation returned 104 24397079084097 true
+glass-presentation shown 103 24397079165437 24397069698326 0 0 0
+glass-presentation shown 104 24397085981494 24397085858988 0 0 0
+slider-trace 24397199976937 move 0 205
+slider-trace 24397200072928 value 0 60
+slider-trace 24397201494898 paint 109 60
+glass-presentation request 105 109 24397201774247
+glass-presentation returned 105 24397210710165 true
+slider-trace 24397216702528 paint 110 60
+glass-presentation request 106 110 24397216935069
+glass-presentation returned 106 24397225671404 true
+glass-presentation shown 105 24397225761181 24397216064543 0 0 0
+slider-trace 24397232794400 paint 111 60
+glass-presentation request 107 111 24397233009960
+glass-presentation returned 107 24397241552393 true
+glass-presentation shown 106 24397241643278 24397232188738 0 0 0
+slider-trace 24397248974978 paint 112 60
+glass-presentation request 108 112 24397249146510
+glass-presentation returned 108 24397258866540 true
+glass-presentation shown 107 24397258961961 24397248320435 0 0 0
+slider-trace 24397265122666 paint 113 60
+glass-presentation request 109 113 24397265290039
+glass-presentation returned 109 24397273891392 true
+glass-presentation shown 108 24397273971557 24397264470515 0 0 0
+slider-trace 24397281276276 paint 114 60
+glass-presentation request 110 114 24397281456911
+glass-presentation returned 110 24397290579821 true
+glass-presentation shown 109 24397290670267 24397280596932 0 0 0
+slider-trace 24397297332710 paint 115 60
+glass-presentation request 111 115 24397297495688
+glass-presentation returned 111 24397306129619 true
+glass-presentation shown 110 24397306216772 24397296719840 0 0 0
+slider-trace 24397313501143 paint 116 60
+glass-presentation request 112 116 24397313677173
+glass-presentation returned 112 24397322431553 true
+glass-presentation shown 111 24397322519112 24397312868109 0 0 0
+slider-trace 24397329578609 paint 117 60
+glass-presentation request 113 117 24397329741712
+glass-presentation returned 113 24397339151563 true
+glass-presentation shown 112 24397339231802 24397328994137 0 0 0
+slider-trace 24397345694885 paint 118 60
+glass-presentation request 114 118 24397345909920
+glass-presentation returned 114 24397354748414 true
+glass-presentation shown 113 24397354868418 24397345112290 0 0 0
+slider-trace 24397361970932 paint 119 60
+glass-presentation request 115 119 24397362150974
+glass-presentation returned 115 24397371236676 true
+glass-presentation shown 114 24397371327115 24397361238897 0 0 0
+slider-trace 24397378004086 paint 120 60
+glass-presentation request 116 120 24397378173164
+glass-presentation returned 116 24397387104224 true
+glass-presentation shown 115 24397387183744 24397377358247 0 0 0
+slider-trace 24397394151417 paint 121 60
+glass-presentation request 117 121 24397394330585
+glass-presentation returned 117 24397402910889 true
+glass-presentation shown 116 24397402997153 24397393485706 0 0 0
+slider-trace 24397410258407 paint 122 60
+glass-presentation request 118 122 24397410434352
+glass-presentation returned 118 24397419100415 true
+glass-presentation shown 117 24397419191160 24397409607643 0 0 0
+slider-trace 24397426343063 paint 123 60
+glass-presentation request 119 123 24397426505954
+glass-presentation returned 119 24397435173655 true
+glass-presentation shown 118 24397435265288 24397425733370 0 0 0
+slider-trace 24397442461171 paint 124 60
+glass-presentation request 120 124 24397442624535
+glass-presentation returned 120 24397451177377 true
+glass-presentation shown 119 24397451269943 24397441880854 0 0 0
+slider-trace 24397458606927 paint 125 60
+glass-presentation request 121 125 24397458770506
+glass-presentation returned 121 24397467725115 true
+glass-presentation shown 120 24397467847441 24397458012607 0 0 0
+slider-trace 24397474738122 paint 126 60
+glass-presentation request 122 126 24397474961997
+glass-presentation returned 122 24397483477549 true
+glass-presentation shown 121 24397483568942 24397474139474 0 0 0
+slider-trace 24397490946441 paint 127 60
+glass-presentation request 123 127 24397491118583
+glass-presentation returned 123 24397499689300 true
+glass-presentation shown 122 24397499773087 24397490261744 0 0 0
+slider-trace 24397507324269 paint 128 60
+glass-presentation request 124 128 24397507502057
+glass-presentation returned 124 24397516952990 true
+glass-presentation shown 123 24397517035341 24397506379596 0 0 0
+slider-trace 24397523154483 paint 129 60
+glass-presentation request 125 129 24397523321037
+glass-presentation returned 125 24397533835539 true
+glass-presentation shown 124 24397533962108 24397522504554 0 0 0
+slider-trace 24397539373823 paint 130 60
+glass-presentation request 126 130 24397539603921
+glass-presentation returned 126 24397549294623 true
+glass-presentation shown 125 24397549386526 24397538650059 0 0 0
+slider-trace 24397555401584 paint 131 60
+glass-presentation request 127 131 24397555566060
+glass-presentation returned 127 24397564898876 true
+glass-presentation shown 126 24397564979676 24397554775600 0 0 0
+slider-trace 24397571772060 paint 132 60
+glass-presentation request 128 132 24397571991415
+glass-presentation returned 128 24397580639093 true
+glass-presentation shown 127 24397580732860 24397570946998 0 0 0
+slider-trace 24397587670285 paint 133 60
+glass-presentation request 129 133 24397587929562
+glass-presentation returned 129 24397596424564 true
+glass-presentation shown 128 24397596518667 24397587066494 0 0 0
+glass-presentation shown 129 24397603412246 24397603194130 0 0 0
+slider-trace 24398074367305 paint 134 60
+glass-presentation request 130 134 24398074591101
+glass-presentation returned 130 24398084430085 true
+slider-trace 24398085168263 paint 135 60
+glass-presentation request 131 135 24398085344239
+glass-presentation returned 131 24398094569299 true
+glass-presentation shown 130 24398094663849 24398084406999 0 0 0
+slider-trace 24398101240064 paint 136 60
+glass-presentation request 132 136 24398101408084
+glass-presentation returned 132 24398110129365 true
+glass-presentation shown 131 24398110220630 24398100576865 0 0 0
+slider-trace 24398117389063 paint 137 60
+glass-presentation request 133 137 24398117566759
+glass-presentation returned 133 24398126266523 true
+glass-presentation shown 132 24398126359602 24398116715386 0 0 0
+slider-trace 24398133510254 paint 138 60
+glass-presentation request 134 138 24398133675069
+glass-presentation returned 134 24398142881005 true
+glass-presentation shown 133 24398142960066 24398132909544 0 0 0
+slider-trace 24398149646282 paint 139 60
+glass-presentation request 135 139 24398149866685
+glass-presentation returned 135 24398158529155 true
+glass-presentation shown 134 24398158613311 24398149046151 0 0 0
+slider-trace 24398165776554 paint 140 60
+glass-presentation request 136 140 24398165989043
+glass-presentation returned 136 24398174949610 true
+glass-presentation shown 135 24398175043267 24398165178118 0 0 0
+slider-trace 24398181977015 paint 141 60
+glass-presentation request 137 141 24398182146212
+glass-presentation returned 137 24398191193625 true
+glass-presentation shown 136 24398191273096 24398181309289 0 0 0
+slider-trace 24398198143358 paint 142 60
+glass-presentation request 138 142 24398198322657
+glass-presentation returned 138 24398207736843 true
+glass-presentation shown 137 24398207860369 24398197454761 0 0 0
+slider-trace 24398214241989 paint 143 60
+glass-presentation request 139 143 24398214417059
+glass-presentation returned 139 24398223492961 true
+glass-presentation shown 138 24398223582915 24398213584496 0 0 0
+glass-presentation shown 139 24398229878447 24398229717344 0 0 0
+slider-trace 24398526717469 move 0 195
+slider-trace 24398526767885 value 0 55
+slider-trace 24398528126181 paint 144 55
+glass-presentation request 140 144 24398528427176
+glass-presentation returned 140 24398537325718 true
+slider-trace 24398543436930 paint 145 55
+glass-presentation request 141 145 24398543603158
+glass-presentation returned 141 24398553132958 true
+glass-presentation shown 140 24398553213598 24398542760769 0 0 0
+slider-trace 24398553246723 move 0 185
+slider-trace 24398553280792 value 0 50
+slider-trace 24398560086022 paint 146 50
+glass-presentation request 142 146 24398560358975
+glass-presentation returned 142 24398569742502 true
+glass-presentation shown 141 24398569863032 24398558928199 0 0 0
+slider-trace 24398569893138 move 0 175
+slider-trace 24398575905602 paint 147 50
+glass-presentation request 143 147 24398576167257
+glass-presentation returned 143 24398585499289 true
+glass-presentation shown 142 24398585578511 24398575081948 0 0 0
+slider-trace 24398585607691 move 0 165
+slider-trace 24398585640947 value 0 45
+slider-trace 24398592768568 paint 148 45
+glass-presentation request 144 148 24398593086902
+glass-presentation returned 144 24398604095317 true
+glass-presentation shown 143 24398604174986 24398591219411 0 0 0
+slider-trace 24398604204005 move 0 155
+slider-trace 24398604236979 value 0 40
+slider-trace 24398608786670 paint 149 40
+glass-presentation request 145 149 24398609095551
+glass-presentation returned 145 24398621102971 true
+glass-presentation shown 144 24398621182481 24398607433733 0 0 0
+slider-trace 24398621211810 move 0 145
+slider-trace 24398621245020 value 0 35
+slider-trace 24398624857789 paint 150 35
+glass-presentation request 146 150 24398625123176
+glass-presentation returned 146 24398636600674 true
+glass-presentation shown 145 24398636679820 24398623621877 0 0 0
+slider-trace 24398636708928 move 0 135
+slider-trace 24398636741823 value 0 30
+slider-trace 24398640884556 paint 151 30
+glass-presentation request 147 151 24398641149952
+glass-presentation returned 147 24398652139080 true
+glass-presentation shown 146 24398652218329 24398639748886 0 0 0
+slider-trace 24398652311236 move 0 125
+slider-trace 24398656546118 paint 152 30
+glass-presentation request 148 152 24398656713584
+glass-presentation returned 148 24398667493688 true
+glass-presentation shown 147 24398667575727 24398655901536 0 0 0
+slider-trace 24398667605298 move 0 115
+slider-trace 24398667638299 value 0 25
+slider-trace 24398673387987 paint 153 25
+glass-presentation request 149 153 24398673660972
+glass-presentation returned 149 24398684559711 true
+glass-presentation shown 148 24398684639330 24398672085733 0 0 0
+slider-trace 24398684668449 move 0 105
+slider-trace 24398684701612 value 0 20
+slider-trace 24398689225064 paint 154 20
+glass-presentation request 150 154 24398689493577
+glass-presentation returned 150 24398700233082 true
+glass-presentation shown 149 24398700313256 24398688202972 0 0 0
+slider-trace 24398704964909 paint 155 20
+glass-presentation request 151 155 24398705139783
+glass-presentation returned 151 24398717333494 true
+glass-presentation shown 150 24398717413261 24398704320727 0 0 0
+slider-trace 24398727054707 paint 156 20
+glass-presentation request 152 156 24398727234605
+glass-presentation returned 152 24398752918230 true
+glass-presentation shown 151 24398753016961 24398726395238 0 0 0
+slider-trace 24398763074545 paint 157 20
+glass-presentation request 153 157 24398763269473
+glass-presentation returned 153 24398773962777 true
+glass-presentation shown 152 24398774049333 24398762315294 0 0 0
+slider-trace 24398779070627 paint 158 20
+glass-presentation request 154 158 24398779240219
+glass-presentation returned 154 24398789963552 true
+glass-presentation shown 153 24398790042817 24398778435987 0 0 0
+slider-trace 24398795285118 paint 159 20
+glass-presentation request 155 159 24398795538052
+glass-presentation returned 155 24398806176415 true
+glass-presentation shown 154 24398806255447 24398794555229 0 0 0
+slider-trace 24398811389507 paint 160 20
+glass-presentation request 156 160 24398811559177
+glass-presentation returned 156 24398822720289 true
+glass-presentation shown 155 24398822825694 24398810674882 0 0 0
+slider-trace 24398827420944 paint 161 20
+glass-presentation request 157 161 24398827584031
+glass-presentation returned 157 24398839758721 true
+glass-presentation shown 156 24398839864541 24398826831610 0 0 0
+slider-trace 24398848142477 paint 162 20
+glass-presentation request 158 162 24398848330648
+glass-presentation returned 158 24398861283420 true
+glass-presentation shown 157 24398861362192 24398847344282 0 0 0
+slider-trace 24398862244809 paint 163 20
+glass-presentation request 159 163 24398862416135
+glass-presentation returned 159 24398873366775 true
+glass-presentation shown 158 24398873446188 24398861526021 0 0 0
+slider-trace 24398878274917 paint 164 20
+glass-presentation request 160 164 24398878442089
+glass-presentation returned 160 24398890793393 true
+glass-presentation shown 159 24398890900020 24398877646759 0 0 0
+slider-trace 24398898561139 paint 165 20
+glass-presentation request 161 165 24398898794063
+glass-presentation returned 161 24398911413697 true
+glass-presentation shown 160 24398911496353 24398897680504 0 0 0
+slider-trace 24398912184430 paint 166 20
+glass-presentation request 162 166 24398912358839
+glass-presentation returned 162 24398923055638 true
+glass-presentation shown 161 24398923135605 24398911391038 0 0 0
+slider-trace 24398928233489 paint 167 20
+glass-presentation request 163 167 24398928406178
+glass-presentation returned 163 24398939081988 true
+glass-presentation shown 162 24398939161018 24398927514739 0 0 0
+slider-trace 24398944330443 paint 168 20
+glass-presentation request 164 168 24398944500273
+glass-presentation returned 164 24398954900239 true
+glass-presentation shown 163 24398955034125 24398943636728 0 0 0
+slider-trace 24398960432972 paint 169 20
+glass-presentation request 165 169 24398960599291
+glass-presentation returned 165 24398971233464 true
+glass-presentation shown 164 24398971312800 24398959756474 0 0 0
+slider-trace 24398976545335 paint 170 20
+glass-presentation request 166 170 24398976710929
+glass-presentation returned 166 24398987137422 true
+glass-presentation shown 165 24398987216633 24398975908042 0 0 0
+slider-trace 24398992663812 paint 171 20
+glass-presentation request 167 171 24398992878077
+glass-presentation returned 167 24399003221890 true
+glass-presentation shown 166 24399003301357 24398992082471 0 0 0
+slider-trace 24399008777199 paint 172 20
+glass-presentation request 168 172 24399008993873
+glass-presentation returned 168 24399019521589 true
+glass-presentation shown 167 24399019600126 24399008198048 0 0 0
+slider-trace 24399025088565 paint 173 20
+glass-presentation request 169 173 24399025275168
+glass-presentation returned 169 24399036374841 true
+glass-presentation shown 168 24399036454573 24399024330938 0 0 0
+slider-trace 24399041096910 paint 174 20
+glass-presentation request 170 174 24399041266088
+glass-presentation returned 170 24399051740343 true
+glass-presentation shown 169 24399051848415 24399040447093 0 0 0
+slider-trace 24399057223365 paint 175 20
+glass-presentation request 171 175 24399057388953
+glass-presentation returned 171 24399067762989 true
+glass-presentation shown 170 24399067870486 24399056575213 0 0 0
+glass-presentation request 172 175 24399072855076
+glass-presentation returned 172 24399083243500 true
+glass-presentation shown 171 24399083307572 24399072690565 0 0 0
+glass-presentation request 173 175 24399088985458
+glass-presentation returned 173 24399099492661 true
+glass-presentation shown 172 24399099556947 24399088858049 0 0 0
+glass-presentation request 174 175 24399105100339
+glass-presentation returned 174 24399115458398 true
+glass-presentation shown 173 24399115522791 24399104974593 0 0 0
+glass-presentation request 175 175 24399125156041
+glass-presentation returned 175 24399141368116 true
+glass-presentation shown 174 24399141433107 24399125016036 0 0 0
+slider-trace 24399141467948 move 0 115
+slider-trace 24399141502733 value 0 25
+slider-trace 24399153022833 move 0 125
+slider-trace 24399153068864 value 0 30
+slider-trace 24399154427660 paint 176 30
+glass-presentation request 176 176 24399154707398
+glass-presentation returned 176 24399165610205 true
+glass-presentation shown 175 24399165690832 24399153287493 0 0 0
+slider-trace 24399169215787 move 0 135
+slider-trace 24399170133722 paint 177 30
+glass-presentation request 177 177 24399170301507
+glass-presentation returned 177 24399181112506 true
+glass-presentation shown 176 24399181191028 24399169491219 0 0 0
+slider-trace 24399186365526 paint 178 30
+glass-presentation request 178 178 24399186530752
+glass-presentation returned 178 24399197353788 true
+glass-presentation shown 177 24399197433224 24399185742587 0 0 0
+slider-trace 24399197462664 move 0 145
+slider-trace 24399197495952 value 0 35
+slider-trace 24399203008888 paint 179 35
+glass-presentation request 179 179 24399203278808
+glass-presentation returned 179 24399214737171 true
+glass-presentation shown 178 24399214857575 24399201896419 0 0 0
+slider-trace 24399214889152 move 0 155
+slider-trace 24399214923284 value 0 40
+slider-trace 24399219061529 paint 180 40
+glass-presentation request 180 180 24399219332280
+glass-presentation returned 180 24399231324975 true
+glass-presentation shown 179 24399231404372 24399218033602 0 0 0
+slider-trace 24399231433429 move 0 165
+slider-trace 24399231546904 value 0 45
+slider-trace 24399235363823 paint 181 45
+glass-presentation request 181 181 24399235629013
+glass-presentation returned 181 24399246664887 true
+glass-presentation shown 180 24399246744614 24399234163203 0 0 0
+slider-trace 24399246773860 move 0 175
+slider-trace 24399246839103 value 0 50
+slider-trace 24399251323408 paint 182 50
+glass-presentation request 182 182 24399251595012
+glass-presentation returned 182 24399260997563 true
+glass-presentation shown 181 24399261076664 24399250299855 0 0 0
+slider-trace 24399261106139 move 0 185
+slider-trace 24399267070084 paint 183 50
+glass-presentation request 183 183 24399267240500
+glass-presentation returned 183 24399275903760 true
+glass-presentation shown 182 24399275983206 24399266429146 0 0 0
+slider-trace 24399276080618 move 0 195
+slider-trace 24399276117100 value 0 55
+slider-trace 24399283656157 paint 184 55
+glass-presentation request 184 184 24399283956542
+glass-presentation returned 184 24399292580583 true
+glass-presentation shown 183 24399292660117 24399282555530 0 0 0
+slider-trace 24399292689021 move 0 205
+slider-trace 24399292722282 value 0 60
+slider-trace 24399299940099 paint 185 60
+glass-presentation request 185 185 24399300255993
+glass-presentation returned 185 24399308957792 true
+glass-presentation shown 184 24399309036850 24399298691603 0 0 0
+slider-trace 24399315531163 paint 186 60
+glass-presentation request 186 186 24399315701175
+glass-presentation returned 186 24399326193771 true
+glass-presentation shown 185 24399326273151 24399314857414 0 0 0
+slider-trace 24399336944731 paint 187 60
+glass-presentation request 187 187 24399337181417
+glass-presentation returned 187 24399348155048 true
+glass-presentation shown 186 24399348241695 24399336062099 0 0 0
+slider-trace 24399349047920 paint 188 60
+glass-presentation request 188 188 24399349216250
+glass-presentation returned 188 24399358217867 true
+glass-presentation shown 187 24399358296582 24399348414129 0 0 0
+slider-trace 24399369946132 paint 189 60
+glass-presentation request 189 189 24399370183945
+glass-presentation returned 189 24399381044873 true
+glass-presentation shown 188 24399381157535 24399369065201 0 0 0
+slider-trace 24399381943871 paint 190 60
+glass-presentation request 190 190 24399382118030
+glass-presentation returned 190 24399390753947 true
+glass-presentation shown 189 24399390869873 24399381193260 0 0 0
+slider-trace 24399398024439 paint 191 60
+glass-presentation request 191 191 24399398204602
+glass-presentation returned 191 24399406599578 true
+glass-presentation shown 190 24399406688093 24399397319697 0 0 0
+slider-trace 24399414118537 paint 192 60
+glass-presentation request 192 192 24399414287337
+glass-presentation returned 192 24399422665378 true
+glass-presentation shown 191 24399422754575 24399413446733 0 0 0
+slider-trace 24399430354598 paint 193 60
+glass-presentation request 193 193 24399430542514
+glass-presentation returned 193 24399439663213 true
+glass-presentation shown 192 24399439754098 24399429572204 0 0 0
+slider-trace 24399450638524 paint 194 60
+glass-presentation request 194 194 24399450922265
+glass-presentation returned 194 24399462634140 true
+glass-presentation shown 193 24399462734051 24399449754315 0 0 0
+slider-trace 24399463409448 paint 195 60
+glass-presentation request 195 195 24399463569178
+glass-presentation returned 195 24399472167438 true
+glass-presentation shown 194 24399472256331 24399462795903 0 0 0
+slider-trace 24399479591447 paint 196 60
+glass-presentation request 196 196 24399479765144
+glass-presentation returned 196 24399488576109 true
+glass-presentation shown 195 24399488665262 24399478943051 0 0 0
+slider-trace 24399499436765 paint 197 60
+glass-presentation request 197 197 24399499618794
+glass-presentation returned 197 24399510371063 true
+glass-presentation shown 196 24399510459934 24399498750788 0 0 0
+slider-trace 24399511862757 paint 198 60
+glass-presentation request 198 198 24399512096282
+glass-presentation returned 198 24399520860579 true
+glass-presentation shown 197 24399520955765 24399511188101 0 0 0
+slider-trace 24399527979056 paint 199 60
+glass-presentation request 199 199 24399528202743
+glass-presentation returned 199 24399536841315 true
+glass-presentation shown 198 24399536928946 24399527308612 0 0 0
+slider-trace 24399544306486 paint 200 60
+glass-presentation request 200 200 24399544493421
+glass-presentation returned 200 24399553415796 true
+glass-presentation shown 199 24399553584312 24399543430599 0 0 0
+slider-trace 24399560275360 paint 201 60
+glass-presentation request 201 201 24399560447490
+glass-presentation returned 201 24399569386606 true
+glass-presentation shown 200 24399569475358 24399559552037 0 0 0
+slider-trace 24399576393997 paint 202 60
+glass-presentation request 202 202 24399576561792
+glass-presentation returned 202 24399585030019 true
+glass-presentation shown 201 24399585119258 24399575674961 0 0 0
+slider-trace 24399592539721 paint 203 60
+glass-presentation request 203 203 24399592716848
+glass-presentation returned 203 24399601292322 true
+glass-presentation shown 202 24399601382216 24399591835941 0 0 0
+slider-trace 24399608613056 paint 204 60
+glass-presentation request 204 204 24399608778190
+glass-presentation returned 204 24399617288874 true
+glass-presentation shown 203 24399617378278 24399607936879 0 0 0
+slider-trace 24399624745580 paint 205 60
+glass-presentation request 205 205 24399624973140
+glass-presentation returned 205 24399633918341 true
+glass-presentation shown 204 24399634007648 24399624110229 0 0 0
+slider-trace 24399640960246 paint 206 60
+glass-presentation request 206 206 24399641146056
+glass-presentation returned 206 24399649975184 true
+glass-presentation shown 205 24399650064046 24399640242403 0 0 0
+slider-trace 24399657105103 paint 207 60
+glass-presentation request 207 207 24399657344197
+glass-presentation returned 207 24399670957576 true
+glass-presentation shown 206 24399671044647 24399656377150 0 0 0
+glass-presentation request 208 207 24399672670206
+glass-presentation returned 208 24399681663552 true
+glass-presentation shown 207 24399681736173 24399672502243 0 0 0
+glass-presentation request 209 207 24399688971259
+glass-presentation returned 209 24399698935172 true
+glass-presentation shown 208 24399699089593 24399688647714 0 0 0
+glass-presentation request 210 207 24399704955873
+glass-presentation returned 210 24399713478423 true
+glass-presentation shown 209 24399713551140 24399704773670 0 0 0
+glass-presentation request 211 207 24399721123002
+glass-presentation returned 211 24399730668685 true
+glass-presentation shown 210 24399730740696 24399720936609 0 0 0
+glass-presentation request 212 207 24399741567645
+glass-presentation returned 212 24399752714391 true
+glass-presentation shown 211 24399752789740 24399741365914 0 0 0
+glass-presentation request 213 207 24399753511206
+glass-presentation returned 213 24399764906426 true
+glass-presentation shown 212 24399764979399 24399753323754 0 0 0
+slider-trace 24399765022134 move 0 195
+slider-trace 24399765058624 value 0 55
+slider-trace 24399770758196 paint 208 55
+glass-presentation request 214 208 24399771039695
+glass-presentation returned 214 24399780770384 true
+glass-presentation shown 213 24399780874475 24399769448189 0 0 0
+slider-trace 24399780906409 move 0 185
+slider-trace 24399780939810 value 0 50
+slider-trace 24399786664246 paint 209 50
+glass-presentation request 215 209 24399786971226
+glass-presentation returned 215 24399795587094 true
+glass-presentation shown 214 24399795666491 24399785572150 0 0 0
+slider-trace 24399795696432 move 0 175
+slider-trace 24399802339553 paint 210 50
+glass-presentation request 216 210 24399802618634
+glass-presentation returned 216 24399811542584 true
+glass-presentation shown 215 24399811622064 24399801692752 0 0 0
+slider-trace 24399811651817 move 0 165
+slider-trace 24399811685120 value 0 45
+slider-trace 24399818921136 paint 211 45
+glass-presentation request 217 211 24399819259123
+glass-presentation returned 217 24399829985437 true
+glass-presentation shown 216 24399830065014 24399817853769 0 0 0
+slider-trace 24399830094386 move 0 155
+slider-trace 24399830127629 value 0 40
+slider-trace 24399835305938 paint 212 40
+glass-presentation request 218 212 24399835653727
+glass-presentation returned 218 24399847489638 true
+glass-presentation shown 217 24399847568920 24399834038345 0 0 0
+slider-trace 24399847597847 move 0 145
+slider-trace 24399847630984 value 0 35
+slider-trace 24399851908719 paint 213 35
+glass-presentation request 219 213 24399852230261
+glass-presentation returned 219 24399863723282 true
+glass-presentation shown 218 24399863832471 24399850181722 0 0 0
+slider-trace 24399863864601 move 0 135
+slider-trace 24399863898154 value 0 30
+slider-trace 24399867505175 paint 214 30
+glass-presentation request 220 214 24399867893029
+glass-presentation returned 220 24399878933409 true
+glass-presentation shown 219 24399879013287 24399866311487 0 0 0
+slider-trace 24399879042459 move 0 125
+slider-trace 24399883084161 paint 215 30
+glass-presentation request 221 215 24399883253753
+glass-presentation returned 221 24399893898232 true
+glass-presentation shown 220 24399893978058 24399882444481 0 0 0
+slider-trace 24399894007260 move 0 115
+slider-trace 24399894040562 value 0 25
+slider-trace 24399899579792 paint 216 25
+glass-presentation request 222 216 24399899880484
+glass-presentation returned 222 24399911636148 true
+glass-presentation shown 221 24399911715502 24399898570469 0 0 0
+slider-trace 24399911744477 move 0 105
+slider-trace 24399911777523 value 0 20
+slider-trace 24399915778545 paint 217 20
+glass-presentation request 223 217 24399916135292
+glass-presentation returned 223 24399926682320 true
+glass-presentation shown 222 24399926761161 24399914702760 0 0 0
+slider-trace 24399931433313 paint 218 20
+glass-presentation request 224 218 24399931610406
+glass-presentation returned 224 24399943083279 true
+glass-presentation shown 223 24399943174840 24399930852569 0 0 0
+slider-trace 24399951603128 paint 219 20
+glass-presentation request 225 219 24399951775989
+glass-presentation returned 225 24399966325375 true
+glass-presentation shown 224 24399966412973 24399950992491 0 0 0
+slider-trace 24399967215401 paint 220 20
+glass-presentation request 226 220 24399967412240
+glass-presentation returned 226 24399979191524 true
+glass-presentation shown 225 24399979272318 24399966300430 0 0 0
+slider-trace 24399986608172 paint 221 20
+glass-presentation request 227 221 24399986784485
+glass-presentation returned 227 24399999783600 true
+glass-presentation shown 226 24399999893683 24399985995423 0 0 0
+slider-trace 24400000679346 paint 222 20
+glass-presentation request 228 222 24400000893396
+glass-presentation returned 228 24400011598401 true
+glass-presentation shown 227 24400011677852 24400000104208 0 0 0
+slider-trace 24400016876202 paint 223 20
+glass-presentation request 229 223 24400017046813
+glass-presentation returned 229 24400027501010 true
+glass-presentation shown 228 24400027579779 24400016222962 0 0 0
+slider-trace 24400033004190 paint 224 20
+glass-presentation request 230 224 24400033188934
+glass-presentation returned 230 24400044397919 true
+glass-presentation shown 229 24400044478382 24400032340365 0 0 0
+slider-trace 24400049103782 paint 225 20
+glass-presentation request 231 225 24400049272827
+glass-presentation returned 231 24400059824927 true
+glass-presentation shown 230 24400059903613 24400048456728 0 0 0
+slider-trace 24400065396064 paint 226 20
+glass-presentation request 232 226 24400065562339
+glass-presentation returned 232 24400076272862 true
+glass-presentation shown 231 24400076352312 24400064610861 0 0 0
+slider-trace 24400085090771 paint 227 20
+glass-presentation request 233 227 24400085324100
+glass-presentation returned 233 24400099479895 true
+glass-presentation shown 232 24400099582631 24400084200775 0 0 0
+slider-trace 24400100317587 paint 228 20
+glass-presentation request 234 228 24400100486642
+glass-presentation returned 234 24400111271028 true
+glass-presentation shown 233 24400111359870 24400099640141 0 0 0
+slider-trace 24400120267015 paint 229 20
+glass-presentation request 235 229 24400120451246
+glass-presentation returned 235 24400136114510 true
+glass-presentation shown 234 24400136221901 24400119200090 0 0 0
+slider-trace 24400137033223 paint 230 20
+glass-presentation request 236 230 24400137204848
+glass-presentation returned 236 24400147762378 true
+glass-presentation shown 235 24400147878757 24400136263669 0 0 0
+slider-trace 24400153132542 paint 231 20
+glass-presentation request 237 231 24400153300632
+glass-presentation returned 237 24400166712064 true
+glass-presentation shown 236 24400167361576 24400152381853 0 0 0
+slider-trace 24400169198592 paint 232 20
+glass-presentation request 238 232 24400169373778
+glass-presentation returned 238 24400187209514 true
+glass-presentation shown 237 24400187310903 24400168508436 0 0 0
+slider-trace 24400188150027 paint 233 20
+glass-presentation request 239 233 24400188326389
+glass-presentation returned 239 24400198906853 true
+glass-presentation shown 238 24400198996004 24400187369968 0 0 0
+slider-trace 24400204550803 paint 234 20
+glass-presentation request 240 234 24400204734448
+glass-presentation returned 240 24400215795297 true
+glass-presentation shown 239 24400215910412 24400203544132 0 0 0
+slider-trace 24400220397440 paint 235 20
+glass-presentation request 241 235 24400220565750
+glass-presentation returned 241 24400231220270 true
+glass-presentation shown 240 24400231308714 24400219669359 0 0 0
+slider-trace 24400236503567 paint 236 20
+glass-presentation request 242 236 24400236835776
+glass-presentation returned 242 24400247788460 true
+glass-presentation shown 241 24400247904768 24400235797528 0 0 0
+slider-trace 24400252629192 paint 237 20
+glass-presentation request 243 237 24400252793431
+glass-presentation returned 243 24400263764262 true
+glass-presentation shown 242 24400263881750 24400251953781 0 0 0
+slider-trace 24400268758858 paint 238 20
+glass-presentation request 244 238 24400268972083
+glass-presentation returned 244 24400279749416 true
+glass-presentation shown 243 24400279881306 24400268124279 0 0 0
+slider-trace 24400284920415 paint 239 20
+glass-presentation request 245 239 24400285094265
+glass-presentation returned 245 24400295245390 true
+glass-presentation shown 244 24400295334361 24400284250205 0 0 0
+glass-presentation request 246 239 24400300566435
+glass-presentation returned 246 24400322611947 true
+glass-presentation shown 245 24400326097533 24400300383285 0 0 0
+glass-presentation request 247 239 24400332250404
+glass-presentation returned 247 24400344990645 true
+glass-presentation shown 246 24400345346908 24400331610935 0 0 0
+glass-presentation request 248 239 24400347948402
+glass-presentation returned 248 24400364663724 true
+glass-presentation shown 247 24400364743147 24400347757677 0 0 0
+glass-presentation request 249 239 24400365532768
+glass-presentation returned 249 24400376639517 true
+glass-presentation shown 248 24400376705210 24400365325820 0 0 0
+glass-presentation request 250 239 24400400173783
+glass-presentation returned 250 24400416701637 true
+glass-presentation shown 249 24400416770206 24400396501763 0 0 0
+slider-trace 24400416842502 move 0 115
+slider-trace 24400416988866 value 0 25
+slider-trace 24400434684900 paint 240 25
+glass-presentation request 251 240 24400435143990
+glass-presentation returned 251 24400446429841 true
+glass-presentation shown 250 24400446562066 24400432292214 0 0 0
+slider-trace 24400446593346 move 0 125
+slider-trace 24400446627658 value 0 30
+slider-trace 24400449915401 paint 241 30
+glass-presentation request 252 241 24400450269016
+glass-presentation returned 252 24400461372759 true
+glass-presentation shown 251 24400461451844 24400448616453 0 0 0
+slider-trace 24400461481148 move 0 135
+slider-trace 24400465357506 paint 242 30
+glass-presentation request 253 242 24400465525195
+glass-presentation returned 253 24400476720946 true
+glass-presentation shown 252 24400476828558 24400464734967 0 0 0
+slider-trace 24400476860722 move 0 145
+slider-trace 24400476894133 value 0 35
+slider-trace 24400482064426 paint 243 35
+glass-presentation request 254 243 24400482329708
+glass-presentation returned 254 24400493118712 true
+glass-presentation shown 253 24400493197898 24400480939653 0 0 0
+slider-trace 24400493226855 move 0 155
+slider-trace 24400493259892 value 0 40
+slider-trace 24400498069079 paint 244 40
+glass-presentation request 255 244 24400498332842
+glass-presentation returned 255 24400509652540 true
+glass-presentation shown 254 24400509731808 24400497057710 0 0 0
+slider-trace 24400509760871 move 0 165
+slider-trace 24400509794051 value 0 45
+slider-trace 24400514226049 paint 245 45
+glass-presentation request 256 245 24400514496185
+glass-presentation returned 256 24400525572208 true
+glass-presentation shown 255 24400525651599 24400513190465 0 0 0
+slider-trace 24400525680997 move 0 175
+slider-trace 24400525713993 value 0 50
+slider-trace 24400530342529 paint 246 50
+glass-presentation request 257 246 24400530618024
+glass-presentation returned 257 24400539934337 true
+glass-presentation shown 256 24400540047931 24400529316833 0 0 0
+slider-trace 24400540085313 move 0 185
+slider-trace 24400546184873 paint 247 50
+glass-presentation request 258 247 24400546364042
+glass-presentation returned 258 24400555133791 true
+glass-presentation shown 257 24400555213146 24400545450978 0 0 0
+slider-trace 24400555242376 move 0 195
+slider-trace 24400555275481 value 0 55
+slider-trace 24400562635970 paint 248 55
+glass-presentation request 259 248 24400562945797
+glass-presentation returned 259 24400572707520 true
+glass-presentation shown 258 24400572786721 24400561578602 0 0 0
+slider-trace 24400572847935 move 0 205
+slider-trace 24400572882281 value 0 60
+slider-trace 24400578788373 paint 249 60
+glass-presentation request 260 249 24400579131751
+glass-presentation returned 260 24400588269031 true
+glass-presentation shown 259 24400588350805 24400577711493 0 0 0
+slider-trace 24400594446645 paint 250 60
+glass-presentation request 261 250 24400594611998
+glass-presentation returned 261 24400604759421 true
+glass-presentation shown 260 24400604865536 24400593863628 0 0 0
+slider-trace 24400615420191 paint 251 60
+glass-presentation request 262 251 24400615607539
+glass-presentation returned 262 24400627991708 true
+glass-presentation shown 261 24400628123657 24400614654850 0 0 0
+slider-trace 24400628661382 paint 252 60
+glass-presentation request 263 252 24400628958871
+glass-presentation returned 263 24400639391738 true
+glass-presentation shown 262 24400639470901 24400627970321 0 0 0
+slider-trace 24400648465489 paint 253 60
+glass-presentation request 264 253 24400648647969
+glass-presentation returned 264 24400660627640 true
+glass-presentation shown 263 24400660726298 24400647651205 0 0 0
+slider-trace 24400661316354 paint 254 60
+glass-presentation request 265 254 24400661475940
+glass-presentation returned 265 24400682515071 true
+glass-presentation shown 264 24400682593869 24400660605339 0 0 0
+slider-trace 24400683492883 paint 255 60
+glass-presentation request 266 255 24400683666398
+glass-presentation returned 266 24400693204571 true
+glass-presentation shown 265 24400693290590 24400682756989 0 0 0
+slider-trace 24400699561684 paint 256 60
+glass-presentation request 267 256 24400699727048
+glass-presentation returned 267 24400708252622 true
+glass-presentation shown 266 24400708339517 24400698937180 0 0 0
+slider-trace 24400715721353 paint 257 60
+glass-presentation request 268 257 24400715937379
+glass-presentation returned 268 24400724400530 true
+glass-presentation shown 267 24400724487042 24400715109818 0 0 0
+slider-trace 24400756225662 paint 258 60
+glass-presentation request 269 258 24400756445060
+glass-presentation returned 269 24400773537066 true
+glass-presentation shown 268 24400773648539 24400755405946 0 0 0
+slider-trace 24400774282046 paint 259 60
+glass-presentation request 270 259 24400774445339
+glass-presentation returned 270 24400783721459 true
+glass-presentation shown 269 24400783834904 24400773677809 0 0 0
+slider-trace 24400795614097 paint 260 60
+glass-presentation request 271 260 24400795878342
+glass-presentation returned 271 24400807403476 true
+glass-presentation shown 270 24400807518434 24400794492461 0 0 0
+slider-trace 24400808219903 paint 261 60
+glass-presentation request 272 261 24400808391985
+glass-presentation returned 272 24400817268931 true
+glass-presentation shown 271 24400817356053 24400807543925 0 0 0
+slider-trace 24400824463807 paint 262 60
+glass-presentation request 273 262 24400824631447
+glass-presentation returned 273 24400833224898 true
+glass-presentation shown 272 24400833312155 24400823663944 0 0 0
+slider-trace 24400840481704 paint 263 60
+glass-presentation request 274 263 24400840649736
+glass-presentation returned 274 24400849076603 true
+glass-presentation shown 273 24400849161890 24400839789677 0 0 0
+slider-trace 24400856704317 paint 264 60
+glass-presentation request 275 264 24400856921733
+glass-presentation returned 275 24400865991524 true
+glass-presentation shown 274 24400866077767 24400855952198 0 0 0
+slider-trace 24400872853660 paint 265 60
+glass-presentation request 276 265 24400873028944
+glass-presentation returned 276 24400881743824 true
+glass-presentation shown 275 24400881858998 24400872196377 0 0 0
+slider-trace 24400889043546 paint 266 60
+glass-presentation request 277 266 24400889225768
+glass-presentation returned 277 24400898146211 true
+glass-presentation shown 276 24400898232915 24400888325221 0 0 0
+slider-trace 24400905124195 paint 267 60
+glass-presentation request 278 267 24400905292278
+glass-presentation returned 278 24400915064602 true
+glass-presentation shown 277 24400915152257 24400904453410 0 0 0
+slider-trace 24400921260549 paint 268 60
+glass-presentation request 279 268 24400921456314
+glass-presentation returned 279 24400929933303 true
+glass-presentation shown 278 24400930019405 24400920583604 0 0 0
+slider-trace 24400937357398 paint 269 60
+glass-presentation request 280 269 24400937522834
+glass-presentation returned 280 24400946356352 true
+glass-presentation shown 279 24400946442104 24400936712791 0 0 0
+glass-presentation request 281 269 24400953044471
+glass-presentation returned 281 24400961606826 true
+glass-presentation shown 280 24400961682319 24400952871973 0 0 0
+glass-presentation request 282 269 24400969160673
+glass-presentation returned 282 24400977916032 true
+glass-presentation shown 281 24400977987118 24400968997168 0 0 0
+glass-presentation request 283 269 24400985308955
+glass-presentation returned 283 24400993823883 true
+glass-presentation shown 282 24400993895495 24400985127644 0 0 0
+glass-presentation request 284 269 24401001445741
+glass-presentation returned 284 24401010183996 true
+glass-presentation shown 283 24401010254605 24401001277946 0 0 0
+glass-presentation request 285 269 24401021715852
+glass-presentation returned 285 24401034095021 true
+glass-presentation shown 284 24401034165174 24401021540704 0 0 0
+slider-trace 24401034199818 move 0 195
+slider-trace 24401034234239 value 0 55
+slider-trace 24401045894968 move 0 185
+slider-trace 24401045939888 value 0 50
+slider-trace 24401050708094 paint 270 50
+glass-presentation request 286 270 24401051019521
+glass-presentation returned 286 24401060226497 true
+glass-presentation shown 285 24401060313483 24401049581517 0 0 0
+slider-trace 24401062417463 move 0 175
+slider-trace 24401066381777 paint 271 50
+glass-presentation request 287 271 24401066564821
+glass-presentation returned 287 24401075050744 true
+glass-presentation shown 286 24401075137649 24401065706463 0 0 0
+slider-trace 24401078888804 move 0 165
+slider-trace 24401078931724 value 0 45
+slider-trace 24401083144188 paint 272 45
+glass-presentation request 288 272 24401083414988
+glass-presentation returned 288 24401094306235 true
+glass-presentation shown 287 24401094392851 24401081864092 0 0 0
+slider-trace 24401095415491 move 0 155
+slider-trace 24401095455003 value 0 40
+slider-trace 24401099049487 paint 273 40
+glass-presentation request 289 273 24401099313678
+glass-presentation returned 289 24401110236785 true
+glass-presentation shown 288 24401110324484 24401097994025 0 0 0
+slider-trace 24401111872696 move 0 145
+slider-trace 24401111913426 value 0 35
+slider-trace 24401116299021 paint 274 35
+glass-presentation request 290 274 24401116627680
+glass-presentation returned 290 24401130927977 true
+glass-presentation shown 289 24401131070340 24401114405031 0 0 0
+slider-trace 24401131102006 move 0 135
+slider-trace 24401131135674 value 0 30
+slider-trace 24401146087410 move 0 125
+slider-trace 24401147758139 paint 275 30
+glass-presentation request 291 275 24401148184722
+glass-presentation returned 291 24401159010617 true
+glass-presentation shown 290 24401159099661 24401146593259 0 0 0
+slider-trace 24401162569069 move 0 115
+slider-trace 24401162621857 value 0 25
+slider-trace 24401163959325 paint 276 25
+glass-presentation request 292 276 24401164265866
+glass-presentation returned 292 24401174666776 true
+glass-presentation shown 291 24401174755483 24401162730444 0 0 0
+slider-trace 24401179707232 paint 277 25
+glass-presentation request 293 277 24401179929839
+glass-presentation returned 293 24401190577436 true
+glass-presentation shown 292 24401190664302 24401178876389 0 0 0
+slider-trace 24401190693749 move 0 105
+slider-trace 24401190726991 value 0 20
+slider-trace 24401196193535 paint 278 20
+glass-presentation request 294 278 24401196452884
+glass-presentation returned 294 24401206928288 true
+glass-presentation shown 293 24401207014552 24401195000980 0 0 0
+slider-trace 24401212905739 paint 279 20
+glass-presentation request 295 279 24401213083814
+glass-presentation returned 295 24401223579161 true
+glass-presentation shown 294 24401223665225 24401211305586 0 0 0
+slider-trace 24401233480813 paint 280 20
+glass-presentation request 296 280 24401233657451
+glass-presentation returned 296 24401253389327 true
+glass-presentation shown 295 24401253483957 24401231927141 0 0 0
+slider-trace 24401263782331 paint 281 20
+glass-presentation request 297 281 24401263996655
+glass-presentation returned 297 24401275052141 true
+glass-presentation shown 296 24401275200511 24401263094965 0 0 0
+slider-trace 24401280056640 paint 282 20
+glass-presentation request 298 282 24401280240356
+glass-presentation returned 298 24401290483849 true
+glass-presentation shown 297 24401290570375 24401279240666 0 0 0
+slider-trace 24401296095616 paint 283 20
+glass-presentation request 299 283 24401296274399
+glass-presentation returned 299 24401306557398 true
+glass-presentation shown 298 24401306645042 24401295366588 0 0 0
+slider-trace 24401312342653 paint 284 20
+glass-presentation request 300 284 24401312512115
+glass-presentation returned 300 24401323488157 true
+glass-presentation shown 299 24401323574568 24401311555550 0 0 0
+slider-trace 24401328390621 paint 285 20
+glass-presentation request 301 285 24401328559707
+glass-presentation returned 301 24401339612892 true
+glass-presentation shown 300 24401339931610 24401327674487 0 0 0
+slider-trace 24401349038816 paint 286 20
+glass-presentation request 302 286 24401349259176
+glass-presentation returned 302 24401368106993 true
+glass-presentation shown 301 24401368217128 24401348185869 0 0 0
+slider-trace 24401368796898 paint 287 20
+glass-presentation request 303 287 24401369012665
+glass-presentation returned 303 24401379689316 true
+glass-presentation shown 302 24401379775047 24401368253256 0 0 0
+slider-trace 24401385724478 paint 288 20
+glass-presentation request 304 288 24401385941866
+glass-presentation returned 304 24401396755104 true
+glass-presentation shown 303 24401396862839 24401384412833 0 0 0
+slider-trace 24401405753391 paint 289 20
+glass-presentation request 305 289 24401405984046
+glass-presentation returned 305 24401420035265 true
+glass-presentation shown 304 24401420146436 24401404221370 0 0 0
+slider-trace 24401420721102 paint 290 20
+glass-presentation request 306 290 24401420938231
+glass-presentation returned 306 24401431306595 true
+glass-presentation shown 305 24401431393409 24401420174653 0 0 0
+slider-trace 24401436972079 paint 291 20
+glass-presentation request 307 291 24401437144489
+glass-presentation returned 307 24401448149830 true
+glass-presentation shown 306 24401448235887 24401436293946 0 0 0
+slider-trace 24401453087687 paint 292 20
+glass-presentation request 308 292 24401453257702
+glass-presentation returned 308 24401464101274 true
+glass-presentation shown 307 24401464187836 24401452413917 0 0 0
+slider-trace 24401469218106 paint 293 20
+glass-presentation request 309 293 24401469385781
+glass-presentation returned 309 24401480318092 true
+glass-presentation shown 308 24401480405241 24401468535746 0 0 0
+slider-trace 24401486945985 paint 294 20
+glass-presentation request 310 294 24401487119553
+glass-presentation returned 310 24401497690902 true
+glass-presentation shown 309 24401497779223 24401484664301 0 0 0
+slider-trace 24401501453292 paint 295 20
+glass-presentation request 311 295 24401501616883
+glass-presentation returned 311 24401511835988 true
+glass-presentation shown 310 24401511922459 24401500797768 0 0 0
+slider-trace 24401517588307 paint 296 20
+glass-presentation request 312 296 24401517761698
+glass-presentation returned 312 24401528589663 true
+glass-presentation shown 311 24401528675909 24401516941447 0 0 0
+slider-trace 24401533697864 paint 297 20
+glass-presentation request 313 297 24401533913362
+glass-presentation returned 313 24401544471697 true
+glass-presentation shown 312 24401544559312 24401533066241 0 0 0
+slider-trace 24401549869915 paint 298 20
+glass-presentation request 314 298 24401550044717
+glass-presentation returned 314 24401560739813 true
+glass-presentation shown 313 24401560853874 24401549200236 0 0 0
+slider-trace 24401566092158 paint 299 20
+glass-presentation request 315 299 24401566263051
+glass-presentation returned 315 24401577538860 true
+glass-presentation shown 314 24401577624717 24401565359991 0 0 0
+glass-presentation request 316 299 24401581668376
+glass-presentation returned 316 24401592845109 true
+glass-presentation shown 315 24401592917827 24401581495409 0 0 0
+glass-presentation request 317 299 24401597797605
+glass-presentation returned 317 24401608597579 true
+glass-presentation shown 316 24401608668264 24401597620913 0 0 0
+glass-presentation request 318 299 24401613958983
+glass-presentation returned 318 24401625667422 true
+glass-presentation shown 317 24401625738284 24401613746203 0 0 0
+glass-presentation request 319 299 24401634242179
+glass-presentation returned 319 24401650277678 true
+glass-presentation shown 318 24401650353142 24401634039971 0 0 0
+glass-presentation request 320 299 24401650675145
+glass-presentation returned 320 24401662115394 true
+glass-presentation shown 319 24401662185443 24401650490657 0 0 0
+slider-trace 24401662221785 move 0 115
+slider-trace 24401662256451 value 0 25
+slider-trace 24401667926445 paint 300 25
+glass-presentation request 321 300 24401668249240
+glass-presentation returned 321 24401679740190 true
+glass-presentation shown 320 24401679854059 24401666616491 0 0 0
+slider-trace 24401679930990 move 0 125
+slider-trace 24401679964997 value 0 30
+slider-trace 24401683852437 paint 301 30
+glass-presentation request 322 301 24401684156948
+glass-presentation returned 322 24401695577069 true
+glass-presentation shown 321 24401695662670 24401682740816 0 0 0
+slider-trace 24401695694444 move 0 135
+slider-trace 24401699506522 paint 302 30
+glass-presentation request 323 302 24401699672581
+glass-presentation returned 323 24401710325298 true
+glass-presentation shown 322 24401710409235 24401698890492 0 0 0
+slider-trace 24401710438922 move 0 145
+slider-trace 24401710472052 value 0 35
+slider-trace 24401716281783 paint 303 35
+glass-presentation request 324 303 24401716565660
+glass-presentation returned 324 24401727376384 true
+glass-presentation shown 323 24401727462369 24401715083085 0 0 0
+slider-trace 24401727492373 move 0 155
+slider-trace 24401727525854 value 0 40
+slider-trace 24401732434457 paint 304 40
+glass-presentation request 325 304 24401732705556
+glass-presentation returned 325 24401744249627 true
+glass-presentation shown 324 24401744335534 24401731209802 0 0 0
+slider-trace 24401744365137 move 0 165
+slider-trace 24401744398858 value 0 45
+slider-trace 24401748480926 paint 305 45
+glass-presentation request 326 305 24401748748793
+glass-presentation returned 326 24401759312864 true
+glass-presentation shown 325 24401759397477 24401747346014 0 0 0
+slider-trace 24401759426842 move 0 175
+slider-trace 24401759460112 value 0 50
+slider-trace 24401764614071 paint 306 50
+glass-presentation request 327 306 24401764913503
+glass-presentation returned 327 24401774168183 true
+glass-presentation shown 326 24401774252739 24401763481078 0 0 0
+slider-trace 24401774282445 move 0 185
+slider-trace 24401780333331 paint 307 50
+glass-presentation request 328 307 24401780504823
+glass-presentation returned 328 24401789195639 true
+glass-presentation shown 327 24401789280515 24401779608109 0 0 0
+slider-trace 24401789310069 move 0 195
+slider-trace 24401789343091 value 0 55
+slider-trace 24401796863666 paint 308 55
+glass-presentation request 329 308 24401797130854
+glass-presentation returned 329 24401805678694 true
+glass-presentation shown 328 24401805763070 24401795736994 0 0 0
+slider-trace 24401805792336 move 0 205
+slider-trace 24401805858110 value 0 60
+slider-trace 24401812994843 paint 309 60
+glass-presentation request 330 309 24401813260744
+glass-presentation returned 330 24401822010016 true
+glass-presentation shown 329 24401822096408 24401811895758 0 0 0
+slider-trace 24401828682822 paint 310 60
+glass-presentation request 331 310 24401828996478
+glass-presentation returned 331 24401838925118 true
+glass-presentation shown 330 24401839080647 24401828080406 0 0 0
+slider-trace 24401849116224 paint 311 60
+glass-presentation request 332 311 24401849343603
+glass-presentation returned 332 24401860142433 true
+glass-presentation shown 331 24401860236729 24401848225383 0 0 0
+slider-trace 24401860967845 paint 312 60
+glass-presentation request 333 312 24401861137105
+glass-presentation returned 333 24401871191758 true
+glass-presentation shown 332 24401871277516 24401860340803 0 0 0
+slider-trace 24401881245868 paint 313 60
+glass-presentation request 334 313 24401881429947
+glass-presentation returned 334 24401894345551 true
+glass-presentation shown 333 24401894454394 24401880474752 0 0 0
+slider-trace 24401895088232 paint 314 60
+glass-presentation request 335 314 24401895252047
+glass-presentation returned 335 24401903662652 true
+glass-presentation shown 334 24401903749805 24401894486059 0 0 0
+slider-trace 24401911446451 paint 315 60
+glass-presentation request 336 315 24401911623746
+glass-presentation returned 336 24401921191763 true
+glass-presentation shown 335 24401921279255 24401910613112 0 0 0
+slider-trace 24401927385627 paint 316 60
+glass-presentation request 337 316 24401927550874
+glass-presentation returned 337 24401936431139 true
+glass-presentation shown 336 24401936517596 24401926741763 0 0 0
+slider-trace 24401943575294 paint 317 60
+glass-presentation request 338 317 24401943741154
+glass-presentation returned 338 24401952252361 true
+glass-presentation shown 337 24401952345844 24401942893486 0 0 0
+slider-trace 24401959965388 paint 318 60
+glass-presentation request 339 318 24401960228921
+glass-presentation returned 339 24401969044245 true
+glass-presentation shown 338 24401969130345 24401959020583 0 0 0
+slider-trace 24401979930141 paint 319 60
+glass-presentation request 340 319 24401980215261
+glass-presentation returned 340 24401991283079 true
+glass-presentation shown 339 24401991398436 24401978937212 0 0 0
+slider-trace 24401992097386 paint 320 60
+glass-presentation request 341 320 24401992276062
+glass-presentation returned 341 24402000632036 true
+glass-presentation shown 340 24402000718870 24401991415051 0 0 0
+slider-trace 24402008280488 paint 321 60
+glass-presentation request 342 321 24402008453846
+glass-presentation returned 342 24402018024536 true
+glass-presentation shown 341 24402018110325 24402007541530 0 0 0
+slider-trace 24402028160831 paint 322 60
+glass-presentation request 343 322 24402028345858
+glass-presentation returned 343 24402039473914 true
+glass-presentation shown 342 24402039560329 24402027400416 0 0 0
+slider-trace 24402040584930 paint 323 60
+glass-presentation request 344 323 24402040759379
+glass-presentation returned 344 24402049555235 true
+glass-presentation shown 343 24402049642780 24402039836446 0 0 0
+slider-trace 24402056605212 paint 324 60
+glass-presentation request 345 324 24402056770055
+glass-presentation returned 345 24402065484748 true
+glass-presentation shown 344 24402065572130 24402055931094 0 0 0
+slider-trace 24402072722181 paint 325 60
+glass-presentation request 346 325 24402072938110
+glass-presentation returned 346 24402081709438 true
+glass-presentation shown 345 24402081797920 24402072116107 0 0 0
+slider-trace 24402088934545 paint 326 60
+glass-presentation request 347 326 24402089118194
+glass-presentation returned 347 24402097965628 true
+glass-presentation shown 346 24402098052931 24402088243854 0 0 0
+slider-trace 24402105037912 paint 327 60
+glass-presentation request 348 327 24402105208796
+glass-presentation returned 348 24402113565351 true
+glass-presentation shown 347 24402113651739 24402104371394 0 0 0
+slider-trace 24402121203254 paint 328 60
+glass-presentation request 349 328 24402121393431
+glass-presentation returned 349 24402130222340 true
+glass-presentation shown 348 24402130308692 24402120500286 0 0 0
+slider-trace 24402137369331 paint 329 60
+glass-presentation request 350 329 24402137536905
+glass-presentation returned 350 24402146508167 true
+glass-presentation shown 349 24402146595530 24402136629159 0 0 0
+slider-trace 24402153404342 paint 330 60
+glass-presentation request 351 330 24402153569267
+glass-presentation returned 351 24402162407824 true
+glass-presentation shown 350 24402162493653 24402152752880 0 0 0
+slider-trace 24402169534702 paint 331 60
+glass-presentation request 352 331 24402169699644
+glass-presentation returned 352 24402178129960 true
+glass-presentation shown 351 24402178216187 24402168914019 0 0 0
+glass-presentation request 353 331 24402185222201
+glass-presentation returned 353 24402194104346 true
+glass-presentation shown 352 24402194176651 24402185042965 0 0 0
+glass-presentation request 354 331 24402201347452
+glass-presentation returned 354 24402211046768 true
+glass-presentation shown 353 24402211117350 24402201175978 0 0 0
+glass-presentation request 355 331 24402217477463
+glass-presentation returned 355 24402225845168 true
+glass-presentation shown 354 24402225917548 24402217304778 0 0 0
+glass-presentation request 356 331 24402233615200
+glass-presentation returned 356 24402242418816 true
+glass-presentation shown 355 24402242495555 24402233447085 0 0 0
+glass-presentation request 357 331 24402253870354
+glass-presentation returned 357 24402265849864 true
+glass-presentation shown 356 24402265920731 24402253651082 0 0 0
+slider-trace 24402265961929 move 0 195
+slider-trace 24402266003727 value 0 55
+slider-trace 24402278148620 move 0 185
+slider-trace 24402278194710 value 0 50
+slider-trace 24402283124928 paint 332 50
+glass-presentation request 358 332 24402283409297
+glass-presentation returned 358 24402292352820 true
+glass-presentation shown 357 24402292449781 24402281881314 0 0 0
+slider-trace 24402294617261 move 0 175
+slider-trace 24402298632957 paint 333 50
+glass-presentation request 359 333 24402298850076
+glass-presentation returned 359 24402307534265 true
+glass-presentation shown 358 24402307622874 24402298011326 0 0 0
+slider-trace 24402310883476 move 0 165
+slider-trace 24402310925928 value 0 45
+slider-trace 24402315260558 paint 334 45
+glass-presentation request 360 334 24402315549610
+glass-presentation returned 360 24402326656975 true
+glass-presentation shown 359 24402326746283 24402314149858 0 0 0
+slider-trace 24402327272046 move 0 155
+slider-trace 24402327312493 value 0 40
+slider-trace 24402331392093 paint 335 40
+glass-presentation request 361 335 24402331661490
+glass-presentation returned 361 24402343111028 true
+glass-presentation shown 360 24402343201239 24402330282262 0 0 0
+slider-trace 24402343693876 move 0 145
+slider-trace 24402343733647 value 0 35
+slider-trace 24402347551802 paint 336 35
+glass-presentation request 362 336 24402347848609
+glass-presentation returned 362 24402358562265 true
+glass-presentation shown 361 24402358651201 24402346439579 0 0 0
+slider-trace 24402359924202 move 0 135
+slider-trace 24402359964347 value 0 30
+slider-trace 24402363594211 paint 337 30
+glass-presentation request 363 337 24402363923638
+glass-presentation returned 363 24402374691800 true
+glass-presentation shown 362 24402374781069 24402362549930 0 0 0
+slider-trace 24402376394948 move 0 125
+slider-trace 24402379334953 paint 338 30
+glass-presentation request 364 338 24402379501405
+glass-presentation returned 364 24402390267798 true
+glass-presentation shown 363 24402390357321 24402378677265 0 0 0
+slider-trace 24402392700018 move 0 115
+slider-trace 24402392743359 value 0 25
+slider-trace 24402395890279 paint 339 25
+glass-presentation request 365 339 24402396192102
+glass-presentation returned 365 24402420380332 true
+glass-presentation shown 364 24402422949946 24402394841132 0 0 0
+slider-trace 24402423063842 move 0 105
+slider-trace 24402423548353 value 0 20
+slider-trace 24402443410528 paint 340 20
+glass-presentation request 366 340 24402444061646
+glass-presentation returned 366 24402465005030 true
+glass-presentation shown 365 24402465100118 24402440694281 0 0 0
+slider-trace 24402476962837 paint 341 20
+glass-presentation request 367 341 24402477196135
+glass-presentation returned 367 24402491202904 true
+glass-presentation shown 366 24402491291862 24402476059471 0 0 0
+slider-trace 24402497886047 paint 342 20
+glass-presentation request 368 342 24402498125883
+glass-presentation returned 368 24402511136215 true
+glass-presentation shown 367 24402511234081 24402496992367 0 0 0
+slider-trace 24402511957482 paint 343 20
+glass-presentation request 369 343 24402512198734
+glass-presentation returned 369 24402523699580 true
+glass-presentation shown 368 24402523790467 24402511306348 0 0 0
+slider-trace 24402528153173 paint 344 20
+glass-presentation request 370 344 24402528328338
+glass-presentation returned 370 24402539412911 true
+glass-presentation shown 369 24402539503271 24402527430252 0 0 0
+slider-trace 24402544328505 paint 345 20
+glass-presentation request 371 345 24402544498046
+glass-presentation returned 371 24402555557684 true
+glass-presentation shown 370 24402555647836 24402543571800 0 0 0
+slider-trace 24402560720361 paint 346 20
+glass-presentation request 372 346 24402561030150
+glass-presentation returned 372 24402573635760 true
+glass-presentation shown 371 24402573731289 24402559701551 0 0 0
+slider-trace 24402580629940 paint 347 20
+glass-presentation request 373 347 24402580900368
+glass-presentation returned 373 24402593751363 true
+glass-presentation shown 372 24402594002923 24402579606868 0 0 0
+slider-trace 24402594591217 paint 348 20
+glass-presentation request 374 348 24402594754353
+glass-presentation returned 374 24402605385129 true
+glass-presentation shown 373 24402605535012 24402593727299 0 0 0
+slider-trace 24402610494406 paint 349 20
+glass-presentation request 375 349 24402610658775
+glass-presentation returned 375 24402622404585 true
+glass-presentation shown 374 24402622556854 24402609885752 0 0 0
+slider-trace 24402631231243 paint 350 20
+glass-presentation request 376 350 24402631413872
+glass-presentation returned 376 24402646525314 true
+glass-presentation shown 375 24402646604517 24402629559226 0 0 0
+slider-trace 24402647543605 paint 351 20
+glass-presentation request 377 351 24402647710153
+glass-presentation returned 377 24402658180765 true
+glass-presentation shown 376 24402658267902 24402646767629 0 0 0
+slider-trace 24402663762804 paint 352 20
+glass-presentation request 378 352 24402663965606
+glass-presentation returned 378 24402675021491 true
+glass-presentation shown 377 24402675108087 24402662945922 0 0 0
+slider-trace 24402679696239 paint 353 20
+glass-presentation request 379 353 24402679909449
+glass-presentation returned 379 24402691391404 true
+glass-presentation shown 378 24402691477928 24402679073196 0 0 0
+slider-trace 24402695895816 paint 354 20
+glass-presentation request 380 354 24402696245715
+glass-presentation returned 380 24402706666578 true
+glass-presentation shown 379 24402706752497 24402695210314 0 0 0
+slider-trace 24402712076851 paint 355 20
+glass-presentation request 381 355 24402712258475
+glass-presentation returned 381 24402722920800 true
+glass-presentation shown 380 24402723006869 24402711335532 0 0 0
+slider-trace 24402728205604 paint 356 20
+glass-presentation request 382 356 24402728380586
+glass-presentation returned 382 24402739337370 true
+glass-presentation shown 381 24402739423126 24402727463343 0 0 0
+slider-trace 24402744426348 paint 357 20
+glass-presentation request 383 357 24402744593279
+glass-presentation returned 383 24402755023096 true
+glass-presentation shown 382 24402755109057 24402743609772 0 0 0
+slider-trace 24402760448029 paint 358 20
+glass-presentation request 384 358 24402760616070
+glass-presentation returned 384 24402771486490 true
+glass-presentation shown 383 24402771572826 24402759738517 0 0 0
+slider-trace 24402776553627 paint 359 20
+glass-presentation request 385 359 24402776719910
+glass-presentation returned 385 24402787128748 true
+glass-presentation shown 384 24402787214996 24402775895840 0 0 0
+slider-trace 24402792677990 paint 360 20
+glass-presentation request 386 360 24402792895160
+glass-presentation returned 386 24402803126182 true
+glass-presentation shown 385 24402803212948 24402792075257 0 0 0
+glass-presentation request 387 360 24402808362513
+glass-presentation returned 387 24402819088524 true
+glass-presentation shown 386 24402819159132 24402808199970 0 0 0
+glass-presentation request 388 360 24402824559430
+glass-presentation returned 388 24402835494451 true
+glass-presentation shown 387 24402835565648 24402824326219 0 0 0
+glass-presentation request 389 360 24402840617279
+glass-presentation returned 389 24402853090921 true
+glass-presentation shown 388 24402853162281 24402840453476 0 0 0
+glass-presentation request 390 360 24402863418989
+glass-presentation returned 390 24402883374058 true
+glass-presentation shown 389 24402883455235 24402863263611 0 0 0
+glass-presentation request 391 360 24402883854763
+glass-presentation returned 391 24402894784720 true
+glass-presentation shown 390 24402894880882 24402883525247 0 0 0
+slider-trace 24402894914762 move 0 115
+slider-trace 24402894949441 value 0 25
+slider-trace 24402901142915 paint 361 25
+glass-presentation request 392 361 24402901372236
+glass-presentation returned 392 24402912135474 true
+glass-presentation shown 391 24402912220580 24402899667440 0 0 0
+slider-trace 24402912251249 move 0 125
+slider-trace 24402912284360 value 0 30
+slider-trace 24402917350679 paint 362 30
+glass-presentation request 393 362 24402917851804
+glass-presentation returned 393 24402928419657 true
+glass-presentation shown 392 24402928505536 24402915939312 0 0 0
+slider-trace 24402928535327 move 0 135
+slider-trace 24402932735042 paint 363 30
+glass-presentation request 394 363 24402932955630
+glass-presentation returned 394 24402943925625 true
+glass-presentation shown 393 24402944044048 24402932122991 0 0 0
+slider-trace 24402944197697 move 0 145
+slider-trace 24402944234650 value 0 35
+slider-trace 24402949319602 paint 364 35
+glass-presentation request 395 364 24402949892429
+glass-presentation returned 395 24402962896912 true
+glass-presentation shown 394 24402963109912 24402948251302 0 0 0
+slider-trace 24402963142273 move 0 155
+slider-trace 24402963176027 value 0 40
+slider-trace 24402965433156 paint 365 40
+glass-presentation request 396 365 24402965946702
+glass-presentation returned 396 24402976747667 true
+glass-presentation shown 395 24402976863475 24402964377633 0 0 0
+slider-trace 24402976893719 move 0 165
+slider-trace 24402976927383 value 0 45
+slider-trace 24402981586427 paint 366 45
+glass-presentation request 397 366 24402982097729
+glass-presentation returned 397 24402993067681 true
+glass-presentation shown 396 24402993152444 24402980503808 0 0 0
+slider-trace 24402993182324 move 0 175
+slider-trace 24402993215810 value 0 50
+slider-trace 24402997640820 paint 367 50
+glass-presentation request 398 367 24402998140475
+glass-presentation returned 398 24403006538382 true
+glass-presentation shown 397 24403006623067 24402996626399 0 0 0
+slider-trace 24403006652224 move 0 185
+slider-trace 24403013408477 paint 368 50
+glass-presentation request 399 368 24403013574444
+glass-presentation returned 399 24403022183687 true
+glass-presentation shown 398 24403022267689 24403012755307 0 0 0
+slider-trace 24403022296953 move 0 195
+slider-trace 24403022329965 value 0 55
+slider-trace 24403030100586 paint 369 55
+glass-presentation request 400 369 24403030622747
+glass-presentation returned 400 24403039608995 true
+glass-presentation shown 399 24403039695212 24403028911677 0 0 0
+slider-trace 24403039724740 move 0 205
+slider-trace 24403039757983 value 0 60
+slider-trace 24403046285572 paint 370 60
+glass-presentation request 401 370 24403046741030
+glass-presentation returned 401 24403055393750 true
+glass-presentation shown 400 24403055479607 24403045182069 0 0 0
+slider-trace 24403061988780 paint 371 60
+glass-presentation request 402 371 24403062163068
+glass-presentation returned 402 24403071937502 true
+glass-presentation shown 401 24403072056348 24403061302455 0 0 0
+slider-trace 24403083357232 paint 372 60
+glass-presentation request 403 372 24403083587833
+glass-presentation returned 403 24403097012593 true
+glass-presentation shown 402 24403097106689 24403082418626 0 0 0
+slider-trace 24403112548768 paint 373 60
+glass-presentation request 404 373 24403112713759
+glass-presentation returned 404 24403122047084 true
+glass-presentation shown 403 24403122134809 24403111868492 0 0 0
+slider-trace 24403133350690 paint 374 60
+glass-presentation request 405 374 24403133533961
+glass-presentation returned 405 24403142335341 true
+glass-presentation shown 404 24403142448559 24403132650239 0 0 0
+slider-trace 24403149562085 paint 375 60
+glass-presentation request 406 375 24403149743518
+glass-presentation returned 406 24403159355245 true
+glass-presentation shown 405 24403159442968 24403148781680 0 0 0
+slider-trace 24403165637673 paint 376 60
+glass-presentation request 407 376 24403165858571
+glass-presentation returned 407 24403174573160 true
+glass-presentation shown 406 24403174660355 24403164932484 0 0 0
+slider-trace 24403181681113 paint 377 60
+glass-presentation request 408 377 24403181894917
+glass-presentation returned 408 24403192569844 true
+glass-presentation shown 407 24403192678938 24403181054097 0 0 0
+slider-trace 24403203048652 paint 378 60
+glass-presentation request 409 378 24403203401521
+glass-presentation returned 409 24403215319531 true
+glass-presentation shown 408 24403215428715 24403201906678 0 0 0
+slider-trace 24403216126515 paint 379 60
+glass-presentation request 410 379 24403216303827
+glass-presentation returned 410 24403224678550 true
+glass-presentation shown 409 24403224764887 24403215461386 0 0 0
+slider-trace 24403232479782 paint 380 60
+glass-presentation request 411 380 24403232659815
+glass-presentation returned 411 24403242824556 true
+glass-presentation shown 410 24403242911177 24403231607177 0 0 0
+slider-trace 24403252401179 paint 381 60
+glass-presentation request 412 381 24403252580413
+glass-presentation returned 412 24403263722094 true
+glass-presentation shown 411 24403263858799 24403251661366 0 0 0
+slider-trace 24403264537682 paint 382 60
+glass-presentation request 413 382 24403264703487
+glass-presentation returned 413 24403273503331 true
+glass-presentation shown 412 24403273718934 24403263939193 0 0 0
+slider-trace 24403280745104 paint 383 60
+glass-presentation request 414 383 24403281006325
+glass-presentation returned 414 24403289889044 true
+glass-presentation shown 413 24403290035827 24403280111963 0 0 0
+slider-trace 24403296954618 paint 384 60
+glass-presentation request 415 384 24403297137648
+glass-presentation returned 415 24403305936491 true
+glass-presentation shown 414 24403306023349 24403296235100 0 0 0
+slider-trace 24403313045374 paint 385 60
+glass-presentation request 416 385 24403313216446
+glass-presentation returned 416 24403321716814 true
+glass-presentation shown 415 24403321832488 24403312361845 0 0 0
+slider-trace 24403329232047 paint 386 60
+glass-presentation request 417 386 24403329415481
+glass-presentation returned 417 24403338261350 true
+glass-presentation shown 416 24403338347537 24403328496126 0 0 0
+slider-trace 24403345492093 paint 387 60
+glass-presentation request 418 387 24403345840493
+glass-presentation returned 418 24403354594582 true
+glass-presentation shown 417 24403354680455 24403344633679 0 0 0
+slider-trace 24403361417905 paint 388 60
+glass-presentation request 419 388 24403361582609
+glass-presentation returned 419 24403370180042 true
+glass-presentation shown 418 24403370265799 24403360769688 0 0 0
+slider-trace 24403377538184 paint 389 60
+glass-presentation request 420 389 24403377711642
+glass-presentation returned 420 24403386608534 true
+glass-presentation shown 419 24403386696261 24403376922160 0 0 0
+slider-trace 24403395834049 paint 390 60
+glass-presentation request 421 390 24403396072773
+glass-presentation returned 421 24403404462652 true
+glass-presentation shown 420 24403404550094 24403393064618 0 0 0
+slider-trace 24403409866624 paint 391 60
+glass-presentation request 422 391 24403410042344
+glass-presentation returned 422 24403420387405 true
+glass-presentation shown 421 24403420474538 24403409199913 0 0 0
+glass-presentation request 423 391 24403425518581
+glass-presentation returned 423 24403435476673 true
+glass-presentation shown 422 24403435547258 24403425334946 0 0 0
+glass-presentation request 424 391 24403441630132
+glass-presentation returned 424 24403450312271 true
+glass-presentation shown 423 24403450382571 24403441464446 0 0 0
+glass-presentation request 425 391 24403457777838
+glass-presentation returned 425 24403469919486 true
+glass-presentation shown 424 24403469992429 24403457597994 0 0 0
+glass-presentation request 426 391 24403477978570
+glass-presentation returned 426 24403491198967 true
+glass-presentation shown 425 24403491288899 24403477767924 0 0 0
+slider-trace 24403492042778 paint 392 60
+glass-presentation request 427 392 24403492226612
+glass-presentation returned 427 24403501574153 true
+glass-presentation shown 426 24403501660132 24403491332689 0 0 0
+slider-trace 24403508298488 paint 393 60
+glass-presentation request 428 393 24403508488762
+glass-presentation returned 428 24403518018531 true
+glass-presentation shown 427 24403518103876 24403507458017 0 0 0
+slider-trace 24403524332732 paint 394 60
+glass-presentation request 429 394 24403524501857
+glass-presentation returned 429 24403532915107 true
+glass-presentation shown 428 24403533001921 24403523601061 0 0 0
+slider-trace 24403540600568 paint 395 60
+glass-presentation request 430 395 24403540786449
+glass-presentation returned 430 24403549774686 true
+glass-presentation shown 429 24403549888816 24403539729614 0 0 0
+slider-trace 24403556555077 paint 396 60
+glass-presentation request 431 396 24403556720720
+glass-presentation returned 431 24403565922452 true
+glass-presentation shown 430 24403566008492 24403555882964 0 0 0
+slider-trace 24403572690182 paint 397 60
+glass-presentation request 432 397 24403572911697
+glass-presentation returned 432 24403581423197 true
+glass-presentation shown 431 24403581511255 24403572072445 0 0 0
+slider-trace 24403588876218 paint 398 60
+glass-presentation request 433 398 24403589062880
+glass-presentation returned 433 24403597778618 true
+glass-presentation shown 432 24403597891078 24403588198270 0 0 0
+slider-trace 24403605134057 paint 399 60
+glass-presentation request 434 399 24403605325571
+glass-presentation returned 434 24403613909232 true
+glass-presentation shown 433 24403613996736 24403604328921 0 0 0
+slider-trace 24403621144625 paint 400 60
+glass-presentation request 435 400 24403621312753
+glass-presentation returned 435 24403628604267 true
+glass-presentation shown 434 24403628689797 24403620473833 0 0 0
+glass-presentation request 436 400 24403637244061
+glass-presentation returned 436 24403645508469 true
+glass-presentation shown 435 24403645579380 24403637059543 0 0 0
+glass-presentation request 437 400 24403653363705
+glass-presentation returned 437 24403660990370 true
+glass-presentation shown 436 24403661061726 24403653190072 0 0 0
+glass-presentation request 438 400 24403669489957
+glass-presentation returned 438 24403677248780 true
+glass-presentation shown 437 24403677319405 24403669318046 0 0 0
+glass-presentation request 439 400 24403685615469
+glass-presentation returned 439 24403693467935 true
+glass-presentation shown 438 24403693539053 24403685447959 0 0 0
+glass-presentation request 440 400 24403701742720
+glass-presentation returned 440 24403709582341 true
+glass-presentation shown 439 24403709655051 24403701575520 0 0 0
+glass-presentation request 441 400 24403717900385
+glass-presentation returned 441 24403725305605 true
+glass-presentation shown 440 24403725376202 24403717701516 0 0 0
+glass-presentation request 442 400 24403734023870
+glass-presentation returned 442 24403742184616 true
+glass-presentation shown 441 24403742255886 24403733858095 0 0 0
+glass-presentation request 443 400 24403750152317
+glass-presentation returned 443 24403757704604 true
+glass-presentation shown 442 24403757775220 24403749987495 0 0 0
+glass-presentation request 444 400 24403766285361
+glass-presentation returned 444 24403773846344 true
+glass-presentation shown 443 24403773919776 24403766113130 0 0 0
+glass-presentation request 445 400 24403782418466
+glass-presentation returned 445 24403789786825 true
+glass-presentation shown 444 24403789880501 24403782249218 0 0 0
+glass-presentation request 446 400 24403798542733
+glass-presentation returned 446 24403805866107 true
+glass-presentation shown 445 24403805938837 24403798377478 0 0 0
+glass-presentation request 447 400 24403814692249
+glass-presentation returned 447 24403822146804 true
+glass-presentation shown 446 24403822216947 24403814513131 0 0 0
+glass-presentation request 448 400 24403830875226
+glass-presentation returned 448 24403838685623 true
+glass-presentation shown 447 24403838759525 24403830653974 0 0 0
+glass-presentation request 449 400 24403846987910
+glass-presentation returned 449 24403854947460 true
+glass-presentation shown 448 24403855088002 24403846785832 0 0 0
+glass-presentation request 450 400 24403863109815
+glass-presentation returned 450 24403870541209 true
+glass-presentation shown 449 24403870623576 24403862932963 0 0 0
+glass-presentation request 451 400 24403879324429
+glass-presentation returned 451 24403887233281 true
+glass-presentation shown 450 24403887313345 24403879069032 0 0 0
+glass-presentation request 452 400 24403899910421
+glass-presentation returned 452 24403911885299 true
+glass-presentation shown 451 24403911966557 24403899682724 0 0 0
+glass-presentation request 453 400 24403912217116
+glass-presentation returned 453 24403923414581 true
+glass-presentation shown 452 24403923486807 24403912085438 0 0 0
+glass-presentation request 454 400 24403928403223
+glass-presentation returned 454 24403937219024 true
+glass-presentation shown 453 24403937289871 24403928214704 0 0 0
+glass-presentation request 455 400 24403948947124
+glass-presentation returned 455 24403968395317 true
+glass-presentation shown 454 24403968476875 24403948736718 0 0 0
+glass-presentation request 456 400 24403968593276
+glass-presentation returned 456 24403980494974 true
+glass-presentation shown 455 24403980561249 24403968363943 0 0 0
+glass-presentation request 457 400 24403984623831
+glass-presentation returned 457 24404000165969 true
+glass-presentation shown 456 24404000244395 24403984489570 0 0 0
+glass-presentation request 458 400 24404000797286
+glass-presentation returned 458 24404012668960 true
+glass-presentation shown 457 24404012742695 24404000616284 0 0 0
+glass-presentation request 459 400 24404016949521
+glass-presentation returned 459 24404028531694 true
+glass-presentation shown 458 24404028603979 24404016742187 0 0 0
+glass-presentation request 460 400 24404033116863
+glass-presentation returned 460 24404048942568 true
+glass-presentation shown 459 24404049018717 24404032906637 0 0 0
+glass-presentation shown 460 24404049275870 24404049110306 0 0 0
+slider-trace 24404362998245 paint 401 60
+glass-presentation request 461 401 24404363378434
+glass-presentation returned 461 24404376713411 true
+glass-presentation shown 461 24404380576511 24404380340368 0 0 0

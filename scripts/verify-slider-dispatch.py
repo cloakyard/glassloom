@@ -39,7 +39,7 @@ def pack_run(source, dest):
         if name in ("window.log", "vulkan.txt"):
             lines = (source/name).read_text().splitlines()
             if name == "window.log":
-                keep = [line for line in lines if line.startswith(("slider-trace ", "glass-target "))]
+                keep = [line for line in lines if line.startswith(("slider-trace ", "glass-target ", "glass-presentation "))]
             else:
                 keep = [line for line in lines if "deviceName" in line]
             (dest/name).write_text("\n".join(keep) + "\n")

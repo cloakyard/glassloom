@@ -17,16 +17,20 @@ apply_patches() {
         "$PWD/patches/zed-linux-glass-lens.patch" "$PWD/patches/zed-linux-ordinary-surface.patch" \
         "$PWD/patches/zed-linux-glass-finish.patch" \
         "$PWD/patches/zed-linux-glass-group-edge.patch" \
-        "$PWD/patches/zed-linux-glass-group-shadow.patch"
+        "$PWD/patches/zed-linux-glass-group-shadow.patch" \
+        "$PWD/patches/zed-linux-presentation-probe.patch"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }
+install_file() {
+    if ! cmp -s "$1" "$2"; then
+        cp "$1" "$stage/payload"
+        mv -f "$stage/payload" "$2"
+    fi
+}
 install_payload() {
+    install_file ports/linux/renderer/glass_presentation.rs "$1/crates/gpui_linux/src/glass_presentation.rs"
     for src in ports/linux/renderer/copy.wgsl ports/linux/renderer/lifted.wgsl ports/linux/renderer/liquid_glass.rs shaders/glass.wgsl; do
-        target="$1/crates/gpui_wgpu/src/$(basename "$src")"
-        if ! cmp -s "$src" "$target"; then
-            cp "$src" "$stage/payload"
-            mv -f "$stage/payload" "$target"
-        fi
+        install_file "$src" "$1/crates/gpui_wgpu/src/$(basename "$src")"
     done
 }
 if [ -d "$dest" ]; then

@@ -1,0 +1,43 @@
+--- a/crates/gpui_linux/Cargo.toml
++++ b/crates/gpui_linux/Cargo.toml
+@@ -16,2 +16,3 @@
+ default = ["wayland", "x11"]
++glass-presentation-probe = ["wayland"]
+ test-support = ["gpui/test-support"]
+--- a/crates/gpui_linux/src/gpui_linux.rs
++++ b/crates/gpui_linux/src/gpui_linux.rs
+@@ -2,2 +2,4 @@
+ mod linux;
++#[cfg(feature = "glass-presentation-probe")]
++pub mod glass_presentation;
+
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -253,2 +253,4 @@
+     pub viewporter: Option<wp_viewporter::WpViewporter>,
++    #[cfg(feature = "glass-presentation-probe")]
++    pub presentation: Option<wayland_protocols::wp::presentation_time::client::wp_presentation::WpPresentation>,
+     pub fractional_scale_manager:
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -306,2 +306,4 @@
+             viewporter: globals.bind(&qh, 1..=1, ()).ok(),
++            #[cfg(feature = "glass-presentation-probe")]
++            presentation: globals.bind(&qh, 1..=1, ()).ok(),
+             fractional_scale_manager: globals.bind(&qh, 1..=1, ()).ok(),
+--- a/crates/gpui_linux/src/linux/wayland/window.rs
++++ b/crates/gpui_linux/src/linux/wayland/window.rs
+@@ -2084,3 +2084,12 @@
+         }
+-        if renderer.draw_on_window(scene, raw_window) {
++        #[cfg(feature = "glass-presentation-probe")]
++        let feedback = crate::glass_presentation::request(
++            &state.globals, &state.surface, state.handle.window_id(),
++        );
++        let drawn = renderer.draw_on_window(scene, raw_window);
++        #[cfg(feature = "glass-presentation-probe")]
++        if let Some(feedback) = feedback {
++            feedback.returned(drawn);
++        }
++        if drawn {
+             state.presentation = PresentationState::Presented;

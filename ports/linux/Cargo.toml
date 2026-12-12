@@ -10,6 +10,9 @@ publish = false
 
 [workspace]
 
+[features]
+presentation-probe = ["gpui_linux/glass-presentation-probe"]
+
 [lib]
 path = "../../crates/glassloom/src/lib.rs"
 

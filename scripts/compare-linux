@@ -29,6 +29,7 @@ switch_startup=0
 switch_turn=0
 switch_submit=0
 slider=0
+presentation=0
 load=0
 installed=0
 menu=0
@@ -192,6 +193,7 @@ elif [ "${1:-}" = --slider ]; then
     case "${1:-}" in
         --load) load=1; shift ;;
         --trace) example=slider_trace; shift ;;
+        --presentation) example=slider_trace; presentation=1; shift ;;
         --installed) installed=1; shift ;;
         --registry) installed=2; shift ;;
     esac
@@ -239,6 +241,7 @@ image=glassloom-linux-window
 docker build -t "$image" ports/linux
 binary="/build/debug/examples/$example"
 set -- --example "$example"
+if [ "$presentation" = 1 ]; then set -- "$@" --features presentation-probe; fi
 if [ "$installed" != 0 ]; then
     # The consumer check built this binary in the Linux target volume.
     binary=/build/debug/glassloom-app
@@ -306,17 +309,24 @@ if [ "$library_settling" = 1 ]; then
 fi
 if [ "$example" = slider_trace ]; then
     scale=2
-    for schedule in standard early painted; do
+    schedules="standard early painted"
+    if [ "$presentation" = 1 ]; then schedules="$schedules presented"; fi
+    for schedule in $schedules; do
         for appearance in light dark; do
             backends="x11 wayland"
             case "$appearance-$schedule" in dark-standard|light-early) backends="wayland x11" ;; esac
+            if [ "$presentation" = 1 ]; then backends=wayland; fi
             for backend in $backends; do
                 dir="$out/$schedule/$appearance/$backend"
                 run_window --cpuset-cpus=0,1 -e GLASS_SLIDER_LOAD=1 -e GLASS_SLIDER_TRACE=1 -e GLASS_SLIDER_TRACE_SCHEDULE="$schedule"
             done
         done
     done
-    "${PYTHON:-python3}" scripts/verify-slider-dispatch.py "$out"
+    if [ "$presentation" = 1 ]; then
+        "${PYTHON:-python3}" scripts/verify-slider-presentation.py "$out"
+    else
+        "${PYTHON:-python3}" scripts/verify-slider-dispatch.py "$out"
+    fi
     exit 0
 fi
 if [ "$load" = 1 ]; then

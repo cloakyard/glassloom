@@ -7,12 +7,13 @@ use glassloom::gpui::*;
 use rustix::time::{ClockId, clock_gettime};
 use std::{cell::Cell, rc::Rc};
 
-fn record(kind: &str, id: u32, value: f64) {
+fn monotonic_ns() -> u64 {
     let t = clock_gettime(ClockId::Monotonic);
-    eprintln!(
-        "slider-trace {} {kind} {id} {value}",
-        i128::from(t.tv_sec) * 1_000_000_000 + i128::from(t.tv_nsec)
-    );
+    t.tv_sec as u64 * 1_000_000_000 + t.tv_nsec as u64
+}
+
+fn record(kind: &str, id: u32, value: f64) {
+    eprintln!("slider-trace {} {kind} {id} {value}", monotonic_ns());
 }
 
 struct Trace {
@@ -62,6 +63,12 @@ impl Render for Trace {
                     ));
                 }
                 record("paint", id, value);
+                #[cfg(feature = "presentation-probe")]
+                gpui_linux::glass_presentation::mark_paint(
+                    w.window_handle().window_id(),
+                    id,
+                    monotonic_ns,
+                );
             },
         )
         .absolute()

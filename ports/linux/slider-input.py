@@ -12,16 +12,26 @@ from atspi_fixture import Atspi, descendants, eventually, example_application
 from pointer_fixture import fixture_pointer, read_frame, snapshot
 
 
-def wait_for_paint(log, after, value):
+def wait_for_target(log, after, value, schedule):
+    """Match the paint and its own presentation, ignoring unrelated commits."""
     deadline = time.monotonic() + 2
+    tags, requests = set(), set()
+    partial = ""
     while time.monotonic() < deadline:
-        for line in log.readlines():
+        *lines, partial = (partial + log.read()).split("\n")
+        for line in lines:
             parts = line.split()
             if (len(parts) == 5 and parts[0] == "slider-trace" and parts[2] == "paint"
                     and int(parts[1]) >= after and float(parts[4]) == value):
+                if schedule == "painted":
+                    return
+                tags.add(parts[3])
+            elif parts[:2] == ["glass-presentation", "request"] and parts[3] in tags:
+                requests.add(parts[2])
+            elif parts[:2] == ["glass-presentation", "shown"] and parts[2] in requests:
                 return
         time.sleep(.001)
-    raise TimeoutError(f"missing target paint for {value}%")
+    raise TimeoutError(f"missing {schedule} frame for {value}%")
 
 
 pid, backend, scale, geometry, out = sys.argv[1:]
@@ -81,7 +91,7 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
     load = os.environ.get("GLASS_SLIDER_LOAD") == "1"
     trace = os.environ.get("GLASS_SLIDER_TRACE") == "1"
     schedule = os.environ.get("GLASS_SLIDER_TRACE_SCHEDULE", "standard")
-    early = schedule in ("early", "painted")
+    early = schedule in ("early", "painted", "presented")
     legs = [("left", 205, 105), ("right", 105, 205)]
     for leg, (direction, start, end) in enumerate(legs * (4 if load else 1)):
         prefix = str(leg) if load else direction
@@ -91,9 +101,9 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
             pointer("move", start + (end - start) * i // 10, 90,
                     delay=0 if early and i == 10 else .016)
         last = moves[-1]
-        if schedule == "painted":
+        if schedule in ("painted", "presented"):
             with open(f"{out}/window.log") as log:
-                wait_for_paint(log, round(last * 1_000_000_000), 20 if direction == "left" else 60)
+                wait_for_target(log, round(last * 1_000_000_000), 20 if direction == "left" else 60, schedule)
         shots = []
         for offset in (0 if early else .032, .060, .155, .205, .440):
             time.sleep(max(0, last + offset - time.monotonic()))
