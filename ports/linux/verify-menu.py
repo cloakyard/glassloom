@@ -2,7 +2,7 @@
 """Open and operate the running GPUI action menu over AT-SPI."""
 import json
 import sys
-from atspi_fixture import Atspi, descendants, eventually, example_application
+from atspi_fixture import Atspi, click_state, descendants, eventually, example_application
 
 app = example_application(int(sys.argv[1]))
 
@@ -34,15 +34,9 @@ if sys.argv[2] == "open":
     items = [find(name) for name in ("Depth contours", "Currents", "Soundings", "Reset view")]
     roles = [node.get_role_name() for node in items]
     assert all(node.get_role() == Atspi.Role.MENU_ITEM for node in items), roles
-    # AccessKit's AT-SPI adapter can report ENABLED even for disabled menu items.
-    # Verify the actual commands and retain the exported flags in the receipt.
-    enabled = [node.get_state_set().contains(Atspi.StateType.ENABLED) for node in items]
-    actions = []
-    for node in items:
-        iface = node.get_action_iface()
-        actions.append([iface.get_action_name(i) for i in range(iface.get_n_actions())] if iface else [])
-    assert ["click" in names for names in actions] == [True, False, True, True], actions
-    print(json.dumps(dict(roles=roles, enabled=enabled, actions=actions, labels=[node.get_name() for node in items], status=status())))
+    states = [click_state(node) for node in items]
+    flags = {key: [state[key] for state in states] for key in ("enabled", "sensitive", "actions")}
+    print(json.dumps(dict(roles=roles, **flags, labels=[node.get_name() for node in items], status=status())))
 else:
     item = eventually(lambda: find("Soundings"), "Missing Soundings command")
     click(item)

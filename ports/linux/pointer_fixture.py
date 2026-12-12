@@ -3,6 +3,7 @@ import json
 import subprocess
 import time
 from contextlib import contextmanager
+from pathlib import Path
 
 
 @contextmanager
@@ -60,6 +61,25 @@ def _capture(backend, geometry):
 def snapshot(backend, geometry, path):
     options = ["-define", "png:exclude-chunk=time"] if backend == "x11" else []
     subprocess.run([*_capture(backend, geometry), *options, path], check=True)
+
+
+def visible_snapshot(backend, geometry, path):
+    """Keep a black first capture while waiting for an untimed window to appear."""
+    from PIL import Image
+
+    path = Path(path)
+    first = path.with_name(path.stem + "-first.png")
+    for attempt in range(16):
+        snapshot(backend, geometry, str(path))
+        with Image.open(path) as image:
+            if image.convert("L").getextrema() != (0, 0):
+                if attempt == 0:
+                    first.unlink(missing_ok=True)
+                return path
+        if attempt == 0:
+            path.rename(first)
+        time.sleep(.15)
+    raise AssertionError((geometry, path, "window stayed black"))
 
 
 def read_frame(backend, geometry):

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Grade the visible control, keyboard focus, ring and actions during availability changes."""
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
 from button_frames import STOPS, frames, read, ring, run
 
 SUFFIXES = ("-setup", "-route", "", "-space", "-click", "-tab", "-tab-space",
@@ -78,23 +83,32 @@ def compare(steps, want, path, previous=False):
 
 
 def linux_run(root, theme):
-    results, enabled_mismatches = {}, {}
+    results, enabled_mismatches, early = {}, {}, {}
+    original = root.resolve() == Path(__file__).resolve().parents[1]/"evidence/interaction/button/recovery/linux"/theme
     want = expected(True)
     for backend in ("x11", "wayland"):
         for scale in (1, 2):
             path = root/f"{backend}-{scale}"
             steps, _ = record(path, theme, True, linux=True)
             compare(steps, want, path)
+            if not original:
+                with Image.open(path/"early-disable.png") as image:
+                    early[path.name] = state(np.asarray(image.convert("RGB")), scale)
             enabled_mismatches[path.name] = []
             for phase in read(path)["phases"]:
                 kind = steps[phase["name"]]["state"]
                 assert phase["buttons"] == (9 if kind == "removed" else 10)
                 assert ("click" in phase.get("route_actions", [])) == (kind == "enabled"), phase
+                if kind != "removed" and not original:
+                    assert phase["route_enabled"] == phase["route_sensitive"] == (kind == "enabled"), phase
                 if kind != "removed" and phase["route_enabled"] != (kind == "enabled"):
                     enabled_mismatches[path.name].append(phase["name"])
             results[path.name] = len(steps)
-    return dict(appearance=theme, checks=results, phases=steps, matched=sum(results.values()),
-                atspi_enabled_mismatches=enabled_mismatches)
+    result = dict(appearance=theme, checks=results, phases=steps, matched=sum(results.values()),
+                  atspi_enabled_mismatches=enabled_mismatches)
+    if early:
+        result["early_disable"] = early
+    return result
 
 
 def mac_run(root, theme, navigation):

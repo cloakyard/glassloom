@@ -6,10 +6,10 @@ import subprocess
 import sys
 import time
 
-from atspi_fixture import Atspi, descendants, eventually, example_application
+from atspi_fixture import Atspi, click_state, descendants, eventually, example_application
 from gi.repository import GLib
 from PIL import Image
-from pointer_fixture import fixture_pointer, snapshot
+from pointer_fixture import fixture_pointer, snapshot, visible_snapshot
 
 pid, backend, scale, output = sys.argv[1:]
 scale, out = int(scale), Path(output)
@@ -89,21 +89,7 @@ def rect(node):
 
 
 def capture_window(state, geometry):
-    path = out/(state+".png")
-    first = out/(state+"-first.png")
-    for attempt in range(16):
-        snapshot(backend, geometry, str(path))
-        with Image.open(path) as image:
-            if image.convert("L").getextrema() != (0, 0):
-                if attempt == 0:
-                    first.unlink(missing_ok=True)
-                break
-        if attempt == 0:
-            path.rename(first)
-        time.sleep(.15)
-    else:
-        raise AssertionError((geometry, state, "window stayed black"))
-    return path
+    return visible_snapshot(backend, geometry, out/(state+".png"))
 
 
 states = []
@@ -117,9 +103,7 @@ def snap(state, wid, root):
     buttons = {}
     for name in ("Previous", "Next", "New Window"):
         b = button(root, name)
-        actions = b.get_action_iface()
-        buttons[name] = dict(rect=rect(b), enabled=b.get_state_set().contains(Atspi.StateType.ENABLED),
-                             actions=[actions.get_action_name(i) for i in range(actions.get_n_actions())] if actions else [])
+        buttons[name] = dict(rect=rect(b), **click_state(b))
     focus = next((n for n in entries if n.get_state_set().contains(Atspi.StateType.FOCUSED)), None)
     states.append(dict(state=state, windows=len(windows()), window=wid, size=size, scale=scale, buttons=buttons,
                        text=texts, focusedRole=focus.get_role_name() if focus else "", focusedName=[focus.get_name()] if focus else []))

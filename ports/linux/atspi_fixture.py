@@ -14,6 +14,17 @@ def descendants(node):
             yield from descendants(child)
 
 
+def click_state(node):
+    """Read both availability flags independently of the exported actions."""
+    state = node.get_state_set()
+    iface = node.get_action_iface()
+    flags = dict(enabled=state.contains(Atspi.StateType.ENABLED),
+                 sensitive=state.contains(Atspi.StateType.SENSITIVE),
+                 actions=[iface.get_action_name(i) for i in range(iface.get_n_actions())] if iface else [])
+    assert flags["enabled"] == flags["sensitive"] == ("click" in flags["actions"]), (node.get_name(), flags)
+    return flags
+
+
 def eventually(read, description):
     for _ in range(60):
         value = read()

@@ -28,6 +28,31 @@ class LinuxLibraryFocusTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "restored"):
             study["check_linux_focus"](self.states)
 
+    def test_unavailable_previous_needs_both_flags_cleared(self):
+        folder = study["ARCHIVE"] / "linux/light/x11-1"
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            for file in folder.glob("*.png"):
+                (path/file.name).symlink_to(file)
+            (path/"vulkan.txt").write_text("llvmpipe")
+            self.by_name["tab"]["focusedName"] = ["Places"]
+            for row in self.states:
+                for control in row["buttons"].values():
+                    control["enabled"] = control["sensitive"] = "click" in control["actions"]
+
+            def grade():
+                (path/"observations.json").write_text(json.dumps(
+                    dict(backend="x11", appearance="light", states=self.states)))
+                return study["grade"](path, "light", "x11-1")
+
+            self.assertEqual(grade()["disabled_enabled_flags"], 0)
+            previous = self.by_name["wide"]["buttons"]["Previous"]
+            for flag in ("enabled", "sensitive"):
+                previous[flag] = True
+                with self.assertRaisesRegex(AssertionError, "Previous"):
+                    grade()
+                previous[flag] = False
+
 
 class LibraryWindowTests(unittest.TestCase):
     def setUp(self):

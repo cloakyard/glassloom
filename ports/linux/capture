@@ -504,14 +504,33 @@ if [[ ${GLASS_SHEET:-0} == 1 ]]; then
     exit 0
 fi
 if [[ ${GLASS_MENU:-0} == 1 ]]; then
+    # AT-SPI can acknowledge the action before software Vulkan presents it.
+    # Watch just the panel area so a focus ring or counter cannot end the wait.
+    panel="$((120*scale))x$((106*scale))+$((136*scale))+$((110*scale))"
+    previous=
+    menu_frame() {
+        local name=$1 sample attempt
+        for attempt in {0..20}; do
+            capture "$name"
+            sample=$(convert "$out/$name.png" -crop "$panel" +repage -alpha off -format '%[fx:maxima] %#' info:)
+            if [[ $sample != "0 "* && $sample != "$previous" ]]; then
+                previous=$sample
+                return
+            fi
+            if [[ $attempt == 0 ]]; then cp "$out/$name.png" "$out/$name-first.png"; fi
+            sleep .1
+        done
+        echo "$backend $scale× menu did not present $name" >&2
+        return 1
+    }
     sleep 1
-    capture rest
+    menu_frame rest
     python3 /study/ports/linux/verify-menu.py "$app_pid" open >"$out/open.json"
     sleep .4
-    capture opened
+    menu_frame opened
     python3 /study/ports/linux/verify-menu.py "$app_pid" select >"$out/select.json"
     sleep .4
-    capture selected
+    menu_frame selected
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi

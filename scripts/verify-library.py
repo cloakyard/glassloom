@@ -34,6 +34,8 @@ def grade(path, theme, engine, *, require_readback=False):
     assert [s["state"] for s in states] == list(STATES), path
     linux = engine in LINUX
     if linux:
+        # Only the original recordings predate the named list and disabled-state fix.
+        original_run = require_readback and path.resolve() == ARCHIVE/"linux"/theme/engine
         assert info["backend"] == engine.split("-")[0] and info["appearance"] == theme
         assert "llvmpipe" in (path/"vulkan.txt").read_text()
     else:
@@ -102,6 +104,8 @@ def grade(path, theme, engine, *, require_readback=False):
             b = s["buttons"][label]
             if linux:
                 assert b["actions"] == (["click"] if expected else []), (path, name, label, b)
+                if not original_run:
+                    assert b["enabled"] == b["sensitive"] == expected, (path, name, label, b)
                 disabled_exposed += int(not expected and b["enabled"])
             else:
                 assert b["enabled"] == expected, (path, name, label)
@@ -116,8 +120,6 @@ def grade(path, theme, engine, *, require_readback=False):
     if engine == "swiftui":
         assert focus["filtered"] == "AXTextField" and focus["tab"] == "AXOutline"
     if linux:
-        # Preserve the original unnamed comparison only when regrading its archive.
-        original_run = require_readback and path.resolve() == ARCHIVE/"linux"/theme/engine
         check_linux_focus(states, before_label=original_run)
     return dict(states=len(states), readback_lines=2*len(states) if ocr is not None else 0,
                 toolbar_centers_from_right_top_pt=toolbar["wide"], resize_drift_pt=float(delta),
