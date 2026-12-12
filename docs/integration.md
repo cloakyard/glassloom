@@ -2045,6 +2045,29 @@ For quantitative comparisons, save the profile and run the matching material pro
 GLASS_APPEARANCE=dark ./scripts/compare-linux --calibration target/glassloom.calibration
 ```
 
+#### Replay slider motion
+
+In the [workbench](#try-the-calibration-workbench), press **M** or choose **Slider motion**. Pick **Fast drag** from the phase menu, then press **P** to play or pause. Playback starts at ¼×. Use **[** and **]** to step through SwiftUI frames or drag the timeline to a specific millisecond. Seeking pauses playback.
+
+Pause during a reversal and adjust `thumb.stretch` or `slider.growth`. Press **B** to compare the same instant with the defaults. The [edited example](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/motion/edited.png) exaggerates both settings to make the change easy to see.
+
+| Row | What it shows |
+| --- | --- |
+| SwiftUI | The last frame presented by the native Mac slider at the selected time. |
+| Glassloom · Metal | A separate Mac recording aligned by pointer command. Each recording has its own frame times, so stepping can leave this row unchanged. |
+| Glassloom · Live profile | The production thumb drawn with your profile and the recorded SwiftUI input sequence. Its box gives the drawing dimensions and its center follows the simulated pointer. |
+
+**Metal − SwiftUI** compares the visible widths and centers at a horizontal cut 4 pt above the track center. Positive differences mean wider or farther right. The live drawing skips OS input delivery and presentation delays. A gap between the simulated pointer and a recorded frame cannot measure input latency.
+
+To measure all three rows, save the paused client area as a PNG at 2× without resizing or color conversion. The [verifier](https://github.com/cloakyard/glassloom/blob/dev/scripts/verify-calibration-motion.py) checks both recordings pixel for pixel against the original frames. It needs Pillow and NumPy. Use `--appearance dark` for a dark window.
+
+```sh
+python3 scripts/verify-calibration-motion.py --capture target/paused.png --appearance light
+python3 scripts/verify-calibration-motion.py --check-recorded
+```
+
+For a custom replay, call `press_at(x, time)`, `move_at(x, time)` and `release_at(time)` on a `GlassSliderThumb` in chronological order. Use one `Instant` origin for the sequence. Call `sample_at(time, reduce_motion)` on the state after the last input at or before that time. The resulting `GlassSliderThumbFrame` can be measured with `size(&profile)` and drawn repeatedly with `paint(center, color, surface, window, &profile)` without advancing the animation. Restore an earlier state or replay the inputs when seeking backward.
+
 ### Replay the preference comparison
 
 Run `./scripts/compare-preferences --paired` on a 2× Mac with the same OS build as the recorded reference, standard contrast, Reduce Transparency off and Reduce Motion off. It captures the app’s opaque setting across 21 strengths on two backgrounds in each appearance. The desktop settings stay unchanged. Keep the window in front. Regrade the saved comparison with `python3 scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded`.

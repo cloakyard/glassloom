@@ -52,3 +52,27 @@ python3 scripts/check_wgsl.py evidence/macos/dark
 python3 scripts/check_wgsl.py --hlsl
 python3 scripts/check_wgsl.py --hlsl evidence/macos/dark
 ```
+
+## Slider motion playback
+
+The [workbench](../../../docs/integration.md#replay-slider-motion) at `401c33ac` ran at 2× on X11 with the software adapter above. It replayed the [Mac recordings](../../interaction/slider/motion) from macOS 27.2.1. Each appearance has 455 SwiftUI presentations. Metal has 500 light and 508 dark presentations. The workbench pairs pointer commands, interpolates time between drag commands and preserves elapsed milliseconds during a hold up to the next command. The first two rows display actual recorded frames. The live row draws a fresh thumb from the SwiftUI command history.
+
+In the 930 × 658 pt client, press **M** and click the timeline at (230, 522) pt in light mode or (220, 522) pt in dark mode. The light sample lands at 1,868 ms during Fast drag. Load [the example profile](motion/edited.calibration) with **L** while paused. The table gives frame numbers from 1 and the [measured width and center](motion/results.json) in points. Centers are relative to the middle of the crop.
+
+| Capture | SwiftUI frame | Width / center | Metal frame | Width / center | Live width / center |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Light](motion/light.png) | 158 | 28.5 / −43.75 | 204 | 29 / −40 | 28 / −60 |
+| [Light edited](motion/edited.png) | 158 | 28.5 / −43.75 | 204 | 29 / −40 | 37 / −60 |
+| [Dark](motion/dark.png) | 147 | 27.5 / +15.25 | 196 | 27 / +20 | 27 / 0 |
+
+The verifier finds the three 400 × 80 px crops and requires an exact RGB match for both recordings. It measures the span on row 32, 4 pt above the track center. A pixel counts when any channel differs from the median of the first 16 pixels by more than 15 levels. This cut can be narrower than the box in the live readout.
+
+The edit changed 2,892 live pixels and zero recorded pixels. Pressing **B** twice recovered the default and edited crops in turn. Stepping forward and back restored the same image. Two paused captures 700 ms apart were identical. The dark sample advanced to SwiftUI frame 148 while Metal stayed at 196.
+
+For context, the [original macOS study](../../interaction/slider/motion/results.json) measured mean absolute width error across nine phases of 0.373 pt in light mode and 0.404 pt in dark mode. Center errors were larger. For Fast drag, Outward and Reversal, respectively, they were 1.894, 3.500 and 2.047 pt in light mode and 3.136, 7.050 and 2.979 pt in dark mode. These values compare the two Mac recordings. The live row uses simulated input and omits OS delivery and presentation delay. This check demonstrates profile changes at a fixed instant. It leaves hardware timing and new defaults open.
+
+```sh
+cargo test --locked --manifest-path ports/linux/Cargo.toml --example calibration
+python3 scripts/verify-calibration-motion.py --check-recorded
+python3 scripts/verify-slider-motion.py evidence/interaction/slider/motion --check-recorded
+```
