@@ -2397,7 +2397,7 @@ Linux runs used the [example](../crates/glassloom/examples/menu.rs) with softwar
 
 #### First menu opening on Linux
 
-A closed menu normally paints only its trigger. On software Vulkan the first activation used to compile the ordinary glass pipeline on demand. Visible, enabled glass triggers can now request a private 16 × 16 draw after the first presentation. The switch’s lifted lens has priority if both controls request preparation in the same frame. The renderer starts at most one worker for the window and skips it when a live glass target exists.
+A closed menu normally paints only its trigger. On software Vulkan the first activation used to compile the ordinary glass pipeline on demand. Visible, enabled glass triggers can now request a private 16 × 16 draw after the first presentation. The switch’s lifted lens has priority if both controls request preparation in the same frame. The renderer skips preparation when an existing pipeline can already draw the control.
 
 In the first experiment, four of twelve prepared X11 windows compiled the pipeline twice when input arrived before the worker finished. The worker and the first real draw now share a single pipeline slot for the same texture format. The renderer takes a finished target if available. An early draw can still wait on compilation of that pipeline, but it can proceed without receiving the worker’s target. All 24 prepared windows built the pipeline once, including two late handoffs.
 
@@ -2413,7 +2413,15 @@ The scene now collects the distinct shader variants the visible controls request
 
 The [window replay](../evidence/interaction/menu/mixed/README.md) compares pointer input with the preceding renderer. A window with one glass control and one opaque control requested only one variant. A window with only opaque, disabled, empty, motionless, fully clipped or transparent controls launched no worker. The controls still read calibration and sample the real backdrop at paint time. The worker has no copy of the displayed scene.
 
-This optimization applies when the controls request preparation together before the first live backdrop. It does not schedule another worker when a new control appears later or a glass target already exists. Hardware GPU drivers continue to use the general pipeline.
+#### Controls that appear later
+
+A window may reveal a menu only after the user changes a setting. The first implementation considered the window ready once it had any prepared glass. A switch’s specialized shader handles a lifted lens, so a later menu had to compile its own shader on first use.
+
+On software Vulkan, a newly visible menu now requests the missing surface pipeline. If the switch is still preparing, its worker picks up the request after publishing the lifted lens. Once that worker finishes, a later request can start one separate draw using the same pipeline slot as the live window. The decision to queue or start the draw is synchronized. Shader compilation and submission happen outside the lock. A second reveal reuses the slot. A previously prepared ordinary menu shader also handles a switch, so adding the switch needs no additional work. Hardware GPU drivers continue to use the general pipeline.
+
+The [late control replay](../evidence/interaction/menu/late/README.md) covers windows with a prepared switch, a switch that has already drawn its lifted lens, and a menu followed by a new switch. Offscreen checks exercise requests during preparation and across resizes.
+
+On llvmpipe, a menu that had been hidden and restored opened sooner in all 16 pairs. Median time from pointer press to the first visible panel sample fell from 561 to 259 ms. Clicking as soon as the trigger appeared shortened six of eight openings, with the median falling from 547 to 513 ms. Two openings took 24 and 3 ms longer. These measurements include capture overhead. All 152 paired states matched the previous build pixel for pixel.
 
 #### Windows bitmap, color and shape comparisons
 
